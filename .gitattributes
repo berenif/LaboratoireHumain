@@ -3,3 +3,12 @@ rust/vendor/** -text -whitespace
 # Qualification pins are hashed as exact bytes on every platform.
 rust/crates/sim/data/recovery-profile-v24.json -text
 rust/crates/sim/data/recovery-contract-v1.json -text
+
+# The MuJoCo package and checkpoint readers verify bytes, also on Windows.
+web/mujoco/*.js text eol=lf
+web/mujoco/local-getup/*.js text eol=lf
+scripts/reprise-*.mjs text eol=lf
+rust/crates/model/data/getup-humanoid.xml text eol=lf
+rust/crates/model/data/getup-v1.json -text
+web/proofs/getup-weak-seed10/weak-final.json -text
+web/proofs/getup-continuous-slow/reference.json -text

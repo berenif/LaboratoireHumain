@@ -1,5 +1,19 @@
 # Laboratoire Humain
 
+## Rattrapage sous traction · branche expérimentale R26
+
+Avec Node 22.13+ et npm, exécuter `npm ci`, `npm run test:portable` puis
+`npm start`. Ouvrir [le laboratoire local](http://127.0.0.1:5185/).
+Au départ en pause, **Essai de traction · 25 cm** lance la manipulation
+calibrée. Pour une saisie libre, sélectionner **Rattrapage · expérimental**,
+cocher **Diagnostic** et démarrer. Les modes Passif, Équilibre et GetUp
+restent distincts. La traction excessive provoque une chute dont un
+sous-pas d'impact reste hors tolérance.
+
+Consulter le [bilan R26](docs/experiments/reprise-bilan.md) pour les résultats,
+limites et commandes de reproduction. Les notes historiques ci-dessous
+décrivent le périmètre antérieur à cet ajout.
+
 ## Active MVP: MuJoCo/WASM
 
 The default app now uses the official, pinned MuJoCo 3.17.0 WASM distribution.
@@ -13,7 +27,7 @@ are unavailable; pause and camera remain available.
 
 ```sh
 npm ci
-npm run build
+npm run test:portable  # builds and checks the package, UI and offline diagnostics
 npm start        # loopback-only: http://127.0.0.1:5185
 node scripts/verify-mujoco-package.mjs # pure package/policy checks, zero physics
 # npm test runs additional physical Chromium tests; it is not a packaging check.
@@ -26,6 +40,11 @@ repository root is unnecessary. Source backup and deployment are separate: a
 public GitHub repository does not make the owner-private Sites app public.
 Packaging checks preserve the previously validated controller byte-for-byte;
 they do not repeat or broaden its physical validation.
+
+**Recommencer** clears the on-screen report and re-enables **Essai GetUp**
+in interactive sessions. The scene displays the last measured ground forces
+under the left (G) and right (D) feet. The [first-step notes](docs/experiments/first-step-status.md)
+explain how to check the offline diagnostics and which evidence is still missing.
 
 Legacy features and evidence remain preserved in the repository, with
 `build:legacy`, `start:legacy`, and `test:legacy` commands. They are outside the

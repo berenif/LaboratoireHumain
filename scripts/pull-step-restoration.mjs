@@ -1,6 +1,6 @@
 // Pure preparation of the explicitly restored 001 entry, not a physical replay.
 import fs from 'node:fs';import assert from 'node:assert/strict';import crypto from 'node:crypto';import{gunzipSync}from'node:zlib';
-import{Physics}from'../web/dist/engine.js';import{PULL_PROTOCOL as c,smooth}from'../web/dist/pull-step.js';
+import{Physics}from'../web/dist/engine.js';import{PULL_PROTOCOL as c,smooth}from'../web/mujoco/pull-step.js';
 export const INPUT='web/proofs/pull-step-001',EXPECTED='bdc3c9bd7167a8bc23ea583b55628d0c8d5ee878dd7a6fe3336a03bac41c743c';
 export const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 export function nativeState(p,spec){const b=new p.mj.DoubleBuffer(p.mj.mj_stateSize(p.model,spec));p.mj.mj_getState(p.model,p.data,b,spec);const s=Array.from(b.GetView());b.delete();return s;}

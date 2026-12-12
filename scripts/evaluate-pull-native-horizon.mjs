@@ -1,7 +1,7 @@
 // Persistent MuJoCo3.17 shooting evaluator. Every mj_step is a counted forecast.
 import fs from 'node:fs';import readline from 'node:readline';import assert from 'node:assert/strict';import crypto from 'node:crypto';import {gzipSync,gunzipSync} from 'node:zlib';import {execFileSync} from 'node:child_process';
 import load from '../web/dist/vendor/mujoco.js';import {Physics} from '../web/dist/engine.js';
-import {PLAN,command,grabInput,terminal,tests} from './pull-native-horizon.mjs';
+import {PLAN,command,grabInput,readGroundReactions,terminal,tests} from './pull-native-horizon.mjs';
 import {nativeState} from './pull-step-restoration.mjs';import {accumulateInteraction} from './pull-external-force.mjs';
 import {diagnosticText,recordBeforeGuard,eulerDiagnostic,validateJointMapping,hingeChecks,SupportWindows,nonplantarMargin,romMargins,outcome,evaluationResponse} from './pull-horizon-contract.mjs';
 import {worldFeatures} from './pull-dynamic-stance.mjs';import {inv,sub,norm} from './pull-stance-geometry.mjs';
@@ -80,7 +80,7 @@ try{
    if(diagnostic.status!=='certified'||hinges.some(c=>!c.passed)){numericalStatus='inconclusive';inconclusiveComparisons++;}
    for(const c of diagnostic.checks??[])maxVE=Math.max(maxVE,c.error);
    for(const c of hinges)maxQE=Math.max(maxQE,Math.abs(q0[c.q]+PLAN.dt*d.qvel[c.v]-d.qpos[c.q]));
-   work.readReactions();work.reactions.atTime=t0;
+   work.reactions=readGroundReactions(work,t0);
    inFlight.reactions=structuredClone(work.reactions);save('last-integrated-diagnostic.json.gz',{...inFlight,frames:undefined});
    invariant(work.reactions.points.every(p=>p.forceWorld.every(Number.isFinite)&&Number.isFinite(p.load)&&p.load>=0),'Invalid native reaction');
    const nonplantar=nonplantarMargin(work.reactions.points);constrain('nonplantar load',nonplantar.value,nonplantar);

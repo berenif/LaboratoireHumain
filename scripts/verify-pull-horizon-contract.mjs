@@ -5,6 +5,12 @@ import crypto from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {diagnosticText,recordBeforeGuard,linearCertificate,eulerDiagnostic,hingeChecks,validateJointMapping,SupportWindows,nonplantarMargin,romMargins,outcome,evaluationResponse,nextUp,nextDown} from './pull-horizon-contract.mjs';
 import {tests as legacyTests,command} from './pull-native-horizon.mjs';
+const args=process.argv.slice(2);
+const portable=args.length===1&&args[0]==='--portable';
+if(args.length&&!portable){
+ console.error('Usage: node scripts/verify-pull-horizon-contract.mjs [--portable]');
+ process.exit(2);
+}
 let cases=0;const test=(name,fn)=>{fn();cases++;return name;},names=[];
 const add=(name,fn)=>names.push(test(name,fn));
 const joints=Array.from({length:21},(_,i)=>({q:i+7,v:i+6,name:'j'+i}));
@@ -83,14 +89,42 @@ add('raw diagnostic survives a throwing guard and preserves nonfinite/signed-zer
  const saved=JSON.parse(text);assert.equal(saved.beforeState[2].nonfiniteBinary64,'NaN');assert.equal(saved.beforeState[3].nonfiniteBinary64,'Infinity');assert.equal(saved.beforeState[4].nonfiniteBinary64,'-Infinity');
  const buf=Buffer.from(saved.beforeStateBinary64,'base64');assert(Object.is(buf.readDoubleLE(8),-0));assert(Number.isNaN(buf.readDoubleLE(16)));
 });
-add('unmodified archived executed bytes and historical closure',()=>{
- const source=fs.readFileSync('web/proofs/pull-gravity-frame-001/final.json.gz');assert.equal(crypto.createHash('sha256').update(source).digest('hex'),'3bf174a791649512792b8dea38acbacb54094e509d75b526d26ea43dc1311304');
- const root='web/proofs/pull-native-horizon-001-qualified/',manifest=JSON.parse(fs.readFileSync(root+'executed-sources.json'));
- for(const info of Object.values(manifest)){const bytes=gunzipSync(fs.readFileSync(root+info.archive));assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),info.sha256);}
- const closure=JSON.parse(fs.readFileSync(root+'closure.json'));assert.equal(closure.newPredictiveSteps,90);assert.equal(closure.complete400stepEvaluations,0);assert.equal(closure.newRealTicks,0);
-});
+// Private test artifacts are absent from a clean checkout. Only an explicit
+// portable run may omit their verification, even when some files are present.
+const archiveCheck='unmodified archived executed bytes and historical closure';
+const sourcePath='web/proofs/pull-gravity-frame-001/final.json.gz';
+const root='web/proofs/pull-native-horizon-001-qualified/';
+const required=[sourcePath,root+'executed-sources.json',root+'closure.json'];
+const sha256=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+function verifyArchives(){
+ const missing=required.filter(path=>!fs.existsSync(path));
+ assert(!missing.length,'Missing historical evidence: '+missing.join(', ')+'. Restore the original files or use --portable for algebra only.');
+ assert.equal(sha256(fs.readFileSync(sourcePath)),'3bf174a791649512792b8dea38acbacb54094e509d75b526d26ea43dc1311304','Checkpoint SHA-256 mismatch: '+sourcePath);
+ const manifest=JSON.parse(fs.readFileSync(root+'executed-sources.json'));
+ assert(manifest&&typeof manifest==='object'&&Object.keys(manifest).length,'Empty executed-sources manifest');
+ for(const {archive,sha256:expected} of Object.values(manifest)){
+  assert(typeof archive==='string'&&archive.length&&!archive.split(/[\\/]/).includes('..'),'Invalid archived source path');
+  const bytes=gunzipSync(fs.readFileSync(root+archive));
+  assert.equal(sha256(bytes),expected,'Archived source SHA-256 mismatch: '+archive);
+ }
+ const closure=JSON.parse(fs.readFileSync(root+'closure.json'));
+ assert.equal(closure.newPredictiveSteps,90);assert.equal(closure.complete400stepEvaluations,0);assert.equal(closure.newRealTicks,0);
+}
+let historyStatus='skipped';
+if(!portable){
+ try{
+  add(archiveCheck,verifyArchives);
+  historyStatus='verified';
+ }catch(error){
+  historyStatus='failed';
+  console.error('Historical check failed:',error.message);
+  process.exitCode=1;
+ }
+}
 add('legacy interpolation/caching checks are algebra only',()=>{
  assert(legacyTests().passed);const u=Array(21).fill(.2);assert.deepEqual(command(u,[...u,...u],0),u);
 });
-const result={passed:true,cases,names,nativeLibraryLoaded:false,nativeForwards:0,nativeSteps:0,forecastSteps:0,optimizerCalls:0,historyPreserved:true};
+const result={mode:portable?'portable':'strict',passed:historyStatus!=='failed',cases,names,
+ nativeLibraryLoaded:false,nativeForwards:0,nativeSteps:0,forecastSteps:0,optimizerCalls:0,
+ historyStatus,historyPreserved:historyStatus==='verified'?true:null,skipped:portable?[archiveCheck]:[]};
 console.log(JSON.stringify(result));

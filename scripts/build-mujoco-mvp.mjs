@@ -1,4 +1,5 @@
 import {mkdir,copyFile,readFile,writeFile,link,rename} from 'node:fs/promises';
+import {constants} from 'node:fs';
 // Experimental controllers stay in Git/history, outside the playable release.
 // Move an old generated copy aside rather than packaging it or deleting evidence.
 try{
@@ -9,7 +10,7 @@ try{
  await rename('web/dist/pull-step.js','web/proofs/build-preserved/pull-step-'+hash+'.js');
 }catch(e){if(e.code!=='ENOENT')throw e;}
 const out='web/dist';await mkdir(out+'/vendor',{recursive:true});
-for(const f of ['index.html','app.js','engine.js','mvp.css','LICENSE-MuJoCo.txt'])await copyFile('web/mujoco/'+f,out+'/'+f);
+for(const f of ['index.html','app.js','engine.js','recovery.js','mvp.css','LICENSE-MuJoCo.txt'])await copyFile('web/mujoco/'+f,out+'/'+f);
 await copyFile('rust/browser/app.css',out+'/app.css');
 for(const f of ['mujoco.js','mujoco.wasm'])await copyFile('node_modules/@mujoco/mujoco/'+f,out+'/vendor/'+f);
 // Only presentation includes/materials are removed. Body/joint/actuator,
@@ -30,9 +31,15 @@ for(const [source,name] of [
  ['rust/crates/model/data/getup-v1.json','getup-v1.json'],
 ]){
  const destination=out+'/getup-assets/'+name;
- try{await link(source,destination);}catch(e){
+ try{
+  try{await link(source,destination);}
+  catch(e){
+   if(!['EPERM','EACCES','EXDEV','ENOTSUP'].includes(e.code))throw e;
+   await copyFile(source,destination,constants.COPYFILE_EXCL);
+  }
+ }catch(e){
   if(e.code!=='EEXIST')throw e;
-  if(!(await readFile(source)).equals(await readFile(destination)))throw Error('Stale build asset; preserve and replace explicitly: '+destination);
  }
+ if(!(await readFile(source)).equals(await readFile(destination)))throw Error('Stale build asset; preserve and replace explicitly: '+destination);
 }
 console.log('MuJoCo + known-entry GetUp built: web/dist (same-origin assets, no runtime downloads)');

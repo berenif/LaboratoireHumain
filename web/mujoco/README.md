@@ -1,5 +1,16 @@
 # MuJoCo interactive MVP
 
+## Option locale R26
+
+Le nouveau mode Rattrapage charge `recovery.js`. Il contrôle les moteurs
+dans le chemin existant de Physics.step. Le fichier `engine.js` et les
+modules GetUp conservent leurs empreintes. L'ancien `pull-step.js` demeure
+hors du paquet. Le bouton de traction ne déplace que la cible du ressort.
+Le bloc historique qui suit concerne les modes antérieurs. Voir le
+[bilan et les limites](../../docs/experiments/reprise-bilan.md).
+
+## Modes historiques
+
 `npm ci` then `npm run build && npm start` opens a local preview at
 http://127.0.0.1:5185. No SDK or Rust build is required for this path.
 `npm test` runs the Chromium interaction checks (Playwright dev dependency;
