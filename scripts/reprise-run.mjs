@@ -24,7 +24,8 @@ const sources=Object.fromEntries(['scripts/reprise-run.mjs','scripts/reprise-num
 const xml=fs.readFileSync('web/dist/humanoid.xml','utf8'), mj=await load(), p=new Physics(mj,xml);
 const {data:d,model:m}=p, spec=mj.mjtState.mjSTATE_INTEGRATION.value;
 assert.equal(p.dt,.00125);assert.equal(mj.mj_stateSize(m,spec),233);assert.equal(mj.mj_versionString(),'3.17.0');
-const config={mode,amp,side,start,end,spec,engine:mj.mj_versionString(),node:process.version,sources};
+if(process.env.R26_TIGHT==='1')m.opt.tolerance=1e-14;
+const config={tolerance:m.opt.tolerance,mode,amp,side,start,end,spec,engine:mj.mj_versionString(),node:process.version,sources};
 const encode=a=>Buffer.from(Float64Array.from(a).buffer).toString('base64');
 const decode=t=>{const b=Buffer.from(t,'base64');return Array.from(new Float64Array(b.buffer,b.byteOffset,b.length/8))};
 const json=x=>JSON.stringify(x,(_,v)=>typeof v==='number'&&!Number.isFinite(v)?String(v):v);
