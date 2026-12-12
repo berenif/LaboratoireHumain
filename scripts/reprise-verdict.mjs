@@ -54,7 +54,7 @@ export function assessStep(rows,trigger,releaseAt=normalRelease) {
   Object.assign(result,{unloadMs:elapsed(unload,flex),transferMs:elapsed(trigger,flex),liftMs:elapsed(flex,move),
     transportMs:elapsed(move,lower),landingMs:elapsed(lower,back),returnMs:elapsed(back,exit),
     receptionMs:elapsed(reception,back),takeoff:firstAir,contact:endAir,flightMs:elapsed(firstAir,endAir)});
-  if(endAir<=lower||firstAir===move||firstAir<flex)return result;
+  if(endAir<=lower||firstAir===move)return result;
   result.preFlightReloadN=Math.max(0,...rows.slice(flex,firstAir).map(r=>r.F));
   let clear=0;
   for(let i=firstAir;i<endAir;i++){
@@ -66,7 +66,7 @@ export function assessStep(rows,trigger,releaseAt=normalRelease) {
   }
   result.advanceMM=1000*(rows[endAir-1].free[0]-rows[firstAir].free[0]);
   result.minLoadAfterReception=Math.min(...rows.slice(back).map(r=>r.F));
-  result.passed=flex<releaseAt && flex-trigger<=1840 && result.unloadMs>=75 && move-flex<=560
+  result.passed=firstAir>=flex && flex<releaseAt && flex-trigger<=1840 && result.unloadMs>=75 && move-flex<=560
     && result.clearAt<move && result.clearMs>=50 && result.advanceMM>=30 && lower-move<=480
     && back-lower<=640 && result.receptionMs>=50 && exit-back<=480;
   return result;

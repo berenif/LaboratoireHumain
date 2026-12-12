@@ -27,6 +27,7 @@ test('one continuous swing including exactly 75 ms unloading and 50 ms clearance
 
 test('interrupted flight, sliding after touchdown, backward placement, disjoint phase or late return fail',()=>{
   for(const mutate of [
+    rows=>{for(let i=299;i<320;i++){rows[i].F=0;rows[i].clear=.000001}},
     rows=>{rows[510].F=1},
     rows=>{rows[510].clear=0},
     rows=>{for(let i=500;i<680;i++)rows[i].free[0]=0},

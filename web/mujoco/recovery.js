@@ -304,7 +304,11 @@ export class Recovery {
     // The desired wrench on the newly landed foot must not vanish when
     // torso angular momentum changes during straightening. This is a soft
     // torque objective. The contact solver remains free to separate or slip.
-    const retain=a.phase==='Retour' && a.landed>=40&&p.grab ? .09 : 0;
+    // While counting the 60 low-load contacts, ask for a residual 6 N,
+    // then taper the request during the first 35 ms of knee flexion.
+    const preload=a.phase==='Transfert'?1:
+      a.phase==='Flexion'?1-smooth((p.steps-a.since)*p.dt/.035):0;
+    const retain=a.phase==='Retour' && a.landed>=40 && p.grab ? .09 : (6/z)*preload;
     const left=clamp((cop[1]-y0)/Math.max(.08,y1-y0),a.support===7?retain:0,a.support===10?1-retain:1);
     const yaw=torque[2]-cross(cop,F)[2];
     const couple=clamp(yaw/Math.max(.08,y1-y0),-z*Math.min(left,1-left)*.55,z*Math.min(left,1-left)*.55);
