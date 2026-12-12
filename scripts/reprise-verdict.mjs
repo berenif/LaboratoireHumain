@@ -8,7 +8,7 @@ import {isDeepStrictEqual} from 'node:util';
 import assert from 'node:assert/strict';
 
 const Hz=800, h=1/Hz, ms=1000*h, deg=180/Math.PI, eps=128*Number.EPSILON;
-const releaseAt=3040, samples=4800, start=8000;
+const normalRelease=3040, samples=4800, start=8000;
 const scenario=new Map([[0,'station'],[.05,'faible'],[.15,'transfert'],[.25,'pas'],[1.8,'chute']]);
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const near=(x,y)=>Math.abs(x-y)<=eps*Math.max(1,Math.abs(x),Math.abs(y));
@@ -36,7 +36,7 @@ export function transferWindow(rows,i,sign) {
 
 // Require one continuous flight spanning the transport. Travel starts on
 // the first separated sample and ends before contact, excluding any slide.
-export function assessStep(rows,trigger) {
+export function assessStep(rows,trigger,releaseAt=normalRelease) {
   const first=phase=>rows.findIndex(r=>r.phase===phase);
   const flex=first('Flexion'), move=first('Avancée'), lower=first('Pose'), back=first('Retour');
   const result={passed:false,flex,move,lower,back,unloadMs:0,clearMs:0,clearMM:0,advanceMM:0,receptionMs:0};
@@ -65,13 +65,14 @@ export function assessStep(rows,trigger) {
     if(clear===40)result.clearAt??=i;
   }
   result.advanceMM=1000*(rows[endAir-1].free[0]-rows[firstAir].free[0]);
+  result.minLoadAfterReception=Math.min(...rows.slice(back).map(r=>r.F));
   result.passed=flex<releaseAt && flex-trigger<=1840 && result.unloadMs>=75 && move-flex<=560
     && result.clearAt<move && result.clearMs>=50 && result.advanceMM>=30 && lower-move<=480
     && back-lower<=640 && result.receptionMs>=50 && exit-back<=480;
   return result;
 }
 
-export function stableTail(rows) {
+export function stableTail(rows,releaseAt=normalRelease) {
   let count=0;
   for(let i=rows.length-1;i>=releaseAt;i--){
     const r=rows[i];
@@ -140,11 +141,16 @@ function numericPass(c) {
 export function review(dir) {
   const read=name=>JSON.parse(fs.readFileSync(join(dir,name),'utf8'));
   const ledger=read('ledger.json'), config=ledger.config;
-  const {amp,side,mode}=config, {live,predictions}=ledger;
+  const {amp,side,mode,releaseAt=normalRelease}=config, {live,predictions}=ledger;
   const info={scenario:scenario.get(amp),amp,side,mode,live,predictions};
   if(!ledger.complete||ledger.resume||config.start!==start||config.end!==start+samples||live!==config.end
     ||predictions!==0||config.engine!=='3.17.0'||!['L','R'].includes(side)||!info.scenario)
     return stopped(['Full 800 Hz trajectory required from reset through 16 s, no resume'],info);
+  const cancel=releaseAt===1280;
+  if(releaseAt!==normalRelease){
+    assert(amp===.25&&[1280,1760].includes(releaseAt),'Undeclared release protocol');
+    info.scenario=cancel?'lâcher avant flexion':'lâcher en vol';
+  }
   const summary=read('summary.json');
   const {rows,terminal,links}=loadEvidence(dir,config,summary);
   const trial=rows.slice(start), ref=trial[0], support=side==='L'?7:10, sign=support===7?-1:1;
@@ -253,15 +259,17 @@ export function review(dir) {
     if(!Object.entries(transfer).every(([k,v])=>typeof v==='number'?near(v,summary.transfer?.[k]):v===summary.transfer?.[k]))
       problem('transfer summary');
   }else if(summary.transfer!==null)problem('missing trigger');
-  const stable=stableTail(trial),speed=terminal.v?Math.hypot(...terminal.v):summary.finalSpeed;
+  const stable=stableTail(trial,releaseAt),speed=terminal.v?Math.hypot(...terminal.v):summary.finalSpeed;
   if(stable!==summary.stable||!near(speed,summary.finalSpeed))problem('stability summary');
   const final={stableMs:stable*ms,speed,passed:stable>=Hz&&speed<.03&&(terminal.tilt??trial.at(-1).tilt)<.2};
-  const step=assessStep(trial,trigger);
+  const step=assessStep(trial,trigger,releaseAt);
   const release={passed:releasePeak===0&&!issues.includes('unrequested traction'),peakN:releasePeak,at:amp?releaseAt:null};
   const fall={observed:fallenAt!==null&&nonfootAt!==null&&summary.fallen===true,fallenAt,nonfootAt};
   const intact=issues.length===0&&limits.length===0&&numeric.passed&&release.passed;
   const common=intact&&final.passed&&!Object.keys(violations).length&&!Object.keys(summary.failures).length;
-  const goal=amp<=.05?trigger===null&&step.flex<0:amp===.15?transfer?.passed&&step.flex<0:amp===.25?transfer?.passed&&step.passed:false;
+  const goal=cancel?transfer?.passed&&step.flex<0&&trial[releaseAt].phase==='Retour':
+    releaseAt===1760?transfer?.passed&&step.passed&&step.takeoff<=releaseAt&&releaseAt<step.contact:
+    amp<=.05?trigger===null&&step.flex<0:amp===.15?transfer?.passed&&step.flex<0:amp===.25?transfer?.passed&&step.passed:false;
   const passed=Boolean(common&&goal);
   const objectiveMet=amp===1.8?intact&&fall.observed:passed;
   const verdict=!intact?'INCONCLUSIVE':passed?'PASS':objectiveMet?'FALL_OBSERVED':'FAIL';

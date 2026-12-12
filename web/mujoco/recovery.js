@@ -183,19 +183,19 @@ export class Recovery {
     const shift=active?smooth(dt/.56)*returning:0;
     const full=active&&a.peak>15?smooth((dt-.56)/1.04)*returning:0;
     const base=center[0]-.018+Math.min(.014,.0016*Math.max(0,f[0]));
-    const sx=(a.anchor?.[0]??0)-.044;
+    const sx=(a.anchor?.[0]??0)-.032;
     const prepare=a.phase==='Avancée'?smooth((e-.24)/.76):a.phase==='Pose'?smooth((e+.22)/.76):a.phase==='Retour'?1:0;
-    const y=center[1]+sign*(.052*shift+(.070-.055*prepare)*full);
+    const y=center[1]+sign*(.052*shift+(.049-.036*prepare)*full);
     const ref={x:base+(sx-base)*full,y,roll:-sign*(shift*.023+full*.102),
       pitch:.095-.055*shift+.08*full,shift,full,sign};
     if(['Flexion','Avancée','Pose'].includes(a.phase)){
       const swing=a.phase==='Avancée'?smooth(e/.40):a.phase==='Pose'?1:0;
       const lift=a.phase==='Flexion'?smooth(e/.25):a.phase==='Pose'?1-smooth(e/.32):1;
-      ref.swing=[a.takeoff[0]+swing*a.advance,a.takeoff[1]+swing*a.direction*a.advance,.0245+lift*.0265];
+      ref.swing=[a.takeoff[0]+swing*a.advance,a.takeoff[1]+swing*a.direction*a.advance,a.phase==='Flexion'?a.takeoff[2]+lift*(.051-a.takeoff[2]):.0236+lift*.0274];
       ref.free=free;
     }
     if(a.phase==='Retour' && e>=.6)entering('Double appui');
-    if(a.phase==='Double appui'&&!p.grab){a.support=null;entering('Station')}
+    if(a.phase==='Double appui'&&!p.grab&&Math.abs(c[1]-center[1])<.025){a.support=null;entering('Station')}
     return ref;
   }
   control(){
@@ -250,7 +250,7 @@ export class Recovery {
         if(k===1){
           const limit=clamp(.20+7*(.085-ref.sign*c[1]),.14,.55);
           desired=ref.sign*clamp(ref.sign*desired,-limit,.75);
-        }else desired=clamp(desired,-.35,.35);
+        }else desired=clamp(desired,-.35,p.grab ? .35 : clamp(.10+4*(c[0]-ref.x+.05),.08,.35));
       }
       t.row(P.GetView(),k,desired,35);
     }
@@ -265,12 +265,23 @@ export class Recovery {
       let target=0,weight=.08,kp=80;
       if(name.includes('knee')){target=-.38-.35*ref.full;weight=(a.support===7?j.name.startsWith('left'):j.name.startsWith('right'))?.8-.72*ref.full:.8}
       if(name.includes('abdomen')){target=name==='abdomen_y'?-.08:name==='abdomen_x'?-.04*ref.sign*ref.full:0;weight=name==='abdomen_x'?3:.8}
-      if(j.a>=15){target=name.endsWith('elbow')?-.22:0;weight=2;kp=100}
+      if(j.a>=15){
+        target=name.endsWith('elbow')?-.22:0;weight=2;kp=100;
+        // Abduct the pulled arm instead of leaning farther away from it.
+        if((a.support===7&&j.a>=18)||(a.support===10&&j.a<18)){
+          target+=ref.full*(name.endsWith('elbow')?-.2:-ref.sign*(name.endsWith('1') ? .22 : .14));
+        }
+      }
       t.joint(j.v,kp*(target-q)-2*Math.sqrt(kp)*dv,weight);
       // Avoid adduction stops and knee singularities during reaching. The
       // barrier is an acceleration objective, never a state projection.
+      if(name.endsWith('ankle_y')){
+        const safe=m.jnt_range[2*j.j]+.06;
+        const near=smooth((safe-q-.08*dv)/.06);
+        if(near>0)t.joint(j.v,400*(safe-q)-40*dv,5*near);
+      }
       if(name.endsWith('hip_x')||name.endsWith('knee')){
-        const safe=name.endsWith('hip_x')?.04:-.20;
+        const safe=name.endsWith('hip_x') ? .04 : -.20;
         const near=smooth((q+.08*dv-safe)/(safe>0?.035:.14));
         if(near>0)t.joint(j.v,400*(safe-q)-40*dv,5*near);
       }
@@ -281,14 +292,20 @@ export class Recovery {
     for(let i=0;i<N;i++)b[i]+=d.qfrc_bias[i]-d.qfrc_passive[i];
     const g=G.GetView();g.fill(0);
     if(p.grab)mj.mj_applyFT(m,d,f,[0,0,0],p.worldPoint(p.grab.body,p.grab.local),p.grab.body,G);
-    for(let i=0;i<N;i++)b[i]-=g[i]*(i>=21?.6:1);
+    for(let i=0;i<N;i++)b[i]-=g[i]*(i>=21 ? .6 : 1);
     // Unactuated floating-base equations give the required ground wrench.
     // Allocate its vertical load at the foot centers and its yaw via friction.
     const F=vec(b),root=origin(p,1),mat=d.xmat;
     const torque=sum(cross(root,F),[0,1,2].map(k=>mat[9+3*k]*b[3]+mat[10+3*k]*b[4]+mat[11+3*k]*b[5]));
     const z=Math.max(50,F[2]),cop=[-torque[1]/z,torque[0]/z,0];
-    const y0=feet[0][1]-.01+.017*ref.full,y1=feet[1][1]+.01-.017*ref.full;
-    const left=clamp((cop[1]-y0)/Math.max(.08,y1-y0),0,1);
+    const recoverLoad=a.phase==='Pose'?smooth(((p.steps-a.since)*p.dt-.28)/.2):a.phase==='Retour'?1:0;
+    const inset=.017*ref.full*(1-recoverLoad);
+    const y0=feet[0][1]-.01+inset,y1=feet[1][1]+.01-inset;
+    // The desired wrench on the newly landed foot must not vanish when
+    // torso angular momentum changes during straightening. This is a soft
+    // torque objective. The contact solver remains free to separate or slip.
+    const retain=a.phase==='Retour' && a.landed>=40&&p.grab ? .09 : 0;
+    const left=clamp((cop[1]-y0)/Math.max(.08,y1-y0),a.support===7?retain:0,a.support===10?1-retain:1);
     const yaw=torque[2]-cross(cop,F)[2];
     const couple=clamp(yaw/Math.max(.08,y1-y0),-z*Math.min(left,1-left)*.55,z*Math.min(left,1-left)*.55);
     g.fill(0);

@@ -11,13 +11,16 @@ import {readGroundReactions} from './pull-native-horizon.mjs';
 import {romMargins} from './pull-horizon-contract.mjs';
 import {auditEuler} from './reprise-numeric.mjs';
 
-const [out,mode='balance',amount='.25',side='L',prep='10',duration='6',resume]=process.argv.slice(2);
+const [out,mode='balance',amount='.25',side='L',prep='10',duration='6',input]=process.argv.slice(2);
+const resume=input==='-'?null:input;
 const start=800*Number(prep), end=start+800*Number(duration), amp=Number(amount);
 const support=side==='L'?7:10, free=17-support, hand=side==='L'?16:13, s=support===7?-1:1;
 const short=start<8000;
 assert(out && ['balance','recovery'].includes(mode) && ['L','R'].includes(side));
 assert(Number.isInteger(end)&&Number.isInteger(start)&&start>=1600&&end>start&&end<=(short?6400:12800));
 assert(amp>=0&&amp<=2);
+const releaseAt=process.argv[9]===undefined?3040:Math.round(Number(process.argv[9])*800);
+assert(Number.isInteger(releaseAt)&&releaseAt>=400&&releaseAt<=3040);
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const sources=Object.fromEntries(['scripts/reprise-run.mjs','scripts/reprise-numeric.mjs','web/mujoco/recovery.js','web/dist/engine.js','web/dist/vendor/mujoco.wasm','web/dist/humanoid.xml']
  .map(f=>[f,sha(fs.readFileSync(f))]));
@@ -38,6 +41,7 @@ let ref=null,controller=null;
 p.setMode('balance');
 if(mode==='recovery')controller=new ctl.Recovery(p);
 config.tolerance=m.opt.tolerance;
+if(releaseAt!==3040)config.releaseAt=releaseAt;
 const shot=()=>({config,steps:p.steps,native:encode(nativeState(p,spec)),grab:p.grab,ref,previousCom:p.previousCom,
  reactions:p.reactions,fallen:p.fallen,controller:controller?.memory});
 if(resume){
@@ -112,8 +116,8 @@ try{
    ref={point,foot:x.foot,com:x.c};
    if(amp)p.beginGrab(hand,point);
   }
-  if(n>=0 && n<3040 && amp)p.moveGrab([ref.point[0]+amp*smooth(n/400),...ref.point.slice(1)]);
-  if(n===3040)p.release();
+  if(n>=0 && n<releaseAt && amp)p.moveGrab([ref.point[0]+amp*smooth(n/400),...ref.point.slice(1)]);
+  if(n===releaseAt)p.release();
   pre={time:d.time,qpos:[...d.qpos],qvel:[...d.qvel]};
   beforeFoot=x;
   if(controller)controller.step(inspect);else {p.step();inspect();ctl.syncKinematics(p)}
@@ -165,7 +169,7 @@ try{
    }else if(!flight){delete ledger.takeoff;travel=0}
    receive=flight&&F>30?receive+1:0;
    if(receive===40)ledger.touchdown??={n,travel};
-   stable=n>=3040 && L>30&&F>30&&a.tilt<.2&&Math.hypot(...a.v)<.03?stable+1:0;
+   stable=n>=releaseAt && L>30&&F>30&&a.tilt<.2&&Math.hypot(...a.v)<.03?stable+1:0;
   }
   const row={...a,t:pre.time,unassisted:true,external:Array.from(d.xfrc_applied.slice(6*hand,6*hand+6)),
    nextROM:rom,joint,q:pre.qpos,dq:pre.qvel,ctrl:[...d.ctrl],torque:[...d.qfrc_actuator],points:reaction.points,
