@@ -1,0 +1,111 @@
+// Built handlers and real local MuJoCo assets. No animation frame is executed.
+// The ground reactions below are synthetic UI cases, not simulation results.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { Physics } from '../web/dist/engine.js';
+
+const root=new URL('../web/dist/', import.meta.url);
+const html=await readFile(new URL('index.html',root),'utf8');
+
+test('interactive session on the packaged app, zero integrated steps',async t=>{
+  const elements=new Map();
+  for(const [,id] of html.matchAll(/\bid="([^"]+)"/g)){
+    assert(!elements.has(id), 'duplicate ID '+id);
+    elements.set(id,{textContent:'',hidden:false,disabled:false,addEventListener(){},getContext(){},
+      classList:{add(){},remove(){}}});
+  }
+  const el=id=>elements.get(id);
+  const win={addEventListener(){}},footer={};
+  const doc={documentElement:{dataset:{getup:'known-entry'}},body:{classList:{add(){}}},
+    querySelector:s=>s==='footer'?footer:el(s.slice(1)),addEventListener(){}};
+  const globals={window:win,document:doc,location:new URL('http://127.0.0.1/'),requestAnimationFrame:()=>0};
+  for(const [name,value] of Object.entries(globals)){
+    const old=Object.getOwnPropertyDescriptor(globalThis,name);
+    Object.defineProperty(globalThis,name,{value,configurable:true});
+    t.after(()=>old?Object.defineProperty(globalThis,name,old):delete globalThis[name]);
+  }
+  let missingAsset=false;
+  t.mock.method(globalThis,'fetch',async input=>{
+    const url=new URL(input,root);
+    assert(url.href.startsWith(root.href));
+    if(missingAsset&&url.pathname.endsWith('/student.bin'))return new Response(null,{status:404});
+    return new Response(await readFile(url));
+  });
+  const create=t.mock.method(Physics,'create');
+  el('mode').value='passive';
+  await import('../web/dist/app.js');
+  const physics=await create.mock.calls[0].result;
+  const state=()=>win.__lhMujoco.state;
+  const reset=()=>el('reset').onclick();
+  const start=()=>el('getup-start').onclick();
+  const mode=()=>el('mode').onchange();
+
+  await t.test('a mode is not evidence of support, loads use the anatomical sides',()=>{
+    assert.equal(physics.names[7],'right_foot');
+    assert.equal(physics.names[10],'left_foot');
+    el('mode').value='balance';mode();
+    assert(el('foot-loads').hidden);
+    for(const [loads,label,left,right] of [
+      [{7:4,10:250},'Deux pieds','250 N','4 N'],
+      [{7:2.99,10:3},'Pied gauche','3 N','< 3 N'],
+      [{7:155.7},'Pied droit','0 N','156 N'],
+      [{},'Pieds déchargés','0 N','0 N'],
+      [{7:11,10:22,1:3},'Autre appui','22 N','11 N']
+    ]){
+      physics.reactions={atTime:1,normalLoads:Object.freeze(loads)};
+      mode();
+      assert(!el('foot-loads').hidden);
+      assert.equal(el('support').textContent,label);
+      assert.equal(el('left-load').textContent,left);
+      assert.equal(el('right-load').textContent,right);
+    }
+    physics.reactions={atTime:1,normalLoads:{7:NaN}};mode();
+    assert(el('foot-loads').hidden);
+    reset();
+    assert(el('foot-loads').hidden);
+    assert.equal(state().steps,0);
+  });
+
+  await t.test('asset error requires an explicit reset, then retry is available',async()=>{
+    missingAsset=true;
+    await start();
+    assert(state().failed&&state().paused);
+    assert(el('getup-start').disabled);
+    assert(!el('error').hidden);
+    reset();missingAsset=false;
+    assert(!el('getup-start').disabled&&el('error').hidden);
+    assert.equal(state().time,0);
+  });
+
+  await t.test('reset clears the old report and allows a second start, never auto-starts',async()=>{
+    for(let i=0;i<2;i++){
+      const load=start();
+      assert(el('getup-start').disabled&&el('reset').disabled);
+      await load;
+      assert(!state().failed,el('error').textContent);
+      assert.equal(state().getup.phase,'passive-fall');
+      assert(!el('getup-result').hidden&&el('getup-start').disabled);
+      assert.equal(state().steps,0);
+      reset();
+      assert(state().paused&&state().getup===null);
+      assert.equal(state().mode,'balance');
+      assert.equal(state().time,0);
+      assert.equal(state().steps,0);
+      assert(!el('getup-start').disabled&&el('getup-continue').disabled);
+      for(const id of ['getup-previous','getup-result']){
+        assert(el(id).hidden);
+        assert.equal(el(id).textContent,'');
+      }
+    }
+  });
+
+  await t.test('instrumented runs retain their one-shot lock',async()=>{
+    let starts=0;
+    win.__lhGetupAudit=({kind})=>{if(kind==='start')starts++;};
+    await start();reset();await start();
+    assert.equal(starts,1);
+    assert(el('getup-start').disabled);
+    assert(state().paused&&state().steps===0);
+  });
+});

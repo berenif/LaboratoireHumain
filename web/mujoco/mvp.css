@@ -61,3 +61,15 @@ button,select,summary{min-height:44px;min-width:44px}
 
 /* Progress notice follows the primary actions; it never covers the scene. */
 #getup-panel .progress-note{margin:10px 0;padding:10px 12px;border-left:3px solid #9a753f;background:#eee9dd;border-radius:0 6px 6px 0;color:#35473f;font-size:12px;line-height:1.55}
+
+.scene-help[hidden]{display:none}
+#scene-hint,#foot-loads{font-size:.875rem;line-height:1.35;color:#24423a;background:#faf9f1eb}
+#foot-loads{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+#foot-loads[hidden]{display:none}
+#foot-loads span{white-space:nowrap}
+#foot-loads span:last-child{text-align:right}
+#foot-loads abbr{font-weight:600;text-decoration:none;color:#47675d}
+#support{text-align:center}
+@media(max-width:420px),(max-height:500px){
+ #scene-hint,#foot-loads{font-size:.8125rem;padding:6px 8px;bottom:7px;left:7px;right:7px}
+}

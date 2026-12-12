@@ -18,7 +18,56 @@ function draw(){const ratio=Math.min(devicePixelRatio,2),w=Math.round(canvas.cli
  for(const p of parts){const a=project([p.a[0],p.a[1],.001]),b=project([p.b[0],p.b[1],.001]);line(a,b,'#8b998833',p.r*1.7);}
  parts.sort((a,b)=>b.depth-a.depth);for(const p of parts){const active=physics.grab?.body===p.body;line(p.pa,p.pb,'#31554e',p.r*2+2*ratio);const color=active?'#e6b471':p.name.includes('head')?'#d8cbb1':p.name.includes('foot')?'#6d9481':'#a0c8bb';line(p.pa,p.pb,color,p.r*2);if(Math.hypot(p.pa.x-p.pb.x,p.pa.y-p.pb.y)<.1){ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.pa.x,p.pa.y,p.r,0,Math.PI*2);ctx.fill();}}
  if(physics.grab){const a=project(physics.worldPoint(physics.grab.body,physics.grab.local)),b=project(physics.grab.target);line(a,b,'#b96e39',2*ratio);ctx.strokeStyle='#b96e39';ctx.beginPath();ctx.arc(b.x,b.y,5*ratio,0,Math.PI*2);ctx.stroke();}}
-function refresh(){if(!physics)return;refreshGetup();$('#pause').textContent=paused?'Démarrer / reprendre':'Pause';$('#status').textContent=getup?(getup.done?'Essai GetUp terminé · en pause':paused?'Essai GetUp · en pause':getup.phase==='passive-fall'?'Essai GetUp · chute passive':getup.phase==='SLOW-moving'?'Essai GetUp · relevage':'Essai GetUp · réception / observation'):failed?'Simulation arrêtée':physics.grab?'Membre saisi':paused?'En pause':physics.fallen?'Chute · commande relâchée':physics.mode==='balance'?'Équilibre · double appui':'Passif';$('#time').textContent=physics.data.time.toFixed(2)+' s';$('#contacts').textContent=physics.data.ncon;$('#force').textContent=physics.lastForce.toFixed(0)+' N';}
+function statusText(){
+ if(failed)return 'Simulation arrêtée';
+ if(getupLoading)return 'Chargement GetUp…';
+ if(getup){
+  const name=getup.continuation?'Suite SLOW':'Essai GetUp';
+  if(getup.done)return name+' · terminé en pause';
+  if(paused)return name+' · en pause';
+  if(getup.continuation)return 'Suite SLOW · observation';
+  return getup.phase==='passive-fall'?'Essai GetUp · chute passive':
+   getup.phase==='SLOW-moving'?'Essai GetUp · relevage':'Essai GetUp · réception';
+ }
+ if(paused)return physics.grab?'En pause · démarrez avant de tirer':'En pause';
+ if(physics.grab)return 'Membre saisi';
+ if(physics.fallen)return 'Chute · commande relâchée';
+ return physics.mode==='balance'?'Commande équilibre':'Passif';
+}
+
+// Last solved ground reactions. A mode, a geometric contact or an unloaded
+// foot alone cannot establish balance, flight or a successful step.
+const loadsPanel=$('#foot-loads'),loadHint=$('#scene-hint');
+const leftLoad=$('#left-load'),rightLoad=$('#right-load'),support=$('#support');
+const forceLabel=f=>f>0&&f<3?'< 3 N':Math.round(f)+' N';
+function refreshLoads(){
+ const {normalLoads:loads,atTime}=physics.reactions;
+ const measured=atTime>0&&Number.isFinite(atTime);
+ const available=measured&&!failed&&Object.values(loads).every(f=>Number.isFinite(f)&&f>=0);
+ loadsPanel.hidden=!available;
+ loadHint.hidden=measured||failed||getupLoading;
+ if(!available)return;
+ // Same 3 N display threshold and body IDs as the GetUp observer.
+ const left=loads[10]??0,right=loads[7]??0;
+ const other=Object.entries(loads).some(([id,f])=>id!=='7'&&id!=='10'&&f>=3);
+ const label=other?'Autre appui':left>=3&&right>=3?'Deux pieds':
+  left>=3?'Pied gauche':right>=3?'Pied droit':'Pieds déchargés';
+ const leftText=forceLabel(left),rightText=forceLabel(right);
+ if(leftLoad.textContent!==leftText)leftLoad.textContent=leftText;
+ if(rightLoad.textContent!==rightText)rightLoad.textContent=rightText;
+ if(support.textContent!==label)support.textContent=label;
+}
+function refresh(){
+ if(!physics)return;
+ refreshGetup();
+ refreshLoads();
+ $('#pause').textContent=paused?'Démarrer / reprendre':'Pause';
+ const status=statusText();
+ if($('#status').textContent!==status)$('#status').textContent=status;
+ $('#time').textContent=physics.data.time.toFixed(2)+' s';
+ $('#contacts').textContent=physics.data.ncon;
+ $('#force').textContent=physics.lastForce.toFixed(0)+' N';
+}
 function fail(e){if(getup&&!getup.done)getup.finish('Erreur — arrêt de l’essai : '+String(e));failed=true;paused=true;physics?.release();$('#error').hidden=false;$('#error').textContent=String(e);refresh();}
 function release(){if(pointer&&canvas.hasPointerCapture(pointer.id))canvas.releasePointerCapture(pointer.id);pointer=null;physics?.release();canvas.classList.remove('grabbing');}
 function xy(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height];}
@@ -32,7 +81,25 @@ $('#pause').onclick=()=>{if(!physics||failed||getupLoading||getupBusy||getup?.do
 $('#mode').onchange=()=>{if(physics&&!getup&&!getupLoading){physics.setMode($('#mode').value);refresh();}};
 $('#small-push').onclick=()=>{if(!physics||failed||getup||getupLoading)return;physics.smallPush($('#push-direction').value);paused=false;refresh();};
 $('#push').onclick=()=>{if(!physics||failed||getup||getupLoading)return;physics.pushBody();paused=false;refresh();};
-$('#reset').onclick=()=>{if(!physics||getupBusy||getupLoading)return;if(getup){if(!getup.done)getup.finish('Arrêt demandé — retour au MVP');getup.dispose();getup=null;physics.model.opt.timestep=.00125;}release();physics.setMode($('#mode').value);physics.reset();paused=true;failed=false;accumulator=0;$('#error').hidden=true;refresh();};
+$('#reset').onclick=()=>{
+ if(!physics||getupBusy||getupLoading)return;
+ if(getup){
+  if(!getup.done)getup.finish('Arrêt demandé — retour au MVP');
+  getup.dispose();getup=null;physics.model.opt.timestep=.00125;
+ }
+ release();physics.setMode($('#mode').value);physics.reset();
+ paused=true;failed=false;accumulator=0;
+ // An explicit reset starts a new interactive session. Audit runs and
+ // checkpoint restores keep their one-shot guards and recorded reports.
+ if(!window.__lhGetupAudit&&!checkpointContinuation){
+  getupStarted=false;getupContinuationStarted=false;
+  for(const id of ['getup-previous','getup-result']){
+   const output=$('#'+id);output.hidden=true;output.textContent='';
+  }
+ }
+ $('#error').hidden=true;$('#error').textContent='';
+ refresh();
+};
 window.addEventListener('blur',()=>{release();paused=true;accumulator=0;refresh();});document.addEventListener('visibilitychange',()=>{if(document.hidden){release();paused=true;accumulator=0;refresh();}});
 window.addEventListener('keydown',e=>{if(e.target.matches('input,select,button'))return;if(e.code==='Space'){e.preventDefault();$('#pause').click();}if(e.code==='KeyP')$('#push').click();if(e.code==='KeyR')$('#reset').click();});
 // During the local cycle, this is the ONLY stepping path. Physics.step()/balance
@@ -61,10 +128,11 @@ try{physics=await Physics.create();for(const id of ['pause','push','small-push',
 window.__lhMujoco={get state(){return physics?{...physics.state(),paused,failed,camera:{yaw,pitch,zoom},geometries:physics.geometries(),getup:getup?.summary()||null,screen:parts.map(p=>({body:p.body,name:p.name,x:(p.pa.x+p.pb.x)/2/canvas.width*canvas.clientWidth,y:(p.pa.y+p.pb.y)/2/canvas.height*canvas.clientHeight}))}:null;}};
 
 function refreshGetup(){
- const locked=!!getup||getupLoading;
+ const locked=!!getup||getupLoading||failed;
+ $('#getup-start').disabled=locked||getupBusy||getupStarted||checkpointContinuation;
  for(const id of ['mode','push','small-push','push-direction'])$('#'+id).disabled=locked;
- $('#reset').disabled=getupBusy||getupLoading;$('#pause').disabled=getupBusy||getupLoading||!!getup?.done;
- $('#getup-continue').disabled=getupContinuationStarted||getupBusy||getupLoading||!(checkpointContinuation&&!getup||getup?.done&&!getup.continuation&&getup.summary().observedHold);
+ $('#reset').disabled=getupBusy||getupLoading;$('#pause').disabled=failed||getupBusy||getupLoading||!!getup?.done;
+ $('#getup-continue').disabled=failed||getupContinuationStarted||getupBusy||getupLoading||!(checkpointContinuation&&!getup||getup?.done&&!getup.continuation&&getup.summary().observedHold);
  if(!getup)return;
  const s=getup.summary(),o=s.last,labels={'passive-fall':'Chute passive','SLOW-moving':'Relevage SLOW','SLOW-holding':'Réception et observation','SLOW-continuation':'Continuation SLOW · maintien et poussée prévue'};
  $('#getup-result').hidden=false;
@@ -80,8 +148,8 @@ if(localGetup){
  $('#getup-panel').hidden=false;
  if(checkpointContinuation){$('#getup-start').disabled=true;$('#getup-continue').textContent='Restaurer la fin enregistrée puis continuer SLOW';}
  $('#getup-start').onclick=async()=>{
-  if(!physics||checkpointContinuation||getupStarted||getupBusy||getupLoading)return;
-  paused=true;release();getupLoading=true;$('#getup-start').disabled=true;
+  if(!physics||failed||getup||checkpointContinuation||getupStarted||getupBusy||getupLoading)return;
+  paused=true;release();getupLoading=true;refresh();
   try{
    getupModule=await import('./local-getup/cycle.js');
    const assets=await getupModule.loadCycleAssets(getupAssets);
@@ -93,8 +161,8 @@ if(localGetup){
   }catch(e){fail(e);}finally{getupLoading=false;refresh();}
  };
  $('#getup-continue').onclick=async()=>{
-  if(!physics||getupContinuationStarted||getupBusy||getupLoading||!(checkpointContinuation&&!getup||getup?.done&&!getup.continuation&&getup.summary().observedHold))return;
-  paused=true;release();getupLoading=true;$('#getup-continue').disabled=true;
+  if(!physics||failed||getupContinuationStarted||getupBusy||getupLoading||!(checkpointContinuation&&!getup||getup?.done&&!getup.continuation&&getup.summary().observedHold))return;
+  paused=true;release();getupLoading=true;refresh();
   try{
    const {SlowContinuation,loadFinalCheckpoint,FINAL_STATE_SHA}=await import('./local-getup/continuation.js');
    let assets=getup?.assets,checkpoint=null,nextPhysics=physics;

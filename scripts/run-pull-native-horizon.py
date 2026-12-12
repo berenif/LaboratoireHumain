@@ -83,7 +83,7 @@ def tests():
 def run(out, setup_repair_of=None):
     assert not out.exists(), 'Refuse existing campaign; no duplicate/restart'
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip() == 'e066a3b8557f82ab2ed81f9b9380b0a4f86dab50'
-    additions = ['scripts/pull-native-horizon.mjs', 'scripts/evaluate-pull-native-horizon.mjs', 'scripts/run-pull-native-horizon.py', 'scripts/pull-horizon-contract.mjs']
+    additions = ['scripts/pull-native-horizon.mjs', 'scripts/evaluate-pull-native-horizon.mjs', 'scripts/run-pull-native-horizon.py', 'scripts/pull-horizon-contract.mjs', 'scripts/pull-step-restoration.mjs']
     before = int(subprocess.check_output(['du', '-sx', '-B1', '/workspace']).split()[0])-419647488+13123543
     assert before+500000 < 1530000000
     if setup_repair_of:

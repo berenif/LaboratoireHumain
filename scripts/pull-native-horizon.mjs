@@ -15,6 +15,33 @@ export function grabInput(p,cp){
  if(norm(force)>180)force=mul(force,180/norm(force));const blend=smooth((p.steps-g.bridge.startStep)/20);force=force.map((x,i)=>(1-blend)*g.bridge.from[i]+blend*x);
  return {point,force,velocity,target:g.target.slice(),blend,bodyCOM:Array.from(p.data.xipos.slice(45,48))};
 }
+// Offline only. The playable engine intentionally aggregates by body.
+// A non-foot guard needs each contact, with the original 4f02fe2 convention:
+// forces on the body (not the floor) in world axes, at the pre-step solve time.
+export function readGroundReactions({data,model,mj,contactBuffer},atTime){
+ const normalLoads={},supportedBodies=[],points=[];
+ const contacts=data.contact;
+ try{
+  for(let i=0;i<data.ncon;i++){
+   const c=contacts.get(i);
+   try{
+    const a=model.geom_bodyid[c.geom1],b=model.geom_bodyid[c.geom2];
+    if(a!==0&&b!==0)continue;
+    const body=a||b,sign=a===0?1:-1;
+    mj.mj_contactForce(model,data,i,contactBuffer);
+    const f=contactBuffer.GetView(),load=f[0];
+    normalLoads[body]=(normalLoads[body]??0)+load;
+    if(load>.1&&!supportedBodies.includes(body))supportedBodies.push(body);
+    if(load===0)continue;
+    const frame=c.frame;
+    points.push({body,position:Array.from(c.pos),normal:Array.from(frame.slice(0,3),v=>sign*v),
+     load,forceWorld:[0,1,2].map(k=>sign*(frame[k]*f[0]+frame[k+3]*f[1]+frame[k+6]*f[2])),
+     friction:Array.from(c.friction),dim:c.dim});
+   }finally{c.delete();}
+  }
+ }finally{contacts.delete();}
+ return {normalLoads,supportedBodies,points,atTime};
+}
 export function terminal(initial,last,Rg){
  const worldGain=initial.com[1]-last.com[1],relativeGain=initial.relative[1]-last.relative[1],omega=norm(last.omega);
  const rows=[['world progress5mm',(worldGain-.005)/.005],['relative progress5mm',(relativeGain-.005)/.005],['world lateral velocity reversed',-last.velocity[1]/.05],['relative lateral velocity reversed',-last.relativeVelocity[1]/.05],['torso tilt no greater than entry',(initial.tilt-last.tilt)/(20*Math.PI/180)],['torso angular speed<=.2',(.2-omega)/.2]];
