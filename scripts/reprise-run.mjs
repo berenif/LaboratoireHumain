@@ -42,11 +42,20 @@ const shot=()=>({config,steps:p.steps,native:encode(nativeState(p,spec)),grab:p.
  reactions:p.reactions,fallen:p.fallen,controller:controller?.memory});
 if(resume){
  const cp=JSON.parse(gunzipSync(fs.readFileSync(resume)));
+ // V01–V06 saved all integration values but the first reader refreshed
+ // FK alone. Recognize only that exact writer and pin every dynamics input.
+ const writer=cp.config.sources['scripts/reprise-run.mjs'];
+ if(writer==='270bf3fb3330ee1201f57051fe4825e6e85fae7d8f54cb393a9834fba7471111'){
+   ledger.legacyWriter=writer;
+   cp.config.sources['scripts/reprise-run.mjs']=sources['scripts/reprise-run.mjs'];
+ }
  assert.deepEqual(cp.config,config);
+ ledger.resumeSHA=sha(fs.readFileSync(resume));
  mj.mj_setState(m,d,decode(cp.native),spec);
  Object.assign(p,{steps:cp.steps,grab:cp.grab,previousCom:cp.previousCom,reactions:cp.reactions,fallen:cp.fallen});
  ref=cp.ref;if(controller)controller.memory=cp.controller;
- ctl.syncKinematics(p);assert.equal(shot().native,cp.native);
+ if(controller)controller.refresh([]);else ctl.syncKinematics(p);
+ assert.equal(shot().native,cp.native);
 }
 fs.mkdirSync(out);save('ledger.json',ledger);
 fs.copyFileSync('web/mujoco/recovery.js',out+'/controller.js');
@@ -116,7 +125,7 @@ try{
   const a=beforeFoot;Object.assign(a,{L,F,force,phase});
   if(n>=-40)flux[n]=a;
   x=pose();flux[n+1]=x;
-  if(n>=0 && trigger===null && force[0]>8 && force[0]>Math.abs(force[1]) &&
+  if(!resume && n>=0 && trigger===null && force[0]>8 && force[0]>Math.abs(force[1]) &&
     (a.v[0]>.02||a.c[0]-ref.com[0]+a.v[0]*Math.sqrt(a.c[2]/9.81)>.008))trigger=n;
   let rom=Infinity,joint;
   for(const j of p.joints){
@@ -169,7 +178,7 @@ try{
  }
  flush();
  const transfer=trigger!==null?windowReport(trigger):null;
- const result={live:ledger.live,predictions:0,mode,amp,side,trigger,events,failures,transfer,fixed:windowReport(240),
+ const result={partial:!!resume,live:ledger.live,predictions:0,mode,amp,side,trigger,events,failures,transfer,fixed:windowReport(240),
   maxTilt,maxDrift,minROMdeg:minROM*180/Math.PI,minJoint,peakForce,maxLoad,minLoad,maxClearMM:maxClear*1000,
   launching,flight,advanceMM:travel*1000,landing:ledger.touchdown,stable,finalSpeed:Math.hypot(...x.v),fallen:p.fallen,
   qualified:!short&&!resume&&Object.keys(failures).length===0,elapsed:(performance.now()-t0)/1000,audits,

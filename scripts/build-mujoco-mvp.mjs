@@ -10,7 +10,7 @@ try{
  await rename('web/dist/pull-step.js','web/proofs/build-preserved/pull-step-'+hash+'.js');
 }catch(e){if(e.code!=='ENOENT')throw e;}
 const out='web/dist';await mkdir(out+'/vendor',{recursive:true});
-for(const f of ['index.html','app.js','engine.js','mvp.css','LICENSE-MuJoCo.txt'])await copyFile('web/mujoco/'+f,out+'/'+f);
+for(const f of ['index.html','app.js','engine.js','recovery.js','mvp.css','LICENSE-MuJoCo.txt'])await copyFile('web/mujoco/'+f,out+'/'+f);
 await copyFile('rust/browser/app.css',out+'/app.css');
 for(const f of ['mujoco.js','mujoco.wasm'])await copyFile('node_modules/@mujoco/mujoco/'+f,out+'/vendor/'+f);
 // Only presentation includes/materials are removed. Body/joint/actuator,

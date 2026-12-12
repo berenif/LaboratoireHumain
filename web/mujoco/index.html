@@ -1,12 +1,23 @@
 <!doctype html><html lang="fr" data-getup="known-entry"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laboratoire Humain · MuJoCo</title><link rel="icon" href="data:,"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="mvp.css"></head><body>
 <header class="topbar"><div class="brand"><span class="brand-mark">lh.</span><b>Laboratoire Humain</b></div><span class="preview-tag">MVP · MuJoCo</span></header>
 <main class="workspace"><aside class="panel"><p class="eyebrow">EXPÉRIENCE PHYSIQUE</p><h1>Le corps,<br>en mouvement.</h1><p class="intro">Démarrez, tirez sur un membre, puis relâchez. Le mannequin réagit avec son poids et ses articulations.</p>
-<div class="playback-controls" aria-label="Lecture et caméra"><button id="pause" class="primary" disabled>Démarrer</button><div class="view-controls"><h2>Caméra</h2><button id="camera-reset">Recentrer</button><p>Glisser sur le fond : tourner<br>Molette ou boutons : zoomer</p><button id="zoom-in" aria-label="Zoom avant">+</button><button id="zoom-out" aria-label="Zoom arrière">−</button></div></div>
+<div class="command-strip">
+ <label for="mode">Commande articulaire</label>
+ <select id="mode" disabled>
+  <option value="passive">Passif</option>
+  <option value="balance">Équilibre</option>
+  <option value="recovery">Rattrapage · expérimental</option>
+ </select>
+ <label class="diagnostic-toggle"><input type="checkbox" id="diagnostic-toggle" aria-controls="diagnostic">Diagnostic</label>
+ <p id="recovery-tip" hidden>Attendez la station stable. Tirez une main cerclée de 25 cm vers la droite en 0,5 s. Maintenez jusqu’à la pose du pied, puis relâchez.</p>
+</div>
+<div class="playback-controls" aria-label="Lecture et caméra"><button id="pause" class="primary" disabled>Démarrer</button><div class="view-controls"><h2>Caméra</h2><button id="camera-reset">Recentrer</button><p>Glissez sur le fond pour tourner.<br>Zoomez avec la molette ou les boutons.</p><button id="zoom-in" aria-label="Zoom avant">+</button><button id="zoom-out" aria-label="Zoom arrière">−</button></div></div>
+<button id="trial" title="Depuis le départ, 10 s de station, traction à la main gauche puis relâchement. Interruption par Pause.">Essai de traction · 25 cm</button>
 <section id="getup-panel" class="controls" hidden>
 <h2>Essai GetUp · départ connu</h2>
 <p class="getup-warning">Départ connu uniquement : cet essai remplace la position <b>et les vitesses</b> actuelles par l’état enregistré.</p>
 <div class="getup-actions"><button id="getup-start">Essai GetUp</button><button id="getup-continue" disabled>Continuer SLOW · 5 s et une poussée</button></div>
-<p id="progress-note" class="progress-note"><b>Progrès expérimental</b> · Récupération des genoux validée sur le scénario testé. Transfert de poids et pas non validés. Le contrôleur de pas n’est pas utilisable en temps réel ; il reste hors de cette version jouable.</p>
+<p id="progress-note" class="progress-note"><b>Essai historique</b> · Récupération des genoux validée sur le scénario testé. Transfert de poids et pas non validés dans cet essai. Son optimiseur hors ligne n’est pas utilisable en temps réel. Le mode Rattrapage fait l’objet de tests distincts.</p>
 <output id="getup-previous" hidden></output>
 <output id="getup-result" aria-live="polite" hidden></output>
 <details id="getup-details"><summary>Déroulement et limites de l’essai</summary>
@@ -16,7 +27,7 @@
 <p>Caméra et pause disponibles. Traction, poussées et changement de commande suspendus pendant l’essai. « Recommencer » ferme le bilan et permet de refaire l’essai.</p>
 <p>Scénario expérimental : ne fonctionne pas depuis n’importe quelle chute. Le verdict historique af04325 reste FAIL ; les observations de ce nouvel essai sont distinctes.</p>
 </details></section>
-<div class="controls"><div class="control-heading"><h2>Simulation</h2></div><label for="mode">Commande articulaire</label><select id="mode"><option value="passive">Passif</option><option value="balance">Équilibre</option></select><button id="push" disabled>Pousser le torse</button><label for="push-direction">Petite poussée · 15 N / 150 ms</label><select id="push-direction"><option value="forward">Avant</option><option value="backward">Arrière</option><option value="lateral">Latérale</option></select><button id="small-push" disabled>Appliquer la petite poussée</button><button id="reset" disabled>Recommencer</button><p class="migration-note">Équilibre expérimental : activez-le puis démarrez. Attendez la stabilisation avant la petite poussée. Une traction forte peut faire tomber le corps ; recommencez ensuite. Aucun pas ni relevage automatique.</p></div>
+<div class="controls"><div class="control-heading"><h2>Simulation</h2></div><button id="push" disabled>Pousser le torse</button><label for="push-direction">Petite poussée · 15 N / 150 ms</label><select id="push-direction"><option value="forward">Avant</option><option value="backward">Arrière</option><option value="lateral">Latérale</option></select><button id="small-push" disabled>Appliquer la petite poussée</button><button id="reset" disabled>Recommencer</button><p class="migration-note">En mode Équilibre, attendez la stabilisation sur les deux pieds avant la petite poussée. Après une chute, utilisez « Recommencer ».</p></div>
 <div class="body-spec"><span><b>16</b> corps</span><span><b>21</b> articulations</span><span><b>40,84</b> kg</span></div></aside>
 <section class="scene" aria-label="Mannequin physique interactif"><div class="scene-top"><span class="live-dot"></span><span id="status" role="status">Chargement du moteur…</span><span class="backend">MuJoCo WASM</span></div><div id="viewport"><canvas id="simulation" tabindex="0" aria-label="Saisir un membre ; glisser sur le fond pour tourner la caméra"></canvas></div>
 <div class="scene-help" id="scene-hint">Démarrez, puis tirez sur un membre.</div>
@@ -26,4 +37,43 @@
  <span><abbr title="Pied droit">D</abbr> <b id="right-load"></b></span>
 </div>
 <div id="error" class="error-banner" hidden role="alert"></div></section>
-<section class="metrics"><div><span>TEMPS SIMULÉ</span><strong id="time">0,00 <small>s</small></strong></div><div><span>CONTACTS</span><strong id="contacts">0</strong></div><div><span>TRACTION</span><strong id="force">0 <small>N</small></strong></div></section></main><footer>Simulation expérimentale : équilibre limité au double appui. Relevage expérimental depuis un départ connu ; marche non intégrée.</footer><script type="module" src="app.js"></script></body></html>
+<div class="readout">
+ <section class="metrics"><div><span>TEMPS SIMULÉ</span><strong id="time">0,00 <small>s</small></strong></div><div><span>CONTACTS</span><strong id="contacts">0</strong></div><div><span>TRACTION</span><strong id="force">0 <small>N</small></strong></div></section>
+ <section id="diagnostic" hidden aria-label="Diagnostic de simulation">
+  <div class="diagnostic-motion">
+   <h2 id="phase">En attente</h2>
+   <div class="load-split"><span id="share-left">G —</span><span class="load-track" id="load-track" hidden><span id="load-bar"></span></span><span id="share-right">D —</span></div>
+   <p>Part des forces verticales sous les pieds</p>
+   <p id="target-foot"></p>
+  </div>
+  <div class="diagnostic-vectors">
+   <h2>Repère mondial · X / Y / Z</h2>
+   <dl>
+    <div><dt>Centre de masse · mm</dt><dd id="com">—</dd></div>
+    <div><dt>Vitesse · mm/s</dt><dd id="velocity">—</dd></div>
+    <div><dt>Traction · N</dt><dd id="traction-vector">—</dd></div>
+   </dl>
+  </div>
+  <figure id="support-figure" hidden>
+   <svg viewBox="0 0 160 92" id="support-map" role="img" aria-label="Polygone des contacts chargés, vu du dessus. Le point orange indique le centre de masse projeté.">
+    <path d="M7 46H153M80 5V87" stroke="#bfd1c8" stroke-dasharray="3 3"/>
+    <path id="support-hull" fill="#b9dfcd" stroke="#256758" stroke-width="1.6"/>
+    <path id="support-points" stroke="#174f45" stroke-width="4" stroke-linecap="round"/>
+    <circle id="support-com" r="4" fill="#b25218" stroke="#fffdf7"/>
+    <text x="144" y="41">+X</text><text x="85" y="12">+Y</text>
+    <path id="map-scale" stroke="#36574a" stroke-width="1.2"/><text x="7" y="78">10 cm</text>
+   </svg>
+   <figcaption>Appuis et <b>centre de masse</b></figcaption>
+  </figure>
+  <div class="diagnostic-perf">
+   <h2>Performances <small id="sample-window"></small></h2>
+   <dl>
+    <div><dt>Affichage</dt><dd id="fps">—</dd></div>
+    <div><dt>Physique et commande</dt><dd id="physics-ms">—</dd></div>
+    <div><dt id="hz-label">Commande</dt><dd id="hz">—</dd></div>
+    <div><dt>Temps simulé / réel</dt><dd id="ratio">—</dd></div>
+   </dl>
+  </div>
+ </section>
+</div>
+</main><footer>Simulation expérimentale. Le mannequin peut chuter. L’essai GetUp utilise un départ connu.</footer><script type="module" src="app.js"></script></body></html>
