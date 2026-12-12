@@ -79,7 +79,7 @@ function statusText(){
  }
  if(paused)return physics.grab?'En pause · démarrez avant de tirer':recovery?'Rattrapage · en pause':'En pause';
  if(trial&&physics.steps-trial.start<8000)return 'Station · traction à 10 s';
- if(recovery&&pointer?.type==='grab'){
+ if(recovery&&physics.grab&&pointer?.type==='grab'){
   const cm=100*Math.hypot(...sub(physics.grab.target,pointer.start));
   return recovery.state.phase+' · '+Math.round(cm)+' cm';
  }
@@ -147,7 +147,7 @@ function refreshDiagnostic(){
  const state=recovery?.state,loads=physics.reactions.normalLoads;
  const left=loads[10]??0,right=loads[7]??0;
  const share=!loadsPanel.hidden&&left+right>0?Math.round(100*left/(left+right)):null;
- put('phase',state?.phase||statusText());
+ put('phase',state?.event||state?.phase||statusText());
  put('share-left',share===null?'G —':'G '+share+' %');
  put('share-right',share===null?'D —':'D '+(100-share)+' %');
  $('#load-track').hidden=share===null;
@@ -226,7 +226,7 @@ function hit(x,y){
 }
 canvas.addEventListener('pointerdown',e=>{if(!physics||failed||getupLoading||trial||pointer||e.button>0)return;e.preventDefault();const [x,y]=xy(e),h=getup?null:hit(x,y);canvas.setPointerCapture(e.pointerId);canvas.classList.add('grabbing');if(h){const point=add(h.p.a,mul(sub(h.p.b,h.p.a),h.t));const toward=fromView([-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)]);const surface=recovery&&h.p.name.endsWith('_hand')?point:add(point,mul(toward,h.p.radius));physics.beginGrab(h.p.body,surface);pointer={id:e.pointerId,type:'grab',x,y,start:surface,scale:project(surface).scale};}else pointer={id:e.pointerId,type:'orbit',x,y};refresh();});
 canvas.addEventListener('pointermove',e=>{if(!pointer||e.pointerId!==pointer.id)return;const [x,y]=xy(e);if(pointer.type==='orbit'){yaw+=(x-pointer.x)*.008;pitch=Math.max(-.1,Math.min(1.1,pitch+(y-pointer.y)*.005));pointer.x=x;pointer.y=y;}else{const dx=(x-pointer.x)/pointer.scale,dy=-(y-pointer.y)/pointer.scale;const right=recovery&&yaw===.15?[1,0,0]:fromView([Math.cos(yaw),0,-Math.sin(yaw)]),up=fromView([-Math.sin(yaw)*Math.sin(pitch),Math.cos(pitch),-Math.cos(yaw)*Math.sin(pitch)]);physics.moveGrab(add(pointer.start,add(mul(right,dx),mul(up,dy))));}});
-for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{pointer=null;physics?.release();canvas.classList.remove('grabbing');refresh();});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{if(trial)return;pointer=null;physics?.release();canvas.classList.remove('grabbing');refresh();});
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(2.5,zoom*Math.exp(-e.deltaY*.001)));},{passive:false});
 function resetCamera(){yaw=recovery ? .15 : .65;pitch=.28;zoom=1;}
 function leaveRecovery(){
