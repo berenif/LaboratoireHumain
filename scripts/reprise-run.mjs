@@ -37,6 +37,7 @@ const ledger={config,resume:resume||null,live:0,predictions:0,cap:end,deadlineSe
 let ref=null,controller=null;
 p.setMode('balance');
 if(mode==='recovery')controller=new ctl.Recovery(p);
+config.tolerance=m.opt.tolerance;
 const shot=()=>({config,steps:p.steps,native:encode(nativeState(p,spec)),grab:p.grab,ref,previousCom:p.previousCom,
  reactions:p.reactions,fallen:p.fallen,controller:controller?.memory});
 if(resume){
@@ -72,7 +73,7 @@ function inspect(){
   check=auditEuler(p,pre);
   for(const [k,v] of Object.entries(check))if(typeof v==='number')audits[k]=Math.max(audits[k]??0,v);
   if(!check.passed){
-   if(!failures.numeric)save('numeric-fault.json.gz',{check,pre,post:shot(),acc:[...d.qacc],constraint:[...d.qfrc_constraint],reaction});
+   if(failures.numeric===undefined)save('numeric-fault.json.gz',{check,pre,post:shot(),acc:[...d.qacc],constraint:[...d.qfrc_constraint],reaction});
    fail('numeric');
   }
  }
@@ -96,7 +97,7 @@ function flush(){
 try{
  let x=pose();const offset=p.steps;
  while(p.steps<end){
-  const n=p.steps-start, name=controller?.memory?.phase??mode;
+  const n=p.steps-start;
   if(n===0){
    const point=ctl.origin(p,hand);
    ref={point,foot:x.foot,com:x.c};
@@ -149,15 +150,16 @@ try{
    if(unload===60&&!launching)launching=n;
    clear=a.clear>=.008&&F<1?clear+1:0;
    if(clear===40&&!flight&&launching!==null)flight=n;
-   if(F<1&&a.clear>0){
+   if(!ledger.touchdown&&F<1&&a.clear>0){
     if(!ledger.takeoff)ledger.takeoff={n,x:a.free[0]};
     travel=Math.max(travel,a.free[0]-ledger.takeoff.x);
-   }else if(!flight)delete ledger.takeoff;
+   }else if(!flight){delete ledger.takeoff;travel=0}
    receive=flight&&F>30?receive+1:0;
    if(receive===40)ledger.touchdown??={n,travel};
    stable=n>=3040 && L>30&&F>30&&a.tilt<.2&&Math.hypot(...a.v)<.03?stable+1:0;
   }
-  const row={...a,t:pre.time,rom,joint,q:pre.qpos,dq:pre.qvel,ctrl:[...d.ctrl],torque:[...d.qfrc_actuator],points:reaction.points,
+  const row={...a,t:pre.time,unassisted:true,external:Array.from(d.xfrc_applied.slice(6*hand,6*hand+6)),
+   nextROM:rom,joint,q:pre.qpos,dq:pre.qvel,ctrl:[...d.ctrl],torque:[...d.qfrc_actuator],points:reaction.points,
    grab:p.grab?{target:p.grab.target,point:p.grab.previous,local:p.grab.local}:null,check};
   if(!short||n%8===0)traces.push(row);
   if(n%80===0&&n>=-80)summaries.push([n,phase,...[a.c[0]*1000,a.c[1]*1000,a.v[1]*1000,L,F,a.tilt*57.296,a.omega,rom*57.296,a.clear*1000,force[0],a.free[0]*1000].map(v=>+v.toFixed(2)),joint]);
@@ -171,7 +173,7 @@ try{
   maxTilt,maxDrift,minROMdeg:minROM*180/Math.PI,minJoint,peakForce,maxLoad,minLoad,maxClearMM:maxClear*1000,
   launching,flight,advanceMM:travel*1000,landing:ledger.touchdown,stable,finalSpeed:Math.hypot(...x.v),fallen:p.fallen,
   qualified:!short&&!resume&&Object.keys(failures).length===0,elapsed:(performance.now()-t0)/1000,audits,
-  finalSHA:sha(shot().native)};
+  finalPose:x,finalSHA:sha(shot().native)};
  save('summary.json',result);save('samples.json',summaries);
  console.log(json(result));
  ledger.complete=true;
