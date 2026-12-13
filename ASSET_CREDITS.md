@@ -6,4 +6,4 @@ The active MVP uses the official Google DeepMind MuJoCo JavaScript/WASM package,
 
 The humanoid and environment geometry are procedural. Experimental recovery references and their source attribution are preserved in the dated reports under `docs/` and the provenance records alongside the Rust data. They do not establish physical qualification.
 
-Former React, Three.js, Vinext and JavaScript Rapier dependencies are available with the retired application in Git history.
+The current renderer uses [Three.js](https://threejs.org/) r180 (MIT). The interface uses [Inter](https://rsms.me/inter/) (SIL Open Font License 1.1) through Fontsource and [Lucide](https://lucide.dev/) icons (ISC and MIT). The build bundles the dependencies and license notices locally. The retired React, Vinext and JavaScript Rapier application remains in Git history.

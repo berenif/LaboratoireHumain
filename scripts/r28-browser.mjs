@@ -25,10 +25,10 @@ const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist'
 let browser,page;
 const state=()=>page.evaluate(()=>window.__lhMujoco.state);
 const photo=name=>page.screenshot({path:out+'/'+name+'.png'});
-const wait=t=>page.waitForFunction(t=>{const s=window.__lhMujoco.state;return s.time>=t||s.failed},t,{timeout:45000});
+const wait=t=>page.waitForFunction(t=>{const s=window.__lhMujoco.state;return s.time>=t||s.failed},t,{timeout:120000});
 const reset=async()=>{
   await page.click('#reset');
-  await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector('.panel').scrollTo(0,0)});
+  await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector('.scroll').scrollTo(0,0)});
   await page.waitForTimeout(100);
   const s=await state();
   assert(s.time===0&&s.paused&&!s.grab&&s.force===0&&!s.failed);
@@ -93,8 +93,11 @@ async function grab(body){
   await page.mouse.move(x,y);
   await page.mouse.down();
   const after=await state();
-  assert.equal(after.grab?.body,body);
-  return {x,y,scale:hand.scale,start:after.grab.target,body,camera:after.camera,t:after.time};
+  // Un clic sélectionne. Seul un glisser de plus de trois pixels applique la prise.
+  assert.equal(after.grab,null);
+  const down=await page.evaluate(()=>window.moves.findLast(e=>e.type==='pointerdown'));
+  assert(down.trusted);
+  return {x,y,scale:down.scale[body],start:down.origin[body],body,camera:after.camera,t:down.t};
 }
 async function release(){
   await page.mouse.up();
@@ -109,17 +112,23 @@ async function orbit(dx){
   await page.waitForTimeout(75);
 }
 async function probe(body,dx,dy){
+  await page.keyboard.down('Control');
   const g=await grab(body),{yaw,pitch}=g.camera;
+  await page.mouse.move(g.x+2,g.y);
+  assert.equal((await state()).grab,null);
   await page.mouse.move(g.x+dx,g.y+dy);
-  const s=await state(),events=await page.evaluate(()=>window.moves.slice(-2));
+  const s=await state(),events=await page.evaluate(()=>[window.moves.findLast(e=>e.type==='pointerdown'),window.moves.at(-1)]);
+  assert.equal(s.grab?.body,body);
+  assert(events.every(e=>e.trusted&&e.ctrl));
   const u=(events[1].x-events[0].x)/g.scale,v=-(events[1].y-events[0].y)/g.scale;
-  const right=mode==='recovery'&&yaw===.15?[1,0,0]:[Math.cos(yaw),Math.sin(yaw),0];
+  const right=[Math.cos(yaw),Math.sin(yaw),0];
   const up=[-Math.sin(yaw)*Math.sin(pitch),Math.cos(yaw)*Math.sin(pitch),Math.cos(pitch)];
   const expected=right.map((r,i)=>r*u+up[i]*v),actual=s.grab.target.map((z,i)=>z-g.start[i]);
   const error=Math.hypot(...expected.map((x,i)=>x-actual[i]));
   report.pointer.push({...g,events,expected,actual,error});
   await release();
-  assert(s.paused&&s.time===0&&error<.0002);
+  await page.keyboard.up('Control');
+  assert(s.paused&&s.time===0&&s.force===0&&error<.0002);
 }
 async function checkHands(){
   const initial=await state();
@@ -132,18 +141,19 @@ async function checkHands(){
 }
 async function pausedOnly(){
   const initial=await state();
-  assert.equal(initial.camera.yaw,mode==='r28'?0:.15);
+  assert.equal(initial.camera.yaw,.94);
   await probe(13,60,0);
   await photo('01-recentre');
   if(mode==='r28'){
     report.message=await page.evaluate(()=>({
       trial:document.querySelector('#trial').textContent,
-      tip:document.querySelector('#adaptive-tip').innerText,
-      choice:document.querySelector('#decision').textContent
+      tip:document.querySelector('#mode-note').innerText,
+      choice:document.querySelector('#progress').textContent
     }));
-    assert(report.message.choice&&report.message.choice===initial.recovery.decision);
+    assert(report.message.choice&&report.message.choice.startsWith(initial.recovery.decision));
     assert.match(report.message.trial,/R26/);
-    assert(await page.isVisible('#adaptive-tip')&&!await page.isVisible('#calibrated-tip'));
+    assert(await page.isVisible('#mode-note')&&await page.isVisible('#progress'));
+    assert.match(report.message.tip,/transfert/);
   }
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>window.scrollTo(0,0));
@@ -159,18 +169,21 @@ async function pausedOnly(){
 }
 async function drag(kind,body,amp){
   await reset();
+  // Le profil du côté tiré place la main testée devant la main opposée.
+  await page.selectOption('#view',body===16?'left':'side');
   const start=await observe();
   await page.click('#pause');
   await wait(10);
   assert.equal(await page.isEnabled('#trial'),false);
   const g=await grab(body);
-  assert.equal(g.camera.yaw,mode==='r28'?0:.15);
+  assert.equal(g.camera.yaw,body===16?Math.PI:0);
   for(let k=1;k<=30;k++){
     await wait(g.t+.5*k/30);
     const u=k/30;
-    await page.mouse.move(g.x+g.scale*amp*u*u*u*(10+u*(6*u-15)),g.y);
+    await page.mouse.move(g.x+(body===16?-1:1)*g.scale*amp*u*u*u*(10+u*(6*u-15)),g.y);
   }
   const ramp=await state();
+  assert.equal(ramp.grab?.body,body);
   if(kind==='ample') {await wait(g.t+.88);await photo(kind+'-transfert')}
   await wait(g.t+2.25);
   g.photoStart=(await state()).time-g.t;
@@ -178,11 +191,11 @@ async function drag(kind,body,amp){
   g.photoEnd=(await state()).time-g.t;
   if(mode==='r28'){
     const choice=await page.evaluate(()=>({
-      display:document.querySelector('#decision').textContent,
+      display:document.querySelector('#progress').textContent,
       selected:window.__lhMujoco.state.recovery.decision
     }));
     g.choice=choice;
-    assert(choice.selected&&choice.display===choice.selected);
+    assert(choice.selected&&choice.display.startsWith(choice.selected));
   }
   if(kind==='ample') {await wait(g.t+3.13);await photo(kind+'-reception')}
   await wait(g.t+3.8);
@@ -203,7 +216,8 @@ try{
     server.once('exit',code=>no(Error('Serveur arrêté '+code)));
   });
   assert.equal((await fetch(url)).status,200);
-  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true});
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,
+    args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   report.chromium=browser.version();
   page=await browser.newPage({viewport});
   page.on('pageerror',err=>report.errors.push(err.message));
@@ -218,23 +232,36 @@ try{
   const s=await state();
   report.initial={engine:s.engine,bodies:s.physicalBodies,actuators:s.actuators,paused:s.paused,mode:s.mode,time:s.time};
   assert.equal(s.engine,'MuJoCo 3.17.0');
-  assert(s.physicalBodies===16&&s.actuators===21&&s.time===0&&s.paused&&s.mode==='passive');
+  assert(s.physicalBodies===16&&s.actuators===21&&s.time===0&&s.paused&&s.mode==='balance');
+  assert.equal(await page.inputValue('#mode'),'r29');
+  await page.selectOption('#mode','passive');
+  assert.equal((await state()).mode,'passive');
   assert(await page.isEnabled('#trial'));
   assert(report.requests.some(x=>x.path.endsWith('.wasm')&&x.status===200&&x.type==='application/wasm'));
   await page.evaluate(()=>{
     window.moves=[];
     for(const type of ['pointerdown','pointermove','pointerup'])document.addEventListener(type,e=>{
-      window.moves.push({type,x:e.clientX,y:e.clientY,t:window.__lhMujoco.state.time,trusted:e.isTrusted});
+      const state=window.__lhMujoco.state;
+      const move={type,x:e.clientX,y:e.clientY,t:state.time,trusted:e.isTrusted,ctrl:e.ctrlKey};
+      if(type==='pointerdown'){
+        move.origin={};move.scale={};
+        for(const body of [13,16]){
+          move.origin[body]=state.geometries.find(g=>g.body===body).a;
+          move.scale[body]=state.screen.find(g=>g.body===body).scale;
+        }
+      }
+      window.moves.push(move);
     });
   });
   await photo('00-passif');
   if((mode==='recovery'||withTrial)&&!staticOnly){
     const start=await observe();
+    await page.click('#scenarios');
     await page.click('#trial');
     for(const [t,name] of [[9.7,'station'],[10.88,'transfert'],[12.25,'vol'],[13.13,'reception']]){
       await wait(t);await photo('calibre-'+name);
     }
-    await page.waitForFunction(()=>window.__lhMujoco.state.paused);
+    await page.waitForFunction(()=>window.__lhMujoco.state.paused,null,{timeout:120000});
     await photo('calibre-fin');
     const c=await finish('calibre',start);
     assert.equal(c.live,12800);
@@ -245,7 +272,9 @@ try{
   }
   if(mode!=='recovery'||staticOnly){
     await page.selectOption('#mode',mode);
-    await page.check('#diagnostic-toggle');
+    await page.click('[data-tab="analysis"]');
+    assert(await page.isVisible('#plot'));
+    await page.click('[data-tab="setup"]');
     await reset();
   }
   report.hands=await checkHands();

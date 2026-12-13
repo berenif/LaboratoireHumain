@@ -1,6 +1,8 @@
 # Architecture de la simulation MuJoCo
 
-L’[interface](../../web/mujoco/app.js) gère les entrées, la caméra, le rendu et le temps mural. Elle appelle une seule boucle physique par sous-pas. La cadence d’affichage ne définit ni la durée d’un contact ni la fréquence de commande.
+L’[interface](../../web/mujoco/app.js) coordonne le temps mural, les sessions et les transitions entre direct et relecture. Elle appelle une seule boucle physique par sous-pas. La cadence d’affichage ne définit ni la durée d’un contact ni la fréquence de commande.
+
+Les modules de l’[atelier](atelier.md) séparent le rendu et la projection (`stage.js`), la capture du pointeur (`pointer.js`), les calques (`overlay.js`), les observations bornées (`recorder.js`), l’inspecteur et ses courbes (`inspector.js`, `plot.js`). La [lecture de la mémoire](enregistrement.md) ne restaure aucun état dans le moteur. Pendant GetUp, chaque décision échue est intégrée et observée dans l’ordre, même lorsque plusieurs intervalles de commande tombent dans la même image.
 
 ## Données et construction
 

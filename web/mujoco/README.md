@@ -6,9 +6,9 @@ Le paquet autonome combine les modules de commande et les entrées GetUp locales
 
 ## Option locale R29
 
-À t = 0 en pause, **Automatique** et **Avec pas** démarrent deux essais de 16 s à cible identique. Cliquer sur **Recommencer** pour revenir explicitement au départ entre deux essais. Le ressort intervient après dix secondes et lâche après 3,8 s. Le premier mode tient ici en station. Le second demande un déplacement du pied, sous les conditions physiques de décharge, de garde et de réception. La force délivrée dépend de la main. Le bouton de 25 cm conserve R26.
+À t = 0 en pause, **Automatique** et **Pas demandé** démarrent deux essais de 16 s à cible identique. Cliquer sur **Réinitialiser** pour revenir explicitement au départ entre deux essais. Le ressort intervient après dix secondes et lâche après 3,8 s. Le premier mode tient ici en station. Le second demande un déplacement du pied, sous les conditions physiques de décharge, de garde et de réception. La force délivrée dépend de la main. Le bouton de 25 cm conserve R26.
 
-Le menu **Décision d’appui · R29** ouvre la prise libre. Activer le diagnostic et démarrer avant de tirer. La marge affichée à 100 ms est une estimation de pression. Le message « Hors capacité estimée » ne certifie pas la chute. Consulter les [limites](../../docs/mujoco/r29.md) et les [commandes de reproduction](../../docs/reproduction.md).
+En manipulation libre, choisir R29 dans **Simulation**. Les [couches de diagnostic et la relecture](../../docs/mujoco/atelier.md) restent indépendantes de la prise. La marge affichée à 100 ms est une estimation de pression. Le message « Hors capacité estimée » ne certifie pas la chute. Consulter les [limites](../../docs/mujoco/r29.md) et les [commandes de reproduction](../../docs/reproduction.md).
 
 ## Option locale R28
 

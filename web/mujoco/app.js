@@ -249,7 +249,8 @@ function refresh(){
  put('status',status);
  put('session',getup||trial||finished?rec.title:'Manipulation libre');
  const phase=f.fallen?'Chute détectée':f.decision||f.phase;
- let detail=trial&&f.t<10?'Station · traction dans '+dec(10-f.t,1)+' s':f.t>0?phase:'';
+ let detail=trial&&f.t<10?'Station · traction dans '+dec(10-f.t,1)+' s':f.t>0||mode==='r28'?phase:'';
+ if(!f.t&&mode==='r28')detail+=' · consigne';
  if(f.force>.01)detail+=' · '+dec(f.force,1)+' N';
  if(f.forecast!=null)detail+=' · Marge à +100 ms estimée à '+dec(1000*f.forecast)+' mm';
  if(mobile()&&!review&&getup?.done&&getup.summary().observedHold&&!getup.continuation)detail='Suite SLOW dans Simulation';
@@ -305,7 +306,7 @@ function refresh(){
   put('left-load',load(f.left));put('right-load',load(f.right));put('support',f.support);
   $('balance-bar').parentElement.style.visibility=f.left+f.right>0?'visible':'hidden';
   $('balance-bar').style.width=100*f.left/(f.left+f.right||1)+'%';
- }else put('hint-text',review?'Relecture de la pose initiale':mobile()?'Tirez un membre ou glissez sur le fond':'Glissez un membre pour le tirer');
+ }else put('hint-text',review?'Relecture de la pose initiale':dragging()&&paused?'Cible du ressort · aucune intégration':mobile()?'Tirez un membre ou glissez sur le fond':'Glissez un membre pour le tirer');
  const id=pointer.hover||pointer.selected;
  $('pick-label').hidden=!id;
  if(id)put('pick-label',bodies[id]+(dragging()?' · '+dec(physics.lastForce,1)+' N':''));

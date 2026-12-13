@@ -2,6 +2,8 @@
 
 R26 a rejoint `main` à la [fusion 573a57c](https://github.com/berenif/LaboratoireHumain/commit/573a57c1ea5b75e58bc0afb7752f6f879ec23352). R27 est un diagnostic local. R28 est conservé à `5ebfd78` dans cette branche de recherche. Une intégration Git et une exécution locale ne permettent pas d’établir quelle version est déployée.
 
+L’[atelier](mujoco/atelier.md) propose R29 automatique à l’ouverture. Ses indicateurs, courbes et images échantillonnées sont des aides à la lecture. Les verdicts des campagnes restent ceux des registres.
+
 ## Capacités et limites
 
 | Mode et version | Départ et sollicitation | Observation, preuve et limite |

@@ -13,7 +13,7 @@ npm run docs:check
 node --test tests/r28-decision.test.mjs tests/r28-inverse.test.mjs tests/r28-verdict.test.mjs
 ```
 
-Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il omet explicitement l’audit d’octobre exigeant des archives. Le [workflow automatique](../.github/workflows/rust-rework.yml) de cette branche ajoute le contrôle documentaire à la suite portable. Le [workflow Pages](../.github/workflows/deploy-pages.yml) reste manuel et vise les artefacts Rust.
+Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il omet explicitement l’audit d’octobre exigeant des archives. Le [workflow automatique](../.github/workflows/rust-rework.yml) contrôle aussi les documents, les tests R29 et l’enregistreur. Après réussite sur main, il déploie uniquement web/dist via [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
 
 ### Navigateur
 
@@ -28,6 +28,18 @@ node scripts/r28-browser.mjs ../navigateur-neuf r28 --with-trial
 ```
 
 `npm test` reconstruit puis vérifie les interactions du MVP sous Chromium. `npm run test:recovery` utilise le paquet déjà construit pour R26. Le troisième test explore les glissers R28 et le bouton R26. Ces tests intègrent de la physique. Une réussite ne qualifie ni tous les profils de traction ni le cycle complet GetUp. Pour une nouvelle série du premier test, choisir un dossier neuf via `MUJOCO_PROOFS`.
+
+### Atelier interactif
+
+Après installation de Chromium et définition de CHROMIUM_PATH, exécuter les suites séparément. Éviter les essais simultanés pendant les mesures de temps.
+
+```sh
+npm run test:studio
+npm run test:physics
+node scripts/bench-studio.mjs ../mesure-atelier.json
+```
+
+La première suite vérifie les sept formats, le tactile, les essais, GetUp, l’analyse et les exports. La seconde compare les intégrations et les réactions par corps à la référence locale 05f5bf1. F06 conserve son rejet numérique au pas 8 504. Le banc ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
 
 ### Nouvelles trajectoires
 

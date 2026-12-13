@@ -59,7 +59,7 @@ export function attachPointer(canvas,stage,hooks){
     // Un simple clic ou le premier doigt d’un pincement ne crée aucune force.
     const f=hooks.frame(),id=h.body;
     const local=inverseRotate(f.xmat.subarray(id*9,id*9+9),sub(h.point,Array.from(f.xpos.subarray(id*3,id*3+3))));
-    active={kind:'armed',x,y,...h,local,threshold:e.pointerType==='touch'?6:3};
+    active={kind:'armed',x,y,...h,local,preview:e.ctrlKey,threshold:e.pointerType==='touch'?6:3};
    }else active={kind:kind==='pan'?'pan':'orbit',x,y};
   }
   cursor();hooks.redraw();
@@ -86,7 +86,7 @@ export function attachPointer(canvas,stage,hooks){
    }
    if(active.kind==='drag'){
     const target=add(active.point,add(mul(stage.right,dx/active.scale),mul(stage.up,-dy/active.scale)));
-    hooks.move(target,Math.hypot(dx,dy)>3);
+    hooks.move(target,!active.preview&&Math.hypot(dx,dy)>3);
    }else{
     stage[active.kind](dx,dy);Object.assign(active,{x,y});hooks.camera();
    }
