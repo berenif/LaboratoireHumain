@@ -1,0 +1,142 @@
+{
+  "name": "C",
+  "hypothesis": "Réduire la demande sagittale avant la saturation par un seul recul de la référence du CDM selon le moment réel (seuils équivalents 60 ou 45 mm). Critère de causalité partielle : durée de saturation, maintien des charges et verdict intégral, comparés à B. Isoler la compliance du QP à 20, 25, 30 N imposés.",
+  "criteria": "r28-protocol.md, verdict physique et numérique, aucun échec QP",
+  "reserved": "gestes à ±9° et ±18°, profils 18/26 N à ±6° et miroirs, uniquement à validation",
+  "maxLive": 100800,
+  "deadlineSec": 900,
+  "cases": [
+    {
+      "id": "Q20",
+      "policy": "standard",
+      "force": 20,
+      "inverse": true
+    },
+    {
+      "id": "Q25",
+      "policy": "standard",
+      "force": 25,
+      "inverse": true
+    },
+    {
+      "id": "Q30",
+      "policy": "standard",
+      "force": 30,
+      "inverse": true
+    },
+    {
+      "id": "A60",
+      "policy": "standard",
+      "cm": 25,
+      "retreat": 0.06
+    },
+    {
+      "id": "A45",
+      "policy": "standard",
+      "cm": 25,
+      "retreat": 0.045
+    },
+    {
+      "id": "B60",
+      "policy": "standard",
+      "cm": 30,
+      "retreat": 0.06
+    },
+    {
+      "id": "B45",
+      "policy": "standard",
+      "cm": 30,
+      "retreat": 0.045
+    },
+    {
+      "id": "C60",
+      "policy": "standard",
+      "cm": 25,
+      "deg": -15,
+      "retreat": 0.06
+    },
+    {
+      "id": "C45",
+      "policy": "standard",
+      "cm": 25,
+      "deg": -15,
+      "retreat": 0.045
+    },
+    {
+      "id": "D60",
+      "policy": "standard",
+      "cm": 25,
+      "deg": -30,
+      "retreat": 0.06
+    },
+    {
+      "id": "D45",
+      "policy": "standard",
+      "cm": 25,
+      "deg": -30,
+      "retreat": 0.045
+    },
+    {
+      "id": "E60",
+      "policy": "standard",
+      "force": 25,
+      "retreat": 0.06
+    },
+    {
+      "id": "E45",
+      "policy": "standard",
+      "force": 25,
+      "retreat": 0.045
+    },
+    {
+      "id": "F60",
+      "policy": "standard",
+      "force": 30,
+      "retreat": 0.06
+    },
+    {
+      "id": "F45",
+      "policy": "standard",
+      "force": 30,
+      "retreat": 0.045
+    },
+    {
+      "id": "AT",
+      "policy": "transfert",
+      "cm": 25,
+      "retreat": 0.045
+    },
+    {
+      "id": "BT",
+      "policy": "transfert",
+      "cm": 30,
+      "retreat": 0.045
+    },
+    {
+      "id": "CT",
+      "policy": "transfert",
+      "cm": 25,
+      "deg": -15,
+      "retreat": 0.045
+    },
+    {
+      "id": "DT",
+      "policy": "transfert",
+      "cm": 25,
+      "deg": -30,
+      "retreat": 0.045
+    },
+    {
+      "id": "ET",
+      "policy": "transfert",
+      "force": 25,
+      "retreat": 0.045
+    },
+    {
+      "id": "FT",
+      "policy": "transfert",
+      "force": 30,
+      "retreat": 0.045
+    }
+  ]
+}

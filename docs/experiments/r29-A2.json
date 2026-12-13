@@ -1,0 +1,37 @@
+{
+  "id": "A2",
+  "hypothese": "Sous la même force 30→40 N, l'avancée n'explique pas seule le gain de la préparation R28. Au lâcher, le retrait du plancher de charge est une cause de séparation secondaire R26. Reprise technique des trois cas R28/pose sur place uniquement. A a transmis une chaîne inconnue au lieu de auto, empêchant le pas. Conserver A hors conclusion pour ces trois cas, corriger la fenêtre aveugle décalée de 1 échantillon.",
+  "criteres": "Contrat physique R28 inchangé et audit Euler sur 12 800 intervalles. La pose sur place reste rejetée comme pas sans 30 mm. Comparer indépendamment chute, saturation, dérive, calme et séparation sans requalifier. Vérifier préfixe et vecteurs égaux jusqu'au décollage. F07/F08 comparer <1 N et garde positive. Translation ±100 mm, rotation 30° ou miroir, écart > 1 mm sur avance ou > 1,25 ms au décollage = différence notable.",
+  "budget": 14400,
+  "secondes": 420,
+  "reserve": "Plan V, jamais utilisé pour régler, et lâchers R28 à 1,45 et 2,35 s exclus.",
+  "cases": [
+    {
+      "id": "P-r28",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "r28"
+    },
+    {
+      "id": "P-place",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "place"
+    },
+    {
+      "id": "grand-r28",
+      "cm": 33,
+      "policy": "r28"
+    }
+  ]
+}

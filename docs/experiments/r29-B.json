@@ -1,0 +1,72 @@
+{
+  "id": "B",
+  "hypothese": "Un moment interne de chevilles redistribué selon le couple demandé et les bras disponibles permet de maintenir deux appuis à 33 cm ou à 40 N, sans pas.",
+  "criteres": "Succès si un des deux passe, absence de régression à 25 cm. Comparer à A/P-hold et A/grand-hold. À défaut conserver comme diagnostic. Audit Euler et verdict R28 inchangés. Séparations et contacts postérieurs indépendants. Toute variante de scène sans préfixe reste diagnostique.",
+  "reserve": "V après gel uniquement, aucune optimisation sur V. Les lâchers 1,45 et 2,35 s de R28 restent réservés.",
+  "budget": 48000,
+  "secondes": 120,
+  "cases": [
+    {
+      "id": "P",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "r29-hold"
+    },
+    {
+      "id": "S",
+      "cm": 33,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "T",
+      "cm": 25,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "D",
+      "cm": 33,
+      "hand": "R",
+      "policy": "r29-hold"
+    },
+    {
+      "id": "E",
+      "cm": 33,
+      "release": 1.6,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "F",
+      "cm": 33,
+      "release": 2.2,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "K",
+      "cm": 33,
+      "deg": -1,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "A",
+      "cm": 25,
+      "deg": 15,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "L",
+      "cm": 25,
+      "deg": -15,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "W",
+      "cm": 34,
+      "policy": "r29-hold"
+    }
+  ]
+}

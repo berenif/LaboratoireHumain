@@ -1,0 +1,93 @@
+{
+  "id": "D",
+  "hypothese": "Répartir le couple de lacet en proportion des seconds moments spatiaux des contacts, au lieu du seul couple entre pieds, évite le défaut de dérive en station.",
+  "criteres": "Exiger maintien valide sur P ou S, maintien des succès C/T,E,F. Surveiller rotations, épisodes de vol, dérive et réserves au lâcher. Audit Euler et verdict R28 inchangés. Séparations et contacts postérieurs indépendants. Toute variante de scène sans préfixe reste diagnostique.",
+  "reserve": "V après gel uniquement, aucune optimisation sur V. Les lâchers 1,45 et 2,35 s de R28 restent réservés.",
+  "budget": 62400,
+  "secondes": 156,
+  "cases": [
+    {
+      "id": "P",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "r29-hold"
+    },
+    {
+      "id": "S",
+      "cm": 33,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "T",
+      "cm": 25,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "D",
+      "cm": 33,
+      "hand": "R",
+      "policy": "r29-hold"
+    },
+    {
+      "id": "E",
+      "cm": 33,
+      "release": 1.6,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "F",
+      "cm": 33,
+      "release": 2.2,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "K",
+      "cm": 33,
+      "deg": -1,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "A",
+      "cm": 25,
+      "deg": 15,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "L",
+      "cm": 25,
+      "deg": -15,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "W",
+      "cm": 34,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "Q",
+      "force": 30,
+      "pulse": [
+        10,
+        3,
+        0.25,
+        3.4
+      ],
+      "policy": "r29-hold"
+    },
+    {
+      "id": "soutenu",
+      "force": 40,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "fort",
+      "cm": 40,
+      "policy": "r29-hold"
+    }
+  ]
+}

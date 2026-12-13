@@ -1,0 +1,74 @@
+{
+  "id": "F2",
+  "hypothese": "Suite technique du plan F interrompu à J i=800 par verrou d’écriture Windows du registre, sans modification de la commande. L’inclusion du décalage dynamique du centre de masse dans la réserve empêche le faux départ W. Tester l’adaptation signée vers l’arrière et l’équivariance des tâches.",
+  "criteres": "Exiger succès P S W E F sans vol. Garder les contrôles de pas P S Z. À 33 cm, écart d’avance du pas inférieur à 1 mm et de décollage ≤ 1,25 ms après transformation, comparaison en axes du corps. Pas de requalification des suffixes transformés. Audit Euler et verdict R28 inchangés. Séparations et contacts postérieurs indépendants. Toute variante de scène sans préfixe reste diagnostique. Audit Euler et verdict R28 inchangés. Séparations et contacts postérieurs indépendants. Toute variante de scène sans préfixe reste diagnostique.",
+  "reserve": "V après gel uniquement, aucune optimisation sur V. Les lâchers 1,45 et 2,35 s de R28 restent réservés.",
+  "budget": 48000,
+  "secondes": 120,
+  "cases": [
+    {
+      "id": "J",
+      "cm": 33,
+      "dy": 0.1,
+      "policy": "r29"
+    },
+    {
+      "id": "K",
+      "cm": 33,
+      "yaw": 30,
+      "policy": "r29"
+    },
+    {
+      "id": "M",
+      "cm": 33,
+      "hand": "R",
+      "policy": "r29"
+    },
+    {
+      "id": "T",
+      "cm": 33,
+      "yaw": 90,
+      "policy": "r29"
+    },
+    {
+      "id": "P-step",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "r29-step"
+    },
+    {
+      "id": "S-step",
+      "cm": 33,
+      "policy": "r29-step"
+    },
+    {
+      "id": "Z-step",
+      "cm": 32,
+      "ramp": 0.28,
+      "policy": "r29-step"
+    },
+    {
+      "id": "K-step",
+      "cm": 33,
+      "yaw": 30,
+      "policy": "r29-step"
+    },
+    {
+      "id": "J-step",
+      "cm": 33,
+      "dy": -0.1,
+      "policy": "r29-step"
+    },
+    {
+      "id": "M-step",
+      "cm": 33,
+      "hand": "R",
+      "policy": "r29-step"
+    }
+  ]
+}

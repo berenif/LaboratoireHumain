@@ -1,0 +1,327 @@
+{
+  "id": "M",
+  "hypothese": "Mesurer les limites directionnelles et la sensibilité aux appuis pour le candidat H gelé. Une réussite sagittale ne vaut pas une réussite générale.",
+  "criteres": "Contrat physique R28 inchangé et vérification Euler. La carte ne classe que les observations réalisées. Sans préfixe, statut diagnostique. Précharge physique au torse pendant 0,15 s sous R26 avant saisie, avec 120 intégrations supplémentaires par cas preload. M/F01–08 évaluent H sous le même geste que les scénarios R26, sans imposer leur action. Les gestes vol et retour imposent au banc la politique comparatrice avec pas.",
+  "reserve": "Échantillon V gelé, aucun réglage après H.",
+  "budget": 230400,
+  "preparationBudget": 480,
+  "secondes": 850,
+  "cases": [
+    {
+      "id": "F01",
+      "cm": 0,
+      "policy": "r29",
+      "hand": "L",
+      "release": 3.8
+    },
+    {
+      "id": "F02",
+      "cm": 5,
+      "policy": "r29",
+      "hand": "L",
+      "release": 3.8
+    },
+    {
+      "id": "F03",
+      "cm": 15,
+      "policy": "r29",
+      "hand": "L",
+      "release": 3.8
+    },
+    {
+      "id": "F04",
+      "cm": 25,
+      "policy": "r29",
+      "hand": "L",
+      "release": 3.8
+    },
+    {
+      "id": "F05",
+      "cm": 25,
+      "policy": "r29",
+      "hand": "R",
+      "release": 3.8
+    },
+    {
+      "id": "F06",
+      "cm": 180,
+      "policy": "r29",
+      "hand": "L",
+      "release": 3.8
+    },
+    {
+      "id": "F07",
+      "cm": 25,
+      "policy": "r29",
+      "hand": "L",
+      "release": 1.6
+    },
+    {
+      "id": "F08",
+      "cm": 25,
+      "policy": "r29",
+      "hand": "L",
+      "release": 2.2
+    },
+    {
+      "id": "carte15_45",
+      "cm": 15,
+      "deg": 45,
+      "policy": "r29"
+    },
+    {
+      "id": "carte15_90",
+      "cm": 15,
+      "deg": 90,
+      "policy": "r29"
+    },
+    {
+      "id": "carte15_135",
+      "cm": 15,
+      "deg": 135,
+      "policy": "r29"
+    },
+    {
+      "id": "carte15_180",
+      "cm": 15,
+      "deg": 180,
+      "policy": "r29"
+    },
+    {
+      "id": "carte15_-135",
+      "cm": 15,
+      "deg": -135,
+      "policy": "r29"
+    },
+    {
+      "id": "carte15_-90",
+      "cm": 15,
+      "deg": -90,
+      "policy": "r29"
+    },
+    {
+      "id": "carte15_-45",
+      "cm": 15,
+      "deg": -45,
+      "policy": "r29"
+    },
+    {
+      "id": "carte25_45",
+      "cm": 25,
+      "deg": 45,
+      "policy": "r29"
+    },
+    {
+      "id": "carte25_90",
+      "cm": 25,
+      "deg": 90,
+      "policy": "r29"
+    },
+    {
+      "id": "carte25_135",
+      "cm": 25,
+      "deg": 135,
+      "policy": "r29"
+    },
+    {
+      "id": "carte25_180",
+      "cm": 25,
+      "deg": 180,
+      "policy": "r29"
+    },
+    {
+      "id": "carte25_-135",
+      "cm": 25,
+      "deg": -135,
+      "policy": "r29"
+    },
+    {
+      "id": "carte25_-90",
+      "cm": 25,
+      "deg": -90,
+      "policy": "r29"
+    },
+    {
+      "id": "carte25_-45",
+      "cm": 25,
+      "deg": -45,
+      "policy": "r29"
+    },
+    {
+      "id": "carte33_0",
+      "cm": 33,
+      "deg": 0,
+      "policy": "r29"
+    },
+    {
+      "id": "carte33_45",
+      "cm": 33,
+      "deg": 45,
+      "policy": "r29"
+    },
+    {
+      "id": "carte33_90",
+      "cm": 33,
+      "deg": 90,
+      "policy": "r29"
+    },
+    {
+      "id": "carte33_135",
+      "cm": 33,
+      "deg": 135,
+      "policy": "r29"
+    },
+    {
+      "id": "carte33_180",
+      "cm": 33,
+      "deg": 180,
+      "policy": "r29"
+    },
+    {
+      "id": "carte33_-135",
+      "cm": 33,
+      "deg": -135,
+      "policy": "r29"
+    },
+    {
+      "id": "carte33_-90",
+      "cm": 33,
+      "deg": -90,
+      "policy": "r29"
+    },
+    {
+      "id": "carte33_-45",
+      "cm": 33,
+      "deg": -45,
+      "policy": "r29"
+    },
+    {
+      "id": "secousse",
+      "policy": "r29",
+      "cm": 22,
+      "pulse": [
+        12,
+        1.3,
+        0.25,
+        2.1
+      ]
+    },
+    {
+      "id": "inverse",
+      "policy": "r29",
+      "cm": 23,
+      "pulse": [
+        -40,
+        1.2,
+        0.35,
+        2.4
+      ]
+    },
+    {
+      "id": "vol",
+      "policy": "r29-step",
+      "cm": 33,
+      "release": 2.2
+    },
+    {
+      "id": "retour",
+      "policy": "r29-step",
+      "cm": 33,
+      "pulse": [
+        -45,
+        1.9,
+        0.25,
+        2.7
+      ]
+    },
+    {
+      "id": "lent",
+      "policy": "r29",
+      "cm": 33,
+      "ramp": 1
+    },
+    {
+      "id": "vite",
+      "policy": "r29",
+      "cm": 33,
+      "ramp": 0.2
+    },
+    {
+      "id": "sol1",
+      "policy": "r29",
+      "cm": 33,
+      "mu": 0.6
+    },
+    {
+      "id": "sol2",
+      "policy": "r29",
+      "cm": 33,
+      "mu": 1.2
+    },
+    {
+      "id": "rotation",
+      "policy": "r29",
+      "cm": 33,
+      "yaw": 30
+    },
+    {
+      "id": "decalage",
+      "policy": "r29",
+      "cm": 33,
+      "dy": 0.1
+    },
+    {
+      "id": "chargeG",
+      "policy": "r29",
+      "cm": 25,
+      "preload": 15
+    },
+    {
+      "id": "chargeD",
+      "policy": "r29",
+      "cm": 25,
+      "preload": -15
+    },
+    {
+      "id": "autre",
+      "policy": "r29-step",
+      "cm": 33,
+      "preload": 15
+    },
+    {
+      "id": "miroir",
+      "policy": "r29-step",
+      "cm": 33,
+      "preload": -15,
+      "hand": "R"
+    },
+    {
+      "id": "autreR",
+      "policy": "r29",
+      "cm": 25,
+      "hand": "R",
+      "deg": 45
+    },
+    {
+      "id": "fond",
+      "policy": "r29",
+      "cm": 38
+    },
+    {
+      "id": "marche",
+      "policy": "r29",
+      "force": 37
+    },
+    {
+      "id": "pointe",
+      "policy": "r29",
+      "force": 30,
+      "pulse": [
+        14,
+        1.8,
+        0.25,
+        2.38
+      ]
+    }
+  ]
+}

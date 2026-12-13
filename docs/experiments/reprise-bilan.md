@@ -1,3 +1,5 @@
+> **Provenance.** La [fusion du 12 décembre](https://github.com/berenif/LaboratoireHumain/commit/573a57c1ea5b75e58bc0afb7752f6f879ec23352) a intégré R26 à main. Ce rapport conserve son contexte antérieur. Les preuves sont externes. Consulter le [registre](../evidence/README.md), les [mesures](../mujoco/mesures.md) et les [commandes actualisées](../reproduction.md).
+
 # Premier pas sous traction de la main
 
 **Laboratoire Humain · R26 · 12 décembre 2026**

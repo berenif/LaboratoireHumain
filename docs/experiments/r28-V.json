@@ -1,0 +1,488 @@
+{
+  "name": "V",
+  "hypothesis": "Le premier cas P admissible de H et les deux paliers 40 et 44 N peuvent se confirmer en miroir et décalés de 40 ms. Aucun réglage. Vérifier aussi les gestes initiaux, le lâcher précoce et les limites arrière, latérale et excessive. Les cas U et V sont inédits. Mesurer la chute à 180 cm séparément sans lui attribuer un succès de récupération.",
+  "criteria": "r28-protocol.md, verdict physique et numérique, aucun échec QP",
+  "reserved": "gestes à ±9° et ±18°, profils 18/26 N à ±6° et miroirs, uniquement à validation",
+  "maxLive": 192000,
+  "deadlineSec": 900,
+  "cases": [
+    {
+      "id": "R8auto",
+      "force": 30,
+      "pulse": [
+        8,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "R8hold",
+      "force": 30,
+      "pulse": [
+        8,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "R8transfer",
+      "force": 30,
+      "pulse": [
+        8,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "U8auto",
+      "force": 30,
+      "pulse": [
+        8,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "L",
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "U8hold",
+      "force": 30,
+      "pulse": [
+        8,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "L",
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "U8transfer",
+      "force": 30,
+      "pulse": [
+        8,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "L",
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "V8auto",
+      "force": 30,
+      "pulse": [
+        8,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "V8hold",
+      "force": 30,
+      "pulse": [
+        8,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "V8transfer",
+      "force": 30,
+      "pulse": [
+        8,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "R10auto",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "R10hold",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "R10transfer",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "U10auto",
+      "force": 30,
+      "pulse": [
+        10,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "L",
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "U10hold",
+      "force": 30,
+      "pulse": [
+        10,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "L",
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "U10transfer",
+      "force": 30,
+      "pulse": [
+        10,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "L",
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "V10auto",
+      "force": 30,
+      "pulse": [
+        10,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "V10hold",
+      "force": 30,
+      "pulse": [
+        10,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "V10transfer",
+      "force": 30,
+      "pulse": [
+        10,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "R14auto",
+      "force": 30,
+      "pulse": [
+        14,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "R14hold",
+      "force": 30,
+      "pulse": [
+        14,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "R14transfer",
+      "force": 30,
+      "pulse": [
+        14,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "U14auto",
+      "force": 30,
+      "pulse": [
+        14,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "L",
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "U14hold",
+      "force": 30,
+      "pulse": [
+        14,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "L",
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "U14transfer",
+      "force": 30,
+      "pulse": [
+        14,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "L",
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "V14auto",
+      "force": 30,
+      "pulse": [
+        14,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "V14hold",
+      "force": 30,
+      "pulse": [
+        14,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "V14transfer",
+      "force": 30,
+      "pulse": [
+        14,
+        1.84,
+        0.25,
+        2.42
+      ],
+      "hand": "R",
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "A",
+      "policy": "adaptive",
+      "cm": 5
+    },
+    {
+      "id": "B",
+      "policy": "adaptive",
+      "cm": 15
+    },
+    {
+      "id": "C",
+      "policy": "adaptive",
+      "cm": 25
+    },
+    {
+      "id": "D",
+      "policy": "adaptive",
+      "cm": 30
+    },
+    {
+      "id": "E",
+      "policy": "adaptive",
+      "cm": 25,
+      "deg": 15
+    },
+    {
+      "id": "F",
+      "policy": "adaptive",
+      "cm": 25,
+      "deg": -15
+    },
+    {
+      "id": "G",
+      "policy": "adaptive",
+      "cm": 25,
+      "deg": 30
+    },
+    {
+      "id": "H",
+      "policy": "adaptive",
+      "cm": 25,
+      "deg": -30
+    },
+    {
+      "id": "I",
+      "policy": "adaptive",
+      "cm": 180
+    },
+    {
+      "id": "J",
+      "policy": "adaptive",
+      "cm": 33,
+      "release": 1.6
+    },
+    {
+      "id": "K",
+      "policy": "adaptive",
+      "cm": 33,
+      "release": 2.2
+    },
+    {
+      "id": "L",
+      "policy": "adaptive",
+      "cm": 25,
+      "deg": 90
+    },
+    {
+      "id": "M",
+      "policy": "adaptive",
+      "cm": 25,
+      "deg": 180
+    }
+  ]
+}

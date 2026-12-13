@@ -1,0 +1,106 @@
+{
+  "name": "E",
+  "hypothesis": "Dans D la cheville du pied posé atteint sa butée après lâcher. Tester une réduction du recul proportionnelle à l’écart d’appui nouvellement acquis et seulement après réception vérifiée. Le premier coefficient qui passe les trois cas sera retenu. Témoins D inchangés sans réception. Comparer à couple et limites R26 inchangés.",
+  "criteria": "r28-protocol.md, verdict physique et numérique, aucun échec QP",
+  "reserved": "gestes à ±9° et ±18°, profils 18/26 N à ±6° et miroirs, uniquement à validation",
+  "maxLive": 57600,
+  "deadlineSec": 900,
+  "cases": [
+    {
+      "id": "H16",
+      "policy": "adaptive",
+      "cm": 33,
+      "options": {
+        "heel": 0.16
+      }
+    },
+    {
+      "id": "F16",
+      "policy": "adaptive",
+      "force": 30,
+      "options": {
+        "heel": 0.16
+      }
+    },
+    {
+      "id": "B16",
+      "policy": "adaptive",
+      "cm": 30,
+      "options": {
+        "heel": 0.16
+      }
+    },
+    {
+      "id": "H24",
+      "policy": "adaptive",
+      "cm": 33,
+      "options": {
+        "heel": 0.24
+      }
+    },
+    {
+      "id": "F24",
+      "policy": "adaptive",
+      "force": 30,
+      "options": {
+        "heel": 0.24
+      }
+    },
+    {
+      "id": "B24",
+      "policy": "adaptive",
+      "cm": 30,
+      "options": {
+        "heel": 0.24
+      }
+    },
+    {
+      "id": "H32",
+      "policy": "adaptive",
+      "cm": 33,
+      "options": {
+        "heel": 0.32
+      }
+    },
+    {
+      "id": "F32",
+      "policy": "adaptive",
+      "force": 30,
+      "options": {
+        "heel": 0.32
+      }
+    },
+    {
+      "id": "B32",
+      "policy": "adaptive",
+      "cm": 30,
+      "options": {
+        "heel": 0.32
+      }
+    },
+    {
+      "id": "H40",
+      "policy": "adaptive",
+      "cm": 33,
+      "options": {
+        "heel": 0.4
+      }
+    },
+    {
+      "id": "F40",
+      "policy": "adaptive",
+      "force": 30,
+      "options": {
+        "heel": 0.4
+      }
+    },
+    {
+      "id": "B40",
+      "policy": "adaptive",
+      "cm": 30,
+      "options": {
+        "heel": 0.4
+      }
+    }
+  ]
+}

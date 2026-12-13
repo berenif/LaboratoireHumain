@@ -2,9 +2,12 @@
 // Coordinates come exclusively from MuJoCo geom_xpos/geom_xmat; no pose animation.
 import {Physics,add,sub,mul} from './engine.js';
 import {Recovery} from './recovery.js';
+import {AdaptiveRecovery} from './r28.js';
+import {Decision} from './r29.js';
 const $=s=>document.querySelector(s),canvas=$('#simulation'),ctx=canvas.getContext('2d');
 const diagnostic=$('#diagnostic'),toggle=$('#diagnostic-toggle');
 let recovery=null,trial=null;
+const adaptive=()=>recovery instanceof AdaptiveRecovery||recovery instanceof Decision;
 function trialTick(){
  // Only move the target of the existing physical spring. No state restore.
  const n=physics.steps-trial.start;
@@ -14,7 +17,7 @@ function trialTick(){
  }
  if(n>=8000&&n<11040){
   const u=Math.min(1,(n-8000)/400);
-  physics.moveGrab(add(trial.point,[.25*(u*u*u*(10+u*(6*u-15))),0,0]));
+  physics.moveGrab(add(trial.point,[(trial.distance??.25)*(u*u*u*(10+u*(6*u-15))),0,0]));
  }
  if(n===11040)physics.release();
 }
@@ -77,7 +80,7 @@ function statusText(){
   return getup.phase==='passive-fall'?'Essai GetUp · chute passive':
    getup.phase==='SLOW-moving'?'Essai GetUp · relevage':'Essai GetUp · réception';
  }
- if(paused)return physics.grab?'En pause · démarrez avant de tirer':recovery?'Rattrapage · en pause':'En pause';
+ if(paused)return physics.grab?'En pause · démarrez avant de tirer':adaptive()?'Décision d’appui · en pause':recovery?'Rattrapage · en pause':'En pause';
  if(trial&&physics.steps-trial.start<8000)return 'Station · traction à 10 s';
  if(recovery&&physics.grab&&pointer?.type==='grab'){
   const cm=100*Math.hypot(...sub(physics.grab.target,pointer.start));
@@ -195,8 +198,15 @@ function refresh(){
  refreshLoads();
  refreshDiagnostic();
  $('#recovery-tip').hidden=!recovery;
+ $('#calibrated-tip').hidden=adaptive();
+ $('#adaptive-tip').hidden=!adaptive();
+ put('decision',adaptive() ? recovery.state?.decision||'' : '');
  $('#trial').disabled=!!trial||!!getup||failed||getupLoading||physics.data.time!==0||!paused;
- $('#trial').textContent=trial?'Traction calibrée en cours':'Essai de traction · 25 cm';
+ $('#decide').disabled=$('#step-test').disabled=$('#trial').disabled;
+ const m=recovery?.state?.margin,q=recovery?.state?.reserve;
+ $('#forecast').hidden=!(recovery instanceof Decision&&physics.grab&&Number.isFinite(m));
+ if(!$('#forecast').hidden)put('forecast','À 100 ms · marge '+(m<=-1?'indéfinie':decimal(m*1000)+' mm')+' · réserve estimée '+decimal(q,1)+' N·m');
+ $('#trial').textContent=trial?'Traction calibrée en cours':adaptive()?'Essai de référence R26 · 25 cm':'Essai de traction · 25 cm';
  $('#pause').textContent=paused?'Démarrer / reprendre':'Pause';
  const status=statusText();
  if($('#status').textContent!==status)$('#status').textContent=status;
@@ -225,10 +235,24 @@ function hit(x,y){
  return null;
 }
 canvas.addEventListener('pointerdown',e=>{if(!physics||failed||getupLoading||trial||pointer||e.button>0)return;e.preventDefault();const [x,y]=xy(e),h=getup?null:hit(x,y);canvas.setPointerCapture(e.pointerId);canvas.classList.add('grabbing');if(h){const point=add(h.p.a,mul(sub(h.p.b,h.p.a),h.t));const toward=fromView([-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)]);const surface=recovery&&h.p.name.endsWith('_hand')?point:add(point,mul(toward,h.p.radius));physics.beginGrab(h.p.body,surface);pointer={id:e.pointerId,type:'grab',x,y,start:surface,scale:project(surface).scale};}else pointer={id:e.pointerId,type:'orbit',x,y};refresh();});
-canvas.addEventListener('pointermove',e=>{if(!pointer||e.pointerId!==pointer.id)return;const [x,y]=xy(e);if(pointer.type==='orbit'){yaw+=(x-pointer.x)*.008;pitch=Math.max(-.1,Math.min(1.1,pitch+(y-pointer.y)*.005));pointer.x=x;pointer.y=y;}else{const dx=(x-pointer.x)/pointer.scale,dy=-(y-pointer.y)/pointer.scale;const right=recovery&&yaw===.15?[1,0,0]:fromView([Math.cos(yaw),0,-Math.sin(yaw)]),up=fromView([-Math.sin(yaw)*Math.sin(pitch),Math.cos(pitch),-Math.cos(yaw)*Math.sin(pitch)]);physics.moveGrab(add(pointer.start,add(mul(right,dx),mul(up,dy))));}});
+canvas.addEventListener('pointermove',e=>{
+ if(!pointer||e.pointerId!==pointer.id)return;
+ const [x,y]=xy(e);
+ if(pointer.type==='orbit'){
+  yaw+=(x-pointer.x)*.008;
+  pitch=Math.max(-.1,Math.min(1.1,pitch+(y-pointer.y)*.005));
+  pointer.x=x;pointer.y=y;
+ }else{
+  const dx=(x-pointer.x)/pointer.scale,dy=-(y-pointer.y)/pointer.scale;
+  // Only R26 overrides the camera's right vector at its exact starting yaw.
+  const right=recovery&&!adaptive()&&yaw===.15?[1,0,0]:fromView([Math.cos(yaw),0,-Math.sin(yaw)]);
+  const up=fromView([-Math.sin(yaw)*Math.sin(pitch),Math.cos(pitch),-Math.cos(yaw)*Math.sin(pitch)]);
+  physics.moveGrab(add(pointer.start,add(mul(right,dx),mul(up,dy))));
+ }
+});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{if(trial)return;pointer=null;physics?.release();canvas.classList.remove('grabbing');refresh();});
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(2.5,zoom*Math.exp(-e.deltaY*.001)));},{passive:false});
-function resetCamera(){yaw=recovery ? .15 : .65;pitch=.28;zoom=1;}
+function resetCamera(){yaw=adaptive() ? 0 : recovery ? .15 : .65;pitch=.28;zoom=1;}
 function leaveRecovery(){
  if(recovery){recovery.dispose();recovery=null;resetCamera();}
  perf=null;restartSample();
@@ -236,10 +260,11 @@ function leaveRecovery(){
 function setCommand(reset=false){
  const mode=$('#mode').value;
  leaveRecovery();
- physics.setMode(mode==='recovery'?'balance':mode);
+ const Controller=mode.startsWith('r29')?Decision:mode==='r28'?AdaptiveRecovery:mode==='recovery'?Recovery:null;
+ physics.setMode(Controller?'balance':mode);
  if(reset)physics.reset();
- if(mode==='recovery'){
-  recovery=new Recovery(physics);
+ if(Controller){
+  recovery=new Controller(physics,{action:mode==='r29-step'?'step':'auto'});
   resetCamera();
  }
 }
@@ -252,6 +277,11 @@ $('#trial').onclick=()=>{
  if(!physics||$('#trial').disabled)return;
  release();$('#mode').value='recovery';setCommand();toggle.checked=true;
  trial={start:physics.steps};paused=false;accumulator=0;last=performance.now();refresh();
+};
+for(const [id,mode] of [['decide','r29'],['step-test','r29-step']])$('#'+id).onclick=()=>{
+ if(!physics||$('#'+id).disabled)return;
+ release();$('#mode').value=mode;setCommand();toggle.checked=true;
+ trial={start:physics.steps,distance:.33};paused=false;accumulator=0;last=performance.now();refresh();
 };
 $('#mode').onchange=()=>{
  if(!physics||getup||getupLoading||failed)return;

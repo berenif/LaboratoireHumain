@@ -1,0 +1,138 @@
+{
+  "name": "X",
+  "hypothesis": "Exploration séparée après gel. Un recul moindre en phase de décharge finale peut redonner de la marge au lâcher 1,6 ou 2,2 s mais épuiser le couple pendant la traction. Nécessite le succès des quatre cas de chaque niveau. Réserver les lâchers à 1,45 et 2,35 s pour une éventuelle nouvelle qualification. Aucun réglage reporté automatiquement sur le candidat.",
+  "criteria": "r28-protocol.md, verdict physique et numérique, aucun échec QP",
+  "reserved": "gestes à ±9° et ±18°, profils 18/26 N à ±6° et miroirs, uniquement à validation",
+  "maxLive": 76800,
+  "deadlineSec": 900,
+  "cases": [
+    {
+      "id": "A6",
+      "policy": "adaptive",
+      "cm": 33,
+      "lessBack": 0.006
+    },
+    {
+      "id": "J6",
+      "policy": "adaptive",
+      "cm": 33,
+      "release": 1.6,
+      "lessBack": 0.006
+    },
+    {
+      "id": "K6",
+      "policy": "adaptive",
+      "cm": 33,
+      "release": 2.2,
+      "lessBack": 0.006
+    },
+    {
+      "id": "P6",
+      "policy": "adaptive",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "lessBack": 0.006
+    },
+    {
+      "id": "A12",
+      "policy": "adaptive",
+      "cm": 33,
+      "lessBack": 0.012
+    },
+    {
+      "id": "J12",
+      "policy": "adaptive",
+      "cm": 33,
+      "release": 1.6,
+      "lessBack": 0.012
+    },
+    {
+      "id": "K12",
+      "policy": "adaptive",
+      "cm": 33,
+      "release": 2.2,
+      "lessBack": 0.012
+    },
+    {
+      "id": "P12",
+      "policy": "adaptive",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "lessBack": 0.012
+    },
+    {
+      "id": "A18",
+      "policy": "adaptive",
+      "cm": 33,
+      "lessBack": 0.018
+    },
+    {
+      "id": "J18",
+      "policy": "adaptive",
+      "cm": 33,
+      "release": 1.6,
+      "lessBack": 0.018
+    },
+    {
+      "id": "K18",
+      "policy": "adaptive",
+      "cm": 33,
+      "release": 2.2,
+      "lessBack": 0.018
+    },
+    {
+      "id": "P18",
+      "policy": "adaptive",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "lessBack": 0.018
+    },
+    {
+      "id": "A24",
+      "policy": "adaptive",
+      "cm": 33,
+      "lessBack": 0.024
+    },
+    {
+      "id": "J24",
+      "policy": "adaptive",
+      "cm": 33,
+      "release": 1.6,
+      "lessBack": 0.024
+    },
+    {
+      "id": "K24",
+      "policy": "adaptive",
+      "cm": 33,
+      "release": 2.2,
+      "lessBack": 0.024
+    },
+    {
+      "id": "P24",
+      "policy": "adaptive",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "lessBack": 0.024
+    }
+  ]
+}

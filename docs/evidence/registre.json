@@ -1,0 +1,2360 @@
+{
+  "R26": {
+    "revision": "573a57c1ea5b75e58bc0afb7752f6f879ec23352",
+    "cmd": "node scripts/reprise-verdict.mjs",
+    "protocol": "docs/experiments/reprise-protocol.md",
+    "engine": "3.17.0",
+    "node": "v24.22.3",
+    "dt": 0.00125,
+    "start": "reset",
+    "steps": 12800,
+    "onset": 8000,
+    "availability": "revue/outputs/preuves",
+    "inputsSHA256": {
+      "scripts/reprise-run.mjs": "42ef4cd627d919c8aa7598b514c316ceb9a53d5b3d709318f484ed7e3b09b6a8",
+      "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+      "web/mujoco/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+      "web/dist/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+      "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+      "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765"
+    },
+    "gitSHA256": {
+      "web/mujoco/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+      "web/mujoco/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+      "web/mujoco/local-getup/cycle.js": "ecbdb158f5f5bc5fdae2a3495ff361fddc401305ed1672565cd4afcfeca4619c",
+      "web/mujoco/local-getup/continuation.js": "b9268671899231ac047e0b514ad09bb8281c9f12730d8ffc4b6cdfc3cb630b68",
+      "web/mujoco/local-getup/slow.js": "069f5cf1222e93f2ce7c06a8133b4764ec98c2ec142cbe2a24ff4f418e2bde81",
+      "scripts/pull-native-horizon.mjs": "aaa93d625738b406583050fedbca160d602b45e10f61bb30c649ef49d4a87134",
+      "scripts/pull-step-restoration.mjs": "2088a6632a7199caa7531535608cdd41b5f40cf946c6c28a7ffb5fb681d52040",
+      "scripts/pull-horizon-contract.mjs": "9f8885a7d6a899411f85450f2aca272b25d91c55040671217ab43ff4ba6f5702",
+      "scripts/reprise-run.mjs": "42ef4cd627d919c8aa7598b514c316ceb9a53d5b3d709318f484ed7e3b09b6a8",
+      "scripts/reprise-verdict.mjs": "c6f09e3ede7c71b4cbf7f329ae640b9b60c49099af1333edc1afa48cc8696771",
+      "scripts/reprise-acceptance.mjs": "0a4d7dd2d3ae2bb898f52f6627615e7b3e12b676cb7b54a77221d08b24eab127",
+      "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+      "scripts/reprise-browser.mjs": "c73cff874da9129740d9434f7ec08e30a714490c08801a9298c08743a3ddf0bf",
+      "scripts/reprise-impact.mjs": "66e6cad81191cb46e4d1ad490258a8870ea84b9c4462670f67ad06a6ddd17b02",
+      "scripts/reprise-exact.py": "505f282ef25308ae6799976fe27b6f4c8fce21e662eafec840a92046eda7dfb5",
+      "rust/crates/model/data/getup-humanoid.xml": "69a7e87fed168e1f4ad7dee43dfdd8df6bd74b3d4af06d99c991b46b941106db",
+      "web/proofs/getup-weak-seed10/weak-final.json": "8b9ef9f76bd26ec5047c5b1d13ecbf4715820ef3c9a8324568dd7cdbc9473281",
+      "web/proofs/getup-continuous-slow/reference.json": "ef1aaae307153c55afd9f8da37d63999e65ee06f51e1e694e12e7badbc436dee",
+      "rust/crates/sim/data/getup-policy/student.bin": "c489faed55bdab1669c51dab71a102db91ff2a55143789f682e45cd8169d6dbb",
+      "rust/crates/model/data/getup-v1.json": "1611ec8c988c1006b0a819ab21e2b7c410adaaf512080be425d6d6e235a8926a"
+    },
+    "cases": {
+      "F01": {
+        "path": "F01/verdict.json",
+        "sha256": "d42a5be03e7e3b7731cede29bbf1ba712dd319d12b3a5e2e5c03774cc06cdc2a",
+        "targetM": 0,
+        "hand": null,
+        "release": null,
+        "scenario": "station",
+        "fall": false,
+        "step": false,
+        "numeric": true,
+        "verdict": "PASS"
+      },
+      "F02": {
+        "path": "F02/verdict.json",
+        "sha256": "f2484127cf91848834f881c59e726a1198db620baea202f5017053adb851086f",
+        "targetM": 0.05,
+        "hand": "L",
+        "release": 3040,
+        "scenario": "faible",
+        "fall": false,
+        "step": false,
+        "numeric": true,
+        "verdict": "PASS"
+      },
+      "F03": {
+        "path": "F03/verdict.json",
+        "sha256": "37dd462ea6796f5ea97b8be3afefd303e58e2ae574e30e5a86f45a6be7f464d6",
+        "targetM": 0.15,
+        "hand": "L",
+        "release": 3040,
+        "scenario": "transfert",
+        "fall": false,
+        "step": false,
+        "numeric": true,
+        "verdict": "PASS"
+      },
+      "F04": {
+        "path": "F04/verdict.json",
+        "sha256": "aa5b5f31400658b3f6921d0c48589bad33cea64cc25929c6e18bebad3ef008cf",
+        "targetM": 0.25,
+        "hand": "L",
+        "release": 3040,
+        "scenario": "pas",
+        "fall": false,
+        "step": true,
+        "numeric": true,
+        "verdict": "PASS"
+      },
+      "F05": {
+        "path": "F05/verdict.json",
+        "sha256": "f5b7ce5a1441c22a014b0b754f9d01b0e950d7124eb185ae4648723780db74d0",
+        "targetM": 0.25,
+        "hand": "R",
+        "release": 3040,
+        "scenario": "pas",
+        "fall": false,
+        "step": true,
+        "numeric": true,
+        "verdict": "PASS"
+      },
+      "F06": {
+        "path": "F06/verdict.json",
+        "sha256": "89add205d2f8eb0f658f1df8ffebd840914e210e5c5ed7cb1946078a7b6c3c15",
+        "targetM": 1.8,
+        "hand": "L",
+        "release": 3040,
+        "scenario": "chute",
+        "fall": true,
+        "step": false,
+        "numeric": false,
+        "verdict": "INCONCLUSIVE"
+      },
+      "F07": {
+        "path": "F07/verdict.json",
+        "sha256": "e387716b60a27e59eea5e5c49581ec88f7c82f0319a66ea9d2b5b8adcfaea050",
+        "targetM": 0.25,
+        "hand": "L",
+        "release": 1280,
+        "scenario": "lâcher avant flexion",
+        "fall": false,
+        "step": false,
+        "numeric": true,
+        "verdict": "PASS"
+      },
+      "F08": {
+        "path": "F08/verdict.json",
+        "sha256": "d70d7cbb5497a61634f97aa9c428e37499cb3edf9006f4ae0bb83d06565b1705",
+        "targetM": 0.25,
+        "hand": "L",
+        "release": 1760,
+        "scenario": "lâcher en vol",
+        "fall": false,
+        "step": true,
+        "numeric": true,
+        "verdict": "PASS"
+      }
+    }
+  },
+  "R28": {
+    "version": "5ebfd7830729ba185a6ddece610bab4fdc7f63ee",
+    "engine": "3.17.0",
+    "cmd": "node scripts/r28-lab.mjs",
+    "protocol": "docs/experiments/r28-protocol.md",
+    "dt": 0.00125,
+    "start": "F04 checkpoint-8000",
+    "steps": 4800,
+    "availability": "R28/outputs/preuves",
+    "columns": [
+      "action",
+      "physicalPassed",
+      "numericPassed",
+      "verdict",
+      "resultSHA256"
+    ],
+    "series": {
+      "B": {
+        "revision": "1348b406f6888aa6a1f242303ab5bc13c3584c8a",
+        "plan": "docs/experiments/r28-B.json",
+        "planSHA256": "c3a39a33c9c3cb9b9d7a8c92086f7f1c6c3468c8b70b8c475a4a642241e10df0",
+        "ledgerSHA256": "88b850000e0d8c379af0a167903ec99e1961f600111a4a7adbb2f233e68d5ce8",
+        "prefixSHA256": "dbcbb9ac07ab984f2924a1abf6f5a45fd0e61c013db487758fc0afbce53d36a6",
+        "sourceSHA256": {
+          "scripts/r28-lab.mjs": "7b3b7eea51782cbcf7a3f7370e73ecc6b5277d0aeecadaca7bae1825a3573c51",
+          "scripts/r28-verdict.mjs": "b5296cc9b2fa6c652f1f831926cdbb78b62aded7c2fe9ad4931c8aef85a2dc13",
+          "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+          "scripts/pull-native-horizon.mjs": "aaa93d625738b406583050fedbca160d602b45e10f61bb30c649ef49d4a87134",
+          "web/mujoco/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "web/mujoco/r28-inverse.js": "7914e169db0b64131e8364010f5499540900cbea9799c705d62e049b64004602",
+          "web/dist/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+          "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+          "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+          "web/dist/vendor/mujoco.js": "b4012b5ca6a8910bc4118321d57a335c04d9ae05b7bec2c08db2ee0fa1c83186"
+        },
+        "cases": {
+          "D01": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "b4cceba3a94496fbd400d766aadc97437be2b7ea96fcad716fffaf77a6b14f60"
+          ],
+          "D02": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "5fc43fd777cb6806aa01336a423759f3f2194917f4395842101fe0773ac2a864"
+          ],
+          "D03": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "631e64e86c0c037094b8b1612f3735bcdd0491aab7a78037ff9416dfde141f7e"
+          ],
+          "D05": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "512d2245dcbf84051792daabded1f6e2109e1d681692fcbde0938860deb22fa8"
+          ],
+          "D07": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "0391a5e7fdaa8af74a6b27f011c7185117871d8d6050434eeeb60a6c2992ced0"
+          ],
+          "D08": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "d07069d84e028d4c6e202dacf9173dfea61ecd70d9ac0f43b926e864654aa81c"
+          ],
+          "D09": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "36ed720399d605f3571aee33115ab6184abae1d5753ef021e8ad086d335213d2"
+          ],
+          "D10": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "31dd1ff6f9b1b4121539ae5d083c32ec707f6f3700247025956ed37ec2d1a183"
+          ],
+          "Q01": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "84b4690633ee4554c3eb12034a9ef06a24ad40d854278fd490a6cc5497da49dc"
+          ],
+          "Q05": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "aaa09e79bf7ea01db4fb71b883562682498c5e2c5d52e13f07680bfeb94aa1bc"
+          ],
+          "Q08": [
+            "incomplet",
+            false,
+            false,
+            "INCONCLUSIVE",
+            "e9d05e42c32bfc4db43c89ec2967ec43109b23cc0893d2e714dbd6c2a8e84188"
+          ],
+          "Q02": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "379ffff7858cd8fc4829cf17c9757d61e674aea5dbf54218a4608ab8a4e63db7"
+          ],
+          "S05": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "39d5c2be3a198e9b86f6c243ebacd961321483ca0502639c45b018bf94d62e9d"
+          ],
+          "T05": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "b0ad0e9611f2337fe921976c619e38b54f022d347f1a8ba22ccca0eb4bd18b97"
+          ],
+          "S07": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "960b9fc9407e7e76fe855c95c0ce401606640083cc7c17cb752a1e4cbbbd4985"
+          ],
+          "T07": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "cc5547a011296fc7247549596cdc60ebc53d0978528a815b0ae322d0d8b87fd1"
+          ],
+          "S08": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "694952e4507016b28e60927d230a604c4e42dfd1545f686dd367d76f90d188d8"
+          ],
+          "T08": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "bdfd174982761e066a04ffb9373a72c4bf2c1267c08134b8ed1bfc0528072e96"
+          ],
+          "S09": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "e8827a9d4a2cfd615ed854cda2f9663abe4a7411f16d39c65229969207dadf7e"
+          ],
+          "T09": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "8cb55ffc7b7350f2b601613cb84042dbd1e31a3c73e7661682b34cb2f6ca0c13"
+          ],
+          "S10": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "add23946b213003ffcd0c87c622b9026552968e519e6f30249c8f3a5ef1c7d89"
+          ],
+          "T10": [
+            "incomplet",
+            false,
+            false,
+            "INCONCLUSIVE",
+            "aa2f3f5736b5287a327712f04421a641dc330583325f603addfe7b1f39000240"
+          ],
+          "N20P": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "0951db756b63ad1545b5c063cea4ea22836e85cc30f753a11b4044b7072f5d84"
+          ],
+          "N20S": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "0ea50c0471b1dd98f492e55827314ed3e7aed8221c89845d6bc1bc12cbf64729"
+          ],
+          "N20T": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "01fdd56e6b7792a99b290964c6a9052c5ac4f61de6778031db18308d62ba8f23"
+          ],
+          "N25P": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "f69af786a74a7f419a23fc195697a74a0bca89de64a366b01f334ab4b7e789ed"
+          ],
+          "N25S": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "dd3eee7c32c7929e56508a9c63838ffcf3ae2620884b4b248b15bbbeb666b7ac"
+          ],
+          "N25T": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "bd65a0b1087fdb88a8264869635491e01a659a358f97365c968c246e927755c9"
+          ],
+          "N30P": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "c0587d3860151d65fb9867aa9ab1c452d34315ee39a45afcefab706bff0ae830"
+          ],
+          "N30S": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "1db1f295fe3a5ccf9074105f32474ffded672783efc9c176b2849570dc3b9b85"
+          ],
+          "N30T": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "f6ac9ee88903bdcf0e711ef657840af113c3ec8f84ec1b21a779d472402f9140"
+          ]
+        }
+      },
+      "C": {
+        "revision": "2c016362769cabe0be33c87be0c9d89b452768b6",
+        "plan": "docs/experiments/r28-C.json",
+        "planSHA256": "a9252c96970d16d38a0c9058871e71d89bb7fd14ecc1654892087300679b95bc",
+        "ledgerSHA256": "475f0278c24de6a3c5bbd3920f38ef4af239002bfd0366ad4bc8a78d952b668e",
+        "prefixSHA256": "dbcbb9ac07ab984f2924a1abf6f5a45fd0e61c013db487758fc0afbce53d36a6",
+        "sourceSHA256": {
+          "scripts/r28-lab.mjs": "7289d324e98dc17e52428403211ecaa34668d25d917c570fcb158445bc460825",
+          "scripts/r28-verdict.mjs": "b5296cc9b2fa6c652f1f831926cdbb78b62aded7c2fe9ad4931c8aef85a2dc13",
+          "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+          "scripts/pull-native-horizon.mjs": "aaa93d625738b406583050fedbca160d602b45e10f61bb30c649ef49d4a87134",
+          "web/mujoco/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "web/mujoco/r28-inverse.js": "7914e169db0b64131e8364010f5499540900cbea9799c705d62e049b64004602",
+          "web/dist/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+          "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+          "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+          "web/dist/vendor/mujoco.js": "b4012b5ca6a8910bc4118321d57a335c04d9ae05b7bec2c08db2ee0fa1c83186"
+        },
+        "cases": {
+          "Q20": [
+            "incomplet",
+            false,
+            false,
+            "INCONCLUSIVE",
+            "da6798936e888533f019d5bcd255e2504c54625ac0f79f3ca6683524cee76e38"
+          ],
+          "Q25": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "4ced60adb10f1d053e7e228315247ae06069f47bd62e487e62b6496289e44f52"
+          ],
+          "Q30": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "661fe100d83f051c182165b0e7aeb1449e0a9cf773acd8c2cead2b16c11ce178"
+          ],
+          "A60": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "4d2a5c3700cfd9ccb64debfd3999fa777bed8175c28d4306d8133375428e93fc"
+          ],
+          "A45": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "c5dca8415f0893112fcca1132a7e6d7b858c93c491e913660dd2666c0b3be944"
+          ],
+          "B60": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "f4bcfa1687ccb57b30036606ac9316072dccb5615c4a8ea0bc92bad05761b609"
+          ],
+          "B45": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "bac9f6ab63e296f476462db6b81eed6988db9ba2714d9fd4ecac96b2d48bee74"
+          ],
+          "C60": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "35a1f35e4cb9f927dde69439b5fb3246188518fae3c7e2257da01912245f9e4b"
+          ],
+          "C45": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "398cd7150b1bfb91edec081d93254f9331d44f876f621194b4cc24be8f8e68bf"
+          ],
+          "D60": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "71de51615ac691b690614a241da8029a46cd10f1850876759c46c7630e44618c"
+          ],
+          "D45": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "5bd1f6b3629a975ff6104a9c6bee98a74f27e480a88299b4d999cc460ce39bb0"
+          ],
+          "E60": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "90797a47636a650acea9e3b6e0f3bd5f2dd9d7b605b3cdf9f17aab8aacb1eff6"
+          ],
+          "E45": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "93dd8f471200aaec86f4e907a37c2f9e08852f2ea4027d750e6a94ac21960c9f"
+          ],
+          "F60": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "8c3a6c929b3b0a354bbcab6fd3df78bab25b30ccc3b7ec64e78421a79b0d2350"
+          ],
+          "F45": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "0e5d8574c0dfd62684050e9d145a67ceb6b4b941fea32e874b2c5872e77c3804"
+          ],
+          "AT": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "87740af462aa0bcf52fdc3064aa43d4f6ad5672054d656bd922741aa3acd4635"
+          ],
+          "BT": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "6cd61fd5c6ad6f0f27038da4c0ceb14a3429374e0724b4ef9b15d5f618e4fd76"
+          ],
+          "CT": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "940cd3623e929c194534aba8623c6db425368ae21f971cef4750327ca08f1dfb"
+          ],
+          "DT": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "91095252eb9c30a5264886404e48b7a011d07ca376199f86e9162648fbcb058c"
+          ],
+          "ET": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "1d82874cabd141739ac1b7ba6995b432f5ef4567d29b2f6479c2a12e8b601a3a"
+          ],
+          "FT": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "09d8d919c66e22130d26a85ed836f0383e59bd6750247aa0b5506cd153e9b194"
+          ]
+        }
+      },
+      "D": {
+        "revision": "0805a9e465c477110517e7d083590dc3c03da48b",
+        "plan": "docs/experiments/r28-D.json",
+        "planSHA256": "393f415bcb63f447b35d7348dd70e471ee333a7d421db30365fd118879dbf25f",
+        "ledgerSHA256": "ced588f22a16bd66365389784d2c7307b700a6fe8e9c1179053b02c69d7067e1",
+        "prefixSHA256": "dbcbb9ac07ab984f2924a1abf6f5a45fd0e61c013db487758fc0afbce53d36a6",
+        "sourceSHA256": {
+          "scripts/r28-lab.mjs": "7289d324e98dc17e52428403211ecaa34668d25d917c570fcb158445bc460825",
+          "scripts/r28-verdict.mjs": "b5296cc9b2fa6c652f1f831926cdbb78b62aded7c2fe9ad4931c8aef85a2dc13",
+          "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+          "scripts/pull-native-horizon.mjs": "aaa93d625738b406583050fedbca160d602b45e10f61bb30c649ef49d4a87134",
+          "web/mujoco/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "web/mujoco/r28-inverse.js": "7914e169db0b64131e8364010f5499540900cbea9799c705d62e049b64004602",
+          "web/mujoco/r28.js": "85020b3e1fbcfe265c2c7c5baeda66df00e55ee2c02286bf587edd77a84dbd8d",
+          "web/dist/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+          "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+          "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+          "web/dist/vendor/mujoco.js": "b4012b5ca6a8910bc4118321d57a335c04d9ae05b7bec2c08db2ee0fa1c83186"
+        },
+        "cases": {
+          "Aauto": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "bab2189829fa89248830907cbf84c9c9ce3a0d6355e2a2c09a1785664cf378af"
+          ],
+          "Ahold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "3483f9d9f4458dc1e775b9aa7735542de089646a9ab2e31aa547833306deed84"
+          ],
+          "Atransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "45cbe09d11a6839a6f8ed984ab7951236b3846be88768065958fe6dc9931d708"
+          ],
+          "Astep": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "6ef34caae45c6cd4d5fc53b74ad108e4ba238133b96ff1cb92b723cf3caf1296"
+          ],
+          "Bauto": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "fde5d31147c685b85f43a77ebd2ba27a00decf49a2c8607e011ce6093b63e582"
+          ],
+          "Bhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "4dcf381866cecf030ce40bc57efe5f334682551f7c8df0945bc8ca02373a1871"
+          ],
+          "Btransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "a430947fb0248b4cdf66cd5cce69143d4b5c11d0c8631f9486a362965882f68d"
+          ],
+          "Bstep": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "9a5d64ac3385b4b3cebb8367125fc4f98967ece8a99a53fef832c0a1c0eeb347"
+          ],
+          "Cauto": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "e838b2e00f1d5686b55d31f6bc9db5372524a02cc866021ac423998a692fc81c"
+          ],
+          "Dauto": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "763730b1d29a4bc9864642c00f6ad8a83b5bd866292fe51a5e4b3a55da2ba818"
+          ],
+          "Eauto": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "10fcb78b5e98292b38720756ad49684be8b0f44093228ad0af69ed4579cfc5f5"
+          ],
+          "Ehold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "d170649bdc9d4e7b5cc8142f296712277f044b65214ccc0a35aad1d6b20f3a8e"
+          ],
+          "Etransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "77a3871452fa4f81911b44b511644521dc00b9a35938c61daccf0e1593a47b1e"
+          ],
+          "Estep": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "39f2540e9ca2a67f0c1a50c77fbff6f81c0eec4a9e58cb79cfc8b0e77ceb884f"
+          ],
+          "Fauto": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "2b3c6b013e2eda84edeae18302ba8a1d9f2a72c9f053bdf5974f0eb158389d92"
+          ],
+          "Fhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "0baf1fa10651df35bf6f325a6ee97e79833a0c7b1d14c7e5c2c86de542e84e1a"
+          ],
+          "Ftransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "adbe8da4e9f0d025fdcd1372ff1cadeedcc064644f9daed26dafbc38548dcb2a"
+          ],
+          "Fstep": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "3722b981c6c0ff0db10d296c602abeced72a2cdbf3af984de3db3ad6326e2b38"
+          ],
+          "Gauto": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "9d8ba49e0ec65f5ba692e262b310230760b8e5d93d72f04b0cfff24a89dc5586"
+          ],
+          "Ghold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "3a7b5bacb0ea7475e0c730a1c4c5986fab948fb465cdfffb0745d80e815d818b"
+          ],
+          "Gtransfer": [
+            "incomplet",
+            false,
+            false,
+            "INCONCLUSIVE",
+            "c22bb511d7cc44af211d34fbaabeeaba8a85558ce48f98bcbb583aad90914930"
+          ],
+          "Gstep": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "91172f64cb8a97d1e93c3230d380df83a784ed803c9c6524983ec04e9bc84475"
+          ],
+          "Hauto": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "3e3dd98e20785ad28d11373fc5005fe07803973414223f8d7f21c655ba0dd00c"
+          ],
+          "Hhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "42470c9e7989ff4e06a88ffa9247e5a44435817cd89ec61841ade7db45b2bd11"
+          ],
+          "Htransfer": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "12e6bf62178004f8f06fa96fd0df13867043fd1f6b1b7cab106b9aca13a7d96a"
+          ],
+          "Hstep": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "8bc23eec08797518c59f2a64c252fdc8cfc5eb5642da678fddee8752348a43ad"
+          ],
+          "Iauto": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "8a87f4740d8a064402a7535734a02be98473073a21128587a816576e8c4772c3"
+          ],
+          "Ihold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "070d217f8300d9450c8d28ad4ead0afdce9e4add399becd18ab58b91229d4255"
+          ],
+          "Itransfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "16711c261bdbbfbe28887f392f60ea63cbb1579ade5ccc00d03fd0625c3880eb"
+          ],
+          "Istep": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "ae30295037e813982a36cd6ac12d09f6f55bc0b8071e0853b2c4960455889d6c"
+          ],
+          "Jauto": [
+            "transfert",
+            true,
+            false,
+            "INCONCLUSIVE",
+            "0ad7588fb241d0e35ded3eef6e9d83dad4301ff6d66ad27615ddfbe0e5d2a30f"
+          ],
+          "Kauto": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "6c55d7f63b5ebec2e12886a617170689360041936c443475efcaa8c191e945bd"
+          ],
+          "Lauto": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "0256951d20b5e4c6e203aa961872fb1f423ad281126af48f9833f79f66af59b3"
+          ],
+          "Mauto": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "8c27fc7757a38ab4b2740a6df7046b23e1261379853701b10f0063e7e6a71896"
+          ]
+        }
+      },
+      "E": {
+        "revision": "c59aadfa9bf23269880cf6b6210dccccf2d28f2a",
+        "plan": "docs/experiments/r28-E.json",
+        "planSHA256": "b9196f02143fdcd7d5d0d0f84c52f0b909378b2bf04a8d4461081e3b9b209177",
+        "ledgerSHA256": "88f3c75159bcaa35c913321b74ca882f7f1c3d0040396568e0119a5e224d320a",
+        "prefixSHA256": "dbcbb9ac07ab984f2924a1abf6f5a45fd0e61c013db487758fc0afbce53d36a6",
+        "sourceSHA256": {
+          "scripts/r28-lab.mjs": "7289d324e98dc17e52428403211ecaa34668d25d917c570fcb158445bc460825",
+          "scripts/r28-verdict.mjs": "b5296cc9b2fa6c652f1f831926cdbb78b62aded7c2fe9ad4931c8aef85a2dc13",
+          "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+          "scripts/pull-native-horizon.mjs": "aaa93d625738b406583050fedbca160d602b45e10f61bb30c649ef49d4a87134",
+          "web/mujoco/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "web/mujoco/r28-inverse.js": "7914e169db0b64131e8364010f5499540900cbea9799c705d62e049b64004602",
+          "web/mujoco/r28.js": "7e16c7ee993f96a97c3ba9fd1c7bb939d781ba2e879b27ada1943eb52fddc0a2",
+          "web/dist/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+          "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+          "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+          "web/dist/vendor/mujoco.js": "b4012b5ca6a8910bc4118321d57a335c04d9ae05b7bec2c08db2ee0fa1c83186"
+        },
+        "cases": {
+          "H16": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "79e72839f93f5cee024c9cf58851a66bc8fad34a992427c418707a72ea9b3b40"
+          ],
+          "F16": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "f19c7cce01abf3f1a9fe9c29035d29a22c3a4f2e071bf93d9a7e460dc3df179f"
+          ],
+          "B16": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "569d8dcea1c1353c13cb84e1930f9ff2a367cc9de5fda60425bf1b4164c51e39"
+          ],
+          "H24": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "668dd8c1244e3850fee4ed63a4989aaf616e235134e09151bc5b7f1032906d14"
+          ],
+          "F24": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "bc8dd6cf7cd623b98274836311b46f1e26e58ae7daee01f1bcaadb022c5552ff"
+          ],
+          "B24": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "0a9ff943c54a87aa4d4fb3331f7898b3a081954c61754d022183cf767616fd9d"
+          ],
+          "H32": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "a20e6eca32eaa3c5801a1f1ede11aa010a314e96ca406bbeb9a8f0472596e1b2"
+          ],
+          "F32": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "9842d9dac0b3218965e9c0a8cc74e20b0bd013bfb801a0ebbbb30cff7b3c529c"
+          ],
+          "B32": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "34ffda2ba15bcf9d1aa00d1d3ced5e0aa8805a2f67e20cbbb78b2679939702f5"
+          ],
+          "H40": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "d09360b01d46eb5993c12ceb39634dd614e80bd64f6ef03019b8b1578bfc3394"
+          ],
+          "F40": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "726ed0ac09b78ed9de0d6b80d3456a8edf424c383bd3883d5a82e6f9e3339968"
+          ],
+          "B40": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "5205c37937e6d8de972117d73c6098016f36cf5fadcc7783c8111b66ed4cd84d"
+          ]
+        }
+      },
+      "F": {
+        "revision": "cb2dc0a40d7fa3538ee5cb0ac7cd69db5ac6586a",
+        "plan": "docs/experiments/r28-F.json",
+        "planSHA256": "4f41cb1fcb5be78ae2dae14894409361d9550f393d26e5d8b9f3acfa7d85fe57",
+        "ledgerSHA256": "a81a37fb02d2ee860b4f73e50950d481e2d227d70d184d6b407ef61af0fbee4c",
+        "prefixSHA256": "dbcbb9ac07ab984f2924a1abf6f5a45fd0e61c013db487758fc0afbce53d36a6",
+        "sourceSHA256": {
+          "scripts/r28-lab.mjs": "307aa651edc96d26baeb82968ec735d79dfa9400cba58d56f323d1f31539d9b1",
+          "scripts/r28-verdict.mjs": "b5296cc9b2fa6c652f1f831926cdbb78b62aded7c2fe9ad4931c8aef85a2dc13",
+          "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+          "scripts/pull-native-horizon.mjs": "aaa93d625738b406583050fedbca160d602b45e10f61bb30c649ef49d4a87134",
+          "web/mujoco/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "web/mujoco/r28-inverse.js": "7914e169db0b64131e8364010f5499540900cbea9799c705d62e049b64004602",
+          "web/mujoco/r28.js": "102bbdb6f3d6c03253e0a4f9c80f32294ea9eb8644b1b77a157384f3eae14d7a",
+          "web/dist/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+          "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+          "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+          "web/dist/vendor/mujoco.js": "b4012b5ca6a8910bc4118321d57a335c04d9ae05b7bec2c08db2ee0fa1c83186"
+        },
+        "cases": {
+          "HLauto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "3454c784df6a92e6944d6dd3b75380939098ce0e11a27bd4d73a6802963bfe84"
+          ],
+          "HLhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "5d45e0f33b40bee33e8f7ea3b22dde7859e64f9044d894db5c5b2efe99400017"
+          ],
+          "HLtransfer": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "fec7162fa9937fd894b69e60c4d3047254b47820ba322e60ce2620b7e83b8ce8"
+          ],
+          "RLauto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "f2ee85ef3b5b51d5bc9a3b46e265fdb91beb6206ebe732c5d715508f0eaa45bf"
+          ],
+          "RLhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "fc8906a914aacb1e1c3645bcb2791d72f102318576c214f3e27bc821c8672f7c"
+          ],
+          "RLtransfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "d9f88efd60652caa7ec04ace0500b78361e2f1266c6918a9c00b451ba972a26c"
+          ],
+          "HRauto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "b4624ef2bbc7b28b9b89c96f1202f7d1e21664abe28fcfb62476e2571db0589a"
+          ],
+          "HRhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "1cbd8b2d3518d7331e21c62ee86478d0b4771f8a27b1aa344d60e33ef6a1c5f8"
+          ],
+          "HRtransfer": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "92d0d5b2f710943acc9f4c004fe958378fc33e733746311795d5301fb251e301"
+          ],
+          "RRauto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "1e80ba2ecac3189df8a60765d732f945db5a8836f9820d735faee756e69a66c5"
+          ],
+          "RRhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "6d61e7b187144397b223c7acb07d2774dac02cc33a18c534509658bdcc342c41"
+          ],
+          "RRtransfer": [
+            "incomplet",
+            false,
+            false,
+            "INCONCLUSIVE",
+            "8db779a981774d07ce1febe57f0959e14ed4c704ae0e55108ede97a505782fe0"
+          ],
+          "Pauto": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "5a4454401671117a6ae0b0cb0f880514618a06fa5fb41efdb7271981d3c046f1"
+          ],
+          "Phold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "055ab43f11d5ec7ce3ed14ba517d9b29a225e599e1acddf03d0eb9655bb86798"
+          ],
+          "Ptransfer": [
+            "incomplet",
+            false,
+            false,
+            "INCONCLUSIVE",
+            "593686b1ddb493c0edbef6d1353d1a49a9e2ead1c33f30b11726ff56928051aa"
+          ],
+          "Qauto": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "fcc62e1b40103487c4c4446978d4816bda83e07cabb2a161dddd7db5024f90d2"
+          ],
+          "Qhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "53a78d90fe60f284137a0114c29cf4897823bef601933f3e61f7bd7b6e74a466"
+          ],
+          "Qtransfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "097ded182e073abc7d2dbb0164672ad95ed8e03227f557cc48605705595b28c9"
+          ],
+          "Rauto": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "1298c8b82f593d6ffd6099831baf1a3421fb3421b5cd5834f6430da14ae72342"
+          ],
+          "Rhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "9f22f67df08cb024819a054df26459d27a1cf5099015702575cecd4464dd3d08"
+          ],
+          "Rtransfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "bc82fc976664909363892e590c5d916ace4829f999f72af079ee2891bd070076"
+          ],
+          "Sauto": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "cb4bbf5d5e9160a6e910418d16e53c721711b6483f2111b0ebb2ce480f8272c2"
+          ],
+          "Shold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "b1b1170b7b392d5620cf298a0f15a8e268a92d313d0162306232769138be8715"
+          ],
+          "Stransfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "ee85e5ec7e597eea1be6e0ceb3c5d605d025e31fdd4aee47af73262e9b4966b0"
+          ],
+          "Tauto": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "fc2b6677ea4870fe4b6d8af2551d66fbdf5407f95d26c714e87b6a4dde18b17e"
+          ],
+          "Thold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "5fd16848f8c19d7fdc68077d2bfad7a56dc4fad665426d807c0d2e6e2089c985"
+          ],
+          "Ttransfer": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "ee4899ba165deec30f06c48642249fbf85d00701dee5716d7e2c55e93368ee52"
+          ],
+          "Uauto": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "9cc0de3e2bd9df790478cc33b48a98cd0e07a7aacf03cfdb72407c323c4b8acc"
+          ],
+          "Uhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "01e8bd0a7290e944c5837d1c9f76ac0db03ac1c09f12dc14cf78c1532b0f54cb"
+          ],
+          "Utransfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "22edae784da5c15e179b9b898a4e865f55125513bc85330faac2ad28749dc560"
+          ],
+          "Vauto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "15d6d83789ff023dc9d14d7fd40954c4abc83ad6c5c43cc6ec9b3629e6c7e51d"
+          ],
+          "Vhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "37bbcbef73e4ce3f0316bf9113cae8a952cd728b8aa08c1360311151f8296bd3"
+          ],
+          "Vtransfer": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "7858dc59c07a7ad54fc05c98c65b79c649d0cbfea0ea99eba7bb2091398e40d8"
+          ],
+          "Wauto": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "221ea6c37f12c7e84443dd4107d9ae114427694bc97b126da03256a65dd8e39a"
+          ],
+          "Whold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "fe3cbc6e70289d3867293d9108fb3ddcf52e93ff4bb7f47361bfa36247aca5f5"
+          ],
+          "Wtransfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "cfff0562a983e295a89089abcaa7952ff0990e28d0c0494a973d48908bef1435"
+          ]
+        }
+      },
+      "GL": {
+        "revision": "cb2dc0a40d7fa3538ee5cb0ac7cd69db5ac6586a",
+        "plan": "docs/experiments/r28-GL.json",
+        "planSHA256": "64bb544d404c8d5d862bde0046e3aed280a076a12b620c29ded4d831bfae0b78",
+        "ledgerSHA256": "ee7bcedc91f6fd4e738b24630fd5b2b24bcf06b6b7b408159bd56c43b530b133",
+        "prefixSHA256": "dbcbb9ac07ab984f2924a1abf6f5a45fd0e61c013db487758fc0afbce53d36a6",
+        "sourceSHA256": {
+          "scripts/r28-lab.mjs": "307aa651edc96d26baeb82968ec735d79dfa9400cba58d56f323d1f31539d9b1",
+          "scripts/r28-verdict.mjs": "b5296cc9b2fa6c652f1f831926cdbb78b62aded7c2fe9ad4931c8aef85a2dc13",
+          "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+          "scripts/pull-native-horizon.mjs": "aaa93d625738b406583050fedbca160d602b45e10f61bb30c649ef49d4a87134",
+          "web/mujoco/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "web/mujoco/r28-inverse.js": "7914e169db0b64131e8364010f5499540900cbea9799c705d62e049b64004602",
+          "web/mujoco/r28.js": "102bbdb6f3d6c03253e0a4f9c80f32294ea9eb8644b1b77a157384f3eae14d7a",
+          "web/dist/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+          "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+          "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+          "web/dist/vendor/mujoco.js": "b4012b5ca6a8910bc4118321d57a335c04d9ae05b7bec2c08db2ee0fa1c83186"
+        },
+        "cases": {
+          "ALauto": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "511b8bcfea28abe036fa9cc6e26032d145c5417f7a3e1d06199693e529cbf1e8"
+          ],
+          "ALhold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "220f5a14579fe9b4eb2c0ec8761b50fc6fece62b861fe1050a710a1fdd2be56a"
+          ],
+          "ALtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "8d0d79ff5973910e32b2a45339e8451e12a3212edb49637363f148edb4f01ccb"
+          ],
+          "BLauto": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "63df7cc6f9f8ccfa43bd976e26036f38387e7a3835404e8b33375dda1fd6dd50"
+          ],
+          "BLhold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "2885a2b80de4d202186588b5df10c9a944c078fd8cfbc5c3e17ad21ecabff8ac"
+          ],
+          "BLtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "160e3512e98ffe68099708b3b95e1ca0516d2017d99015ef5f6db7bc96f28d33"
+          ],
+          "CLauto": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "aa6ffc65dc44106b3b1520ff0204063a99d14f1eb14d4b33f2c0bf8c9d9d2995"
+          ],
+          "CLhold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "7c6a014b65791fc742240cf985d50a5e6b94edd93ec3f4a54fef9d0d0ea6cf37"
+          ],
+          "CLtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "4f4311d52b6570659c72ef27009eb4c56cb362b7ebcac7504007c2da97566b8c"
+          ],
+          "DLauto": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "b6abbba249c91d108b05719c4d6e698b2b79ea4331a9e977aafa568ffdbf205f"
+          ],
+          "DLhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "bd0c463f08e5f0983c0944c74572adefc52a4bae2108c9d12989b8bf78f3363c"
+          ],
+          "DLtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "803a4a7dd9b039f68cd4efbf4f8086cc998efe2dd85e8872969b5ac76a235cef"
+          ],
+          "ELauto": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "ef8bb5a8494bfd5c69033127d769dde7add6ce864e1db680f00b3f965496bafa"
+          ],
+          "ELhold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "cb99b67f4e6368e40a0795fc16eee395b1cbb2e45a0e79c1c4c75c4f2bdfdf2d"
+          ],
+          "ELtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "2589915894b9e7984506bdb1303dcb60a83e529f6efff77c21db1fbe62c39f35"
+          ],
+          "FLauto": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "11e65178ea4f6f9fee26d30853580b303a496ada3b03f7d486732ebf3b20e686"
+          ],
+          "FLhold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "3e313281caa5c7419bcbddb49932cbf9bbc6f30dcae421f279faa1c7078e849a"
+          ],
+          "FLtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "db7c3da36d02b562c8dab359b24cd1d40e93275c698217a28f1e6b1a3bb8fe33"
+          ],
+          "GLauto": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "089c4c568e54ff17b3f9ed91e065028d9461f230a83b0616c4c9daa6d239b2dc"
+          ],
+          "GLhold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "02a929f2fc08ba4a7ab1e122f6709ac715e1794c05d960aac62e1af979ec8dc8"
+          ],
+          "GLtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "0ec42e67a6a94f82951db060a8ab5eb070dc178b0d1eac490087bc153e35e338"
+          ],
+          "HLauto": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "4f5295e21f3138e032dea392badf200696275e17d19d235016b6da5954679891"
+          ],
+          "HLhold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "dcfdd0e3e2794ae8a7dfb5a8a20a55c655fc0a85d1aabf1f795e5c15c51550e4"
+          ],
+          "HLtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "4affa2a25090af34f86e2b784ad217c2ef11fdf2525fb94d3f9395374c308a36"
+          ],
+          "ILauto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "9946b90d82fb7b9e03a4481b25884faa7d91c44c866440e6790015863de0fea9"
+          ],
+          "ILhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "07e831e6312dfa9cf0bdbdad06b4ff75594127e6719c564e037b33b30ccc05c1"
+          ],
+          "ILtransfer": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "440b834b82b141e18b9c871316a11d0477a20743f9fabed67e65c763d4ba76f3"
+          ],
+          "JLauto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "42925eeae6e3bb0563bad70bf3fbb219e42f494b2299acc8a1d3aeb0009ce4ab"
+          ],
+          "JLhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "d247d731b2badf1c2963b8dc842839433dfb02815fe0cc6e1b4199ff1d34f46a"
+          ],
+          "JLtransfer": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "ea9d14b9d14db1f63d6194e10337bee1043deae416e8e997def5d104240998f4"
+          ],
+          "KLauto": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "7370cc7f0bd76cfc15d7c5735b68856400029ad2af20f632abca9ae60402f427"
+          ],
+          "KLhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "0e4a6c2edf5671d1ee7567522a8be1e4b149e5976b866cf3fb4f37f4f9275179"
+          ],
+          "KLtransfer": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "14797276335b1a202f7597939539fc3e5080005646efae3ee60a8c1b93b40155"
+          ]
+        }
+      },
+      "GR": {
+        "revision": "cb2dc0a40d7fa3538ee5cb0ac7cd69db5ac6586a",
+        "plan": "docs/experiments/r28-GR.json",
+        "planSHA256": "5c51dc261764461f2568c0a913360695ef32d545c54bb57fbb87afe84919cba8",
+        "ledgerSHA256": "ee325f58e725fa23e7348425ea58ec260343f88cb18be1c81b30a5988b95c113",
+        "prefixSHA256": "dbcbb9ac07ab984f2924a1abf6f5a45fd0e61c013db487758fc0afbce53d36a6",
+        "sourceSHA256": {
+          "scripts/r28-lab.mjs": "307aa651edc96d26baeb82968ec735d79dfa9400cba58d56f323d1f31539d9b1",
+          "scripts/r28-verdict.mjs": "b5296cc9b2fa6c652f1f831926cdbb78b62aded7c2fe9ad4931c8aef85a2dc13",
+          "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+          "scripts/pull-native-horizon.mjs": "aaa93d625738b406583050fedbca160d602b45e10f61bb30c649ef49d4a87134",
+          "web/mujoco/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "web/mujoco/r28-inverse.js": "7914e169db0b64131e8364010f5499540900cbea9799c705d62e049b64004602",
+          "web/mujoco/r28.js": "102bbdb6f3d6c03253e0a4f9c80f32294ea9eb8644b1b77a157384f3eae14d7a",
+          "web/dist/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+          "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+          "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+          "web/dist/vendor/mujoco.js": "b4012b5ca6a8910bc4118321d57a335c04d9ae05b7bec2c08db2ee0fa1c83186"
+        },
+        "cases": {
+          "ARauto": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "fa3413d38ad18322cb975db85a7dd8801abcf29d98f04fd326b6e21c2bd904fb"
+          ],
+          "ARhold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "9c81251068b75b3db134e1f56531380c9767d15e91c1bbfde9b186dc98670e9c"
+          ],
+          "ARtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "d7478d3229c4ce8809da33be712b8fef663c845200b3b8e04be49c6252c677f9"
+          ],
+          "BRauto": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "054abbcea6c673c6563f46bbcb5d3851571715cd8726477eacb5b63212a22a54"
+          ],
+          "BRhold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "02ed441f66d840e0055603c06fc3800dc1de0c93ac5e988906448f7abe7dd973"
+          ],
+          "BRtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "3e1ccd6e72a0cb57886993118449a53ae77b6cebd92fb139cc512fe1ad4db64b"
+          ],
+          "CRauto": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "6881e27063cc49e510bafb7a71540c55a13a94ad0af17465ded8a2e16bea3dee"
+          ],
+          "CRhold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "f0f850b97319f1e5c070f16e47e41d285b043ee38762b65449bf4fd484958ad9"
+          ],
+          "CRtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "7b75dea1254e740f9b07a17a7a4138b55e27db25652c4abcbfaaa0bdf9ba54dd"
+          ],
+          "DRauto": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "e3f4b4285cdc943a6d295b53be4f086754f499b28e68a1ed5d2bf69b96c0e120"
+          ],
+          "DRhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "bcd478894b99cdfa397e974fb5bdd408c1a30e421be0cafd760cf5ff0ccb903c"
+          ],
+          "DRtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "86a51fcd28bde3700b0e6a8905ba95113028e59db82c4f5249590403ca18f060"
+          ],
+          "ERauto": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "83d12d980f6e1a55877267ed8c83e308c02cbf6d3d01728844d8474fb505d38e"
+          ],
+          "ERhold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "80a61400a2f94e99a1c27fe3d171ac912428e88d81c08966b9af13e92034436e"
+          ],
+          "ERtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "bbce4ce06684f830ec38516abb42730ddb921ce8d9e4751f4bee73eac7190a64"
+          ],
+          "FRauto": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "1762b6c27f7286215d19d0e2a280736ba4fbb28c9cd266e748d1bb369ec22c1f"
+          ],
+          "FRhold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "c688f1f84cf3ffe77199471fedd91e73ba7b3dbbd8b6f4b27352a0193495b75e"
+          ],
+          "FRtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "d6aea254580817df991c5574f0aefd8fe67b8f26d6d15dce1d4be432cc706e3d"
+          ],
+          "GRauto": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "bcb6fedb6555ea991abb68d6f6e156c4dc900a5698c251440f1bf042a29ff192"
+          ],
+          "GRhold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "0f7b1e8473ad59c29157276cfe73fac7e2e848961a6a77aaca18e88eda4d2ee6"
+          ],
+          "GRtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "10de3f842ff1042f46ae8fac0fc3b2b8ccdc874b332a4111eb80869a7e806d0a"
+          ],
+          "HRauto": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "82d803fa0b8097a800e595324df2ead3d986376e3064f5cfec446cb0c9c36b87"
+          ],
+          "HRhold": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "a2df9e9a9c5a75b34fc9bbb2b88900f0fd77c441e2f80b271201447bb9747132"
+          ],
+          "HRtransfer": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "b5fd3d6e2572b729fccc200fbad0f462e885ac1bd9ddae6763e07b02429306e3"
+          ],
+          "IRauto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "d634253114eece335b183db4695c8a5086482c45e4fa3d0ba35906183d6dee1f"
+          ],
+          "IRhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "ec08ecf34a85de6a49a57ea5db02acea8e8ab7bee0f19ea6c4d52cbbb1845cf1"
+          ],
+          "IRtransfer": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "54230a9c750f23da3120a98419844a28ca994136ea266390ca26c9adccf6a448"
+          ],
+          "JRauto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "62accdeb8f12e2c96fbb82f768ebb57eb2effbb240236504d3bbd5db43586a04"
+          ],
+          "JRhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "00b20de158fb953b1fcd31aca3930ed79ee57919b7ce88abc449d0961dacf363"
+          ],
+          "JRtransfer": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "b772add4ff14eef80864d23424858ab5312fb37837a7c4e2aa4eeafdb7abc1d1"
+          ],
+          "KRauto": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "6ede61a969559e60877de698eaa8ec3d04ea0b0ca7ec1d858e3ea434aae9b987"
+          ],
+          "KRhold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "c976ecf171e942197fb5abca4d61c220e387cbf2418bb55b856d5fbf87fdf3cf"
+          ],
+          "KRtransfer": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "9c4ea357247843104678ef76e773dd2b848009303b3319188722c338a453df41"
+          ]
+        }
+      },
+      "H": {
+        "revision": "cb2dc0a40d7fa3538ee5cb0ac7cd69db5ac6586a",
+        "plan": "docs/experiments/r28-H.json",
+        "planSHA256": "22edafa2be969c2486c67d419347f52b0dd8c1f21005403ad9177358362c2e21",
+        "ledgerSHA256": "d4137073729587f87d934bcdd3a8e1941594e292356f8b294d588545791fccc6",
+        "prefixSHA256": "dbcbb9ac07ab984f2924a1abf6f5a45fd0e61c013db487758fc0afbce53d36a6",
+        "sourceSHA256": {
+          "scripts/r28-lab.mjs": "307aa651edc96d26baeb82968ec735d79dfa9400cba58d56f323d1f31539d9b1",
+          "scripts/r28-verdict.mjs": "b5296cc9b2fa6c652f1f831926cdbb78b62aded7c2fe9ad4931c8aef85a2dc13",
+          "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+          "scripts/pull-native-horizon.mjs": "aaa93d625738b406583050fedbca160d602b45e10f61bb30c649ef49d4a87134",
+          "web/mujoco/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "web/mujoco/r28-inverse.js": "7914e169db0b64131e8364010f5499540900cbea9799c705d62e049b64004602",
+          "web/mujoco/r28.js": "102bbdb6f3d6c03253e0a4f9c80f32294ea9eb8644b1b77a157384f3eae14d7a",
+          "web/dist/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+          "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+          "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+          "web/dist/vendor/mujoco.js": "b4012b5ca6a8910bc4118321d57a335c04d9ae05b7bec2c08db2ee0fa1c83186"
+        },
+        "cases": {
+          "P8auto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "747cf64bfd4a6dd7de3f2b92702b8c7ec9589bf75aa6d43deb7691ebc409d27a"
+          ],
+          "P8hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "c4c00bb89f4be373ba65041d9b1e022b3adc688cb9f7d473a1c34b186f986111"
+          ],
+          "P8transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "26746057469e6fb59e75f174f045156ffce92f3ceafc5d53e29eeaa5eb96b5e2"
+          ],
+          "P10auto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "30d59f68e8851df1185e2f72caf936fadacbf99811bb91b5bdb41c7fd1d4def0"
+          ],
+          "P10hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "01c4241182068cbf0b65fc4a394e5bb6a9e77c05608dbe0bb785ae94f4297474"
+          ],
+          "P10transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "d3ed11dcedb22b3a6ab532067ea0ffc0ff0756a42101ffcfdda2b3597b54ab57"
+          ],
+          "P12auto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "73e19f96f0d4207e00abdacceb247fd395441afa39e3d0d0986e73b3452edaa9"
+          ],
+          "P12hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "d39e030b069492475f7b2a03cb3d57c678735c156f315118077e3d2a160db2ae"
+          ],
+          "P12transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "657ff72c4588bb18f9fe50efd035aabe1e0d052dd1cf87321abd79490500375a"
+          ],
+          "P14auto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "75359bd14355039f7a91630efbabd23f1eaceb5306c159dff4060169cc8a7a9d"
+          ],
+          "P14hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "dac3e5d2bb953492e597ac5e0ce3eb80858529a2e4a05273202aed1533bb7755"
+          ],
+          "P14transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "12b22b76507af28aed5f3ea007ba3642b40c1386f84a11e5308ede1fca2aeb5c"
+          ],
+          "P16auto": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "fe3d5135ec163af45c7fe4b2b3d67e5b8c552ec4101022142cb2ba0c38b3c96d"
+          ],
+          "P16hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "26fe661cb1209b112c91c5b386a6ae80e38074e02a6ea1ea16c32438a621967f"
+          ],
+          "P16transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "72f7d6e0419b53e0673f721f8bde14587baa2ee79a8e912c54659893b0165308"
+          ],
+          "P19auto": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "fef667fb4646f6818ea04417f147cf7b1fcadcb482ca1961d0fcecf373818379"
+          ],
+          "P19hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "c5494977e7ca5773889b59ca92c1e5b32d67f4e88932f3c9689a061204a94061"
+          ],
+          "P19transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "64c7e6fb0794dc571b297d9b52eb9e299f34671e5f34b19b09f0188770303256"
+          ],
+          "Q8auto": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "a4c32221bc4a5975c1616f7e7cc66c933f7467155c519a3311ffe49a73aed23d"
+          ],
+          "Q8hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "b6f8d7c9ffff87fca324875e29593c8b829335375631978547230d1ef7db081e"
+          ],
+          "Q8transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "41c95ebb81f3d10de06347bdb45c85541d9cd2e84d6bed87b672ad238351189b"
+          ],
+          "Q10auto": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "df73d69fadcd8e3a5004487477cd5406db7a273e684dbc3f35f506365a6e5d20"
+          ],
+          "Q10hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "465821409cc68257ff185b2c74e1c3589f8da82f960c2c464269f9068baafafb"
+          ],
+          "Q10transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "6d116ba42038085b3d72fa5cccd1572e87575519c59aac393d03505c1df0e47a"
+          ],
+          "Q12auto": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "8d2645e7b2d77417be71b2b900ea7c26e8cb6350c0852134d03a2525ddec7ad2"
+          ],
+          "Q12hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "199daf73f53902d781a782dde20ef7a4638d7ca04541408bc50764c7b914b86f"
+          ],
+          "Q12transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "84694510ec73bfbdd4194136659a3361d6daae56e7ea35bb7e65eba061a63996"
+          ]
+        }
+      },
+      "V": {
+        "revision": "cb2dc0a40d7fa3538ee5cb0ac7cd69db5ac6586a",
+        "plan": "docs/experiments/r28-V.json",
+        "planSHA256": "5b0bfb9eb4ec675d71d4e0d2e5dfc02c5ab0ec7904dcfd3acb02c958aa8efe6d",
+        "ledgerSHA256": "464ffbee16d8e14d5620c902d824386edaf381bf7f2e56d925c4ffb68d8bfcad",
+        "prefixSHA256": "dbcbb9ac07ab984f2924a1abf6f5a45fd0e61c013db487758fc0afbce53d36a6",
+        "sourceSHA256": {
+          "scripts/r28-lab.mjs": "307aa651edc96d26baeb82968ec735d79dfa9400cba58d56f323d1f31539d9b1",
+          "scripts/r28-verdict.mjs": "b5296cc9b2fa6c652f1f831926cdbb78b62aded7c2fe9ad4931c8aef85a2dc13",
+          "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+          "scripts/pull-native-horizon.mjs": "aaa93d625738b406583050fedbca160d602b45e10f61bb30c649ef49d4a87134",
+          "web/mujoco/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "web/mujoco/r28-inverse.js": "7914e169db0b64131e8364010f5499540900cbea9799c705d62e049b64004602",
+          "web/mujoco/r28.js": "102bbdb6f3d6c03253e0a4f9c80f32294ea9eb8644b1b77a157384f3eae14d7a",
+          "web/dist/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+          "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+          "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+          "web/dist/vendor/mujoco.js": "b4012b5ca6a8910bc4118321d57a335c04d9ae05b7bec2c08db2ee0fa1c83186"
+        },
+        "cases": {
+          "R8auto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "e59c318a3420d5cee5e07ab1473faeefc40cf86570d66ec6614473fde55338a1"
+          ],
+          "R8hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "984b2733247ad5b470d6e4a41902d4ea6337e76e998f054f0d9350bbcfe39548"
+          ],
+          "R8transfer": [
+            "incomplet",
+            false,
+            false,
+            "INCONCLUSIVE",
+            "689a426d02ff034536bcb46eb0f01bb6cd3de41c09593beb96dfaf0a2e080efa"
+          ],
+          "U8auto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "c0cd980abd111e25a8fc25bcc0e4ada34cb703838ab4a08093fb380b0d7b9a9e"
+          ],
+          "U8hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "0cf4d116ef8fe552aad035ab6aae3df39a7f04c504b66f9a188c360b65b986cb"
+          ],
+          "U8transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "164225d6a8b07d7e166bb68dc0ddd1585dad1ec01652dadb76c52b66458cfb6b"
+          ],
+          "V8auto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "e3e4cda1e68991ea45be4cfb00f37e5d8345a82f81250429d2c6517ace2cafe4"
+          ],
+          "V8hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "e9ad4835e8b5eafc95f629ace9d058bff439fc3318826ef55d1e5dd2f86eea5a"
+          ],
+          "V8transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "9128f48696c2ce1e0b3ed2a3449cf1c5a6621e62fa5538670875b6bcf04f1c40"
+          ],
+          "R10auto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "5e6fef2d6c9f37e76d0a44ba72f65a619123aaa460402b5d3e9d57d9d68dca64"
+          ],
+          "R10hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "4fe623038b0e31eb7df30d063dd3743df5df23243af540efc734b7a34058cfed"
+          ],
+          "R10transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "6dfa5cbebf3de118e113dbd3b4ea8b5ad30a13e467426102da74044776d587a0"
+          ],
+          "U10auto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "9c600c5b8a7ab87699cc3ee6fb40d189ba62ec9f013806d9e34d96909948e72f"
+          ],
+          "U10hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "1924f7440518c79baace305b70c00215bc295d2086ce1a931c5adeef44eb4d7d"
+          ],
+          "U10transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "1179035af9b9d526288cb631a85899ba904cec1a3f5903d148cfab0410883be6"
+          ],
+          "V10auto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "a1717fa33b4c9b190a89d985c30ec0d0eab2daa60dfcb011f4d921d2e244afb0"
+          ],
+          "V10hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "dacc7e7c114bbbeebd679fab5b2010297505a8b2960cd26a4ee4f53e5994cb88"
+          ],
+          "V10transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "de05e2d42f8cab462db354fa80e7c3ba6ad7ccf942959afef677c5fc8debc481"
+          ],
+          "R14auto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "a9d29caa33cd2094d5921c3eb0ad3b5fa0d64c656693cab24f5455f485c22178"
+          ],
+          "R14hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "f9a984d2f4ecc5ae2f887d46f74ac34b4b9c34cc54790c858abb0892b146c6d5"
+          ],
+          "R14transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "26b94086479605733cc52c97b242904edcc236f0520616c8db2572ee638008cc"
+          ],
+          "U14auto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "8ec642cb3ecf2b3f4de7126411d2cace135af7b8eb014eb400494a52df142c34"
+          ],
+          "U14hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "dbaff343485f83d7b88f0975474ee0dc95ab7acc25aedc9b410b32e325ff6885"
+          ],
+          "U14transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "479ba1e3ff6f336818e477c15dec89a48d9cf99be7ff33882c76ea322a839e22"
+          ],
+          "V14auto": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "775c3deef8ffbc0dfb6614649537e3d74c32aaca2028e14715df45329c5d5e03"
+          ],
+          "V14hold": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "c7433975e6eb4f29dc210289e9aff7db06814fa1254c1da878586920adae2a9d"
+          ],
+          "V14transfer": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "fcddb5c3f3d5d4ba9643576b92b6f619ca46ff21350e0bb3f43b9c08b124b263"
+          ],
+          "A": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "c20267240c54e80f970f3c176a7206409dcced71e2ed69aeaf65fabb8894ea2c"
+          ],
+          "B": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "63b9db3e10b34de610e1ede45dbb65da67d695e2d94504782d59b847f7d10e4e"
+          ],
+          "C": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "1cb0a14d502299b857f372d3649521a37d63d42b49ca057bb326e8506511ecdd"
+          ],
+          "D": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "a61a71e494eb73e6086210ed0216c3d9cff2d0591b8a08d1fcac328d94086d0f"
+          ],
+          "E": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "77cecf28c6037cfadcf7e6625557fa4fb77a6ca54558ac9ae2bd396ceaf98eb9"
+          ],
+          "F": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "4eaec54fa14953ad102cc84f3948a1f808be528d4a23ea15a71f9956585c303f"
+          ],
+          "G": [
+            "station",
+            true,
+            true,
+            "PASS",
+            "55bbd79ab87c257e4e3982d34310c4bfb14683be77a36f72a551a78421c3f260"
+          ],
+          "H": [
+            "transfert",
+            true,
+            true,
+            "PASS",
+            "e0db9dafb4fb85b6c3bc5bc65e0c16de36a99f26607edc52da28e496a249f89b"
+          ],
+          "I": [
+            "incomplet",
+            false,
+            false,
+            "INCONCLUSIVE",
+            "77534b3cebd6d0e2c6563f06a1ec5fb148198b7698d09fa0e03ce039de4f7559"
+          ],
+          "J": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "ad8c0a393fd2589518eb5e02b43c9ec3c59c0dadd96e1fd96399ff13a3987d9b"
+          ],
+          "K": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "170c53f1f74fbeb962b03ed5dd9164a5556135d66e53ebb115e167165f915808"
+          ],
+          "L": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "b26ba2df6bf71a3d78a707d1e49f4b1ce34e2182af79acf06020d7ea532af615"
+          ],
+          "M": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "e6ca87ecf9085553a0cb00ef2626dba57c2e1eb15776e751f37b1b48ccf2ab8e"
+          ]
+        }
+      },
+      "X": {
+        "revision": "5ebfd7830729ba185a6ddece610bab4fdc7f63ee",
+        "plan": "docs/experiments/r28-X.json",
+        "planSHA256": "912512944e46b8cc2ba5f9dfb9470a8b85bcdaa4c8a3df03d5d3d9701bb03c9f",
+        "ledgerSHA256": "5f8bbdb999701c16dbc22c3db15bab3587d5dd0af9b422a34d3cb12b87da2475",
+        "prefixSHA256": "dbcbb9ac07ab984f2924a1abf6f5a45fd0e61c013db487758fc0afbce53d36a6",
+        "sourceSHA256": {
+          "scripts/r28-lab.mjs": "cad4e5db01027e66c69f58881359c2e73ba6e88a13d0431526ac1de5f0b5661d",
+          "scripts/r28-verdict.mjs": "b5296cc9b2fa6c652f1f831926cdbb78b62aded7c2fe9ad4931c8aef85a2dc13",
+          "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+          "scripts/pull-native-horizon.mjs": "aaa93d625738b406583050fedbca160d602b45e10f61bb30c649ef49d4a87134",
+          "web/mujoco/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "web/mujoco/r28-inverse.js": "7914e169db0b64131e8364010f5499540900cbea9799c705d62e049b64004602",
+          "web/mujoco/r28.js": "102bbdb6f3d6c03253e0a4f9c80f32294ea9eb8644b1b77a157384f3eae14d7a",
+          "web/dist/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+          "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+          "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+          "web/dist/vendor/mujoco.js": "b4012b5ca6a8910bc4118321d57a335c04d9ae05b7bec2c08db2ee0fa1c83186"
+        },
+        "cases": {
+          "A6": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "a4808a03fc0a73149b279d95fe7b56616199ac1cdd3aa227f7b027c8de509d10"
+          ],
+          "J6": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "74302a552f7ec3933717be9a84e4a97cb06f1efcc2216ba7c8268e3fba1b93dc"
+          ],
+          "K6": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "6c52fd30853af4419c8fab3759b077e62e14fdb66235bb81807ec22d9f591398"
+          ],
+          "P6": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "21027766b55f6551b444355b0e09059f825cd437d838eea6f7077ec15dd94dae"
+          ],
+          "A12": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "c831a3da1b7b44b775b1e3cc3771fc884d62d751c91791bc37f65d49dd7d6424"
+          ],
+          "J12": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "910d17761675510639d503c178644e2e95fe36c2f6b175c996881dd1165ecec2"
+          ],
+          "K12": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "4cf68576173d4564c2d9b2c25c164c1959b2762bf7b06fdad2ecb5f400debc82"
+          ],
+          "P12": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "6499d067a4c8610af76bd58f26cbdc7e21ad92fe7403d532d8c4eab70d9ec20d"
+          ],
+          "A18": [
+            "pas",
+            true,
+            true,
+            "PASS",
+            "7c634b1ab88a26575a6990431af20768481ba2d670b665ab2f18b6f6132f5f71"
+          ],
+          "J18": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "07332a199b59156c703f0749514c18617c9e542ab169569adc5b957945c56938"
+          ],
+          "K18": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "80d7e948caeb052283c91eb65dfe96360142ab1a50bb6c4a3829f115df645689"
+          ],
+          "P18": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "f48e6b9921a0a55c53ccaf895c9a2dedd94652faa5419099d568c49d4ac829d2"
+          ],
+          "A24": [
+            "pas",
+            false,
+            true,
+            "FAIL",
+            "81390a8a619525bac8500c25cfc184fb996e70e79f26b07160af11a0bc47766a"
+          ],
+          "J24": [
+            "transfert",
+            false,
+            true,
+            "FAIL",
+            "d76615ae41ebdce4f251f8ad490707f52da8efa288e67cf3406eb43bdc808f46"
+          ],
+          "K24": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "96db966e123bcc2612f463a01a6f7b2747cfd1196bdf9af87fb4755e32e37a9a"
+          ],
+          "P24": [
+            "incomplet",
+            false,
+            true,
+            "FAIL",
+            "25410021a6b154606cc83b557c90882224159d1f9bf128cec75de6af7e67a484"
+          ]
+        }
+      }
+    }
+  }
+}

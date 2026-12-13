@@ -1,0 +1,388 @@
+{
+  "name": "H",
+  "hypothesis": "Recherche distincte sur force analytique, décideur inchangé depuis F. Le recul déjà engagé du centre de masse peut absorber une seconde traction avant le retour, le double appui avancé peut aider après. 30 N puis supplément à 1,8 ou 3 s. Exiger comparaisons à historique identique, départ exact et audits des trois cas. Confirmation réservée au miroir du premier triplet admissible de chaque série P et Q, et à la variante décalée de 40 ms.",
+  "criteria": "r28-protocol.md, verdict physique et numérique, aucun échec QP",
+  "reserved": "gestes à ±9° et ±18°, profils 18/26 N à ±6° et miroirs, uniquement à validation",
+  "maxLive": 129600,
+  "deadlineSec": 900,
+  "cases": [
+    {
+      "id": "P8auto",
+      "force": 30,
+      "pulse": [
+        8,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "P8hold",
+      "force": 30,
+      "pulse": [
+        8,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "P8transfer",
+      "force": 30,
+      "pulse": [
+        8,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "P10auto",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "P10hold",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "P10transfer",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "P12auto",
+      "force": 30,
+      "pulse": [
+        12,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "P12hold",
+      "force": 30,
+      "pulse": [
+        12,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "P12transfer",
+      "force": 30,
+      "pulse": [
+        12,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "P14auto",
+      "force": 30,
+      "pulse": [
+        14,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "P14hold",
+      "force": 30,
+      "pulse": [
+        14,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "P14transfer",
+      "force": 30,
+      "pulse": [
+        14,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "P16auto",
+      "force": 30,
+      "pulse": [
+        16,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "P16hold",
+      "force": 30,
+      "pulse": [
+        16,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "P16transfer",
+      "force": 30,
+      "pulse": [
+        16,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "P19auto",
+      "force": 30,
+      "pulse": [
+        19,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "P19hold",
+      "force": 30,
+      "pulse": [
+        19,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "P19transfer",
+      "force": 30,
+      "pulse": [
+        19,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Q8auto",
+      "force": 30,
+      "pulse": [
+        8,
+        3,
+        0.25,
+        3.8
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Q8hold",
+      "force": 30,
+      "pulse": [
+        8,
+        3,
+        0.25,
+        3.8
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Q8transfer",
+      "force": 30,
+      "pulse": [
+        8,
+        3,
+        0.25,
+        3.8
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Q10auto",
+      "force": 30,
+      "pulse": [
+        10,
+        3,
+        0.25,
+        3.8
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Q10hold",
+      "force": 30,
+      "pulse": [
+        10,
+        3,
+        0.25,
+        3.8
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Q10transfer",
+      "force": 30,
+      "pulse": [
+        10,
+        3,
+        0.25,
+        3.8
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Q12auto",
+      "force": 30,
+      "pulse": [
+        12,
+        3,
+        0.25,
+        3.8
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Q12hold",
+      "force": 30,
+      "pulse": [
+        12,
+        3,
+        0.25,
+        3.8
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Q12transfer",
+      "force": 30,
+      "pulse": [
+        12,
+        3,
+        0.25,
+        3.8
+      ],
+      "policy": "adaptive",
+      "options": {
+        "action": "transfer"
+      }
+    }
+  ]
+}

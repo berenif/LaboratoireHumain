@@ -1,0 +1,13 @@
+# Du pas de rattrapage à la marche
+
+Le point de départ est la [fiche d’état](../status.md). Les étapes suivantes sont des expériences proposées. Chaque cycle fige ses entrées, les cas réservés, les critères et le budget avant calcul. Les résultats négatifs restent au registre.
+
+**Priorité après R29.** Le [cas à force imposée](r29.md) révèle une alternative au pas par répartition des moments. Les [deux annulations de I](../experiments/r29-I.md) montrent qu’une marge instantanée positive peut disparaître dès la première commande. Avant tout second pas, prédire la transition avec la répartition des efforts réellement utilisée en simple appui. Enregistrer l’écart entre normale demandée et normale résolue, le moment cinétique et le temps jusqu’à remise en charge tout au long du geste. Figer les nouveaux cas réservés avant calcul.
+
+1. **Isoler la décision.** Comparer station, transfert et pas à état et efforts identiques. Répéter avec le même ressort pour observer l’interaction. Comparer ensuite pose sur place et pose avancée après une préparation commune. Une réduction des saturations avant réception ne suffit pas à attribuer un gain à la longueur du pas.
+2. **Tester les changements de perturbation.** Mesurer la marge de pression, la réserve de couple et la vitesse latérale au lâcher et à l’inversion. Distinguer décharge, séparation, réception et rechute. Vérifier translation, rotation et miroir du couple mannequin–sollicitation avant d’interpréter un choix de pied.
+3. **Réexaminer le modèle réduit.** Confronter les marges prévues aux contacts résolus, en particulier lors des changements de hauteur ou de moment cinétique. Comparer une approximation à charge variable à une dynamique inverse contrainte seulement si l’écart mesuré le justifie. Suivre le temps p95 et p99 de toute la boucle.
+4. **Autoriser un second pas.** Après une réception chargée, recalculer la région accessible de chaque pied et le temps de décharge. Vérifier les collisions, l’appui du porteur et la dérive cumulée depuis le début. Comparer à l’arrêt après un seul pas. Distinguer un bénéfice observé sur deux pas d’une preuve d’impossibilité en un pas.
+5. **Marcher puis récupérer après chute.** Tester d’abord l’alternance sur le plat et le freinage sur demande. Ouvrir séparément une cohorte de chutes réellement produites, sans changement de monde, avec relais vers le relevage et maintien final. L’entrée GetUp enregistrée et les dix pas natifs servent de références historiques.
+
+Les cartes de récupérabilité doivent réserver une classe aux cas non concluants et une autre aux points non testés. Un échec de toutes les politiques essayées borne les capacités du banc. Il n’établit pas à lui seul l’absence de solution dynamique.

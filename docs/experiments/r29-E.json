@@ -1,0 +1,181 @@
+{
+  "id": "E",
+  "hypothese": "Un décideur conservant D en station et évaluant les porteurs en parallèle peut éviter les pas inutiles et réagir si la réserve bilatérale s’épuise.",
+  "criteres": "Exiger maintien des PASS P,S,T,E,F,L sans vol. Comparer transfert seul, préparation de pas et maintien sur les conditions exigeantes. Critère de bénéfice du pas = PASS complet si aucune solution sans pas ne passe, aucune inférence sur cas invalides. Rapporter tous les rejets. Audit Euler et verdict R28 inchangés. Séparations et contacts postérieurs indépendants. Toute variante de scène sans préfixe reste diagnostique.",
+  "reserve": "V après gel uniquement, aucune optimisation sur V. Les lâchers 1,45 et 2,35 s de R28 restent réservés.",
+  "budget": 134400,
+  "secondes": 336,
+  "cases": [
+    {
+      "id": "P-auto",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "r29"
+    },
+    {
+      "id": "P-step",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "r29-step"
+    },
+    {
+      "id": "P-transfer",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "r29-transfer"
+    },
+    {
+      "id": "S-auto",
+      "cm": 33,
+      "policy": "r29"
+    },
+    {
+      "id": "S-step",
+      "cm": 33,
+      "policy": "r29-step"
+    },
+    {
+      "id": "S-transfer",
+      "cm": 33,
+      "policy": "r29-transfer"
+    },
+    {
+      "id": "T-auto",
+      "cm": 25,
+      "policy": "r29"
+    },
+    {
+      "id": "E-auto",
+      "cm": 33,
+      "release": 1.6,
+      "policy": "r29"
+    },
+    {
+      "id": "F-auto",
+      "cm": 33,
+      "release": 2.2,
+      "policy": "r29"
+    },
+    {
+      "id": "L-auto",
+      "cm": 25,
+      "deg": -15,
+      "policy": "r29"
+    },
+    {
+      "id": "W-auto",
+      "cm": 36,
+      "policy": "r29"
+    },
+    {
+      "id": "W-step",
+      "cm": 36,
+      "policy": "r29-step"
+    },
+    {
+      "id": "W-hold",
+      "cm": 36,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "W-transfer",
+      "cm": 36,
+      "policy": "r29-transfer"
+    },
+    {
+      "id": "X-auto",
+      "cm": 40,
+      "policy": "r29"
+    },
+    {
+      "id": "Y-auto",
+      "force": 40,
+      "policy": "r29"
+    },
+    {
+      "id": "Y-step",
+      "force": 40,
+      "policy": "r29-step"
+    },
+    {
+      "id": "Y-transfer",
+      "force": 40,
+      "policy": "r29-transfer"
+    },
+    {
+      "id": "Z-auto",
+      "cm": 32,
+      "ramp": 0.28,
+      "policy": "r29"
+    },
+    {
+      "id": "Z-step",
+      "cm": 32,
+      "ramp": 0.28,
+      "policy": "r29-step"
+    },
+    {
+      "id": "Z-hold",
+      "cm": 32,
+      "ramp": 0.28,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "Z-transfer",
+      "cm": 32,
+      "ramp": 0.28,
+      "policy": "r29-transfer"
+    },
+    {
+      "id": "U-auto",
+      "cm": 33,
+      "deg": 12,
+      "policy": "r29"
+    },
+    {
+      "id": "U-step",
+      "cm": 33,
+      "deg": 12,
+      "policy": "r29-step"
+    },
+    {
+      "id": "U-hold",
+      "cm": 33,
+      "deg": 12,
+      "policy": "r29-hold"
+    },
+    {
+      "id": "U-transfer",
+      "cm": 33,
+      "deg": 12,
+      "policy": "r29-transfer"
+    },
+    {
+      "id": "N-auto",
+      "cm": 25,
+      "deg": 90,
+      "policy": "r29"
+    },
+    {
+      "id": "R-auto",
+      "cm": 25,
+      "deg": 180,
+      "policy": "r29"
+    }
+  ]
+}

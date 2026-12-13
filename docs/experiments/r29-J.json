@@ -1,0 +1,66 @@
+{
+  "id": "J",
+  "hypothese": "La persistance commune devrait empêcher le premier faux départ de I. La reprise immédiate de la régulation bilatérale après annulation, si le corps est encore centré et les pieds chargés, devrait éviter de précipiter la chute.",
+  "criteres": "Ablation factorielle avec I comme quatrième cellule. Comparer transfert, annulation, charge, chute, saturation, dérive et verdict. Réfuter le bénéfice global si une chute persiste pour la combinaison ou un contrôle régresse. Aucune requalification en cas de station debout rejetée. Ne jamais substituer ces sondes à H.",
+  "reserve": "Après observation de I, uniquement sur les deux échecs diagnostiqués et quatre témoins. V reste interdit au réglage.",
+  "budget": 48000,
+  "secondes": 180,
+  "cases": [
+    {
+      "id": "5-confirm",
+      "policy": "r29-confirm",
+      "cm": 40.5
+    },
+    {
+      "id": "5-cancel",
+      "policy": "r29-cancel",
+      "cm": 40.5
+    },
+    {
+      "id": "5-both",
+      "policy": "r29-both",
+      "cm": 40.5
+    },
+    {
+      "id": "6-confirm",
+      "policy": "r29-confirm",
+      "cm": 41
+    },
+    {
+      "id": "6-cancel",
+      "policy": "r29-cancel",
+      "cm": 41
+    },
+    {
+      "id": "6-both",
+      "policy": "r29-both",
+      "cm": 41
+    },
+    {
+      "id": "P",
+      "policy": "r29-both",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ]
+    },
+    {
+      "id": "S",
+      "policy": "r29-both",
+      "cm": 33
+    },
+    {
+      "id": "X",
+      "policy": "r29-both",
+      "cm": 40
+    },
+    {
+      "id": "Y",
+      "policy": "r29-both",
+      "force": 40
+    }
+  ]
+}

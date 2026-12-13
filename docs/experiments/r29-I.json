@@ -1,0 +1,100 @@
+{
+  "id": "I",
+  "hypothese": "La condition de risque persistant peut ouvrir une fenêtre de pas entre le maintien saturé et le veto de portée. Échantillonner après H les fronts 37–40 N et 40–41 cm. Aucun ajustement de H.",
+  "criteres": "Chaque triplet partage le même état, la même consigne et le lecteur R28. Distinguer une tentative de transfert, un décollage et une récupération qualifiée. Une utilité du pas dans cette famille exige un pas automatique PASS et un maintien FAIL, sans incident numérique et à histoire de force identique. Un échec du témoin ne suffit pas à démontrer une nécessité. Pas de sélection sur les résultats.",
+  "reserve": "Diagnostic de frontière hors validation. Ne jamais ajuster sur V ou sur les deux lâchers réservés R28. Gel dda6527.",
+  "budget": 86400,
+  "secondes": 300,
+  "cases": [
+    {
+      "id": "1-auto",
+      "policy": "r29",
+      "force": 37.5
+    },
+    {
+      "id": "1-hold",
+      "policy": "r29-hold",
+      "force": 37.5
+    },
+    {
+      "id": "1-step",
+      "policy": "r29-step",
+      "force": 37.5
+    },
+    {
+      "id": "2-auto",
+      "policy": "r29",
+      "force": 38
+    },
+    {
+      "id": "2-hold",
+      "policy": "r29-hold",
+      "force": 38
+    },
+    {
+      "id": "2-step",
+      "policy": "r29-step",
+      "force": 38
+    },
+    {
+      "id": "3-auto",
+      "policy": "r29",
+      "force": 38.5
+    },
+    {
+      "id": "3-hold",
+      "policy": "r29-hold",
+      "force": 38.5
+    },
+    {
+      "id": "3-step",
+      "policy": "r29-step",
+      "force": 38.5
+    },
+    {
+      "id": "4-auto",
+      "policy": "r29",
+      "force": 39
+    },
+    {
+      "id": "4-hold",
+      "policy": "r29-hold",
+      "force": 39
+    },
+    {
+      "id": "4-step",
+      "policy": "r29-step",
+      "force": 39
+    },
+    {
+      "id": "5-auto",
+      "policy": "r29",
+      "cm": 40.5
+    },
+    {
+      "id": "5-hold",
+      "policy": "r29-hold",
+      "cm": 40.5
+    },
+    {
+      "id": "5-step",
+      "policy": "r29-step",
+      "cm": 40.5
+    },
+    {
+      "id": "6-auto",
+      "policy": "r29",
+      "cm": 41
+    },
+    {
+      "id": "6-hold",
+      "policy": "r29-hold",
+      "cm": 41
+    },
+    {
+      "id": "6-step",
+      "policy": "r29-step",
+      "cm": 41
+    }
+  ]
+}

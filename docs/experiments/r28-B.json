@@ -1,0 +1,235 @@
+{
+  "name": "B",
+  "hypothesis": "La saturation de cheville précède la perte des appuis et dépend du transfert. Tester le remplacement contraint et les témoins à force égale.",
+  "criteria": "r28-protocol.md, verdict physique et numérique, aucun échec QP",
+  "reserved": "gestes à ±9° et ±18°, profils 18/26 N à ±6° et miroirs, uniquement à validation",
+  "maxLive": 172800,
+  "deadlineSec": 900,
+  "cases": [
+    {
+      "id": "D01",
+      "cm": 25,
+      "deg": 0,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "standard"
+    },
+    {
+      "id": "D02",
+      "cm": 25,
+      "deg": 0,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "station"
+    },
+    {
+      "id": "D03",
+      "cm": 25,
+      "deg": 0,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "transfert"
+    },
+    {
+      "id": "D05",
+      "cm": 30,
+      "deg": 0,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "standard"
+    },
+    {
+      "id": "D07",
+      "cm": 25,
+      "deg": 15,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "standard"
+    },
+    {
+      "id": "D08",
+      "cm": 25,
+      "deg": -15,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "standard"
+    },
+    {
+      "id": "D09",
+      "cm": 25,
+      "deg": 30,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "standard"
+    },
+    {
+      "id": "D10",
+      "cm": 25,
+      "deg": -30,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "standard"
+    },
+    {
+      "id": "Q01",
+      "cm": 25,
+      "deg": 0,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "standard",
+      "inverse": true
+    },
+    {
+      "id": "Q05",
+      "cm": 30,
+      "deg": 0,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "standard",
+      "inverse": true
+    },
+    {
+      "id": "Q08",
+      "cm": 25,
+      "deg": -15,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "standard",
+      "inverse": true
+    },
+    {
+      "id": "Q02",
+      "cm": 25,
+      "deg": 0,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "station",
+      "inverse": true
+    },
+    {
+      "id": "S05",
+      "cm": 30,
+      "deg": 0,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "station"
+    },
+    {
+      "id": "T05",
+      "cm": 30,
+      "deg": 0,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "transfert"
+    },
+    {
+      "id": "S07",
+      "cm": 25,
+      "deg": 15,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "station"
+    },
+    {
+      "id": "T07",
+      "cm": 25,
+      "deg": 15,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "transfert"
+    },
+    {
+      "id": "S08",
+      "cm": 25,
+      "deg": -15,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "station"
+    },
+    {
+      "id": "T08",
+      "cm": 25,
+      "deg": -15,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "transfert"
+    },
+    {
+      "id": "S09",
+      "cm": 25,
+      "deg": 30,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "station"
+    },
+    {
+      "id": "T09",
+      "cm": 25,
+      "deg": 30,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "transfert"
+    },
+    {
+      "id": "S10",
+      "cm": 25,
+      "deg": -30,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "station"
+    },
+    {
+      "id": "T10",
+      "cm": 25,
+      "deg": -30,
+      "ramp": 0.5,
+      "release": 3.8,
+      "policy": "transfert"
+    },
+    {
+      "id": "N20P",
+      "force": 20,
+      "policy": "standard"
+    },
+    {
+      "id": "N20S",
+      "force": 20,
+      "policy": "station"
+    },
+    {
+      "id": "N20T",
+      "force": 20,
+      "policy": "transfert"
+    },
+    {
+      "id": "N25P",
+      "force": 25,
+      "policy": "standard"
+    },
+    {
+      "id": "N25S",
+      "force": 25,
+      "policy": "station"
+    },
+    {
+      "id": "N25T",
+      "force": 25,
+      "policy": "transfert"
+    },
+    {
+      "id": "N30P",
+      "force": 30,
+      "policy": "standard"
+    },
+    {
+      "id": "N30S",
+      "force": 30,
+      "policy": "station"
+    },
+    {
+      "id": "N30T",
+      "force": 30,
+      "policy": "transfert"
+    }
+  ]
+}

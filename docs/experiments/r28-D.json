@@ -1,0 +1,286 @@
+{
+  "name": "D",
+  "hypothesis": "Une référence de recul commune aux trois actions, orientation par les pieds, choix du porteur et pose recalculée peuvent élargir le domaine de récupération. Chercher à effort élevé un pas qui passe quand les témoins corrigés échouent. Développement sur les cas connus plus 32/35 N et 33 cm.",
+  "criteria": "r28-protocol.md, verdict physique et numérique, aucun échec QP",
+  "reserved": "gestes à ±9° et ±18°, profils 18/26 N à ±6° et miroirs, uniquement à validation",
+  "maxLive": 163200,
+  "deadlineSec": 900,
+  "cases": [
+    {
+      "id": "Aauto",
+      "policy": "adaptive",
+      "cm": 25,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Ahold",
+      "policy": "adaptive",
+      "cm": 25,
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Atransfer",
+      "policy": "adaptive",
+      "cm": 25,
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Astep",
+      "policy": "adaptive",
+      "cm": 25,
+      "options": {
+        "action": "step"
+      }
+    },
+    {
+      "id": "Bauto",
+      "policy": "adaptive",
+      "cm": 30,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Bhold",
+      "policy": "adaptive",
+      "cm": 30,
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Btransfer",
+      "policy": "adaptive",
+      "cm": 30,
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Bstep",
+      "policy": "adaptive",
+      "cm": 30,
+      "options": {
+        "action": "step"
+      }
+    },
+    {
+      "id": "Cauto",
+      "policy": "adaptive",
+      "cm": 25,
+      "deg": -15,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Dauto",
+      "policy": "adaptive",
+      "cm": 25,
+      "deg": -30,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Eauto",
+      "policy": "adaptive",
+      "force": 25,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Ehold",
+      "policy": "adaptive",
+      "force": 25,
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Etransfer",
+      "policy": "adaptive",
+      "force": 25,
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Estep",
+      "policy": "adaptive",
+      "force": 25,
+      "options": {
+        "action": "step"
+      }
+    },
+    {
+      "id": "Fauto",
+      "policy": "adaptive",
+      "force": 30,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Fhold",
+      "policy": "adaptive",
+      "force": 30,
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Ftransfer",
+      "policy": "adaptive",
+      "force": 30,
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Fstep",
+      "policy": "adaptive",
+      "force": 30,
+      "options": {
+        "action": "step"
+      }
+    },
+    {
+      "id": "Gauto",
+      "policy": "adaptive",
+      "force": 32,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Ghold",
+      "policy": "adaptive",
+      "force": 32,
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Gtransfer",
+      "policy": "adaptive",
+      "force": 32,
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Gstep",
+      "policy": "adaptive",
+      "force": 32,
+      "options": {
+        "action": "step"
+      }
+    },
+    {
+      "id": "Hauto",
+      "policy": "adaptive",
+      "cm": 33,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Hhold",
+      "policy": "adaptive",
+      "cm": 33,
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Htransfer",
+      "policy": "adaptive",
+      "cm": 33,
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Hstep",
+      "policy": "adaptive",
+      "cm": 33,
+      "options": {
+        "action": "step"
+      }
+    },
+    {
+      "id": "Iauto",
+      "policy": "adaptive",
+      "force": 35,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Ihold",
+      "policy": "adaptive",
+      "force": 35,
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Itransfer",
+      "policy": "adaptive",
+      "force": 35,
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Istep",
+      "policy": "adaptive",
+      "force": 35,
+      "options": {
+        "action": "step"
+      }
+    },
+    {
+      "id": "Jauto",
+      "policy": "adaptive",
+      "cm": 25,
+      "deg": 15,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Kauto",
+      "policy": "adaptive",
+      "cm": 25,
+      "deg": 30,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Lauto",
+      "policy": "adaptive",
+      "cm": 5,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Mauto",
+      "policy": "adaptive",
+      "cm": 15,
+      "options": {
+        "action": "auto"
+      }
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "id": "A",
+  "hypothese": "Sous la même force 30→40 N, l'avancée n'explique pas seule le gain de la préparation R28. Au lâcher, le retrait du plancher de charge est une cause de séparation secondaire R26.",
+  "criteres": "Contrat physique R28 inchangé et audit Euler sur 12 800 intervalles. La pose sur place reste rejetée comme pas sans 30 mm. Comparer indépendamment chute, saturation, dérive, calme et séparation sans requalifier. Vérifier préfixe et vecteurs égaux jusqu'au décollage. F07/F08 comparer <1 N et garde positive. Translation ±100 mm, rotation 30° ou miroir, écart > 1 mm sur avance ou > 1,25 ms au décollage = différence notable.",
+  "budget": 96000,
+  "secondes": 420,
+  "reserve": "Plan V, jamais utilisé pour régler, et lâchers R28 à 1,45 et 2,35 s exclus.",
+  "cases": [
+    {
+      "id": "P-hold",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "hold"
+    },
+    {
+      "id": "P-transfer",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "transfer"
+    },
+    {
+      "id": "P-r28",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "r28"
+    },
+    {
+      "id": "P-place",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "place"
+    },
+    {
+      "id": "S16-r26",
+      "cm": 25,
+      "release": 1.6,
+      "policy": "r26"
+    },
+    {
+      "id": "S16-retain",
+      "cm": 25,
+      "release": 1.6,
+      "policy": "retain"
+    },
+    {
+      "id": "S22-r26",
+      "cm": 25,
+      "release": 2.2,
+      "policy": "r26"
+    },
+    {
+      "id": "S22-retain",
+      "cm": 25,
+      "release": 2.2,
+      "policy": "retain"
+    },
+    {
+      "id": "F04",
+      "cm": 25,
+      "policy": "r26"
+    },
+    {
+      "id": "F05",
+      "cm": 25,
+      "policy": "r26",
+      "hand": "R"
+    },
+    {
+      "id": "plus",
+      "cm": 25,
+      "policy": "r26",
+      "dy": 0.1
+    },
+    {
+      "id": "moins",
+      "cm": 25,
+      "policy": "r26",
+      "dy": -0.1
+    },
+    {
+      "id": "tour",
+      "cm": 25,
+      "policy": "r26",
+      "yaw": 30
+    },
+    {
+      "id": "fixe",
+      "cm": 25,
+      "policy": "station"
+    },
+    {
+      "id": "report",
+      "cm": 25,
+      "policy": "transfert"
+    },
+    {
+      "id": "equilibre",
+      "cm": 25,
+      "policy": "balance"
+    },
+    {
+      "id": "grand-r28",
+      "cm": 33,
+      "policy": "r28"
+    },
+    {
+      "id": "grand-hold",
+      "cm": 33,
+      "policy": "hold"
+    },
+    {
+      "id": "grand-transfer",
+      "cm": 33,
+      "policy": "transfer"
+    },
+    {
+      "id": "grand-r26",
+      "cm": 33,
+      "policy": "r26"
+    }
+  ]
+}

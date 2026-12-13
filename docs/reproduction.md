@@ -1,0 +1,118 @@
+# Reproduire les observations
+
+Depuis la racine du dépôt. Les dossiers de sortie doivent être neufs. Garder les [originaux identifiés par leurs empreintes](evidence/README.md) séparés de tout résultat recalculé. Une relecture ne relance pas le contrôleur.
+
+## Accessible après installation
+
+Node ≥ 22.13 et npm, avec accès au registre ou cache conforme au verrou. Les tests de physique demandent davantage de temps que les tests unitaires. Les commandes suivantes construisent le paquet et ne lancent aucune campagne.
+
+```sh
+npm ci
+npm run test:portable
+npm run docs:check
+node --test tests/r28-decision.test.mjs tests/r28-inverse.test.mjs tests/r28-verdict.test.mjs
+```
+
+Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il omet explicitement l’audit d’octobre exigeant des archives. Le [workflow automatique](../.github/workflows/rust-rework.yml) de cette branche ajoute le contrôle documentaire à la suite portable. Le [workflow Pages](../.github/workflows/deploy-pages.yml) reste manuel et vise les artefacts Rust.
+
+### Navigateur
+
+Après construction, `npm start` sert uniquement `web/dist` sur [127.0.0.1:5185](http://127.0.0.1:5185/). Arrêter avec Ctrl+C. Pour les vérifications automatisées, installer Chromium pour Playwright si nécessaire, puis indiquer l’exécutable. Le premier test choisit par défaut `/usr/bin/chromium`. Exemple PowerShell depuis la racine.
+
+```powershell
+npx playwright install chromium
+$env:CHROMIUM_PATH = node -p "require('playwright').chromium.executablePath()"
+npm test
+npm run test:recovery
+node scripts/r28-browser.mjs ../navigateur-neuf r28 --with-trial
+```
+
+`npm test` reconstruit puis vérifie les interactions du MVP sous Chromium. `npm run test:recovery` utilise le paquet déjà construit pour R26. Le troisième test explore les glissers R28 et le bouton R26. Ces tests intègrent de la physique. Une réussite ne qualifie ni tous les profils de traction ni le cycle complet GetUp. Pour une nouvelle série du premier test, choisir un dossier neuf via `MUJOCO_PROOFS`.
+
+### Nouvelles trajectoires
+
+Lancer séparément un exemple F04, sa relecture et une reprise depuis un checkpoint de ce même essai. La reprise produit uniquement les quatre dernières secondes. Conserver moteur, versions de Node, configuration et octets de sources identiques.
+
+```sh
+node scripts/reprise-run.mjs ../essai-neuf recovery .25 L 10 6
+node scripts/reprise-verdict.mjs ../essai-neuf
+node scripts/reprise-run.mjs ../suffixe-neuf recovery .25 L 10 6 ../essai-neuf/checkpoint-9600.json.gz
+```
+
+Pour exécuter les huit cas R26 et une reprise, puis la série H de R28 à force imposée depuis le même préfixe, réserver 105 600 intégrations pour la première commande et 129 600 pour la seconde. La série R26 seule ne fabrique pas le rapport navigateur. Les anciennes commandes R28 visant `../preuves` supposent le dossier de livraison d’origine.
+
+```sh
+node scripts/reprise-series.mjs ../serie-neuve
+node scripts/r28-lab.mjs ../H-neuf docs/experiments/r28-H.json ../serie-neuve/F04
+```
+
+Le lecteur suivant écrit les verdicts manquants de la série neuve et vérifie la reprise. En ajoutant le dossier original comme second argument à la première commande, on compare aussi les traces et états. Les deux commandes suivantes requièrent Chromium pour le parcours puis son rapport pour la synthèse. Le refus numérique de F06 reste attendu.
+
+```sh
+node scripts/reprise-compare.mjs ../serie-neuve
+node scripts/reprise-browser.mjs ../serie-neuve/navigateur
+node scripts/reprise-acceptance.mjs ../serie-neuve
+```
+
+## Exige les preuves originales de R26
+
+Après construction, remplacer `../preuves` par le chemin vers les données de la **revue R26**. Le [registre](evidence/README.md) donne les deux racines locales. Les deux premières commandes ne simulent rien. La troisième reconstruit la matrice sur une copie de l’état d’impact. La quatrième requiert Python 3 et sa bibliothèque standard. Choisir un chemin neuf pour la redirection, en UTF-8.
+
+```sh
+node scripts/reprise-verdict.mjs ../preuves/F07
+node scripts/reprise-acceptance.mjs ../preuves
+node scripts/reprise-impact.mjs ../preuves/F06 > ../impact-neuf.json
+python -B scripts/reprise-exact.py ../impact-neuf.json
+```
+
+Lire le champ `verdict`. F07 réussit l’annulation de flexion sans valider de pas. La synthèse historique sort avec le code **1**, sept PASS, F06 INCONCLUSIVE, `exactReplay=true` et `browserMatches=true`. Un message d’erreur d’intégrité ou de données absentes ne reproduit pas ce résultat. Le calcul rationnel exact donne `passed=false` sur l’intervalle 8504. Pour les durées et les états de départ, relire les traces avec le script externe `node ../annexes/mesures.mjs ../preuves` depuis la copie du dépôt de la revue.
+
+## Candidat R29
+
+La [synthèse](mujoco/r29.md) distingue les contrôles historiques et les comparaisons R29. Utiliser Node 26.15.0 pour se rapprocher des conditions de mesure. Le paquet se reconstruit avec `npm run build`. Les fichiers préinstallés dans la livraison permettent aussi de démarrer directement par `npm start`. Sous Windows, `Lancer-R29.cmd` lance le serveur de boucle locale et ouvre le navigateur. Les deux essais de 33 cm démarrent depuis la pause initiale. **Recommencer** rétablit explicitement le départ entre eux.
+
+### Relectures de la livraison sans intégration
+
+Exécuter depuis le dépôt, sans réécrire les preuves. Les fichiers de sortie qui se terminent par `-neuf` doivent être absents. Le lecteur de métriques crée aussi son JSON voisin. La dernière commande régénère l’atlas et requiert les séries principales et la frontière. Les vidéos doivent rester dans leur dossier relatif.
+
+~~~sh
+npm run test:r29
+node scripts/r29-anatomie.mjs ../integrite/serie-finale/F04
+node scripts/r29-relecture.mjs ../essais ../Relecture.json --verify H M V
+node scripts/r29-relecture.mjs ../frontiere ../frontiere/Relecture.json --verify I
+node scripts/r29-relecture.mjs ../frontiere ../frontiere/Controle-J.json --verify J
+node scripts/r29-alertes.mjs .. ../Alertes-neuf.json
+node scripts/r29-metrics.mjs ../essais ../Mesures-neuf.csv A A2 B C D E F F2 G H M V
+node scripts/r29-metrics.mjs ../frontiere ../Limites-neuf.csv I J
+node scripts/r29-atlas.mjs .. ../Atlas-neuf.html
+~~~
+
+`essais/prefix` vient du F04 original de la revue. `frontiere/prefix` vient de F04 de la répétition finale, avec les nouveaux en-têtes de provenance. Les 233 composantes natives et les 8 000 observations de départ sont identiques. Les empreintes des conteneurs de checkpoint sont différentes. Les lecteurs les vérifient séparément. Les [sources exécutées](evidence/README.md) et les registres de chaque cycle documentent les variantes antérieures au gel. Rejouer les plans A à G avec le contrôleur actuel ne reproduirait pas les variantes historiques.
+
+### Nouvelles intégrations à partir du dépôt
+
+La première commande prépare un F04 neuf et conserve la simulation entière, dont les dix premières secondes forment le préfixe. Si le départ diffère, le banc s’arrête. Pour l’ensemble complet, prévoir 672 480 intégrations supplémentaires après F04. Le nom `prefix` permet au lecteur de reconnaître le départ commun. Les cinq commandes de simulation n’écrivent pas dans les preuves existantes. La dernière vérification requiert Chromium, comme indiqué plus haut.
+
+~~~sh
+mkdir ../banc-neuf
+node scripts/reprise-run.mjs ../banc-neuf/prefix recovery .25 L 10 6
+node scripts/r29-lab.mjs ../banc-neuf/H docs/experiments/r29-H.json ../banc-neuf/prefix
+node scripts/r29-lab.mjs ../banc-neuf/M docs/experiments/r29-M.json ../banc-neuf/prefix
+node scripts/r29-lab.mjs ../banc-neuf/V docs/experiments/r29-V.json ../banc-neuf/prefix
+node scripts/r29-lab.mjs ../banc-neuf/I docs/experiments/r29-I.json ../banc-neuf/prefix
+node scripts/r29-lab.mjs ../banc-neuf/J docs/experiments/r29-J.json ../banc-neuf/prefix
+node scripts/r29-relecture.mjs ../banc-neuf ../Lecture-neuve.json H M V I J
+node scripts/r29-browser.mjs ../navigateur-r29-neuf ../banc-neuf/H
+~~~
+
+Les temps muraux, dates et empreintes des journaux dépendent de la machine. Comparer les vecteurs, les traces, les verdicts, la version de Node et les codes exécutés. Ne réutiliser V pour aucun ajustement. Les [vidéos](mujoco/integrite.md) se calculent à partir des états enregistrés avec Chromium et FFmpeg doté de libx264. Exemple supplémentaire sur le faux départ à 40,5 cm.
+
+~~~sh
+node scripts/r29-video.mjs ../annulation-neuve.mp4 ../frontiere/I/5-auto ../frontiere/J/5-cancel "Faux départ · cible à 40,5 cm" "H · Retour progressif" "J · Reprise bilatérale"
+~~~
+
+## Archives absentes
+
+`node scripts/verify-pull-horizon-contract.mjs` en mode strict exige trois [archives de traction d’octobre](experiments/reprise-archives.md) absentes. Le code **1** est ici une indisponibilité de preuve. Le [contrôle Équilibre](../scripts/verify-mujoco-balance.mjs) attend aussi les fichiers locaux `balance-protocol.json` et `balance-ledger.json`. Les rapports GetUp suivent un [protocole distinct](../web/mujoco/local-getup/README.md).
+
+[État des résultats](status.md) · [Conventions](mujoco/mesures.md) · [Historique des contrôles Rapier](validation.md)

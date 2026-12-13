@@ -10,6 +10,7 @@ import {nativeState} from './pull-step-restoration.mjs';
 import {readGroundReactions} from './pull-native-horizon.mjs';
 import {romMargins} from './pull-horizon-contract.mjs';
 import {auditEuler} from './reprise-numeric.mjs';
+import {sourcesForRun} from './reprise-sources.mjs';
 
 const [out,mode='balance',amount='.25',side='L',prep='10',duration='6',input]=process.argv.slice(2);
 const resume=input==='-'?null:input;
@@ -22,8 +23,7 @@ assert(amp>=0&&amp<=2);
 const releaseAt=process.argv[9]===undefined?3040:Math.round(Number(process.argv[9])*800);
 assert(Number.isInteger(releaseAt)&&releaseAt>=400&&releaseAt<=3040);
 const sha=b=>createHash('sha256').update(b).digest('hex');
-const sources=Object.fromEntries(['scripts/reprise-run.mjs','scripts/reprise-numeric.mjs','web/mujoco/recovery.js','web/dist/engine.js','web/dist/vendor/mujoco.wasm','web/dist/humanoid.xml']
- .map(f=>[f,sha(fs.readFileSync(f))]));
+const sources=sourcesForRun();
 const xml=fs.readFileSync('web/dist/humanoid.xml','utf8'), mj=await load(), p=new Physics(mj,xml);
 const {data:d,model:m}=p, spec=mj.mjtState.mjSTATE_INTEGRATION.value;
 assert.equal(p.dt,.00125);assert.equal(mj.mj_stateSize(m,spec),233);assert.equal(mj.mj_versionString(),'3.17.0');
@@ -35,8 +35,9 @@ const json=x=>JSON.stringify(x,(_,v)=>typeof v==='number'&&!Number.isFinite(v)?S
 const save=(name,obj)=>{
  const file=out+'/'+name, bytes=name.endsWith('.gz')?gzipSync(json(obj),{level:2}):json(obj)+'\n';
  fs.writeFileSync(file+'.partial',bytes);fs.renameSync(file+'.partial',file);
+ if(name!=='ledger.json')ledger.files[name]=sha(bytes);
 };
-const ledger={config,resume:resume||null,live:0,predictions:0,cap:end,deadlineSeconds:90,complete:false};
+const ledger={config,resume:resume||null,live:0,predictions:0,cap:end,deadlineSeconds:90,complete:false,files:{}};
 let ref=null,controller=null;
 p.setMode('balance');
 if(mode==='recovery')controller=new ctl.Recovery(p);
@@ -51,8 +52,11 @@ if(resume){
  const writer=cp.config.sources['scripts/reprise-run.mjs'];
  if(writer==='270bf3fb3330ee1201f57051fe4825e6e85fae7d8f54cb393a9834fba7471111'){
    ledger.legacyWriter=writer;
-   cp.config.sources['scripts/reprise-run.mjs']=sources['scripts/reprise-run.mjs'];
+   for(const f of ['scripts/reprise-numeric.mjs','web/mujoco/recovery.js','web/dist/engine.js',
+       'web/dist/vendor/mujoco.wasm','web/dist/humanoid.xml'])assert.equal(cp.config.sources[f],sources[f]);
+   cp.config.sources=sources;
  }
+ assert(Number.isInteger(cp.steps)&&cp.steps>0&&cp.steps<end,'Invalid resume time');
  assert.deepEqual(cp.config,config);
  ledger.resumeSHA=sha(fs.readFileSync(resume));
  mj.mj_setState(m,d,decode(cp.native),spec);
@@ -63,6 +67,7 @@ if(resume){
 }
 fs.mkdirSync(out);save('ledger.json',ledger);
 fs.copyFileSync('web/mujoco/recovery.js',out+'/controller.js');
+ledger.files['controller.js']=sha(fs.readFileSync(out+'/controller.js'));
 const t0=performance.now();
 const J=new mj.DoubleBuffer(81), R=new mj.DoubleBuffer(81);
 const summaries=[], traces=[], flux=[], audits={}, failures={}, events=[];
@@ -138,7 +143,8 @@ try{
    assert(Math.abs(d.ctrl[j.a])<=1 && Math.abs(d.qfrc_actuator[j.v]-d.ctrl[j.a]*j.gear)<=128*Number.EPSILON*j.gear);
   }
   assert(d.qfrc_actuator.subarray(0,6).every(x=>x===0)&&d.qfrc_applied.every(x=>x===0));
-  assert(d.xfrc_applied.every((v,k)=>v===0||Math.floor(k/6)===p.grab?.body));
+  assert(!p.grab||p.grab.body===hand);
+  assert(d.xfrc_applied.every((v,k)=>v===0||(Math.floor(k/6)===p.grab?.body&&k%6<3)));
   assert(p.lastForce<=180+128*Number.EPSILON*180);
   if(p.steps>800){
    if(rom<minROM){minROM=rom;minJoint=joint}
@@ -185,7 +191,8 @@ try{
  const result={partial:!!resume,live:ledger.live,predictions:0,mode,amp,side,trigger,events,failures,transfer,fixed:windowReport(240),
   maxTilt,maxDrift,minROMdeg:minROM*180/Math.PI,minJoint,peakForce,maxLoad,minLoad,maxClearMM:maxClear*1000,
   launching,flight,advanceMM:travel*1000,landing:ledger.touchdown,stable,finalSpeed:Math.hypot(...x.v),fallen:p.fallen,
-  qualified:!short&&!resume&&Object.keys(failures).length===0,elapsed:(performance.now()-t0)/1000,audits,
+  // Only the offline reviewer can qualify a complete, intact trajectory.
+  qualified:false,requiresReview:true,elapsed:(performance.now()-t0)/1000,audits,
   finalPose:x,finalSHA:sha(shot().native)};
  save('summary.json',result);save('samples.json',summaries);
  console.log(json(result));

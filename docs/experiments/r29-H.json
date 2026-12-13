@@ -1,0 +1,109 @@
+{
+  "id": "H",
+  "hypothese": "La projection du déficit seule évite la chute Y sans introduire la chute de X. À commande de pas demandée, la mécanique reste inchangée par rapport à F.",
+  "criteres": "Geler si X et Y restent debout, aucun succès perdu P/S/W/E/F et P/S/Z/M-step, sans exiger la qualification de X ou Y. Comparer les transformations du pas et les charges. Exclure les défauts numériques. Audit Euler et verdict R28 inchangés. Séparations et contacts postérieurs indépendants. Toute variante de scène sans préfixe reste diagnostique.",
+  "reserve": "V après gel uniquement, aucune optimisation sur V. Les lâchers 1,45 et 2,35 s de R28 restent réservés.",
+  "budget": 76800,
+  "secondes": 192,
+  "cases": [
+    {
+      "id": "P",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "r29"
+    },
+    {
+      "id": "S",
+      "cm": 33,
+      "policy": "r29"
+    },
+    {
+      "id": "W",
+      "cm": 36,
+      "policy": "r29"
+    },
+    {
+      "id": "X",
+      "cm": 40,
+      "policy": "r29"
+    },
+    {
+      "id": "Y",
+      "force": 40,
+      "policy": "r29"
+    },
+    {
+      "id": "R",
+      "cm": 25,
+      "deg": 180,
+      "policy": "r29"
+    },
+    {
+      "id": "E",
+      "cm": 33,
+      "release": 1.6,
+      "policy": "r29"
+    },
+    {
+      "id": "F",
+      "cm": 33,
+      "release": 2.2,
+      "policy": "r29"
+    },
+    {
+      "id": "P-step",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "r29-step"
+    },
+    {
+      "id": "S-step",
+      "cm": 33,
+      "policy": "r29-step"
+    },
+    {
+      "id": "Z-step",
+      "cm": 32,
+      "ramp": 0.28,
+      "policy": "r29-step"
+    },
+    {
+      "id": "M-step",
+      "cm": 33,
+      "hand": "R",
+      "policy": "r29-step"
+    },
+    {
+      "id": "V",
+      "force": 35,
+      "policy": "r29"
+    },
+    {
+      "id": "J-step",
+      "cm": 33,
+      "dy": 0.1,
+      "policy": "r29-step"
+    },
+    {
+      "id": "K-step",
+      "cm": 33,
+      "yaw": 30,
+      "policy": "r29-step"
+    },
+    {
+      "id": "W-hold",
+      "cm": 36,
+      "policy": "r29-hold"
+    }
+  ]
+}

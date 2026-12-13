@@ -1,0 +1,442 @@
+{
+  "id": "V",
+  "hypothese": "Validation réservée après gel dda6527. Une meilleure gestion des moments permet des récupérations à deux appuis sur des gestes hors réglage.",
+  "criteres": "24 paires définies par la revue du 13 décembre. Même état intégral, main et cible. Comparer les classements selon le lecteur physique R28, rapporter gains, régressions et inclassables numériques sans les compter comme victoires. Surveiller les séparations secondaires et le miroir. Aucune retouche.",
+  "reserve": "Échantillon externe au développement de H. Ne jamais le réutiliser pour ajuster les paramètres. Les deux lâchers précoces à 33 cm de R28 sont toujours réservés.",
+  "budget": 230400,
+  "secondes": 680,
+  "cases": [
+    {
+      "id": "L18m145-r26",
+      "policy": "r26",
+      "hand": "L",
+      "cm": 18,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "L18m145-r29",
+      "policy": "r29",
+      "hand": "L",
+      "cm": 18,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "L18m205-r26",
+      "policy": "r26",
+      "hand": "L",
+      "cm": 18,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "L18m205-r29",
+      "policy": "r29",
+      "hand": "L",
+      "cm": 18,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "L18m380-r26",
+      "policy": "r26",
+      "hand": "L",
+      "cm": 18,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "L18m380-r29",
+      "policy": "r29",
+      "hand": "L",
+      "cm": 18,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "L18p145-r26",
+      "policy": "r26",
+      "hand": "L",
+      "cm": 18,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "L18p145-r29",
+      "policy": "r29",
+      "hand": "L",
+      "cm": 18,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "L18p205-r26",
+      "policy": "r26",
+      "hand": "L",
+      "cm": 18,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "L18p205-r29",
+      "policy": "r29",
+      "hand": "L",
+      "cm": 18,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "L18p380-r26",
+      "policy": "r26",
+      "hand": "L",
+      "cm": 18,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "L18p380-r29",
+      "policy": "r29",
+      "hand": "L",
+      "cm": 18,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "L23m145-r26",
+      "policy": "r26",
+      "hand": "L",
+      "cm": 23,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "L23m145-r29",
+      "policy": "r29",
+      "hand": "L",
+      "cm": 23,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "L23m205-r26",
+      "policy": "r26",
+      "hand": "L",
+      "cm": 23,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "L23m205-r29",
+      "policy": "r29",
+      "hand": "L",
+      "cm": 23,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "L23m380-r26",
+      "policy": "r26",
+      "hand": "L",
+      "cm": 23,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "L23m380-r29",
+      "policy": "r29",
+      "hand": "L",
+      "cm": 23,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "L23p145-r26",
+      "policy": "r26",
+      "hand": "L",
+      "cm": 23,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "L23p145-r29",
+      "policy": "r29",
+      "hand": "L",
+      "cm": 23,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "L23p205-r26",
+      "policy": "r26",
+      "hand": "L",
+      "cm": 23,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "L23p205-r29",
+      "policy": "r29",
+      "hand": "L",
+      "cm": 23,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "L23p380-r26",
+      "policy": "r26",
+      "hand": "L",
+      "cm": 23,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "L23p380-r29",
+      "policy": "r29",
+      "hand": "L",
+      "cm": 23,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "R18m145-r26",
+      "policy": "r26",
+      "hand": "R",
+      "cm": 18,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "R18m145-r29",
+      "policy": "r29",
+      "hand": "R",
+      "cm": 18,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "R18m205-r26",
+      "policy": "r26",
+      "hand": "R",
+      "cm": 18,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "R18m205-r29",
+      "policy": "r29",
+      "hand": "R",
+      "cm": 18,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "R18m380-r26",
+      "policy": "r26",
+      "hand": "R",
+      "cm": 18,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "R18m380-r29",
+      "policy": "r29",
+      "hand": "R",
+      "cm": 18,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "R18p145-r26",
+      "policy": "r26",
+      "hand": "R",
+      "cm": 18,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "R18p145-r29",
+      "policy": "r29",
+      "hand": "R",
+      "cm": 18,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "R18p205-r26",
+      "policy": "r26",
+      "hand": "R",
+      "cm": 18,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "R18p205-r29",
+      "policy": "r29",
+      "hand": "R",
+      "cm": 18,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "R18p380-r26",
+      "policy": "r26",
+      "hand": "R",
+      "cm": 18,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "R18p380-r29",
+      "policy": "r29",
+      "hand": "R",
+      "cm": 18,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "R23m145-r26",
+      "policy": "r26",
+      "hand": "R",
+      "cm": 23,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "R23m145-r29",
+      "policy": "r29",
+      "hand": "R",
+      "cm": 23,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "R23m205-r26",
+      "policy": "r26",
+      "hand": "R",
+      "cm": 23,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "R23m205-r29",
+      "policy": "r29",
+      "hand": "R",
+      "cm": 23,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "R23m380-r26",
+      "policy": "r26",
+      "hand": "R",
+      "cm": 23,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "R23m380-r29",
+      "policy": "r29",
+      "hand": "R",
+      "cm": 23,
+      "deg": -10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "R23p145-r26",
+      "policy": "r26",
+      "hand": "R",
+      "cm": 23,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "R23p145-r29",
+      "policy": "r29",
+      "hand": "R",
+      "cm": 23,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 1.45
+    },
+    {
+      "id": "R23p205-r26",
+      "policy": "r26",
+      "hand": "R",
+      "cm": 23,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "R23p205-r29",
+      "policy": "r29",
+      "hand": "R",
+      "cm": 23,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 2.05
+    },
+    {
+      "id": "R23p380-r26",
+      "policy": "r26",
+      "hand": "R",
+      "cm": 23,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 3.8
+    },
+    {
+      "id": "R23p380-r29",
+      "policy": "r29",
+      "hand": "R",
+      "cm": 23,
+      "deg": 10,
+      "ramp": 0.35,
+      "release": 3.8
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+> Archive de validation Rapier. Pour MuJoCo, suivre la [procédure active](reproduction.md).
+
 # Historical validation record
 
 [Current status](status.md) is the authoritative entry point for the latest recorded checkpoint. This file preserves earlier results and implementation history. Consult [evidence availability](evidence.md) before relying on local artifact references; paths marked unavailable are historical retrieval leads.

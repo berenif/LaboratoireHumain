@@ -1,0 +1,110 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Laboratoire Humain · Décider de l’appui</title>
+<style>
+:root{--ink:#112f36;--muted:#47616a;--a:#ae481d;--b:#006d69;--line:#cbd9d4;--paper:#f5f6ef;--sea:#d8eee4}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:16px/1.53 "Segoe UI",sans-serif;background:var(--paper)}main,nav,header>div,footer>div{max-width:1190px;padding:0 36px;margin:auto}
+header,footer{background:var(--ink);color:#f7fbf6}nav{display:flex;align-items:center;gap:24px;padding-top:20px;padding-bottom:18px;border-bottom:1px solid #426166}nav b{margin-right:auto;letter-spacing:.08em}a{color:inherit;text-underline-offset:4px}nav a{font-size:14px;color:#d0ede6;text-decoration:none}a:hover{text-decoration:underline}header>div{display:grid;grid-template-columns:1.55fr 1fr;gap:48px;align-items:center;padding-top:40px;padding-bottom:38px}h1,h2{font:normal clamp(38px,4.4vw,63px)/1.07 Georgia,serif;letter-spacing:-.035em;margin:10px 0 16px}h2{font-size:clamp(31px,3vw,44px)}p{margin:8px 0 14px;max-width:80ch}header p{color:#d8e6e3;max-width:60ch}.cap{font:650 12px/1.5 "Segoe UI",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--b)}header .cap{color:#93d6bf}
+.score{padding:18px 0 14px 28px;border-left:1px solid #507177}.score small{color:#c6dbd6}.score>div{margin:10px 0;font-weight:600;display:flex;align-items:center;gap:16px}.score strong{min-width:76px;text-align:right;font-size:21px;font-variant-numeric:tabular-nums}.score i{flex:1;background:#406065;height:9px}.score u{display:block;background:#8dd9bc;height:100%}.score>div:first-of-type u{background:#ffaf7a}
+section{padding:38px 0;border-bottom:1px solid var(--line)}.row{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+select,button{font:inherit;color:inherit;cursor:pointer}select{max-width:100%;border:1px solid #9db4b1;border-radius:4px;background:white;padding:11px 30px 11px 14px;font-weight:600}small,.hint,figcaption{font-size:14px;color:var(--muted)}.legends{display:flex;gap:14px;flex-wrap:wrap;margin:15px 0}.legends>div{flex:1;min-width:240px;background:#fff;padding:12px 18px;font-size:14px;border-top:3px solid currentColor}.legends strong{font-size:17px;margin-right:10px}.legends span{color:var(--ink)}.one{color:var(--a)}.two{color:var(--b)}.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.plots{padding:12px 15px 4px;background:white;min-width:0}.plots b{font-size:14px}.plots output{font-variant-numeric:tabular-nums;font-weight:bold;font-size:14px}.plots svg{display:block;cursor:crosshair;width:100%;overflow:visible}.plots text{font:12px "Segoe UI",sans-serif;fill:var(--muted)}#time{accent-color:var(--b);flex:1;min-width:80px}#at{min-width:70px;font-weight:600;font-variant-numeric:tabular-nums}.track{padding:10px 0}.grid{overflow:auto}table{width:100%;font-size:15px;border-spacing:4px;margin:12px 0;font-variant-numeric:tabular-nums}th{font-weight:600;text-align:left}td,th{padding:6px 10px}#map th{text-align:center}#map td{padding:0}#map button{border:2px solid transparent;width:100%;height:58px;min-width:64px;font-weight:600;border-radius:3px}#map button:hover,#map button[aria-pressed=true]{border-color:#102e36}#map th:first-child{min-width:78px;text-align:left}td{background:#fff}.D{background:#c9ecdd;color:#005749}.R{background:#f3e5c7;color:#714705}.C{color:#93381c;background:#f9d1c5}.box{padding:14px 18px;border:1px solid var(--line);margin:10px 0 16px;min-height:77px}.double{display:grid;grid-template-columns:1fr 1fr;gap:18px}figure{margin:0}video{width:100%;aspect-ratio:16/9;background:#152f38;display:block}figcaption{margin-top:7px}summary{font-weight:600;cursor:pointer;margin-top:18px}footer{padding:27px 0;font-size:14px}footer a{color:#b4edda}.right{float:right}#note{min-height:42px}
+@media(max-width:780px){main,nav,header>div,footer>div{padding-left:16px;padding-right:16px}header>div,.charts,.double{grid-template-columns:1fr;gap:13px}.score{padding:0;border:0}nav{gap:12px;flex-wrap:wrap}nav b{width:100%}header>div{padding-top:27px;padding-bottom:20px}section{padding:26px 0}.plots{padding:9px 10px}.plots b,.plots output{font-size:13px}.plots text{font-size:15px}#map th:first-child{position:sticky;left:0;background:var(--paper)}#map button{height:44px}.row{gap:6px}#time{min-width:40%}h1{font-size:42px}}@media print{section{break-inside:avoid}nav,video,.track{display:none}*{print-color-adjust:exact}}
+</style></head>
+<body><header><nav><b>lh.　LABORATOIRE HUMAIN</b><a href="#courbes">Courbes</a><a href="#carte">Carte</a><a href="#validation">Validation</a><a href="#films">Vidéos</a></nav>
+<div><div><div class="cap">R29　/　MuJoCo WASM　/　13 décembre 2026</div>
+<h1>Quand faut-il faire un pas&nbsp;?</h1>
+<p>Face à une traction de la main, R29 répartit le moment de lacet entre les deux pieds. Les 24 gestes réservés passent sans lever le pied. La nécessité d’un pas automatique reste à démontrer.</p></div>
+<div class="score"><small>Gestes acceptés sur 24 · même état initial</small>
+<div>R26<i><u style="width:50%"></u></i><strong>12 / 24</strong></div>
+<div>R29<i><u></u></i><strong>24 / 24</strong></div>
+<small>Deux mains · 18 ou 23 cm · ±10° · trois lâchers<br>Comparaison déterministe, 12 paires en miroir.</small></div></div></header>
+<main>
+<section id="courbes"><div class="row"><div><div class="cap">01　/　Comparer deux trajectoires</div><h2>Six secondes après la prise</h2></div><select id="comparison" aria-label="Choisir la comparaison"></select></div>
+<p id="note"></p><div class="legends" id="legends"></div>
+<div class="row track"><label for="time">Instant</label><input id="time" type="range" min="0" max="599" value="200"><output id="at"></output></div><div id="charts" class="charts"></div>
+<p class="hint">Survolez une courbe ou déplacez le curseur. La ligne pointillée marque le lâcher. Chaque courbe montre un échantillon sur huit. Les verdicts et les durées utilisent les 800 mesures par seconde.</p>
+<details><summary>Comment lire la marge et les déplacements ?</summary>
+<p>La marge est la plus petite distance signée aux droites des arêtes du polygone des contacts plantaires chargés au-delà de 0,1 N. La position extrapolée est ξ = c + v√(h/g). Les intervalles sans polygone sont laissés vides. Une marge négative brève peut rester compatible avec une récupération. Ce tracé n’inclut ni la traction future ni le moment cinétique.</p>
+<p>La garde est la distance signée au sol du point le plus bas de la semelle. Une faible valeur négative traduit la compliance des contacts. Le déplacement horizontal du centre de masse est relatif à la prise. La saturation correspond à la plus longue suite où au moins un moteur atteint son plafond.</p></details></section>
+<section id="carte"><div class="cap">02　/　Carte de récupérabilité</div><h2>Où le maintien résiste-t-il&nbsp;?</h2>
+<p>Main gauche, cible du ressort atteinte en 0,5 s, lâcher à 3,8 s. L’avant vaut 0°, la gauche +90° et l’arrière 180°. Sélectionnez une case pour afficher le résultat physique.</p>
+<div class="grid"><table id="map" aria-label="Résultats de 24 tractions par direction et amplitude"></table></div><div id="detail" class="box" aria-live="polite"></div>
+<p><strong>D</strong> · maintien accepté　 <strong>R</strong> · essai rejeté sans chute constatée　 <strong>C</strong> · chute observée</p>
+<p class="hint">Aucune cellule de cette grille ne démontre une récupération automatique en un pas. Aucun enchaînement n’a été testé. La carte ne prédit rien entre les points et ne classe aucune chute comme une preuve de nécessité de plusieurs pas.</p>
+<div class="grid"><table><thead><tr><th>Entrée avant</th><th>Maintien automatique</th><th>Pas demandé</th></tr></thead><tbody>
+<tr><td>33 cm · lâcher à 3,8 s</td><td class="D">Accepté · 30 ms</td><td class="D">Accepté · 215 ms</td></tr>
+<tr><td>33 cm · lâcher à 2,2 s</td><td class="D">Accepté · 30 ms</td><td class="C">Chute en cours de récupération</td></tr>
+<tr><td>30 N puis 40 N</td><td class="D">Accepté · 1,25 ms</td><td class="D">Accepté · 192,5 ms</td></tr></tbody></table></div>
+<small>Durées maximales de saturation des moteurs. Les trois comparateurs engagent la préparation d’un pas par choix expérimental. Les contacts et le mouvement restent libres.</small></section>
+<section id="validation"><div class="cap">03　/　Validation hors réglage</div><h2>Les 24 paires réservées</h2>
+<p>R29 reste en appui sur les deux pieds pendant les six secondes dans chaque cas. R26 chute quatre fois. Huit autres essais R26 sont rejetés sans chute. Les deux contrôleurs reçoivent la même trajectoire de cible, avec une force dépendante du mouvement de la main.</p>
+<details><summary>Voir les 24 paires et leurs verdicts</summary><div class="grid"><table id="pairs"></table></div></details>
+<p class="hint">Le lecteur physique de R28 est commun aux deux contrôleurs. Cette série ne remplace pas les verdicts historiques F01 à F08. Le dépassement numérique de F06 reste non concluant à l’intervalle 8 504.</p></section>
+<section id="films"><div class="cap">04　/　Relecture des simulations</div><h2>Les appuis en mouvement</h2>
+<p>Chaque film présente six secondes de mesures au ralenti × 0,5. Les poses sont reconstruites à partir des états simulés. Le rendu ne rejoue aucune commande.</p>
+<div class="double" id="videos"></div></section>
+<section><div class="cap">05　/　Reproduire</div><h2>Ce qu’il reste à établir</h2>
+<p>Le pas reste lent et sensible à la rupture de traction. La réussite sans pas s’accompagne de glissements mesurables. Ni la marche, ni le relevage depuis une chute libre quelconque, ni la fidélité au geste humain ne sont établis.</p>
+<p>Pour essayer le mannequin sous Windows, ouvrez <a href="Lancer-R29.cmd">Lancer-R29.cmd</a> depuis le dossier livré, avec Node installé. Choisissez <b>Automatique</b>, puis <b>Recommencer</b> et <b>Avec pas</b>. Le bouton R26 conserve l’essai de référence à 25 cm.</p></section>
+</main><footer><div><a href="Rapport.md">Rapport scientifique</a>　<a href="Metriques.csv">244 trajectoires</a>　<a href="frontiere/Metriques.csv">18 cas limites</a>　<a href="frontiere/Mesures-J.csv">10 essais d’annulation</a>　<a href="Relecture.json">Contre-lecture</a>　<a href="SHA256.txt">Empreintes</a>　<a href="LaboratoireHumain/docs/mujoco/science.md">Bibliographie</a></div></footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),fmt=(x,n=1)=>x==null?'—':x.toLocaleString('fr-FR',{maximumFractionDigits:n});
+const labels=['Force de la main · N','Charge gauche · N','Garde gauche · mm','Déplacement du centre de masse sur X · mm','Marge de stabilité · mm','Inclinaison du tronc · °'];
+const colors=['#ae481d','#006d69'];
+data.pairs.forEach(([title],i)=>$('comparison').add(new Option(title,i)));
+let current;
+function seek(){
+ const i=+$('time').value;
+ $('at').textContent=fmt(i/100,2)+' s';
+ document.querySelectorAll('.plots').forEach((el,k)=>{
+   const x=45+i*450/600;
+   el.querySelector('.cursor').setAttribute('transform','translate('+x+' 0)');
+   el.querySelector('output').innerHTML=current.map((r,j)=>'<span style="color:'+colors[j]+'">'+fmt(r.series[i][k],2)+'</span>').join(' ／ ');
+ });
+}
+function change(){
+ const [title,a,b,first,second,desc]=data.pairs[$('comparison').selectedIndex];
+ current=[data.chart[a],data.chart[b]];
+ $('note').textContent=desc;
+ $('legends').innerHTML=current.map((r,i)=>'<div class="'+(i?'two':'one')+'"><strong>'+(i?second:first)+'</strong>'+r.verdict+'<br><span>'+fmt(r.sat,2)+' ms de saturation · '+(r.fall==null?fmt(r.calm/1000,3)+' s de calme final':'chute à '+fmt(r.fall/800,3)+' s')+'</span></div>').join('');
+ $('charts').textContent='';
+ labels.forEach((name,k)=>{
+  const vals=current.flatMap(r=>r.series.map(s=>s[k])).filter(x=>x!=null);
+  const max=Math.max(1,...vals),min=Math.min(0,...vals);
+  const x=i=>45+450*i/600,y=t=>12+108*(max-t)/(max-min);
+  let svg='';
+  for(const h of new Set([min,0,max]))svg+='<path d="M45 '+y(h)+'h450" stroke="'+(h===0?'#99afab':'#e3e9e9')+'"/><text x="40" y="'+(y(h)+4)+'" text-anchor="end">'+fmt(h,Math.abs(h)<5?1:0)+'</text>';
+  for(let n=0;n<=6;n++)svg+='<text x="'+x(n*100)+'" y="139" text-anchor="middle">'+n+' s</text>';
+  svg+='<path stroke="#6b7779" stroke-dasharray="3,4" d="M'+x(current[0].release*100)+' 8v113"/>';
+  current.forEach((r,j)=>{
+    let path='',move=true;
+    r.series.forEach((s,i)=>{if(s[k]===null){move=true;return}
+      path+=(move?'M':'L')+x(i)+' '+y(s[k]).toFixed(2);move=false;});
+    svg+='<path d="'+path+'" stroke="'+colors[j]+'" stroke-width="2.1" fill="none"/>';
+  });
+  svg+='<path class="cursor" d="M0 6v115" stroke="#1b3641" stroke-width="1.2"/>';
+  const el=document.createElement('div');el.className='plots';
+  el.innerHTML='<div class="row"><b>'+name+'</b><output></output></div><svg viewBox="0 0 510 147" role="img" aria-label="'+name+'">'+svg+'</svg>';
+  const panel=el.querySelector('svg');
+  panel.onpointermove=ev=>{const box=panel.getBoundingClientRect();$('time').value=Math.round(((ev.clientX-box.left)*510/box.width-45)*600/450);seek()};
+  $('charts').append(el);
+ });
+ seek();
+}
+$('time').oninput=seek;$('comparison').onchange=change;change();
+const labelsMap={D:'Deux appuis acceptés',R:'Rejet sans chute constatée',C:'Chute observée','?':'Non concluant'};
+$('map').innerHTML='<thead><tr><th>Cible</th>'+data.map[0].map(c=>'<th>'+(c.a>0?'+':'')+c.a+'°</th>').join('')+'</tr></thead><tbody>'+data.map.map(row=>'<tr><th>'+row[0].cm+' cm</th>'+row.map(c=>'<td><button class="'+c.category+'" aria-label="'+c.cm+' cm, '+c.a+' degrés, '+labelsMap[c.category]+'">'+c.category+'</button></td>').join('')+'</tr>').join('')+'</tbody>';
+const buttons=[...$('map').querySelectorAll('button')];
+buttons.forEach((b,i)=>b.onclick=()=>{
+ const c=data.map.flat()[i];buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ $('detail').innerHTML='<strong>'+c.cm+' cm · '+c.a+'°　'+labelsMap[c.category]+'</strong><br>Pic de '+fmt(c.peak)+' N · saturation '+fmt(c.sat,2)+' ms · '+(c.fall==null?'calme final '+fmt(c.calm/1000,3)+' s':'chute à '+fmt(c.fall/800,3)+' s')+'　<a href="essais/'+c.key+'/result.json">'+c.key+'</a>';
+});buttons[11].click();
+let pairs='<tr><th>Main</th><th>Cible</th><th>Lâcher</th><th>R26</th><th>R29</th></tr>';
+for(let i=0;i<48;i+=2){
+ const [,hand,cm,s,t]=data.validation[i][0].match(/V\/(L|R)(\d+)(m|p)(\d+)-/);
+ pairs+='<tr><td>'+(hand==='L'?'Gauche':'Droite')+'</td><td>'+cm+' cm · '+(s==='m'?'−':'+')+'10°</td><td>'+fmt(t/100,2)+' s</td>'+data.validation.slice(i,i+2).map(([id,res,fall,kind])=>'<td class="'+(res==='PASS'?'D':fall?'C':'R')+'"><a href="essais/'+id+'/result.json">'+(res==='PASS'?'Accepté · '+kind:fall?'Chute':'Rejeté')+'</a></td>').join('')+'</tr>';
+}
+$('pairs').innerHTML=pairs;
+for(const [file,caption] of [['03-R29','R29 · maintien ou pas demandé, 33 cm'],['04-validation','Geste réservé · main gauche, 23 cm à +10°'],['01-R26-maintien','R26 · 25 cm, pas ou maintien des deux pieds'],['02-R28-transport','R28 · 40 N, poser sur place ou avancer'],['05-annulation','40,5 cm · éviter une chute après annulation, deux rejets'],['06-lacher','33 cm · lâcher à 2,20 s pendant le vol du comparateur']]){
+ $('videos').insertAdjacentHTML('beforeend','<figure><video controls preload="metadata" playsinline src="videos/'+file+'.mp4"></video><figcaption>'+caption+'</figcaption></figure>');
+}
+</script></body></html>

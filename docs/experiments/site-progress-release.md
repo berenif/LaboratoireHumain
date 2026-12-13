@@ -1,3 +1,5 @@
+> Instantané du 25 octobre 2026. La [fiche actuelle](../status.md) concerne la branche locale. Le déploiement est une opération distincte.
+
 # Private-site progress release (25 October 2026)
 
 The playable runtime uses the byte-identical app, engine, GetUp cycle,

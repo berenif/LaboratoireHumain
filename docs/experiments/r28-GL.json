@@ -1,0 +1,406 @@
+{
+  "name": "GL",
+  "hypothesis": "Gel du décideur 102bbdb6f3d6c03253e0a4f9c80f32294ea9eb8644b1b77a157384f3eae14d7a. Les cas réservés à traction modérée ne devraient pas nécessiter de pas. En plus, vérifier sans réglage la petite région près de 33 cm à 32,7 cm et 33,1 cm à ±1°. Miroir de toutes les composantes. Pour chaque triplet exiger la totalité des contrôles et deux rejets indépendants du seul audit numérique pour parler d’avantage selon le protocole. Comptabiliser chutes à part.",
+  "criteria": "r28-protocol.md, verdict physique et numérique, aucun échec QP",
+  "reserved": "gestes à ±9° et ±18°, profils 18/26 N à ±6° et miroirs, uniquement à validation",
+  "maxLive": 158400,
+  "deadlineSec": 900,
+  "cases": [
+    {
+      "id": "ALauto",
+      "policy": "adaptive",
+      "cm": 23,
+      "deg": 9,
+      "ramp": 0.65,
+      "release": 3.25,
+      "hand": "L",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "ALhold",
+      "policy": "adaptive",
+      "cm": 23,
+      "deg": 9,
+      "ramp": 0.65,
+      "release": 3.25,
+      "hand": "L",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "ALtransfer",
+      "policy": "adaptive",
+      "cm": 23,
+      "deg": 9,
+      "ramp": 0.65,
+      "release": 3.25,
+      "hand": "L",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "BLauto",
+      "policy": "adaptive",
+      "cm": 23,
+      "deg": -9,
+      "ramp": 0.65,
+      "release": 3.25,
+      "hand": "L",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "BLhold",
+      "policy": "adaptive",
+      "cm": 23,
+      "deg": -9,
+      "ramp": 0.65,
+      "release": 3.25,
+      "hand": "L",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "BLtransfer",
+      "policy": "adaptive",
+      "cm": 23,
+      "deg": -9,
+      "ramp": 0.65,
+      "release": 3.25,
+      "hand": "L",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "CLauto",
+      "policy": "adaptive",
+      "cm": 27,
+      "deg": 18,
+      "ramp": 0.4,
+      "release": 3.5,
+      "hand": "L",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "CLhold",
+      "policy": "adaptive",
+      "cm": 27,
+      "deg": 18,
+      "ramp": 0.4,
+      "release": 3.5,
+      "hand": "L",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "CLtransfer",
+      "policy": "adaptive",
+      "cm": 27,
+      "deg": 18,
+      "ramp": 0.4,
+      "release": 3.5,
+      "hand": "L",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "DLauto",
+      "policy": "adaptive",
+      "cm": 27,
+      "deg": -18,
+      "ramp": 0.4,
+      "release": 3.5,
+      "hand": "L",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "DLhold",
+      "policy": "adaptive",
+      "cm": 27,
+      "deg": -18,
+      "ramp": 0.4,
+      "release": 3.5,
+      "hand": "L",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "DLtransfer",
+      "policy": "adaptive",
+      "cm": 27,
+      "deg": -18,
+      "ramp": 0.4,
+      "release": 3.5,
+      "hand": "L",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "ELauto",
+      "policy": "adaptive",
+      "force": 18,
+      "deg": 6,
+      "ramp": 0.7,
+      "release": 3.4,
+      "hand": "L",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "ELhold",
+      "policy": "adaptive",
+      "force": 18,
+      "deg": 6,
+      "ramp": 0.7,
+      "release": 3.4,
+      "hand": "L",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "ELtransfer",
+      "policy": "adaptive",
+      "force": 18,
+      "deg": 6,
+      "ramp": 0.7,
+      "release": 3.4,
+      "hand": "L",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "FLauto",
+      "policy": "adaptive",
+      "force": 18,
+      "deg": -6,
+      "ramp": 0.7,
+      "release": 3.4,
+      "hand": "L",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "FLhold",
+      "policy": "adaptive",
+      "force": 18,
+      "deg": -6,
+      "ramp": 0.7,
+      "release": 3.4,
+      "hand": "L",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "FLtransfer",
+      "policy": "adaptive",
+      "force": 18,
+      "deg": -6,
+      "ramp": 0.7,
+      "release": 3.4,
+      "hand": "L",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "GLauto",
+      "policy": "adaptive",
+      "force": 26,
+      "deg": 6,
+      "ramp": 0.7,
+      "release": 3.4,
+      "hand": "L",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "GLhold",
+      "policy": "adaptive",
+      "force": 26,
+      "deg": 6,
+      "ramp": 0.7,
+      "release": 3.4,
+      "hand": "L",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "GLtransfer",
+      "policy": "adaptive",
+      "force": 26,
+      "deg": 6,
+      "ramp": 0.7,
+      "release": 3.4,
+      "hand": "L",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "HLauto",
+      "policy": "adaptive",
+      "force": 26,
+      "deg": -6,
+      "ramp": 0.7,
+      "release": 3.4,
+      "hand": "L",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "HLhold",
+      "policy": "adaptive",
+      "force": 26,
+      "deg": -6,
+      "ramp": 0.7,
+      "release": 3.4,
+      "hand": "L",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "HLtransfer",
+      "policy": "adaptive",
+      "force": 26,
+      "deg": -6,
+      "ramp": 0.7,
+      "release": 3.4,
+      "hand": "L",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "ILauto",
+      "policy": "adaptive",
+      "cm": 32.7,
+      "deg": 0,
+      "ramp": 0.51,
+      "release": 3.76,
+      "hand": "L",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "ILhold",
+      "policy": "adaptive",
+      "cm": 32.7,
+      "deg": 0,
+      "ramp": 0.51,
+      "release": 3.76,
+      "hand": "L",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "ILtransfer",
+      "policy": "adaptive",
+      "cm": 32.7,
+      "deg": 0,
+      "ramp": 0.51,
+      "release": 3.76,
+      "hand": "L",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "JLauto",
+      "policy": "adaptive",
+      "cm": 33.1,
+      "deg": 1,
+      "ramp": 0.49,
+      "release": 3.72,
+      "hand": "L",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "JLhold",
+      "policy": "adaptive",
+      "cm": 33.1,
+      "deg": 1,
+      "ramp": 0.49,
+      "release": 3.72,
+      "hand": "L",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "JLtransfer",
+      "policy": "adaptive",
+      "cm": 33.1,
+      "deg": 1,
+      "ramp": 0.49,
+      "release": 3.72,
+      "hand": "L",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "KLauto",
+      "policy": "adaptive",
+      "cm": 33.1,
+      "deg": -1,
+      "ramp": 0.49,
+      "release": 3.72,
+      "hand": "L",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "KLhold",
+      "policy": "adaptive",
+      "cm": 33.1,
+      "deg": -1,
+      "ramp": 0.49,
+      "release": 3.72,
+      "hand": "L",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "KLtransfer",
+      "policy": "adaptive",
+      "cm": 33.1,
+      "deg": -1,
+      "ramp": 0.49,
+      "release": 3.72,
+      "hand": "L",
+      "options": {
+        "action": "transfer"
+      }
+    }
+  ]
+}

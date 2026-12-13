@@ -1,3 +1,5 @@
+> Archive du module de traction `pull-step.js`, hors paquet. Voir le [bilan R26](reprise-bilan.md) et la [fiche actuelle](../status.md).
+
 # First step under arm traction · 12 December 2026
 
 Base revision `6746d862d44f3379a041f855c8debf16bce18db2`. The current app uses

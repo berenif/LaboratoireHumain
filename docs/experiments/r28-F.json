@@ -1,0 +1,385 @@
+{
+  "name": "F",
+  "hypothesis": "Vérifier le gain du pas à 33 cm des deux côtés et la réponse à la force de E/H16 immuable en boucle ouverte, puis sur efforts analytiques séparés. Distinguer maintien rejeté et vraie chute. Même recul et même détection pour les trois actions. Décideur avec contrôle de la réserve lors du choix. Réserver les cas du protocole et de nouvelles confirmations après gel.",
+  "criteria": "r28-protocol.md, verdict physique et numérique, aucun échec QP",
+  "reserved": "gestes à ±9° et ±18°, profils 18/26 N à ±6° et miroirs, uniquement à validation",
+  "maxLive": 172800,
+  "deadlineSec": 900,
+  "cases": [
+    {
+      "id": "HLauto",
+      "policy": "adaptive",
+      "hand": "L",
+      "cm": 33,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "HLhold",
+      "policy": "adaptive",
+      "hand": "L",
+      "cm": 33,
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "HLtransfer",
+      "policy": "adaptive",
+      "hand": "L",
+      "cm": 33,
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "RLauto",
+      "policy": "adaptive",
+      "hand": "L",
+      "history": "E/H16",
+      "force": true,
+      "historySHA": "f05ed28c64951469193a3d6a0bc465fe5392caa86621e31b501d6f6d58b86f24",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "RLhold",
+      "policy": "adaptive",
+      "hand": "L",
+      "history": "E/H16",
+      "force": true,
+      "historySHA": "f05ed28c64951469193a3d6a0bc465fe5392caa86621e31b501d6f6d58b86f24",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "RLtransfer",
+      "policy": "adaptive",
+      "hand": "L",
+      "history": "E/H16",
+      "force": true,
+      "historySHA": "f05ed28c64951469193a3d6a0bc465fe5392caa86621e31b501d6f6d58b86f24",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "HRauto",
+      "policy": "adaptive",
+      "hand": "R",
+      "cm": 33,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "HRhold",
+      "policy": "adaptive",
+      "hand": "R",
+      "cm": 33,
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "HRtransfer",
+      "policy": "adaptive",
+      "hand": "R",
+      "cm": 33,
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "RRauto",
+      "policy": "adaptive",
+      "hand": "R",
+      "history": "E/H16",
+      "force": true,
+      "historySHA": "0075bca58b50181bbec26cd8c0e00b0717171458f476353a830f15bbbd204aec",
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "RRhold",
+      "policy": "adaptive",
+      "hand": "R",
+      "history": "E/H16",
+      "force": true,
+      "historySHA": "0075bca58b50181bbec26cd8c0e00b0717171458f476353a830f15bbbd204aec",
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "RRtransfer",
+      "policy": "adaptive",
+      "hand": "R",
+      "history": "E/H16",
+      "force": true,
+      "historySHA": "0075bca58b50181bbec26cd8c0e00b0717171458f476353a830f15bbbd204aec",
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Pauto",
+      "policy": "adaptive",
+      "force": 30,
+      "pulse": [
+        8,
+        1,
+        0.8,
+        2.9
+      ],
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Phold",
+      "policy": "adaptive",
+      "force": 30,
+      "pulse": [
+        8,
+        1,
+        0.8,
+        2.9
+      ],
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Ptransfer",
+      "policy": "adaptive",
+      "force": 30,
+      "pulse": [
+        8,
+        1,
+        0.8,
+        2.9
+      ],
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Qauto",
+      "policy": "adaptive",
+      "force": 30,
+      "pulse": [
+        15,
+        2.9,
+        0.35,
+        3.8
+      ],
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Qhold",
+      "policy": "adaptive",
+      "force": 30,
+      "pulse": [
+        15,
+        2.9,
+        0.35,
+        3.8
+      ],
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Qtransfer",
+      "policy": "adaptive",
+      "force": 30,
+      "pulse": [
+        15,
+        2.9,
+        0.35,
+        3.8
+      ],
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Rauto",
+      "policy": "adaptive",
+      "force": 30,
+      "pulse": [
+        24,
+        3.15,
+        0.25,
+        3.8
+      ],
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Rhold",
+      "policy": "adaptive",
+      "force": 30,
+      "pulse": [
+        24,
+        3.15,
+        0.25,
+        3.8
+      ],
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Rtransfer",
+      "policy": "adaptive",
+      "force": 30,
+      "pulse": [
+        24,
+        3.15,
+        0.25,
+        3.8
+      ],
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Sauto",
+      "policy": "adaptive",
+      "force": 31,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Shold",
+      "policy": "adaptive",
+      "force": 31,
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Stransfer",
+      "policy": "adaptive",
+      "force": 31,
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Tauto",
+      "policy": "adaptive",
+      "force": 30.5,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Thold",
+      "policy": "adaptive",
+      "force": 30.5,
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Ttransfer",
+      "policy": "adaptive",
+      "force": 30.5,
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Uauto",
+      "policy": "adaptive",
+      "force": 32,
+      "ramp": 0.7,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Uhold",
+      "policy": "adaptive",
+      "force": 32,
+      "ramp": 0.7,
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Utransfer",
+      "policy": "adaptive",
+      "force": 32,
+      "ramp": 0.7,
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Vauto",
+      "policy": "adaptive",
+      "cm": 33,
+      "ramp": 0.6,
+      "release": 3.6,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Vhold",
+      "policy": "adaptive",
+      "cm": 33,
+      "ramp": 0.6,
+      "release": 3.6,
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Vtransfer",
+      "policy": "adaptive",
+      "cm": 33,
+      "ramp": 0.6,
+      "release": 3.6,
+      "options": {
+        "action": "transfer"
+      }
+    },
+    {
+      "id": "Wauto",
+      "policy": "adaptive",
+      "cm": 34,
+      "options": {
+        "action": "auto"
+      }
+    },
+    {
+      "id": "Whold",
+      "policy": "adaptive",
+      "cm": 34,
+      "options": {
+        "action": "hold"
+      }
+    },
+    {
+      "id": "Wtransfer",
+      "policy": "adaptive",
+      "cm": 34,
+      "options": {
+        "action": "transfer"
+      }
+    }
+  ]
+}

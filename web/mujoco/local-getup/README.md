@@ -1,4 +1,14 @@
-# GetUp adapter and preserved local experiment record
+# GetUp et SLOW dans le navigateur
+
+## Refaire le scénario à entrée connue
+
+Depuis la racine du dépôt, suivre le [démarrage](../../../README.md#essayer-en-local), puis sélectionner **Essai GetUp**. Cette action ouvre un essai à partir de l’état connu, avec une chute passive de 2 s, le suivi SLOW pendant 8,5 s et une observation de 3,75 s. Après un maintien observé, **Continuer SLOW** poursuit le même état. Les [horloges et contrôles](../../../docs/mujoco/architecture.md#chemin-getup-et-slow) diffèrent de ceux de R26.
+
+Le paquet utilise [l’entrée WEAK](../../proofs/getup-weak-seed10/weak-final.json), [la référence mesurée](../../proofs/getup-continuous-slow/reference.json) et les poids étudiant. La référence provient d’un cycle WEAK en échec. La commande en temps réel suit les cibles par des couples articulaires. L’échec d’origine reste au dossier. Voir les [empreintes et crédits](../../../docs/evidence/README.md) et le [détail de reconstruction](#reconstructing-the-local-scenario-from-the-git-backup).
+
+## Notes historiques et changements de paquet
+
+Les restrictions d’emballage et les procédures locales ci-dessous sont datées. Depuis le 24 octobre, le paquet autonome comprend les modules et entrées d’exécution nécessaires.
 
 Current packaging (24 October 2026): the known-entry scenario and live SLOW
 continuation are included in the static build, using the explicitly authorized

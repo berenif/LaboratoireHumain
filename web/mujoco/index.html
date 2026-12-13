@@ -7,11 +7,23 @@
   <option value="passive">Passif</option>
   <option value="balance">Équilibre</option>
   <option value="recovery">Rattrapage · expérimental</option>
+  <option value="r28">Décision d’appui · R28</option>
+  <option value="r29">Décision d’appui · R29</option>
+  <option value="r29-step">R29 · comparer avec pas</option>
  </select>
  <label class="diagnostic-toggle"><input type="checkbox" id="diagnostic-toggle" aria-controls="diagnostic">Diagnostic</label>
- <p id="recovery-tip" hidden>Attendez la station stable. Tirez une main cerclée de 25 cm vers la droite en 0,5 s. Maintenez jusqu’à la pose du pied, puis relâchez.</p>
+ <p id="recovery-tip" hidden>
+  <span id="calibrated-tip">Attendez la station stable. Tirez une main cerclée de 25 cm vers la droite en 0,5 s. Maintenez jusqu’à la pose du pied, puis relâchez.</span>
+  <span id="adaptive-tip" hidden>Démarrez et attendez la stabilité. Tirez une main cerclée puis relâchez. Le geste suit la vue. Après recentrage, la droite de l’écran correspond à +X.<br>Décision · <strong id="decision"></strong></span>
+ </p>
 </div>
 <div class="playback-controls" aria-label="Lecture et caméra"><button id="pause" class="primary" disabled>Démarrer</button><div class="view-controls"><h2>Caméra</h2><button id="camera-reset">Recentrer</button><p>Glissez sur le fond pour tourner.<br>Zoomez avec la molette ou les boutons.</p><button id="zoom-in" aria-label="Zoom avant">+</button><button id="zoom-out" aria-label="Zoom arrière">−</button></div></div>
+<section id="decision-lab" aria-label="Comparer les stratégies">
+ <div><b>Traction de 33 cm</b> <span>R29 · 16 s</span></div>
+ <div class="r29-options"><button id="decide" disabled>Automatique</button><button id="step-test" disabled>Avec pas</button></div>
+ <p id="r29-help">Depuis le départ. Même cible à la main gauche après 10 s debout. Recommencez pour comparer.</p>
+ <output id="forecast" hidden></output>
+</section>
 <button id="trial" title="Depuis le départ, 10 s de station, traction à la main gauche puis relâchement. Interruption par Pause.">Essai de traction · 25 cm</button>
 <section id="getup-panel" class="controls" hidden>
 <h2>Essai GetUp · départ connu</h2>

@@ -1,57 +1,33 @@
-# Historical documentation
+# Lire Laboratoire Humain
 
-Current build, run commands and limitations are in the [project README](../README.md). The reports and guides below preserve earlier implementations and experiments; their TypeScript commands are no longer maintained. Evidence and budget records remain unchanged.
+## Essayer
 
-## Earlier implementation guides
+Le [démarrage](../README.md#essayer-en-local) ouvre l’application MuJoCo. La [fiche d’état](status.md) distingue les modes livrés, les expériences locales et leurs limites. L’[architecture](mujoco/architecture.md) explique qui commande les moteurs et quand les contacts sont lus.
 
-- [Project quick start and both browser modes](../README.md)
-- [Architecture and ownership](https://github.com/berenif/LaboratoireHumain/blob/f8d1fbef3d28e7e5f4c0ca56d4437a19950fe07c/ARCHITECTURE.md)
-- [Standing, stepping, native actuation, and contact-load allocation](balance-controller.md)
-- [Falling, recovery, and solver configuration](dynamic-recovery.md)
-- [Balance playground](playground.md)
-- [Rendering quality, metrics, and browser performance](rendering.md)
-- [Rust prototype, requirement map, and reproduction](rust-rework.md)
-- [Asset and software credits](../ASSET_CREDITS.md)
+## Comprendre la décision
 
-## Verify behavior
+Lire le [rapport R29](mujoco/r29.md), la [revue scientifique](mujoco/science.md), l’[audit du modèle](mujoco/biomecanique.md) et les [contrôles de R26](mujoco/integrite.md). La [carte expérimentale](experiments/r29-M.md) distingue les rejets debout des chutes.
 
-- [Strike/recovery timing, planning optimization and rejected responsiveness trials](recovery-responsiveness-profile.md)
+## Vérifier
 
-- [Independent physics acceptance contract](physics-acceptance.md)
-- [Browser verification setup and commands](browser-verification.md)
-- [Short protocol visual replay](protocol-visual-replay.md)
-- [Evidence availability, provenance, and preservation](evidence.md)
-- [Physical coherence contract and historical amendments](body-physical-coherence-acceptance.md)
+1. Choisir entre [vérification statique, nouvelle intégration et relecture](reproduction.md).
+2. Retrouver les originaux avec le [registre des preuves](evidence/README.md). Les traces de décembre sont externes au clone.
+3. Recalculer une durée de vol avec la [fiche de mesures](mujoco/mesures.md). Lire ensuite les [travaux ouverts](../TODO.md) et les [étapes expérimentales](mujoco/roadmap.md).
 
-## Investigation history
+## Retrouver une expérience
 
-Results in these documents apply only to their recorded source and scenario selection. Read [current status](status.md) before using them to guide new work.
+Chaque ligne renvoie au rapport d’une génération. Les récapitulatifs et les relectures des mêmes traces ne comptent aucune nouvelle intégration.
 
-- [Revue de coordination du 12 octobre](coordination-architecture-review-2026-10-12.md) : contrôleur SLOW réel, contre-revue indépendante, architecture et prototype proposés ; aucune nouvelle simulation.
-- [Dernier programme de transfert numérique rejeté](intermediate-transfer-numeric-audit-2026-10-12.md) : géométrie et LP seulement, aucun relevage physique.
+| Génération | Question et décision | Dossier de référence |
+|---|---|---|
+| TypeScript et Rapier, septembre | H1–H31, les corrections de charge et d’impulsion suppriment-elles la dérive ? Des causes locales sont identifiées, sans station longue qualifiée. | [H8](standing-h8-evaluation.md), [H31](standing-h31-contract.md), [précision](small-impulse-diagnostic.md) |
+| TypeScript et Rapier | H32–H51, que changent la géométrie, les inerties et les limites ? Des corrections locales passent, les trois stations prolongées échouent. | [H38](standing-h38-contract.md), [H51](standing-h51-contract.md) |
+| TypeScript et Rapier | H52–H73, l’anticipation respecte-t-elle les vitesses ? Le coût et les échecs de station persistent. H74–H80 testent d’autres répartitions sous contraintes. Les trois derniers candidats sont rejetés. | [H66](standing-h66-contract.md), [H77](standing-h77-contract.md), [clôture H78–H80](standing-h78-h80-contract.md), [validation](validation.md) |
+| Rust et Rapier, octobre | Retournement, chaîne d’appui et redressement. Zéro relevage sur 96 histoires du 11 octobre. Le prototype de coordination ultérieur s’arrête sur ses prévisions. | [Retargeting](rust-recovery-coordinated-retarget-2026-10-11.md), [coordination](coordination-architecture-review-2026-10-12.md), [budget clos](evidence/coordination-prototype-2026-10-12/budget-final-review.md) |
+| Rust et Rapier | Le passage natif → WASM change-t-il les verdicts de récupération ? Le profil optionnel échoue encore sur le dos en navigateur. | [Comparaison](evidence/browser-unit-root-rotation-recovery-2026-10-19.json), [ancien guide](../README-archive.md) |
+| MuJoCo natif, expérimental | Dix pas alternés suivis de calme sont rapportés sur une variante hanches et genoux. L’alignement reste partiel. | [Essais antérieurs](experiments/getup-source-cadenced-ten-steps.md), [correction du 19 octobre](experiments/getup-ten-step-video-corrections-2026-10-19.md) |
+| MuJoCo WASM, octobre | Passif, Équilibre et GetUp sur une entrée connue. Le prototype antérieur de traction reste hors du paquet. | [Notice](../web/mujoco/README.md), [GetUp et SLOW](../web/mujoco/local-getup/README.md), [traction historique](experiments/first-step-status.md) |
+| MuJoCo WASM, décembre | R26 démontre un pas avant. R27 oppose des témoins sans pas. R28 compare les actions, dont les cas où le transfert suffit. | [R26](experiments/reprise-bilan.md), [R27 et R28](experiments/r28-bilan.md), [contraintes](experiments/r28-contraintes.md), [dynamique inverse](experiments/r28-inverse.md) |
+| MuJoCo WASM, R29 local | Quelle part de la traction est récupérable en station ? Comparaison d’actions, allocation des moments, limites en vol, essais réservés. | [Gel H](experiments/r29-H.md), [matrice M et validation V](experiments/r29-M.md), [registre](evidence/r29.json) |
 
-| Record | Scope |
-| --- | --- |
-| [September 26 standing investigation](physics-standing-contract-2026-09-26.md) | Historical H1–H7 outcomes and frozen contracts |
-| [Regenerated allocator input and H8](standing-h8-evaluation.md) | Exact replay, local response, rejected prolonged screen, portable evidence |
-| [H9–H11 continuation](standing-h9-contract.md) | Rejected continuity/reference/distal-support experiments; production unchanged |
-| [H12–H21 continuation](standing-h12-contract.md) | Current-contour and measured-moment diagnostics; rejected short screens and contact-readback qualification |
-| [H22–H24 continuation](standing-h22-contract.md) | Idle arm forcing and stance tasks rejected; standing/recovery trace boundary repaired |
-| [H25–H26 continuation](standing-h25-contract.md) | Displacement feedback and fixed leg targets rejected; six exact control replays |
-| [H74 coordinated standing](standing-h74-contract.md) | Shared opt-in controller, frozen acceptance contract, failed feasibility |
-| [H75 motor probes](standing-h75-contract.md) | Exact copied probes; native row inspection incomplete at this checkpoint |
-| [H76 native row inspection](standing-h76-contract.md) | Successful six-snapshot diagnostic with zero physical steps |
-| [H77 implicit posture](standing-h77-contract.md) | Equivalent native requests; failed reference entries and substep traces |
-| [H78–H80 contact-force candidates](standing-h78-h80-contract.md) | Exhausted bounded attempts, deadline/hold failures, frozen source and exact replays |
-| [Native constraint calibration](rapier-constraint-calibration.md) | Position/velocity readback, rigid-versus-compound fixtures, native snapshot replay and rejected solver interventions |
-| [Small-impulse diagnosis](small-impulse-diagnostic.md) | Exact reproduction of the 15.23% outlier, origin/resolution checks, unchanged original assertion |
-| [September 23–24 repair history](physics-repair-2026-09-23.md) | Retained allocator/solver work and the recorded 140/142 focused checkpoint |
-| [September 23 verification](physics-verification-2026-09-23.md) | Historical complete 63-scenario run and CI diagnosis |
-| [Merge acceptance ledger](merge-acceptance.md) | Historical merge execution, gate-to-source map, and appended checkpoints |
-| [Validation archive](validation.md) | Earlier migration and validation checkpoints |
-| [Recovery repair from b0d1e83](fix-b0d1e83-recovery.md) | Fixture and kinematics repair scope |
-| [Body coherence integration](body-coherence-integration.md) | Concurrent-branch resolution and its failures |
-| [Body alignment and self-collision](body-alignment-self-collision.md) | Anatomical frames, collision coverage, and measured mass |
-| [September 18 physical-chain investigation](physical-chain-verification.md) | Landing frames and incomplete transfer behavior |
-| [September 9 recovery handoff](https://github.com/berenif/LaboratoireHumain/blob/f8d1fbef3d28e7e5f4c0ca56d4437a19950fe07c/HANDOFF-adaptive-recovery.md) | Historical controller and experimental recovery handoff |
-| [Historical arm-placement integration note](https://github.com/berenif/LaboratoireHumain/blob/f8d1fbef3d28e7e5f4c0ca56d4437a19950fe07c/scripts/arm-placement-integration.md) | Earlier integration proposal; compare with current `DynamicRecovery` before reusing |
+Pour remonter à l’ancienne navigation, consulter l’[index archivé](README-archive.md), le [journal des verdicts](status-archive.md), la [chronologie des tâches](../TODO-archive.md) et les [règles historiques de conservation](evidence.md).

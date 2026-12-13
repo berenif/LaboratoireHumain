@@ -1,0 +1,66 @@
+# Registre des preuves
+
+## Vérifier les résultats de décembre
+
+Le [registre JSON](registre.json) rattache chaque identifiant au moteur, au modèle, au protocole, à la révision de référence et au fichier à relire. Les empreintes SHA-256 attestent l’identité locale des octets. Elles ne constituent ni une signature indépendante ni une nouvelle validation physique.
+
+| Lot | Données et provenance | Lecture |
+|---|---|---|
+| R26, fusion 573a57c | [407 fichiers externes](r26-sha256.csv), 210 404 336 octets, copie de la reprise du 12 décembre dans la revue du 13. Empreintes recalculées. Node 24.22.3 pour les trajectoires d’origine. | `R26.cases.F04` donne le verdict de référence et son empreinte. Les mesures annexes sont des analyses dérivées. Voir [état](../status.md), [commandes](../reproduction.md) et [seuils](../mujoco/mesures.md). |
+| R27, diagnostic | Sondes et réintégrations reproduites dans la livraison R28. Les mesures sont conservées dans `preuves/lecture-neuve/Diagnostic.md` et `preuves/reproduction.json`. | Les [comparaisons D01 à D03](../experiments/r28-bilan.md) séparent l’établissement de la posture et la restriction d’action. |
+| R28, branche 5ebfd78 | 283 suffixes à 800 Hz, groupés en dix plans, sur un préfixe de 8 000 intervalles de F04. | `R28.series.H.cases.P10auto` donne le geste, les deux contrôles, le verdict et le SHA-256 de `H/P10auto/result.json`. Voir les colonnes `R28.columns`, les [critères](../experiments/r28-protocol.md) et le [plan H](../experiments/r28-H.json). |
+| R29, candidat H et sondes | [Registre R29](r29.json), H, M et V dans `essais`, I et J dans `frontiere`. | 140 verdicts épinglés, dont 112 pour H, M et V et 28 pour I et J. `results` donne classe, verdict, chute, saturation et SHA-256 du résultat. J applique les ablations documentées par le banc à la source H. |
+
+Les emplacements ci-dessous sont relatifs à **Documents/Codex/2026-12-13** sur la machine de la revue. Les noms courts du registre reprennent ces deux racines. Un clone Git ne fournit aucun de ces répertoires.
+
+- `revue/outputs/preuves` correspond à `recup-re-le-d-pot-laboratoirehumain/outputs/preuves`. Les scripts de relecture et leurs résultats sont dans le dossier voisin `annexes`.
+- `R28/outputs/preuves` correspond à `x20-reprends-mon-projet-de-simulation/outputs/preuves`. Les liens externes au dépôt dans le bilan R28 visent la livraison d’origine. Le champ `livraisonR28` du [catalogue](archives.json) donne les empreintes des fichiers associés.
+
+Dans R26, `inputsSHA256` restitue le journal de l’essai. `gitSHA256` ajoute les empreintes des octets Git au commit de fusion, dont les lecteurs, les évaluateurs et les entrées GetUp. La présence d’un fichier dans ce second ensemble ne prouve pas son exécution. Dans R28, `sourceSHA256` provient du registre d’exécution, `planSHA256` du document Git. Les révisions indiquent les jalons de la série. Quand une sonde a évolué avant son commit, se reporter aux octets exécutés. Les traces R28 complètes ont leurs propres contrôles dans la livraison.
+
+Pour contrôler aussi les 407 fichiers R26, les 10 registres et les 283 résultats R28, remplacer les deux arguments par les dossiers de preuves originaux. Le premier seul permet de vérifier R26. Le contrôle n’écrit aucun fichier.
+
+```sh
+npm run docs:check -- ../revue/outputs/preuves ../R28/outputs/preuves
+```
+
+## Livraison R29
+
+La racine contenant le clone et l’atlas est le troisième argument facultatif du contrôle. Après construction, depuis le dépôt livré, avec les deux premiers chemins adaptés aux sources originales, on peut vérifier aussi les empreintes des bibliothèques, résultats, vidéos et rapports R29.
+
+~~~sh
+node scripts/check-docs.mjs ../revue/outputs/preuves ../R28/outputs/preuves ..
+~~~
+
+Le manifeste extérieur `SHA256.txt` couvre les fichiers livrés, dont les blocs volumineux, les incidents et les sources du dépôt. Les répertoires techniques `.git`, `.sites-runtime` et `node_modules` sont exclus, ainsi que le manifeste lui-même. Depuis le dépôt livré, `node scripts/r29-manifest.mjs ..` vérifie les octets et signale séparément les ajouts. Un changement de fichier après la livraison doit être distingué des résultats initiaux. Les [instructions de relecture](../reproduction.md) séparent les deux préfixes des groupes.
+
+## Ce qui reste accessible
+
+Les [entrées GetUp et SLOW](../../web/mujoco/local-getup/README.md) sont suivies par Git. Les poids, l’entrée et la référence mesurée sont contrôlés par [le vérificateur de paquet](../../scripts/verify-mujoco-package.mjs). Les vidéos et les autres checkpoints historiques restent externes. Le [bilan des archives de traction](../experiments/reprise-archives.md) détaille les trois originaux d’octobre manquants et le [manifeste du 17 octobre](publication-2026-10-17.md) les exclusions antérieures.
+
+Le [catalogue des chemins](archives.json) classe les **222 cibles absentes** relevées à 573a57c, soit 335 occurrences. La clé `n` est le nombre d’occurrences de départ et non le nombre de preuves indépendantes.
+
+- 201 chemins relèvent des sorties locales ignorées par Git. La règle d’exclusion est vérifiable, l’existence des originaux reste inconnue.
+- 11 fichiers sont retrouvables dans Git. Utiliser `git show REVISION:CHEMIN` avec la révision et le chemin exacts de l’index. Pour contrôler le SHA-256, lire les octets bruts du blob Git. Les anciens guides peuvent désigner une autre version du même fichier.
+- Cinq références absolues d’un ancien exécuteur ne sont pas portables. Quatre références de documentation de Rapier ne sont pas retrouvées dans le sous-ensemble importé.
+- Le [rapport de prévision B compressé](coordination-prototype-2026-10-12/native-run/002-B-planning-000.json.gz) correspond au chemin historique sans suffixe gzip. La note d’origine reste intacte. L’ancienne ancre Pages renvoie désormais au [guide de sa révision](https://github.com/berenif/LaboratoireHumain/blob/f8d1fbef3d28e7e5f4c0ca56d4437a19950fe07c/README.md#deploy-to-github-pages).
+
+`npm run docs:check` vérifie les liens Markdown locaux en ligne hors blocs clôturés, les ancres de titres simples, les commandes npm des guides, les clés R26, R28 et R29 ainsi que les plans et manifestes associés. Il compare les absences historiques au catalogue. Les URL externes, citations textuelles, variantes complexes de Markdown et données externes non fournies échappent à ce contrôle. La [procédure](../reproduction.md) sépare les vérifications locales des nouvelles intégrations.
+
+## Sources récupérables dans Git
+
+Les liens suivants visent les dernières révisions de modification retrouvées avant la suppression. Les empreintes complètes figurent dans le catalogue. Le dépôt local complet permet aussi de vérifier chaque blob sans accès réseau.
+
+| Fichier historique | Révision | Début du SHA-256 |
+|---|---|---|
+| [scripts/capture-physics-baseline.mjs](https://github.com/berenif/LaboratoireHumain/blob/493d887afe044838f2615102fc882aaea8c53aad/scripts/capture-physics-baseline.mjs) | 493d887a | 1bff46daeac6 |
+| [scripts/evaluate-standing-h8.mjs](https://github.com/berenif/LaboratoireHumain/blob/493d887afe044838f2615102fc882aaea8c53aad/scripts/evaluate-standing-h8.mjs) | 493d887a | ec86a93b004e |
+| [tests/balance-controller.test.mjs](https://github.com/berenif/LaboratoireHumain/blob/186b747d89ec634a024ba4d7cc6c3c6da7c674f1/tests/balance-controller.test.mjs) | 186b747d | 2d801df3b032 |
+| [scripts/protocol-five-cycle-acceptance.mjs](https://github.com/berenif/LaboratoireHumain/blob/60b9e010773560968fad3a18ddb27a8cb9a768e6/scripts/protocol-five-cycle-acceptance.mjs) | 60b9e010 | 2b0be1c53a60 |
+| [src/character/physics-settings.ts](https://github.com/berenif/LaboratoireHumain/blob/493d887afe044838f2615102fc882aaea8c53aad/src/character/physics-settings.ts) | 493d887a | 5a94b944a7af |
+| [src/character/EmbodiedCharacter.ts](https://github.com/berenif/LaboratoireHumain/blob/186b747d89ec634a024ba4d7cc6c3c6da7c674f1/src/character/EmbodiedCharacter.ts) | 186b747d | 1740416d75ee |
+| [scripts/probe-standing-causality.mjs](https://github.com/berenif/LaboratoireHumain/blob/493d887afe044838f2615102fc882aaea8c53aad/scripts/probe-standing-causality.mjs) | 493d887a | 047ef627b727 |
+| [rust/crates/model/data/canonical-v1.json](https://github.com/berenif/LaboratoireHumain/blob/186b747d89ec634a024ba4d7cc6c3c6da7c674f1/rust/crates/model/data/canonical-v1.json) | 186b747d | 083c13b2cce2 |
+| [src/character/CoordinatedStandingController.ts](https://github.com/berenif/LaboratoireHumain/blob/8c32e8f5b0dd7e41a6b4950e5497b4bebe51921a/src/character/CoordinatedStandingController.ts) | 8c32e8f5 | e38250ce02a4 |
+| [scripts/standing-distal-preview.mjs](https://github.com/berenif/LaboratoireHumain/blob/493d887afe044838f2615102fc882aaea8c53aad/scripts/standing-distal-preview.mjs) | 493d887a | b2c564dd735c |
+| [scripts/standing-coupled-speed.mjs](https://github.com/berenif/LaboratoireHumain/blob/493d887afe044838f2615102fc882aaea8c53aad/scripts/standing-coupled-speed.mjs) | 493d887a | 24f2124671a8 |

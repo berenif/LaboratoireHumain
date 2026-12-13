@@ -1,0 +1,940 @@
+{
+  "revision": "573a57c1ea5b75e58bc0afb7752f6f879ec23352",
+  "ancre": "https://github.com/berenif/LaboratoireHumain/blob/f8d1fbef3d28e7e5f4c0ca56d4437a19950fe07c/README.md#deploy-to-github-pages",
+  "chemins": {
+    "evidence/offline-trajectory-2026-10-11/PLAN.md": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/native-actuation-audit-2026-10-11/HANDOFF-SOL.md": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "scripts/capture-physics-baseline.mjs": {
+      "n": 2,
+      "classe": "Git",
+      "revision": "493d887afe044838f2615102fc882aaea8c53aad",
+      "sha256": "1bff46daeac638656c165e911a14bab606f6b29b9bc8f398ff88aaf60d089e7b"
+    },
+    "docs/checkpoints/2026-09-26/fresh-baseline.json": {
+      "n": 3,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/fresh-baseline-validation.json": {
+      "n": 4,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/h8-evaluation/manifest.json": {
+      "n": 3,
+      "classe": "local ignoré"
+    },
+    "scripts/evaluate-standing-h8.mjs": {
+      "n": 2,
+      "classe": "Git",
+      "revision": "493d887afe044838f2615102fc882aaea8c53aad",
+      "sha256": "ec86a93b004e9c0f3d7b442b74dcf3a994fd351c36fa533030c4d4c2264699a6"
+    },
+    "tests/balance-controller.test.mjs": {
+      "n": 1,
+      "classe": "Git",
+      "revision": "186b747d89ec634a024ba4d7cc6c3c6da7c674f1",
+      "sha256": "2d801df3b032c7a09a3167370206954f83845164dd5f44ee92ed9868e57cd88a"
+    },
+    "docs/checkpoints/2026-09-27/impulse-precision-validation/manifest.json": {
+      "n": 4,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/impulse-precision/manifest.json": {
+      "n": 5,
+      "classe": "local ignoré"
+    },
+    "scripts/protocol-five-cycle-acceptance.mjs": {
+      "n": 1,
+      "classe": "Git",
+      "revision": "60b9e010773560968fad3a18ddb27a8cb9a768e6",
+      "sha256": "2b0be1c53a6009d5984a45921235671511ae4f0f2ee93338440a18da9f31304b"
+    },
+    "docs/checkpoints/2026-09-26/standing-tooling-validation.json": {
+      "n": 3,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h25-h26-calibration/manifest.json": {
+      "n": 4,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h25-h26-validation-complete/manifest.json": {
+      "n": 4,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h27-h29-evaluation/manifest.json": {
+      "n": 6,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h27-h29-validation/manifest.json": {
+      "n": 3,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h44-finite-mass/manifest.json": {
+      "n": 4,
+      "classe": "local ignoré"
+    },
+    "src/character/physics-settings.ts": {
+      "n": 1,
+      "classe": "Git",
+      "revision": "493d887afe044838f2615102fc882aaea8c53aad",
+      "sha256": "5a94b944a7af10aa014a12c565a32900edfdf79ee119e1c80b7a4b0efd1bcf44"
+    },
+    "src/character/EmbodiedCharacter.ts": {
+      "n": 1,
+      "classe": "Git",
+      "revision": "186b747d89ec634a024ba4d7cc6c3c6da7c674f1",
+      "sha256": "1740416d75eed8ddc5262b31a1d4bfb0f5f84e4d2b718cacd6ab753a076eaf7c"
+    },
+    "docs/checkpoint-2026-09-26.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/recovery-manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/baseline.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/allocator-jump-h5-report.json.gz": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/allocator-replay-verification.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/allocator-projection-h6-static.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/allocator-projection-h7-static.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/official-idle-results.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/fresh-baseline-tests.tap": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/fresh-baseline-lint.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/h12-h20-evaluation/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/h21-impulse-evaluation/manifest.json": {
+      "n": 3,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/continuation-validation-02/manifest.json": {
+      "n": 3,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h22-h24-evaluation/manifest.json": {
+      "n": 3,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/continuation-validation/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h30-evaluation/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h31-evaluation/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h32-ccd-calibration/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h33-block-calibration/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h34-integral-evaluation/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h35-interval-evaluation/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h36-response-model/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h37-runtime-comparison/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h38-inertia-evaluation/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/inertia-production-candidate/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h39-interval-evaluation/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h40-bounded-reach/manifest.json": {
+      "n": 3,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h40-idle-preservation/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h41-elbow-clearance/manifest.json": {
+      "n": 3,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h42-h43-initial/manifest.json": {
+      "n": 3,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h42-h43-followup/manifest.json": {
+      "n": 3,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h45-forefoot-frame/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h46-forefoot-authority/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h47-distal-authority/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h48-distal-preview/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h49-horizontal-preview-screen/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h49-local-relocation-verification.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h49-horizontal-preview-long/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h50-horizontal-convergence/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h51-swing-range-candidate/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h51-swing-range-production/manifest.json": {
+      "n": 4,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h52-native-inspector-preflight/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h52-knee-authority/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h53-dimensionless-authority/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h54-full-leg-authority/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h55-full-leg-preview/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h56-pelvis-authority/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h56-bounded-pelvis-authority/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h58-angular-full-step/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h58-angular-full-step-additional/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h58-angular-full-step-late/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h57-pelvis-preview/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h45-local-relocation-verification.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h45-local-relocation.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h59-full-angular-preview/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h60-arm-authority/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h61-initial-native-verification/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h61-arm-preview/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h62-foot-position-authority/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h63-launch-checkpoint.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h63-foot-position-preview/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h64-coupled-speed-authority/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h65-expanded-probe-authority/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h66-coupled-helper-replay/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h66-launch-checkpoint.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h66-preflight/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h66-coupled-speed-preview/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h66-long-launch-checkpoint.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h67-previous-correction/manifest.json": {
+      "n": 3,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h68-cached-task-matrix/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h69-preflight-complete/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h69-warm-cache-preview/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h70-preflight/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h70-launch-checkpoint.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h71-physical-fallback/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h72-extended-fallback/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/inactive-rustup-relocation-verification.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/inactive-rustup-relocation.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/older-native-targets-relocation-verification.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/older-native-targets-relocation.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/older-native-targets-active-f32-verification.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/preview-chunk-archive-validation/manifest.json": {
+      "n": 2,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h9-h10-local-relocation-verification.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h9-h10-local-relocation.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h13-h19-local-relocation-verification.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h13-h19-local-relocation.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "/workspace/LaboratoireHumain/evidence/recovery-trajectory-preparation-2026-10-11/reference/numeric-audit.json:1": {
+      "n": 1,
+      "classe": "absolu non portable"
+    },
+    "/workspace/LaboratoireHumain/evidence/recovery-trajectory-preparation-2026-10-11/reference/tao-slow-seed0.json:62": {
+      "n": 1,
+      "classe": "absolu non portable"
+    },
+    "/workspace/LaboratoireHumain/evidence/recovery-trajectory-preparation-2026-10-11/reference/numeric-audit.json:10": {
+      "n": 1,
+      "classe": "absolu non portable"
+    },
+    "/workspace/LaboratoireHumain/evidence/recovery-coordinated-retarget-2026-10-11/coordinated-retarget.py:1": {
+      "n": 1,
+      "classe": "absolu non portable"
+    },
+    "/workspace/LaboratoireHumain/evidence/recovery-coordinated-retarget-2026-10-11/native-campaign/run-campaign.py:1": {
+      "n": 1,
+      "classe": "absolu non portable"
+    },
+    "docs/evidence/coordination-prototype-2026-10-12/native-run/002-B-planning-000.json": {
+      "n": 1,
+      "classe": "compressé",
+      "fichier": "docs/evidence/coordination-prototype-2026-10-12/native-run/002-B-planning-000.json.gz",
+      "sha256": "fc850282ad61ca62ef761faf6fd251e231bfe8f3d3b031b99844ae1945e5c270"
+    },
+    "scripts/probe-standing-causality.mjs": {
+      "n": 1,
+      "classe": "Git",
+      "revision": "493d887afe044838f2615102fc882aaea8c53aad",
+      "sha256": "047ef627b727b016c13653b5dbcd300107e2732547ebcb8571428263826e4012"
+    },
+    "docs/checkpoints/2026-09-27/fixed-multibody-calibration/manifest.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "rust/crates/model/data/canonical-v1.json": {
+      "n": 1,
+      "classe": "Git",
+      "revision": "186b747d89ec634a024ba4d7cc6c3c6da7c674f1",
+      "sha256": "083c13b2cce2d6033a4fc05cba8da7e78bd89634fb306629f4b7a9cd4a177a65"
+    },
+    "evidence/c-framing-continuation-2026-10-11/unchanged-c-plan.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/c-framing-continuation-2026-10-11/c-landing-actual.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/c-framing-continuation-2026-10-11/next-command-analysis.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/c-framing-continuation-2026-10-11/analysis.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/c-framing-continuation-2026-10-11/native/c-landing-observation.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/c-framing-continuation-2026-10-11/c-landing-actual.mp4": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/c-framing-continuation-2026-10-11/PLAN.md": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/controlled-descent-2026-10-11/energy-contact-comparison.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/controlled-descent-2026-10-11/PLAN.md": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/controlled-descent-2026-10-11/sequence-geometric-prescreen.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/controlled-descent-2026-10-11/native-bc-actual.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/controlled-descent-2026-10-11/comparison-analysis.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/controlled-descent-2026-10-11/first-obstacle.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/controlled-descent-2026-10-11/energy-comparison.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/controlled-descent-2026-10-11/native-bc-actual.mp4": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/controlled-descent-2026-10-11/source-frozen-manifest.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/hand-support-2026-10-11/geometry-static-prescreen.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/hand-support-2026-10-11/native-ab-actual.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/hand-support-2026-10-11/native-ab-causal.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/hand-support-2026-10-11": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/hand-support-2026-10-11/native-ab/analysis.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/hand-support-2026-10-11/native-ab-actual.mp4": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/hand-support-2026-10-11/release-manifest.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/hand-support-2026-10-11/source-complete-manifest.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/head-load-transfer-2026-10-11/comparison.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/head-load-transfer-2026-10-11/comparison.mp4": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/head-load-transfer-2026-10-11/reference-phases.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-brace-2026-10-11/native/summary.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-brace-2026-10-11/native-analysis.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-brace-2026-10-11/native-stop-causality.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-brace-2026-10-11/PLAN.md": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-brace-2026-10-11/source-frozen-manifest.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-brace-2026-10-11/prone-release-binary": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-brace-2026-10-11/final-source-scope.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-brace-2026-10-11/prone-brace-actual.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-brace-2026-10-11/prone-brace-actual.mp4": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-brace-2026-10-11/library-media.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-2026-10-11/roll-comparison.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-2026-10-11/roll-native.mp4": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-2026-10-11/route-phases.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-arm-release-2026-10-11/comparison.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-arm-release-2026-10-11/milestones.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-arm-release-2026-10-11/native.mp4": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-arm-release-2026-10-11/route-phases.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-bounded-projection-2026-10-11/projection-regression.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-bounded-projection-2026-10-11/comparison.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-bounded-projection-2026-10-11/milestones.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-cadence-resolution-2026-10-11/same-definition-proof.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-cadence-resolution-2026-10-11/analysis.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-cadence-resolution-2026-10-11/native-ledger.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-cadence-resolution-2026-10-11/case-01/progress.jsonl": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-cadence-resolution-2026-10-11/actual-cap-position-proof.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-cadence-resolution-2026-10-11/comparison.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-cadence-resolution-2026-10-11/milestones.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-cadence-resolution-2026-10-11/native.mp4": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-contact-continuation-2026-10-11/analysis.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-contact-continuation-2026-10-11/retention-cap-audit.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-contact-continuation-2026-10-11/transfer-audit.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-contact-continuation-2026-10-11/native-ledger.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-contact-continuation-2026-10-11/comparison.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-contact-continuation-2026-10-11/milestones.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-contact-continuation-2026-10-11/native.mp4": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-dynamic-transfer-2026-10-11/analysis.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-dynamic-transfer-2026-10-11/vector-audit.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-dynamic-transfer-2026-10-11/comparison.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-dynamic-transfer-2026-10-11/milestones.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-dynamic-transfer-2026-10-11/rejected-conversion.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-dynamic-transfer-2026-10-11/native.mp4": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-horizon-equivalence-2026-10-11/first-divergence.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-horizon-equivalence-2026-10-11/comparison.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-horizon-equivalence-2026-10-11/milestones.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-horizon-equivalence-2026-10-11/native.mp4": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-native-command-contract-2026-10-11/analysis.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-native-command-contract-2026-10-11/native-ledger.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-native-command-contract-2026-10-11/actual-cap-position-proof.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-native-command-contract-2026-10-11/retained-contract-regression.patch": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-native-command-contract-2026-10-11/temporal-contact-audit.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-native-command-contract-2026-10-11/comparison.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-native-command-contract-2026-10-11/milestones.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/prone-roll-native-command-contract-2026-10-11/native.mp4": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/physical-support-2026-10-10/baseline-frames.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/physical-support-2026-10-10/static-native-outcomes.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/migration-swing-diagnosis-2026-10-05/final/right-foot-swings.png": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h49-local-relocations.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h59-launch-checkpoint.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h61-launch-checkpoint.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h70-adaptive-cache-minus-screen/manifest.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-27/h73-preflight/manifest.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "src/character/CoordinatedStandingController.ts": {
+      "n": 1,
+      "classe": "Git",
+      "revision": "8c32e8f5b0dd7e41a6b4950e5497b4bebe51921a",
+      "sha256": "e38250ce02a4657d12933006a23be3c35c329000dfef79eae87079a8444ab7ed"
+    },
+    "evidence/standing-h74-v1/attempt-01/report.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/standing-h74-v1/attempt-01/run-manifest.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/standing-h74-v1/attempt-01/artifacts.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/standing-h74-v1/analysis-01/report.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/standing-h74-v1/validation-01/regressions.log": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/standing-h75-v1/attempt-01/report.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/standing-h75-v1/analysis-01/report.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/standing-h75-v1/attempt-01/run-manifest.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/standing-h75-v1/attempt-01/artifacts.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/standing-h75-v1/native-build-03/build-report.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "evidence/standing-h75-v1/validation-01/report.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "docs/checkpoints/2026-09-26/h9-h11-evaluation/manifest.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "scripts/standing-distal-preview.mjs": {
+      "n": 1,
+      "classe": "Git",
+      "revision": "493d887afe044838f2615102fc882aaea8c53aad",
+      "sha256": "b2c564dd735cdcc7cfc9031240a3baec6c2d261a55b8947ddb39ae41817afead"
+    },
+    "scripts/standing-coupled-speed.mjs": {
+      "n": 1,
+      "classe": "Git",
+      "revision": "493d887afe044838f2615102fc882aaea8c53aad",
+      "sha256": "24f2124671a85e7207947b9e7cb528ce2a146ae468129e52c9e1228df5e01851"
+    },
+    "docs/checkpoints/2026-09-26/standing-post-h11-baseline.json": {
+      "n": 1,
+      "classe": "local ignoré"
+    },
+    "rust/vendor/rapier3d/python/README.md": {
+      "n": 1,
+      "classe": "introuvable"
+    },
+    "rust/vendor/rapier3d/python/docs": {
+      "n": 1,
+      "classe": "introuvable"
+    },
+    "rust/vendor/rapier3d/CODE_OF_CONDUCT.md": {
+      "n": 1,
+      "classe": "introuvable"
+    },
+    "rust/vendor/rapier3d/CONTRIBUTING.md": {
+      "n": 1,
+      "classe": "introuvable"
+    }
+  },
+  "livraisonR28": {
+    "Comparatif.html": "0390f34f1e6ee7b9f08fc37a6d5becd9425f382593770aca7ba17022ee817c70",
+    "Mesures.csv": "d9e2b5d08082d7b0b28768e3896bc31045c240c1815acfab8ced17f172b520a5",
+    "navigateur/Comparaison.html": "097cda2178365e655b24b5ef49e20388486ae7950c13bd57fe8fd1b184afe3cb",
+    "Lancer-R28.cmd": "254a4c68494083e8fa94d75a9f3ca3343f01e5925508052678b26aefc26a9c5f",
+    "navigateur/B3/ample-traction.png": "8d7e9918ad2826d8213b3196eb64f06a861c210cea5a5dac3abb36e01a12193e",
+    "preuves/H/P10hold/result.json": "01c4241182068cbf0b65fc4a394e5bb6a9e77c05608dbe0bb785ae94f4297474",
+    "preuves/H/P10transfer/result.json": "d3ed11dcedb22b3a6ab532067ea0ffc0ff0756a42101ffcfdda2b3597b54ab57",
+    "preuves/H/P10auto/result.json": "30d59f68e8851df1185e2f72caf936fadacbf99811bb91b5bdb41c7fd1d4def0",
+    "preuves/lecture-neuve/Diagnostic.md": "e174395da6cea8c19749dc5151430a481df9dd270a58c60d94e2590add41663f",
+    "preuves/reproduction.json": "5c195f5fb3c3d27c64f98e9ba90f1e5f5e5bab434c074f75ef705500d43f3685",
+    "preuves/contraintes/D08.svg": "2803334fbeeb80ce75f6750e308579c7c7439cc29a3970718cdc6257d47cb011",
+    "preuves/aveugle.json": "ceac8a70c3e6a90d3de46c60c449b16385da676349e28e012a176ca1460e47c7",
+    "navigateur/PROTOCOLE.md": "a5fc9f9c410e30e1fd17e8611f1c8ea4d500bb63551606a5834d1b7d27dd3726",
+    "navigateur/B3/browser.json": "0a3f2a6c28b4e63138b2f4c601b03f3133e3eb5a3740bbadc7e60b0f4b3dc421",
+    "preuves/relecture/": "dossier",
+    "preuves/reset/registre.json": "0afd73198674d9735cc1941a204f2c7c22b5ba81ea97c3f878a8b23ff1c2e457",
+    "preuves/compteurs.json": "bc1a42bc6796b1170b745b6b7813214bd07b528d4738bf95da351cf4d4dbd93d",
+    "preuves/strict.log": "6eefa3d18da4d3fa3df98cb5210320512ae4ab82595f760b20389a55e23a8a58",
+    "preuves/acceptance-apres.log": "09c772d5dd7084cd57700acfcec60ab8e5e89ebb73e83595e45bee7ba2d27796",
+    "LaboratoireHumain-R28.bundle": "07a688bf82bce8ded5fe99b273cad9dbf702449aa718e24095102d4db648dbfa"
+  }
+}

@@ -6,12 +6,13 @@ import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import assert from 'node:assert/strict';
+import {checkBundle,ends} from './reprise-evidence.mjs';
 
 const Hz=800, h=1/Hz, ms=1000*h, deg=180/Math.PI, eps=128*Number.EPSILON;
 const normalRelease=3040, samples=4800, start=8000;
 const scenario=new Map([[0,'station'],[.05,'faible'],[.15,'transfert'],[.25,'pas'],[1.8,'chute']]);
 const sha=x=>createHash('sha256').update(x).digest('hex');
-const near=(x,y)=>Math.abs(x-y)<=eps*Math.max(1,Math.abs(x),Math.abs(y));
+const near=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x-y)<=eps*Math.max(1,Math.abs(x),Math.abs(y));
 const vector=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
 const drift=(a,b)=>1000*Math.hypot(a[0]-b[0],a[1]-b[1]);
 const elapsed=(from,to)=>(to-from)*ms;
@@ -40,7 +41,7 @@ export function assessStep(rows,trigger,releaseAt=normalRelease) {
   const first=phase=>rows.findIndex(r=>r.phase===phase);
   const flex=first('Flexion'), move=first('Avancée'), lower=first('Pose'), back=first('Retour');
   const result={passed:false,flex,move,lower,back,unloadMs:0,clearMs:0,clearMM:0,advanceMM:0,receptionMs:0};
-  if(trigger===null || !(trigger<flex && flex<move && move<lower && lower<back))return result;
+  if(!Number.isInteger(trigger)||trigger<0||!(trigger<flex && flex<move && move<lower && lower<back))return result;
   const exit=rows.findIndex((r,i)=>i>back&&r.phase!=='Retour');
   const sequence=[[trigger,flex,'Transfert'],[flex,move,'Flexion'],[move,lower,'Avancée'],[lower,back,'Pose'],[back,exit,'Retour']];
   if(exit<0||!sequence.every(([a,b,label])=>rows.slice(a,b).every(r=>r.phase===label)))return result;
@@ -104,6 +105,7 @@ function loadEvidence(dir,config,summary) {
   assert.equal(config.sources['web/mujoco/recovery.js'],sha(get('controller.js')));
   const endpoints=fs.readdirSync(dir).filter(f=>/^trace-\d+\.json\.gz$/.test(f))
     .map(f=>Number(f.split('-')[1].split('.')[0])).sort((a,b)=>a-b);
+  assert.deepEqual(endpoints,ends,'incomplete checkpoints');
   const rows=[];
   let cp,next;
   for(const end of endpoints){
@@ -125,7 +127,22 @@ function loadEvidence(dir,config,summary) {
   assert.equal(rows.length,start+samples);
   assert.equal(sha(cp.native),summary.finalSHA);
   assert.equal(cp.grab,null);
+  assert.equal(cp.fallen,summary.fallen);
+  const f=summary.finalPose;
+  assert(f?.i===samples&&[f.c,f.v,f.foot,f.free].every(x=>vector(x,3))&&vector(f.fv,2)
+    &&[f.clear,f.tilt,f.yaw,f.omega].every(Number.isFinite),'invalid terminal pose');
+  assert(near(Math.cos(f.tilt),1-2*(next.q[4]**2+next.q[5]**2))&&near(f.omega,Math.hypot(...next.dq.slice(3,6))),
+    'terminal pose inconsistent with native state');
   return {rows,terminal:{...summary.finalPose,...next},links:joints(xml.toString())};
+}
+
+// Separate from the in-engine audit. The free joint uses local angular velocity.
+export function rotationContinuous(q,v,next){
+  const [w,x,y,z]=q.slice(3,7),speed=Math.hypot(...v.slice(3,6)),a=speed*h/2;
+  const s=speed?Math.sin(a)/speed:h/2,c=Math.cos(a),u=v[3]*s,t=v[4]*s,r=v[5]*s;
+  return near(Math.hypot(w,x,y,z),1)&&near(Math.hypot(...next.slice(3,7)),1)&&
+    [w*c-x*u-y*t-z*r,w*u+x*c+y*r-z*t,w*t+y*c+z*u-x*r,w*r+z*c+x*t-y*u]
+      .every((e,k)=>near(e,next[3+k]));
 }
 
 const numericKeys=['velocityErrorUpper','velocityRatio','inverseDefect','conditionUpper',
@@ -143,15 +160,23 @@ export function review(dir) {
   const ledger=read('ledger.json'), config=ledger.config;
   const {amp,side,mode,releaseAt=normalRelease}=config, {live,predictions}=ledger;
   const info={scenario:scenario.get(amp),amp,side,mode,live,predictions};
-  if(!ledger.complete||ledger.resume||config.start!==start||config.end!==start+samples||live!==config.end
+  if(ledger.complete!==true||ledger.resume!==null||ledger.error!==undefined||ledger.cap!==config.end
+    ||config.spec!==16383||config.tolerance!==1e-14||mode!=='recovery'||!/^v\d+\.\d+\.\d+$/.test(config.node)
+    ||config.start!==start||config.end!==start+samples||live!==config.end
     ||predictions!==0||config.engine!=='3.17.0'||!['L','R'].includes(side)||!info.scenario)
     return stopped(['Full 800 Hz trajectory required from reset through 16 s, no resume'],info);
+  const historical=checkBundle(dir,ledger);
   const cancel=releaseAt===1280;
   if(releaseAt!==normalRelease){
     assert(amp===.25&&[1280,1760].includes(releaseAt),'Undeclared release protocol');
     info.scenario=cancel?'lâcher avant flexion':'lâcher en vol';
   }
   const summary=read('summary.json');
+  assert(summary.partial===false&&typeof summary.fallen==='boolean'&&Number.isFinite(summary.finalSpeed)
+    &&Number.isFinite(summary.elapsed)&&summary.elapsed>0&&summary.elapsed<=ledger.deadlineSeconds
+    &&ledger.deadlineSeconds===90&&Object.getPrototypeOf(summary.failures)===Object.prototype,
+    'invalid or partial summary');
+  if(!historical)assert(summary.qualified===false&&summary.requiresReview===true,'self qualification');
   const {rows,terminal,links}=loadEvidence(dir,config,summary);
   const trial=rows.slice(start), ref=trial[0], support=side==='L'?7:10, sign=support===7?-1:1;
   const issues=[], violations={}, phases=[], limits=[];
@@ -172,6 +197,7 @@ export function review(dir) {
     if(!numericPass(r.check)){numeric.failed++;fail('numeric',i+1)}
     for(const key of numericKeys)if(Number.isFinite(r.check?.[key]))numeric.maxima[key]=Math.max(numeric.maxima[key]??0,r.check[key]);
     if(!near(r.omega,Math.hypot(...r.dq.slice(3,6))))problem('torso speed');
+    if(!rotationContinuous(r.q,post.dq,post.q))problem('base rotation continuity');
     for(let j=0;j<3;j++)if(post.q[j]!==r.q[j]+h*post.dq[j])problem('base translation continuity');
     const up=1-2*(r.q[4]**2+r.q[5]**2);
     if(!near(Math.cos(r.tilt),up))problem('torso frame');
@@ -186,6 +212,7 @@ export function review(dir) {
     if(i>=releaseAt)releasePeak=Math.max(releasePeak,force);
     if(i>=0&&i<releaseAt&&amp){
       const {target,point,local}=r.grab;
+      assert([target,point,local].every(x=>vector(x,3)),'invalid grab geometry');
       const prev=i?rows[k-1].grab.point:point, u=Math.min(i/400,1);
       const goal=ref.grab.point[0]+amp*u*u*u*(10+u*(6*u-15));
       if(!near(target[0],goal)||target[1]!==ref.grab.point[1]||target[2]!==ref.grab.point[2]||local.some(x=>x!==0))
@@ -209,7 +236,9 @@ export function review(dir) {
     if(!near(r.nextROM??r.rom,rom))problem('post-step joint margin');
     let L=0,F=0,other=0;
     for(const pt of r.points){
-      assert(vector(pt.forceWorld,3)&&pt.load>0&&pt.friction[0]>0);
+      assert(vector(pt.forceWorld,3)&&Number.isFinite(pt.load)&&pt.load>0&&vector(pt.friction,5)
+        &&pt.friction[0]===1&&pt.dim===3&&vector(pt.position,3)&&vector(pt.normal,3)
+        &&pt.normal[2]===1&&Number.isInteger(pt.body)&&pt.body>0&&pt.body<=16,'invalid contact');
       if(!near(pt.forceWorld[2],pt.load))problem('normal load');
       const tangential=Math.hypot(...pt.forceWorld.slice(0,2)),limit=pt.load*pt.friction[0];
       if(tangential>limit*(1+eps))problem('friction cone');
@@ -248,6 +277,9 @@ export function review(dir) {
     extrema.minFreeN=Math.min(extrema.minFreeN,F);extrema.maxFreeN=Math.max(extrema.maxFreeN,F);
   }
   numeric.passed=numeric.failed===0;
+  if(summary.failures.numeric!==violations.numeric)problem('numeric failure index');
+  if(numeric.failed&&!fs.existsSync(join(dir,'numeric-fault.json.gz')))problem('missing numeric evidence');
+  if(!numeric.failed&&fs.existsSync(join(dir,'numeric-fault.json.gz')))problem('unexplained numeric fault');
   if(missingExternal)limits.push('Missing per-sample external wrench assertion on '+missingExternal+' rows');
   if(!summary.finalPose)limits.push('Terminal pose metrics from summary only');
   if(!isDeepStrictEqual(phases,summary.events)||trigger!==summary.trigger)problem('event summary');
@@ -277,6 +309,10 @@ export function review(dir) {
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  try { console.log(JSON.stringify(review(process.argv[2]),null,2)) }
+  try {
+    const result=review(process.argv[2]);
+    console.log(JSON.stringify(result,null,2));
+    if(result.objectiveMet!==true)process.exitCode=1;
+  }
   catch(error){console.log(JSON.stringify(stopped([String(error)]),null,2));process.exitCode=1}
 }

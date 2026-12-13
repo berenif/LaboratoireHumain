@@ -1,0 +1,143 @@
+{
+  "id": "G",
+  "hypothese": "Écarter la pose hors d’atteinte pendant la décharge évite la chute supplémentaire à 40 N, sans supprimer les réussites F. Utiliser une compensation de tronc et de bras en cas de dépassement prévu.",
+  "criteres": "Comparer à F et aux stations restreintes. Aucun nouveau rejet P,S,W,E,F et P-step, S-step, Z-step. Maintien à 40 N jugeable séparément du simple fait de ne plus tomber. Gel si pas de nouvelle chute et diminution des chutes. Audit Euler et verdict R28 inchangés. Séparations et contacts postérieurs indépendants. Toute variante de scène sans préfixe reste diagnostique.",
+  "reserve": "V après gel uniquement, aucune optimisation sur V. Les lâchers 1,45 et 2,35 s de R28 restent réservés.",
+  "budget": 105600,
+  "secondes": 264,
+  "cases": [
+    {
+      "id": "P",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "r29"
+    },
+    {
+      "id": "S",
+      "cm": 33,
+      "policy": "r29"
+    },
+    {
+      "id": "W",
+      "cm": 36,
+      "policy": "r29"
+    },
+    {
+      "id": "X",
+      "cm": 40,
+      "policy": "r29"
+    },
+    {
+      "id": "Y",
+      "force": 40,
+      "policy": "r29"
+    },
+    {
+      "id": "Z",
+      "cm": 32,
+      "ramp": 0.28,
+      "policy": "r29"
+    },
+    {
+      "id": "N",
+      "cm": 25,
+      "deg": 90,
+      "policy": "r29"
+    },
+    {
+      "id": "R",
+      "cm": 25,
+      "deg": 180,
+      "policy": "r29"
+    },
+    {
+      "id": "A",
+      "cm": 25,
+      "deg": -15,
+      "policy": "r29"
+    },
+    {
+      "id": "B",
+      "cm": 25,
+      "deg": 15,
+      "policy": "r29"
+    },
+    {
+      "id": "E",
+      "cm": 33,
+      "release": 1.6,
+      "policy": "r29"
+    },
+    {
+      "id": "F",
+      "cm": 33,
+      "release": 2.2,
+      "policy": "r29"
+    },
+    {
+      "id": "P-step",
+      "force": 30,
+      "pulse": [
+        10,
+        1.8,
+        0.25,
+        2.38
+      ],
+      "policy": "r29-step"
+    },
+    {
+      "id": "S-step",
+      "cm": 33,
+      "policy": "r29-step"
+    },
+    {
+      "id": "Z-step",
+      "cm": 32,
+      "ramp": 0.28,
+      "policy": "r29-step"
+    },
+    {
+      "id": "M-step",
+      "cm": 33,
+      "hand": "R",
+      "policy": "r29-step"
+    },
+    {
+      "id": "Y-maintien",
+      "policy": "r29-hold",
+      "force": 40
+    },
+    {
+      "id": "X-maintien",
+      "policy": "r29-hold",
+      "cm": 40
+    },
+    {
+      "id": "V-maintien",
+      "policy": "r29-hold",
+      "force": 35
+    },
+    {
+      "id": "B-maintien",
+      "policy": "r29-hold",
+      "cm": 25,
+      "deg": 180
+    },
+    {
+      "id": "V",
+      "force": 35,
+      "policy": "r29"
+    },
+    {
+      "id": "lat",
+      "cm": 28,
+      "deg": 45,
+      "policy": "r29"
+    }
+  ]
+}

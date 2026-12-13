@@ -1,0 +1,59 @@
+# Mesurer un changement d’appui
+
+[Protocole R26](../experiments/reprise-protocol.md) · [Calcul numérique](../experiments/reprise-numeric.md) · [Hypothèses initiales](../experiments/reprise-recherche.md) · [Protocole R28](../experiments/r28-protocol.md) · [Preuves](../evidence/README.md)
+
+## Repères, grandeurs et temps
+
+Dans la pose de référence, +X pointe vers l’avant, +Y vers la gauche et +Z vers le haut. Corps 7 et 10 pour les pieds droit et gauche, 13 et 16 pour les mains droite et gauche. Dans les traces R26, `L` est la normale du porteur désigné et `F` celle du pied opposé. Sur F04, le porteur est le pied droit. Les réactions positives sont en newtons. Les moments sont en N·m et les impulsions en N·s.
+
+- Le centre de masse global est `c = Σ mᵢ rᵢ / Σ mᵢ`. Sa vitesse est celle du sous-arbre complet. Avant la saisie, `cₓ − (x₇ + x₁₀)/2` vaut −17,99 mm pour R26 et +52,49 mm pour R0-main. L’écart de 70,48 mm compromet une attribution directe du succès au pas. Pour comparer une décision, partir d’un état commun, mémoire et historique de contacts compris.
+- L’origine d’un pied est la position de son corps rigide. La garde de la semelle entière prend le minimum sur toutes ses capsules du point terminal le plus bas moins le rayon. Une variation de l’origine inclut l’effet de la rotation. Le glissement exige la vitesse tangentielle du point matériel chargé, `v + ω × (p − r)`, intégrée durant le contact. Distinguer distance cumulée et déplacement net.
+- Lors d’une prise, `f = borne₁₈₀(120 (cible − p) − 12 (p − p₋)/h)`. La borne porte sur la norme. Le moment en O est `(p − O) × f`. Une cible de 25 cm n’impose aucune force précise. Une force identique à la main n’impose ni le même moment ni le même travail `Σ fᵢ · (pᵢ₊₁ − pᵢ)`.
+- [MuJoCo](../../web/mujoco/engine.js) intègre à `h = 1/800 s` dans ces essais. L’intervalle `n` part de l’état à `nh`. La commande, la pose, le contact résolu et la force du journal se rapportent au début. La vitesse intégrée et `nextROM` se rapportent à la fin. La commande disponible à l’instant suivant lit donc les réactions de l’intervalle précédent. L’écran peut manquer des transitions.
+- Dans le banc R26, `i = n − 8000`. La prise commence après 10 s et les intervalles sont demi-ouverts. La trajectoire complète en compte 12 800. Une reprise à `n = 9600` ne contient que les 3 200 derniers. Les synthèses décimées ne suffisent pas à certifier une durée.
+
+## Interpréter le sol et le mouvement
+
+Pour des forces ponctuelles sur sol horizontal, le centre de pression au plan z = 0 vaut `Σ(pₕ Fz − pz Fₕ) / ΣFz`. L’indice h désigne ici les composantes horizontales. Le calcul est indéfini en l’absence de charge. Il faut inclure les moments de contact supplémentaires si le modèle en transmet. L’impulsion externe, gravité comprise, se compare à `m Δv`. Le moment cinétique autour du centre de masse varie selon la somme des moments extérieurs en ce point. Un résidu peut provenir de la discrétisation et du traitement implicite de l’amortissement.
+
+Pour un pendule à hauteur constante sur sol plat, `ω₀ = √(g/cz)` et `ξ = cₕ + vₕ/ω₀`. La distance signée à la frontière de l’enveloppe convexe des contacts chargés est positive à l’intérieur. Une projection dans une seule direction ne donne qu’une marge sur cet axe. R28 ajoute `β = (pz fₕ − (pₕ − cₕ) fz)/(mg)` à ξ pour approcher la pression nécessaire sous traction. La hauteur, la variation du moment cinétique et la disparition de l’effort au lâcher limitent cette approximation. Voir les [erreurs observées](../experiments/r28-dcm.md).
+
+## Seuils par usage
+
+| Usage | Condition |
+|---|---|
+| Interface | Étiquette « Deux pieds » si chaque charge atteint 3 N et aucun autre corps n’atteint 3 N. Une phase « Double appui » ne certifie aucune charge. |
+| R26, après établissement | Inclinaison du tronc <20°, aucun contact non plantaire >0,1 N, porteur sous 1 N pendant moins de 20 intervalles contigus, saturation continue inférieure à 200 intervalles. Dérive du porteur depuis la prise <25 mm. |
+| Transfert R26 | Sur 400 intervalles, progression ≥5 mm vers le porteur en monde et en relatif, vitesse terminale dans ce sens ou nulle, inclinaison finale ≤ initiale, norme angulaire ≤0,2 rad/s. Hausse de la charge moyenne du porteur sur 40 échantillons et majorité de la charge. |
+| Avant flexion | Pied à libérer <15 N et porteur >100 N pendant au moins 75 ms. Durée de transfert au plus 2,3 s. |
+| Vol et déplacement | Garde strictement positive et charge <1 N. Garde ≥8 mm pendant au moins 50 ms, avance ≥30 mm au cours d’un même vol continu. Flexion ≤0,7 s, avancée ≤0,6 s et pose ≤0,8 s. |
+| Réception et calme | Charge reçue >30 N pendant au moins 50 ms, retour ≤0,6 s. Pendant au moins la dernière seconde après lâcher, deux charges >30 N, tronc <0,2 rad, vitesse du centre de masse <0,03 m/s. |
+| GetUp | Autre horloge et [autres critères](../../web/mujoco/local-getup/cycle.js). En observation, réception bilatérale à ≥3 N par pied, au moins 80 % du poids total, aucun autre appui à 3 N. Le calme final inclut tête >1,4 m, tronc <20°, vitesse <0,05 m/s et norme angulaire <0,5 rad/s pendant 40 échantillons. |
+| Audit Euler | Avec D diagonal des amortissements et s les forces lisses, `(M+hD) Δv = h (s+Jᵀλ)`. Le contrôle compare chaque erreur de vitesse à `128 ε max(1, |vᵢ|)`. La tolérance de convergence du solveur de contact est distincte. F06 dépasse le seuil à l’intervalle 8504, composante 8. |
+
+Pour le [lecteur R26](../../scripts/reprise-verdict.mjs), les phases participent à la qualification du pas. Le [lecteur R28](../../scripts/r28-verdict.mjs) infère l’action depuis les traces, vérifie le freinage et projette l’avance sur la traction initiale. La [contre-lecture](../../scripts/r28-blind.mjs) reconstruit le côté porteur et le lâcher à partir des charges et de l’effort.
+
+## Mesures et contrôles R29
+
+Le [dictionnaire des 98 colonnes](../experiments/r29-metriques.md) précise les intervalles de vol, la vitesse tangentielle aux points chargés, la séparation entre travail positif et négatif, les résidus d’impulsion et le coût de calcul. La [relecture cinématique](../experiments/r29-relecture.md) utilise les positions des deux semelles et les normales physiques. Une phase « Double appui » ne qualifie aucun contact à elle seule. Une marge DCM mesurée sur la position courante et la marge de pression [prévue à 100 ms](r29.md) peuvent avoir des signes opposés. Les temps d’appui au seuil de 3 N et les temps de séparation à moins de 1 N avec garde positive sont des observables distinctes.
+
+## Recalculer F04
+
+Lire les traces compressées en ordre numérique, en conservant une seule ligne par indice. Les 4 800 lignes depuis la prise doivent être consécutives. Les instants ci-dessous sont relatifs à la prise.
+
+| Événement | i | Temps en s |
+|---|---:|---:|
+| Détection | 201 | 0,25125 |
+| Flexion commandée | 1 335 | 1,66875 |
+| Premier intervalle séparé | 1 365 | 1,70625 |
+| Avancée commandée | 1 503 | 1,87875 |
+| Pose commandée | 1 871 | 2,33875 |
+| Premier intervalle hors vol | 2 124 | 2,65500 |
+| Retour | 2 165 | 2,70625 |
+| Phase Double appui | 2 645 | 3,30625 |
+| Lâcher | 3 040 | 3,80000 |
+| Début du calme terminal | 3 049 | 3,81125 |
+
+Le vol compte `2124 − 1365 = 759` intervalles, soit 948,75 ms. L’avance vaut `1000 × (free[2123].x − free[1365].x)` en mm, soit 63,40 mm. La garde culmine à 24,04 mm. Après les 50 ms de réception, la charge redescend à 23,94 N. Le calme final dure 2,18875 s.
+
+F07 annule la flexion. Le pied gauche se sépare pourtant sur [1340, 2163[, avec une garde maximale de 0,615 mm, une charge nulle et une avance de −0,39 mm. Sur 503,75 ms de ce vol, la phase est déjà « Double appui », déclenchée dans R26 après 0,6 s de retour. F08 présente un second épisode [2292, 2556[ de 330 ms à 0,108 mm maximum, sans charge. Les deux épisodes restent sous le seuil de franchissement. Le calme terminal et les verdicts historiques sont conservés.

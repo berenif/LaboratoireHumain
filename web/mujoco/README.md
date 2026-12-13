@@ -1,15 +1,36 @@
-# MuJoCo interactive MVP
+# Application interactive MuJoCo
+
+[Démarrage et vérifications](../../docs/reproduction.md) · [État actuel](../../docs/status.md) · [Architecture](../../docs/mujoco/architecture.md)
+
+Le paquet autonome combine les modules de commande et les entrées GetUp locales. La construction privilégie les liens physiques, puis emploie une copie exclusive sur les systèmes incompatibles. Les octets de chaque ressource sont comparés à la source. Une destination déjà présente et différente arrête la construction. Ne jamais modifier les entrées liées par l’intermédiaire du dossier généré.
+
+## Option locale R29
+
+À t = 0 en pause, **Automatique** et **Avec pas** démarrent deux essais de 16 s à cible identique. Cliquer sur **Recommencer** pour revenir explicitement au départ entre deux essais. Le ressort intervient après dix secondes et lâche après 3,8 s. Le premier mode tient ici en station. Le second demande un déplacement du pied, sous les conditions physiques de décharge, de garde et de réception. La force délivrée dépend de la main. Le bouton de 25 cm conserve R26.
+
+Le menu **Décision d’appui · R29** ouvre la prise libre. Activer le diagnostic et démarrer avant de tirer. La marge affichée à 100 ms est une estimation de pression. Le message « Hors capacité estimée » ne certifie pas la chute. Consulter les [limites](../../docs/mujoco/r29.md) et les [commandes de reproduction](../../docs/reproduction.md).
+
+## Option locale R28
+
+Le mode **Décision d’appui · R28** charge `r28.js`. Il remplace la référence
+de tâche de la commande de récupération. Le moteur, le modèle et la boucle
+qui applique les couples restent communs à R26. Le solveur de
+`r28-inverse.js` est une variante du banc uniquement. Le bouton calibré
+reste associé à R26. Le [bilan](../../docs/experiments/r28-bilan.md)
+décrit les gestes mesurés, les échecs et les limites de la comparaison.
 
 ## Option locale R26
 
-Le nouveau mode Rattrapage charge `recovery.js`. Il contrôle les moteurs
+Le mode Rattrapage intégré à main charge `recovery.js`. Il contrôle les moteurs
 dans le chemin existant de Physics.step. Le fichier `engine.js` et les
 modules GetUp conservent leurs empreintes. L'ancien `pull-step.js` demeure
 hors du paquet. Le bouton de traction ne déplace que la cible du ressort.
 Le bloc historique qui suit concerne les modes antérieurs. Voir le
 [bilan et les limites](../../docs/experiments/reprise-bilan.md).
 
-## Modes historiques
+## Notices historiques des modes, octobre 2026
+
+Les indications de construction, d’hébergement et d’accès aux preuves ci-dessous décrivent les expériences à leur date. Voir la [procédure actuelle](../../docs/reproduction.md) avant de les reproduire.
 
 `npm ci` then `npm run build && npm start` opens a local preview at
 http://127.0.0.1:5185. No SDK or Rust build is required for this path.
