@@ -1,6 +1,6 @@
 import {copyFile,readFile,writeFile} from 'node:fs/promises';
 
-export const studio=['stage.js','recorder.js','plot.js','overlay.js','pointer.js','inspector.js','mark.svg','credits.txt'];
+export const studio=['stage.js','challenge.js','game-ui.js','recorder.js','plot.js','overlay.js','pointer.js','inspector.js','mark.svg','credits.txt'];
 export const resources={
  'vendor/three.module.min.js':'three/build/three.module.min.js',
  'vendor/three.core.min.js':'three/build/three.core.min.js',
@@ -14,7 +14,7 @@ export async function buildStudio(out) {
  for(const f of studio)await copyFile('web/mujoco/'+f,out+'/'+f);
  for(const [f,source] of Object.entries(resources))await copyFile('node_modules/'+source,out+'/'+f);
  const svg=[];
- for(const name of ('circle-help cpu blocks camera download box maximize minimize mouse-pointer-2 orbit hand layers scan plus minus focus mouse sliders-horizontal chart-no-axes-combined activity info move-right move-left zap settings-2 git-compare-arrows rotate-ccw play pause step-forward footprints route timer person-standing table-2 x check chevron-down').split(' ')){
+ for(const name of ('circle-help trophy history cpu blocks camera download box maximize minimize mouse-pointer-2 orbit hand layers scan plus minus focus mouse sliders-horizontal chart-no-axes-combined activity info move-right move-left zap settings-2 git-compare-arrows rotate-ccw play pause step-forward footprints route timer person-standing table-2 x check chevron-down').split(' ')){
    const raw=await readFile('node_modules/lucide-static/icons/'+name+'.svg','utf8');
    svg.push('<symbol id="'+name+'" viewBox="0 0 24 24">'+raw.match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1]+'</symbol>');
  }

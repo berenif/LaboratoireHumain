@@ -10,6 +10,10 @@ Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux pous
 
 [État des résultats](docs/status.md) · [Bilan R26](docs/experiments/reprise-bilan.md) · [Bilan R28](docs/experiments/r28-bilan.md) · [Preuves et empreintes](docs/evidence/README.md)
 
+## Quand lâcher ?
+
+Ouvrir **Défi** (trophée ou touche D), choisir une main et regarder le pas. Relâcher avec **D** lorsque le poids revient sur les deux pieds. Un lâcher prématuré peut encore faire tomber le mannequin. Le [jeu de précision](docs/mujoco/jeu.md) propose trois tractions, un ralenti du geste et un record par main et par distance.
+
 ## Essayer en local
 
 Sous Windows, ouvrir **Lancer.cmd**. Pour une installation depuis les sources, utiliser Node ≥ 22.13 et npm à la racine du dépôt. Aucune compilation Rust n’est nécessaire.

@@ -13,12 +13,22 @@
 <header>
   <div class="brand"><img src="mark.svg" width="36" height="36" alt="">Laboratoire Humain</div>
   <nav aria-label="Outils du laboratoire">
+    <button class="game-link" id="challenge" aria-label="Défi · Quand lâcher ?" title="Jouer au défi (D)" disabled><i data-i="trophy"></i><span>Défi</span></button>
     <button id="scenarios" data-open="library" aria-label="Scénarios" title="Bibliothèque de scénarios (S)"><i data-i="blocks"></i><span>Scénarios</span></button>
     <button id="capture" aria-label="Capturer la vue" title="Capturer la vue en PNG"><i data-i="camera"></i></button>
     <button class="outline" id="export" data-open="exports" aria-label="Exporter" title="Exporter"><i data-i="download"></i><span>Exporter</span></button>
     <b class="separator"></b>
     <button id="help" data-open="guide" title="Aide et raccourcis (?)" aria-label="Aide et raccourcis"><i data-i="circle-help"></i></button>
   </nav>
+  <div id="gamebar" hidden>
+   <div id="game-feedback"><strong id="game-state" role="status"></strong><small id="game-tip"></small></div>
+   <div id="game-actions">
+    <button id="let-go" class="primary" aria-keyshortcuts="D"><i data-i="hand"></i><span id="let-go-label">Lâcher</span><kbd>D</kbd></button>
+    <button id="game-slow" class="outline" hidden><i data-i="history"></i><span>Ralenti</span></button>
+    <button id="game-again" class="primary" title="Réinitialiser et rejouer avec la même main" hidden><i data-i="rotate-ccw"></i><span>Rejouer</span></button>
+   </div>
+   <button id="game-exit" class="outline" aria-label="Quitter le défi" title="Quitter le défi et garder les mesures"><i data-i="x"></i><span>Quitter</span></button>
+  </div>
 </header>
 <main>
 <section id="scene" aria-label="Atelier de simulation">
@@ -46,7 +56,7 @@
    <b></b>
    <button id="camera-reset" aria-label="Recentrer" title="Recentrer (0)"><i data-i="focus"></i></button>
  </div>
- <div id="hint"><i data-i="mouse"></i><span id="hint-text">Glissez un membre pour le tirer</span></div>
+ <div id="hint"><i data-i="mouse"></i><span id="hint-text">Démarrez pour poser les pieds</span></div>
  <div id="loads" hidden><span>G <strong id="left-load"></strong></span><div><b id="balance-bar"></b></div><span>D <strong id="right-load"></strong></span><span id="support"></span></div>
  <div id="pick-label" hidden></div>
  <div id="loading" role="status"><img src="mark.svg" alt="" width="42" height="42">Initialisation de MuJoCo…</div>
@@ -76,6 +86,12 @@
     <output id="getup-result"></output>
     <button id="getup-continue" class="primary" disabled>Continuer SLOW · 5 s</button>
    </div>
+  </section>
+  <section id="game-info" hidden>
+    <h2>Quand lâcher ? <i data-i="trophy"></i></h2>
+    <p id="game-mission"></p>
+    <div class="game-times"><span>Pied levé</span><b id="lift-t"></b><span>Trajet horizontal</span><b id="foot-mm"></b><span>Réception</span><b id="land-t"></b><span>Poids réparti</span><b id="share-t"></b><span>Lâcher</span><b id="release-t"></b></div>
+    <p id="game-score"></p>
   </section>
   <section id="protocol" hidden>
    <h2>Déroulement</h2>
@@ -146,6 +162,28 @@
  <button data-mobile="analysis"><i data-i="chart-no-axes-combined"></i>Analyse</button>
  <button data-open="layers"><i data-i="layers"></i>Couches</button>
 </div>
+<dialog id="challenge-intro">
+ <h1>Quand lâcher ?</h1>
+ <p class="game-lead">Aidez le mannequin à rester debout en lâchant sa main au bon moment.</p>
+ <ol class="game-steps">
+  <li><i data-i="hand"></i><span><b>Choisissez une main</b>Après 2 s de simulation, un ressort tire vers l’avant. R29 prépare un pas.</span></li>
+  <li><i data-i="footprints"></i><span><b>Regardez les pieds</b>Un pied se lève, puis se repose. Attendez que le poids revienne des deux côtés.</span></li>
+  <li><i data-i="timer"></i><span><b>Appuyez sur Lâcher ou sur D</b>Lâchez au plus vite après la réception sans le faire tomber. La main se libère automatiquement après 4,5 s.</span></li>
+ </ol>
+ <fieldset class="game-distance">
+   <legend>Distance et durée de la traction initiale</legend>
+   <div><label><input type="radio" name="reach" value="15"><span>15 cm<small>1,4 s</small></span></label><label><input type="radio" name="reach" value="27"><span>27 cm<small>1 s</small></span></label><label><input type="radio" name="reach" value="33" checked><span>33 cm<small>0,5 s</small></span></label></div>
+ </fieldset>
+ <p id="game-start-note"></p>
+ <div class="game-start">
+   <button id="play-left" class="primary">Main gauche</button>
+   <button id="play-right" class="primary">Main droite</button>
+ </div>
+ <details><summary>Règles du jeu</summary>
+  <p>Le pied doit se séparer et se déplacer d’au moins 30 mm à l’horizontale. La réception demande au moins 30 N par pied pendant 50 ms après la levée. Le repère « Poids réparti » apparaît après 50 ms avec au moins un quart de la charge sur chaque pied. Il ne garantit pas le maintien.</p>
+  <p>Pendant les 0,4 dernières secondes sur les 3 s après le lâcher, il faut 30 N par pied, moins de 12° d’inclinaison du torse et une vitesse du centre de masse sous 0,12 m/s. Une chute ou un autre appui invalide la manche. Le temps est simulé. Pause, ralenti ou lâcher automatique excluent le record. Le record de jeu reste en mémoire pendant la visite.</p>
+ </details>
+</dialog>
 <dialog id="library">
  <h1>Scénarios</h1>
  <p id="restart-tip">Les essais démarrent dès la sélection. La traction intervient après 10 s de station, puis le ressort est relâché après 3,8 s, sauf lâcher précoce.</p>
@@ -175,7 +213,7 @@
  <p>Le mannequin part au-dessus du sol. Démarrez pour observer la première prise de charge. Glisser un membre lance la traction. À l’arrêt, maintenez Ctrl pendant le geste pour examiner la cible sans démarrer. Pour interrompre la prise, relâchez-le ou appuyez sur Échap.</p>
  <p>Glissez le fond pour tourner, utilisez Maj et glissez pour déplacer la vue, ou pincez à deux doigts pour zoomer et déplacer.</p>
  <p>Pour comparer deux stratégies, lancez un scénario R29, réinitialisez et lancez l’autre. Dans Analyse, choisissez « Comparer deux essais ». Les courbes se superposent en secondes simulées. En relecture, le contour rose montre la prise précédente.</p>
- <dl><dt>Lecture ou pause</dt><dd>Espace</dd><dt>Image suivante</dt><dd>.</dd><dt>Réinitialiser</dt><dd>R</dd><dt>Scénarios</dt><dd>S</dd><dt>Analyse</dt><dd>A</dd><dt>Couches</dt><dd>L</dd><dt>Capsules physiques</dt><dd>G</dd><dt>Masquer l’inspecteur</dt><dd>F</dd><dt>Déplacer le cadre</dt><dd>Maj + flèches</dd><dt>Tourner</dt><dd>Flèches</dd><dt>Zoom</dt><dd>+ / −</dd><dt>Recentrer</dt><dd>0</dd></dl>
+ <dl><dt>Défi ou lâcher en jeu</dt><dd>D</dd><dt>Lecture ou pause</dt><dd>Espace</dd><dt>Image suivante</dt><dd>.</dd><dt>Réinitialiser</dt><dd>R</dd><dt>Scénarios</dt><dd>S</dd><dt>Analyse</dt><dd>A</dd><dt>Couches</dt><dd>L</dd><dt>Capsules physiques</dt><dd>G</dd><dt>Masquer l’inspecteur</dt><dd>F</dd><dt>Déplacer le cadre</dt><dd>Maj + flèches</dd><dt>Tourner</dt><dd>Flèches</dd><dt>Zoom</dt><dd>+ / −</dd><dt>Recentrer</dt><dd>0</dd></dl>
  <p>Les charges résolues d’au moins 3 N déterminent l’étiquette d’appui. La phase décrit la commande. Les prévisions R29 à 100 ms et la DCM restent des estimations.</p>
  <p><a href="credits.txt" target="_blank" rel="noopener">Sources et licences</a></p>
 </dialog>

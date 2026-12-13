@@ -15,7 +15,7 @@ L’[atelier](mujoco/atelier.md) propose R29 automatique à l’ouverture. Ses i
 | Témoins · R27 | Même préparation R26, actions restreintes | À 25 cm, [D01 à D03](experiments/r28-bilan.md) réussissent avec pas, en station et en transfert. Le pas est possible. Sa nécessité reste à établir. |
 | Décision · R28, candidat cb2dc0a | Départ commun F04. Ressort ou force prescrite à la main | [H/P10auto, H/P10hold, H/P10transfer](experiments/r28-bilan.md) distinguent pas accepté, station rejetée malgré le retour au calme et transfert en chute à 30 puis 40 N. Le pas commence avant le renforcement. Deux lâchers anticipés à 33 cm font chuter R28. |
 
-## Décision R29 en branche locale
+## Décision R29
 
 Le [candidat gelé](mujoco/r29.md) part de F04 et réexamine les deux porteurs en ligne. À 33 cm, il reste en station. Le comparateur avec pas avance de 37,69 mm et se recharge. Le lâcher à 2,20 s pendant ce pas mène à une chute. Dans les [24 paires réservées](experiments/r29-M.md), 24 PASS en station avec R29 contre 12 PASS avec R26 selon le même lecteur R28. La grille de huit directions donne neuf stations acceptées, dix rejets debout et cinq chutes. Aucune preuve de nécessité du pas automatique ni de récupération multi-pas.
 

@@ -36,10 +36,11 @@ Après installation de Chromium et définition de CHROMIUM_PATH, exécuter les s
 ```sh
 npm run test:studio
 npm run test:physics
+npm run test:game
 node scripts/bench-studio.mjs ../mesure-atelier.json
 ```
 
-La première suite vérifie les sept formats, le tactile, les essais, GetUp, l’analyse et les exports. La seconde compare les intégrations et les réactions par corps à la référence locale 05f5bf1. F06 conserve son rejet numérique au pas 8 504. Le banc ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
+La première suite vérifie les sept formats, le tactile, les essais, GetUp, l’analyse et les exports. La seconde compare les intégrations et les réactions par corps à la référence locale 05f5bf1. F06 conserve son rejet numérique au pas 8 504. La troisième suite teste les [règles du jeu](mujoco/jeu.md) et contrôle les poses finales par réintégration indépendante. Le banc ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
 
 ### Nouvelles trajectoires
 

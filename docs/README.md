@@ -2,7 +2,7 @@
 
 ## Essayer
 
-[Atelier, gestes et raccourcis](mujoco/atelier.md) · [Mesures, historique et export](mujoco/enregistrement.md)
+[Jouer à Quand lâcher ?](mujoco/jeu.md) · [Atelier, gestes et raccourcis](mujoco/atelier.md) · [Mesures, historique et export](mujoco/enregistrement.md)
 
 Le [démarrage](../README.md#essayer-en-local) ouvre l’application MuJoCo. La [fiche d’état](status.md) distingue les modes livrés, les expériences locales et leurs limites. L’[architecture](mujoco/architecture.md) explique qui commande les moteurs et quand les contacts sont lus.
 

@@ -284,7 +284,9 @@ async function exercise(page,url,run) {
   const peak=Math.max(...csv.map(line=>Number(line.split(';')[force].replace(',','.'))));
   assert.equal(peak,15,'Poussée initiale de 15 N dans les données exportées');
   if (await page.isVisible('#exports')) await escape('#exports');
-  const png=await download('#capture','png');
+  const quick=await page.isVisible('#capture');
+  if(!quick)await click('#export');
+  const png=await download(quick?'#capture':'#png','png');
   assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   assert(png.length>5000 && png.readUInt32BE(16)>=width/2 && png.readUInt32BE(20)>=height/2);
   run.export={rows:csv.length,columns:headers.length,peakN:peak,pngBytes:png.length,

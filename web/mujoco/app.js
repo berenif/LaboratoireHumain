@@ -4,6 +4,8 @@ import {Recovery} from './recovery.js';
 import {AdaptiveRecovery} from './r28.js';
 import {Decision} from './r29.js';
 import {Recorder} from './recorder.js';
+import {Challenge} from './challenge.js';
+import {gameUI,recordResult} from './game-ui.js';
 import {Stage} from './stage.js';
 import {paintOverlay} from './overlay.js';
 import {attachPointer,projected,bodies} from './pointer.js';
@@ -11,7 +13,7 @@ import {$,all,put,dec,icon,setup,toast,events,analyze,timeline,tab,closePanel,pr
 
 const canvas=$('simulation'),stage=new Stage(canvas),getupAssets={assetBase:new URL('./getup-assets/',import.meta.url)};
 const checkpoint=['127.0.0.1','localhost','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('continue')==='checkpoint';
-let physics,recovery,getup,trial,pull,failed=false,busy=false,paused=true,finished=false;
+let physics,recovery,getup,trial,pull,game=null,failed=false,busy=false,paused=true,finished=false;
 let rec=new Recorder(),previous=null,compare=false,replay=null,playing=false,mode='r29';
 let last=0,acc=0,speed=1,dirty=true,action='push',pendingFrame=false,auditStarted=false,auditContinued=false;
 let perf=null,stats=null;
@@ -44,6 +46,7 @@ function sampleStats(wall,ms,n,t){
  }
 }
 function stop(){
+ if(game&&!game.done)game.assisted=true;
  paused=true;playing=false;pendingFrame=false;acc=0;pointer.clear();invalidate();
 }
 function run(){
@@ -72,6 +75,7 @@ function setMode(reset=false){
 }
 function reset(){
  if(!physics||busy)return;
+ endGame();
  stop();pointer.deselect();$('mode').value=mode;
  if(rec.frames.length>1)previous=rec;
  replay=null;compare=false;trial=null;pull=null;finished=false;rec=new Recorder();
@@ -88,7 +92,7 @@ function seek(t){
  stop();replay=Math.max(rec.frames[0].t,Math.min(t,rec.frames.at(-1).t));invalidate();
 }
 $('scrub').oninput=e=>seek(e.target.valueAsNumber);
-$('live').onclick=()=>{stop();replay=null};
+$('live').onclick=()=>{stop();replay=null;restoreSpeed()};
 events(seek,invalidate);
 $('compare').onclick=()=>{
  if(!previous||rec.frames.length<2){toast('Terminez une prise, réinitialisez et démarrez une seconde prise pour les comparer.');return}
@@ -110,10 +114,69 @@ $('step').onclick=()=>{
  }else if(paused&&!busy&&!finished)pendingFrame=true;
 };
 $('step').title='Image suivante · 20 ms en direct, 25 ms pour GetUp (.)';
-$('speed').onchange=e=>{speed=+e.target.value;resetStats()};
+$('speed').onchange=e=>{
+ speed=+e.target.value;resetStats();
+ if(game&&!game.done&&speed!==1)game.assisted=true;
+};
 $('reset').onclick=reset;
 $('new-run').onclick=()=>{reset();refresh()};
 $('library').addEventListener('beforetoggle',e=>{if(e.newState==='open'&&physics)refresh()});
+
+function restoreSpeed(){
+ if(game?.originalSpeed!=null){
+  speed=game.originalSpeed;$('speed').value=String(speed).replace(/^0\./,'.');
+  game.originalSpeed=null;
+ }
+}
+function endGame(){
+ restoreSpeed();
+ if(game){
+  if(!game.done){
+   stop();physics.release();trial=null;finished=true;
+   rec.title+=' · interrompu';
+  }
+  game=null;invalidate();
+ }
+}
+function startGame(side){
+ if(!physics||busy)return;
+ $('challenge-intro').close();
+ closePanel();
+ if(!paused||physics.data.time!==0||game||getup||trial||pull||failed||finished||physics.push)reset();
+ if(failed)return;
+ if(!mobile())tab('setup');
+ pointer.deselect();$('mode').value='r29-step';setMode();
+ const reach=+document.querySelector('[name=reach]:checked').value;
+ game=new Challenge(side,physics.steps,speed!==1,reach);
+ trial=game.spring;
+ rec.title='Défi · main '+(side==='left'?'gauche':'droite')+' · '+reach+' cm';
+ canvas.focus({preventScroll:true});run();refresh();
+}
+$('challenge').onclick=()=>{
+ if(!physics||busy||game)return;
+ if(!paused||playing)stop();
+ put('game-start-note',physics.data.time||trial||getup||pull||failed||finished||physics.push?
+   'Choisir une main réinitialise la simulation et lance la manche.':'Choisir une main lance la manche.');
+ $('challenge-intro').showModal();
+};
+$('play-left').onclick=()=>startGame('left');
+$('play-right').onclick=()=>startGame('right');
+function releaseGame(){
+ if(!game||paused||replay!==null||failed||!game.drop())return;
+ // La prise se termine avant la prochaine intégration, sans modifier la dernière pose enregistrée.
+ physics.release();invalidate();
+}
+$('let-go').onpointerdown=e=>{if(e.isPrimary&&e.button===0){e.preventDefault();releaseGame()}};
+$('let-go').onclick=releaseGame;
+$('game-exit').onclick=()=>{
+ endGame();refresh();canvas.focus({preventScroll:true});
+};
+$('game-again').onclick=()=>{if(game?.done)startGame(game.side)};
+$('game-slow').onclick=()=>{
+ if(!game?.done)return;
+ game.originalSpeed??=speed;speed=.5;$('speed').value='.5';
+ seek(Math.max(0,game.release-.75));run();
+};
 
 const tests={
  decide:['r29',.33,3040,'R29 · Automatique'],
@@ -136,7 +199,7 @@ function driveSpring(program){
   program.point=physics.worldPoint(program.body,[0,0,0]);physics.beginGrab(program.body,program.point);
  }
  if(n>=0&&n<program.release){
-  const u=Math.min(1,n/400);
+  const u=Math.min(1,n/(program.ramp??400));
   physics.moveGrab(add(program.point,mul(program.axis,program.distance*(u*u*u*(10+u*(6*u-15))))));
  }
  if(n===program.release){physics.release();if(program===pull)pull=null}
@@ -248,11 +311,15 @@ function refresh(){
  const status=failed?'Arrêt sur erreur':busy?'Chargement…':review?'Relecture':finished?'Essai terminé':paused?'En pause':'En cours';
  put('status',status);
  put('session',getup||trial||finished?rec.title:'Manipulation libre');
+ $('challenge').disabled=!physics||busy||!!game;
+ gameUI(game,f,{paused,playing,review});
  const phase=f.fallen?'Chute détectée':f.decision||f.phase;
- let detail=trial&&f.t<10?'Station · traction dans '+dec(10-f.t,1)+' s':f.t>0||mode==='r28'?phase:'';
- if(!f.t&&mode==='r28')detail+=' · consigne';
- if(f.force>.01)detail+=' · '+dec(f.force,1)+' N';
- if(f.forecast!=null)detail+=' · Marge à +100 ms estimée à '+dec(1000*f.forecast)+' mm';
+ const onset=trial?trial.delay/800:0;
+ let detail=trial&&f.t<onset?'Traction dans '+dec(onset-f.t,1)+' s':f.t>0||mode==='r28'?phase:'';
+ if(game)detail=detail.replace(' · appui ',' · appui visé ');
+ else if((!f.t&&mode==='r28')||detail.includes(' · appui '))detail+=' · consigne';
+ if(f.force>.01)detail+=' · '+dec(f.force,1)+' N';
+ if(f.forecast!=null&&(!game||!mobile()))detail+=' · Marge à +100 ms estimée à '+dec(1000*f.forecast)+' mm';
  if(mobile()&&!review&&getup?.done&&getup.summary().observedHold&&!getup.continuation)detail='Suite SLOW dans Simulation';
  if(review)detail=(playing?'Lecture':'Pause')+' · '+detail;
  put('progress',detail);
@@ -269,7 +336,7 @@ function refresh(){
  if($('mode').value!==displayed)$('mode').value=displayed;
  $('mode').parentElement.hidden=!!getup;
  $('protocol').hidden=!rec.schedule;
- $('perturb').hidden=!!getup||!!rec.schedule;
+ $('perturb').hidden=!!getup||!!rec.schedule||!!game;
  if(rec.schedule){
   const n=rec.schedule.findLastIndex(([t])=>t<=f.t+1e-8);
   Array.from($('milestones').children).forEach((el,i)=>el.className=i===n?'active':i<n?'done':'');
@@ -291,6 +358,7 @@ function refresh(){
  }
  const start=allowed()&&f.t===0&&paused;
  for(const id of Object.keys(tests))$(id).disabled=!start;
+ $('scenarios').disabled=!!game;
  $('push').disabled=!allowed();
  $('getup-start').disabled=!start||auditStarted||checkpoint;
  $('reset-note').hidden=$('new-run').hidden=start;
@@ -306,7 +374,7 @@ function refresh(){
   put('left-load',load(f.left));put('right-load',load(f.right));put('support',f.support);
   $('balance-bar').parentElement.style.visibility=f.left+f.right>0?'visible':'hidden';
   $('balance-bar').style.width=100*f.left/(f.left+f.right||1)+'%';
- }else put('hint-text',review?'Relecture de la pose initiale':dragging()&&paused?'Cible du ressort · aucune intégration':mobile()?'Tirez un membre ou glissez sur le fond':'Glissez un membre pour le tirer');
+ }else put('hint-text',review?'Relecture de la pose initiale':dragging()&&paused?'Cible du ressort · aucune intégration':mobile()?'Démarrez pour poser les pieds':'Glissez un membre ou démarrez pour poser les pieds');
  const id=pointer.hover||pointer.selected;
  $('pick-label').hidden=!id;
  if(id)put('pick-label',bodies[id]+(dragging()?' · '+dec(physics.lastForce,1)+' N':''));
@@ -347,12 +415,14 @@ async function tick(now){
    }else{
     const dt=physics.dt;
     while(acc>=dt-1e-12){
+     if(game)game.prepare(physics);
      if(trial)driveSpring(trial);
      if(pull)driveSpring(pull);
-     const final=trial&&physics.steps-trial.start===12799;
+     const final=trial&&physics.steps-trial.start===(game?game.stop:12800)-1;
      const inspect=acc<2*dt-1e-12||final;
      if(recovery)recovery.step(inspect?()=>rec.inspect(physics):null);
      else{physics.step();if(inspect)rec.inspect(physics)}
+     if(game){game.observe(physics);if(game.done)recordResult(game)}
      acc=Math.max(0,acc-dt);
      if(final){trial=null;paused=finished=true;acc=0;break}
     }
@@ -387,6 +457,9 @@ window.addEventListener('blur',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else invalidate()});
 window.addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.code==='KeyD'&&!e.repeat&&!e.target.matches('input,select,summary')&&!document.body.classList.contains('panel')){
+  e.preventDefault();if(game)releaseGame();else $('challenge').click();return;
+ }
  if(e.key==='Escape'){
   closePanel();pointer.deselect();
   if(pull){physics.release();pull=null;toast('Traction interrompue')}
@@ -440,5 +513,5 @@ window.__lhMujoco={get state(){
  if(!physics||!shown())return null;
  return {...physics.state(),paused,failed,camera:stage.camera,geometries:physics.geometries(),getup:getup?.summary()||null,
  recovery:recovery?.state??null,perf:perf&&{...perf},renderer:stage.backend,replay:replay!==null,shownTime:shown().t,
- screen:projected(stage,shown()).map(({body,name,scale,x,y})=>({body,name,scale,x,y}))};
+ game:game?.snapshot()??null,screen:projected(stage,shown()).map(({body,name,scale,x,y})=>({body,name,scale,x,y}))};
 }};

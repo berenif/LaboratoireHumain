@@ -2,6 +2,8 @@
 
 [Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Architecture](architecture.md) · [Données et relecture](enregistrement.md) · [Reproduire](../reproduction.md)
 
+Pour une première partie, choisir le trophée [Défi](jeu.md). Sur téléphone, le bouton d’export contient aussi la capture PNG.
+
 ## Essayer en une minute
 
 1. Appuyer sur Espace. Les pieds descendent sur le sol et les deux charges apparaissent. La position de départ est celle du modèle, avec environ 21,5 cm de garde.

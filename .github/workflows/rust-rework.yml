@@ -26,7 +26,7 @@ jobs:
       - run: npm run test:portable
       - run: npm run test:r29
       - name: Vérifier les poses et les réactions du paquet construit
-        run: node --test tests/studio-recorder.test.mjs
+        run: node --test tests/studio-recorder.test.mjs tests/challenge.test.mjs
       - name: Conserver le seul paquet Web vérifié
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
