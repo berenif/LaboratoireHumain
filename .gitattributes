@@ -19,3 +19,4 @@ rust/crates/model/data/getup-humanoid.xml text eol=lf
 rust/crates/model/data/getup-v1.json -text
 web/proofs/getup-weak-seed10/weak-final.json -text
 web/proofs/getup-continuous-slow/reference.json -text
+Lancer.cmd text eol=crlf

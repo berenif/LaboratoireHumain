@@ -1,0 +1,181 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync as read} from 'node:fs';
+import {createHash} from 'node:crypto';
+import load from '../web/dist/vendor/mujoco.js';
+import {Physics} from '../web/dist/engine.js';
+import {Decision} from '../web/mujoco/r29.js';
+import {GetUpCycle} from '../web/mujoco/local-getup/cycle.js';
+import {DenseActor,target} from '../web/mujoco/local-getup/slow.js';
+import {Recorder,supportHull,signedMargin} from '../web/mujoco/recorder.js';
+
+const mj=await load(), xml=read('web/dist/humanoid.xml','utf8');
+const near=(x,y,tol=1e-10)=>assert(Math.abs(x-y)<tol,x+' ≠ '+y);
+
+// Contre-lecture depuis le repère du corps. Le cache des géométries appartient
+// à l'image courante uniquement après refresh, forward ou la mise à jour GetUp.
+function checkGeometries(p,frame) {
+  const m=p.model;
+  assert.equal(frame.geometries.length,19);
+  for (const {id,body,a,b,radius} of frame.geometries) {
+    const [w,x,y,z]=m.geom_quat.subarray(4*id,4*id+4);
+    const axis=[2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)];
+    const half=m.geom_type[id]===3 ? m.geom_size[3*id+1] : 0;
+    assert.equal(radius,m.geom_size[3*id]);
+    for (const [end,sign] of [[a,-1],[b,1]]) {
+      const local=axis.map((q,k)=>m.geom_pos[3*id+k]+q*half*sign);
+      for (let k=0;k<3;++k) {
+        const r=9*body+3*k;
+        const delta=local.reduce((n,x,j)=>n+frame.xmat[r+j]*x,0);
+        near(end[k],frame.xpos[3*body+k]+delta,1e-14);
+      }
+    }
+  }
+}
+
+test('La marge suit les segments du contour, sans surface fictive',()=>{
+  assert.equal(signedMargin([], [0,0]), null);
+  const segment=supportHull([[1,0],[1,0],[0,0],[.5,0]]);
+  assert.deepEqual(segment, [[0,0],[1,0]]);
+  assert.equal(signedMargin(segment,[.5,0]), 0);
+  near(signedMargin(segment,[.5,.1]), -.1);
+  near(signedMargin([[1,0]],[0,0]), -1);
+  const hull=supportHull([[0,1],[1,1],[1,0],[0,0],[.25,.25],[0,0]]);
+  assert.equal(hull.length,4);
+  near(signedMargin(hull,[.5,.5]), .5);
+  near(signedMargin(hull,[2,2]), -Math.SQRT2);
+});
+
+test('La prise garde la pose exacte, remplace un instant identique et borne son historique',()=>{
+  const p=new Physics(mj,xml), rec=new Recorder(4);
+  try {
+    assert.equal(rec.at(0),null);
+    const initial=rec.capture(p,'passive');
+    checkGeometries(p,initial);
+    assert.equal(initial.left,null);
+    assert.equal(initial.cop,null);
+    assert.equal(initial.margin,null);
+    near(initial.leftClear,.21446798250142765);
+    const copy=structuredClone(initial);
+    p.setMode('balance');
+    rec.capture(p,'balance');
+    assert.equal(rec.frames.length,1);
+    assert.equal(rec.at(0).mode,'balance');
+    p.smallPush('forward');
+    for (let i=1;i<=200;++i) {
+      p.step();
+      rec.inspect(p);
+      p.forward();
+      const current=rec.capture(p,'balance');
+      checkGeometries(p,current);
+      assert.equal(current.t,p.data.time);
+      assert.equal(current.force,i<=120?15:0);
+      if (i===1) {
+        assert.deepEqual(current.external[0].force,[15,0,0]);
+        assert.equal(current.reactionTime,0);
+        assert.equal(current.support,'Pieds déchargés');
+        assert.equal(rec.markers[0].label,'Poussée');
+      }
+    }
+    assert.deepEqual(initial,copy);
+    assert(rec.truncated);
+    assert.equal(rec.frames.length,4);
+    assert(rec.markers.every(m=>m.t>=rec.frames[0].t));
+    assert.equal(rec.at(-1),rec.frames[0]);
+    assert.equal(rec.at(1),rec.frames.at(-1));
+    assert.equal(rec.at((rec.frames[1].t+rec.frames[2].t)/2),rec.frames[1]);
+    const rows=rec.csv().trim().split('\r\n').map(s=>s.split(';'));
+    assert.equal(rows.length,5);
+    assert(rows.every(r=>r.length===rows[0].length));
+    assert.equal(rows.at(-1)[0],String(p.data.time).replace('.',','));
+    assert.equal(p.steps,200);
+  } finally { p.dispose(); }
+});
+
+test('R29 avec pas, 12 800 états complets inchangés avec instrumentation et relecture',()=>{
+  const p=new Physics(mj,xml), rec=new Recorder(), hash=createHash('sha256');
+  p.setMode('balance');
+  const controller=new Decision(p,{action:'step'});
+  const spec=mj.mjtState.mjSTATE_INTEGRATION.value;
+  const state=new mj.DoubleBuffer(mj.mj_stateSize(p.model,spec));
+  const reference=JSON.parse(read('tests/studio-physics.json')).cases['S-step'];
+  let start;
+  try {
+    rec.capture(p,'r29-step',controller);
+    for (let n=0;n<12800;++n) {
+      const i=n-8000;
+      if (i===0) {
+        start=p.worldPoint(16,[0,0,0]);
+        p.beginGrab(16,start);
+      }
+      if (i>=0 && i<3040) {
+        const u=Math.min(1,i/400);
+        p.moveGrab([start[0]+.33*(u*u*u*(10+u*(6*u-15))),start[1],start[2]]);
+      }
+      if (i===3040) p.release();
+      if ((n+1)%10===0) {
+        const {com,velocity}=controller.state;
+        const time=p.data.time;
+        controller.step(()=>rec.inspect(p));
+        const frame=rec.capture(p,'r29-step',controller);
+        checkGeometries(p,frame);
+        near(frame.reactionTime,time);
+        near(frame.dcm[0],com[0]+velocity[0]*Math.sqrt(com[2]/9.81));
+        near(frame.dcm[1],com[1]+velocity[1]*Math.sqrt(com[2]/9.81));
+        near(frame.leftClear,p.footClearance(10));
+        near(frame.rightClear,p.footClearance(7));
+        for (const r of frame.reactions) near(r.force[2],p.reactions.normalLoads[r.body]);
+        if (controller.pressure && frame.points.length===8) {
+          near(frame.cop[0],controller.pressure[0]);
+          near(frame.cop[1],controller.pressure[1]);
+        }
+        near(frame.force,p.lastForce);
+        assert.equal(frame.saturated,p.data.ctrl.filter(v=>Math.abs(v)>=1).length);
+        p.joints.forEach(j=>near(frame.torques[j.a],p.data.ctrl[j.a]*j.gear));
+      } else controller.step();
+      mj.mj_getState(p.model,p.data,state,spec);
+      hash.update(state.GetView());
+    }
+    assert.equal(hash.digest('hex'),reference.trajectorySHA256);
+    assert.equal(rec.frames.length,1281);
+    assert.equal(rec.at(10).support,'Deux pieds');
+    assert.equal(rec.at(10).forecast,null);
+    assert.equal(rec.at(11).grab.body,16);
+    assert(Number.isFinite(rec.at(11).forecast));
+    assert.equal(rec.at(16).forecast,null);
+    assert.equal(rec.at(16).grab,null);
+    assert(rec.markers.some(m=>m.label==='Séparation G' && m.t>10));
+    assert(rec.markers.some(m=>m.label==='Charge G' && m.t>10));
+    assert.equal(p.steps,12800);
+    assert.equal(p.resets,1);
+  } finally { state.delete(); controller.dispose(); p.dispose(); }
+});
+
+test('GetUp, charges du dernier sous-pas et aucun contour reconstruit après mise à jour',()=>{
+  const get=path=>read('web/dist/getup-assets/'+path);
+  const bin=get('student.bin');
+  const assets={
+    entry:JSON.parse(get('weak-final.json')),reference:JSON.parse(get('reference.json')),
+    actor:new DenseActor(bin.buffer.slice(bin.byteOffset,bin.byteOffset+bin.length)),
+    terminal:target(JSON.parse(get('getup-v1.json')).referenceMetadata.standingPose)
+  };
+  const p=new Physics(mj,xml.replace('<option timestep=".00125"/>','<option timestep=".005" integrator="Euler"/>'));
+  const getup=new GetUpCycle(p,assets), rec=new Recorder();
+  try {
+    rec.capture(p,'getup',null,getup);
+    for (let i=0;i<81;++i) {
+      const row=getup.advance();
+      const f=rec.capture(p,'getup',null,getup);
+      checkGeometries(p,f);
+      near(f.reactionTime,row.t-p.dt);
+      assert.deepEqual(f.com,row.com);
+      assert.equal(f.left,row.loads[10]??0);
+      assert.equal(f.right,row.loads[7]??0);
+      assert.equal(f.cop,null);
+      assert.equal(f.margin,null);
+      assert.deepEqual(f.hull,[]);
+    }
+    assert.equal(getup.ticks,420);
+    assert.equal(rec.frames.at(-1).phase,'Relevage SLOW');
+  } finally { getup.dispose(); p.dispose(); }
+});

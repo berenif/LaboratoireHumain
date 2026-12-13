@@ -1,0 +1,109 @@
+import {add,sub,mul,inverseRotate} from './engine.js';
+
+export const bodies=['','Torse','Tête','Taille','Bassin','Cuisse droite','Jambe droite','Pied droit','Cuisse gauche','Jambe gauche','Pied gauche','Bras droit','Avant-bras droit','Main droite','Bras gauche','Avant-bras gauche','Main gauche'];
+
+export function projected(stage,frame){
+ return frame.geometries.map(g=>{
+  const a=stage.project(g.a),b=stage.project(g.b);
+  return {...g,pa:a,pb:b,x:(a.x+b.x)/2,y:(a.y+b.y)/2,scale:(a.scale+b.scale)/2,depth:(a.depth+b.depth)/2};
+ });
+}
+export function attachPointer(canvas,stage,hooks){
+ const pointers=new Map();
+ let active=null,tool='pick',hover=null,selected=null;
+ const xy=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ function hit([x,y],touch){
+  const frame=hooks.frame();
+  if(!frame||!stage.center)return;
+  const hits=[];
+  for(const g of projected(stage,frame)){
+   const a=g.pa,b=g.pb,dx=b.x-a.x,dy=b.y-a.y;
+   const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));
+   const dist=Math.hypot(x-a.x-t*dx,y-a.y-t*dy),r=g.radius*g.scale;
+   if(dist>Math.max(touch?21:10,r+(touch?9:5)))continue;
+   const point=add(g.a,mul(sub(g.b,g.a),t)),isHand=g.body===13||g.body===16;
+   hits.push({body:g.body,point:isHand?point:add(point,mul(stage.back,g.radius)),
+     score:(isHand&&dist<=r+4?-100:0)+Math.max(dist-r,0)+g.depth,scale:g.scale});
+  }
+  return hits.sort((a,b)=>a.score-b.score)[0];
+ }
+ function cursor(){
+  canvas.style.cursor=active?'grabbing':tool==='pan'?'move':hover?'pointer':'grab';
+ }
+ function clear(){
+  if(active?.kind==='drag')hooks.release();
+  active=null;
+  for(const id of pointers.keys())if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
+  pointers.clear();hover=null;cursor();hooks.redraw();
+ }
+ function pair(){
+  const [[x,y],[a,b]]=[...pointers.values()];
+  return {x:(x+a)/2,y:(y+b)/2,d:Math.max(1,Math.hypot(a-x,b-y))};
+ }
+ canvas.addEventListener('contextmenu',e=>e.preventDefault());
+ canvas.addEventListener('pointerdown',e=>{
+  if(!hooks.frame()||pointers.size>=2)return;
+  e.preventDefault();canvas.focus({preventScroll:true});
+  const pos=xy(e),[x,y]=pos;
+  pointers.set(e.pointerId,pos);
+  canvas.setPointerCapture(e.pointerId);
+  if(pointers.size===2){
+   if(active?.kind==='drag')hooks.release();
+   active={kind:'pinch',...pair()};hover=null;
+  }else{
+   const kind=e.button>0||e.shiftKey?'pan':tool;
+   const h=kind==='pick'&&hit(pos,e.pointerType!=='mouse');
+   selected=h?.body||null;
+   if(h)hooks.select(h.body);
+   if(h&&hooks.allowed()){
+    // Un simple clic ou le premier doigt d’un pincement ne crée aucune force.
+    const f=hooks.frame(),id=h.body;
+    const local=inverseRotate(f.xmat.subarray(id*9,id*9+9),sub(h.point,Array.from(f.xpos.subarray(id*3,id*3+3))));
+    active={kind:'armed',x,y,...h,local,threshold:e.pointerType==='touch'?6:3};
+   }else active={kind:kind==='pan'?'pan':'orbit',x,y};
+  }
+  cursor();hooks.redraw();
+ });
+ canvas.addEventListener('pointermove',e=>{
+  const pos=xy(e);
+  if(!pointers.has(e.pointerId)){
+   if(active||e.pointerType==='touch')return;
+   const next=tool==='pick'?hit(pos,false)?.body??null:null;
+   if(next!==hover){hover=next;cursor();hooks.redraw()}
+   return;
+  }
+  pointers.set(e.pointerId,pos);
+  if(!active)return;
+  if(active.kind==='pinch'){
+   const p=pair();stage.pan(p.x-active.x,p.y-active.y);stage.magnify(p.d/active.d);
+   Object.assign(active,p);hooks.camera();
+  }else{
+   const [x,y]=pos,dx=x-active.x,dy=y-active.y;
+   if(active.kind==='armed'){
+    if(Math.hypot(dx,dy)<=active.threshold||!hooks.allowed())return;
+    active.point=hooks.grab(active.body,active.local);
+    active.kind='drag';
+   }
+   if(active.kind==='drag'){
+    const target=add(active.point,add(mul(stage.right,dx/active.scale),mul(stage.up,-dy/active.scale)));
+    hooks.move(target,Math.hypot(dx,dy)>3);
+   }else{
+    stage[active.kind](dx,dy);Object.assign(active,{x,y});hooks.camera();
+   }
+  }
+  hooks.redraw();
+ });
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{
+  if(!pointers.delete(e.pointerId))return;
+  if(active?.kind==='drag')hooks.release();
+  if(pointers.size){const [[x,y]]=pointers.values();active={kind:'orbit',x,y}}
+  else active=null;
+  hover=null;cursor();hooks.redraw();
+ });
+ canvas.addEventListener('pointerleave',()=>{if(!active&&hover){hover=null;cursor();hooks.redraw()}});
+ canvas.addEventListener('wheel',e=>{
+  e.preventDefault();stage.magnify(Math.exp(-e.deltaY*.0012));hooks.redraw();
+ },{passive:false});
+ return {clear,tool(value){clear();tool=value;cursor()},deselect(){selected=null;clear()},
+   get hover(){return hover},get selected(){return selected},get dragging(){return active?.kind==='drag'}};
+}

@@ -1,0 +1,50 @@
+# Lire une prise dans l’atelier
+
+La relecture montre les poses observées à l’écran. Le curseur choisit la dernière image enregistrée à l’instant demandé ou avant celui-ci. Il ne fait jamais avancer MuJoCo, ne réinstalle aucun état et n’interpole pas les articulations. Revenir au direct retrouve l’état courant de la simulation.
+
+Une prise contient au plus **2 400 images**. L’historique retient des images espacées d’au moins 10 ms de simulation, plus l’image courante. À 60 images par seconde et à vitesse normale, cela représente environ 40 secondes. Une fois la mémoire pleine, les images et les repères les plus anciens sortent de la fenêtre. Exporter le CSV avant une longue continuation pour conserver le début de l’essai.
+
+Les repères temporels signalent la première **image observée** après un changement. Une séparation exige une garde positive et une charge inférieure à 1 N sur le même pied. « Charge » signale le passage à 3 N ou plus. Les transitions entre deux images peuvent échapper à la prise. Pour mesurer la durée d’un vol, certifier une réception ou étudier une saturation brève, utiliser les [journaux par intervalle](mesures.md) et les [lecteurs de référence](../reproduction.md).
+
+## Deux horloges
+
+- `temps_s` indique l’heure du moteur à la pose affichée. GetUp conserve l’heure de son entrée connue. Pour juxtaposer deux prises qui ont des origines différentes, comparer leurs temps écoulés depuis un même événement.
+- `reaction_s` indique le début du dernier intervalle résolu. À 800 Hz, il précède la pose affichée de 1,25 ms. Pendant la chute passive de GetUp, l’écart est de 5 ms. Les informations sans observation disponible restent vides.
+
+## Dictionnaire des mesures
+
+Le monde suit les axes du [modèle biomécanique](biomecanique.md). Dans la pose de référence, X pointe vers l’avant, Y vers la gauche du mannequin et Z vers le haut. Les suffixes des colonnes indiquent les unités SI.
+
+| Groupe | Interprétation |
+|---|---|
+| Pose | Le centre de masse, sa vitesse, le moment cinétique global autour de ce centre et l’inclinaison du tronc proviennent de la cinématique à `temps_s`. La garde de chaque pied prend le point le plus bas des deux capsules, rayon compris. Une pénétration donne une garde négative. |
+| Contacts | Le compteur inclut les contacts géométriques du modèle. La charge normale de chaque pied provient de la résolution. Un autre corps à au moins 3 N suffit à afficher « Autre appui ». « Deux pieds » exige au moins 3 N par pied en l’absence de cet autre appui. |
+| Réactions | Une flèche par pied chargé représente la somme des forces de contact dans le repère monde, au barycentre des points pondérés par leur force verticale. Les composantes XYZ restent vides sans réaction vectorielle disponible. Les charges normales gauche et droite distinguent le zéro mesuré d’une valeur indisponible. |
+| Centre de pression | Sur le plan horizontal, le point de pression plantaire vaut Σ(pₕ Fz − pz Fₕ) / ΣFz. Le calcul inclut les contacts des pieds de normale positive. Les contacts du MJCF de référence ne transmettent pas de couple ponctuel indépendant. Sans charge plantaire, le point est absent. |
+| Contour et marge DCM | Le contour relie les contacts plantaires de normale supérieure à 0,1 N projetés au sol. Avec les valeurs du début de l’intervalle, ξ = cₕ + vₕ √(cz / 9,81). La marge est la distance au segment le plus proche, positive à l’intérieur, négative à l’extérieur. Un point ou un segment isolé ne possède pas d’intérieur. Sans point chargé, la marge est absente. La DCM repose sur un modèle de pendule à hauteur constante. |
+| Effort extérieur | `force_ext_N` donne la norme de la résultante des forces utilisateur ou du scénario. Ses composantes incluent les poussées et la traction du ressort. Le point saisi et sa cible sont distincts. La distance de la cible à la main ne fixe pas à elle seule la force de traction. |
+| Commande | Les couples appliqués sont les efforts moteurs généralisés aux 21 pivots. Le suffixe après `couple_` ou `demande_` indique le nom de l’articulation. La demande reste vide si le contrôleur ne l’expose pas. Les saturations comptent les commandes dont la valeur absolue atteint 1. |
+| Stratégie | Phase, décision, porteur visé et signal de chute décrivent les sorties du contrôleur. Un indicateur de chute nul signifie qu’aucune chute n’a été signalée par cette voie. Certains modes, dont Passif, n’émettent pas ce signal. |
+| Prédiction | Sous traction, R29 fournit sa marge de pression estimée à 100 ms et sa réserve sagittale approchée. Les valeurs dépendent d’hypothèses de hauteur et de pression constantes. Leur signe ne garantit ni chute ni récupération. Voir les [limites de R29](r29.md). |
+
+GetUp et sa continuation SLOW livrent les normales du dernier sous-pas avec la cinématique actualisée. Le cycle ne fournit pas les points et les bases de contact de cette résolution. L’observateur laisse donc le centre de pression, le contour, les flèches de réaction et la marge vides. Dans ce cas, la DCM, la garde et le compteur de contacts utilisent la cinématique actualisée.
+
+## Intégration dans le navigateur
+
+Le [module d’enregistrement](../../web/mujoco/recorder.js) fournit une classe `Recorder` par prise. Un nouveau départ explicite crée une nouvelle instance. Les tableaux de la pose sont des copies détachées du tas WASM. Traiter les images en lecture seule.
+
+1. Sur le dernier sous-pas à afficher, appeler `recovery.step(() => rec.inspect(physics))`. En Passif ou Équilibre, appeler `rec.inspect(physics)` après `physics.step()` et avant `physics.forward()`. La lecture précède tout changement d’index des contacts. Le chemin GetUp conserve son propre intégrateur et omet cette inspection.
+2. Après rafraîchissement cinématique, appeler `rec.capture(physics, mode, recovery, getup)`. Ce retour est l’image courante. Une nouvelle capture au même instant remplace la précédente. Les caches de vitesse du sous-arbre sont calculés par `mj_subtreeVel` sans intégration.
+3. Lire `rec.frames`, `rec.markers` et `rec.truncated` pour afficher la fenêtre. `rec.at(t)` utilise une recherche binaire, retourne le premier ou le dernier échantillon hors fenêtre et renvoie `null` si la prise est vide. Avant de superposer deux prises, vérifier que les deux couvrent bien l’instant comparé.
+4. `rec.csv()` produit un CSV UTF-8 avec marque d’ordre des octets, séparateur point-virgule et virgule décimale. Les champs `qpos_0` à `qpos_27` et `qvel_0` à `qvel_26` suivent l’ordre natif MuJoCo. La racine utilise trois coordonnées en mètres, un quaternion w, x, y, z, trois vitesses linéaires et trois vitesses angulaires. Les 21 pivots utilisent des radians et des radians par seconde. L’export ne contient pas la mémoire complète du contrôleur ni les 233 composantes d’un point de reprise.
+
+## Vérification
+
+Depuis la racine du dépôt, après installation des dépendances, lancer les [tests de l’observateur](../../tests/studio-recorder.test.mjs).
+
+~~~sh
+npm run build
+node --test tests/studio-recorder.test.mjs
+~~~
+
+La comparaison avec la [référence initiale](../../tests/studio-physics.json) couvre les 12 800 états complets du cas R29 avec pas demandé. L’observateur y prélève une image tous les dix intervalles, en plus de la pose initiale. Un contrôle indépendant reconstruit les deux extrémités de chacune des 19 géométries depuis le repère de son corps et les paramètres locaux. Les tests exercent aussi la fenêtre glissante, les cas dégénérés du contour, la poussée et le passage de la chute passive au relevage SLOW.

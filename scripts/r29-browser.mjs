@@ -16,15 +16,15 @@ try{
    server.stdout.once('data',d=>ok(String(d).trim().split(' ').at(-1)));
    server.once('exit',code=>no(Error('serveur '+code)));
  });
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  report.chromium=browser.version();
  const page=await browser.newPage({viewport:{width:1440,height:960}});
  page.on('pageerror',err=>report.errors.push(err.message));
  page.on('response',r=>{if(!r.ok())report.errors.push(r.url())});
  const state=()=>page.evaluate(()=>window.__lhMujoco.state);
  const photo=name=>page.screenshot({path:out+'/'+name+'.png'});
- await page.goto(url);await page.waitForSelector('#decide:enabled');
- assert.equal(await page.inputValue('#mode'),'passive');
+ await page.goto(url);await page.waitForSelector('#mode:enabled');
+ assert.equal(await page.inputValue('#mode'),'r29');
  assert((await state()).paused);
  for(const f of fs.readdirSync('web/dist',{recursive:true})){
    const path='web/dist/'+f;
@@ -45,7 +45,7 @@ try{
      }
      requestAnimationFrame(sample);
    });
-   await page.click('#'+button);
+   await page.click('#scenarios');await page.click('#'+button);
    await page.waitForFunction(()=>window.__lhMujoco.state.time>=12.2,null,{timeout:45000});
    await photo(key+'-traction');
    await page.waitForFunction(()=>window.__lhMujoco.state.paused,null,{timeout:30000});
@@ -72,7 +72,7 @@ try{
    await page.click('#reset');
  }
  await page.setViewportSize({width:390,height:844});
- await page.selectOption('#mode','r29');
+ await page.click('[data-mobile=setup]');await page.selectOption('#mode','r29');await page.click('#close-panel');
  await page.evaluate(()=>window.scrollTo(0,0));await photo('mobile');
  assert(await page.isEnabled('#decide'));assert.deepEqual(report.errors,[]);
  report.passed=true;

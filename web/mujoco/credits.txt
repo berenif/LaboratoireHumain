@@ -1,0 +1,12 @@
+Laboratoire Humain · https://github.com/berenif/LaboratoireHumain
+
+Le modèle est issu des travaux sur GetUp référencés dans le dépôt. La politique GetUp vient de get_up_control, révision 5ad52fb.
+https://github.com/tianxintao/get_up_control/tree/5ad52fbe1b5b7c56522a1aa10ccf17fb81c0d79e
+La licence de redistribution des poids n’est pas établie par les expériences. Voir ASSET_CREDITS.md et docs/evidence/README.md.
+
+MuJoCo WASM 3.17.0 · Google DeepMind · Apache 2.0 · LICENSE-MuJoCo.txt
+Three.js r180 · MIT · vendor/three-LICENSE.txt
+Lucide · ISC et MIT · vendor/lucide-LICENSE.txt
+Inter · SIL Open Font License · vendor/inter-LICENSE.txt
+
+Les coques graphiques et la marque du laboratoire sont dessinées pour cette interface. Les traces restent en mémoire dans le navigateur jusqu’à fermeture de la page, sauf export explicite.

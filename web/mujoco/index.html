@@ -1,91 +1,184 @@
-<!doctype html><html lang="fr" data-getup="known-entry"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laboratoire Humain · MuJoCo</title><link rel="icon" href="data:,"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="mvp.css"></head><body>
-<header class="topbar"><div class="brand"><span class="brand-mark">lh.</span><b>Laboratoire Humain</b></div><span class="preview-tag">MVP · MuJoCo</span></header>
-<main class="workspace"><aside class="panel"><p class="eyebrow">EXPÉRIENCE PHYSIQUE</p><h1>Le corps,<br>en mouvement.</h1><p class="intro">Démarrez, tirez sur un membre, puis relâchez. Le mannequin réagit avec son poids et ses articulations.</p>
-<div class="command-strip">
- <label for="mode">Commande articulaire</label>
- <select id="mode" disabled>
-  <option value="passive">Passif</option>
-  <option value="balance">Équilibre</option>
-  <option value="recovery">Rattrapage · expérimental</option>
-  <option value="r28">Décision d’appui · R28</option>
-  <option value="r29">Décision d’appui · R29</option>
-  <option value="r29-step">R29 · comparer avec pas</option>
- </select>
- <label class="diagnostic-toggle"><input type="checkbox" id="diagnostic-toggle" aria-controls="diagnostic">Diagnostic</label>
- <p id="recovery-tip" hidden>
-  <span id="calibrated-tip">Attendez la station stable. Tirez une main cerclée de 25 cm vers la droite en 0,5 s. Maintenez jusqu’à la pose du pied, puis relâchez.</span>
-  <span id="adaptive-tip" hidden>Démarrez et attendez la stabilité. Tirez une main cerclée puis relâchez. Le geste suit la vue. Après recentrage, la droite de l’écran correspond à +X.<br>Décision · <strong id="decision"></strong></span>
- </p>
-</div>
-<div class="playback-controls" aria-label="Lecture et caméra"><button id="pause" class="primary" disabled>Démarrer</button><div class="view-controls"><h2>Caméra</h2><button id="camera-reset">Recentrer</button><p>Glissez sur le fond pour tourner.<br>Zoomez avec la molette ou les boutons.</p><button id="zoom-in" aria-label="Zoom avant">+</button><button id="zoom-out" aria-label="Zoom arrière">−</button></div></div>
-<section id="decision-lab" aria-label="Comparer les stratégies">
- <div><b>Traction de 33 cm</b> <span>R29 · 16 s</span></div>
- <div class="r29-options"><button id="decide" disabled>Automatique</button><button id="step-test" disabled>Avec pas</button></div>
- <p id="r29-help">Depuis le départ. Même cible à la main gauche après 10 s debout. Recommencez pour comparer.</p>
- <output id="forecast" hidden></output>
+<!doctype html>
+<html lang="fr" data-getup="known-entry">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8fafc">
+  <title>Laboratoire Humain · Simulation biomécanique</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="vendor/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="mvp.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="mark.svg" width="36" height="36" alt="">Laboratoire Humain</div>
+  <nav aria-label="Outils du laboratoire">
+    <button id="scenarios" data-open="library" aria-label="Scénarios" title="Bibliothèque de scénarios (S)"><i data-i="blocks"></i><span>Scénarios</span></button>
+    <button id="capture" aria-label="Capturer la vue" title="Capturer la vue en PNG"><i data-i="camera"></i></button>
+    <button class="outline" id="export" data-open="exports" aria-label="Exporter" title="Exporter"><i data-i="download"></i><span>Exporter</span></button>
+    <b class="separator"></b>
+    <button id="help" data-open="guide" title="Aide et raccourcis (?)" aria-label="Aide et raccourcis"><i data-i="circle-help"></i></button>
+  </nav>
+</header>
+<main>
+<section id="scene" aria-label="Atelier de simulation">
+ <canvas id="simulation" tabindex="0" aria-label="Mannequin 3D. Glissez un membre pour tirer, ou le fond pour tourner. Flèches pour la caméra."></canvas>
+ <canvas id="overlay" aria-hidden="true"></canvas>
+ <div id="corner">
+   <div class="state"><span id="status" role="status">Chargement…</span><span id="session">Manipulation libre</span></div>
+   <div id="progress"></div>
+ </div>
+ <div class="views">
+   <label class="toolbox"><i data-i="box"></i><select id="view" aria-label="Vue de la caméra"><option value="iso">Perspective</option><option value="front">Face</option><option value="side">Profil droit</option><option value="left">Profil gauche</option><option value="top">Dessus</option><option value="free" disabled>Vue libre</option></select></label>
+   <button id="expand" class="toolbox" title="Masquer l’inspecteur (F)" aria-label="Masquer l’inspecteur"><i data-i="maximize"></i></button>
+ </div>
+ <div id="tools" class="toolbox" role="group" aria-label="Outils de manipulation">
+   <button data-tool="pick" aria-pressed="true" aria-label="Sélection et traction" title="Sélection et traction (V)"><i data-i="mouse-pointer-2"></i></button>
+   <button data-tool="orbit" aria-pressed="false" aria-label="Rotation" title="Rotation (O)"><i data-i="orbit"></i></button>
+   <button data-tool="pan" aria-pressed="false" aria-label="Déplacement" title="Déplacement (H)"><i data-i="hand"></i></button>
+   <b></b>
+   <button data-open="layers" aria-label="Couches visuelles" title="Couches visuelles (L)"><i data-i="layers"></i></button>
+   <button id="raw" aria-pressed="false" aria-label="Géométries physiques" title="Géométries physiques (G)"><i data-i="scan"></i></button>
+ </div>
+ <div class="toolbox" id="zoom">
+   <button id="zoom-in" aria-label="Zoom avant" title="Zoom avant (+)"><i data-i="plus"></i></button>
+   <button id="zoom-out" aria-label="Zoom arrière" title="Zoom arrière (−)"><i data-i="minus"></i></button>
+   <b></b>
+   <button id="camera-reset" aria-label="Recentrer" title="Recentrer (0)"><i data-i="focus"></i></button>
+ </div>
+ <div id="hint"><i data-i="mouse"></i><span id="hint-text">Glissez un membre pour le tirer</span></div>
+ <div id="loads" hidden><span>G <strong id="left-load"></strong></span><div><b id="balance-bar"></b></div><span>D <strong id="right-load"></strong></span><span id="support"></span></div>
+ <div id="pick-label" hidden></div>
+ <div id="loading" role="status"><img src="mark.svg" alt="" width="42" height="42">Initialisation de MuJoCo…</div>
+ <div id="error" role="alert" hidden></div>
 </section>
-<button id="trial" title="Depuis le départ, 10 s de station, traction à la main gauche puis relâchement. Interruption par Pause.">Essai de traction · 25 cm</button>
-<section id="getup-panel" class="controls" hidden>
-<h2>Essai GetUp · départ connu</h2>
-<p class="getup-warning">Départ connu uniquement : cet essai remplace la position <b>et les vitesses</b> actuelles par l’état enregistré.</p>
-<div class="getup-actions"><button id="getup-start">Essai GetUp</button><button id="getup-continue" disabled>Continuer SLOW · 5 s et une poussée</button></div>
-<p id="progress-note" class="progress-note"><b>Essai historique</b> · Récupération des genoux validée sur le scénario testé. Transfert de poids et pas non validés dans cet essai. Son optimiseur hors ligne n’est pas utilisable en temps réel. Le mode Rattrapage fait l’objet de tests distincts.</p>
-<output id="getup-previous" hidden></output>
-<output id="getup-result" aria-live="polite" hidden></output>
-<details id="getup-details"><summary>Déroulement et limites de l’essai</summary>
-<p>2 s de chute passive, 8,5 s de SLOW et 3,75 s d’observation, sans remise à zéro intermédiaire.</p>
-<p>Continuation distincte : 1 s calme, puis une poussée au torse de 15 N pendant 150 ms. Fin au plus tard après 5 s, sans retour automatique vers Équilibre.</p>
-<p>Le bandeau indique les forces au sol en newtons sous le pied gauche (G) et le pied droit (D). Un appui compte à partir de 3 N. « Autre appui » signale qu’une autre partie du corps prend appui au sol.</p>
-<p>Caméra et pause disponibles. Traction, poussées et changement de commande suspendus pendant l’essai. « Recommencer » ferme le bilan et permet de refaire l’essai.</p>
-<p>Scénario expérimental : ne fonctionne pas depuis n’importe quelle chute. Le verdict historique af04325 reste FAIL ; les observations de ce nouvel essai sont distinctes.</p>
-</details></section>
-<div class="controls"><div class="control-heading"><h2>Simulation</h2></div><button id="push" disabled>Pousser le torse</button><label for="push-direction">Petite poussée · 15 N / 150 ms</label><select id="push-direction"><option value="forward">Avant</option><option value="backward">Arrière</option><option value="lateral">Latérale</option></select><button id="small-push" disabled>Appliquer la petite poussée</button><button id="reset" disabled>Recommencer</button><p class="migration-note">En mode Équilibre, attendez la stabilisation sur les deux pieds avant la petite poussée. Après une chute, utilisez « Recommencer ».</p></div>
-<div class="body-spec"><span><b>16</b> corps</span><span><b>21</b> articulations</span><span><b>40,84</b> kg</span></div></aside>
-<section class="scene" aria-label="Mannequin physique interactif"><div class="scene-top"><span class="live-dot"></span><span id="status" role="status">Chargement du moteur…</span><span class="backend">MuJoCo WASM</span></div><div id="viewport"><canvas id="simulation" tabindex="0" aria-label="Saisir un membre ; glisser sur le fond pour tourner la caméra"></canvas></div>
-<div class="scene-help" id="scene-hint">Démarrez, puis tirez sur un membre.</div>
-<div class="scene-help" id="foot-loads" hidden role="group" aria-label="Forces au sol sous les pieds">
- <span><abbr title="Pied gauche">G</abbr> <b id="left-load"></b></span>
- <b id="support"></b>
- <span><abbr title="Pied droit">D</abbr> <b id="right-load"></b></span>
+<aside aria-label="Inspecteur">
+ <div class="tabs">
+  <button aria-pressed="true" data-tab="setup"><i data-i="sliders-horizontal"></i>Simulation</button>
+  <button aria-pressed="false" data-tab="analysis"><i data-i="chart-no-axes-combined"></i>Analyse</button>
+  <button id="close-panel" aria-label="Fermer"><i data-i="x"></i></button>
+ </div>
+ <div class="scroll">
+ <div id="setup">
+  <section>
+   <h2>Comportement</h2>
+   <label class="select"><i data-i="activity"></i><select id="mode" aria-label="Contrôleur" disabled>
+    <option value="r29">Décision d’appui · R29</option>
+    <option value="r29-step">R29 · Pas demandé</option>
+    <option value="r28">Décision d’appui · R28</option>
+    <option value="recovery">Rattrapage · R26</option>
+    <option value="balance">Équilibre</option>
+    <option value="passive">Passif</option>
+   </select></label>
+   <p id="mode-note">Le mannequin tente de garder l’équilibre et peut décider de faire un pas.</p>
+   <div id="getup-panel" hidden>
+    <output id="getup-previous" hidden></output>
+    <output id="getup-result"></output>
+    <button id="getup-continue" class="primary" disabled>Continuer SLOW · 5 s</button>
+   </div>
+  </section>
+  <section id="protocol" hidden>
+   <h2>Déroulement</h2>
+   <ol id="milestones"></ol>
+   <button id="analyze-run" class="tint"><i data-i="chart-no-axes-combined"></i>Afficher les mesures</button>
+  </section>
+  <section id="perturb">
+   <h2>Perturbation <button data-open="force-info" class="subtle" aria-label="Aide sur les perturbations"><i data-i="info"></i></button></h2>
+   <div class="seg" role="group" aria-label="Type de perturbation">
+    <button data-action="push" aria-pressed="true"><i data-i="move-right"></i>Poussée</button>
+    <button data-action="pull" aria-pressed="false"><i data-i="move-left"></i>Traction</button>
+   </div>
+   <fieldset id="options" disabled>
+    <label class="line" for="target">Cible<select id="target"></select></label>
+    <label class="line" for="push-direction">Direction<select id="push-direction"><option value="forward">Avant (+X)</option><option value="backward">Arrière (−X)</option><option value="lateral">Gauche (+Y)</option><option value="right">Droite (−Y)</option><option value="up">Haut (+Z)</option></select></label>
+    <div class="range-line"><label for="intensity" id="intensity-label">Intensité</label><output id="magnitude" for="intensity"></output></div>
+    <input id="intensity" type="range" min="5" max="120" step="5" value="15">
+    <div class="range-line"><label for="duration" id="duration-label">Durée</label><output id="duration-value" for="duration"></output></div>
+    <input id="duration" type="range" min="50" max="600" step="25" value="150">
+    <button id="apply" class="tint"><i data-i="zap"></i><span id="apply-label">Appliquer la poussée</span></button>
+   </fieldset>
+   <p id="locked" hidden></p>
+  </section>
+  <section>
+   <h2>Visualisation<button class="subtle" data-open="layers" title="Toutes les couches" aria-label="Toutes les couches"><i data-i="settings-2"></i></button></h2>
+   <div id="quick-layers"></div>
+  </section>
+ </div>
+ <div id="analysis" hidden>
+  <section>
+   <h2>Courbes <button id="window" class="text-btn" aria-pressed="false">Dernières 6 s</button></h2>
+   <select id="field" aria-label="Mesure graphique"><option value="loads">Charges plantaires · N</option><option value="force">Force extérieure · N</option><option value="clear">Garde au sol · mm</option><option value="margin">Marges estimées · mm</option><option value="velocity">Vitesse du CdM · m/s</option><option value="tilt">Inclinaison du tronc · °</option></select>
+   <canvas id="plot" role="img"></canvas>
+   <p id="plot-note"></p>
+   <button class="tint" id="compare"><i data-i="git-compare-arrows"></i><span>Comparer deux essais</span></button>
+   <div id="reference" hidden></div>
+  </section>
+  <section>
+   <h2>Appuis et mouvement</h2>
+   <canvas id="map" role="img" aria-label="Contacts plantaires et centre de masse en vue de dessus"></canvas>
+   <div class="legend"><span>CdM</span><span>Pression</span><span>DCM estimée</span></div><dl id="values"></dl>
+   <details><summary>Couples articulaires · N·m</summary><div id="torques"></div></details>
+   <details><summary>Marqueurs observés</summary><div id="events"></div></details>
+   <p>Les images échantillonnées peuvent manquer un contact bref. Une marge estimée ne prédit pas à elle seule une chute.</p>
+  </section>
+ </div>
+ </div>
+</aside>
+<section id="transport" aria-label="Temps et lecture">
+ <div class="controls">
+   <button id="reset" title="Réinitialiser la simulation (R)" aria-label="Réinitialiser" disabled><i data-i="rotate-ccw"></i></button>
+   <button id="pause" aria-keyshortcuts="Space" class="primary" disabled><i data-i="play"></i><span>Démarrer</span></button>
+   <button id="step" title="Avancer d’une image (.)" aria-label="Avancer d’une image" disabled><i data-i="step-forward"></i></button>
+   <select id="speed" aria-label="Vitesse"><option value=".1">0,1×</option><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option></select>
+ </div>
+ <div id="clock"><output id="time">0,000</output> s</div>
+ <div id="history">
+   <div id="ruler"></div><div id="ticks"></div>
+   <input type="range" id="scrub" aria-label="Relire la trajectoire" min="0" max="1" step="any" value="0" disabled>
+ </div>
+ <button id="live" disabled>Direct</button>
+</section>
+</main>
+<footer><span class="engine"><i data-i="cpu"></i>MuJoCo 3.17.0</span><span>40,844 kg</span><span>16 corps</span><span>21 moteurs</span>
+ <b></b><span id="perf-label" hidden>Dernier relevé</span><span id="hz" title="Intégrations par seconde réelle">— Hz</span><span id="fps">— FPS</span><span id="rtf" title="Temps simulé / temps réel">— ×</span></footer>
+<div id="mobile-nav">
+ <button data-mobile="setup"><i data-i="sliders-horizontal"></i>Simulation</button>
+ <button data-mobile="analysis"><i data-i="chart-no-axes-combined"></i>Analyse</button>
+ <button data-open="layers"><i data-i="layers"></i>Couches</button>
 </div>
-<div id="error" class="error-banner" hidden role="alert"></div></section>
-<div class="readout">
- <section class="metrics"><div><span>TEMPS SIMULÉ</span><strong id="time">0,00 <small>s</small></strong></div><div><span>CONTACTS</span><strong id="contacts">0</strong></div><div><span>TRACTION</span><strong id="force">0 <small>N</small></strong></div></section>
- <section id="diagnostic" hidden aria-label="Diagnostic de simulation">
-  <div class="diagnostic-motion">
-   <h2 id="phase">En attente</h2>
-   <div class="load-split"><span id="share-left">G —</span><span class="load-track" id="load-track" hidden><span id="load-bar"></span></span><span id="share-right">D —</span></div>
-   <p>Part des forces verticales sous les pieds</p>
-   <p id="target-foot"></p>
-  </div>
-  <div class="diagnostic-vectors">
-   <h2>Repère mondial · X / Y / Z</h2>
-   <dl>
-    <div><dt>Centre de masse · mm</dt><dd id="com">—</dd></div>
-    <div><dt>Vitesse · mm/s</dt><dd id="velocity">—</dd></div>
-    <div><dt>Traction · N</dt><dd id="traction-vector">—</dd></div>
-   </dl>
-  </div>
-  <figure id="support-figure" hidden>
-   <svg viewBox="0 0 160 92" id="support-map" role="img" aria-label="Polygone des contacts chargés, vu du dessus. Le point orange indique le centre de masse projeté.">
-    <path d="M7 46H153M80 5V87" stroke="#bfd1c8" stroke-dasharray="3 3"/>
-    <path id="support-hull" fill="#b9dfcd" stroke="#256758" stroke-width="1.6"/>
-    <path id="support-points" stroke="#174f45" stroke-width="4" stroke-linecap="round"/>
-    <circle id="support-com" r="4" fill="#b25218" stroke="#fffdf7"/>
-    <text x="144" y="41">+X</text><text x="85" y="12">+Y</text>
-    <path id="map-scale" stroke="#36574a" stroke-width="1.2"/><text x="7" y="78">10 cm</text>
-   </svg>
-   <figcaption>Appuis et <b>centre de masse</b></figcaption>
-  </figure>
-  <div class="diagnostic-perf">
-   <h2>Performances <small id="sample-window"></small></h2>
-   <dl>
-    <div><dt>Affichage</dt><dd id="fps">—</dd></div>
-    <div><dt>Physique et commande</dt><dd id="physics-ms">—</dd></div>
-    <div><dt id="hz-label">Commande</dt><dd id="hz">—</dd></div>
-    <div><dt>Temps simulé / réel</dt><dd id="ratio">—</dd></div>
-   </dl>
-  </div>
- </section>
-</div>
-</main><footer>Simulation expérimentale. Le mannequin peut chuter. L’essai GetUp utilise un départ connu.</footer><script type="module" src="app.js"></script></body></html>
+<dialog id="library">
+ <h1>Scénarios</h1>
+ <p id="restart-tip">Les essais démarrent dès la sélection. La traction intervient après 10 s de station, puis le ressort est relâché après 3,8 s, sauf lâcher précoce.</p>
+ <div id="choices">
+  <button id="decide"><i data-i="footprints"></i><span>R29 · Automatique<small>Main gauche · cible à 33 cm</small></span><em>16 s</em></button>
+  <button id="step-test"><i data-i="route"></i><span>R29 · Pas demandé<small>Même cible de 33 cm, préparation du pas</small></span><em>16 s</em></button>
+  <button id="trial"><i data-i="move-right"></i><span>R26 · Rattrapage<small>Main gauche · cible à 25 cm</small></span><em>16 s</em></button>
+  <button id="release-test"><i data-i="timer"></i><span>R29 · Lâcher précoce<small>Pas demandé, lâcher dès 2,2 s</small></span><em>16 s</em></button>
+  <button id="push"><i data-i="zap"></i><span>Impulsion au torse<small>Contrôleur courant · +110 N en X et +25 N en Z</small></span><em>60 ms</em></button>
+  <button id="getup-start"><i data-i="person-standing"></i><span>GetUp · Départ connu<small>Remplace la pose et les vitesses par l’entrée enregistrée. Suite SLOW sur réception calme.</small></span><em>14,25 s</em></button>
+ </div>
+ <p id="reset-note" hidden>Réinitialisez la simulation pour lancer un scénario depuis sa pose de départ. Le dernier essai restera disponible pour comparaison.</p>
+ <button id="new-run" hidden class="primary">Réinitialiser et choisir</button>
+ <details><summary>Portée de GetUp</summary><p>Récupération des genoux validée sur le scénario testé. Transfert de poids et pas non validés dans cet essai. Son optimiseur hors ligne n’est pas utilisable en temps réel. L’échec historique af04325 reste consigné.</p></details>
+</dialog>
+<dialog id="layers"><h1>Couches visuelles</h1><p>Les forces mesurées sont tracées en continu. Les repères estimés sont en pointillés.</p><div id="all-layers"></div><button id="clear" class="outline">Masquer toutes les couches</button></dialog>
+<dialog id="force-info"><h1>Appliquer un effort</h1>
+ <p>La poussée applique une force constante au centre du corps choisi pendant la durée indiquée. Elle lance aussi la simulation.</p>
+ <p>La traction déplace la cible d’un ressort en 0,5 s, puis la maintient jusqu’au lâcher. Le déplacement indiqué ne garantit ni la position de la main ni la force délivrée. Le ressort est limité à 180 N.</p>
+ <p>Les directions sont fixes dans le monde. Pour étudier l’équilibre, attendez que les deux pieds soient chargés et le corps stabilisé.</p></dialog>
+<dialog id="exports"><h1>Exporter l’essai</h1><p id="extent"></p>
+ <button class="outline" id="png"><i data-i="camera"></i>Vue actuelle · PNG</button>
+ <button class="primary" id="csv"><i data-i="table-2"></i>Mesures et poses · CSV</button>
+ <p>L’export contient les images échantillonnées de la simulation courante. Une relecture ne relance aucun calcul physique.</p>
+</dialog>
+<dialog id="guide"><h1>Prendre en main le laboratoire</h1>
+ <p>Le mannequin part au-dessus du sol. Démarrez pour observer la première prise de charge. Glissez un membre pour le tirer. Pour interrompre la prise, relâchez-le ou appuyez sur Échap.</p>
+ <p>Glissez le fond pour tourner, utilisez Maj et glissez pour déplacer la vue, ou pincez à deux doigts pour zoomer et déplacer.</p>
+ <p>Pour comparer deux stratégies, lancez un scénario R29, réinitialisez et lancez l’autre. Dans Analyse, choisissez « Comparer deux essais ». Les courbes se superposent en secondes simulées. En relecture, le contour rose montre la prise précédente.</p>
+ <dl><dt>Lecture ou pause</dt><dd>Espace</dd><dt>Image suivante</dt><dd>.</dd><dt>Réinitialiser</dt><dd>R</dd><dt>Scénarios</dt><dd>S</dd><dt>Analyse</dt><dd>A</dd><dt>Couches</dt><dd>L</dd><dt>Capsules physiques</dt><dd>G</dd><dt>Masquer l’inspecteur</dt><dd>F</dd><dt>Déplacer le cadre</dt><dd>Maj + flèches</dd><dt>Tourner</dt><dd>Flèches</dd><dt>Zoom</dt><dd>+ / −</dd><dt>Recentrer</dt><dd>0</dd></dl>
+ <p>Les charges résolues d’au moins 3 N déterminent l’étiquette d’appui. La phase décrit la commande. Les prévisions R29 à 100 ms et la DCM restent des estimations.</p>
+ <p><a href="credits.txt" target="_blank" rel="noopener">Sources et licences</a></p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body></html>

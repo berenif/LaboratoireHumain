@@ -1,3 +1,4 @@
+import {buildStudio} from './studio-assets.mjs';
 import {mkdir,copyFile,readFile,writeFile,link,rename} from 'node:fs/promises';
 import {constants} from 'node:fs';
 // Only the opt-in controllers listed below enter the local browser build.
@@ -42,4 +43,5 @@ for(const [source,name] of [
  }
  if(!(await readFile(source)).equals(await readFile(destination)))throw Error('Stale build asset; preserve and replace explicitly: '+destination);
 }
+await buildStudio(out);
 console.log('MuJoCo + known-entry GetUp built: web/dist (same-origin assets, no runtime downloads)');

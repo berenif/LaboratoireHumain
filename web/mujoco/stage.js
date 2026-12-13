@@ -1,0 +1,483 @@
+// Studio Z-up. The renderer is a read-only consumer of sampled world transforms.
+// Each rigid segment is a single indexed mesh. No interpolated pose or IK.
+import * as THREE from './vendor/three.module.min.js';
+
+const TAU=2*Math.PI;
+const V=(...xyz)=>new THREE.Vector3(...xyz);
+const ZERO=[0,0,0], Z=[0,0,1];
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const blue=0x2353cf, black=0x192539, steel=0x8190a8, ice=0xe1eafa, navy=0x0c2870;
+
+class Shell {
+  positions=[];
+  tints=[];
+  indices=[];
+
+  // Lathe in millimetres. Each profile row describes height, two radii,
+  // optional offset along local X, and occlusion at an overlapping seam.
+  loft(color,profile,origin=ZERO,axis=Z,sides=24,exponent=1){
+    const W=V(...axis).normalize();
+    const U=(Math.abs(W.x)>.95?V(0,1,0):V(1,0,0)).projectOnPlane(W).normalize();
+    const B=V().crossVectors(W,U);
+    const pow=x=>Math.sign(x)*Math.abs(x)**exponent;
+    const c=[color>>16,(color>>8)&255,color&255];
+    let row=0;
+    for(const [z,rx,ry=rx,off=0,ao=1] of profile){
+      const base=this.positions.length/3;
+      for(let j=0;j<sides;j++){
+        const a=TAU*j/sides,x=off+rx*pow(Math.cos(a)),y=ry*pow(Math.sin(a));
+        this.positions.push((origin[0]+W.x*z+U.x*x+B.x*y)/1000,
+          (origin[1]+W.y*z+U.y*x+B.y*y)/1000,(origin[2]+W.z*z+U.z*x+B.z*y)/1000);
+        this.tints.push(c[0]*ao/255,c[1]*ao/255,c[2]*ao/255);
+        if(row){
+          const i=base+j,k=base+(j+1)%sides;
+          this.indices.push(i-sides,k-sides,i,k-sides,k,i);
+        }
+      }
+      row++;
+    }
+  }
+  band(color,o,axis,r,lo,hi){
+    const d=Math.min(2,(hi-lo)/3);
+    this.loft(color,[[lo,0],[lo,r-d],[lo+d,r],[hi-d,r],[hi,r-d],[hi,0]],o,axis,14);
+  }
+  capsule(color,a,b,r){
+    const dir=V(...b).sub(V(...a)),l=dir.length(),rows=[];
+    const arcs=r<5?2:5;
+    for(let i=-arcs;i<=arcs;i++){
+      const angle=Math.PI*i/(2*arcs);
+      rows.push([(i>0?l:0)+r*Math.sin(angle),r*Math.cos(angle)]);
+      if(i===0&&l)rows.push([l,r]);
+    }
+    this.loft(color,rows,a,l?dir.toArray():Z,r<5?8:l?24:16);
+  }
+  hinge(o,axis,r){
+    this.capsule(black,o,o,r);
+    for(const s of [-1,1]){
+      const ax=axis.map(v=>s*v);
+      this.band(steel,o,ax,.71*r,.62*r,.92*r);
+      this.band(black,o,ax,.58*r,.9*r,1.01*r);
+      this.band(ice,o,ax,.22*r,r,1.05*r);
+    }
+  }
+  bake(){
+    const geo=new THREE.BufferGeometry();
+    geo.setIndex(this.indices);
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(this.positions,3));
+    geo.setAttribute('tint',new THREE.Float32BufferAttribute(this.tints,3));
+    geo.computeVertexNormals();
+    return geo;
+  }
+}
+
+// Cosmetic shell dimensions are local to the corresponding MJCF rigid frame.
+// Side-specific axes follow the two elbow, knee and ankle joint orientations.
+function shell(id){
+  const m=new Shell(),s=id<=7||id===11||id===12||id===13?-1:1;
+  const side=[0,s,0];
+  switch(id){
+    case 1:
+      m.band(black,ZERO,Z,42,37,126);
+      m.band(steel,ZERO,Z,44,86,96);
+      m.band(black,ZERO,Z,52,-206,-138);
+      m.loft(blue,[[-179,0],[-177,50,91,-7,.6],[-160,61,103,-7,.9],
+        [-104,66,117,-5],[-10,84,150,0],[22,81,161,0],[44,73,159],
+        [60,64,127],[74,47,63],[76,0]],ZERO,Z,32,.81);
+      m.loft(ice,[[-157,60,106,-7],[-150,61,108,-6]],ZERO,Z,32,.81);
+      // Small registration mark, matching the LH monogram on the toolbar.
+      for(const [a,b] of [
+        [[-13,6],[-13,-20]],[[-13,-20],[1,-20]],[[1,6],[1,-5]],
+        [[1,-5],[13,-5]],[[13,6],[13,-20]],[[1,-13],[1,-13]]
+      ])m.capsule(ice,[84,...a],[84,...b],3);
+      break;
+    case 2:
+      m.loft(blue,[[-104,0],[-101,37,39,19,.58],[-83,58,56,12],[-40,81,81,4],
+        [6,91,88],[40,85,81,-2],[67,66,64,-4],[83,45,43,-5],[92,21,21,-4],[93,0]],ZERO,Z,32,.90);
+      m.loft(black,[[-39,20,47,42],[-24,47,78,43],[0,52,80,42],[13,50,72,41],[15,26,54,32]],ZERO,Z,32,.68);
+      m.loft(ice,[[13,47,68,43],[18,46,68,43]],ZERO,Z,32,.7);
+      for(const j of [-1,1]){
+        m.band(steel,[0,0,-12],[0,j,0],27,74,89);
+        m.band(navy,[0,0,-12],[0,j,0],20,88,92);
+      }
+      break;
+    case 3:
+      m.loft(black,[[-120,42,68],[-92,51,84],[-40,55,93],[65,52,88],[94,48,68]]);
+      for(const z of [-75,-55,45,66])
+        m.loft(steel,[[z,54,90],[z+5,55,93],[z+8,55,90]]);
+      m.loft(blue,[[-53,43,78,0,.4],[-44,58,105,0,.7],[-18,65,112],[21,66,111],[39,58,104],[50,44,78,0,.5]],ZERO,Z,24,.82);
+      break;
+    case 4:
+      m.loft(blue,[[-91,13,51,-13,.48],[-72,61,102,-14,.72],[-30,84,137,-13],
+        [5,86,148,-11],[51,72,137,-9],[66,67,113,-7],[69,53,87,-6]],ZERO,Z,32,.84);
+      m.loft(black,[[48,74,138,-10],[64,72,134,-9],[76,63,106,-6]],ZERO,Z,32,.84);
+      break;
+    case 5: case 8:
+      m.hinge(ZERO,side,61);
+      m.loft(blue,[[-356,27,27,0,.4],[-340,47,49,1,.75],[-302,51,52,4],[-183,61,59,3],
+        [-96,67,62,-4],[-67,64,60,-4,.83],[-43,51,49,-2,.5],[-42,0]], [0,-5*s,0],Z,24,.84);
+      m.loft(ice,[[-321,50,51,3],[-314,51,52,3]],[0,-5*s,0],Z,24,.84);
+      break;
+    case 6: case 9:
+      m.hinge([0,0,20],side,52);
+      m.band(black,ZERO,Z,29,-348,-271);
+      m.loft(blue,[[-297,22,22,0,.42],[-277,34,32,1,.8],[-193,44,42,-5],
+        [-108,50,51,-8],[-70,51,53,-7],[-39,46,47,0,.95],[-21,37,37,0,.62],[-19,0]],ZERO,Z,24,.86);
+      m.band(steel,ZERO,Z,33,-305,-293);
+      m.band(ice,ZERO,Z,37,-274,-267);
+      break;
+    case 7: case 10:
+      m.hinge([0,0,54],side,36);
+      m.band(black,ZERO,Z,28,12,66);
+      // Both load-bearing soles retain the exact radii and endpoints.
+      m.capsule(black,[-70,20*s,0],[140,40*s,0],27);
+      m.capsule(black,[-70,0,0],[140,-20*s,0],27);
+      m.loft(blue,[[5,116,39,33],[17,112,42,31],[29,84,39,12],[43,54,36,0],[45,0]], [0,10*s,0],Z,28,.76);
+      break;
+    case 11: case 14: {
+      const arm=[1,s,-1];
+      m.hinge(ZERO,side,56);
+      m.loft(blue,[[29,0],[39,39,39,0,.55],[69,49],[116,48],[214,38],[258,34],[269,28,28,0,.61],[274,0]],ZERO,arm,24,.87);
+      m.band(ice,ZERO,arm,38,227,235);
+      break;
+    }
+    case 12: case 15: {
+      const forearm=[1,-s,1];
+      m.hinge(ZERO,[0,-1,-s],41);
+      m.loft(blue,[[23,0],[31,34,34,0,.62],[59,42],[107,41],[221,31],[249,28],[255,21,21,0,.56],[257,0]],ZERO,forearm,24,.85);
+      m.band(black,ZERO,forearm,25,244,296);
+      m.band(ice,ZERO,forearm,30,249,258);
+      break;
+    }
+    case 13: case 16:
+      m.capsule(blue,ZERO,ZERO,41);
+      m.band(black,ZERO,side,22,32,40);
+      m.band(ice,ZERO,side,12,39,42);
+      break;
+  }
+  return m.bake();
+}
+
+
+// The collision view is generated once from MuJoCo's actual capsule endpoints,
+// transformed back into local body axes. The geometry is invariant during a run.
+function collision(frame,id){
+  const m=new Shell(),k=id*9;
+  const local=p=>{
+    const d=p.map((v,i)=>v-frame.xpos[3*id+i]),r=frame.xmat;
+    return [0,1,2].map(j=>1000*(d[0]*r[k+j]+d[1]*r[k+3+j]+d[2]*r[k+6+j]));
+  };
+  for(const g of frame.geometries) if(g.body===id)
+    m.capsule(id===7||id===10?black:blue,local(g.a),local(g.b),g.radius*1000);
+  return m.bake();
+}
+
+// Studio light rig, camera-relative in view space. tint is authored in display
+// values. The large softboxes and edge light are analytical, no environment map.
+const vertexShader=`
+  attribute vec3 tint;
+  varying vec3 n;
+  varying vec3 c;
+  varying vec3 eye;
+  void main(){
+    vec4 p=modelViewMatrix*vec4(position,1.0);
+    eye=-p.xyz;
+    n=normalMatrix*normal;
+    c=tint;
+    gl_Position=projectionMatrix*p;
+  }
+`;
+const fragmentShader=`
+  uniform float focus;
+  varying vec3 n;
+  varying vec3 c;
+  varying vec3 eye;
+  void main(){
+    vec3 N=normalize(n),V=normalize(eye);
+    vec3 R=reflect(-V,N);
+    float edge=pow(max(0.,1.0-abs(dot(N,V))),3.0);
+    float key=clamp(dot(N,vec3(-.57,.79,.38)),0.0,1.0);
+    float rim=max(dot(N,vec3(.85,.28,-.48)),0.0);
+    float broad=pow(max(0.0,dot(R,vec3(-.69,.67,.27))),5.0);
+    float strip=pow(max(0.0,dot(R,vec3(.87,.41,-.27))),14.0);
+    float sheen=smoothstep(.70,.77,R.y)*(1.0-smoothstep(.83,.95,R.y))*.18;
+    vec3 base=c;
+    if(focus==1.0) base=mix(c,vec3(.14,.80,.99),.65);
+    if(focus==2.0) base=mix(c,vec3(1.,.51,.10),.77);
+    vec3 color=base*(.49+.62*key+.15*N.y+.18*rim)+vec3(.01,.015,.04);
+    color+=vec3(.46,.51,.58)*(broad*.8+strip*.77+sheen+edge*.55);
+    color+=vec3(.27,.40,.56)*pow(rim,2.0);
+    color+=vec3(.08,.10,.13)*max(0.,-N.y);
+    gl_FragColor=vec4(color,1.);
+  }
+`;
+
+function rig(){
+  const target=document.createElement('canvas');
+  const gl=target.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'low-power'});
+  if(!gl)return null;
+  const renderer=new THREE.WebGLRenderer({canvas:target,context:gl,alpha:true,antialias:false});
+  renderer.setClearColor(0,0);
+  const scene=new THREE.Scene();
+  const segments=Array.from({length:16},(_,i)=>{
+    const mesh=new THREE.Mesh(shell(i+1),new THREE.ShaderMaterial({
+      vertexShader,fragmentShader,uniforms:{focus:{value:0}}
+    }));
+    mesh.matrixAutoUpdate=false;
+    mesh.userData.shell=mesh.geometry;
+    scene.add(mesh);
+    return mesh;
+  });
+  const camera=new THREE.PerspectiveCamera(26,1,.05,60);
+  camera.up.set(0,0,1);
+  // Crop the WebGL framebuffer to the moving subject, keeping the expensive
+  // antialiasing local to it even on a large display or a software GPU.
+  return {renderer,scene,segments,camera,target,gl};
+}
+
+function drawRig(rig,stage,frame,{raw,hover,selected}){
+  const {target,camera,renderer,scene,segments}=rig;
+  const {w,h,eye,center,ctx,focal}=stage;
+  const r=frame.xmat,p=frame.xpos;
+  let minX=w,minY=h,maxX=0,maxY=0;
+  for(const g of frame.geometries)for(const xyz of [g.a,g.b]){
+    const {x,y,scale}=stage.project(xyz),rad=(g.radius+.055)*scale*1.14;
+    minX=Math.min(minX,x-rad); minY=Math.min(minY,y-rad);
+    maxX=Math.max(maxX,x+rad); maxY=Math.max(maxY,y+rad);
+  }
+  minX=Math.floor(Math.max(minX,0));minY=Math.floor(Math.max(minY,0));
+  const width=Math.ceil(Math.min(maxX,w)-minX),height=Math.ceil(Math.min(maxY,h)-minY);
+  if(width<=0||height<=0)return;
+  // Bucket the backing resolution to avoid allocating a new depth buffer
+  // for every small motion. View offsets stay in unrounded CSS coordinates.
+  const scale=Math.min(2,Math.sqrt(590000/(width*height)));
+  const bw=Math.ceil(width*scale/96)*96,bh=Math.ceil(height*scale/96)*96;
+  if(target.width!==bw||target.height!==bh)renderer.setSize(bw,bh,false);
+  camera.position.fromArray(eye);
+  camera.lookAt(...center);
+  camera.fov=Math.atan(h/(2*focal))*360/Math.PI;
+  camera.setViewOffset(w,h,minX,minY,bw/scale,bh/scale);
+  for(let i=1;i<=16;i++){
+    const m=segments[i-1],k=9*i,t=3*i;
+    m.geometry=raw?(m.userData.raw??=collision(frame,i)):m.userData.shell;
+    m.material.uniforms.focus.value=selected===i?2:hover===i?1:0;
+    m.matrix.set(r[k],r[k+1],r[k+2],p[t],r[k+3],r[k+4],r[k+5],p[t+1],
+      r[k+6],r[k+7],r[k+8],p[t+2],0,0,0,1);
+    m.matrixWorldNeedsUpdate=true;
+  }
+  renderer.render(scene,camera);
+  ctx.drawImage(target,minX,minY,bw/scale,bh/scale);
+}
+
+// Same camera and actual capsules on devices without WebGL2, including
+// context loss. Painter order is an approximation in this fallback only.
+function drawCapsules(stage,frame,{hover,selected}){
+  const {ctx}=stage;
+  const parts=frame.geometries.map(g=>{
+    const a=stage.project(g.a),b=stage.project(g.b);
+    return {a,b,id:g.body,r:g.radius*(a.scale+b.scale)*.5,d:a.depth+b.depth};
+  }).sort((a,b)=>b.d-a.d);
+  ctx.lineCap='round';
+  for(const {a,b,id,r} of parts){
+    const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+    const ux=len?dy/len:1,uy=len?-dx/len:0;
+    const g=ctx.createLinearGradient(a.x-ux*r,a.y-uy*r,a.x+ux*r,a.y+uy*r);
+    const colors=id===selected?['#aa4800','#ff9338','#ffd9a8']:
+      id===hover?['#0063a2','#00a4de','#b9efff']:
+      id===7||id===10?['#142039','#394763','#8d9bb4']:['#102d79','#2353cf','#7eacff'];
+    for(const [t,i] of [[0,0],[.4,1],[.78,2],[1,1]])g.addColorStop(t,colors[i]);
+    ctx.strokeStyle=g;ctx.lineWidth=r*2;ctx.beginPath();
+    ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+.001,b.y);ctx.stroke();
+  }
+}
+
+
+// Project straight grid lines onto a static offscreen layer. The scale of the
+// minor grid is 25 cm. The two circular rules are printed on z=0, not geometry.
+function backdrop(stage,grid){
+  const {w,h,canvas}=stage;
+  const layer=stage.floor;
+  if(layer.width!==canvas.width||layer.height!==canvas.height){
+    layer.width=canvas.width;layer.height=canvas.height;
+  }
+  const ctx=layer.getContext('2d');
+  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+  ctx.globalAlpha=1;
+  const grad=ctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,'#e6ecf4');grad.addColorStop(.38,'#f1f5fa');grad.addColorStop(1,'#dbe4f0');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+  const sky=ctx.createRadialGradient(w*.5,h*.47,0,w*.5,h*.47,h*.8);
+  sky.addColorStop(0,'rgba(255,255,255,.62)');sky.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+  if(!grid)return layer;
+  const origin=stage.project([0,0,0]);
+  const fog=ctx.createRadialGradient(origin.x,origin.y,0,origin.x,origin.y,Math.max(h*.7,w*.52));
+  fog.addColorStop(0,'rgba(79,106,142,.31)');
+  fog.addColorStop(.82,'rgba(79,106,142,.12)');
+  fog.addColorStop(1,'rgba(79,106,142,.06)');
+  ctx.strokeStyle=fog;
+  const {eye,back}=stage;
+  for(let i=-40;i<=40;i++)for(let axis=0;axis<2;axis++){
+    const u=i*.25;
+    const start=axis?[u,-35,0]:[-35,u,0],end=axis?[u,35,0]:[35,u,0];
+    const d0=dot(eye,back)-dot(start,back),d1=dot(eye,back)-dot(end,back);
+    if(Math.max(d0,d1)<.25)continue;
+    if(d0<.25)start[axis]=end[axis]-70*(d1-.25)/(d1-d0);
+    if(d1<.25)end[axis]=start[axis]+70*(d0-.25)/(d0-d1);
+    const a=stage.project(start),b=stage.project(end);
+    ctx.globalAlpha=Math.min(1,1.3/(1+Math.abs(u)*.42));
+    if(Math.min(a.y,b.y)>(h+1)||Math.max(a.y,b.y)<-1)continue;
+    ctx.lineWidth=i===0?1.1:i%4===0?.85:.56;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  // Haze at grazing angles makes the horizon disappear into the wall.
+  const horizon=h*.5-stage.focal*Math.tan(stage.pitch);
+  if(horizon+h*.65>0){
+    const haze=ctx.createLinearGradient(0,horizon,0,horizon+h*.65);
+    haze.addColorStop(0,'#f1f5fa');haze.addColorStop(.15,'rgba(241,245,250,.92)');
+    haze.addColorStop(1,'rgba(241,245,250,0)');
+    ctx.fillStyle=haze;ctx.fillRect(0,0,w,h);
+  }
+  const polar=(r,a)=>stage.project([r*Math.cos(a),r*Math.sin(a),0]);
+  for(const radius of [.71,.81]){
+    ctx.beginPath();
+    for(let i=0;i<=240;i++){
+      const p=polar(radius,TAU*i/240);ctx.lineTo(p.x,p.y);
+    }
+    ctx.lineWidth=radius>.75?1.1:.7;
+    ctx.strokeStyle='rgba(77,107,153,.42)';ctx.stroke();
+    if(radius>.75){
+      ctx.fillStyle='rgba(210,223,246,.13)';ctx.fill();
+    }
+  }
+  ctx.strokeStyle='rgba(68,95,142,.53)';
+  for(let i=0;i<120;i++){
+    const a=i*TAU/120,r=polar(i%10===0?.72:i%5===0?.75:.775,a),t=polar(.8,a);
+    ctx.lineWidth=i%10===0?1.6:.8;
+    ctx.beginPath();ctx.moveTo(r.x,r.y);ctx.lineTo(t.x,t.y);ctx.stroke();
+  }
+  return layer;
+}
+
+function penumbra(){
+  const stamp=document.createElement('canvas');stamp.width=stamp.height=128;
+  const c=stamp.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);
+  for(let i=0;i<=16;i++)g.addColorStop(i/16,'rgba(24,46,87,'+Math.max(0,Math.exp(-5*(i/16)**2)-.007)+')');
+  c.fillStyle=g;c.fillRect(0,0,128,128);
+  return stamp;
+}
+
+function shadows(stage,frame){
+  const {ctx,stamp}=stage;
+  ctx.save();
+  for(const {a,b,radius} of frame.geometries){
+    for(let i=0;i<3;i++){
+      const t=i*.5,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
+      const z=Math.max(0,a[2]+(b[2]-a[2])*t-radius);
+      for(const directional of [true,false]){
+        if(!directional&&z>.45)continue;
+        if(directional&&i!==1)continue;
+        const p=stage.project([x+(directional ? .39*z:0),y+(directional ? .34*z:0),0]);
+        const rx=p.scale*(directional ? .21+.3*z:2.9*radius+.35*z);
+        const ry=rx*Math.min(1,Math.max(.06,stage.eye[2]/p.depth));
+        ctx.globalAlpha=directional ? .165/(1+2*z):.55/(1+65*z);
+        ctx.drawImage(stamp,p.x-rx,p.y-ry,2*rx,2*ry);
+      }
+    }
+  }
+  ctx.restore();
+}
+
+export class Stage {
+  constructor(canvas){
+    this.canvas=canvas;
+    this.ctx=canvas.getContext('2d',{alpha:false});
+    this.floor=document.createElement('canvas');
+    this.stamp=penumbra();
+    try { this.rig=rig(); }
+    catch(error){
+      console.warn('WebGL indisponible, projection des capsules en 2D.',error);
+      this.rig=null;
+    }
+    this.reset();
+  }
+  get camera(){return {yaw:this.yaw,pitch:this.pitch,zoom:this.zoom,pan:[...this.shift]};}
+  get right(){return [Math.cos(this.yaw),Math.sin(this.yaw),0];}
+  get up(){
+    const t=-Math.sin(this.pitch);
+    return [t*Math.sin(this.yaw),-t*Math.cos(this.yaw),Math.cos(this.pitch)];
+  }
+  get backend(){return this.rig&&!this.rig.gl.isContextLost()?'WebGL2':'Canvas 2D';}
+  reset(view='iso'){
+    this.yaw=view==='front'?Math.PI/2:view==='iso' ? .94 : view==='left' ? Math.PI : 0;
+    this.pitch=view==='top'?Math.PI/2-.0001:view==='iso' ? .185:.045;
+    this.zoom=1;
+    this.shift=[0,0,0];
+    this.background=null;
+  }
+  orbit(dx,dy){
+    this.yaw+=dx*.008;
+    this.pitch=clamp(this.pitch+dy*.006,.015,Math.PI/2-.0001);
+    this.background=null;
+  }
+  pan(dx,dy){
+    const right=this.right,up=this.up,k=5/(this.focal||1);
+    this.shift=this.shift.map((v,i)=>clamp(v+k*(dy*up[i]-dx*right[i]),-2,2));
+    this.background=null;
+  }
+  magnify(factor){
+    this.zoom=clamp(this.zoom*factor,.45,4);
+    this.background=null;
+  }
+  project(p){
+    const x=p[0]-this.center[0],y=p[1]-this.center[1],z=p[2]-this.center[2];
+    const depth=5-(this.back[0]*x+this.back[1]*y+this.back[2]*z);
+    const scale=this.focal/Math.max(.2,depth);
+    return {x:this.w*.5+scale*(this.u[0]*x+this.u[1]*y),
+      y:this.h*.5-scale*(this.v[0]*x+this.v[1]*y+this.v[2]*z),depth,scale};
+  }
+  render(frame,options={}){
+    const {canvas,ctx}=this;
+    const w=canvas.clientWidth,h=canvas.clientHeight,grid=options.grid!==false;
+    if(!w||!h||!frame)return;
+    const ratio=Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)));
+    const width=Math.round(w*ratio),height=Math.round(h*ratio);
+    if(canvas.width!==width||canvas.height!==height){
+      canvas.width=width;canvas.height=height;
+      ctx.setTransform(width/w,0,0,height/h,0,0);
+      this.background=null;
+    }
+    this.w=w;this.h=h;
+    this.u=this.right;this.v=this.up;
+    const cp=Math.cos(this.pitch);
+    this.back=[cp*this.u[1],-cp*this.u[0],Math.sin(this.pitch)];
+    // Keep the grid still during quiet stance. Outside the central zone,
+    // follow the mass and fit all projected endpoints (also in replay).
+    // Manual pan/zoom are offsets from this framing, never pose changes.
+    const [cx,cy,cz]=frame.com,drift=Math.hypot(cx,cy);
+    const follow=drift>.25?1-.25/drift:0;
+    const center=[.055+follow*cx,follow*cy,.837-.67*Math.max(0,.68-cz)];
+    let focal=5*Math.min(h/2.245,w/1.26);
+    const du=dot(center,this.u),dv=dot(center,this.v),depth=5+dot(center,this.back);
+    for(const g of frame.geometries)for(const p of [g.a,g.b]){
+      const d=depth-dot(p,this.back);
+      focal=Math.min(focal,.425*w*d/(Math.abs(dot(p,this.u)-du)+g.radius),
+        .435*h*d/(Math.abs(dot(p,this.v)-dv)+g.radius));
+    }
+    this.center=center.map((v,i)=>v+this.shift[i]);
+    this.eye=this.center.map((v,i)=>v+5*this.back[i]);
+    this.focal=focal*this.zoom;
+    if(this.lastFocal!==this.focal||this.center.some((v,i)=>v!==this.lastCenter[i])){
+      this.background=null;
+      this.lastFocal=this.focal;
+      this.lastCenter=this.center;
+    }
+    if(!this.background||grid!==this.grid)this.background=backdrop(this,grid);
+    this.grid=grid;
+    ctx.drawImage(this.background,0,0,w,h);
+    shadows(this,frame);
+    if(this.backend==='WebGL2')drawRig(this.rig,this,frame,options);
+    else drawCapsules(this,frame,options);
+  }
+}

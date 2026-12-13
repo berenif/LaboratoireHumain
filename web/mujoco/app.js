@@ -1,407 +1,443 @@
-// Capsule projection and painter ordering adapted from rust/browser/minimal/app.js.
-// Coordinates come exclusively from MuJoCo geom_xpos/geom_xmat; no pose animation.
-import {Physics,add,sub,mul} from './engine.js';
+// Seule cette boucle avance le monde. L'inspecteur et la scène lisent des échantillons.
+import {Physics,add,mul} from './engine.js';
 import {Recovery} from './recovery.js';
 import {AdaptiveRecovery} from './r28.js';
 import {Decision} from './r29.js';
-const $=s=>document.querySelector(s),canvas=$('#simulation'),ctx=canvas.getContext('2d');
-const diagnostic=$('#diagnostic'),toggle=$('#diagnostic-toggle');
-let recovery=null,trial=null;
-const adaptive=()=>recovery instanceof AdaptiveRecovery||recovery instanceof Decision;
-function trialTick(){
- // Only move the target of the existing physical spring. No state restore.
- const n=physics.steps-trial.start;
- if(n===8000){
-  trial.point=physics.worldPoint(16,[0,0,0]);
-  physics.beginGrab(16,trial.point);
- }
- if(n>=8000&&n<11040){
-  const u=Math.min(1,(n-8000)/400);
-  physics.moveGrab(add(trial.point,[(trial.distance??.25)*(u*u*u*(10+u*(6*u-15))),0,0]));
- }
- if(n===11040)physics.release();
-}
-let getup=null,getupBusy=false,getupLoading=false,getupStarted=false,getupModule=null;
-let getupContinuationStarted=false;
-const loopback=['127.0.0.1','localhost','[::1]'].includes(location.hostname);
-const localGetup=document.documentElement.dataset.getup==='known-entry'||loopback&&new URLSearchParams(location.search).get('getup')==='local';
-const checkpointContinuation=loopback&&localGetup&&new URLSearchParams(location.search).get('continue')==='checkpoint';
-const getupAssets={assetBase:new URL('./getup-assets/',import.meta.url)};
-let physics=null,paused=true,failed=false,yaw=.65,pitch=.28,zoom=1,last=performance.now(),accumulator=0,pointer=null,parts=[];
-const vworld=p=>[p[0],p[2],-p[1]], fromView=p=>[p[0],-p[2],p[1]];
-function project(p){const center=getup&&physics?physics.data.subtree_com.slice(3,5):[0,0];const v=vworld([p[0]-center[0],p[1]-center[1],p[2]]),c=Math.cos(yaw),s=Math.sin(yaw),x=v[0]*c-v[2]*s,z=v[0]*s+v[2]*c,y=(v[1]-.75)*Math.cos(pitch)-z*Math.sin(pitch),depth=z*Math.cos(pitch)+(v[1]-.75)*Math.sin(pitch),scale=Math.min(canvas.width/(canvas.clientWidth<500?2.5:4),canvas.height/2.7)*zoom*5/Math.max(1,5+depth);return {x:canvas.width/2+x*scale,y:canvas.height*.53-y*scale,scale,depth};}
-function line(a,b,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
-function draw(){const ratio=Math.min(devicePixelRatio,2),w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}ctx.fillStyle='#e7e3d8';ctx.fillRect(0,0,w,h);ctx.lineCap='round';for(let i=-6;i<=6;i++){line(project([i*.5,-3,0]),project([i*.5,3,0]),'#c7c9bb',ratio);line(project([-3,i*.5,0]),project([3,i*.5,0]),'#c7c9bb',ratio);}parts=[];if(!physics)return;
- for(const g of physics.geometries()){const a=project(g.a),b=project(g.b);parts.push({...g,pa:a,pb:b,r:g.radius*(a.scale+b.scale)/2,depth:(a.depth+b.depth)/2});}
- // Soft floor marks locate the real body; no effect on physics.
- for(const p of parts){const a=project([p.a[0],p.a[1],.001]),b=project([p.b[0],p.b[1],.001]);line(a,b,'#8b998833',p.r*1.7);}
- parts.sort((a,b)=>b.depth-a.depth);for(const p of parts){const active=physics.grab?.body===p.body;line(p.pa,p.pb,'#31554e',p.r*2+2*ratio);const color=active?'#e6b471':p.name.includes('head')?'#d8cbb1':p.name.includes('foot')?'#6d9481':'#a0c8bb';line(p.pa,p.pb,color,p.r*2);if(Math.hypot(p.pa.x-p.pb.x,p.pa.y-p.pb.y)<.1){ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.pa.x,p.pa.y,p.r,0,Math.PI*2);ctx.fill();}}
- if(recovery&&!physics.grab&&!physics.fallen){
-  for(const p of parts.filter(p=>p.name.endsWith('_hand'))){
-   ctx.strokeStyle='#a8521d';ctx.lineWidth=1.5*ratio;
-   ctx.beginPath();ctx.arc(p.pa.x,p.pa.y,p.r+3*ratio,0,Math.PI*2);ctx.stroke();
-  }
- }
- if(physics.grab){const a=project(physics.worldPoint(physics.grab.body,physics.grab.local)),b=project(physics.grab.target);line(a,b,'#b96e39',2*ratio);ctx.strokeStyle='#b96e39';ctx.beginPath();ctx.arc(b.x,b.y,5*ratio,0,Math.PI*2);ctx.stroke();}
- if(toggle.checked&&recovery?.state)drawRecovery(recovery.state,ratio);
-}
+import {Recorder} from './recorder.js';
+import {Stage} from './stage.js';
+import {paintOverlay} from './overlay.js';
+import {attachPointer,projected,bodies} from './pointer.js';
+import {$,all,put,dec,icon,setup,toast,events,analyze,timeline,tab,closePanel,pressed,mobile} from './inspector.js';
 
-// Draw a plumb line from the measured COM and the applied traction vector.
-// The orange arrow is independent of the thin line to the pointer target.
-function drawRecovery({com,force},ratio){
- if(com){
-  const a=project(com),b=project([com[0],com[1],0]);
-  ctx.setLineDash([3*ratio,4*ratio]);line(a,b,'#964117',1.5*ratio);ctx.setLineDash([]);
-  for(const pt of [a,b]){
-   ctx.beginPath();ctx.arc(pt.x,pt.y,4*ratio,0,Math.PI*2);
-   ctx.fillStyle='#b25218';ctx.fill();ctx.strokeStyle='#fff9ec';ctx.stroke();
-  }
- }
- const grab=physics.grab;
- if(grab&&force){
-  const point=physics.worldPoint(grab.body,grab.local),a=project(point),b=project(add(point,mul(force,.007)));
-  const size=Math.hypot(b.x-a.x,b.y-a.y),angle=Math.atan2(b.y-a.y,b.x-a.x);
-  if(size<2*ratio)return;
-  line(a,b,'#a7460c',2.5*ratio);
-  for(const side of [-.5,.5]){
-   const length=Math.min(size/2,9*ratio);
-   line(b,{x:b.x-length*Math.cos(angle+side),y:b.y-length*Math.sin(angle+side)},'#a7460c',2.5*ratio);
-  }
- }
-}
-function statusText(){
- if(failed)return 'Simulation arrêtée';
- if(getupLoading)return 'Chargement GetUp…';
- if(getup){
-  const name=getup.continuation?'Suite SLOW':'Essai GetUp';
-  if(getup.done)return name+' · terminé en pause';
-  if(paused)return name+' · en pause';
-  if(getup.continuation)return 'Suite SLOW · observation';
-  return getup.phase==='passive-fall'?'Essai GetUp · chute passive':
-   getup.phase==='SLOW-moving'?'Essai GetUp · relevage':'Essai GetUp · réception';
- }
- if(paused)return physics.grab?'En pause · démarrez avant de tirer':adaptive()?'Décision d’appui · en pause':recovery?'Rattrapage · en pause':'En pause';
- if(trial&&physics.steps-trial.start<8000)return 'Station · traction à 10 s';
- if(recovery&&physics.grab&&pointer?.type==='grab'){
-  const cm=100*Math.hypot(...sub(physics.grab.target,pointer.start));
-  return recovery.state.phase+' · '+Math.round(cm)+' cm';
- }
- if(recovery)return physics.fallen?'Chute · commande relâchée':recovery.state?.phase||'Rattrapage · expérimental';
- if(physics.grab)return 'Membre saisi';
- if(physics.fallen)return 'Chute · commande relâchée';
- return physics.mode==='balance'?'Commande équilibre':'Passif';
-}
-
-// Wall-clock samples over active frames only. Keep the last complete window
-// while paused. The frame-rate denominator includes frame stalls, even when
-// the simulation accumulator caps the amount of time it can catch up.
-let perf=null,windowSample=null;
-function restartSample(){
- windowSample={frames:0,wall:0,sim:0,ms:0,calls:0};
-}
-function recordFrame(wall,sim,ms,calls){
- const s=windowSample;
- s.frames++;s.wall+=wall;s.sim+=sim;s.ms+=ms;s.calls+=calls;
- if(s.wall>=.5){
-  perf={fps:s.frames/s.wall,physicsMsPerFrame:s.ms/s.frames,hz:s.calls/s.wall,ratio:s.sim/s.wall};
-  restartSample();
- }
-}
-
-// Monotone chain on actual contact points in world XY. A point or segment
-// is kept as such; there is no invented footprint under an airborne foot.
-function supportHull(points){
- const sorted=[...points].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
- const unique=sorted.filter((p,i)=>!i||p[0]!==sorted[i-1][0]||p[1]!==sorted[i-1][1]);
- if(unique.length<3)return unique;
- function half(list){
-  const chain=[];
-  for(const p of list){
-   while(chain.length>=2){
-    const b=chain.at(-1),a=chain.at(-2);
-    if((b[0]-a[0])*(p[1]-a[1])>(b[1]-a[1])*(p[0]-a[0]))break;
-    chain.pop();
-   }
-   chain.push(p);
-  }
-  return chain.slice(0,-1);
- }
- return [...half(unique),...half(unique.reverse())];
-}
-function drawMap({com,points=[]}){
- const hull=supportHull(points),centroid=[0,1].map(i=>points.length?points.reduce((s,p)=>s+p[i],0)/points.length:com[i]);
- const extent=[...points,com],scale=Math.min(300,...extent.flatMap(p=>[
-  67/Math.abs(p[0]-centroid[0]),36/Math.abs(p[1]-centroid[1])
- ]));
- const x=p=>80+(p[0]-centroid[0])*scale,y=p=>46-(p[1]-centroid[1])*scale;
- $('#support-hull').setAttribute('d',hull.length>1?'M'+hull.map(p=>x(p)+' '+y(p)).join('L')+(hull.length>2?'Z':''):'');
- $('#support-points').setAttribute('d',points.map(p=>'M'+x(p)+' '+y(p)+'h0').join(' '));
- $('#support-com').setAttribute('cx',x(com));$('#support-com').setAttribute('cy',y(com));
- $('#map-scale').setAttribute('d','M7 82v3h'+(scale*.1)+'v-3');
-}
-function put(id,text){
- const el=$('#'+id);if(el.textContent!==text)el.textContent=text;
-}
-const decimal=(n,d=0)=>n.toFixed(d).replace('.',',');
-const vector=(v,scale=1)=>v?Array.from(v,x=>decimal(x*scale,scale===1?1:0)).join(' / '):'—';
-function refreshDiagnostic(){
- diagnostic.hidden=!toggle.checked;
- if(diagnostic.hidden)return;
- const state=recovery?.state,loads=physics.reactions.normalLoads;
- const left=loads[10]??0,right=loads[7]??0;
- const share=!loadsPanel.hidden&&left+right>0?Math.round(100*left/(left+right)):null;
- put('phase',state?.event||state?.phase||statusText());
- put('share-left',share===null?'G —':'G '+share+' %');
- put('share-right',share===null?'D —':'D '+(100-share)+' %');
- $('#load-track').hidden=share===null;
- if(share!==null)$('#load-bar').style.width=share+'%';
- put('target-foot',state?.support===7?'Porteur visé · droit':state?.support===10?'Porteur visé · gauche':'');
- put('com',vector(state?.com??physics.data.subtree_com.slice(3,6),1000));
- put('velocity',vector(state?.velocity??physics.balance?.velocity,1000));
- put('traction-vector',vector(physics.grab?state?.force:[0,0,0]));
- $('#support-figure').hidden=!state?.com;
- if(state?.com)drawMap(state);
- put('sample-window',paused?'· en pause':'');
- put('fps',perf?decimal(perf.fps,1)+' FPS':'—');
- put('physics-ms',perf?decimal(perf.physicsMsPerFrame,2)+' ms/image':'—');
- put('hz-label',getup?'Décisions GetUp':'Commande');
- put('hz',perf?decimal(perf.hz)+' Hz':'—');
- put('ratio',perf?decimal(perf.ratio,2)+' ×':'—');
-}
-toggle.onchange=()=>refresh();
-
-// Last solved ground reactions. A mode, a geometric contact or an unloaded
-// foot alone cannot establish balance, flight or a successful step.
-const loadsPanel=$('#foot-loads'),loadHint=$('#scene-hint');
-const leftLoad=$('#left-load'),rightLoad=$('#right-load'),support=$('#support');
-const forceLabel=f=>f>0&&f<3?'< 3 N':Math.round(f)+' N';
-function refreshLoads(){
- const {normalLoads:loads,atTime}=physics.reactions;
- const measured=atTime>0&&Number.isFinite(atTime);
- const available=measured&&!failed&&Object.values(loads).every(f=>Number.isFinite(f)&&f>=0);
- loadsPanel.hidden=!available;
- loadHint.hidden=measured||failed||getupLoading;
- if(!available)return;
- // Same 3 N display threshold and body IDs as the GetUp observer.
- const left=loads[10]??0,right=loads[7]??0;
- const other=Object.entries(loads).some(([id,f])=>id!=='7'&&id!=='10'&&f>=3);
- const label=other?'Autre appui':left>=3&&right>=3?'Deux pieds':
-  left>=3?'Pied gauche':right>=3?'Pied droit':'Pieds déchargés';
- const leftText=forceLabel(left),rightText=forceLabel(right);
- if(leftLoad.textContent!==leftText)leftLoad.textContent=leftText;
- if(rightLoad.textContent!==rightText)rightLoad.textContent=rightText;
- if(support.textContent!==label)support.textContent=label;
-}
-function refresh(){
- if(!physics)return;
- refreshGetup();
- refreshLoads();
- refreshDiagnostic();
- $('#recovery-tip').hidden=!recovery;
- $('#calibrated-tip').hidden=adaptive();
- $('#adaptive-tip').hidden=!adaptive();
- put('decision',adaptive() ? recovery.state?.decision||'' : '');
- $('#trial').disabled=!!trial||!!getup||failed||getupLoading||physics.data.time!==0||!paused;
- $('#decide').disabled=$('#step-test').disabled=$('#trial').disabled;
- const m=recovery?.state?.margin,q=recovery?.state?.reserve;
- $('#forecast').hidden=!(recovery instanceof Decision&&physics.grab&&Number.isFinite(m));
- if(!$('#forecast').hidden)put('forecast','À 100 ms · marge '+(m<=-1?'indéfinie':decimal(m*1000)+' mm')+' · réserve estimée '+decimal(q,1)+' N·m');
- $('#trial').textContent=trial?'Traction calibrée en cours':adaptive()?'Essai de référence R26 · 25 cm':'Essai de traction · 25 cm';
- $('#pause').textContent=paused?'Démarrer / reprendre':'Pause';
- const status=statusText();
- if($('#status').textContent!==status)$('#status').textContent=status;
- $('#time').textContent=physics.data.time.toFixed(2)+' s';
- $('#contacts').textContent=physics.data.ncon;
- $('#force').textContent=physics.lastForce.toFixed(0)+' N';
-}
-function fail(e){if(getup&&!getup.done)getup.finish('Erreur — arrêt de l’essai : '+String(e));failed=true;paused=true;physics?.release();$('#error').hidden=false;$('#error').textContent=String(e);refresh();}
-function release(){trial=null;if(pointer&&canvas.hasPointerCapture(pointer.id))canvas.releasePointerCapture(pointer.id);pointer=null;physics?.release();canvas.classList.remove('grabbing');}
-function xy(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height];}
-function hit(x,y){
- const front=[...parts].reverse();
- if(recovery){
-  // The hand and forearm can overlap. Use the nearest hand centre among
-  // actual sphere hits before applying the ordinary capsule hit tolerance.
-  const distance=p=>Math.hypot(x-p.pa.x,y-p.pa.y);
-  const hand=front.filter(p=>p.name.endsWith('_hand')&&distance(p)<=p.r)
-   .sort((a,b)=>distance(a)-distance(b))[0];
-  if(hand)return {p:hand,t:0};
- }
- for(const p of front){
-  const dx=p.pb.x-p.pa.x,dy=p.pb.y-p.pa.y;
-  const t=Math.max(0,Math.min(1,((x-p.pa.x)*dx+(y-p.pa.y)*dy)/(dx*dx+dy*dy||1)));
-  if(Math.hypot(x-p.pa.x-t*dx,y-p.pa.y-t*dy)<=p.r+5)return {p,t};
- }
- return null;
-}
-canvas.addEventListener('pointerdown',e=>{if(!physics||failed||getupLoading||trial||pointer||e.button>0)return;e.preventDefault();const [x,y]=xy(e),h=getup?null:hit(x,y);canvas.setPointerCapture(e.pointerId);canvas.classList.add('grabbing');if(h){const point=add(h.p.a,mul(sub(h.p.b,h.p.a),h.t));const toward=fromView([-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)]);const surface=recovery&&h.p.name.endsWith('_hand')?point:add(point,mul(toward,h.p.radius));physics.beginGrab(h.p.body,surface);pointer={id:e.pointerId,type:'grab',x,y,start:surface,scale:project(surface).scale};}else pointer={id:e.pointerId,type:'orbit',x,y};refresh();});
-canvas.addEventListener('pointermove',e=>{
- if(!pointer||e.pointerId!==pointer.id)return;
- const [x,y]=xy(e);
- if(pointer.type==='orbit'){
-  yaw+=(x-pointer.x)*.008;
-  pitch=Math.max(-.1,Math.min(1.1,pitch+(y-pointer.y)*.005));
-  pointer.x=x;pointer.y=y;
- }else{
-  const dx=(x-pointer.x)/pointer.scale,dy=-(y-pointer.y)/pointer.scale;
-  // Only R26 overrides the camera's right vector at its exact starting yaw.
-  const right=recovery&&!adaptive()&&yaw===.15?[1,0,0]:fromView([Math.cos(yaw),0,-Math.sin(yaw)]);
-  const up=fromView([-Math.sin(yaw)*Math.sin(pitch),Math.cos(pitch),-Math.cos(yaw)*Math.sin(pitch)]);
-  physics.moveGrab(add(pointer.start,add(mul(right,dx),mul(up,dy))));
- }
+const canvas=$('simulation'),stage=new Stage(canvas),getupAssets={assetBase:new URL('./getup-assets/',import.meta.url)};
+const checkpoint=['127.0.0.1','localhost','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('continue')==='checkpoint';
+let physics,recovery,getup,trial,pull,failed=false,busy=false,paused=true,finished=false;
+let rec=new Recorder(),previous=null,compare=false,replay=null,playing=false,mode='r29';
+let last=0,acc=0,speed=1,dirty=true,action='push',pendingFrame=false,auditStarted=false,auditContinued=false;
+let perf=null,stats=null;
+const invalidate=()=>{dirty=true};
+const layers=setup(invalidate);
+const shown=()=>replay===null?rec.frames.at(-1):rec.at(replay);
+const allowed=()=>physics&&!trial&&!pull&&!physics.push&&!getup&&!failed&&!busy&&replay===null&&!finished;
+const take=()=>rec.capture(physics,getup?(getup.continuation?'SLOW':'GetUp'):mode,recovery,getup);
+const title=(key=mode)=>[...$('mode').options].find(o=>o.value===key)?.textContent||key;
+const zoom=n=>{stage.magnify(n);invalidate()};
+const dragging=()=>pointer.dragging&&physics?.grab;
+const pointer=attachPointer(canvas,stage,{
+ frame:shown,redraw:invalidate,allowed,
+ select(id){if(allowed()&&(action==='push'||id===13||id===16))$('target').value=id},
+ camera(){ $('view').value='free' },
+ grab(id,local){const p=physics.worldPoint(id,local);physics.beginGrab(id,p);return p},
+ move(p,moved){if(!physics?.grab)return;physics.moveGrab(p);if(moved&&paused)run()},
+ release(){if(physics&&!trial&&!pull)physics.release()}
 });
-for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{if(trial)return;pointer=null;physics?.release();canvas.classList.remove('grabbing');refresh();});
-canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(2.5,zoom*Math.exp(-e.deltaY*.001)));},{passive:false});
-function resetCamera(){yaw=adaptive() ? 0 : recovery ? .15 : .65;pitch=.28;zoom=1;}
-function leaveRecovery(){
- if(recovery){recovery.dispose();recovery=null;resetCamera();}
- perf=null;restartSample();
+
+function resetStats(){
+ stats={frames:0,wall:0,steps:0,cost:0,sim:0};last=performance.now();acc=0;
 }
-function setCommand(reset=false){
- const mode=$('#mode').value;
- leaveRecovery();
+function sampleStats(wall,ms,n,t){
+ const s=stats;
+ s.frames++;s.wall+=wall;s.steps+=n;s.cost+=ms;s.sim+=t;
+ if(s.wall>=.5){
+  perf={fps:s.frames/s.wall,physicsMsPerFrame:s.cost/s.frames,hz:s.steps/s.wall,ratio:s.sim/s.wall};
+  stats={frames:0,wall:0,steps:0,cost:0,sim:0};
+ }
+}
+function stop(){
+ paused=true;playing=false;pendingFrame=false;acc=0;pointer.clear();invalidate();
+}
+function run(){
+ if(!physics||failed||busy)return;
+ if(replay!==null){
+  if(replay>=rec.frames.at(-1).t-1e-8)replay=rec.frames[0].t;
+  playing=true;
+ }else if(!getup?.done&&!finished)paused=false;
+ resetStats();invalidate();
+}
+function fail(error){
+ failed=true;busy=false;stop();physics?.release();
+ if(getup&&!getup.done)getup.finish('Erreur pendant l’essai');
+ $('loading').hidden=true;$('error').hidden=false;
+ put('error','Simulation arrêtée. '+error.message+(physics?' Réinitialisez pour recommencer.':' Rechargez la page via le lanceur local.'));
+}
+function setMode(reset=false){
+ recovery?.dispose();recovery=null;mode=$('mode').value;
  const Controller=mode.startsWith('r29')?Decision:mode==='r28'?AdaptiveRecovery:mode==='recovery'?Recovery:null;
  physics.setMode(Controller?'balance':mode);
  if(reset)physics.reset();
- if(Controller){
-  recovery=new Controller(physics,{action:mode==='r29-step'?'step':'auto'});
-  resetCamera();
- }
+ if(Controller)recovery=new Controller(physics,{action:mode==='r29-step'?'step':'auto'});
+ if(physics.data.time===0){rec.title=title();take()}
+ else{rec.title='Commandes multiples';toast('Commande sélectionnée pour la reprise. La pose est conservée.')}
+ invalidate();
 }
-$('#zoom-in').onclick=()=>zoom=Math.min(2.5,zoom*1.15);$('#zoom-out').onclick=()=>zoom=Math.max(.5,zoom/1.15);$('#camera-reset').onclick=resetCamera;
-$('#pause').onclick=()=>{
- if(!physics||failed||getupLoading||getupBusy||getup?.done)return;
- paused=!paused;release();accumulator=0;restartSample();last=performance.now();refresh();
-};
-$('#trial').onclick=()=>{
- if(!physics||$('#trial').disabled)return;
- release();$('#mode').value='recovery';setCommand();toggle.checked=true;
- trial={start:physics.steps};paused=false;accumulator=0;last=performance.now();refresh();
-};
-for(const [id,mode] of [['decide','r29'],['step-test','r29-step']])$('#'+id).onclick=()=>{
- if(!physics||$('#'+id).disabled)return;
- release();$('#mode').value=mode;setCommand();toggle.checked=true;
- trial={start:physics.steps,distance:.33};paused=false;accumulator=0;last=performance.now();refresh();
-};
-$('#mode').onchange=()=>{
- if(!physics||getup||getupLoading||failed)return;
- try{release();setCommand();refresh();}catch(e){fail(e);}
-};
-$('#small-push').onclick=()=>{if(!physics||failed||getup||getupLoading)return;physics.smallPush($('#push-direction').value);paused=false;refresh();};
-$('#push').onclick=()=>{if(!physics||failed||getup||getupLoading)return;physics.pushBody();paused=false;refresh();};
-$('#reset').onclick=()=>{
- if(!physics||getupBusy||getupLoading)return;
+function reset(){
+ if(!physics||busy)return;
+ stop();pointer.deselect();$('mode').value=mode;
+ if(rec.frames.length>1)previous=rec;
+ replay=null;compare=false;trial=null;pull=null;finished=false;rec=new Recorder();
  if(getup){
-  if(!getup.done)getup.finish('Arrêt demandé — retour au MVP');
+  if(!getup.done)getup.finish('Fin demandée');
   getup.dispose();getup=null;physics.model.opt.timestep=.00125;
+  if(!window.__lhGetupAudit&&!checkpoint)auditStarted=auditContinued=false;
  }
- try{release();setCommand(true);}catch(e){fail(e);return;}
- paused=true;failed=false;accumulator=0;
- // An explicit reset starts a new interactive session. Audit runs and
- // checkpoint restores keep their one-shot guards and recorded reports.
- if(!window.__lhGetupAudit&&!checkpointContinuation){
-  getupStarted=false;getupContinuationStarted=false;
-  for(const id of ['getup-previous','getup-result']){
-   const output=$('#'+id);output.hidden=true;output.textContent='';
-  }
- }
- $('#error').hidden=true;$('#error').textContent='';
- refresh();
+ physics.release();perf=null;failed=false;$('error').hidden=true;
+ try{setMode(true);resetStats();refresh()}catch(e){fail(e)}
+}
+function seek(t){
+ if(!Number.isFinite(t)||busy||!physics||rec.frames.length<2)return;
+ stop();replay=Math.max(rec.frames[0].t,Math.min(t,rec.frames.at(-1).t));invalidate();
+}
+$('scrub').oninput=e=>seek(e.target.valueAsNumber);
+$('live').onclick=()=>{stop();replay=null};
+events(seek,invalidate);
+$('compare').onclick=()=>{
+ if(!previous||rec.frames.length<2){toast('Terminez une prise, réinitialisez et démarrez une seconde prise pour les comparer.');return}
+ compare=!compare;invalidate();
 };
-window.addEventListener('blur',()=>{release();paused=true;accumulator=0;refresh();});document.addEventListener('visibilitychange',()=>{if(document.hidden){release();paused=true;accumulator=0;refresh();}});
-window.addEventListener('keydown',e=>{if(e.target.matches('input,select,button'))return;if(e.code==='Space'){e.preventDefault();$('#pause').click();}if(e.code==='KeyP')$('#push').click();if(e.code==='KeyR')$('#reset').click();});
-// During the local cycle, this is the ONLY stepping path. Physics.step()/balance
-// never run alongside SLOW; drawing and read-only diagnostics do not call forward.
-async function frame(now){
- const wall=Math.max(0,(now-last)/1000),elapsed=Math.min(.05,wall);last=now;
+$('mode').onchange=()=>{
+ if(!physics||!allowed())return;
+ stop();pointer.deselect();
+ try{setMode();refresh()}catch(e){fail(e)}
+};
+$('pause').onclick=()=>{
+ if(!paused||playing)stop();
+ else if(finished&&replay===null){seek(rec.frames[0].t);run()}
+ else run();
+};
+$('step').onclick=()=>{
+ if(replay!==null){
+  const next=rec.frames.find(f=>f.t>replay+1e-9);if(next)seek(next.t);
+ }else if(paused&&!busy&&!finished)pendingFrame=true;
+};
+$('step').title='Image suivante · 20 ms en direct, 25 ms pour GetUp (.)';
+$('speed').onchange=e=>{speed=+e.target.value;resetStats()};
+$('reset').onclick=reset;
+$('new-run').onclick=()=>{reset();refresh()};
+$('library').addEventListener('beforetoggle',e=>{if(e.newState==='open'&&physics)refresh()});
+
+const tests={
+ decide:['r29',.33,3040,'R29 · Automatique'],
+ 'step-test':['r29-step',.33,3040,'R29 · Pas demandé'],
+ trial:['recovery',.25,3040,'R26 · Rattrapage'],
+ 'release-test':['r29-step',.33,1760,'R29 · Lâcher précoce']
+};
+for(const [id,[value,distance,release,name]] of Object.entries(tests))$(id).onclick=()=>{
+ if(!allowed()||physics.data.time!==0||!paused)return;
+ $('library').close();pointer.deselect();$('mode').value=value;setMode();
+ rec.title=name;
+ rec.schedule=[[0,'Station','Entrée debout, sans saisie'],[10,'Traction','Main gauche · cible à '+Math.round(distance*100)+' cm'],[10+release/800,'Lâcher','Observation de la récupération'],[16,'Fin de l’essai','Arrêt de l’intégration']];
+ $('milestones').innerHTML=rec.schedule.map(([s,name,description])=>'<li><time>'+dec(s,s%1?1:0)+' s</time><span>'+name+'<small>'+description+'</small></span></li>').join('');
+ trial={start:physics.steps,distance,release,body:16,axis:[1,0,0],delay:8000};
+ run();
+};
+function driveSpring(program){
+ const n=physics.steps-program.start-program.delay;
+ if(n===0){
+  program.point=physics.worldPoint(program.body,[0,0,0]);physics.beginGrab(program.body,program.point);
+ }
+ if(n>=0&&n<program.release){
+  const u=Math.min(1,n/400);
+  physics.moveGrab(add(program.point,mul(program.axis,program.distance*(u*u*u*(10+u*(6*u-15))))));
+ }
+ if(n===program.release){physics.release();if(program===pull)pull=null}
+}
+const directions={forward:[1,0,0],backward:[-1,0,0],lateral:[0,1,0],right:[0,-1,0],up:[0,0,1]};
+const settings={push:[1,15,150],pull:[16,33,3800]};
+function ranges(){
+ const [a,d]=[$('intensity'),$('duration')];
+ put('magnitude',a.value+(action==='push'?' N':' cm'));
+ put('duration-value',action==='push'?d.value+' ms':dec(+d.value/1000,1)+' s');
+ for(const el of [a,d])el.style.setProperty('--fill',100*(+el.value-el.min)/(el.max-el.min)+'%');
+}
+function edit(kind){
+ if($('target').value)settings[action]=[+$('target').value,+$('intensity').value,+$('duration').value];
+ action=kind;
+ const push=kind==='push',[target,intensity,duration]=settings[kind];
+ for(const el of all('[data-action]'))pressed(el,kind===el.dataset.action);
+ const targetList=push?bodies.map((_,i)=>i).slice(1):[16,13];
+ $('target').replaceChildren(...targetList.map(id=>new Option(bodies[id],id)));
+ $('target').value=target;
+ Object.assign($('intensity'),{min:push?5:1,max:push?120:60,step:push?5:1,value:intensity});
+ Object.assign($('duration'),{min:push?50:500,max:push?600:5000,step:push?25:100,value:duration});
+ put('intensity-label',push?'Intensité':'Déplacement cible');
+ put('duration-label',push?'Durée':'Lâcher après');
+ put('apply-label',push?'Appliquer la poussée':'Tirer la main');
+ ranges();
+}
+for(const btn of all('[data-action]'))btn.onclick=()=>edit(btn.dataset.action);
+$('intensity').oninput=$('duration').oninput=ranges;edit('push');
+$('apply').onclick=()=>{
+ if(!allowed()||dragging())return;
+ pointer.deselect();closePanel();
+ const body=+$('target').value,direction=$('push-direction').value,axis=directions[direction];
+ const value=+$('intensity').value,ms=+$('duration').value;
+ if(action==='push'){
+  if(body===1&&value===15&&ms===150&&['forward','backward','lateral'].includes(direction))physics.smallPush(direction);
+  else {
+   // applyPush décrémente en secondes. Placer l'échéance au milieu du dernier
+   // intervalle pour ne pas appliquer un pas de trop par arrondi binaire.
+   const count=Math.round(ms/1000/physics.dt);
+   physics.push={body,remaining:(count-.5)*physics.dt,force:mul(axis,value)};
+  }
+ }else pull={body,axis,delay:0,release:Math.round(ms*.8),start:physics.steps,distance:value/100};
+ run();
+};
+$('push').onclick=()=>{
+ if(!allowed())return;
+ $('library').close();pointer.deselect();physics.pushBody();run();
+};
+
+async function startGetup(continuation){
+ if(!physics||failed||busy||replay!==null||trial||pull)return;
+ if(continuation?auditContinued||!(checkpoint&&!getup||getup?.done&&!getup.continuation&&getup.summary().observedHold):auditStarted||getup||physics.data.time!==0)return;
+ $('library').close();closePanel();stop();pointer.deselect();busy=true;
+ recovery?.dispose();recovery=null;refresh();
+ let next=physics;
  try{
-  if(physics&&!paused&&!failed&&!document.hidden){
-   const before=physics.data.time;
-   let ms=0,calls=0;
-   accumulator=Math.min(.05,accumulator+elapsed);
+  const module=await import('./local-getup/cycle.js');
+  const assets=getup?.assets??await module.loadCycleAssets(getupAssets);
+  let clip,identity=assets.identities;
+  if(!getup)next=new Physics(physics.mj,assets.xml);
+  if(continuation){
+   const {SlowContinuation,loadFinalCheckpoint,FINAL_STATE_SHA}=await import('./local-getup/continuation.js');
+   const saved=getup?null:await loadFinalCheckpoint();
+   if(saved)next.model.opt.timestep=.00125;
+   clip=new SlowContinuation(next,assets,{checkpoint:saved,previousSummary:getup?.summary()});
+   identity={...identity,checkpoint:saved?FINAL_STATE_SHA:null};
+   auditContinued=true;
+  }else{
+   clip=new module.GetUpCycle(next,assets);auditStarted=true;
+  }
+  if(next!==physics){physics.dispose();physics=next;rec=new Recorder();compare=false}
+  getup?.dispose();getup=clip;
+  rec.title=continuation?'GetUp · Suite SLOW':'GetUp · Départ connu';
+  await window.__lhGetupAudit?.({kind:'start',row:clip.last,summary:clip.summary(),identities:identity,initialState:clip.initialState});
+  take();busy=false;finished=clip.done;perf=null;
+  if(!finished)run();refresh();
+ }catch(e){if(next!==physics)next.dispose();fail(e);refresh()}
+}
+$('getup-start').onclick=()=>startGetup(false);
+$('getup-continue').onclick=()=>startGetup(true);
+if(checkpoint)put('getup-continue','Restaurer le point final et continuer SLOW');
+async function advanceGetup(){
+ busy=true;
+ try{
+  await window.__lhGetupAudit?.({kind:'reserve',ticks:getup.ticks,pending:getup.nextTicks});
+  const row=getup.advance();
+  await window.__lhGetupAudit?.({kind:'sample',row,summary:getup.summary()});
+  if(getup.done){
+   paused=finished=true;acc=0;
+   await window.__lhGetupAudit?.({kind:'final',summary:getup.summary(),state:getup.stateVector(),spec:getup.assets.entry.spec});
+  }
+ }finally{busy=false}
+}
+const notes={
+ r29:'Le mannequin tente de garder l’équilibre et peut décider de faire un pas.',
+ 'r29-step':'Le contrôleur prépare un pas sous traction. Le pied reste libre de prendre ou de perdre appui.',
+ r28:'Le contrôleur compare maintien, transfert de charge et pas avant de décider.',
+ recovery:'Une traction vers l’avant peut déclencher un pas du côté de la main sollicitée.',
+ balance:'Les moteurs corrigent la posture sans programmer de pas.',
+ passive:'Les moteurs sont inactifs. La gravité et les contacts agissent sur les articulations.'
+};
+$('analyze-run').onclick=()=>{tab('analysis');invalidate()};
+function refresh(){
+ const f=shown();if(!f)return;
+ const review=replay!==null,active=playing||!paused;
+ document.body.classList.toggle('running',active);
+ document.body.classList.toggle('replay',review);
+ const status=failed?'Arrêt sur erreur':busy?'Chargement…':review?'Relecture':finished?'Essai terminé':paused?'En pause':'En cours';
+ put('status',status);
+ put('session',getup||trial||finished?rec.title:'Manipulation libre');
+ const phase=f.fallen?'Chute détectée':f.decision||f.phase;
+ let detail=trial&&f.t<10?'Station · traction dans '+dec(10-f.t,1)+' s':f.t>0?phase:'';
+ if(f.force>.01)detail+=' · '+dec(f.force,1)+' N';
+ if(f.forecast!=null)detail+=' · Marge à +100 ms estimée à '+dec(1000*f.forecast)+' mm';
+ if(mobile()&&!review&&getup?.done&&getup.summary().observedHold&&!getup.continuation)detail='Suite SLOW dans Simulation';
+ if(review)detail=(playing?'Lecture':'Pause')+' · '+detail;
+ put('progress',detail);
+ const label=active?'Pause':finished&&!review?'Revoir':review?'Lire':f.t>0?'Reprendre':'Démarrer';
+ const pause=$('pause');
+ if(pause.dataset.label!==label){
+  pause.dataset.label=label;pause.innerHTML=icon(active?'pause':'play')+'<span>'+label+'</span>';pause.title=label+' (Espace)';
+ }
+ pause.disabled=failed||busy;
+ $('step').disabled=active||busy||failed||(review?replay>=rec.frames.at(-1).t-1e-8:finished);
+ $('reset').disabled=busy;
+ $('mode').disabled=!allowed();
+ const displayed=review&&!getup?f.mode:mode;
+ if($('mode').value!==displayed)$('mode').value=displayed;
+ $('mode').parentElement.hidden=!!getup;
+ $('protocol').hidden=!rec.schedule;
+ $('perturb').hidden=!!getup||!!rec.schedule;
+ if(rec.schedule){
+  const n=rec.schedule.findLastIndex(([t])=>t<=f.t+1e-8);
+  Array.from($('milestones').children).forEach((el,i)=>el.className=i===n?'active':i<n?'done':'');
+ }
+ put('mode-note',getup?'GetUp utilise une entrée connue et sa propre commande.':notes[displayed]);
+ $('getup-panel').hidden=!getup&&!checkpoint;
+ $('getup-result').hidden=!getup;
+ $('getup-previous').hidden=!getup?.continuation;
+ $('getup-continue').hidden=!!getup?.continuation;
+ put('getup-previous',getup?.continuation?'GetUp · '+getup.previousSummary.ticks+' pas · '+dec(getup.previousSummary.calmSeconds,3)+' s de calme':'');
+ if(!getup)put('getup-result','');
+ $('getup-continue').disabled=review||busy||failed||auditContinued||!(checkpoint&&!getup||getup?.done&&getup.summary().observedHold);
+ if(getup){
+  const n=getup.continuation?4000:10200;
+  const s=getup.summary();
+  const line=getup.continuation?'\nPoussée 15 N · '+s.pushAppliedTicks+' / 120 pas'+(!s.pushAppliedTicks?' après 1 s calme':''):'';
+  put('getup-result',review?'Relecture · '+f.phase:f.phase+' · '+getup.ticks+' / '+n+' pas'+line+
+    '\nCalme continu · '+dec(s.calmSeconds,3)+' s'+(getup.done?'\n'+getup.reason+'\n'+(s.observedHold?'Calme observé sur ce cas.':'Tous les critères ne sont pas atteints.'):''));
+ }
+ const start=allowed()&&f.t===0&&paused;
+ for(const id of Object.keys(tests))$(id).disabled=!start;
+ $('push').disabled=!allowed();
+ $('getup-start').disabled=!start||auditStarted||checkpoint;
+ $('reset-note').hidden=$('new-run').hidden=start;
+ $('new-run').disabled=busy;
+ $('options').disabled=!allowed();
+ for(const button of all('[data-action]'))button.disabled=!allowed();
+ $('locked').hidden=!!allowed();
+ if(!allowed())put('locked',review?'Revenez au direct pour manipuler le mannequin.':finished?'Réinitialisez pour préparer un autre essai.':trial||getup?'Les sollicitations libres sont suspendues pendant ce scénario.':'Effort en cours. Reprenez la lecture pour le terminer.');
+ const showLoads=!failed&&f.left!=null;
+ $('loads').hidden=!showLoads;$('hint').hidden=showLoads||failed;
+ if(showLoads){
+  const load=x=>x>0&&x<3?'< 3 N':dec(x)+' N';
+  put('left-load',load(f.left));put('right-load',load(f.right));put('support',f.support);
+  $('balance-bar').parentElement.style.visibility=f.left+f.right>0?'visible':'hidden';
+  $('balance-bar').style.width=100*f.left/(f.left+f.right||1)+'%';
+ }else put('hint-text',review?'Relecture de la pose initiale':mobile()?'Tirez un membre ou glissez sur le fond':'Glissez un membre pour le tirer');
+ const id=pointer.hover||pointer.selected;
+ $('pick-label').hidden=!id;
+ if(id)put('pick-label',bodies[id]+(dragging()?' · '+dec(physics.lastForce,1)+' N':''));
+ $('perf-label').hidden=!perf||!paused||review;
+ if(perf&&!review){
+  put('hz',dec(perf.hz)+' Hz');put('fps',dec(perf.fps)+' FPS');put('rtf',dec(perf.ratio,2)+' ×');
+ }else{put('hz','— Hz');put('fps','— FPS');put('rtf','— ×')}
+ if($('exports').open)exportSummary();
+ timeline(f,rec,rec.schedule?16:getup?rec.frames[0].t+(getup.continuation?19.25:14.25):0,review);
+ analyze(f,rec,compare?previous:null,previous,physics.joints,dirty||!active);
+}
+function paintFrame(){
+ const f=shown();if(!f)return;
+ const grab=dragging()?{point:physics.worldPoint(physics.grab.body,physics.grab.local),target:physics.grab.target}:replay!==null||trial||pull?f.grab:null;
+ stage.render(f,{...layers,hover:pointer.hover,selected:grab?physics.grab?.body||f.grab?.body:pointer.selected});
+ const ref=compare&&replay!==null&&f.t>=previous.frames[0].t&&f.t<=previous.frames.at(-1).t+1e-9?previous.at(f.t):null;
+ paintOverlay($('overlay'),stage,f,layers,rec.frames,grab,allowed()&&!layers.raw&&(!f.t||!!pointer.hover),ref);
+ refresh();dirty=false;
+}
+async function tick(now){
+ const wall=Math.max(0,(now-last)/1000);last=now;
+ try{
+  if(!physics||busy||document.hidden)return;
+  if(failed){if(dirty){refresh();dirty=false}return}
+  if(playing){
+   replay=Math.min(rec.frames.at(-1).t,replay+wall*speed);
+   if(replay>=rec.frames.at(-1).t)playing=false;
+  }else if(!paused||pendingFrame){
+   const single=pendingFrame;pendingFrame=false;
+   const start=performance.now(),before=physics.data.time,steps=physics.steps;
+   if(single)acc=getup ? .025 : 16*physics.dt;
+   else acc=Math.min(.1,acc+Math.min(.1,wall)*speed);
    if(getup){
-    if(accumulator>=.025&&!getup.done){
-     getupBusy=true;
-     await window.__lhGetupAudit?.({kind:'reserve',ticks:getup.ticks,pending:getup.nextTicks});
-     const decisions=getup.decisions,start=performance.now();
-     const row=getup.advance();
-     ms=performance.now()-start;calls=getup.decisions-decisions;
-     await window.__lhGetupAudit?.({kind:'sample',row,summary:getup.summary()});
-     accumulator-=.025;
-     if(getup.done){paused=true;accumulator=0;await window.__lhGetupAudit?.({kind:'final',summary:getup.summary(),state:getup.stateVector(),spec:getup.assets.entry.spec});}
+    // Même cadence de décision à faible FPS. Conserver chaque observation à 40 Hz.
+    while(acc>=.025-1e-10&&!getup.done&&(!paused||single)){
+     acc=Math.max(0,acc-.025);await advanceGetup();take();
     }
    }else{
-    const start=performance.now();
-    while(accumulator>=physics.dt){
-     if(trial)trialTick();
-     if(recovery)recovery.step();else physics.step();
-     if(physics.mode==='balance')calls++;
-     accumulator-=physics.dt;
-     if(trial&&physics.steps-trial.start===12800){trial=null;paused=true;accumulator=0;break;}
+    const dt=physics.dt;
+    while(acc>=dt-1e-12){
+     if(trial)driveSpring(trial);
+     if(pull)driveSpring(pull);
+     const final=trial&&physics.steps-trial.start===12799;
+     const inspect=acc<2*dt-1e-12||final;
+     if(recovery)recovery.step(inspect?()=>rec.inspect(physics):null);
+     else{physics.step();if(inspect)rec.inspect(physics)}
+     acc=Math.max(0,acc-dt);
+     if(final){trial=null;paused=finished=true;acc=0;break}
     }
-    if(!recovery)physics.forward();
-    ms=performance.now()-start;
+    if(!recovery&&physics.steps!==steps)physics.forward();
    }
-   recordFrame(wall,physics.data.time-before,ms,calls);
-  }else if(windowSample?.frames){restartSample();}
-  draw();
- }catch(e){fail(e);if(getup?.continuation){try{await window.__lhGetupAudit?.({kind:'final',summary:getup.summary(),state:getup.stateVector(),spec:getup.assets.entry.spec});}catch(auditError){console.error('Sauvegarde finale non confirmée',auditError);}}}finally{getupBusy=false;refresh();requestAnimationFrame(frame);}
-}requestAnimationFrame(frame);
-try{physics=await Physics.create();setCommand();for(const id of ['pause','push','small-push','reset'])$('#'+id).disabled=false;refresh();}catch(e){fail(e);}
-// Read-only diagnostics for browser acceptance; physical interactions use UI handlers.
-window.__lhMujoco={get state(){return physics?{...physics.state(),paused,failed,camera:{yaw,pitch,zoom},geometries:physics.geometries(),getup:getup?.summary()||null,
- recovery:recovery?.state??null,perf:perf&&{...perf},
- screen:parts.map(p=>({body:p.body,name:p.name,scale:p.pa.scale*canvas.clientWidth/canvas.width,x:(p.pa.x+p.pb.x)/2/canvas.width*canvas.clientWidth,y:(p.pa.y+p.pb.y)/2/canvas.height*canvas.clientHeight}))}:null;}};
+   if(single)acc=0;
+   if(!getup&&physics.steps!==steps)take();
+   if(!single)sampleStats(wall,performance.now()-start,physics.steps-steps,physics.data.time-before);
+  }else if(!dirty)return;
+  paintFrame();
+ }catch(e){fail(e);refresh()}
+ finally{requestAnimationFrame(tick)}
+}
 
-function refreshGetup(){
- const locked=!!getup||getupLoading||failed||!!trial;
- $('#getup-start').disabled=locked||getupBusy||getupStarted||checkpointContinuation;
- for(const id of ['mode','push','small-push','push-direction'])$('#'+id).disabled=locked;
- $('#reset').disabled=getupBusy||getupLoading;$('#pause').disabled=failed||getupBusy||getupLoading||!!getup?.done;
- $('#getup-continue').disabled=failed||getupContinuationStarted||getupBusy||getupLoading||!(checkpointContinuation&&!getup||getup?.done&&!getup.continuation&&getup.summary().observedHold);
- if(!getup)return;
- const s=getup.summary(),o=s.last,labels={'passive-fall':'Chute passive','SLOW-moving':'Relevage SLOW','SLOW-holding':'Réception et observation','SLOW-continuation':'Continuation SLOW · maintien et poussée prévue'};
- $('#getup-result').hidden=false;
- if(getup.continuation){
-  $('#getup-result').textContent=`${getup.done?'EN PAUSE · '+getup.reason:labels[getup.phase]}\nDepuis ${getup.origin} · ${s.ticks} / 4 000 pas · t=${physics.data.time.toFixed(3)} s\n${o?.bilateral?'Deux pieds chargés':'Appuis à examiner'} · calme continu : ${s.calmSeconds.toFixed(3)} s\nPoussée torse +X : 15 N · ${s.pushAppliedTicks} / 120 pas (150 ms prévus après 1 s calme)\n${getup.done?(s.observedHold?'Poussée traversée et dernière seconde calme observée sur ce cas.':'Critères de continuation non tous observés.'):'Caméra et pause disponibles. Pas de traction ou autre poussée pendant la mesure.'}\n${getup.done?'Fin en pause explicite. Aucun relais vers Équilibre.':''}`;
+function view(name){stage.reset(name);$('view').value=name;invalidate()}
+$('view').onchange=e=>view(e.target.value);
+$('camera-reset').onclick=()=>view('iso');
+$('zoom-in').onclick=()=>zoom(1.15);$('zoom-out').onclick=()=>zoom(1/1.15);
+$('expand').onclick=()=>{
+ const full=document.body.classList.toggle('immersive');
+ $('expand').innerHTML=icon(full?'minimize':'maximize');
+ $('expand').title=full?'Afficher l’inspecteur (F)':'Masquer l’inspecteur (F)';
+ $('expand').setAttribute('aria-label',$('expand').title);
+ invalidate();
+};
+for(const el of all('[data-tool]'))el.onclick=()=>{
+ pointer.tool(el.dataset.tool);
+ for(const btn of all('[data-tool]'))pressed(btn,btn===el);
+};
+new ResizeObserver(invalidate).observe(canvas);
+window.addEventListener('blur',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else invalidate()});
+window.addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='Escape'){
+  closePanel();pointer.deselect();
+  if(pull){physics.release();pull=null;toast('Traction interrompue')}
   return;
  }
- $('#getup-result').textContent=`${getup.done?'EN PAUSE · '+getup.reason:labels[getup.phase]}\n${s.ticks} / 10 200 pas · t=${physics.data.time.toFixed(3)} s\n${o?.air?'En vol':o?.bilateral?'Deux pieds chargés':o?.feet.some(f=>f>=3)?'Un pied chargé':'Autres contacts'} · ${s.receptionTime===null?'réception non encore observée':'réception observée à '+s.receptionTime.toFixed(3)+' s'}\nCalme continu : ${s.calmSeconds.toFixed(3)} s · nouveaux envols après réception : ${s.newFlightSamples} échantillons\n${getup.done?(s.observedHold?'Réception et calme observés sur ce cas uniquement.':'Critères de réception calme non tous observés.'):'Traction, poussées et sélection de commande indisponibles pendant le scénario.'}\n${getup.done?'Aucune intégration après ce bilan. Recommencer quitte cet essai et réinitialise explicitement le MVP.':''}`;
+ if(document.body.classList.contains('panel')&&e.code!=='KeyA')return;
+ if(e.target.matches('input,select,summary')||e.target.matches('button')&&e.code==='Space'||e.repeat&&e.key==='r')return;
+ if(e.key.startsWith('Arrow')){
+  const dx=e.key==='ArrowRight'?18:e.key==='ArrowLeft'?-18:0,dy=e.key==='ArrowUp'?-18:e.key==='ArrowDown'?18:0;
+  e.preventDefault();if(e.shiftKey)stage.pan(dx,dy);else stage.orbit(dx,dy);
+  $('view').value='free';invalidate();return;
+ }
+ const keys={Space:'pause',KeyR:'reset',Period:'step',KeyS:'scenarios',KeyL:'raw',KeyG:'raw',KeyP:'apply',Digit0:'camera-reset',Equal:'zoom-in',Minus:'zoom-out',NumpadAdd:'zoom-in',NumpadSubtract:'zoom-out'};
+ const tools={KeyH:'pan',KeyV:'pick',KeyO:'orbit'};
+ if(e.key==='?')$('help').click();
+ else if(e.code==='KeyF'&&!mobile())$('expand').click();
+ else if(e.code==='KeyL')$('layers').showModal();
+ else if(e.code==='KeyA'){tab('analysis');invalidate()}
+ else if(tools[e.code])document.querySelector('[data-tool="'+tools[e.code]+'"]').click();
+ else if(keys[e.code]){e.preventDefault();$(keys[e.code]).click()}
+});
+
+function save(blob,ext){
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);
+ link.download='Laboratoire-Humain-'+(replay===null?'direct':'relecture')+'-'+Math.round(shown().t*1000)+'ms.'+ext;
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
-if(localGetup){
- document.body.classList.add('local-getup');
- $('#getup-panel').hidden=false;
- if(checkpointContinuation){$('#getup-start').disabled=true;$('#getup-continue').textContent='Restaurer la fin enregistrée puis continuer SLOW';}
- $('#getup-start').onclick=async()=>{
-  if(!physics||failed||getup||checkpointContinuation||getupStarted||getupBusy||getupLoading)return;
-  paused=true;release();leaveRecovery();getupLoading=true;refresh();
-  try{
-   getupModule=await import('./local-getup/cycle.js');
-   const assets=await getupModule.loadCycleAssets(getupAssets);
-   const nextPhysics=new Physics(physics.mj,assets.xml);
-   const nextCycle=new getupModule.GetUpCycle(nextPhysics,assets);
-   physics.dispose();physics=nextPhysics;getup=nextCycle;getupStarted=true;
-   await window.__lhGetupAudit?.({kind:'start',row:getup.last,summary:getup.summary(),identities:assets.identities});
-   accumulator=0;last=performance.now();failed=false;paused=false;
-  }catch(e){fail(e);}finally{getupLoading=false;refresh();}
- };
- $('#getup-continue').onclick=async()=>{
-  if(!physics||failed||getupContinuationStarted||getupBusy||getupLoading||!(checkpointContinuation&&!getup||getup?.done&&!getup.continuation&&getup.summary().observedHold))return;
-  paused=true;release();leaveRecovery();getupLoading=true;refresh();
-  try{
-   const {SlowContinuation,loadFinalCheckpoint,FINAL_STATE_SHA}=await import('./local-getup/continuation.js');
-   let assets=getup?.assets,checkpoint=null,nextPhysics=physics;
-   const previousSummary=getup?.summary();
-   if(!getup){
-    getupModule=await import('./local-getup/cycle.js');assets=await getupModule.loadCycleAssets(getupAssets);checkpoint=await loadFinalCheckpoint();
-    nextPhysics=new Physics(physics.mj,assets.xml);nextPhysics.model.opt.timestep=.00125;
-   }
-   const next=new SlowContinuation(nextPhysics,assets,{checkpoint,previousSummary});
-   getup?.dispose();if(nextPhysics!==physics)physics.dispose();physics=nextPhysics;getup=next;getupContinuationStarted=true;
-   $('#getup-previous').hidden=false;$('#getup-previous').textContent=`Bilan du cycle conservé : ${next.previousSummary.ticks} pas, calme final ${next.previousSummary.calmSeconds.toFixed(3)} s. Historique af04325 FAIL inchangé. Cette continuation est une observation distincte.`;
-   await window.__lhGetupAudit?.({kind:'start',row:getup.last,summary:getup.summary(),identities:{...assets.identities,checkpoint:checkpoint?FINAL_STATE_SHA:null},initialState:getup.initialState});
-   if(getup.done)await window.__lhGetupAudit?.({kind:'final',summary:getup.summary(),state:getup.stateVector(),spec:getup.assets.entry.spec});
-   accumulator=0;last=performance.now();failed=false;paused=getup.done;
-  }catch(e){fail(e);}finally{getupLoading=false;refresh();}
- };
+function exportSummary(){
+ if(!physics)return;
+ put('extent',rec.title+' · '+rec.frames.length+' images de '+dec(rec.frames[0].t,3)+' à '+dec(rec.frames.at(-1).t,3)+' s.'+(rec.truncated?' Début sorti de la fenêtre.':''));
+ $('csv').disabled=rec.frames.length<2;
 }
+$('export').addEventListener('click',exportSummary);
+$('csv').onclick=()=>{save(new Blob([rec.csv()],{type:'text/csv;charset=utf-8'}),'csv');$('exports').close()};
+$('capture').onclick=$('png').onclick=()=>{
+ if(!physics)return;
+ const image=document.createElement('canvas'),c=image.getContext('2d');
+ image.width=canvas.width;image.height=canvas.height;
+ c.drawImage(canvas,0,0);c.drawImage($('overlay'),0,0,image.width,image.height);
+ c.scale(image.width/canvas.clientWidth,image.height/canvas.clientHeight);c.fillStyle='#24344c';c.font='600 12px Inter, Arial';
+ c.fillText((replay===null?'Simulation':'Relecture')+' · '+(rec.title==='Commandes multiples'?title(shown().mode):rec.title)+' · '+dec(shown().t,3)+' s',12,22,canvas.clientWidth-24);
+ image.toBlob(b=>{if(b)save(b,'png')});
+ $('exports').close();
+};
+try{
+ physics=await Physics.create();setMode();resetStats();paintFrame();$('loading').hidden=true;
+ document.fonts.ready.then(invalidate);
+ requestAnimationFrame(tick);
+}catch(e){fail(e)}
+window.__lhMujoco={get state(){
+ if(!physics||!shown())return null;
+ return {...physics.state(),paused,failed,camera:stage.camera,geometries:physics.geometries(),getup:getup?.summary()||null,
+ recovery:recovery?.state??null,perf:perf&&{...perf},renderer:stage.backend,replay:replay!==null,shownTime:shown().t,
+ screen:projected(stage,shown()).map(({body,name,scale,x,y})=>({body,name,scale,x,y}))};
+}};

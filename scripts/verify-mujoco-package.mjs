@@ -1,3 +1,4 @@
+import {studio,resources} from './studio-assets.mjs';
 // Pure packaging/policy checks. Never imports a physics runtime or integrates.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -46,5 +47,7 @@ for(const f of fixture.actors.filter(f=>f.actor==='student')){
 for(const f of fixture.pd){const actual=controls(f.reference,f.residual,f.q,f.dq,f.holding);pd=Math.max(pd,...actual.map((v,i)=>Math.abs(v-f.controls[i])));}
 assert(raw<=2e-4&&action<=5e-5&&pd<=2e-7);
 const files=fs.readdirSync(root,{recursive:true}).filter(p=>fs.statSync(root+p).isFile());
-assert.equal(files.length,19);assert(!files.some(p=>/proofs|\.mp4$|\.png$|teacher\.bin/.test(p)));
+for(const file of studio)assert(read(root+file).equals(read('web/mujoco/'+file)),file);
+for(const [file,source] of Object.entries(resources))assert(read(root+file).equals(read('node_modules/'+source)),file);
+assert.equal(files.length,19+studio.length+Object.keys(resources).length+1);assert(!files.some(p=>/proofs|\.mp4$|\.png$|teacher\.bin/.test(p)));
 console.log(JSON.stringify({passed:true,integrations:0,files:files.length,assetBytes:files.reduce((n,p)=>n+fs.statSync(root+p).size,0),controllerUnchanged:true,studentFixtures:fixture.actors.filter(f=>f.actor==='student').length,pdFixtures:fixture.pd.length,raw,action,pd}));

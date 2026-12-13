@@ -10,7 +10,7 @@ let browser,page;
 const report={errors:[],predictions:0,runs:[]};
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('exit',no)});
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  report.chromium=browser.version();
  const viewport={width:1440,height:960};
  const context=await browser.newContext({viewport,...(process.env.R26_VIDEO?{recordVideo:{dir:out,size:viewport}}:{})});
@@ -52,7 +52,7 @@ try{
    return v;
  };
  await observe();
- await page.click('#trial');
+ await page.click('#scenarios');await page.click('#trial');
  await wait(9.7);await photo('01-station');
  await wait(10.88);await photo('02-transfert');
  await wait(12.25);await photo('03-avancee');
@@ -64,17 +64,18 @@ try{
  assert(c.phases.includes('Avancée')&&!c.fallen&&c.finalSpeed<.03);
  await page.click('#reset');await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(100);
  const start=(await state()).steps;
- await observe();await page.click('#pause');await wait(2.5);
+ await page.selectOption('#view','left');await observe();await page.click('#pause');await wait(2.5);
  const canvas=await page.locator('#simulation').boundingBox(),hand=(await state()).screen.find(p=>p.body===16);
  const x=canvas.x+hand.x,y=canvas.y+hand.y;
  await page.mouse.move(x,y);await page.mouse.down();
- const grabbed=await state();assert.equal(grabbed.grab?.body,16);
+ const grabbed=await state();assert.equal(grabbed.grab,null);
  const t=grabbed.time;
  for(let k=1;k<=30;k++){
    await wait(t+.5*k/30);
    const u=k/30;
-   await page.mouse.move(x+hand.scale*.25*u*u*u*(10+u*(6*u-15)),y);
+   await page.mouse.move(x-hand.scale*.25*u*u*u*(10+u*(6*u-15)),y);
  }
+ assert.equal((await state()).grab?.body,16);
  await wait(t+2.32);await photo('06-souris');
  await wait(t+3.8);await page.mouse.up();
  await wait(t+6);await page.click('#pause');

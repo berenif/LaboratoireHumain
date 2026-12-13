@@ -3,23 +3,27 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import {JSDOM} from 'jsdom';
 import { Physics } from '../web/dist/engine.js';
 
 const root=new URL('../web/dist/', import.meta.url);
 const html=await readFile(new URL('index.html',root),'utf8');
 
 test('interactive session on the packaged app, zero integrated steps',async t=>{
-  const elements=new Map();
-  for(const [,id] of html.matchAll(/\bid="([^"]+)"/g)){
-    assert(!elements.has(id), 'duplicate ID '+id);
-    elements.set(id,{textContent:'',hidden:false,disabled:false,addEventListener(){},getContext(){},
-      classList:{add(){},remove(){}}});
-  }
-  const el=id=>elements.get(id);
-  const win={addEventListener(){}},footer={};
-  const doc={documentElement:{dataset:{getup:'known-entry'}},body:{classList:{add(){}}},
-    querySelector:s=>s==='footer'?footer:el(s.slice(1)),addEventListener(){}};
-  const globals={window:win,document:doc,location:new URL('http://127.0.0.1/'),requestAnimationFrame:()=>0};
+  const win=new JSDOM(html,{url:'http://127.0.0.1/'}).window;
+  t.after(()=>win.close());
+  const doc=win.document,el=id=>doc.getElementById(id);
+  const ids=[...doc.querySelectorAll('[id]')].map(e=>e.id);
+  assert.equal(new Set(ids).size,ids.length,'duplicate ID');
+  // Seul le dessin est neutralisé. Garder les vrais contrôles, événements et données MuJoCo.
+  const context=new Proxy({measureText:()=>({width:75}),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},
+   {get:(target,k)=>target[k]??(()=>{})});
+  win.HTMLCanvasElement.prototype.getContext=function(type){return type==='2d'?context:null};
+  win.HTMLDialogElement.prototype.close=function(){this.open=false};
+  Object.defineProperties(el('simulation'),{clientWidth:{value:950},clientHeight:{value:620}});
+  doc.fonts={ready:Promise.resolve()};
+  const globals={window:win,document:doc,location:win.location,Option:win.Option,devicePixelRatio:1,
+    ResizeObserver:class {observe(){}},matchMedia:()=>({matches:false,addEventListener(){}}),requestAnimationFrame:()=>0};
   for(const [name,value] of Object.entries(globals)){
     const old=Object.getOwnPropertyDescriptor(globalThis,name);
     Object.defineProperty(globalThis,name,{value,configurable:true});
@@ -37,6 +41,7 @@ test('interactive session on the packaged app, zero integrated steps',async t=>{
   await import('../web/dist/app.js');
   const physics=await create.mock.calls[0].result;
   const state=()=>win.__lhMujoco.state;
+  assert(!state().failed,el('error').textContent);
   const reset=()=>el('reset').onclick();
   const start=()=>el('getup-start').onclick();
   const mode=()=>el('mode').onchange();
@@ -45,7 +50,7 @@ test('interactive session on the packaged app, zero integrated steps',async t=>{
     assert.equal(physics.names[7],'right_foot');
     assert.equal(physics.names[10],'left_foot');
     el('mode').value='balance';mode();
-    assert(el('foot-loads').hidden);
+    assert(el('loads').hidden);
     for(const [loads,label,left,right] of [
       [{7:4,10:250},'Deux pieds','250 N','4 N'],
       [{7:2.99,10:3},'Pied gauche','3 N','< 3 N'],
@@ -55,15 +60,15 @@ test('interactive session on the packaged app, zero integrated steps',async t=>{
     ]){
       physics.reactions={atTime:1,normalLoads:Object.freeze(loads)};
       mode();
-      assert(!el('foot-loads').hidden);
+      assert(!el('loads').hidden);
       assert.equal(el('support').textContent,label);
       assert.equal(el('left-load').textContent,left);
       assert.equal(el('right-load').textContent,right);
     }
     physics.reactions={atTime:1,normalLoads:{7:NaN}};mode();
-    assert(el('foot-loads').hidden);
+    assert(el('loads').hidden);
     reset();
-    assert(el('foot-loads').hidden);
+    assert(el('loads').hidden);
     assert.equal(state().steps,0);
   });
 

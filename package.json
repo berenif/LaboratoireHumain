@@ -33,13 +33,19 @@
     "test:recovery": "node scripts/reprise-browser.mjs",
     "test:mujoco": "node scripts/verify-mujoco-mvp.mjs",
     "test:legacy": "node --test tests/rust-*.test.mjs",
+    "test:studio": "npm run build && node --test tests/studio-recorder.test.mjs && node scripts/verify-studio.mjs && node scripts/verify-studio-getup.mjs && node scripts/verify-studio-trials.mjs",
+    "test:physics": "npm run build && node scripts/check-studio-physics.mjs",
     "docs:check": "node scripts/check-docs.mjs"
   },
   "devDependencies": {
+    "jsdom": "26.1.0",
+    "lucide-static": "0.544.0",
     "playwright": "1.57.0"
   },
   "type": "module",
   "dependencies": {
-    "@mujoco/mujoco": "3.17.0"
+    "@fontsource-variable/inter": "5.2.8",
+    "@mujoco/mujoco": "3.17.0",
+    "three": "0.180.0"
   }
 }
