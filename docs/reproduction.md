@@ -44,6 +44,8 @@ La première suite vérifie les sept formats, le tactile, les essais, GetUp, l�
 
 La quatrième suite vérifie le [Duel](mujoco/duel.md) sous Chromium sur onze formats, avec les deux mains, les trois cibles, le clavier, la souris et les événements tactiles. Le [test navigateur](../scripts/verify-duel.mjs) relit les CSV et réintègre les huit manches à partir de la seule configuration et de l’instant du lâcher. Il contrôle aussi le maintien à forces identiques, la reprise de l’atelier et le scénario R30. Après construction locale, définir la variable `SITE` à l’URL complète du site avec son / final pour employer le même test sur le déploiement.
 
+Le même test ouvre [le cas A31](https://berenif.github.io/LaboratoireHumain/#duel/r30/G/33/3360) depuis un lien et compare les deux états finaux aux empreintes publiées. Il relit aussi une manche tactile à 27 cm, compare chaque octet du CSV, vérifie le lâcher automatique et le retour à l’atelier. La copie du lien est testée dans la page avec un presse-papiers simulé, y compris le cas où elle est refusée.
+
 ### Nouvelles trajectoires
 
 Lancer séparément un exemple F04, sa relecture et une reprise depuis un checkpoint de ce même essai. La reprise produit uniquement les quatre dernières secondes. Conserver moteur, versions de Node, configuration et octets de sources identiques.

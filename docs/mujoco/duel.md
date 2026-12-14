@@ -2,6 +2,8 @@
 
 [Jouer au duel](https://berenif.github.io/LaboratoireHumain/#duel) · [Expérience R30](r30.md) · [Atelier](atelier.md) · [Défi après réception](jeu.md)
 
+Pour regarder une manche complète, ouvrir [le cas A31](https://berenif.github.io/LaboratoireHumain/#duel/r30/G/33/3360). Choisir **Revoir ×0,5** ou revenir **Au lâcher**. Le ressort se coupe exactement après 2,20 s de traction.
+
 ## Une première manche
 
 1. Dans l’atelier, ouvrir **Duel** ou appuyer sur **J**. Choisir la main tirée et la course de la cible. Pour commencer, essayer 33 cm.
@@ -38,6 +40,14 @@ Les deux mondes avancent sur le même compteur entier. Sur une machine lente, le
 La barre de relecture utilise les poses conservées à 100 Hz, plus les poses exactes au lâcher et à la fin. La relecture à demi-vitesse commence une seconde avant le lâcher. **Mesures** lit les intervalles à 800 Hz à partir de la prise, avec les temps indiqués depuis la prise. Le trait vert repère le dernier intervalle en traction. La commande **Voir en 3D** revient à l’image disponible à cet instant ou immédiatement avant. L’interface indique le décalage. Les segments de courbe manquants de l’avance correspondent aux périodes hors du premier vol.
 
 **Tester le maintien** lance deux nouvelles simulations depuis le début du modèle. Chaque témoin utilise la commande de maintien de R29 et reçoit, intervalle par intervalle, les trois composantes de force enregistrées du côté correspondant. La position du point matériel de la main évolue librement. Il n’y a plus de ressort en rétroaction. Le calcul vérifie chaque force appliquée et celle communiquée au contrôleur. Un maintien peut échouer ou laisser un pied se soulever. La colonne « Pied séparé » cumule ici toute séparation positive sous 1 N, même sur un seul intervalle. Les témoins ne modifient ni la manche ni son score.
+
+## Retrouver la même manche
+
+Après la manche, ouvrir **Mesures** et utiliser **Copier le lien** (icône de chaîne sur téléphone). Si le navigateur refuse la copie, il suffit de copier l’adresse sélectionnée. Le lien reprend l’adresse du laboratoire sans les paramètres de recherche. Pour le partager avec une autre personne, utiliser la version publique. Une adresse locale en `127.0.0.1` désigne la machine qui ouvre le lien.
+
+Dans `#duel/r30/G/33/3360`, G désigne la main gauche, 33 la course de la cible en centimètres et 3 360 le nombre d’intervalles écoulés depuis le départ du modèle. Après les 1 600 intervalles de préparation, il reste 1 760 intervalles de traction, soit 2,20 s. Les liens acceptent G ou D, 15, 27 ou 33 cm et une coupure entre 1 601 et 5 200 inclus. La dernière valeur correspond au lâcher automatique.
+
+Le navigateur refait les deux simulations et affiche le bilan. Les forces, les poses, la pause éventuelle et le score de la partie d’origine ne figurent pas dans le lien. Le calcul du maintien reste facultatif. Une relecture ne change aucun record. **Réglages** et **Rejouer** reviennent à une partie ordinaire. Le lien dépend de la version des calculs disponible à l’ouverture. Pour archiver les mesures exactes, conserver aussi le CSV et la révision du code.
 
 ## Exporter
 

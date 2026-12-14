@@ -1,14 +1,15 @@
 import {$,all,icon,pressed,put} from './inspector.js';
 import {Stage} from './stage.js';
-import {Duel,HoldTest} from './duel.js';
-import {HZ} from './challenge.js';
+import {Duel,HoldTest,readReplay} from './duel.js';
+import {HZ,OBSERVE} from './challenge.js';
 import {paintLanes,paintActions} from './duel-display.js';
 import {setupMeasures} from './duel-measures.js';
 
 export function setupDuel(mj,suspend){
  const room=$('duel-room'),rules=$('duel-rules'),records=new Map();
- let stages,xml,world=null,phase='closed',hand='left',cm=33;
- let seek=0,playing=false,record=false,assisted=false,inZone=false,drag;
+ const progress=$('duel-progress');
+ let stages,xml,world=null,phase='closed',hand='left',cm=33,shared=null;
+ let seek=0,playing=false,record=false,assisted=false,inZone=false,invalidLink=false,drag;
  let previous=0,budget=0,request=0,generation=0,audio,sound=false;
  const key=()=>hand+'-'+cm;
  const current=()=>phase==='review'?world.at(seek):world.current();
@@ -41,10 +42,14 @@ export function setupDuel(mj,suspend){
  if(!window.AudioContext)$('duel-sound').hidden=true;
 
  function paint(){
-  if(!room.open||!world||phase==='error')return;
+  if(!room.open||!world||phase==='error'||phase==='rebuild')return;
   const frame=current();
   paintLanes(stages,world,frame,phase);
   const target=paintActions(world,phase,frame,{assisted,record,best:records.get(key()),playing});
+  if(phase==='ready'&&invalidLink){
+   put('duel-message','Lien non reconnu');
+   put('duel-tip','Choisissez la main et la distance pour lancer une nouvelle manche.');
+  }
   if(!inZone&&target)chime(880);
   inZone=target;
  }
@@ -56,7 +61,8 @@ export function setupDuel(mj,suspend){
   freeze();phase='error';
   world?.dispose();world=null;
   $('duel-board').hidden=true;$('duel-alert').hidden=false;
-  put('duel-alert','Duel interrompu. '+error.message+' Fermez le duel et réessayez.');
+  progress.hidden=true;
+  put('duel-notice','Duel interrompu. '+error.message+' Fermez le duel et réessayez.');
  }
  function finish(){
   phase='result';
@@ -104,14 +110,50 @@ export function setupDuel(mj,suspend){
   if(phase!=='run'||!world.drop())return;
   chime(440);paint();
  }
- function reset(){
+ function reset(replay=null,invalid=false){
   freeze();inZone=assisted=record=false;seek=0;
+  invalidLink=invalid;
   world?.dispose();world=null;
+  shared=replay;
+  if(replay){hand=replay.side;cm=replay.cm}
+  else if(location.hash!=='#duel')history.replaceState(history.state,'','#duel');
+  put('duel-title',replay?'Duel · Relecture':'Duel d’équilibre');
   try{
    world=new Duel(mj,xml,hand,cm);
+   if(replay){
+    phase='rebuild';
+    $('duel-board').hidden=true;$('duel-alert').hidden=false;
+    put('duel-notice','Recalcul de la manche…');
+    progress.max=replay.tick+OBSERVE;progress.value=0;progress.hidden=false;
+    request=requestAnimationFrame(rebuild);
+    return;
+   }
    phase='ready';
+   $('duel-board').hidden=false;$('duel-alert').hidden=true;
    for(const btn of all('[data-hand]'))pressed(btn,btn.dataset.hand===hand);
    for(const btn of all('[data-cm]'))pressed(btn,Number(btn.dataset.cm)===cm);
+   paint();
+  }catch(error){fail(error)}
+ }
+ // Le lien ne contient aucune pose. Repartir du modèle, garder la sortie
+ // disponible et ne pas passer par finish(), qui attribue les records.
+ function rebuild(){
+  request=0;
+  if(!room.open||!world||phase!=='rebuild')return;
+  try{
+   const stop=performance.now()+12;
+   do{
+    if(world.tick===shared.tick&&!world.release)world.drop();
+    world.step();
+   }while(!world.done&&performance.now()<stop);
+   if(!world.done){
+    progress.value=world.tick;
+    request=requestAnimationFrame(rebuild);
+    return;
+   }
+   if(world.release.tick!==shared.tick)throw Error('Instant du lâcher différent');
+   phase='result';
+   $('duel-board').hidden=false;$('duel-alert').hidden=true;
    paint();
   }catch(error){fail(error)}
  }
@@ -141,9 +183,11 @@ export function setupDuel(mj,suspend){
  async function open(){
   if($('duel').disabled||document.querySelector('dialog[open]'))return;
   const id=++generation;
+  const hash=location.hash,replay=readReplay(hash);
   suspend();phase='loading';
   $('duel-board').hidden=true;$('duel-alert').hidden=false;
-  put('duel-alert','Préparation des deux mannequins…');
+  progress.hidden=true;
+  put('duel-notice','Préparation des deux mannequins…');
   room.showModal();$('duel-title').focus({preventScroll:true});
   try{
    if(!xml){
@@ -154,35 +198,36 @@ export function setupDuel(mj,suspend){
     xml=model;
    }
    stages??=[new Stage($('lane-29')),new Stage($('lane-30'))];
-   center();$('duel-board').hidden=false;$('duel-alert').hidden=true;
-   reset();
+   center();
+   reset(replay,!replay&&hash!=='#duel');
   }catch(error){if(room.open&&id===generation)fail(error)}
  }
  $('duel').onclick=()=>{
   if(location.hash!=='#duel')history.replaceState(history.state,'','#duel');
   open();
  };
- function leave(){
+ const requested=()=>location.hash==='#duel'||location.hash.startsWith('#duel/');
+ function leave(clear=true){
   if(phase==='closed')return;
-  room.close();
+  rules.close();$('duel-measures').close();room.close();
   generation++;freeze();phase='closed';drag=null;
-  world?.dispose();world=null;
-  if(location.hash==='#duel')history.replaceState(history.state,'',location.pathname+location.search);
+  world?.dispose();world=null;shared=null;
+  if(clear&&requested())history.replaceState(history.state,'',location.pathname+location.search);
   $('duel').focus({preventScroll:true});
  }
- $('duel-exit').onclick=leave;
+ $('duel-exit').onclick=()=>leave();
  room.addEventListener('cancel',e=>{e.preventDefault();leave()});
  // L'événement close peut arriver après une nouvelle ouverture.
  room.addEventListener('close',()=>{if(!room.open)leave()});
  window.addEventListener('hashchange',()=>{
-  if(location.hash==='#duel')open();
-  else if(room.open){rules.close();$('duel-measures').close();leave()}
+  if(room.open)leave(false);
+  if(requested())open();
  });
  $('duel-help').onclick=()=>{pause();rules.showModal()};
  $('duel-understood').onclick=()=>rules.close();
  $('duel-start').onclick=run;
  $('duel-again').onclick=()=>{reset();run()};
- $('duel-change').onclick=reset;
+ $('duel-change').onclick=()=>reset();
  $('duel-pause').onclick=pause;
  $('duel-resume').onclick=run;
  $('duel-drop').onpointerdown=e=>{if(e.button===0&&e.isPrimary){e.preventDefault();drop()}};
@@ -235,8 +280,8 @@ export function setupDuel(mj,suspend){
  // Vue copiée pour les tests. Ni horloge ni commande modifiable de l'extérieur.
  window.__lhDuel={get state(){
   if(!world||!room.open)return null;
-  return {...world.snapshot(),phase,playing,assisted,record,best:records.get(key())??null,
+  return {...world.snapshot(),phase,playing,assisted,record,shared:!!shared,best:records.get(key())??null,
    shownTick:current().tick,cameras:stages.map(s=>s.camera),renderers:stages.map(s=>s.backend)};
  }};
- if(location.hash==='#duel')open();
+ if(requested())open();
 }

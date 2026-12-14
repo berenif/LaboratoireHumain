@@ -1,6 +1,7 @@
 // Une lecture de la série à 800 Hz, indépendante des images de la scène.
 import {$,dec,put,icon,pressed} from './inspector.js';
 import {PREPARE,HZ} from './challenge.js';
+import {replayHash} from './duel.js';
 
 const inks=['#ae4e0a','#115bc9'];
 const fields={
@@ -13,8 +14,22 @@ const start=PREPARE+1;
 
 export function setupMeasures(show,createTest,download){
  const dialog=$('duel-measures'),plot=$('measure-plot'),choice=$('measure-field'),range=$('measure-seek');
+ const address=$('measure-url');
  const left=43,right=13,top=13;
  let world,series,unit,low,high,tick,zoom,first,last,interval;
+ $('measure-link').onclick=async()=>{
+  const source=world,url=address.value;
+  try{
+   await navigator.clipboard.writeText(url);
+   if(!dialog.open||world!==source)return;
+   address.hidden=true;
+   put('measure-copied','Lien de relecture copié.');
+  }catch{
+   if(!dialog.open||world!==source)return;
+   address.hidden=false;address.focus();address.select();
+   put('measure-copied','Copiez ce lien pour retrouver la manche.');
+  }
+ };
  const duration=()=>last-first;
  function field(){
   const [scale,label]=fields[choice.value];unit=label;
@@ -185,6 +200,8 @@ export function setupMeasures(show,createTest,download){
  dialog.addEventListener('close',()=>{if(!dialog.open){cancel();world=series=null}});
  return (duel,initialTick)=>{
   world=duel;
+  address.value=location.origin+location.pathname+replayHash(world);
+  address.hidden=true;put('measure-copied','');
   tick=Math.max(initialTick,start);
   const cut=world.release,frame=world.at(cut.tick);
   put('measure-intro','Main '+(world.side==='left'?'gauche':'droite')+' · Cible à '+world.cm+

@@ -12,6 +12,22 @@ export const missions=Object.freeze({
  33:{goal:30,radius:4}
 });
 const END=PREPARE+LIMIT;
+
+// Un lien ne fournit que des réglages. Le résultat et les mesures doivent
+// être calculés à nouveau sur le modèle, y compris au lâcher automatique.
+export function readReplay(hash){
+ const match=/^#duel\/r30\/(G|D)\/(15|27|33)\/([1-5]\d{3})$/.exec(hash);
+ if(!match)return null;
+ const tick=Number(match[3]);
+ if(tick<=PREPARE||tick>END)return null;
+ return {side:match[1]==='G'?'left':'right',cm:Number(match[2]),tick};
+}
+
+export function replayHash(duel){
+ if(!duel?.done)throw Error('Manche non terminée');
+ return '#duel/r30/'+(duel.side==='left'?'G':'D')+'/'+duel.cm+'/'+duel.release.tick;
+}
+
 const columns=['traction_N','gauche_N','droite_N','garde_G_m','garde_D_m','pied_en_vol',
  'avance_mm','inclinaison_rad','vitesse_m_s','chute','autre_appui','arret_controleur','calme_intervalles',
  'traction_x_N','traction_y_N','traction_z_N'];

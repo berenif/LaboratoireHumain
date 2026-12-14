@@ -93,10 +93,11 @@ function cue(world,phase,sample,assisted,best,record,playing,inside){
 export function paintActions(world,phase,sample,{assisted,best,record,playing}){
  const {goal,radius}=world.mission,r=world.release;
  const ready=phase==='ready',live=phase==='run',paused=phase==='pause',post=world.done;
- const lane=sample.lanes[1],measured=phase==='result'||(live&&r)?r.mm:lane.mm;
+ const held=r&&phase!=='review';
+ const lane=sample.lanes[1],measured=held?r.mm:lane.mm;
  const inside=lane.air&&Math.abs(lane.mm-goal)<=radius;
  const accurate=r?.air&&Math.abs(r.mm-goal)<=radius;
- const hit=phase==='result'||(live&&r)?accurate:inside;
+ const hit=held?accurate:inside;
  $('duel-room').dataset.phase=phase;
  $('duel-meter').classList.toggle('on-target',!!hit);
  $('duel-meter').style.setProperty('--pos',percent((measured??0)/40));

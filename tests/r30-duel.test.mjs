@@ -2,13 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync as read} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {Duel,Flight,grade,missions,HoldTest} from '../web/dist/duel.js';
+import {Duel,Flight,grade,missions,HoldTest,readReplay,replayHash} from '../web/dist/duel.js';
 import {PREPARE,LIMIT,OBSERVE} from '../web/dist/challenge.js';
 import load from '../web/dist/vendor/mujoco.js';
 
 const mj=await load(),xml=read('web/dist/humanoid.xml','utf8');
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const evidence=s=>JSON.parse(read('docs/evidence/r30-'+s+'.json'));
+
+test('liens de relecture bornés à une manche, sans état ni score importés',()=>{
+ for(const side of ['left','right'])for(const cm of [15,27,33]){
+  for(const tick of [PREPARE+1,3337,3360,PREPARE+LIMIT]){
+   const hash=replayHash({done:true,side,cm,release:{tick},points:100});
+   assert.deepEqual(readReplay(hash),{side,cm,tick});
+  }
+ }
+ assert.throws(()=>replayHash({done:false}));
+ for(const value of ['#duel','#duel/r30/G/30/3360','#duel/r30/X/15/1601','#duel/R31/D/33/3360',
+   ...['0','1600','5201','9999','1e03','01601','NaN','-3000','3360/100','3360?record=1'].map(x=>'#duel/r30/G/33/'+x)])
+  assert.equal(readReplay(value),null);
+});
 
 test('moteur et commandes gelés, bilans et témoins traçables',()=>{
  assert.equal(mj.mj_versionString(),'3.17.0');
@@ -158,6 +171,7 @@ test('lâcher hors échantillon, relecture exacte et coupure automatique',()=>{
    assert.equal(g.tick,cut+OBSERVE);
    assert.equal(g.result.points,0);
    assert.equal(g.result.reason,manual?'early':'timeout');
+   assert.deepEqual(readReplay(replayHash(g)),{side:'right',cm:manual?27:15,tick:cut});
    assert.equal(g.at(g.tick).tick,g.tick);
   }finally{g.dispose()}
  }

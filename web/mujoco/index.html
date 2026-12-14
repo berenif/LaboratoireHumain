@@ -241,10 +241,18 @@
    </div>
   </div>
  </div>
- <div id="duel-alert" role="alert" hidden></div>
+ <div id="duel-alert" hidden>
+  <span id="duel-notice" role="status"></span>
+  <progress id="duel-progress" aria-label="Recalcul de la manche" hidden></progress>
+ </div>
 </dialog>
 <dialog id="duel-measures">
- <h1>Comparer les mesures</h1>
+ <div class="measure-head">
+  <h1>Comparer les mesures</h1>
+  <button id="measure-link" type="button" aria-label="Copier le lien de relecture de cette manche" title="Copier le lien de relecture"><i data-i="link-2"></i><span>Copier le lien</span></button>
+ </div>
+ <input id="measure-url" type="text" aria-label="Lien de relecture à copier" readonly hidden>
+ <span id="measure-copied" role="status"></span>
  <p id="measure-intro"></p>
  <div id="measure-chart">
  <div class="measure-line">
@@ -257,7 +265,7 @@
    <option value="vitesse_m_s">Vitesse du centre de masse (cm/s)</option>
   </select>
   <button class="outline" id="measure-zoom" aria-pressed="false" aria-label="Agrandir la seconde avant et après le lâcher" title="Agrandir autour du lâcher (±1 s)"><i data-i="plus"></i></button>
-  <button class="outline" id="measure-drop" title="Revenir au dernier intervalle en traction"><i data-i="target"></i>Au lâcher</button>
+  <button class="outline" id="measure-drop" aria-label="Revenir au lâcher" title="Revenir au dernier intervalle en traction"><i data-i="target"></i><span>Au lâcher</span></button>
  </div>
  <div class="measure-line" id="measure-numbers">
   <span>R29 <b id="measure-29"></b></span><span>R30 <b id="measure-30"></b></span><strong id="measure-time"></strong>
@@ -311,7 +319,7 @@
  <p><b>Visez avec le pied de R30.</b> Après 50 ms de séparation continue, le temps passe au quart de la vitesse. Le curseur mesure l’avance du pied depuis le décollage, en millimètres. Touchez « Lâcher » ou appuyez sur D pendant le vol, au centre de la zone verte. Les deux ressorts se coupent ensemble. Sans action, ils se coupent après 4,5 s de traction.</p>
  <p><b>Restez en équilibre.</b> La simulation continue trois secondes. R30 doit finir debout, sans chute, appui autre que les pieds ou arrêt de sa commande. La dernière seconde doit être calme. Une visée réussie rapporte de 50 à 100 points selon la précision. Le résultat de R29 n’entre pas dans le score.</p>
  <p>Glissez sur un mannequin pour tourner les deux vues. La touche 0 recentre les caméras. P met en pause et transforme la manche en entraînement. Les records par main et par distance durent le temps de la visite.</p>
- <p>Après la manche, ouvrez « Mesures » pour parcourir les courbes ou tester le maintien sans demande de pas, avec les forces de votre propre duel.</p>
+ <p>Après la manche, ouvrez « Mesures » pour parcourir les courbes ou tester le maintien sans demande de pas, avec les forces de votre propre duel. « Copier le lien » permet de recalculer la même manche ailleurs. Une relecture ne donne aucun record.</p>
  <p>Le duel compare deux commandes expérimentales sur un même modèle mécanique. Le verdict du jeu ne vaut pas validation du comportement humain.</p>
  <button id="duel-understood" class="primary">Compris</button>
 </dialog>

@@ -8,6 +8,8 @@ Les repères temporels signalent la première **image observée** après un chan
 
 ## Export du Duel
 
+Le [lien de relecture](duel.md#retrouver-la-même-manche) enregistre la main, la distance et l’instant du lâcher pour reconstruire une manche. Les exports CSV conservent les valeurs mesurées pendant cette exécution.
+
 Le [Duel](atelier.md#duel-déquilibre) conserve une ligne par intervalle de 1,25 ms pour les deux mannequins. Les colonnes `R29_` et `R30_` partagent le même index. La relecture 3D conserve une pose tous les huit intervalles, ainsi que les poses au lâcher et à la fin.
 
 1. Repérer l’unique ligne où `dernier_intervalle_tire` vaut 1. Comparer `R29_traction_N` et `R30_traction_N` sur cette ligne. La suivante est la première sans ressort.

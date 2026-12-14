@@ -2,7 +2,12 @@ import {drawPlot} from './plot.js';
 import {paintMap,layers} from './overlay.js';
 export const $=id=>document.getElementById(id);
 export const all=selector=>[...document.querySelectorAll(selector)];
-export const dec=(n,d=0)=>Number.isFinite(n)?n.toFixed(d).replace('.',','):'—';
+export function dec(n,d=0){
+ if(!Number.isFinite(n))return '—';
+ const digits=n.toFixed(d);
+ // Un déplacement vers l’arrière peut être inférieur à la résolution de l’écran.
+ return (digits[0]==='-'&&Number(digits)===0?digits.slice(1):digits).replace('.',',');
+}
 export function put(id,s){if($(id).textContent!==s)$(id).textContent=s}
 export const icon=n=>'<svg aria-hidden="true" class="icon"><use href="icons.svg#'+n+'"/></svg>';
 export const pressed=(el,on)=>el.setAttribute('aria-pressed',String(on));

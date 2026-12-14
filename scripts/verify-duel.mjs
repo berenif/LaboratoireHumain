@@ -19,7 +19,7 @@ const mj=await load(),xml=fs.readFileSync('web/dist/humanoid.xml','utf8');
 const digest=pose=>createHash('sha256').update(Float64Array.from(pose)).digest('hex');
 const state=p=>p.evaluate(()=>window.__lhDuel.state);
 const studio=p=>p.evaluate(()=>window.__lhMujoco.state);
-const snap=(p,file)=>p.screenshot({path:join(out,file+'.png')});
+const snap=(p,file)=>p.screenshot({path:join(out,file+'.png'),animations:'disabled'});
 const wait=(p,phase)=>p.waitForFunction(phase=>window.__lhDuel?.state?.phase===phase,phase,{timeout:50000});
 const traceKey=s=>s.lanes.map(l=>digest(l.pose));
 const number=cell=>Number(cell.replace(',','.'));
@@ -155,6 +155,10 @@ async function inspect(page,final,withHold){
  await page.click('#duel-instant');
  let now=await state(page);assert.equal(now.shownTick,final.release.tick);
  await page.click('#duel-compare');await page.waitForSelector('#duel-measures[open]');
+ const side=final.side==='left'?'G':'D';
+ assert.equal(await page.inputValue('#measure-url'),report.url+'#duel/r30/'+side+'/'+final.cm+'/'+final.release.tick);
+ const shareBox=await page.locator('#measure-link').boundingBox(),closeBox=await page.locator('#duel-measures .close').boundingBox();
+ assert(shareBox.x+shareBox.width<=closeBox.x,'Le lien et la fermeture doivent avoir des zones tactiles distinctes');
  assert.equal(await page.inputValue('#measure-seek'),String(final.release.tick));
  const name='comparaison-'+page.viewportSize().width;
  await snap(page,name);
@@ -220,6 +224,13 @@ async function round(page,{cm,side,reason,input,assisted=false,analysis=false}){
   else if(input==='mouse')await page.mouse.click(x,y);
   else await page.keyboard.press('d');
   assert((await state(page)).release);
+  if(assisted){
+   const measured=await page.textContent('#duel-value');
+   await page.waitForFunction(()=>window.__lhDuel.state.tick>window.__lhDuel.state.release.tick+500);
+   await page.keyboard.press('p');await wait(page,'pause');
+   assert.equal(await page.textContent('#duel-value'),measured,'La pause doit conserver la visée au lâcher');
+   await page.keyboard.press('p');
+  }
  }
  await wait(page,'result');
  const final=await state(page);
@@ -236,6 +247,68 @@ async function round(page,{cm,side,reason,input,assisted=false,analysis=false}){
  return info;
 }
 
+async function replays(page){
+ // Intercepter uniquement le presse-papiers de la page de test.
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'clipboard',{value:{async writeText(value){
+   if(window.blockCopy)throw Error('Copie indisponible');
+   window.testCopy=value;
+  }}});
+ });
+ const link=report.url+'#duel/r30/G/33/3360';
+ await page.goto(report.url+'?test=1#duel/r30/G/33/3360');
+ await wait(page,'result');
+ const final=await state(page);
+ assert(final.shared&&!final.record&&!final.best);
+ assert.equal(final.release.tick,3360);assert.equal(final.result.points,69);
+ assert.deepEqual(final.result.recovered,[false,true]);
+ const refs=JSON.parse(fs.readFileSync('docs/evidence/r30-A.json')).measures;
+ assert.deepEqual(traceKey(final),['A31-R29','A31-R30'].map(id=>refs.find(m=>m.id===id).final));
+ assert.deepEqual(await page.evaluate(async()=>{
+  const {dec}=await import('./inspector.js');
+  return [dec(-.002,1),dec(-.08,1),dec(-.001,0),dec(NaN,2)];
+ }),['0,0','-0,1','0','—']);
+ await snap(page,'lien-A31');await page.click('#duel-compare');
+ assert.equal(await page.inputValue('#measure-url'),link);
+ await page.click('#measure-link');
+ await page.waitForFunction(()=>window.testCopy);
+ assert.equal(await page.evaluate(()=>window.testCopy),link);
+ await page.evaluate(()=>{window.blockCopy=true});
+ await page.click('#measure-link');await page.waitForSelector('#measure-url:visible');
+ assert.equal(await page.evaluate(()=>document.activeElement.value),link);
+ await page.keyboard.press('Escape');
+ await page.click('#duel-change');await wait(page,'ready');
+ assert.equal(new URL(page.url()).hash,'#duel');assert(!(await state(page)).shared);
+
+ // Recalculer une manche jouée au toucher, hors d’un instant prédéfini.
+ const original=report.rounds.find(r=>r.side==='right'&&r.cm===27);
+ const tick=original.release.tick;
+ await page.goto(report.url+'#duel/r30/D/27/'+tick);
+ await wait(page,'result');
+ const replay=await state(page);
+ assert.deepEqual(replay.result,original.result);assert.deepEqual(replay.release,original.release);
+ assert.deepEqual(traceKey(replay),original.witness.map(w=>w.poseSHA));
+ assert(replay.shared&&!replay.record&&!replay.best);
+ const before=fs.readFileSync(join(out,'duel-droite-27cm-'+tick+'.csv'));
+ const received=page.waitForEvent('download');await page.click('#duel-csv');
+ const file=await received;
+ assert(before.equals(fs.readFileSync(await file.path())),'Le CSV rejoué doit être identique');
+ await page.click('#duel-again');await wait(page,'run');
+ assert(!(await state(page)).shared);assert.equal(new URL(page.url()).hash,'#duel');
+ await page.keyboard.press('Escape');await page.waitForFunction(()=>!window.__lhDuel.state);
+
+ await page.goto(report.url+'#duel/r30/G/33/5201');await wait(page,'ready');
+ await page.click('#duel-center');
+ assert.equal(await page.textContent('#duel-message'),'Lien non reconnu');
+ assert.equal((await state(page)).tick,0);
+ await page.goto(report.url+'#duel/r30/D/15/5200');await wait(page,'rebuild');
+ await page.keyboard.press('Escape');await page.waitForFunction(()=>!window.__lhDuel.state&&!location.hash);
+ await page.goto(report.url+'#duel/r30/D/15/5200');await wait(page,'result');
+ const late=await state(page);
+ assert(late.release.auto&&late.shared&&!late.record);assert.equal(late.result.reason,'timeout');
+ report.replays={A31:traceKey(final),manual:tick,csvIdentical:true,automatic:late.release.tick};
+}
+
 async function atelier(page){
  await page.click('#duel-exit');
  await page.waitForFunction(()=>!window.__lhDuel.state&&!location.hash);
@@ -243,9 +316,18 @@ async function atelier(page){
  await page.click('#reset');
  const start=await studio(page);
  await page.click('#scenarios');await page.click('#adaptive-test');
+ // Localiser la commande pendant la traction. Le contrôle automatique
+ // de stabilité d’un sélecteur peut dépasser la fenêtre de 400 ms.
+ await page.waitForFunction(()=>window.__lhMujoco.state.time>10.2,null,{timeout:60000});
+ const box=await page.locator('#pause').boundingBox();
+ assert(box&&box.width>0&&box.height>0);
+ const x=box.x+box.width/2,y=box.y+box.height/2;
+ await page.mouse.move(x,y);
  await page.waitForFunction(()=>window.__lhMujoco.state.time>11.8,null,{timeout:60000});
- await page.click('#pause');
+ await page.mouse.click(x,y);
  const pulled=await studio(page);assert(pulled.grab&&pulled.paused&&pulled.force>0);
+ assert(pulled.time>11.8&&pulled.time<=12.2+1e-8);
+ report.pauseTime=pulled.time;
  await page.keyboard.press('j');await wait(page,'ready');await page.keyboard.press('Escape');
   await page.waitForFunction(()=>!window.__lhDuel.state&&!location.hash);
  const restored=await studio(page);
@@ -327,6 +409,10 @@ try{
   }
   await page.close();page=null;save();
  }
+ page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'fr-FR'});
+ page.on('pageerror',e=>report.errors.push(e.message));
+ page.on('response',r=>{if(r.status()>=400)report.errors.push(r.url()+' '+r.status())});
+ await replays(page);
  assert.deepEqual(report.errors,[]);report.passed=true;
 } catch(error){
  report.failure=String(error.stack||error);
@@ -335,4 +421,4 @@ try{
 } finally {
  save();await browser?.close();server?.kill();
 }
-console.log('Duel validé',report.layouts.length,'vues',report.rounds.length,'manches et atelier R30');
+console.log('Duel validé',report.layouts.length,'vues',report.rounds.length,'manches, liens de relecture et atelier R30');

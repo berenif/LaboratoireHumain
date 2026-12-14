@@ -6,6 +6,8 @@ Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux pous
 
 ## Quand lâcher ?
 
+**[Revoir la manche A31](https://berenif.github.io/LaboratoireHumain/#duel/r30/G/33/3360)** pour commencer sans avoir à viser. Le navigateur recalcule la traction de la main gauche à 33 cm et le lâcher à 2,20 s. Choisir **Revoir ×0,5** pour observer le pas ou **Rejouer** pour prendre la main.
+
 | Pour essayer | Geste à faire |
 |---|---|
 | [Duel d’équilibre](docs/mujoco/duel.md) · J | À 33 cm, suivre le pied bleu de R30. Toucher **Lâcher** ou appuyer sur **D** en plein vol, au plus près de 30 mm d’avance. Les deux ressorts se coupent ensemble. |
