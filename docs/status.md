@@ -51,6 +51,6 @@ Chaque ligne correspond à 12 800 intégrations. Les [preuves originales](eviden
 
 Le contrôle de reprise F04 porte sur quatre blocs de traces et la comparaison navigateur sur les 28 positions et 27 vitesses finales du parcours calibré. Les échecs de R26 et R28 restent distincts des [archives manquantes d’octobre](experiments/reprise-archives.md).
 
-La [marche native du 19 octobre](experiments/getup-ten-step-video-corrections-2026-10-19.md) utilise une variante du modèle et une commande différente. Les dix pas ne qualifient aucune marche en ligne dans ce navigateur. Aucune validation sur téléphone physique ni sur cohorte humaine.
+La [marche native du 19 octobre](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/experiments/getup-ten-step-video-corrections-2026-10-19.md) utilise une variante du modèle et une commande différente. Les dix pas ne qualifient aucune marche en ligne dans ce navigateur. Aucune validation sur téléphone physique ni sur cohorte humaine.
 
-[Reproduire](reproduction.md) · [Vieille fiche Rapier et ses ancres](status-archive.md) · [Index](README.md)
+[Reproduire](reproduction.md) · [Résultats Rapier](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/status-archive.md) · [Index](README.md)

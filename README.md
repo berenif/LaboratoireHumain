@@ -43,4 +43,4 @@ Ouvrir [le laboratoire](http://127.0.0.1:5185/). Le contrôle portable construit
 
 Sept cas R26 sur huit satisfont le contrat historique. Une chute reste non concluante au contrôle numérique. Le relevage depuis une chute quelconque, la marche continue dans le navigateur et la fidélité aux gestes humains restent ouverts.
 
-[Guide de lecture](docs/README.md) · [Reproduction et Chromium](docs/reproduction.md) · [Travaux ouverts](TODO.md) · [Crédits](ASSET_CREDITS.md) · [Ancien guide Rust](README-archive.md)
+[Guide de lecture](docs/README.md) · [Reproduction et Chromium](docs/reproduction.md) · [Travaux ouverts](TODO.md) · [Crédits](ASSET_CREDITS.md) · [Archives](docs/README.md#archives)

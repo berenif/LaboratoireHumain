@@ -1,6 +1,6 @@
 # Travaux ouverts
 
-[Résultats actuels](docs/status.md) · [Feuille de route](docs/mujoco/roadmap.md) · [Ancienne chronologie Rapier](TODO-archive.md)
+[Résultats actuels](docs/status.md) · [Feuille de route](docs/mujoco/roadmap.md)
 
 Le [bilan R29](docs/mujoco/r29.md) couvre la station sous traction modérée, les premiers tests de repère et la [sensibilité locale de F06](docs/mujoco/integrite.md). Les [lâchers R30](docs/status.md#lâcher-r30) montrent un gain face au pas demandé de R29 sur la réserve B. Le [plan C](docs/experiments/r30-efforts.md) reprend des cas connus de A à force imposée. La question ouverte porte sur une nouvelle famille d’efforts où le maintien échoue.
 

@@ -179,4 +179,4 @@ Prévoir 873 600 intégrations, sources comprises. Dans `summary.csv`, regrouper
 
 `node scripts/verify-pull-horizon-contract.mjs` en mode strict exige trois [archives de traction d’octobre](experiments/reprise-archives.md) absentes. Le code **1** est ici une indisponibilité de preuve. Le [contrôle Équilibre](../scripts/verify-mujoco-balance.mjs) attend aussi les fichiers locaux `balance-protocol.json` et `balance-ledger.json`. Les rapports GetUp suivent un [protocole distinct](../web/mujoco/local-getup/README.md).
 
-[État des résultats](status.md) · [Conventions](mujoco/mesures.md) · [Historique des contrôles Rapier](validation.md)
+[État des résultats](status.md) · [Conventions](mujoco/mesures.md) · [Historique des contrôles Rapier](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/validation.md)

@@ -57,7 +57,7 @@ acceptance.
    Angular diagnostics expose estimated damping and measured geometry transport,
    retaining the unresolved residual; the absolute P1 budget is now closed.
    It does not certify angular momentum, roundoff bounds or recovery. See
-   [the closure report](../../docs/rust-recovery-p1-closure-2026-10-11.md).
+   [the closure report](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/rust-recovery-p1-closure-2026-10-11.md).
 
 The Rust rework's v22 default explicitly selects Coulomb friction after native
 and WASM foundation checks and all six worker quiet-standing cases pass. Legacy
