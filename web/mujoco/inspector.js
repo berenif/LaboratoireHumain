@@ -11,7 +11,7 @@ let timeout;
 export function toast(text){put('toast',text);$('toast').hidden=false;clearTimeout(timeout);timeout=setTimeout(()=>$('toast').hidden=true,3300)}
 export function setup(redraw){
  for(const i of all('[data-i]'))i.outerHTML=icon(i.dataset.i);
- for(const dialog of all('dialog')){
+ for(const dialog of all('dialog:not(#duel-room)')){
   dialog.setAttribute('aria-label',dialog.querySelector('h1').textContent);
   const close=document.createElement('button');close.className='close';close.setAttribute('aria-label','Fermer');close.innerHTML=icon('x');
   close.onclick=()=>dialog.close();dialog.prepend(close);

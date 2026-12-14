@@ -189,6 +189,7 @@ const vertexShader=`
 `;
 const fragmentShader=`
   uniform float focus;
+  uniform float lane;
   varying vec3 n;
   varying vec3 c;
   varying vec3 eye;
@@ -202,12 +203,17 @@ const fragmentShader=`
     float strip=pow(max(0.0,dot(R,vec3(.87,.41,-.27))),14.0);
     float sheen=smoothstep(.70,.77,R.y)*(1.0-smoothstep(.83,.95,R.y))*.18;
     vec3 base=c;
+    if(lane>0.0){
+      vec3 enamel=lane<1.5 ? vec3(1.,.51,.115) : vec3(.045,.62,1.);
+      base=mix(c,enamel*(c.b/.812),smoothstep(.19,.32,c.b-c.r));
+    }
     if(focus==1.0) base=mix(c,vec3(.14,.80,.99),.65);
     if(focus==2.0) base=mix(c,vec3(1.,.51,.10),.77);
     vec3 color=base*(.49+.62*key+.15*N.y+.18*rim)+vec3(.01,.015,.04);
     color+=vec3(.46,.51,.58)*(broad*.8+strip*.77+sheen+edge*.55);
     color+=vec3(.27,.40,.56)*pow(rim,2.0);
     color+=vec3(.08,.10,.13)*max(0.,-N.y);
+    if(lane>0.0)color+=vec3(.10,.18,.24)*(edge+rim*.38);
     gl_FragColor=vec4(color,1.);
   }
 `;
@@ -221,7 +227,7 @@ function rig(){
   const scene=new THREE.Scene();
   const segments=Array.from({length:16},(_,i)=>{
     const mesh=new THREE.Mesh(shell(i+1),new THREE.ShaderMaterial({
-      vertexShader,fragmentShader,uniforms:{focus:{value:0}}
+      vertexShader,fragmentShader,uniforms:{focus:{value:0},lane:{value:0}}
     }));
     mesh.matrixAutoUpdate=false;
     mesh.userData.shell=mesh.geometry;
@@ -261,6 +267,7 @@ function drawRig(rig,stage,frame,{raw,hover,selected}){
     const m=segments[i-1],k=9*i,t=3*i;
     m.geometry=raw?(m.userData.raw??=collision(frame,i)):m.userData.shell;
     m.material.uniforms.focus.value=selected===i?2:hover===i?1:0;
+    m.material.uniforms.lane.value=stage.lane;
     m.matrix.set(r[k],r[k+1],r[k+2],p[t],r[k+3],r[k+4],r[k+5],p[t+1],
       r[k+6],r[k+7],r[k+8],p[t+2],0,0,0,1);
     m.matrixWorldNeedsUpdate=true;
@@ -284,7 +291,9 @@ function drawCapsules(stage,frame,{hover,selected}){
     const g=ctx.createLinearGradient(a.x-ux*r,a.y-uy*r,a.x+ux*r,a.y+uy*r);
     const colors=id===selected?['#aa4800','#ff9338','#ffd9a8']:
       id===hover?['#0063a2','#00a4de','#b9efff']:
-      id===7||id===10?['#142039','#394763','#8d9bb4']:['#102d79','#2353cf','#7eacff'];
+      id===7||id===10?['#142039','#394763','#8d9bb4']:
+      stage.lane===1?['#944212','#ff8c37','#ffe1b3']:
+      stage.lane===2?['#075094','#169fff','#c8f3ff']:['#102d79','#2353cf','#7eacff'];
     for(const [t,i] of [[0,0],[.4,1],[.78,2],[1,1]])g.addColorStop(t,colors[i]);
     ctx.strokeStyle=g;ctx.lineWidth=r*2;ctx.beginPath();
     ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+.001,b.y);ctx.stroke();
@@ -303,18 +312,22 @@ function backdrop(stage,grid){
   const ctx=layer.getContext('2d');
   ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
   ctx.globalAlpha=1;
+  const night=!!stage.lane,tone=stage.lane===1?'255,162,94':'73,185,255';
   const grad=ctx.createLinearGradient(0,0,0,h);
-  grad.addColorStop(0,'#e6ecf4');grad.addColorStop(.38,'#f1f5fa');grad.addColorStop(1,'#dbe4f0');
+  grad.addColorStop(0,night?'#111927':'#e6ecf4');
+  grad.addColorStop(.38,night?'#162234':'#f1f5fa');
+  grad.addColorStop(1,night?'#0c1524':'#dbe4f0');
   ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
   const sky=ctx.createRadialGradient(w*.5,h*.47,0,w*.5,h*.47,h*.8);
-  sky.addColorStop(0,'rgba(255,255,255,.62)');sky.addColorStop(1,'rgba(255,255,255,0)');
+  sky.addColorStop(0,night?'rgba('+tone+',.18)':'rgba(255,255,255,.62)');
+  sky.addColorStop(1,night?'rgba('+tone+',0)':'rgba(255,255,255,0)');
   ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
   if(!grid)return layer;
   const origin=stage.project([0,0,0]);
   const fog=ctx.createRadialGradient(origin.x,origin.y,0,origin.x,origin.y,Math.max(h*.7,w*.52));
-  fog.addColorStop(0,'rgba(79,106,142,.31)');
-  fog.addColorStop(.82,'rgba(79,106,142,.12)');
-  fog.addColorStop(1,'rgba(79,106,142,.06)');
+  fog.addColorStop(0,night?'rgba(147,179,214,.34)':'rgba(79,106,142,.31)');
+  fog.addColorStop(.82,night?'rgba(147,179,214,.13)':'rgba(79,106,142,.12)');
+  fog.addColorStop(1,night?'rgba(147,179,214,.04)':'rgba(79,106,142,.06)');
   ctx.strokeStyle=fog;
   const {eye,back}=stage;
   for(let i=-40;i<=40;i++)for(let axis=0;axis<2;axis++){
@@ -335,8 +348,9 @@ function backdrop(stage,grid){
   const horizon=h*.5-stage.focal*Math.tan(stage.pitch);
   if(horizon+h*.65>0){
     const haze=ctx.createLinearGradient(0,horizon,0,horizon+h*.65);
-    haze.addColorStop(0,'#f1f5fa');haze.addColorStop(.15,'rgba(241,245,250,.92)');
-    haze.addColorStop(1,'rgba(241,245,250,0)');
+    haze.addColorStop(0,night?'#111927':'#f1f5fa');
+    haze.addColorStop(.15,night?'rgba(17,25,39,.63)':'rgba(241,245,250,.92)');
+    haze.addColorStop(1,night?'rgba(17,25,39,0)':'rgba(241,245,250,0)');
     ctx.fillStyle=haze;ctx.fillRect(0,0,w,h);
   }
   const polar=(r,a)=>stage.project([r*Math.cos(a),r*Math.sin(a),0]);
@@ -346,12 +360,12 @@ function backdrop(stage,grid){
       const p=polar(radius,TAU*i/240);ctx.lineTo(p.x,p.y);
     }
     ctx.lineWidth=radius>.75?1.1:.7;
-    ctx.strokeStyle='rgba(77,107,153,.42)';ctx.stroke();
+    ctx.strokeStyle=night?'rgba('+tone+',.68)':'rgba(77,107,153,.42)';ctx.stroke();
     if(radius>.75){
-      ctx.fillStyle='rgba(210,223,246,.13)';ctx.fill();
+      ctx.fillStyle=night?'rgba('+tone+',.045)':'rgba(210,223,246,.13)';ctx.fill();
     }
   }
-  ctx.strokeStyle='rgba(68,95,142,.53)';
+  ctx.strokeStyle=night?'rgba('+tone+',.77)':'rgba(68,95,142,.53)';
   for(let i=0;i<120;i++){
     const a=i*TAU/120,r=polar(i%10===0?.72:i%5===0?.75:.775,a),t=polar(.8,a);
     ctx.lineWidth=i%10===0?1.6:.8;
@@ -439,6 +453,8 @@ export class Stage {
   }
   render(frame,options={}){
     const {canvas,ctx}=this;
+    const lane=options.lane||0;
+    if(this.lane!==lane){this.lane=lane;this.background=null}
     const w=canvas.clientWidth,h=canvas.clientHeight,grid=options.grid!==false;
     if(!w||!h||!frame)return;
     const ratio=Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)));

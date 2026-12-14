@@ -3,6 +3,8 @@ import {Physics,add,mul} from './engine.js';
 import {Recovery} from './recovery.js';
 import {AdaptiveRecovery} from './r28.js';
 import {Decision} from './r29.js';
+import {AdaptedStep} from './r30.js';
+import {setupDuel} from './duel-ui.js';
 import {Recorder} from './recorder.js';
 import {Challenge} from './challenge.js';
 import {gameUI,recordResult} from './game-ui.js';
@@ -65,7 +67,7 @@ function fail(error){
 }
 function setMode(reset=false){
  recovery?.dispose();recovery=null;mode=$('mode').value;
- const Controller=mode.startsWith('r29')?Decision:mode==='r28'?AdaptiveRecovery:mode==='recovery'?Recovery:null;
+ const Controller=mode==='r30'?AdaptedStep:mode.startsWith('r29')?Decision:mode==='r28'?AdaptiveRecovery:mode==='recovery'?Recovery:null;
  physics.setMode(Controller?'balance':mode);
  if(reset)physics.reset();
  if(Controller)recovery=new Controller(physics,{action:mode==='r29-step'?'step':'auto'});
@@ -182,7 +184,8 @@ const tests={
  decide:['r29',.33,3040,'R29 · Automatique'],
  'step-test':['r29-step',.33,3040,'R29 · Pas demandé'],
  trial:['recovery',.25,3040,'R26 · Rattrapage'],
- 'release-test':['r29-step',.33,1760,'R29 · Lâcher précoce']
+ 'release-test':['r29-step',.33,1760,'R29 · Lâcher précoce'],
+ 'adaptive-test':['r30',.33,1760,'R30 · Lâcher précoce']
 };
 for(const [id,[value,distance,release,name]] of Object.entries(tests))$(id).onclick=()=>{
  if(!allowed()||physics.data.time!==0||!paused)return;
@@ -297,6 +300,7 @@ async function advanceGetup(){
 const notes={
  r29:'Le mannequin tente de garder l’équilibre et peut décider de faire un pas.',
  'r29-step':'Le contrôleur prépare un pas sous traction. Le pied reste libre de prendre ou de perdre appui.',
+ r30:'Expérimental. La posture s’adapte à la traction de la main. Le pied peut finir son pas après le lâcher.',
  r28:'Le contrôleur compare maintien, transfert de charge et pas avant de décider.',
  recovery:'Une traction vers l’avant peut déclencher un pas du côté de la main sollicitée.',
  balance:'Les moteurs corrigent la posture sans programmer de pas.',
@@ -312,6 +316,7 @@ function refresh(){
  put('status',status);
  put('session',getup||trial||finished?rec.title:'Manipulation libre');
  $('challenge').disabled=!physics||busy||!!game;
+ $('duel').disabled=!physics||busy||!!game;
  gameUI(game,f,{paused,playing,review});
  const phase=f.fallen?'Chute détectée':f.decision||f.phase;
  const onset=trial?trial.delay/800:0;
@@ -472,7 +477,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(e.shiftKey)stage.pan(dx,dy);else stage.orbit(dx,dy);
   $('view').value='free';invalidate();return;
  }
- const keys={Space:'pause',KeyR:'reset',Period:'step',KeyS:'scenarios',KeyL:'raw',KeyG:'raw',KeyP:'apply',Digit0:'camera-reset',Equal:'zoom-in',Minus:'zoom-out',NumpadAdd:'zoom-in',NumpadSubtract:'zoom-out'};
+ const keys={Space:'pause',KeyJ:'duel',KeyR:'reset',Period:'step',KeyS:'scenarios',KeyL:'raw',KeyG:'raw',KeyP:'apply',Digit0:'camera-reset',Equal:'zoom-in',Minus:'zoom-out',NumpadAdd:'zoom-in',NumpadSubtract:'zoom-out'};
  const tools={KeyH:'pan',KeyV:'pick',KeyO:'orbit'};
  if(e.key==='?')$('help').click();
  else if(e.code==='KeyF'&&!mobile())$('expand').click();
@@ -506,6 +511,7 @@ $('capture').onclick=$('png').onclick=()=>{
 };
 try{
  physics=await Physics.create();setMode();resetStats();paintFrame();$('loading').hidden=true;
+ setupDuel(physics.mj,()=>{stop();closePanel()});
  document.fonts.ready.then(invalidate);
  requestAnimationFrame(tick);
 }catch(e){fail(e)}

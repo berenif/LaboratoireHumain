@@ -8,11 +8,13 @@
   <link rel="icon" href="mark.svg">
   <link rel="preload" href="vendor/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="mvp.css">
+  <link rel="stylesheet" href="duel.css">
 </head>
 <body>
 <header>
-  <div class="brand"><img src="mark.svg" width="36" height="36" alt="">Laboratoire Humain</div>
+  <div class="brand"><img src="mark.svg" width="36" height="36" alt=""><span>Laboratoire Humain</span></div>
   <nav aria-label="Outils du laboratoire">
+    <button id="duel" aria-label="Duel d’équilibre" aria-keyshortcuts="J" title="Duel d’équilibre (J)" disabled><i data-i="gamepad-2"></i><span>Duel</span></button>
     <button class="game-link" id="challenge" aria-label="Défi · Quand lâcher ?" title="Jouer au défi (D)" disabled><i data-i="trophy"></i><span>Défi</span></button>
     <button id="scenarios" data-open="library" aria-label="Scénarios" title="Bibliothèque de scénarios (S)"><i data-i="blocks"></i><span>Scénarios</span></button>
     <button id="capture" aria-label="Capturer la vue" title="Capturer la vue en PNG"><i data-i="camera"></i></button>
@@ -75,6 +77,7 @@
    <label class="select"><i data-i="activity"></i><select id="mode" aria-label="Contrôleur" disabled>
     <option value="r29">Décision d’appui · R29</option>
     <option value="r29-step">R29 · Pas demandé</option>
+    <option value="r30">R30 · Pas adaptatif</option>
     <option value="r28">Décision d’appui · R28</option>
     <option value="recovery">Rattrapage · R26</option>
     <option value="balance">Équilibre</option>
@@ -162,6 +165,129 @@
  <button data-mobile="analysis"><i data-i="chart-no-axes-combined"></i>Analyse</button>
  <button data-open="layers"><i data-i="layers"></i>Couches</button>
 </div>
+<dialog id="duel-room" aria-labelledby="duel-title">
+ <div class="duel-top">
+  <button id="duel-exit" aria-label="Retour à l’atelier" title="Retour à l’atelier (Échap)"><i data-i="arrow-left"></i><span>Atelier</span></button>
+  <h1 id="duel-title" tabindex="-1" autofocus>Duel d’équilibre</h1>
+  <div class="duel-tools">
+   <button id="duel-center" title="Recentrer les deux vues (0)" aria-label="Recentrer les deux vues"><i data-i="focus"></i></button>
+   <button id="duel-sound" title="Sons du duel" aria-label="Sons du duel" aria-pressed="false"><i data-i="volume-x"></i></button>
+   <button id="duel-help" title="Règles du duel (?)" aria-label="Règles du duel"><i data-i="circle-help"></i></button>
+  </div>
+ </div>
+ <div id="duel-board">
+  <div id="duel-field">
+    <section class="duel-lane" aria-label="R29 · Pas demandé">
+     <div class="duel-name"><b>R29</b><span>Pas demandé</span></div>
+     <div class="duel-condition" id="condition-29">En attente</div>
+     <canvas id="lane-29" aria-label="Mannequin R29 en 3D"></canvas>
+     <div class="duel-force"><i data-i="move-right"></i><span id="force-title-29">Traction</span><strong id="traction-29">0 N</strong></div>
+     <div class="duel-legs" aria-label="Charge par pied, gauche et droite">
+      <span>G <b id="leg-l-29">—</b></span><i><em id="bar-29"></em></i><span>D <b id="leg-r-29">—</b></span>
+     </div>
+    </section>
+    <section class="duel-lane" aria-label="R30 · Pas adaptatif">
+     <div class="duel-name"><b>R30</b><span>Pas adaptatif</span></div>
+     <div class="duel-condition" id="condition-30">En attente</div>
+     <canvas id="lane-30" aria-label="Mannequin R30 en 3D"></canvas>
+     <div class="duel-force"><i data-i="move-right"></i><span id="force-title-30">Traction</span><strong id="traction-30">0 N</strong></div>
+     <div class="duel-legs" aria-label="Charge par pied, gauche et droite">
+      <span>G <b id="leg-l-30">—</b></span><i><em id="bar-30"></em></i><span>D <b id="leg-r-30">—</b></span>
+     </div>
+    </section>
+   <span id="duel-vs" aria-hidden="true">VS</span>
+  </div>
+  <div id="duel-console">
+   <div id="duel-cue">
+    <div class="duel-instruction">
+     <strong id="duel-message" role="status">Lâchez à 30 mm</strong>
+     <p id="duel-tip">Suivez le pied du mannequin bleu. Quand le curseur atteint la zone verte, lâchez les deux mains.</p>
+    </div>
+    <div id="duel-meter">
+     <div class="duel-legend"><span>Avance du pied · R30</span><b id="duel-value">— mm</b><span><i data-i="target"></i><b id="duel-goal">30 ± 4 mm</b></span></div>
+     <div id="duel-scale" aria-hidden="true">
+      <i id="duel-fill"></i><b id="duel-zone"></b><em id="duel-cursor"></em>
+     </div>
+     <div id="duel-ticks" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span></div>
+    </div>
+   </div>
+   <div id="duel-actions">
+    <div id="duel-setup">
+     <div role="group" aria-label="Main tirée"><span>Main tirée</span><div>
+      <button data-hand="left" aria-pressed="true">Gauche</button><button data-hand="right" aria-pressed="false">Droite</button>
+     </div></div>
+     <div role="group" aria-label="Course de la cible du ressort"><span>Traction</span><div>
+      <button data-cm="15" aria-pressed="false">15 cm</button><button data-cm="27" aria-pressed="false">27 cm</button><button data-cm="33" aria-pressed="true">33 cm</button>
+     </div></div>
+    </div>
+    <button id="duel-start" class="duel-primary" disabled><i data-i="play"></i>Lancer le duel</button>
+    <div id="duel-live" hidden>
+     <button id="duel-pause" aria-label="Pause" title="Pause (P)"><i data-i="pause"></i></button>
+     <strong id="duel-clock">0,00 s</strong><span id="duel-setting"></span>
+     <b id="duel-rate">×1</b>
+    </div>
+    <button id="duel-drop" class="duel-primary" aria-keyshortcuts="D" hidden disabled><i data-i="hand"></i><span id="duel-drop-title">Lâcher</span><kbd>D</kbd></button>
+    <button id="duel-resume" class="duel-primary" hidden><i data-i="play"></i>Reprendre</button>
+    <div id="duel-playback" hidden>
+     <button id="duel-replay" title="Revoir le lâcher à demi-vitesse" aria-label="Revoir le lâcher à demi-vitesse"><i data-i="rewind"></i><span>Revoir ×0,5</span></button>
+     <div class="duel-track"><i></i><input id="duel-seek" aria-label="Parcourir la manche" type="range" min="0" max="1" value="0" step="1"></div>
+     <span id="duel-position"></span>
+     <button id="duel-instant" title="Voir le dernier instant en traction" aria-label="Voir le dernier instant en traction"><i data-i="target"></i><span>Au lâcher</span></button>
+     <button id="duel-compare" title="Comparer les mesures" aria-label="Comparer les mesures"><i data-i="chart-no-axes-combined"></i><span>Mesures</span></button>
+     <button id="duel-csv" title="Exporter les mesures des deux mannequins" aria-label="Exporter les mesures en CSV"><i data-i="download"></i><span>CSV</span></button>
+    </div>
+    <button id="duel-change" hidden><i data-i="sliders-horizontal"></i>Réglages</button>
+    <button id="duel-again" class="duel-primary" hidden><i data-i="rotate-ccw"></i>Rejouer</button>
+   </div>
+  </div>
+ </div>
+ <div id="duel-alert" role="alert" hidden></div>
+</dialog>
+<dialog id="duel-measures">
+ <h1>Comparer les mesures</h1>
+ <p id="measure-intro"></p>
+ <div class="measure-line">
+  <select id="measure-field" aria-label="Mesure représentée">
+   <option value="traction_N">Traction à la main (N)</option>
+   <option value="avance_mm">Avance en vol (mm)</option>
+   <option value="gauche_N">Charge à gauche (N)</option>
+   <option value="droite_N">Charge à droite (N)</option>
+   <option value="inclinaison_rad">Inclinaison du tronc (°)</option>
+   <option value="vitesse_m_s">Vitesse du centre de masse (cm/s)</option>
+  </select>
+  <button class="outline" id="measure-zoom" aria-pressed="false" aria-label="Agrandir la seconde avant et après le lâcher" title="Agrandir autour du lâcher (±1 s)"><i data-i="plus"></i></button>
+  <button class="outline" id="measure-drop" title="Revenir au dernier intervalle en traction"><i data-i="target"></i>Au lâcher</button>
+ </div>
+ <div class="measure-line" id="measure-numbers">
+  <span>R29 <b id="measure-29"></b></span><span>R30 <b id="measure-30"></b></span><strong id="measure-time"></strong>
+ </div>
+ <canvas id="measure-plot" role="img"></canvas>
+ <input id="measure-seek" type="range" min="0" max="1" step="1" value="0" aria-label="Intervalle depuis la prise">
+ <p id="measure-caption">Secondes depuis la prise. Le trait vert repère le dernier intervalle en traction. La courbe peut être parcourue au doigt ou avec les flèches.</p>
+ <table>
+  <thead><tr><th scope="col">Sur la manche</th><th scope="col">R29</th><th scope="col">R30</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">Traction au lâcher</th><td id="force-29"></td><td id="force-30"></td></tr>
+   <tr><th scope="row">Pied en vol au lâcher</th><td id="air-29"></td><td id="air-30"></td></tr>
+   <tr><th scope="row">Avance avant la pose</th><td id="reach-29"></td><td id="reach-30"></td></tr>
+   <tr><th scope="row">Tronc au lâcher</th><td id="angle-29"></td><td id="angle-30"></td></tr>
+   <tr><th scope="row">Calme final continu</th><td id="calm-29"></td><td id="calm-30"></td></tr>
+   <tr><th scope="row">Bilan à 3 s</th><td id="outcome-29"></td><td id="outcome-30"></td></tr>
+  </tbody>
+ </table>
+ <p>Les deux cibles suivent la même course. La tension dépend du mouvement de chaque main. Il faut une seconde de calme final, sans chute, autre appui ni arrêt de la commande pendant l’essai.</p>
+ <button class="primary" id="measure-show"><i data-i="history"></i>Voir l’image correspondante</button>
+ <small id="measure-gap"></small>
+</dialog>
+<dialog id="duel-rules">
+ <h1>Comment jouer au duel ?</h1>
+ <p>Choisissez la main tirée et la course du ressort. Après deux secondes, chaque cible avance de 15, 27 ou 33 cm. La même consigne peut produire des forces différentes. Les valeurs en newtons suivent la traction et le poids porté par chaque pied.</p>
+ <p><b>Visez avec le pied de R30.</b> Après 50 ms de séparation continue, le temps passe au quart de la vitesse. Le curseur mesure l’avance du pied depuis le décollage, en millimètres. Touchez « Lâcher » ou appuyez sur D pendant le vol, au centre de la zone verte. Les deux ressorts se coupent ensemble. Sans action, ils se coupent après 4,5 s de traction.</p>
+ <p><b>Restez en équilibre.</b> La simulation continue trois secondes. R30 doit finir debout, sans chute, appui autre que les pieds ou arrêt de sa commande. La dernière seconde doit être calme. Une visée réussie rapporte de 50 à 100 points selon la précision. Le résultat de R29 n’entre pas dans le score.</p>
+ <p>Glissez sur un mannequin pour tourner les deux vues. La touche 0 recentre les caméras. P met en pause et transforme la manche en entraînement. Les records par main et par distance durent le temps de la visite.</p>
+ <p>Le duel compare deux commandes expérimentales sur un même modèle mécanique. Le verdict du jeu ne vaut pas validation du comportement humain.</p>
+ <button id="duel-understood" class="primary">Compris</button>
+</dialog>
 <dialog id="challenge-intro">
  <h1>Quand lâcher ?</h1>
  <p class="game-lead">Aidez le mannequin à rester debout en lâchant sa main au bon moment.</p>
@@ -192,6 +318,7 @@
   <button id="step-test"><i data-i="route"></i><span>R29 · Pas demandé<small>Même cible de 33 cm, préparation du pas</small></span><em>16 s</em></button>
   <button id="trial"><i data-i="move-right"></i><span>R26 · Rattrapage<small>Main gauche · cible à 25 cm</small></span><em>16 s</em></button>
   <button id="release-test"><i data-i="timer"></i><span>R29 · Lâcher précoce<small>Pas demandé, lâcher dès 2,2 s</small></span><em>16 s</em></button>
+  <button id="adaptive-test"><i data-i="timer"></i><span>R30 · Lâcher précoce<small>Pas adaptatif, même cible et même lâcher à 2,2 s</small></span><em>16 s</em></button>
   <button id="push"><i data-i="zap"></i><span>Impulsion au torse<small>Contrôleur courant · +110 N en X et +25 N en Z</small></span><em>60 ms</em></button>
   <button id="getup-start"><i data-i="person-standing"></i><span>GetUp · Départ connu<small>Remplace la pose et les vitesses par l’entrée enregistrée. Suite SLOW sur réception calme.</small></span><em>14,25 s</em></button>
  </div>
@@ -213,6 +340,7 @@
  <p>Le mannequin part au-dessus du sol. Démarrez pour observer la première prise de charge. Glisser un membre lance la traction. À l’arrêt, maintenez Ctrl pendant le geste pour examiner la cible sans démarrer. Pour interrompre la prise, relâchez-le ou appuyez sur Échap.</p>
  <p>Glissez le fond pour tourner, utilisez Maj et glissez pour déplacer la vue, ou pincez à deux doigts pour zoomer et déplacer.</p>
  <p>Pour comparer deux stratégies, lancez un scénario R29, réinitialisez et lancez l’autre. Dans Analyse, choisissez « Comparer deux essais ». Les courbes se superposent en secondes simulées. En relecture, le contour rose montre la prise précédente.</p>
+ <p>Avec J, ouvrez le Duel d’équilibre. Lâchez les deux mains d’un geste pendant le pas de R30. L’atelier reste en pause, même quand vous quittez le duel.</p>
  <dl><dt>Défi ou lâcher en jeu</dt><dd>D</dd><dt>Lecture ou pause</dt><dd>Espace</dd><dt>Image suivante</dt><dd>.</dd><dt>Réinitialiser</dt><dd>R</dd><dt>Scénarios</dt><dd>S</dd><dt>Analyse</dt><dd>A</dd><dt>Couches</dt><dd>L</dd><dt>Capsules physiques</dt><dd>G</dd><dt>Masquer l’inspecteur</dt><dd>F</dd><dt>Déplacer le cadre</dt><dd>Maj + flèches</dd><dt>Tourner</dt><dd>Flèches</dd><dt>Zoom</dt><dd>+ / −</dd><dt>Recentrer</dt><dd>0</dd></dl>
  <p>Les charges résolues d’au moins 3 N déterminent l’étiquette d’appui. La phase décrit la commande. Les prévisions R29 à 100 ms et la DCM restent des estimations.</p>
  <p><a href="credits.txt" target="_blank" rel="noopener">Sources et licences</a></p>
