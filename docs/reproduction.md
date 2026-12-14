@@ -13,7 +13,7 @@ npm run docs:check
 npm run test:r29
 ```
 
-Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il omet explicitement l’audit d’octobre exigeant des archives. Le [workflow automatique](../.github/workflows/rust-rework.yml) contrôle aussi les documents, les tests R29 et l’enregistreur. Après réussite sur main, il déploie uniquement web/dist via [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
+Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il rejoue les deux mains du Duel à 33 cm et leurs témoins de maintien. Il omet explicitement l’audit d’octobre exigeant des archives. Le [workflow automatique](../.github/workflows/rust-rework.yml) contrôle aussi les documents, les tests R29 et l’enregistreur. Après réussite sur main, il déploie uniquement web/dist via [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
 
 ### Navigateur
 
@@ -36,10 +36,13 @@ Après installation de Chromium, exécuter les suites séparément. Éviter les 
 npm run test:studio
 npm run test:physics
 npm run test:game
+npm run test:duel
 node scripts/bench-studio.mjs ../mesure-atelier.json
 ```
 
 La première suite vérifie les sept formats, le tactile, les essais, GetUp, l’analyse et les exports. La seconde compare les intégrations et les réactions par corps à la référence locale 05f5bf1. F06 conserve son rejet numérique au pas 8 504. La troisième suite teste le [Défi avec R29](mujoco/jeu.md) et contrôle les poses finales par réintégration indépendante. Le banc ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
+
+La quatrième suite vérifie le [Duel](mujoco/duel.md) sous Chromium sur onze formats, avec les deux mains, les trois cibles, le clavier, la souris et les événements tactiles. Le [test navigateur](../scripts/verify-duel.mjs) relit les CSV et réintègre les huit manches à partir de la seule configuration et de l’instant du lâcher. Il contrôle aussi le maintien à forces identiques, la reprise de l’atelier et le scénario R30. Après construction locale, définir la variable `SITE` à l’URL complète du site avec son / final pour employer le même test sur le déploiement.
 
 ### Nouvelles trajectoires
 
@@ -127,22 +130,22 @@ node scripts/r29-video.mjs ../annulation-neuve.mp4 ../frontiere/I/5-auto ../fron
 
 ### Vérifier les synthèses du clone
 
-Depuis la racine, comparer les SHA-256 des deux CSV aux empreintes des [registres A et B](evidence/README.md#lâchers-r30). Ce contrôle complète `npm run docs:check`. Il fonctionne avec Node seul et affiche le nombre de paires après chaque comparaison réussie.
+Depuis la racine, comparer les SHA-256 des trois CSV aux empreintes des [registres A, B et C](evidence/README.md#lâchers-r30). Ce contrôle complète `npm run docs:check`. Il fonctionne avec Node seul et affiche le nombre de paires pour A et B et le nombre d’historiques de force pour C.
 
 ```sh
 node -e "
 const fs = require('node:fs')
 const {createHash} = require('node:crypto')
-for (const s of ['A', 'B']) {
+for (const s of ['A', 'B', 'C']) {
   const csv = fs.readFileSync('docs/experiments/r30-' + s + '.csv')
   const ref = require('./docs/evidence/r30-' + s + '.json')
   const hash = createHash('sha256').update(csv).digest('hex')
   require('node:assert/strict').equal(hash, ref.summary)
-  console.log(s, ref.totals.pairs)
+  console.log(s, ref.totals?.pairs ?? ref.traces.length)
 }"
 ```
 
-Avec les fichiers du dépôt, la commande affiche `A 44` puis `B 32`. Elle vérifie les octets des synthèses. La relecture ci-dessous permet de vérifier les mesures à partir des traces.
+Avec les fichiers du dépôt, la commande affiche `A 44`, `B 32` et `C 20`. Elle vérifie les octets des synthèses. La relecture ci-dessous permet de vérifier les mesures à partir des traces.
 
 ### Relire les essais au ressort
 
@@ -154,6 +157,15 @@ node scripts/r30-review.mjs ../serie-B ../lecture-B-neuve.json
 ```
 
 Le lecteur recalcule les séparations, les reprises de charge et le calme. Il reprend les refus d’Euler consignés dans les JSON. Comparer les totaux et les empreintes avec les registres [A](evidence/r30-A.json) et [B](evidence/r30-B.json).
+
+### Relire les forces et les épisodes d’appui
+
+Avec les trois dossiers complets, vérifier les bandes de forces et les 140 traces de C, puis reconstituer les listes des séparations et des plages de charge bilatérale. La [lecture de C](../scripts/r30-review-forces.mjs) utilise le registre A pour vérifier les sources. L’[export des épisodes](../scripts/r30-episodes.mjs) vérifie les synthèses et les identifiants de trajectoire avant de lire les événements consignés dans les JSON. Comparer les six CSV obtenus aux [listes publiées](evidence/README.md#lâchers-r30).
+
+```sh
+node scripts/r30-review-forces.mjs ../serie-C ../lecture-C-neuve.json
+node scripts/r30-episodes.mjs ../serie-A ../serie-B ../serie-C ../episodes-neufs
+```
 
 ### Refaire les simulations
 
@@ -174,6 +186,8 @@ node scripts/r30-forces.mjs ../r30-C-neuf
 ```
 
 Prévoir 873 600 intégrations, sources comprises. Dans `summary.csv`, regrouper les 120 lignes par `id` et `source`. Pour comparer le pas demandé au pas adaptatif, sélectionner par exemple `A31`, source `R29`, puis les commandes `step` et `R30`. Si l’une des deux lignes a `refused > 0`, la paire reste non concluante. Sinon, comparer les valeurs de `ok`. Répéter avec la source `R30` pour voir l’effet d’un autre historique de force. Le [plan C](experiments/r30-efforts.md) décrit les six commandes.
+
+Les calculs initiaux ont utilisé Node 26.15.0, MuJoCo 3.17.0 et une machine little-endian. Les [empreintes de référence](evidence/r30-sources.json) couvrent le modèle, le moteur, les sources et les résultats. L’empreinte `trajectory` concatène à chaque intervalle positions, vitesses et commandes des moteurs en Float64, préparation comprise. Des différences numériques entre environnements peuvent rompre une égalité bit à bit. Conserver les divergences pour analyse.
 
 ## Archives absentes
 

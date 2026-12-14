@@ -13,7 +13,9 @@ export const missions=Object.freeze({
 });
 const END=PREPARE+LIMIT;
 const columns=['traction_N','gauche_N','droite_N','garde_G_m','garde_D_m','pied_en_vol',
- 'avance_mm','inclinaison_rad','vitesse_m_s','chute','autre_appui','arret_controleur','calme_intervalles'];
+ 'avance_mm','inclinaison_rad','vitesse_m_s','chute','autre_appui','arret_controleur','calme_intervalles',
+ 'traction_x_N','traction_y_N','traction_z_N'];
+const forceIndex=columns.indexOf('traction_x_N');
 
 // Le score ne dépend jamais du sort du témoin. Les valeurs sont mesurées
 // avant la coupure du ressort et après 3 secondes entières de récupération.
@@ -65,6 +67,17 @@ export class Flight {
  get air(){return this.lift!=null&&this.touch==null}
 }
 
+// Réservé au témoin à effort imposé. L'adaptateur applique les trois
+// composantes enregistrées à l'origine matérielle de la main courante.
+// La position dans le monde, les couples et les contacts restent libres.
+class PrescribedForce extends Physics{
+ apply(body,point){
+  if(body!==this.grab?.body||!this.imposed)throw Error('Effort témoin non identifié');
+  this.lastForce=Math.hypot(...this.imposed);
+  super.apply(body,point,this.imposed);
+ }
+}
+
 class Lane {
  flight=new Flight();
  quiet=0;
@@ -74,23 +87,25 @@ class Lane {
  peak=0;
  force=0;
  loads=[null,null];
+ separated=0;
  ledger=new Float64Array((END+OBSERVE)*columns.length);
 
  constructor(mj,xml,name){
   this.name=name;
-  const p=this.p=new Physics(mj,xml);
+  const p=this.p=name==='hold'?new PrescribedForce(mj,xml):new Physics(mj,xml);
   try{
    p.setMode('balance');
-   this.controller=name==='R29'?new Decision(p,{action:'step'}):new AdaptedStep(p);
+   this.controller=name==='R30'?new AdaptedStep(p):new Decision(p,{action:name==='hold'?'hold':'step'});
   }catch(e){p.dispose();throw e}
  }
- step(i,hand,target){
+ step(i,hand,target,force=null){
   const {p,controller:c,flight:g}=this,d=p.data;
   if(i===PREPARE){
    this.anchor=p.worldPoint(hand,[0,0,0]);
    p.beginGrab(hand,this.anchor);
   }
-  if(target!=null)p.moveGrab(add(this.anchor,mul([1,0,0],target)));
+  if(this.name==='hold')p.imposed=force;
+  else if(target!=null)p.moveGrab(add(this.anchor,mul([1,0,0],target)));
   const before=[{z:sole(p,10),x:d.xpos[30]},{z:sole(p,7),x:d.xpos[21]}];
   c.step();
   if(p.steps!==i+1)throw Error('Horloges désynchronisées');
@@ -98,6 +113,7 @@ class Lane {
   if(!Object.values(normal).every(z=>z>=0&&Number.isFinite(z)))throw Error('Charge non valide');
   const left=normal[10]??0,right=normal[7]??0;
   this.loads=[left,right];
+  if(i>=PREPARE&&before.some((foot,k)=>foot.z>0&&this.loads[k]<1))this.separated++;
   this.force=p.lastForce;
   this.peak=Math.max(this.peak,this.force);
   g.observe(i,before,this.loads);
@@ -108,9 +124,12 @@ class Lane {
    if(reaction.supportedBodies.some(b=>b!==7&&b!==10))this.other??=i+1;
    if(c.memory.abort)this.abort??=i+1;
   }
-  this.quiet=target==null&&i>=PREPARE&&left>30&&right>30&&angle<.2&&speed<.03?this.quiet+1:0;
+  this.quiet=!p.grab&&i>=PREPARE&&left>30&&right>30&&angle<.2&&speed<.03?this.quiet+1:0;
+  const vector=d.xfrc_applied.subarray(6*hand,6*hand+3);
+  if(force&&vector.some((x,k)=>x!==force[k]||x!==c.memory.force[k]))
+   throw Error('Effort différent du relevé');
   this.ledger.set([this.force,left,right,before[0].z,before[1].z,g.air?g.foot:0,g.advance??NaN,
-   angle,speed,+(this.fall!=null),+(this.other!=null),+(this.abort!=null),this.quiet],i*columns.length);
+   angle,speed,+(this.fall!=null),+(this.other!=null),+(this.abort!=null),this.quiet,...vector],i*columns.length);
  }
  get recovered(){return !this.fall&&!this.other&&!this.abort&&this.quiet>=HZ}
  get status(){
@@ -212,13 +231,14 @@ export class Duel {
    return lane.ledger[base+col];
   }));
  }
- csv(){
-  const names=this.lanes.flatMap(l=>columns.map(c=>l.name+'_'+c));
+ csv(controls=null){
+  const lanes=controls?[...this.lanes,...controls]:this.lanes;
+  const names=lanes.flatMap(l=>columns.map(c=>l.name+'_'+c));
   const rows=[['intervalle','debut_s','fin_s','main','cible_cm','objectif_mm','tolerance_mm','dernier_intervalle_tire','auto',...names].join(';')];
   for(let i=0;i<this.tick;i++){
    const cells=[i,i/HZ,(i+1)/HZ,this.side==='left'?'G':'D',this.cm,this.mission.goal,this.mission.radius,
     +(i+1===this.release?.tick),+(this.release?.auto??false)];
-   for(const l of this.lanes)cells.push(...l.ledger.subarray(i*columns.length,(i+1)*columns.length));
+   for(const l of lanes)cells.push(...l.ledger.subarray(i*columns.length,(i+1)*columns.length));
    rows.push(cells.map(x=>Number.isNaN(x)?'':String(x).replace('.',',')).join(';'));
   }
   return '\ufeff'+rows.join('\r\n')+'\r\n';
@@ -228,4 +248,38 @@ export class Duel {
    release:structuredClone(this.release),result:structuredClone(this.result),frames:this.frames.length};
  }
  dispose(){for(const l of this.lanes)l.dispose();this.lanes=[];this.frames=[]}
+}
+
+// Deux nouveaux témoins sans demande de pas. Chaque témoin reçoit
+// l'historique de son propre côté, au même intervalle de calcul.
+export class HoldTest{
+ lanes=[];
+ tick=0;
+ constructor(mj,xml,duel){
+  if(!duel?.done||duel.lanes.length!==2)throw Error('Manche terminée requise');
+  this.duel=duel;
+  try{
+   for(let i=0;i<2;i++)this.lanes.push(new Lane(mj,xml,'hold'));
+  }catch(error){this.dispose();throw error}
+ }
+ get done(){return this.tick===this.duel.tick}
+ step(){
+  if(this.done)return;
+  const i=this.tick,k=i*columns.length+forceIndex,{release,hand,lanes}=this.duel;
+  for(let n=0;n<2;n++){
+   const witness=this.lanes[n],source=lanes[n];
+   if(i===release.tick)witness.p.release();
+   const force=i>=PREPARE&&i<release.tick?Array.from(source.ledger.subarray(k,k+3)):null;
+   witness.step(i,hand,null,force);
+   for(let j=k;j<k+3;j++)if(witness.ledger[j]!==source.ledger[j])
+    throw Error('Efforts désynchronisés');
+  }
+  this.tick++;
+ }
+ results(){
+  if(!this.done)throw Error('Témoins encore en cours');
+  return this.lanes.map((l,i)=>({name:'maintien_effort_R'+(i+29),ledger:l.ledger,
+   recovered:l.recovered,fall:l.fall,other:l.other,abort:l.abort,quiet:l.quiet,separated:l.separated}));
+ }
+ dispose(){for(const lane of this.lanes)lane.dispose();this.lanes=[]}
 }

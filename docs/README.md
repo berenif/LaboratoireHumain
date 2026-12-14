@@ -4,7 +4,7 @@
 
 [Installer et lancer](../README.md#essayer-en-local) · [Gestes et raccourcis](mujoco/atelier.md) · [Mesures, historique et export CSV](mujoco/enregistrement.md)
 
-- **Duel d’équilibre** · [Lâcher en vol](mujoco/atelier.md#duel-déquilibre) pour comparer les réactions de R29 et R30.
+- **Duel d’équilibre** · [Lâcher en vol](mujoco/atelier.md#duel-déquilibre) pour comparer les réactions de R29 et R30, puis [tester le maintien](mujoco/duel.md#relire-et-comparer) avec les forces de la manche.
 - **Défi** · [Lâcher après réception](mujoco/jeu.md) avec R29.
 - **Scénarios** · [Comparer deux lâchers précoces](mujoco/atelier.md#comparer-deux-lâchers-précoces) au même instant.
 - **GetUp et SLOW** · [Repartir d’une entrée connue](../web/mujoco/local-getup/README.md) et poursuivre le mouvement.
@@ -15,7 +15,7 @@ La [fiche d’état](status.md) distingue les modes disponibles, les essais loca
 
 | Série | Question | Rapports et données |
 |---|---|---|
-| R30 | Que change l’adaptation du pas avant le lâcher ? | [Protocole A et B](experiments/r30-protocole.md), [résultats](evidence/README.md#lâchers-r30), [plan C à force imposée](experiments/r30-efforts.md) |
+| R30 | Que change l’adaptation du pas avant le lâcher ? | [Bilan des trois séries](mujoco/r30.md), [protocole A et B](experiments/r30-protocole.md), [résultats](evidence/README.md#lâchers-r30), [plan C à force imposée](experiments/r30-efforts.md) |
 | R29 | Dans quelles directions le mannequin tient-il sans faire de pas ? | [Décision d’appui](mujoco/r29.md), [candidat H](experiments/r29-H.md), [carte M et validation V](experiments/r29-M.md), [registre](evidence/r29.json) |
 | R27 et R28 | Quand la station ou le transfert suffisent-ils ? | [Bilan des essais](experiments/r28-bilan.md), [contraintes](experiments/r28-contraintes.md), [dynamique inverse](experiments/r28-inverse.md) |
 | R26 | Comment mesurer le premier pas sous traction ? | [Bilan](experiments/reprise-bilan.md), [protocole](experiments/reprise-protocol.md), [contrôles numériques](mujoco/integrite.md) |

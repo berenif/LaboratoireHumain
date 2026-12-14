@@ -1,6 +1,6 @@
 import {$,all,icon,pressed,put} from './inspector.js';
 import {Stage} from './stage.js';
-import {Duel} from './duel.js';
+import {Duel,HoldTest} from './duel.js';
 import {HZ} from './challenge.js';
 import {paintLanes,paintActions} from './duel-display.js';
 import {setupMeasures} from './duel-measures.js';
@@ -144,7 +144,7 @@ export function setupDuel(mj,suspend){
   suspend();phase='loading';
   $('duel-board').hidden=true;$('duel-alert').hidden=false;
   put('duel-alert','Préparation des deux mannequins…');
-  room.showModal();
+  room.showModal();$('duel-title').focus({preventScroll:true});
   try{
    if(!xml){
     const response=await fetch(new URL('./humanoid.xml',import.meta.url));
@@ -162,16 +162,21 @@ export function setupDuel(mj,suspend){
   if(location.hash!=='#duel')history.replaceState(history.state,'','#duel');
   open();
  };
- $('duel-exit').onclick=()=>room.close();
- room.addEventListener('close',()=>{
+ function leave(){
+  if(phase==='closed')return;
+  room.close();
   generation++;freeze();phase='closed';drag=null;
   world?.dispose();world=null;
   if(location.hash==='#duel')history.replaceState(history.state,'',location.pathname+location.search);
   $('duel').focus({preventScroll:true});
- });
+ }
+ $('duel-exit').onclick=leave;
+ room.addEventListener('cancel',e=>{e.preventDefault();leave()});
+ // L'événement close peut arriver après une nouvelle ouverture.
+ room.addEventListener('close',()=>{if(!room.open)leave()});
  window.addEventListener('hashchange',()=>{
   if(location.hash==='#duel')open();
-  else if(room.open){rules.close();$('duel-measures').close();room.close()}
+  else if(room.open){rules.close();$('duel-measures').close();leave()}
  });
  $('duel-help').onclick=()=>{pause();rules.showModal()};
  $('duel-understood').onclick=()=>rules.close();
@@ -195,20 +200,21 @@ export function setupDuel(mj,suspend){
   review(phase==='review'&&seek<world.tick?seek:Math.max(0,world.release.tick-HZ),true);
  };
  $('duel-instant').onclick=()=>review(world.release.tick);
- const compare=setupMeasures(review);
+ const compare=setupMeasures(review,duel=>new HoldTest(mj,xml,duel),download);
  $('duel-compare').onclick=()=>{
   if(!world?.done)return;
   pause();
   compare(world,phase==='review'?current().tick:world.release.tick);
  };
  $('duel-seek').oninput=e=>review(Number(e.target.value));
- $('duel-csv').onclick=()=>{
+ function download(controls){
   if(!world?.done)return;
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([world.csv()],{type:'text/csv;charset=utf-8'}));
-  a.download='duel-'+(hand==='left'?'gauche':'droite')+'-'+cm+'cm-'+world.release.tick+'.csv';
+  a.href=URL.createObjectURL(new Blob([world.csv(controls)],{type:'text/csv;charset=utf-8'}));
+  a.download='duel-'+(hand==='left'?'gauche':'droite')+'-'+cm+'cm-'+world.release.tick+(controls?'-maintien':'')+'.csv';
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
- };
+ }
+ $('duel-csv').onclick=()=>download();
 
  window.addEventListener('blur',pause);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});

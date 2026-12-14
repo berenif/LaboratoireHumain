@@ -7,7 +7,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if not exist "web\dist\stage.js" (
+if not exist "web\dist\duel-ui.js" (
   echo Premiere ouverture - installation des dependances et construction du laboratoire
   call npm.cmd ci
   if errorlevel 1 goto failed

@@ -19,7 +19,8 @@ Une nouvelle réinitialisation remplace la référence précédente. Exporter le
 1. Ouvrir **Duel** avec J. Choisir la main et une cible à 33 cm, puis **Lancer le duel**. Après deux secondes, la traction commence. À gauche, R29 reçoit une demande de pas. À droite, R30 adapte sa posture et son pas.
 2. Suivre le pied bleu de R30. Le jeu passe au ralenti (×0,25) dès que le vol est confirmé. Appuyer sur **D** ou **Lâcher** dans la zone verte. Les deux ressorts se coupent ensemble.
 3. Attendre les trois secondes d’observation. Pour marquer, R30 doit éviter la chute, tout appui hors des pieds et tout arrêt de commande, puis rester [au calme pendant la dernière seconde](mesures.md#lire-les-lâchers-r30). Le résultat de R29 ne change pas le score.
-4. Choisir **Au lâcher** (cible), puis **Mesures** (graphique) pour comparer les forces. Fermer les mesures et [exporter le CSV](enregistrement.md#export-du-duel) avec la flèche de téléchargement avant de rejouer ou de quitter le Duel.
+4. Choisir **Au lâcher** (cible), puis **Mesures** (graphique) pour comparer les forces. Avec **Tester le maintien**, observer la réponse de deux témoins sans demande de pas aux mêmes forces. Leur tableau donne accès au [CSV des quatre essais](enregistrement.md#export-du-duel).
+5. Pour ne garder que la manche, fermer les mesures et utiliser la flèche de téléchargement avant de rejouer ou de quitter le Duel. Le [guide du Duel](duel.md) détaille les mesures et la relecture.
 
 | Course de la cible à la main | Avance à viser pour le pied de R30 |
 |---:|---:|
@@ -41,6 +42,7 @@ Les deux scénarios préparent le mannequin pendant 10 s, puis tirent la main ga
 
 | Intention | Souris, clavier ou tactile |
 |---|---|
+| Comparer les deux pas | J ou Duel, D pour lâcher, P pour suspendre, Échap pour revenir à l’atelier |
 | Tourner | Glisser sur le fond, flèches ou menu des vues |
 | Déplacer le cadre | Maj + glisser, bouton secondaire, Maj + flèches ou translation à deux doigts |
 | Zoomer ou recadrer | Molette, pincement, touches + et −, 0 pour recentrer |

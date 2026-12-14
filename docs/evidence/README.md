@@ -45,7 +45,23 @@ Le [protocole A et B](../experiments/r30-protocole.md) compare les deux commande
 
 Dans le JSON, `summary` est le SHA-256 du CSV de synthèse. Pour retrouver une simulation, chercher par exemple `A31-R30` dans `measures`. Le champ `raw` identifie le CSV par intervalle **décompressé**, `trajectory` les positions, vitesses et commandes successives et `final` les positions et vitesses finales. Les traces compressées et les résultats détaillés par essai restent externes au clone.
 
-Les refus touchent six paires de A, dont deux intervalles sur A25, et une paire de B, B17. Les listes `totals.gains`, `totals.losses` et `totals.inconclusive` permettent de vérifier le [bilan](../status.md#lâcher-r30). Les [commandes de reproduction](../reproduction.md#lâchers-r30) distinguent le contrôle des deux CSV avec Node seul, la lecture des traces, une nouvelle simulation et la [contre-épreuve C](../experiments/r30-efforts.md).
+Les refus touchent six paires de A, dont deux intervalles sur A25, et une paire de B, B17. Les listes `totals.gains`, `totals.losses` et `totals.inconclusive` permettent de vérifier le [bilan](../status.md#lâcher-r30). Les [commandes de reproduction](../reproduction.md#lâchers-r30) distinguent le contrôle des trois CSV avec Node seul, la lecture des traces, une nouvelle simulation et la [contre-épreuve C](../experiments/r30-efforts.md).
+
+### Séparations et reprises de charge
+
+Le [bilan R30](../mujoco/r30.md) et les [empreintes de référence](r30-sources.json) accompagnent les trois calculs. La série C soumet six commandes aux forces issues de dix situations de A.
+
+| Série | Mesures par essai | Séparations | Plages de charge bilatérale | Empreintes |
+|---|---|---|---|---|
+| A · 44 paires | [88 lignes](../experiments/r30-A.csv) | [3 550](../experiments/r30-A-vols.csv) | [306](../experiments/r30-A-charges.csv) | [Lecture A](r30-A.json) |
+| B · 32 paires | [64 lignes](../experiments/r30-B.csv) | [2 104](../experiments/r30-B-vols.csv) | [227](../experiments/r30-B-charges.csv) | [Lecture B](r30-B.json) |
+| C · 20 forces et 6 commandes | [120 lignes](../experiments/r30-C.csv) | [3 002](../experiments/r30-C-vols.csv) | [323](../experiments/r30-C-charges.csv) | [Lecture C](r30-C.json) |
+
+Les index des CSV expérimentaux commencent à 0 à la prise. Multiplier par 1,25 ms pour obtenir le temps relatif. Chaque séparation continue de garde positive et de charge sous 1 N a une ligne, y compris les pertes très brèves au cours d’une chute. La fin est exclue. L’avance est signée selon la direction de la traction, la distance est la norme du déplacement horizontal. Le champ `charge_bilaterale_i` donne la fin des 40 premiers intervalles consécutifs au-dessus de 30 N par pied après la séparation. Un champ vide indique que cette condition n’a pas été observée. Le journal des charges ne conserve que les plages d’au moins 40 intervalles.
+
+Le décompte des exécutions complètes donne 1 854 304 intégrations avec préparation, dont 1 335 904 intervalles depuis les prises. C inclut 20 recalculs des sources de A, omis des tableaux de relecture pour éviter un doublon. Une interruption de session a précédé l’enregistrement du dernier témoin de pose de C. Seul ce témoin, A40 sous effort R30, a été repris depuis le modèle initial, après vérification des empreintes du plan et de la bande de forces. Les contrôles ont ensuite porté sur les 140 traces de C. Aucun état interrompu n’a été injecté dans le moteur.
+
+Les traces détaillées compressées et les bandes de force restent hors du dépôt. Les lecteurs [A et B](../../scripts/r30-review.mjs) et [C](../../scripts/r30-review-forces.mjs) recalculent les épisodes, les charges, les impulsions, les pressions disponibles et le calme à partir des CSV. Ils conservent les contrôles d’intégration et les bornes articulaires des JSON d’origine. Les empreintes de trajectoire portent aussi sur la préparation. Les [tests du duel](../../tests/r30-duel.test.mjs) reproduisent directement les trajectoires des deux mains à 33 cm et les quatre témoins de maintien associés.
 
 ## Ce qui reste accessible
 

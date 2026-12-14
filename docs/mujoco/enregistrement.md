@@ -16,6 +16,8 @@ Le [Duel](atelier.md#duel-déquilibre) conserve une ligne par intervalle de 1,25
 
 **Exemple à 33 cm, main gauche.** Pour un lâcher exactement à 2,20 s de traction, la ligne `intervalle = 3359` donne 38,14 N pour R29 et 32,51 N pour R30. L’avance de R30 vaut alors 32,51 mm. Elle atteint 32,64 mm juste avant la pose. La visée se juge au lâcher. Un clic à un autre instant donne d’autres valeurs.
 
+Dans **Mesures**, **Tester le maintien** donne accès à un deuxième export. Il conserve les colonnes d’origine et ajoute les préfixes `maintien_effort_R29_` et `maintien_effort_R30_`. Comparer les composantes de traction d’un témoin à celles de sa source à chaque intervalle. Le [guide du Duel](duel.md#exporter) précise les colonnes et les unités.
+
 Le CSV du Duel utilise le point-virgule et la virgule décimale. Les [synthèses du banc R30](mesures.md#lire-les-lâchers-r30) ont une ligne par simulation et des conventions différentes. Les sections suivantes décrivent l’enregistreur de l’atelier.
 
 ## Deux horloges

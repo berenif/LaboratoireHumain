@@ -1,0 +1,1196 @@
+{
+  "integrations": 873600,
+  "summary": "b1327aa8afb0b379339461c701502a670fd881e2ca450407817822d9c8584941",
+  "stats": {
+    "hold": {
+      "recovered": 20,
+      "falls": 0,
+      "separated": 0,
+      "inconclusive": 0
+    },
+    "transfer": {
+      "recovered": 16,
+      "falls": 4,
+      "separated": 4,
+      "inconclusive": 0
+    },
+    "step": {
+      "recovered": 8,
+      "falls": 12,
+      "separated": 20,
+      "inconclusive": 2
+    },
+    "auto": {
+      "recovered": 20,
+      "falls": 0,
+      "separated": 0,
+      "inconclusive": 0
+    },
+    "R30": {
+      "recovered": 14,
+      "falls": 6,
+      "separated": 20,
+      "inconclusive": 2
+    },
+    "place": {
+      "recovered": 14,
+      "falls": 6,
+      "separated": 20,
+      "inconclusive": 2
+    }
+  },
+  "paired": {
+    "hold": {
+      "gain": 0,
+      "loss": 4,
+      "tie": 14,
+      "inconclusive": 2
+    },
+    "transfer": {
+      "gain": 0,
+      "loss": 2,
+      "tie": 16,
+      "inconclusive": 2
+    },
+    "step": {
+      "gain": 7,
+      "loss": 2,
+      "tie": 8,
+      "inconclusive": 3
+    },
+    "auto": {
+      "gain": 0,
+      "loss": 4,
+      "tie": 14,
+      "inconclusive": 2
+    },
+    "place": {
+      "gain": 0,
+      "loss": 0,
+      "tie": 18,
+      "inconclusive": 2
+    }
+  },
+  "traces": [
+    {
+      "id": "A03-R29",
+      "force": "3170bacb0a3e9f74383ee7e7b3c58a1cc861786931b4af06a18cc0767ba678ad",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "cc78c4b3b0699e75852876d71ccd02ac2f4594a5452e445a3fe36f0493bd95f8",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "17aeafd1f22a5562fb3f03d52a43554ff8421aba839b4c1908b856eecf2277ab",
+          "trajectory": "9f25be986d7b7eb31218eda592aa3436c4e32f3e1bd0ff429303e66b586ab433"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "179e9f7ec58933c7e059b5172224d6632ed0ac14717828acdeea53a923497df6",
+          "trajectory": "5de22916938caadf107716d3f3b7ee034bd17ebec3648fdc37c3f13b52476829"
+        },
+        {
+          "command": "step",
+          "separations": 2,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "943ca0d7a40c6e299b2ff8b5833f0817b3e1f73f225a4b294ca5fab3bee0efca",
+          "trajectory": "fc4f0a0411c0f1b9f66d3b083a30ce1e6c843003ef48049e22bc0f3a6b3dd5e6"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "17aeafd1f22a5562fb3f03d52a43554ff8421aba839b4c1908b856eecf2277ab",
+          "trajectory": "9f25be986d7b7eb31218eda592aa3436c4e32f3e1bd0ff429303e66b586ab433"
+        },
+        {
+          "command": "R30",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "a58d1addd5392c0c5455eaa66f78f05d591ec737f67eaa3845e6ee0e2623b203",
+          "trajectory": "9b371c84144dd8ad922e4bc4aeeb5306a991cf0a67de0d4016052b3c69cac9f8"
+        },
+        {
+          "command": "place",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "b0e3348725ab4ba8157d80153c4d4b1527c024d355491087427e9cf368f937d1",
+          "trajectory": "cd08287e88226fa746459b2f62926888a4dc249cd4d2d3964e2ceb7a05880c85"
+        }
+      ]
+    },
+    {
+      "id": "A03-R30",
+      "force": "bc193fa1bb95ed57c42e736686e4cd7b645f9b02fe70bce33f2e989758150cdc",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "56461c578f4e2afa2b9a9fcd07fd8265863ba657c0ac4c405cc4d06b84a508e6",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "f28dedb672e8ff3f8dc5331564fc844f1fe057a09e5ded6458ac76e08cadc54d",
+          "trajectory": "c2f1cd5f9bad6f8034762d65df18d6a4adf2ceb41168b2d285a5609d372d3609"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "3a26e858c1c84a982fbeaeebccd8921ff1f03831f0fe457c2dce2b61b3a813a1",
+          "trajectory": "9a709597ee1fec155ac64f5fa19ec9a8e1223aabef64465d3a854a4302883f77"
+        },
+        {
+          "command": "step",
+          "separations": 2,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "c1f07e753065f3b7ea95cf60671aea323f8fe7c46ec38e567ffbacb0f11531c8",
+          "trajectory": "f8aca1a5e38da390a793ced1305074d787af294e61e5bcdefcdc54e1a5537631"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "f28dedb672e8ff3f8dc5331564fc844f1fe057a09e5ded6458ac76e08cadc54d",
+          "trajectory": "c2f1cd5f9bad6f8034762d65df18d6a4adf2ceb41168b2d285a5609d372d3609"
+        },
+        {
+          "command": "R30",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "f21d9137edbc4a32785ded002e4e339f7692edabfaea1929ec87320615e430e5",
+          "trajectory": "a1fde0742b06d7332341fa6d02fc51185d35762ed78876d54be0123f217923a0"
+        },
+        {
+          "command": "place",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "89c8cb4500a6acd98c4012f7711d1c74a1f75d8699be74ac37d4d261ab2c7fe7",
+          "trajectory": "593bd38e6b55f7ca3d956773b4ee988f216c27ea070e35e08ba823ab043fd176"
+        }
+      ]
+    },
+    {
+      "id": "A04-R29",
+      "force": "129b11205426f3f0ff4d80349fa210e4b6361558e75f7bdc6f0e1b0c6077f10b",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "9820b1cb8421c9877a18890e1960079284e5f8af2d563f62cbae786219fe6491",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "eb36be4260d14d6b729803cd99882f2cf5afb90a816b528ff79187c9c9af3876",
+          "trajectory": "95f74870e3f0f39be9827a4b94c110525c5aae24c23133ccfe534ae53dfc18c4"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "b10ab63b673805d183fdbb9757a57401f9981967796f6c77d4b00f126c988785",
+          "trajectory": "846b7d4c185d6d7d5aa96000078a34ade1eed7dd069be4db8627b259ac8856fa"
+        },
+        {
+          "command": "step",
+          "separations": 2,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "2963eb9c3aeb38d62ba57035adb7434c2c5cb502d928757096c61128c2287516",
+          "trajectory": "5e23602126a2ef6dfd5635e5353214aa23927ff898a9451256e6cc5489ea5244"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "eb36be4260d14d6b729803cd99882f2cf5afb90a816b528ff79187c9c9af3876",
+          "trajectory": "95f74870e3f0f39be9827a4b94c110525c5aae24c23133ccfe534ae53dfc18c4"
+        },
+        {
+          "command": "R30",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "c03b00d7df61355da1b6c140d9f4ac16fafb1cae10cd914be61991ff5d35923a",
+          "trajectory": "9372be6d3812d8718ccb0a7bca6c9c509c546eea21b7ce6e480a2226e3487d2d"
+        },
+        {
+          "command": "place",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "21ef3983ce9cc5e0e7a9f8980f1727c44f1e2cffb6bda612bdb6b73b9da86fe6",
+          "trajectory": "9d008e055a0ae2020f07b9f55bc2eb314abe4ee4c9d8ad48ab8eb3148d0e3e29"
+        }
+      ]
+    },
+    {
+      "id": "A04-R30",
+      "force": "0b547d0e4127c80d7aa08e2f2336ac28c3924e65d46649827cc32d6d53643358",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "c4bffd9a748f856b3560d40ebbd20390d73db223b6c08b2d841cb60095b197f5",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "62273b8717eb7f7779e042597e776f4a54fa0cf0d955324fe1b47b0ed08ef9a5",
+          "trajectory": "27f41209e03f2aba25cec110db70cfd54fb0fe50a207a05cd38d4232d9461355"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "c9efdac5feb969e62b3377a9640f6a6bfcf38b45aa0952d83eefe52192d52938",
+          "trajectory": "554ea2592cd0bfebfce0cee2fae4c058e665d6652d224a0eb12b42d7e0c12274"
+        },
+        {
+          "command": "step",
+          "separations": 2,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "5790c7e0dd09ddb5deff9ae2601b56010ffafd58344908042ee223d3cc70000f",
+          "trajectory": "2d4fa9332d136ecb8effa9508676d9459b232f61bb6851c598c3c71c6a249a2a"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "62273b8717eb7f7779e042597e776f4a54fa0cf0d955324fe1b47b0ed08ef9a5",
+          "trajectory": "27f41209e03f2aba25cec110db70cfd54fb0fe50a207a05cd38d4232d9461355"
+        },
+        {
+          "command": "R30",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "4ce4c12fe60568320974def70a74e8eb4e3a35a7b497b8e00a4ddec8113c816a",
+          "trajectory": "9db8716b75a11219e617b1e6a9ec48a9235f14e4753dc9cc861bcc03839b4446"
+        },
+        {
+          "command": "place",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "9f98592ffb98630859a7f0fe0edefae3c69f07a154b147e00590d9877b2be566",
+          "trajectory": "c54c35fa51e815b953607975b48f816811d95b064adff09cf5a25439a1047c0f"
+        }
+      ]
+    },
+    {
+      "id": "A15-R29",
+      "force": "5d6c2717b34b0c712ece52fe42070279c73e9089fd12a26b127080c783a49644",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "c8b80328181f2a7640cd9226abe033ae939dba992000780f7979956de12bd731",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "97d294f182ae4166d8f1371ffd98a9cfba6c4072a2a24ea58cfd243674164e08",
+          "trajectory": "ad46169f5e9a5393fd60e8759d2803c53fbb9d451868842fd2706f4d378c2d18"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "3b89db8e29ac022b2dbbdffb4a5408a81ba89c335a86e67cae4adcc1027b880b",
+          "trajectory": "ca8118fbfd331842155a1ffdc15e20c090683cd583991cad0539c0986fb1868a"
+        },
+        {
+          "command": "step",
+          "separations": 146,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "386cfc4640640ee621b4f5acfd091316c83a0a0c7b9c4c199a51f0e58292d569",
+          "trajectory": "5d91cb35e278b204a9b038bc9d3a8832f740126ddfeb2e670124170ef1226ae5"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "97d294f182ae4166d8f1371ffd98a9cfba6c4072a2a24ea58cfd243674164e08",
+          "trajectory": "ad46169f5e9a5393fd60e8759d2803c53fbb9d451868842fd2706f4d378c2d18"
+        },
+        {
+          "command": "R30",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "6b3491f514106f2917497a5f291a9ffc9262b5a5052eb1a409490ce0ea0d1db6",
+          "trajectory": "63a7e103476c435dffec438ff9c7f6746605e6348a342c1149d0d35fc3d0b3eb"
+        },
+        {
+          "command": "place",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "80a2af9fbd9d4f0a7757fc2b7f67d24b1b63fff83821bdfbdfbdb8b81270ac68",
+          "trajectory": "44626a513c0c86303063e95d0cbef9e6f9b2602de8d06c808ee678d0dda9d125"
+        }
+      ]
+    },
+    {
+      "id": "A15-R30",
+      "force": "dda158c5ad8d6cddc8385c66aa3bfa2207cbbc51458fab879aaf66892ed9169e",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "4405ef05884b699334f084d323a6bb9cb7492dfd49372d5b376077a9b6409d0a",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "00ec51ee8ee2e9b600dec23e0623bec368c46dec4676257bf66918b449358735",
+          "trajectory": "9a5aed53adc62e87bdd746813104651fe75d3efcb4be6c1718a0f7c1139bb53a"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "61a291394c969e7bf268091499c5baa1f1e5a30b9e5150252fa73f530dbe4567",
+          "trajectory": "aa14d360110e2959359cd4fbfe5ab9640303c2337434192f8aecdf2f1d0a145a"
+        },
+        {
+          "command": "step",
+          "separations": 180,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "632d5779f555b4de8fdef1dc4dac40bb59555189a9bf23369aea979521f8e3f2",
+          "trajectory": "f98c78b1d1151ebff7c401ff7d1efa3db42275e26fe9bb703a6d635389fc7dc2"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "00ec51ee8ee2e9b600dec23e0623bec368c46dec4676257bf66918b449358735",
+          "trajectory": "9a5aed53adc62e87bdd746813104651fe75d3efcb4be6c1718a0f7c1139bb53a"
+        },
+        {
+          "command": "R30",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "d96cdf42b0a8047552f3e48ab631f89642cc9fb22e5a11d46e543c561d98296b",
+          "trajectory": "61e778fe0e82388ae63e1831c19571f3dbcf9faba1b3a7192243d50fd0cb8138"
+        },
+        {
+          "command": "place",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "de916588b5b5c60eed24246badb4fc882b67d8a992539c4dc0663a27c056df6b",
+          "trajectory": "ffe3069d10af42bf2a28f6437c21c4060c656f4323b6a2daedc221ba9494bf6d"
+        }
+      ]
+    },
+    {
+      "id": "A16-R29",
+      "force": "f018c6647b59608e136914b37caeafa07f6fe55869ae56db2889bd020619dd0f",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "ca7eef85ddc501c3dce19ff85aab546432357eb34fb8e584042008191957552c",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "b539003429f56279d26b8b5c372ff8b776f223077d308c5c9364f5057fd9b515",
+          "trajectory": "91e8b933313f0016e29e0220d4052f19de8b47642f1622840ec092654c743f8b"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "ee4d78f91d627a4d631a4c839d140c6fab7c56ccd427101c8dad0c5f95f29782",
+          "trajectory": "3623613c548897a20a89995d8823d0f890bcd71530d5d0acc7e2f5a219d7bead"
+        },
+        {
+          "command": "step",
+          "separations": 119,
+          "recovered": false,
+          "refusals": 1,
+          "raw": "a356ce4310ea11efd6e4db8eb1e3af0a5cdd609afd64a961f9e78c4d9a164ab5",
+          "trajectory": "59b31edc9b51e6c056c3bd3351c7fcb6508467e0aaec2045114f49419dfa82d2"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "b539003429f56279d26b8b5c372ff8b776f223077d308c5c9364f5057fd9b515",
+          "trajectory": "91e8b933313f0016e29e0220d4052f19de8b47642f1622840ec092654c743f8b"
+        },
+        {
+          "command": "R30",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "8431609f1d6e42dd5af1dd2c85a84d815f3b0b915cf632c11cf5293063bd29e0",
+          "trajectory": "713086bafe2648b23c6dbffddb59c33cda74bf190244c6dcce82b63be7ad2871"
+        },
+        {
+          "command": "place",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "05767bc3260caad3cb6767877766ef80b3c57b3ca219c16dac1ca204f53d2c66",
+          "trajectory": "cf30daed404fc1287d4c8e3f382dea5e3a0d452b4436de7eb148f4059e571067"
+        }
+      ]
+    },
+    {
+      "id": "A16-R30",
+      "force": "30bc3009472ba22e88183b5bf249111a69302190c2bcfaa4ea3baa5e784ad34b",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "a10376c33f7d7dda06784912487c4b4353678e862af82220bb53228c8d03c4e1",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "50e63c3b0200ee6fbf7f33ff31d1d28cabad279f84fc2c196308601685c9eb54",
+          "trajectory": "01b8ebfdd7b87a20bb25b6f33afee983373ba2e8d019097f8d6046f84d71626a"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "19320d78e0f43a024dbec802a484a0abd90877c6fa34db458b52cecfe7a82f34",
+          "trajectory": "8f634708baa241b8ffd514c6144e906be95351d6c303136da122ad955dee2311"
+        },
+        {
+          "command": "step",
+          "separations": 180,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "a95e488b7b8a5a88e138fb3cc294ce7a9e1efb314ff4fd9117838172ff19acb1",
+          "trajectory": "4ef908981a6507d06e63fcaf1bee89980ce097923942dbbbdc227cd9b3d2ef22"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "50e63c3b0200ee6fbf7f33ff31d1d28cabad279f84fc2c196308601685c9eb54",
+          "trajectory": "01b8ebfdd7b87a20bb25b6f33afee983373ba2e8d019097f8d6046f84d71626a"
+        },
+        {
+          "command": "R30",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "9cd6df37b37fbc436551dde9b705fa415e751898319e29dd24803dff1b2eeae0",
+          "trajectory": "65411adbe0ca8ec9adbb1f79e23d4c2e54b5edf8ca8332967950edfa31a5a87a"
+        },
+        {
+          "command": "place",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "69fc90b8f402335a2e9c9132bf9635cba5b46ecb8fa9d4d2a8052b4f9c42d672",
+          "trajectory": "480a8c81c71800736fe28df77c220fac32cbceb451fd6986b44718e9284ccb02"
+        }
+      ]
+    },
+    {
+      "id": "A31-R29",
+      "force": "e7bdbedea7d72501dad541bf81cb2c7ababdcda7010696e921f97b1f1546f8a3",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "07cdd6cbbb283809cda171a60eeb55ea189cfa0b91fd07fdcce85f0db5a18999",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "ee9c4e075f13817800214323d9220b287af697ea32d3a9fc209d3c029240c664",
+          "trajectory": "4ea21180c7dddd5bb7e452257365be915bc8b8eb30e2b60252d7e2c82462586b"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "e5abc57e24e5fcf6331a10c2be0848ef28d160e7f0be8394b71cc6299b4f5e30",
+          "trajectory": "c181407fe1e93e87ad7fca5725365418c36c4845be7b2017236c848f37d404a1"
+        },
+        {
+          "command": "step",
+          "separations": 126,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "15f2a92f73c936076f9514bf18138f445b132ecc199e0e2d65ccbea61d3ac1ee",
+          "trajectory": "51f7e00c45d037e5842460c87ecb3381a758ef91e5c2d117e6fc7cd1872a6a8d"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "ee9c4e075f13817800214323d9220b287af697ea32d3a9fc209d3c029240c664",
+          "trajectory": "4ea21180c7dddd5bb7e452257365be915bc8b8eb30e2b60252d7e2c82462586b"
+        },
+        {
+          "command": "R30",
+          "separations": 94,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "92ddb3311cccb1e62048d3d0d2eb16be385ff601ea3ffe1ad37f8afff9188d6d",
+          "trajectory": "f306a52bb2ae145de8abbd4a9ea292f76313961aba8058625ada448e0631cc33"
+        },
+        {
+          "command": "place",
+          "separations": 74,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "884c6f2c5e3ff7df5610137f232fa58a8ecc44e06fac6ae977af79372c301b20",
+          "trajectory": "11bdbd6feae8c5796c33956df9b79af8cfd032be83cd3fb074416cd8b580ff56"
+        }
+      ]
+    },
+    {
+      "id": "A31-R30",
+      "force": "bc8a15c3695f687ba080d31ecaf9e5ea46e68d809082573599e8f89cca1ac103",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "7ded44c6a19c8d55198bd3cb31b6df8f490cd8e93228caea5bd8417af8700879",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "518c7c2aa13b1857ce810f65078b72ca5ce0cb06886bfb3b22fb1f4ca2447c1a",
+          "trajectory": "1b5e5fac3d49847bf627954a1b30a6ecaada69a29ece7fdc357a76401881ab57"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "37dacfbc8907bff22bd42330ffe13f41b7755cda9b9a792694bd7c0bcd98dfdc",
+          "trajectory": "8ae6776373bb44ab9fa0e755c07865a0f9e62fcad009533c119993ec4372ba2d"
+        },
+        {
+          "command": "step",
+          "separations": 132,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "2d7b0f16af509acaf623b4e0213e6b3027369714713cf551a557f7fcc93350e0",
+          "trajectory": "74eaae20c71d0c994a98e591be1f1f7e883b3f6247249c2169380ef2afc72146"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "518c7c2aa13b1857ce810f65078b72ca5ce0cb06886bfb3b22fb1f4ca2447c1a",
+          "trajectory": "1b5e5fac3d49847bf627954a1b30a6ecaada69a29ece7fdc357a76401881ab57"
+        },
+        {
+          "command": "R30",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "439029d2661730266eb24489d070abde61d5467c9e0c66e0ef9b7206c3f64e27",
+          "trajectory": "e7096804b7a99018c38538a14ee5e9cacfc41478cf01ce67f2df732dac307ec4"
+        },
+        {
+          "command": "place",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "dbba28c0af951477d30b348c1588217def8ed1d9697f44fe649ea859d05019ca",
+          "trajectory": "c5dbdc4a9751c27ef7cea994326a1a40a23d3a6199d59bd889a67ed43feded17"
+        }
+      ]
+    },
+    {
+      "id": "A32-R29",
+      "force": "6fdcfb43107b4e6b17ae15bb1ae153e3212a185782a68fbcbf443929ae33285f",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "2d92a457db8233f5a74783f5eecff0b70edee1482ce8828bb12614ff48271ab0",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "697db506de7edef5710f6cea626dd639a19bde37f75190b0690d50d3b9c5828e",
+          "trajectory": "da54b87ec3fd9c8746b91f58957378ee0adcb283d948b4414de3b431b51c4ff4"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "18372ccb6e36592aaf1dc0e197a6e8652070bc0ed35fab073848b0293ed73661",
+          "trajectory": "baeb769146f248697260a61abb5b318bf7ff8df932832d9d15585bf9fb5f1636"
+        },
+        {
+          "command": "step",
+          "separations": 126,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "0411c29e6e418b5f7b63d655b7b702d3ed0ce7deec1889bedec9b29c81b3551b",
+          "trajectory": "594f1e1b93755ce3a45d69a7d9058ab5bd434b01e8932c5e40fcc3a2fec93940"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "697db506de7edef5710f6cea626dd639a19bde37f75190b0690d50d3b9c5828e",
+          "trajectory": "da54b87ec3fd9c8746b91f58957378ee0adcb283d948b4414de3b431b51c4ff4"
+        },
+        {
+          "command": "R30",
+          "separations": 95,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "3e9ead54962ef91642efb47ad7dbfc2582c9574b5bc4126cf7d37f35e5b40f01",
+          "trajectory": "88b5ad96d9362ade4642f588b0fe57a19ef253a086a2586e11ff8d07f7b0a88d"
+        },
+        {
+          "command": "place",
+          "separations": 74,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "36ea122bd6cda4f323c9638d3186e81de2b91dfc74770ba045974352486aac4a",
+          "trajectory": "2ad503918eb25ad0c59443d137cdc7fd74ea0d626be2b0c83d645952f0d808f5"
+        }
+      ]
+    },
+    {
+      "id": "A32-R30",
+      "force": "97152e6c82a3aac2c170bae1a04814894ec22c80d2cacbf83bf96a5f4ec5b727",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "374cd0a89b18b4f11c8a8322a92f76c9d832d6fad5cca16ba7e518d86be5c26c",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "7ea0f423b742b8ac75e573371587de4622d369e642983c04085c89944889cdef",
+          "trajectory": "dbfb5317dc7d94f1435364aa0c3c484cf00de1dd758462e0b8ffa8b6ea524f20"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "f924b4cae2f8be9e6f38c4a7394e55ef174b883c5412df6fae6720784c1a5816",
+          "trajectory": "80e887fb622f57f2ce9d8ce086fc4a3d99c5777fca1a678cd102ea4e6747e0bf"
+        },
+        {
+          "command": "step",
+          "separations": 122,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "42cbaf82adab55352a02b772cdf1be231239475ad92da9d690f143a3b6d22d52",
+          "trajectory": "6b9fa9a0df87bc02f642c780f00444b0d5c29b19c7546c3ac1b45f5a777291da"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "7ea0f423b742b8ac75e573371587de4622d369e642983c04085c89944889cdef",
+          "trajectory": "dbfb5317dc7d94f1435364aa0c3c484cf00de1dd758462e0b8ffa8b6ea524f20"
+        },
+        {
+          "command": "R30",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "cb9a028862dc9db940bf86d010f907935a2b99a658238443e365b66484838afe",
+          "trajectory": "5849a9287038fc70a426f05d06c7fcb44dee2503a0702c88ddd6d76c4170595a"
+        },
+        {
+          "command": "place",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "2e46532b609db783cf352d3d2e775622759299e6952f12dbf741e9e06e9a0796",
+          "trajectory": "db0e1556d7fa1397992f346d22bbc02aa0b1184019fd30f0cf81a343e085da64"
+        }
+      ]
+    },
+    {
+      "id": "A37-R29",
+      "force": "c999e32049721fd21084fa944ff94ff285d695eb0ebb0c6a9d1d6485a736ecf3",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "845b5c42f4407b692acd1e9fdd05dec72b28b6d7d9a5a2182fbdf180f0286802",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "ad47f4fbe37f8d99ac503a8c7938bdb46eb21bb39a15f808cde7b5c411de2457",
+          "trajectory": "503d72e8d02c9ee64bdfc64e968d679c42dba377dbfb33d310441b6b243ad029"
+        },
+        {
+          "command": "transfer",
+          "separations": 41,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "a617d2e9dbca072da95d251322ea638ef9282d2477771bacd9e8c5f3a557d731",
+          "trajectory": "5e0d3ec52a68d657715669ef9cb7ee7598a8cadb6c05e19d2bde052995a07f52"
+        },
+        {
+          "command": "step",
+          "separations": 45,
+          "recovered": false,
+          "refusals": 1,
+          "raw": "15b8f8f40855289b7bfb67183f78791b74022efec33bfef5706e1a38e743ba03",
+          "trajectory": "ba4eb3452f215537de61d7b325f3552e5d608b242ca96b5c2284b33a0b863fd5"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "ad47f4fbe37f8d99ac503a8c7938bdb46eb21bb39a15f808cde7b5c411de2457",
+          "trajectory": "503d72e8d02c9ee64bdfc64e968d679c42dba377dbfb33d310441b6b243ad029"
+        },
+        {
+          "command": "R30",
+          "separations": 84,
+          "recovered": false,
+          "refusals": 1,
+          "raw": "5bf16a8329d192626f81c1f6120a4538cd01cab397fb4eb766fb50f452796d47",
+          "trajectory": "2ffeeed47494fd53ac5ce32cac795616013bb3127d51c026d3f4a14d435ce4c3"
+        },
+        {
+          "command": "place",
+          "separations": 84,
+          "recovered": false,
+          "refusals": 1,
+          "raw": "5bf16a8329d192626f81c1f6120a4538cd01cab397fb4eb766fb50f452796d47",
+          "trajectory": "2ffeeed47494fd53ac5ce32cac795616013bb3127d51c026d3f4a14d435ce4c3"
+        }
+      ]
+    },
+    {
+      "id": "A37-R30",
+      "force": "1d672f27af3304905b4daa11aaddb3371b971078f891e0b02c9e5a28ac22f30f",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "c26c41f2ccd8423aec32005625a66ede475c7c7cade6eae581553ea389893692",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "2947a402d0150755f5ea376b935b72503c929d226a0e5a7619e98c364bd94ef4",
+          "trajectory": "d5718cb864a9e11d57795e2c1b1c22cb9673fa6348327b9fcfcd01a706176e07"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "dc48d2fcf6d6a990e3b76e30ab9ebb9ebb63858742e6a526d8541902a8ca9ea8",
+          "trajectory": "be8a95566603455da859f2e35240350f857c8fb0500bd89ff6772f17969b2412"
+        },
+        {
+          "command": "step",
+          "separations": 109,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "130548fdac834d3c0e7271acd606575f49417814f89099bc80e90774ef0d0254",
+          "trajectory": "60da8900899dde29ecfda586905accbc6596c0087a865e6c82c5d0ff6f62695e"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "2947a402d0150755f5ea376b935b72503c929d226a0e5a7619e98c364bd94ef4",
+          "trajectory": "d5718cb864a9e11d57795e2c1b1c22cb9673fa6348327b9fcfcd01a706176e07"
+        },
+        {
+          "command": "R30",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "3fbc638f5406473c73b22414685b84df124eeeb9c044f2a6f9717af5e7756758",
+          "trajectory": "dcab95c567f99f1c6579df87715becce12baf023912a9a0f86efb2202a0d2fd9"
+        },
+        {
+          "command": "place",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "3fbc638f5406473c73b22414685b84df124eeeb9c044f2a6f9717af5e7756758",
+          "trajectory": "dcab95c567f99f1c6579df87715becce12baf023912a9a0f86efb2202a0d2fd9"
+        }
+      ]
+    },
+    {
+      "id": "A38-R29",
+      "force": "ce4d723eaa4877be8880806174f83c3c312b717e2c96b1c8ba126fea3a947ae7",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "8441ca283a0b5ffc49e13a6b2fbe04da1db8d7cff976e3d194c4315c7d25014c",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "696bdadb87470fe4def9010768e0651366bd91ec1087afd5fadffda87a3e5190",
+          "trajectory": "361532de0557e3ceaba682404332d5a20dc804cad376c132208df4b3c2ac3cb2"
+        },
+        {
+          "command": "transfer",
+          "separations": 41,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "112c63f8d58787d9eb7ee16bc4313e3752649c6a966dad23ca12930baf5d78fc",
+          "trajectory": "d6b9679ab13904522291f4ae564fbe4baaf69646591f41bf41eb8fa63ea25bec"
+        },
+        {
+          "command": "step",
+          "separations": 141,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "303e661f00007f4b989d861ff9b04c840dfd287c582bf49d01aacb429994b045",
+          "trajectory": "75b1aac42d29d4ee454eba67d5240c9ec9808e86b35e415f95c6ddd1af81d117"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "696bdadb87470fe4def9010768e0651366bd91ec1087afd5fadffda87a3e5190",
+          "trajectory": "361532de0557e3ceaba682404332d5a20dc804cad376c132208df4b3c2ac3cb2"
+        },
+        {
+          "command": "R30",
+          "separations": 84,
+          "recovered": false,
+          "refusals": 1,
+          "raw": "021d9c5fd083194d0347776de636380ceebfdea1a630c65395812b47dc141ffd",
+          "trajectory": "a501fafcb0120a380f126188b18df87c17f38c0888aa5f4a4845db863710014b"
+        },
+        {
+          "command": "place",
+          "separations": 84,
+          "recovered": false,
+          "refusals": 1,
+          "raw": "021d9c5fd083194d0347776de636380ceebfdea1a630c65395812b47dc141ffd",
+          "trajectory": "a501fafcb0120a380f126188b18df87c17f38c0888aa5f4a4845db863710014b"
+        }
+      ]
+    },
+    {
+      "id": "A38-R30",
+      "force": "b6af8ce0d9860433766ab8616c9bbc397eaa75983a58b5ab57a350854d6143d8",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "0529ccd453688ea69ad63b940d1832ae106ef425ef7894125302aa04b7557f41",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "18a7c6219198835e5f600153324280aaf21605913aa6cae32a051efc255fa058",
+          "trajectory": "dc35d030a9496f2303b714a48e9af05634c549ee16f6006493c4a4f076546c91"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "a20935148a8e45b60c9c061def1b4b0146707567f5daf00ac7345032f4c69a16",
+          "trajectory": "ed96a1d99f7357ccde970aee0b6c08f7e27b86443f186c081ac0c81bcb67d50d"
+        },
+        {
+          "command": "step",
+          "separations": 113,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "eb1d86e83bf168452a362c202a3febde433781c8f88f8ff47dbc1c05e97014f2",
+          "trajectory": "43308a1b2314e8b1e792ec6e1573017e5cf12ae9333d839b8d1a4552880fbb7c"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "18a7c6219198835e5f600153324280aaf21605913aa6cae32a051efc255fa058",
+          "trajectory": "dc35d030a9496f2303b714a48e9af05634c549ee16f6006493c4a4f076546c91"
+        },
+        {
+          "command": "R30",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "5fa83f4927b79b575017e6481fd730b62c66fba4fa3b719a946ec105544332f1",
+          "trajectory": "1ac256acae00d797178a99ad4dcb33e88b9dcfa65fc9666910e8fb415b9d72ef"
+        },
+        {
+          "command": "place",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "5fa83f4927b79b575017e6481fd730b62c66fba4fa3b719a946ec105544332f1",
+          "trajectory": "1ac256acae00d797178a99ad4dcb33e88b9dcfa65fc9666910e8fb415b9d72ef"
+        }
+      ]
+    },
+    {
+      "id": "A39-R29",
+      "force": "2bfbf78c39c5a12ec1c347fab976f221ee5183de6d82e8245e68b404c6c38e24",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "22e4ed271b5d837eba4ac5a74275915d4f69dd79adaa7a121b399ea848ca0f82",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "5590ee8fd87708c0f7e6e92dbc7bbdceb00fca71ae191726f54a5c2749d77524",
+          "trajectory": "b6f7afea371f39ef043048872601158ec30f99894b254d55c19b2e3a7ab96a7d"
+        },
+        {
+          "command": "transfer",
+          "separations": 102,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "e90816239a5ab237e7c60f4855ba307ebc5869437fd556b403c7c9a468b8d763",
+          "trajectory": "1e275f79083192670373192e2a23b17e0f416a0c6c14bea56abab4498feb121c"
+        },
+        {
+          "command": "step",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "f8b9fadcc162ac5627b854d9b4b2d59d562d4441e58c32d6df699cd459dddeef",
+          "trajectory": "597f30202ec5dabe9c8e129b5587e7ce26f0ab10dc4e79430eb6d2d0c27d01af"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "5590ee8fd87708c0f7e6e92dbc7bbdceb00fca71ae191726f54a5c2749d77524",
+          "trajectory": "b6f7afea371f39ef043048872601158ec30f99894b254d55c19b2e3a7ab96a7d"
+        },
+        {
+          "command": "R30",
+          "separations": 116,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "5df42f370e5491ef057972ba3b91242934c0b269af73c46d73d56f048e7bf7bc",
+          "trajectory": "978f107c85b749e52e7cc83a594b0497c5e89c9625e1b65dd6dd39928cf66aac"
+        },
+        {
+          "command": "place",
+          "separations": 116,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "5df42f370e5491ef057972ba3b91242934c0b269af73c46d73d56f048e7bf7bc",
+          "trajectory": "978f107c85b749e52e7cc83a594b0497c5e89c9625e1b65dd6dd39928cf66aac"
+        }
+      ]
+    },
+    {
+      "id": "A39-R30",
+      "force": "4a2fdd94bcaeb94b73f5d54c76595591b829268287c96c02774a19da7f1bd0f0",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "1c15dad2573b32f3392d8bdf6aec7b133a58f2eabdb51b6812db45a7bf633d5c",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "00fffae5ca521c2451821c588d7cbe8209053ce43462bafd4cc14e5a58fd0f5b",
+          "trajectory": "0cac10b1dcd27e3063ea52bfeccd130931ce9e6e40d07174a429a481e5faf387"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "06ddb87428aba505dd3b97cbdb7aa763ab19a46647da276783d760cacd725e97",
+          "trajectory": "e5c0a4f6c4dcbf6d3beaaffd6e037d091da84d5354f4dab480377dd5e08d3fa7"
+        },
+        {
+          "command": "step",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "54d05d644742646f5768c0622c16a99a24d84a9e9380a59eb61f4249c7c91e8f",
+          "trajectory": "76807da0f545e407427b27414fa65f32f425bf09663e87e27673fad06b536101"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "00fffae5ca521c2451821c588d7cbe8209053ce43462bafd4cc14e5a58fd0f5b",
+          "trajectory": "0cac10b1dcd27e3063ea52bfeccd130931ce9e6e40d07174a429a481e5faf387"
+        },
+        {
+          "command": "R30",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "d77596f02c7b6ec7d8e0ab1cd808a770ebb2a551b559666c32e265674f7ac551",
+          "trajectory": "387adc434af758144b80c786c0c32e72a4e5fda0e1f1c00f03f7a931ed6278c0"
+        },
+        {
+          "command": "place",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "d77596f02c7b6ec7d8e0ab1cd808a770ebb2a551b559666c32e265674f7ac551",
+          "trajectory": "387adc434af758144b80c786c0c32e72a4e5fda0e1f1c00f03f7a931ed6278c0"
+        }
+      ]
+    },
+    {
+      "id": "A40-R29",
+      "force": "36a26e3dd0cc5800cf0f0f58400529ea22e85ab36961cf18ca4562b764e9ec1d",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "c172ff9c2b98469eae71c3f94683b770669380c0a0056ab360b32e0214f4b988",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "06d88d8fd2421c74fef512e42cee9ff55edd8feaaf612a4cd84a1383af6df37d",
+          "trajectory": "eeb7bcdf7b5c48969510bd2ff167b7f10c750fd587b75a5cb658d230bb6c6d8f"
+        },
+        {
+          "command": "transfer",
+          "separations": 102,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "df88b2e849a9c1ca81aefe531cefd0ed7bbd2f1b746df1fdabd4758de6cc5e4d",
+          "trajectory": "fe9a01da037b96b7b7f9fa124685aed4c0f8810ab7a56cf731e1f832d1668df6"
+        },
+        {
+          "command": "step",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "f34908bf7fb955bbb7861cdca5a6c0828b4d6625e445a4114dc162326f738e6d",
+          "trajectory": "b31477553e6287312f5a1f1f6eedcdae701cc58ce2daf68b853775735222a91a"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "06d88d8fd2421c74fef512e42cee9ff55edd8feaaf612a4cd84a1383af6df37d",
+          "trajectory": "eeb7bcdf7b5c48969510bd2ff167b7f10c750fd587b75a5cb658d230bb6c6d8f"
+        },
+        {
+          "command": "R30",
+          "separations": 116,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "24cf9f3fbac58388a25c851be23d5721eae95235d41732dc8e33637374558aa9",
+          "trajectory": "cf8e2d0a3bdac7faf5e04988c69692a8ec6bbd8f527d128be7522e48a258e76f"
+        },
+        {
+          "command": "place",
+          "separations": 116,
+          "recovered": false,
+          "refusals": 0,
+          "raw": "24cf9f3fbac58388a25c851be23d5721eae95235d41732dc8e33637374558aa9",
+          "trajectory": "cf8e2d0a3bdac7faf5e04988c69692a8ec6bbd8f527d128be7522e48a258e76f"
+        }
+      ]
+    },
+    {
+      "id": "A40-R30",
+      "force": "d29303f1d49ccaf50be619600a9fa76904389fb1ffa145b25204f189b840bf39",
+      "start": "439efc8c36775c330306beee1687542c0b30526af8c69e1f41a6d8018518bf15",
+      "releaseR30": "363194f185ce81088107d8ae4d3666637e16257541ce123d5771a8ea2d25b556",
+      "results": [
+        {
+          "command": "hold",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "c8683b95fe92e2ea2787959f33e2733e6431243a8ece0928d1ab878616753411",
+          "trajectory": "2ad67375fe8d6a4fba7dbb0634dea7634cb35658ea4e8afcd7594eefbe19f0dc"
+        },
+        {
+          "command": "transfer",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "3212b5931850093294d00a9e24ee2c73eb1642a5c352a26b9a56c2284d80c99e",
+          "trajectory": "39266e028c856f237377a6ca7ae5a8da665742382f2701d8c972749daf8fd064"
+        },
+        {
+          "command": "step",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "6a376c102e8967ba260d117a4a886970497b95d7ddc55c82a16765a6f94684ab",
+          "trajectory": "a61cb2a1a1080ed7a6969451c7b3188bc423bd0a9eb079c469d39a11c10d2b7a"
+        },
+        {
+          "command": "auto",
+          "separations": 0,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "c8683b95fe92e2ea2787959f33e2733e6431243a8ece0928d1ab878616753411",
+          "trajectory": "2ad67375fe8d6a4fba7dbb0634dea7634cb35658ea4e8afcd7594eefbe19f0dc"
+        },
+        {
+          "command": "R30",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "e39aedc10a433001f39ce783282663f16b705d4ea9c6f7ce5a3f4bb58576252a",
+          "trajectory": "cf5d73e4e15e382e9a7b0e3f2812cdb25766278280d2de20d6bcf5ccbe4bebf4"
+        },
+        {
+          "command": "place",
+          "separations": 1,
+          "recovered": true,
+          "refusals": 0,
+          "raw": "e39aedc10a433001f39ce783282663f16b705d4ea9c6f7ce5a3f4bb58576252a",
+          "trajectory": "cf5d73e4e15e382e9a7b0e3f2812cdb25766278280d2de20d6bcf5ccbe4bebf4"
+        }
+      ]
+    }
+  ]
+}

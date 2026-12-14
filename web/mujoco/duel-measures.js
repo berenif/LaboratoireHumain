@@ -11,7 +11,7 @@ const fmt=(n,unit)=>Number.isFinite(n)?dec(n,1)+(unit==='°'?'':' ')+unit:'—';
 const endLabel=lane=>lane.fall?'Chute':lane.other?'Autre appui':lane.abort?'Arrêt':lane.recovered?'Stable':'Instable';
 const start=PREPARE+1;
 
-export function setupMeasures(show){
+export function setupMeasures(show,createTest,download){
  const dialog=$('duel-measures'),plot=$('measure-plot'),choice=$('measure-field'),range=$('measure-seek');
  const left=43,right=13,top=13;
  let world,series,unit,low,high,tick,zoom,first,last,interval;
@@ -126,7 +126,63 @@ export function setupMeasures(show){
   const frame=world.at(tick);dialog.close();show(frame.tick);
  };
  new ResizeObserver(draw).observe(plot);
- dialog.addEventListener('close',()=>{world=series=null});
+
+ // Les témoins utilisent deux nouveaux mondes. Le joueur peut fermer le
+ // panneau à tout moment. Une relecture des courbes ne relance aucun calcul.
+ const results=new WeakMap(),progress=$('hold-progress');
+ let test,animation;
+ function cancel(){
+  cancelAnimationFrame(animation);
+  test?.dispose();test=null;
+ }
+ function displayControl(data){
+  progress.hidden=true;$('hold-outcome').hidden=false;
+  put('hold-status','Forces vérifiées sur les '+world.tick+' intervalles de chaque essai.');
+  data.forEach((lane,i)=>{
+   const id=29+i;
+   put('original-'+id,endLabel(world.lanes[i]));
+   put('hold-result-'+id,endLabel(lane));
+   put('hold-calm-'+id,dec(lane.quiet/HZ,3)+' s');
+   put('hold-air-'+id,dec(1000*lane.separated/HZ,2)+' ms');
+  });
+  const count=data.filter(l=>l.recovered&&!l.separated).length;
+  put('hold-reading',count===2?
+   'Les deux témoins sont restés stables sans séparation des pieds. Un pas n’était donc pas indispensable face à ces forces imposées.':
+   count===1?'Un des témoins a retrouvé l’équilibre en gardant les deux pieds au sol.':
+   'Aucun témoin n’a réussi en gardant les deux pieds au sol. D’autres façons de se stabiliser restent possibles.');
+ }
+ function compute(){
+  if(!dialog.open||!world||$('measure-hold').hidden){cancel();return}
+  try{
+   test??=createTest(world);
+   const stop=performance.now()+12;
+   do{test.step()}while(!test.done&&performance.now()<stop);
+   progress.value=test.tick/world.tick;
+   if(test.done){
+    const data=test.results();results.set(world,data);cancel();displayControl(data);
+   }else animation=requestAnimationFrame(compute);
+  }catch(error){
+   cancel();progress.hidden=true;
+   put('hold-status','Calcul interrompu. '+error.message);
+  }
+ }
+ function toggle(hold){
+  cancel();
+  $('measure-hold').hidden=!hold;$('measure-chart').hidden=hold;dialog.scrollTop=0;
+  if(hold){
+   $('hold-title').focus({preventScroll:true});
+   if(results.has(world))displayControl(results.get(world));
+   else{
+    $('hold-outcome').hidden=true;progress.hidden=false;progress.value=0;
+    put('hold-status','Simulation des deux témoins en cours…');
+    animation=requestAnimationFrame(compute);
+   }
+  }
+ }
+ $('measure-test').onclick=()=>toggle(true);
+ $('hold-back').onclick=()=>{toggle(false);draw();$('measure-test').focus()};
+ $('hold-csv').onclick=()=>download(results.get(world));
+ dialog.addEventListener('close',()=>{if(!dialog.open){cancel();world=series=null}});
  return (duel,initialTick)=>{
   world=duel;
   tick=Math.max(initialTick,start);
@@ -142,6 +198,6 @@ export function setupMeasures(show){
    put('calm-'+id,dec(lane.quiet/HZ,3)+' s');
    put('outcome-'+id,endLabel(lane));
   }
-  dialog.showModal();dialog.scrollTop=0;magnify(false);
+  toggle(false);dialog.showModal();dialog.scrollTop=0;magnify(false);
  };
 }

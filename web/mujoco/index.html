@@ -168,7 +168,7 @@
 <dialog id="duel-room" aria-labelledby="duel-title">
  <div class="duel-top">
   <button id="duel-exit" aria-label="Retour à l’atelier" title="Retour à l’atelier (Échap)"><i data-i="arrow-left"></i><span>Atelier</span></button>
-  <h1 id="duel-title" tabindex="-1" autofocus>Duel d’équilibre</h1>
+  <h1 id="duel-title" tabindex="-1">Duel d’équilibre</h1>
   <div class="duel-tools">
    <button id="duel-center" title="Recentrer les deux vues (0)" aria-label="Recentrer les deux vues"><i data-i="focus"></i></button>
    <button id="duel-sound" title="Sons du duel" aria-label="Sons du duel" aria-pressed="false"><i data-i="volume-x"></i></button>
@@ -246,6 +246,7 @@
 <dialog id="duel-measures">
  <h1>Comparer les mesures</h1>
  <p id="measure-intro"></p>
+ <div id="measure-chart">
  <div class="measure-line">
   <select id="measure-field" aria-label="Mesure représentée">
    <option value="traction_N">Traction à la main (N)</option>
@@ -276,8 +277,33 @@
   </tbody>
  </table>
  <p>Les deux cibles suivent la même course. La tension dépend du mouvement de chaque main. Il faut une seconde de calme final, sans chute, autre appui ni arrêt de la commande pendant l’essai.</p>
- <button class="primary" id="measure-show"><i data-i="history"></i>Voir l’image correspondante</button>
+ <div class="measure-actions">
+  <button class="outline" id="measure-test"><i data-i="person-standing"></i>Tester le maintien</button>
+  <button class="primary" id="measure-show"><i data-i="history"></i>Voir en 3D</button>
+ </div>
  <small id="measure-gap"></small>
+ </div>
+ <div id="measure-hold" hidden>
+  <button id="hold-back"><i data-i="arrow-left"></i>Courbes du duel</button>
+  <h2 tabindex="-1" id="hold-title">Et sans demander de pas ?</h2>
+  <p>Deux nouveaux mannequins démarrent en mode maintien de R29. Le premier reçoit les forces de la main orange, le second celles de la main bleue. Chaque force est reproduite sur les trois axes, toutes les 1,25 ms, au même point de la main.</p>
+  <p id="hold-status" role="status"></p>
+  <progress id="hold-progress" aria-label="Progression des deux témoins" max="1" value="0"></progress>
+  <div id="hold-outcome" hidden>
+   <table>
+    <thead><tr><th scope="col">Effort rejoué</th><th scope="col">De R29</th><th scope="col">De R30</th></tr></thead>
+    <tbody>
+     <tr><th scope="row">Duel initial</th><td id="original-29"></td><td id="original-30"></td></tr>
+     <tr><th scope="row">En maintien</th><td id="hold-result-29"></td><td id="hold-result-30"></td></tr>
+     <tr><th scope="row">Calme en maintien</th><td id="hold-calm-29"></td><td id="hold-calm-30"></td></tr>
+     <tr><th scope="row">Pied séparé en maintien</th><td id="hold-air-29"></td><td id="hold-air-30"></td></tr>
+    </tbody>
+   </table>
+   <p id="hold-reading"></p>
+   <p>Les forces sont imposées d’après la manche enregistrée. Elles ne s’adaptent plus au déplacement des mains. Le temps de séparation cumule les intervalles où au moins une semelle est au-dessus du sol avec une charge inférieure à 1 N.</p>
+   <button id="hold-csv" class="outline"><i data-i="download"></i>Exporter les quatre essais en CSV</button>
+  </div>
+ </div>
 </dialog>
 <dialog id="duel-rules">
  <h1>Comment jouer au duel ?</h1>
@@ -285,6 +311,7 @@
  <p><b>Visez avec le pied de R30.</b> Après 50 ms de séparation continue, le temps passe au quart de la vitesse. Le curseur mesure l’avance du pied depuis le décollage, en millimètres. Touchez « Lâcher » ou appuyez sur D pendant le vol, au centre de la zone verte. Les deux ressorts se coupent ensemble. Sans action, ils se coupent après 4,5 s de traction.</p>
  <p><b>Restez en équilibre.</b> La simulation continue trois secondes. R30 doit finir debout, sans chute, appui autre que les pieds ou arrêt de sa commande. La dernière seconde doit être calme. Une visée réussie rapporte de 50 à 100 points selon la précision. Le résultat de R29 n’entre pas dans le score.</p>
  <p>Glissez sur un mannequin pour tourner les deux vues. La touche 0 recentre les caméras. P met en pause et transforme la manche en entraînement. Les records par main et par distance durent le temps de la visite.</p>
+ <p>Après la manche, ouvrez « Mesures » pour parcourir les courbes ou tester le maintien sans demande de pas, avec les forces de votre propre duel.</p>
  <p>Le duel compare deux commandes expérimentales sur un même modèle mécanique. Le verdict du jeu ne vaut pas validation du comportement humain.</p>
  <button id="duel-understood" class="primary">Compris</button>
 </dialog>

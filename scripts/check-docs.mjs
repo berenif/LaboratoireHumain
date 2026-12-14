@@ -190,11 +190,31 @@ for (const [name,n] of Object.entries({H:16,M:48,V:48,I:18,J:10})) {
   }
 }
 check(ids.size===140&&Object.keys(latest.results).length===140,'Effectif R29');
+const release=json('docs/evidence/r30-sources.json');
+check(release.mujoco===pkg.dependencies['@mujoco/mujoco'],'Moteur R30 différent');
+for(const [file,hash] of Object.entries(release.source)){
+  if(file.startsWith('web/dist/'))continue; // Contrôle du paquet après construction.
+  check(tracked.has(file)&&sha(fs.readFileSync(file))===hash,'Source R30 différente '+file);
+}
+let totals=0,observed=0;
+for(const key of ['A','B','C']){
+  const {steps,observations,evidence,digest:hash,reports}=release.series[key];
+  totals+=steps;observed+=observations;
+  check(tracked.has(evidence)&&sha(fs.readFileSync(evidence))===hash,'Lecture R30 différente '+key);
+  const summary=json(evidence);
+  check((summary.integrations??summary.totals.integrations)===steps,'Intégrations R30 '+key);
+  check(Object.keys(reports).length===3,'Fichiers R30 '+key);
+  for(const [file,meta] of Object.entries(reports)){
+    check(tracked.has(file)&&sha(fs.readFileSync(file))===meta.sha256&&
+      read(file).trimEnd().split('\n').length===meta.rows+1,'Journal R30 différent '+file);
+  }
+}
+check(totals===1854304&&observed===1335904,'Effectifs R30');
 assert.equal(commandErrors('npm run introuvable F99 R28.series.H.cases.aucun').length,3);
 assert.deepEqual(scan('## Équilibre physique\n~~~sh\n[a](absent)\n~~~\n[b](b.md#test)'),
   {anchors:new Set(['équilibre-physique']),urls:[[5,'b.md#test']]});
 console.log({guides:active.size,documents:docs.length,liens:links,absencesHistoriques:legacy,
-  horsDepotR28:external,preuvesR26:csv.length,casR28:cases,casR29:ids.size,
+  horsDepotR28:external,preuvesR26:csv.length,casR28:cases,casR29:ids.size,integrationsR30:totals,
   fichiersExternesVerifies:verified+(r26root?csv.length:0)+(r28root?cases+Object.keys(R28.series).length:0),erreurs:errors.length});
 if (errors.length) {
   console.error(errors.join('\n'));

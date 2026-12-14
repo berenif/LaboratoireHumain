@@ -1,0 +1,90 @@
+{
+  "node": "v26.15.0",
+  "mujoco": "3.17.0",
+  "source": {
+    "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+    "web/mujoco/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+    "web/mujoco/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+    "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+    "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+    "web/dist/vendor/mujoco.js": "b4012b5ca6a8910bc4118321d57a335c04d9ae05b7bec2c08db2ee0fa1c83186",
+    "web/mujoco/r28.js": "102bbdb6f3d6c03253e0a4f9c80f32294ea9eb8644b1b77a157384f3eae14d7a",
+    "web/mujoco/r29.js": "d4a22584eedf4ce57823b86e328542e40a2cf24f8601451dbcb374b9217d3f77",
+    "web/mujoco/r30.js": "840ab88e83c0e5c3911cdba28b1d374b8646a7e87e5facf615bf6439f625ffe7",
+    "scripts/r30-observer.mjs": "16cf8ab85bd59e7c7263b1f63e47c9b4e06c5f1d069ab86f6cdfa57e92b8575b",
+    "scripts/r30-experiment.mjs": "ad75bf5bdd045583a6ff80d1c548b90edc6ba1867e90ce7d97876c1b6f2ad30e",
+    "scripts/r30-forces.mjs": "08b5361df037f362213655a3f90e6c86b13f7cab563cd889d246ef90f4e64e32",
+    "docs/evidence/r30-A.json": "0f2f2b1ea5b0f1491296f5d965ac08b4f5ed4491220f081924c165df3ed6858b",
+    "scripts/r30-review.mjs": "0fa8d326990f36dcc22177fe96d9c1db118f6a857722e6fda8e1904750337634",
+    "scripts/r30-review-forces.mjs": "d75b576ab19a27ef8d1ea0064d4074da2202c7c12a00c783199a5f248b1899a9",
+    "scripts/r30-episodes.mjs": "50861dc142112cc8aaf5f4b0a1ae655f06648853d2285f85376554dd9bf8c59b"
+  },
+  "series": {
+    "A": {
+      "steps": 588352,
+      "observations": 396352,
+      "evidence": "docs/evidence/r30-A.json",
+      "digest": "0f2f2b1ea5b0f1491296f5d965ac08b4f5ed4491220f081924c165df3ed6858b",
+      "plan": "95ad5d7fdb650fb97371148df33a1bf54bbc02c40b41cccd999bc70fd131acfc",
+      "results": "b138bbc00ce06856b4a4a6cd10c703b41308aa4c0992e616c0cdbbdf3740d4a5",
+      "reports": {
+        "docs/experiments/r30-A.csv": {
+          "sha256": "fab04ae08506e59d7ea5d4af19835d079928e5d6c18b7e1608e6531b8bcc6123",
+          "rows": 88
+        },
+        "docs/experiments/r30-A-vols.csv": {
+          "sha256": "b559bf9ad48e29efc4577d60d626e7b5bb99eac886e5f124a3fd07cf0ed75c6f",
+          "rows": 3550
+        },
+        "docs/experiments/r30-A-charges.csv": {
+          "sha256": "52688fb64997ef5363dbb94c1bd7551e21250d9ada33987f394090753d556861",
+          "rows": 306
+        }
+      }
+    },
+    "B": {
+      "steps": 392352,
+      "observations": 289952,
+      "evidence": "docs/evidence/r30-B.json",
+      "digest": "2a6c37c3ec0743665d1b66b191f82f0ae86737c84206022abfad5555156a53dc",
+      "plan": "48534cb1488d8ce2f6c37e6e82da920eee9c2acc87a79d928046195ff93ebc5d",
+      "results": "3453029bcd6a406767877707c0f9b184f80f32b3c77d2e02075ec2d19331c69c",
+      "reports": {
+        "docs/experiments/r30-B.csv": {
+          "sha256": "88154e51ad4729b02f665816e886dfd849382c6b21df1039995682a2a0e9c260",
+          "rows": 64
+        },
+        "docs/experiments/r30-B-vols.csv": {
+          "sha256": "7b423eb329334918fa81f981fdf46f6340246607b404b850566283d8c644c166",
+          "rows": 2104
+        },
+        "docs/experiments/r30-B-charges.csv": {
+          "sha256": "698c4dc5e7d3671ff57bf01602135e3fb6793303a98c29908ea6eafcce9cf5c2",
+          "rows": 227
+        }
+      }
+    },
+    "C": {
+      "steps": 873600,
+      "observations": 649600,
+      "evidence": "docs/evidence/r30-C.json",
+      "digest": "1e77452625c687b8d31928cb6eea95d61d8a36e78030efa9055d669b7d3492e8",
+      "plan": "19d5c5a7b7ab7b49de7df62661e9c7930b0318aef7ea9bb74812d04d032c9c11",
+      "results": "3685255c3b113dba001f68283ec861ac172cb8fbffd7d493c9d736ffe974e1f9",
+      "reports": {
+        "docs/experiments/r30-C.csv": {
+          "sha256": "b1327aa8afb0b379339461c701502a670fd881e2ca450407817822d9c8584941",
+          "rows": 120
+        },
+        "docs/experiments/r30-C-vols.csv": {
+          "sha256": "a8bc5d298831a5b099edae530d1818a00d122af98f34b0a2ea26615a4bc3224b",
+          "rows": 3002
+        },
+        "docs/experiments/r30-C-charges.csv": {
+          "sha256": "f44b603af6f4fdadcee225e0aff4f20e1ea8f80f11620fdeb69fb3205bbe9ca1",
+          "rows": 323
+        }
+      }
+    }
+  }
+}

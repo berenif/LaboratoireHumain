@@ -188,9 +188,16 @@ async function exercise(page,width,height,mobile){
     }
     if(input==='tactile')await photo('traction');
     if(target!==null){
+      // Localiser le bouton avant l'échéance. L'attente de stabilité de
+      // locator.click/tap peut coûter plusieurs images sous rendu logiciel.
+      // Conserver l'entrée native et la fenêtre de 400 ms vérifiée plus bas.
+      const box=await page.locator('#let-go').boundingBox();
+      assert(box&&box.width>0&&box.height>0);
+      const x=box.x+box.width/2,y=box.y+box.height/2;
       await until(target);
       if(input==='clavier')await page.keyboard.press('d');
-      else await click('#let-go');
+      else if(mobile)await page.touchscreen.tap(x,y);
+      else await page.mouse.click(x,y);
     }
     await page.waitForFunction(()=>window.__lhMujoco.state.game?.done);
     const end=await state(),g=end.game;

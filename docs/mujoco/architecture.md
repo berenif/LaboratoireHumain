@@ -34,6 +34,8 @@ R28 estime la pression requise à partir de la composante divergente et du momen
 
 L’[interface du Duel](../../web/mujoco/duel-ui.js) suspend l’atelier. Le [moteur du Duel](../../web/mujoco/duel.js) crée deux instances de `Physics` et avance R29 et R30 sur un compteur commun à 800 Hz. Chaque ressort suit sa propre main. Le joueur coupe les deux prises avant le même intervalle. Le [journal des mesures](enregistrement.md#export-du-duel) conserve donc deux forces distinctes. Pour imposer le même effort à plusieurs commandes, utiliser le [banc C](../experiments/r30-efforts.md).
 
+Dans **Mesures**, le [lecteur](../../web/mujoco/duel-measures.js) peut lancer `HoldTest` sur deux mondes supplémentaires. Chaque témoin reçoit les trois composantes mesurées sur la main du côté correspondant, au même point matériel. Les valeurs transmises au moteur physique et à la commande sont vérifiées à chaque intervalle. Le [rapport R30](r30.md) compare six commandes sur des historiques de référence.
+
 ## Chemin GetUp et SLOW
 
 L’[essai GetUp](../../web/mujoco/local-getup/cycle.js) crée un monde dédié et restaure une seule fois les 233 composantes de l’entrée mesurée, avant le premier intervalle. Les prises, poussées libres et changements de mode sont indisponibles pendant le cycle. La caméra et la pause restent utilisables.

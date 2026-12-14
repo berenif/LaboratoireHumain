@@ -242,7 +242,7 @@
  #duel-room #duel-setup button{min-height:32px}
  #duel-scale{height:10px;margin-block:8px 5px}
 }
-@media(max-height:550px) and (min-width:600px){
+@media(max-height:550px) and (min-width:540px){
  .duel-top{height:42px}
  #duel-room h1{font-size:16px}
  .duel-lane{--d:12px}
@@ -281,9 +281,19 @@
  #duel-setting{font-size:12px}
  #duel-live{justify-content:flex-start}
 }
-@media(max-height:550px) and (min-width:600px) and (max-width:700px){
+@media(max-height:550px) and (min-width:540px) and (max-width:700px){
  #duel-room #duel-playback button{min-width:36px}
  #duel-room #duel-again{min-width:110px}
+}
+@media(max-height:360px) and (min-width:540px) and (max-width:639px){
+ #duel-console{padding:7px 12px}
+ #duel-board{grid-template-rows:minmax(135px,1fr) auto}
+ #duel-room #duel-setup button{padding-inline:6px}
+ #duel-room #duel-change{padding-inline:6px}
+ #duel-room #duel-change svg,#duel-room #duel-again svg,.duel-legend svg.icon{display:none}
+ .duel-legend{gap:4px}
+ #duel-tip{font-size:11px}
+ .duel-lane{--d:8px}
 }
 
 /* La lecture des mesures reste accessible sans lancer la relecture. */
@@ -314,7 +324,19 @@
 #duel-measures thead th:nth-child(2){color:#ae4e0a}
 #duel-measures thead th:nth-child(3){color:#115bc9}
 #measure-gap{display:block;color:var(--muted);text-align:center;margin-top:6px;font-size:12px}
+.measure-actions{display:flex;gap:12px}
+.measure-actions button{flex:1}
+#hold-back{color:var(--blue);margin:0 0 12px -10px}
+#hold-title{margin:0;font-size:18px;outline:0}
+#duel-measures #measure-hold p{font-size:13px}
+#duel-measures #hold-status{color:var(--green);font-weight:570}
+#hold-progress{width:100%;height:13px;accent-color:var(--blue)}
+#duel-measures #hold-reading{color:var(--ink);font-weight:570}
+#hold-csv{width:100%;white-space:normal}
 @media(max-width:550px){
+ .measure-actions{gap:7px}
+ .measure-actions button{padding-inline:7px;font-size:12px;gap:5px}
+ .measure-actions #measure-test{flex:1.35}
  #duel-measures{padding:18px 15px}
  #duel-measures h1{font-size:17px}
  #duel-measures .close{top:6px;right:5px}
@@ -331,6 +353,7 @@
  #measure-plot{height:150px}
 }
 @media(max-width:360px){
+ .measure-actions svg.icon{display:none}
  #measure-numbers{font-size:11px;gap:6px}
  #duel-measures h1{font-size:16px}
  .measure-line{gap:4px}
