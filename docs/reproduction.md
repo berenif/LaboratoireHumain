@@ -4,7 +4,7 @@ Depuis la racine du dépôt. Les dossiers de sortie doivent être neufs. Garder 
 
 ## Accessible après installation
 
-Node ≥ 22.13 et npm, avec accès au registre ou cache conforme au verrou. Les tests de physique demandent davantage de temps que les tests unitaires. Les commandes suivantes construisent le paquet et ne lancent aucune campagne.
+Utiliser Node ≥ 22.13 et npm avec accès au registre ou un cache conforme au fichier de verrouillage. Le [contrôle documentaire](../scripts/check-docs.mjs) appelle `git ls-files` et requiert un clone avec Git accessible dans le terminal. Les commandes suivantes construisent le paquet et ne lancent aucune campagne.
 
 ```sh
 npm ci
@@ -39,7 +39,7 @@ npm run test:game
 node scripts/bench-studio.mjs ../mesure-atelier.json
 ```
 
-La première suite vérifie les sept formats, le tactile, les essais, GetUp, l’analyse et les exports. La seconde compare les intégrations et les réactions par corps à la référence locale 05f5bf1. F06 conserve son rejet numérique au pas 8 504. La troisième suite teste les [règles du jeu](mujoco/jeu.md) et contrôle les poses finales par réintégration indépendante. Le banc ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
+La première suite vérifie les sept formats, le tactile, les essais, GetUp, l’analyse et les exports. La seconde compare les intégrations et les réactions par corps à la référence locale 05f5bf1. F06 conserve son rejet numérique au pas 8 504. La troisième suite teste le [Défi avec R29](mujoco/jeu.md) et contrôle les poses finales par réintégration indépendante. Le banc ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
 
 ### Nouvelles trajectoires
 
@@ -125,6 +125,25 @@ node scripts/r29-video.mjs ../annulation-neuve.mp4 ../frontiere/I/5-auto ../fron
 
 ## Lâchers R30
 
+### Vérifier les synthèses du clone
+
+Depuis la racine, comparer les SHA-256 des deux CSV aux empreintes des [registres A et B](evidence/README.md#lâchers-r30). Ce contrôle complète `npm run docs:check`. Il fonctionne avec Node seul et affiche le nombre de paires après chaque comparaison réussie.
+
+```sh
+node -e "
+const fs = require('node:fs')
+const {createHash} = require('node:crypto')
+for (const s of ['A', 'B']) {
+  const csv = fs.readFileSync('docs/experiments/r30-' + s + '.csv')
+  const ref = require('./docs/evidence/r30-' + s + '.json')
+  const hash = createHash('sha256').update(csv).digest('hex')
+  require('node:assert/strict').equal(hash, ref.summary)
+  console.log(s, ref.totals.pairs)
+}"
+```
+
+Avec les fichiers du dépôt, la commande affiche `A 44` puis `B 32`. Elle vérifie les octets des synthèses. La relecture ci-dessous permet de vérifier les mesures à partir des traces.
+
 ### Relire les essais au ressort
 
 Les [synthèses et empreintes](evidence/README.md#lâchers-r30) se consultent dès le clonage. Pour contrôler chaque intervalle sans lancer MuJoCo, indiquer au [lecteur](../scripts/r30-review.mjs) un dossier complet de A ou B. Il doit contenir `plan.json`, `results.json`, `summary.csv` et, pour chaque simulation, le JSON individuel et le CSV compressé. Remplacer les chemins d’entrée par ceux des archives disponibles. Omettre le second argument pour ne créer aucun fichier.
@@ -154,7 +173,7 @@ Le [banc C](../scripts/r30-forces.mjs) peut se lancer séparément après constr
 node scripts/r30-forces.mjs ../r30-C-neuf
 ```
 
-Prévoir 873 600 intégrations, sources comprises. Dans `summary.csv`, regrouper les 120 lignes par `id` et `source` avant de comparer les commandes. Le [plan C](experiments/r30-efforts.md) précise pourquoi à force identique la trajectoire de la main peut changer.
+Prévoir 873 600 intégrations, sources comprises. Dans `summary.csv`, regrouper les 120 lignes par `id` et `source`. Pour comparer le pas demandé au pas adaptatif, sélectionner par exemple `A31`, source `R29`, puis les commandes `step` et `R30`. Si l’une des deux lignes a `refused > 0`, la paire reste non concluante. Sinon, comparer les valeurs de `ok`. Répéter avec la source `R30` pour voir l’effet d’un autre historique de force. Le [plan C](experiments/r30-efforts.md) décrit les six commandes.
 
 ## Archives absentes
 

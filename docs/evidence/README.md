@@ -45,7 +45,7 @@ Le [protocole A et B](../experiments/r30-protocole.md) compare les deux commande
 
 Dans le JSON, `summary` est le SHA-256 du CSV de synthèse. Pour retrouver une simulation, chercher par exemple `A31-R30` dans `measures`. Le champ `raw` identifie le CSV par intervalle **décompressé**, `trajectory` les positions, vitesses et commandes successives et `final` les positions et vitesses finales. Les traces compressées et les résultats détaillés par essai restent externes au clone.
 
-Les refus touchent six paires de A, dont deux intervalles sur A25, et une paire de B, B17. Les listes `totals.gains`, `totals.losses` et `totals.inconclusive` permettent de vérifier le [bilan](../status.md#lâcher-r30). Les [commandes de reproduction](../reproduction.md#lâchers-r30) distinguent la lecture des traces, une nouvelle simulation et la [contre-épreuve C](../experiments/r30-efforts.md).
+Les refus touchent six paires de A, dont deux intervalles sur A25, et une paire de B, B17. Les listes `totals.gains`, `totals.losses` et `totals.inconclusive` permettent de vérifier le [bilan](../status.md#lâcher-r30). Les [commandes de reproduction](../reproduction.md#lâchers-r30) distinguent le contrôle des deux CSV avec Node seul, la lecture des traces, une nouvelle simulation et la [contre-épreuve C](../experiments/r30-efforts.md).
 
 ## Ce qui reste accessible
 

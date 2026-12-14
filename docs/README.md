@@ -15,7 +15,7 @@ Lire le [rapport R29](mujoco/r29.md), la [revue scientifique](mujoco/science.md)
 ## Vérifier
 
 1. Choisir entre [vérification statique, nouvelle intégration et relecture](reproduction.md).
-2. Retrouver les originaux avec le [registre des preuves](evidence/README.md). Les traces de décembre sont externes au clone.
+2. [Vérifier les deux synthèses R30](reproduction.md#vérifier-les-synthèses-du-clone) avec Node seul. Les traces détaillées de décembre restent externes au clone. Le [registre des preuves](evidence/README.md) indique les fichiers nécessaires pour les relire.
 3. Recalculer une durée de vol avec la [fiche de mesures](mujoco/mesures.md). Lire ensuite les [travaux ouverts](../TODO.md) et les [étapes expérimentales](mujoco/roadmap.md).
 
 ## Retrouver une expérience

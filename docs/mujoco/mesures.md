@@ -25,9 +25,9 @@ Pour un pendule à hauteur constante sur sol plat, `ω₀ = √(g/cz)` et `ξ = 
 | Interface | Étiquette « Deux pieds » si chaque charge atteint 3 N et aucun autre corps n’atteint 3 N. Une phase « Double appui » ne certifie aucune charge. |
 | R26, après établissement | Inclinaison du tronc <20°, aucun contact non plantaire >0,1 N, porteur sous 1 N pendant moins de 20 intervalles contigus, saturation continue inférieure à 200 intervalles. Dérive du porteur depuis la prise <25 mm. |
 | Transfert R26 | Sur 400 intervalles, progression ≥5 mm vers le porteur en monde et en relatif, vitesse terminale dans ce sens ou nulle, inclinaison finale ≤ initiale, norme angulaire ≤0,2 rad/s. Hausse de la charge moyenne du porteur sur 40 échantillons et majorité de la charge. |
-| Avant flexion | Pied à libérer <15 N et porteur >100 N pendant au moins 75 ms. Durée de transfert au plus 2,3 s. |
-| Vol et déplacement | Garde strictement positive et charge <1 N. Garde ≥8 mm pendant au moins 50 ms, avance ≥30 mm au cours d’un même vol continu. Flexion ≤0,7 s, avancée ≤0,6 s et pose ≤0,8 s. |
-| Réception et calme | Charge reçue >30 N pendant au moins 50 ms, retour ≤0,6 s. Pendant au moins la dernière seconde après lâcher, deux charges >30 N, tronc <0,2 rad, vitesse du centre de masse <0,03 m/s. |
+| Avant flexion R26 | Pied à libérer <15 N et porteur >100 N pendant au moins 75 ms. Durée de transfert au plus 2,3 s. |
+| Vol et déplacement R26 | Garde strictement positive et charge <1 N. Garde ≥8 mm pendant au moins 50 ms, avance ≥30 mm au cours d’un même vol continu. Flexion ≤0,7 s, avancée ≤0,6 s et pose ≤0,8 s. |
+| Réception et calme R26 | Charge reçue >30 N pendant au moins 50 ms, retour ≤0,6 s. Pendant au moins la dernière seconde après lâcher, deux charges >30 N, tronc <0,2 rad, vitesse du centre de masse <0,03 m/s. |
 | GetUp | Autre horloge et [autres critères](../../web/mujoco/local-getup/cycle.js). En observation, réception bilatérale à ≥3 N par pied, au moins 80 % du poids total, aucun autre appui à 3 N. Le calme final inclut tête >1,4 m, tronc <20°, vitesse <0,05 m/s et norme angulaire <0,5 rad/s pendant 40 échantillons. |
 | Audit Euler | Avec D diagonal des amortissements et s les forces lisses, `(M+hD) Δv = h (s+Jᵀλ)`. Le contrôle compare chaque erreur de vitesse à `128 ε max(1, |vᵢ|)`. La tolérance de convergence du solveur de contact est distincte. F06 dépasse le seuil à l’intervalle 8504, composante 8. |
 
@@ -39,7 +39,9 @@ Le [dictionnaire des 98 colonnes](../experiments/r29-metriques.md) précise les 
 
 ## Lire les lâchers R30
 
-Dans les synthèses [A](../experiments/r30-A.csv) et [B](../experiments/r30-B.csv), rapprocher les deux lignes de même `id`. Les temps de traction partent de la prise, après `prep_s` secondes de préparation. Les indices du banc partent de zéro à la prise. Un intervalle dure 1,25 ms.
+Dans les synthèses [A](../experiments/r30-A.csv) et [B](../experiments/r30-B.csv), rapprocher les deux lignes de même `id`. L’intervalle 0 commence à la prise, après `prep_s` secondes de préparation. Le lâcher intervient à `hold_s × 800`. Un intervalle dure 1,25 ms.
+
+Le [critère de récupération](../experiments/r30-protocole.md) exige **une dernière seconde entière au calme**. Pendant chacun des 800 derniers intervalles, la charge de chaque pied doit dépasser 30 N, l’inclinaison du tronc rester sous 0,2 rad et la vitesse du centre de masse sous 0,03 m/s. Il faut aussi éviter toute chute, coupure de commande ou réaction normale supérieure à 0,1 N sur un autre corps depuis la prise. Aucune avance minimale du pied n’est exigée.
 
 | Champ | Ce que mesure le [lecteur](../../scripts/r30-observer.mjs) |
 |---|---|
@@ -47,12 +49,14 @@ Dans les synthèses [A](../experiments/r30-A.csv) et [B](../experiments/r30-B.cs
 | `first8mm_i` | Début de la première séparation dont la garde maximale atteint 8 mm. Le premier franchissement de 8 mm peut survenir plus tard. Une case vide reste compatible avec de petites séparations. |
 | `contact_i`, `advance_mm` | Premier intervalle hors de cette séparation et avance projetée sur l’axe de traction entre le premier et le dernier intervalle séparés. Le pied peut encore être peu chargé. |
 | `both_i` | Borne de fin des 40 premiers intervalles consécutifs après cette séparation avec plus de 30 N par pied. Une nouvelle décharge reste possible. |
-| `quiet_ms`, `recovered` | Durée continue de calme jusqu’à la fin des trois secondes après lâcher. Il faut au moins 1 000 ms, sans chute, arrêt de commande ni autre appui depuis la prise. |
+| `fall_i`, `cut_i`, `other_i` | La chute est datée à la fin de l’intervalle détecté (`i + 1`). La coupure de commande et le premier appui hors pied prennent l’indice de début (`i`). |
+| `quiet_ms`, `recovered` | Durée continue de calme jusqu’à la fin des trois secondes après lâcher et résultat du critère physique (1 en cas de récupération). |
+| `force_N`, `norm_Ns` | Maximum de la norme de la traction et intégrale de cette norme. La dernière valeur avant coupure figure dans `forceAtReleaseN` du [registre](../evidence/README.md#lâchers-r30). |
 | `num_rejected` | Intervalles refusés au contrôle d’Euler, préparation comprise. Un seul refus suffit à rendre la paire non concluante pour le [décompte des gains](../status.md#lâcher-r30). |
 
-**Exemple A31.** Main gauche, cible à 33 cm, lâcher après 2,20 s de traction. Chez R30, le pied se sépare sur [1 326, 2 083[, soit `(2083 − 1326) × 1,25 = 946,25 ms`. Il avance de 32,64 mm. La charge bilatérale est confirmée à l’indice 2 123 et le calme terminal dure 1 542,5 ms. R29 en pas demandé retrouve aussi les deux charges à l’indice 2 132, puis chute. Les [forces au lâcher](../evidence/r30-A.json) valent 38,14 N pour R29 et 32,51 N pour R30.
+**Exemple A31.** Après 2 s de préparation, le ressort tire la main gauche vers une cible à 33 cm. Le lâcher intervient 2,20 s plus tard. Chez R30, le pied se sépare sur `[1326, 2083[`, soit `(2083 − 1326) × 1,25 = 946,25 ms`. Il avance de 32,64 mm. La charge bilatérale est confirmée à l’indice 2 123 et le calme terminal dure 1 542,5 ms. R29 en pas demandé retrouve aussi les deux charges à l’indice 2 132, puis chute. Les [forces au lâcher](../evidence/r30-A.json) valent 38,14 N pour R29 et 32,51 N pour R30. Pour les [scénarios de l’atelier](atelier.md#comparer-deux-lâchers-précoces) avec 10 s de préparation, lire A41.
 
-Dans la réserve, [B25](../experiments/r30-B.csv) illustre la différence entre un pas et une séparation. R30 récupère avec quatre épisodes de séparation et une avance de 0,63 mm sur le premier qui atteint 8 mm de garde. Le [Duel](atelier.md#duel-déquilibre) utilise une autre règle pour ouvrir la fenêtre de visée.
+**Exemple B25.** Dans le [CSV de la réserve](../experiments/r30-B.csv), la traction de R30 culmine à 33,55 N. Le [registre B](../evidence/r30-B.json) indique 33,13 N juste avant le lâcher. R30 récupère malgré trois nouvelles séparations après la reprise de charge (`postLoadFlights = 3`). Les quatre séparations comptées ne correspondent donc pas à quatre pas.
 
 ## Recalculer F04
 

@@ -17,9 +17,9 @@ Une nouvelle réinitialisation remplace la référence précédente. Exporter le
 ## Duel d’équilibre
 
 1. Ouvrir **Duel** avec J. Choisir la main et une cible à 33 cm, puis **Lancer le duel**. Après deux secondes, la traction commence. À gauche, R29 reçoit une demande de pas. À droite, R30 adapte sa posture et son pas.
-2. Suivre le pied bleu de R30. Le jeu ralentit au quart de la vitesse lorsque le vol est confirmé. Appuyer sur **D** ou **Lâcher** dans la zone verte. Les deux ressorts se coupent ensemble.
-3. Attendre les trois secondes d’observation. R30 doit retrouver l’équilibre pour marquer des points. Le résultat de R29 ne change pas le score.
-4. Choisir **Au lâcher**, puis **Mesures** pour comparer les forces. [Exporter le CSV](enregistrement.md#export-du-duel) avant de rejouer ou de revenir à l’atelier avec Échap.
+2. Suivre le pied bleu de R30. Le jeu passe au ralenti (×0,25) dès que le vol est confirmé. Appuyer sur **D** ou **Lâcher** dans la zone verte. Les deux ressorts se coupent ensemble.
+3. Attendre les trois secondes d’observation. Pour marquer, R30 doit éviter la chute, tout appui hors des pieds et tout arrêt de commande, puis rester [au calme pendant la dernière seconde](mesures.md#lire-les-lâchers-r30). Le résultat de R29 ne change pas le score.
+4. Choisir **Au lâcher** (cible), puis **Mesures** (graphique) pour comparer les forces. Fermer les mesures et [exporter le CSV](enregistrement.md#export-du-duel) avec la flèche de téléchargement avant de rejouer ou de quitter le Duel.
 
 | Course de la cible à la main | Avance à viser pour le pied de R30 |
 |---:|---:|
@@ -27,13 +27,15 @@ Une nouvelle réinitialisation remplace la référence précédente. Exporter le
 | 27 cm | 23 ± 5 mm |
 | 33 cm | 30 ± 4 mm |
 
-Une visée exacte rapporte 100 points, une visée au bord de la zone 50. Un lâcher hors zone, hors du premier vol confirmé ou automatique après 4,5 s de traction donne zéro. **P** suspend la manche et permet de s’entraîner sans enregistrer de record. Voir les [règles de calcul](../../web/mujoco/duel.js).
+Le premier vol est confirmé après 50 ms de garde positive avec moins de 1 N sous le pied levé et au moins 30 N sous l’autre. Une fois l’équilibre retrouvé, une visée exacte rapporte 100 points, une visée au bord de la zone 50. Un lâcher hors zone, hors du premier vol confirmé ou automatique après 4,5 s de traction donne zéro. **P** suspend la manche et permet de s’entraîner sans enregistrer de record. Voir les [règles de calcul](../../web/mujoco/duel.js).
 
 ## Comparer deux lâchers précoces
 
-Au départ en pause, ouvrir **Scénarios** (S) et choisir **R29 · Lâcher précoce**. Attendre la fin des 16 s simulées. Réinitialiser une seule fois (R), puis choisir **R30 · Lâcher précoce** dans **Scénarios**. Ouvrir **Analyse** (A) et activer **Comparer deux essais**.
+1. Au départ en pause, ouvrir **Scénarios** (S) et choisir **R29 · Lâcher précoce**. Attendre la fin des 16 s simulées.
+2. Réinitialiser (R), rouvrir **Scénarios** et choisir **R30 · Lâcher précoce**. Laisser finir le second essai.
+3. Ouvrir **Analyse** (A) et activer **Comparer à l’essai précédent**. Examiner **Force extérieure · N** autour de **12,20 s**, puis **Charges plantaires · N** après le lâcher. La référence rose correspond à R29.
 
-Revenir à **12,20 s**, soit 10 s de préparation et 2,20 s de traction sur la main gauche. Comparer les forces juste avant la coupure, puis les charges sous les pieds. La cible avance de 33 cm dans les deux cas. Le [cas A41](../experiments/r30-A.csv) reprend ces réglages et observe les trois premières secondes après la coupure. L’atelier continue jusqu’à 16 s.
+Les deux scénarios préparent le mannequin pendant 10 s, puis tirent la main gauche pendant 2,20 s avec une cible à 33 cm. Dans le [cas A41](../experiments/r30-A.csv), qui reprend ces réglages, R29 chute et R30 retrouve l’équilibre. Le banc observe les trois premières secondes après la coupure. L’atelier en montre 0,8 s de plus.
 
 ## Navigation
 
@@ -45,6 +47,7 @@ Revenir à **12,20 s**, soit 10 s de préparation et 2,20 s de traction sur la m
 | Démarrer, suspendre, avancer | Espace, puis point pour une image en pause |
 | Conserver la scène ou explorer | F pour l’inspecteur, A pour l’analyse, L pour les couches et G pour les capsules |
 | Examiner un geste | Sur téléphone, ouvrir le volet par la barre du bas, puis le fermer pour retrouver la scène |
+| Capturer la scène | Sur téléphone, ouvrir le menu d’export et choisir **Vue actuelle · PNG** |
 | Aide | ? affiche les raccourcis et les conventions |
 
 ## Audit et choix de direction

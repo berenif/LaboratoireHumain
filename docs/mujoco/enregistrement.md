@@ -14,7 +14,9 @@ Le [Duel](atelier.md#duel-déquilibre) conserve une ligne par intervalle de 1,25
 2. Pour retrouver le même instant dans **Mesures**, soustraire les deux secondes de préparation à `fin_s`. Un lâcher à 4,20 s dans le fichier apparaît à 2,20 s sur la courbe. Le graphique convertit les radians en degrés et les m/s en cm/s.
 3. Pour lire l’avance pendant le vol, filtrer `R30_pied_en_vol` sur 10 (gauche) ou 7 (droit). Après la pose, `R30_avance_mm` conserve sa dernière valeur et le code du pied revient à 0. Le même principe vaut pour R29.
 
-Le CSV du Duel utilise le point-virgule et la virgule décimale. Les [synthèses du banc R30](mesures.md#lire-les-lâchers-r30) ont une ligne par simulation et des conventions différentes.
+**Exemple à 33 cm, main gauche.** Pour un lâcher exactement à 2,20 s de traction, la ligne `intervalle = 3359` donne 38,14 N pour R29 et 32,51 N pour R30. L’avance de R30 vaut alors 32,51 mm. Elle atteint 32,64 mm juste avant la pose. La visée se juge au lâcher. Un clic à un autre instant donne d’autres valeurs.
+
+Le CSV du Duel utilise le point-virgule et la virgule décimale. Les [synthèses du banc R30](mesures.md#lire-les-lâchers-r30) ont une ligne par simulation et des conventions différentes. Les sections suivantes décrivent l’enregistreur de l’atelier.
 
 ## Deux horloges
 

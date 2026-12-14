@@ -12,7 +12,7 @@ Le modèle de référence, le réseau étudiant, l’état d’entrée et la ré
 
 ## Contrôle interactif
 
-[Physics.step](../../web/mujoco/engine.js) efface commandes et torseurs externes, appelle le propriétaire de la commande, applique la prise ou la poussée, vérifie les valeurs finies puis exécute un seul `mj_step`. Les charges sont lues après la résolution. Un état non fini interrompt l’essai. Pause et perte de focus coupent la saisie manuelle. **Recommencer** ouvre explicitement une nouvelle histoire.
+[Physics.step](../../web/mujoco/engine.js) efface commandes et torseurs externes, appelle le propriétaire de la commande, applique la prise ou la poussée, vérifie les valeurs finies puis exécute un seul `mj_step`. Les charges sont lues après la résolution. Un état non fini interrompt l’essai. Pause et perte de focus coupent la saisie manuelle. **Réinitialiser** (R) ouvre une nouvelle prise.
 
 | Chemin | Propriétaire de la commande et limites |
 |---|---|

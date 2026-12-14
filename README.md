@@ -12,7 +12,7 @@ Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux pous
 | [Défi](docs/mujoco/jeu.md) · D | Avec R29, attendre que le pied se repose et reprenne du poids. Appuyer sur **D** dès la réception. |
 | [Scénarios](docs/mujoco/atelier.md#comparer-deux-lâchers-précoces) · S | Comparer les deux essais **Lâcher précoce**. Le ressort se coupe automatiquement après 2,20 s de traction. |
 
-**Que change R30 ?** Sur les [32 paires réservées](docs/status.md#lâcher-r30), R30 retrouve l’équilibre 32 fois et R29 en pas demandé 12 fois. Après contrôle numérique, il reste 19 gains, 12 égalités et une paire non concluante. R30 modifie la posture dès la traction. À cible identique, la force peut donc changer. [Lire un exemple dans les mesures](docs/mujoco/mesures.md#lire-les-lâchers-r30).
+**Que change R30 ?** Sur les [32 paires réservées](docs/status.md#lâcher-r30), R30 retrouve l’équilibre 32 fois et R29 en pas demandé 12 fois. Après contrôle numérique, il reste 19 gains, 12 égalités et une paire non concluante. R30 modifie la posture pendant la traction, avant le lâcher. À cible identique, la force peut donc changer. [Lire un exemple dans les mesures](docs/mujoco/mesures.md#lire-les-lâchers-r30).
 
 ## Quand faut-il faire un pas ?
 
@@ -24,7 +24,9 @@ Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux pous
 
 ## Essayer en local
 
-Installer Node ≥ 22.13 et npm. Sous Windows, ouvrir [Lancer.cmd](Lancer.cmd) pour préparer le premier démarrage. Après une mise à jour des sources, reconstruire avec `npm run build` avant de relancer. Pour installer et vérifier le projet sur toutes les plateformes, exécuter à la racine du dépôt les commandes suivantes. Aucune compilation Rust n’est nécessaire.
+Installer Node ≥ 22.13 et npm. Sous Windows, ouvrir [Lancer.cmd](Lancer.cmd) pour préparer le premier démarrage. Après une mise à jour des sources, reconstruire avec `npm run build` avant de relancer.
+
+Sur toutes les plateformes, on peut installer, vérifier et lancer le projet depuis la racine du dépôt, sans compilation Rust.
 
 ```sh
 npm ci
@@ -35,7 +37,7 @@ npm start
 Ouvrir [le laboratoire](http://127.0.0.1:5185/). Le contrôle portable construit le paquet et vérifie des contrats sans intégrer de trajectoire.
 
 - Sélectionner un membre ou le tirer directement. Faire glisser le fond pour tourner, pincer ou utiliser la molette pour zoomer. La prise de charge est visible au démarrage.
-- Ouvrir **Scénarios** (S) et essayer **R29 · Automatique**. Après les 16 secondes, réinitialiser (R), puis choisir **R29 · Pas demandé**. Dans **Analyse** (A), choisir **Comparer deux essais**. Les deux cibles sont à 33 cm. La force dépend du mouvement de la main.
+- Ouvrir **Scénarios** (S) et essayer **R29 · Automatique**. Après les 16 secondes, réinitialiser (R), puis choisir **R29 · Pas demandé** dans **Scénarios**. À la fin du second essai, ouvrir **Analyse** (A) et choisir **Comparer à l’essai précédent**. Les deux cibles sont à 33 cm. La force dépend du mouvement de la main.
 - **R26 · Rattrapage** conserve la traction de 25 cm. R28 reste accessible dans **Simulation**. Le bouton **Couches** (L) affiche les repères et les mesures.
 - **GetUp · Départ connu** charge explicitement une entrée enregistrée. **Continuer SLOW** poursuit le même monde après un maintien observé.
 

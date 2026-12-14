@@ -17,7 +17,7 @@ L’[atelier](mujoco/atelier.md) propose R29 automatique à l’ouverture. Ses i
 
 ## Lâcher R30
 
-Le [protocole](experiments/r30-protocole.md) compare **R29 en pas demandé** à **R30 en pas adaptatif**. Chaque paire partage l’état à la prise, la course de la cible et l’instant du lâcher. R30 adapte la posture avant la coupure du ressort. Les deux mains peuvent donc subir des forces différentes. Le mode automatique de R29 reste le mode initial de l’atelier.
+Le [protocole](experiments/r30-protocole.md) compare **R29 en pas demandé** à **R30 en pas adaptatif**. Les deux essais de chaque paire partagent les mêmes positions et vitesses à la prise, la course de la cible et l’instant du lâcher. R30 adapte la posture avant la coupure du ressort. La force exercée sur la même main peut donc différer d’un essai à l’autre.
 
 | Série | Paires | Récupérations R29 | Récupérations R30 | Gains R30 | Égalités | Pertes R30 | Non concluantes |
 |---|---:|---:|---:|---:|---:|---:|---:|
