@@ -4,6 +4,10 @@
 
 Le paquet autonome combine les modules de commande et les entrées GetUp locales. La construction privilégie les liens physiques, puis emploie une copie exclusive sur les systèmes incompatibles. Les octets de chaque ressource sont comparés à la source. Une destination déjà présente et différente arrête la construction. Ne jamais modifier les entrées liées par l’intermédiaire du dossier généré.
 
+## Lâcher précoce et Duel R30
+
+La simulation démarre en **R29 automatique**, en pause. Sélectionner **R30 · Pas adaptatif** dans **Simulation** pour une prise libre. Le [guide de l’atelier](../../docs/mujoco/atelier.md#comparer-deux-lâchers-précoces) décrit les scénarios à lâcher programmé. Pour choisir soi-même quand couper les deux ressorts, ouvrir le [Duel](../../docs/mujoco/atelier.md#duel-déquilibre) avec J. Le [Défi](../../docs/mujoco/jeu.md) conserve ses règles de réception avec R29.
+
 ## Option locale R29
 
 À t = 0 en pause, **Automatique** et **Pas demandé** démarrent deux essais de 16 s à cible identique. Cliquer sur **Réinitialiser** pour revenir explicitement au départ entre deux essais. Le ressort intervient après dix secondes et lâche après 3,8 s. Le premier mode tient ici en station. Le second demande un déplacement du pied, sous les conditions physiques de décharge, de garde et de réception. La force délivrée dépend de la main. Le bouton de 25 cm conserve R26.

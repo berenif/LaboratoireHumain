@@ -4,19 +4,27 @@ Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux pous
 
 [Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Commandes, interface et choix visuels](docs/mujoco/atelier.md) · [Lire les courbes et le CSV](docs/mujoco/enregistrement.md)
 
-**Quand faut-il faire un pas ?** À 25 cm de déplacement de cible vers l’avant, R26 fait un pas et retrouve deux appuis. Depuis le même état, un témoin sans pas tient aussi. À force identique de 30 puis 40 N, R28 réussit avec un pas. R29 tient sans pas, en ramenant la saturation continue de 187,5 à 1,25 ms. Sur 24 gestes réservés proches de l’avant, R29 passe les 24 essais, R26 en passe 12. Les tractions arrière et les lâchers en vol restent difficiles.
+## Quand lâcher ?
+
+| Pour essayer | Geste à faire |
+|---|---|
+| [Duel d’équilibre](docs/mujoco/atelier.md#duel-déquilibre) · J | À 33 cm, suivre le pied bleu de R30. Appuyer sur **D** en plein vol, au plus près de 30 mm d’avance. Les deux ressorts se coupent ensemble. |
+| [Défi](docs/mujoco/jeu.md) · D | Avec R29, attendre que le pied se repose et reprenne du poids. Appuyer sur **D** dès la réception. |
+| [Scénarios](docs/mujoco/atelier.md#comparer-deux-lâchers-précoces) · S | Comparer les deux essais **Lâcher précoce**. Le ressort se coupe automatiquement après 2,20 s de traction. |
+
+**Que change R30 ?** Sur les [32 paires réservées](docs/status.md#lâcher-r30), R30 retrouve l’équilibre 32 fois et R29 en pas demandé 12 fois. Après contrôle numérique, il reste 19 gains, 12 égalités et une paire non concluante. R30 modifie la posture dès la traction. À cible identique, la force peut donc changer. [Lire un exemple dans les mesures](docs/mujoco/mesures.md#lire-les-lâchers-r30).
+
+## Quand faut-il faire un pas ?
+
+À 25 cm de déplacement de cible vers l’avant, R26 fait un pas et retrouve deux appuis. Depuis le même état, un témoin sans pas tient aussi. À force identique de 30 puis 40 N, R28 réussit avec un pas. R29 tient sans pas, en ramenant la saturation continue de 187,5 à 1,25 ms. Sur 24 gestes réservés proches de l’avant, R29 passe les 24 essais, R26 en passe 12. La nécessité d’un pas reste à démontrer.
 
 [Rapport R29 et décision d’appui](docs/mujoco/r29.md) · [Bibliographie et contre-revue](docs/mujoco/science.md) · [Modèle biomécanique](docs/mujoco/biomecanique.md) · [Carte et validation](docs/experiments/r29-M.md)
 
 [État des résultats](docs/status.md) · [Bilan R26](docs/experiments/reprise-bilan.md) · [Bilan R28](docs/experiments/r28-bilan.md) · [Preuves et empreintes](docs/evidence/README.md)
 
-## Quand lâcher ?
-
-Ouvrir **Défi** (trophée ou touche D), choisir une main et regarder le pas. Relâcher avec **D** lorsque le poids revient sur les deux pieds. Un lâcher prématuré peut encore faire tomber le mannequin. Le [jeu de précision](docs/mujoco/jeu.md) propose trois tractions, un ralenti du geste et un record par main et par distance.
-
 ## Essayer en local
 
-Sous Windows, ouvrir **Lancer.cmd**. Pour une installation depuis les sources, utiliser Node ≥ 22.13 et npm à la racine du dépôt. Aucune compilation Rust n’est nécessaire.
+Installer Node ≥ 22.13 et npm. Sous Windows, ouvrir [Lancer.cmd](Lancer.cmd) pour préparer le premier démarrage. Après une mise à jour des sources, reconstruire avec `npm run build` avant de relancer. Pour installer et vérifier le projet sur toutes les plateformes, exécuter à la racine du dépôt les commandes suivantes. Aucune compilation Rust n’est nécessaire.
 
 ```sh
 npm ci

@@ -6,6 +6,16 @@ Une prise contient au plus **2 400 images**. L’historique retient des images e
 
 Les repères temporels signalent la première **image observée** après un changement. Une séparation exige une garde positive et une charge inférieure à 1 N sur le même pied. « Charge » signale le passage à 3 N ou plus. Les transitions entre deux images peuvent échapper à la prise. Pour mesurer la durée d’un vol, certifier une réception ou étudier une saturation brève, utiliser les [journaux par intervalle](mesures.md) et les [lecteurs de référence](../reproduction.md).
 
+## Export du Duel
+
+Le [Duel](atelier.md#duel-déquilibre) conserve une ligne par intervalle de 1,25 ms pour les deux mannequins. Les colonnes `R29_` et `R30_` partagent le même index. La relecture 3D conserve une pose tous les huit intervalles, ainsi que les poses au lâcher et à la fin.
+
+1. Repérer l’unique ligne où `dernier_intervalle_tire` vaut 1. Comparer `R29_traction_N` et `R30_traction_N` sur cette ligne. La suivante est la première sans ressort.
+2. Pour retrouver le même instant dans **Mesures**, soustraire les deux secondes de préparation à `fin_s`. Un lâcher à 4,20 s dans le fichier apparaît à 2,20 s sur la courbe. Le graphique convertit les radians en degrés et les m/s en cm/s.
+3. Pour lire l’avance pendant le vol, filtrer `R30_pied_en_vol` sur 10 (gauche) ou 7 (droit). Après la pose, `R30_avance_mm` conserve sa dernière valeur et le code du pied revient à 0. Le même principe vaut pour R29.
+
+Le CSV du Duel utilise le point-virgule et la virgule décimale. Les [synthèses du banc R30](mesures.md#lire-les-lâchers-r30) ont une ligne par simulation et des conventions différentes.
+
 ## Deux horloges
 
 - `temps_s` indique l’heure du moteur à la pose affichée. GetUp conserve l’heure de son entrée connue. Pour juxtaposer deux prises qui ont des origines différentes, comparer leurs temps écoulés depuis un même événement.

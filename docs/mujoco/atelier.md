@@ -2,7 +2,7 @@
 
 [Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Architecture](architecture.md) · [Données et relecture](enregistrement.md) · [Reproduire](../reproduction.md)
 
-Pour une première partie, choisir le trophée [Défi](jeu.md). Sur téléphone, le bouton d’export contient aussi la capture PNG.
+Dans le [Défi](jeu.md), lâcher après la réception. Dans le [Duel](#duel-déquilibre), viser une avance du pied pendant le vol. Pour observer le même geste sans avoir à choisir l’instant du lâcher, utiliser les [scénarios](#comparer-deux-lâchers-précoces).
 
 ## Essayer en une minute
 
@@ -13,6 +13,27 @@ Pour une première partie, choisir le trophée [Défi](jeu.md). Sur téléphone,
 5. Pour comparer, réinitialiser avec R. Ouvrir les scénarios avec S, choisir **R29 · Automatique**, laisser finir, réinitialiser puis jouer **R29 · Pas demandé**. Les deux essais de 16 s partagent la cible à 33 cm après 10 s de station. Dans **Analyse**, superposer les essais. Revenir vers 11 s et observer la charge du pied gauche. Un même déplacement de cible peut produire des forces différentes. Le contour rose est la prise précédente, à temps simulé comparable.
 
 Une nouvelle réinitialisation remplace la référence précédente. Exporter le CSV avant de perdre la prise souhaitée. Un clic sur la courbe ne change aucun état physique. GetUp restaure son entrée explicitement annoncée et SLOW peut continuer le même monde après un maintien observé. Un lâcher précoce peut faire chuter le mannequin.
+
+## Duel d’équilibre
+
+1. Ouvrir **Duel** avec J. Choisir la main et une cible à 33 cm, puis **Lancer le duel**. Après deux secondes, la traction commence. À gauche, R29 reçoit une demande de pas. À droite, R30 adapte sa posture et son pas.
+2. Suivre le pied bleu de R30. Le jeu ralentit au quart de la vitesse lorsque le vol est confirmé. Appuyer sur **D** ou **Lâcher** dans la zone verte. Les deux ressorts se coupent ensemble.
+3. Attendre les trois secondes d’observation. R30 doit retrouver l’équilibre pour marquer des points. Le résultat de R29 ne change pas le score.
+4. Choisir **Au lâcher**, puis **Mesures** pour comparer les forces. [Exporter le CSV](enregistrement.md#export-du-duel) avant de rejouer ou de revenir à l’atelier avec Échap.
+
+| Course de la cible à la main | Avance à viser pour le pied de R30 |
+|---:|---:|
+| 15 cm | 16 ± 6 mm |
+| 27 cm | 23 ± 5 mm |
+| 33 cm | 30 ± 4 mm |
+
+Une visée exacte rapporte 100 points, une visée au bord de la zone 50. Un lâcher hors zone, hors du premier vol confirmé ou automatique après 4,5 s de traction donne zéro. **P** suspend la manche et permet de s’entraîner sans enregistrer de record. Voir les [règles de calcul](../../web/mujoco/duel.js).
+
+## Comparer deux lâchers précoces
+
+Au départ en pause, ouvrir **Scénarios** (S) et choisir **R29 · Lâcher précoce**. Attendre la fin des 16 s simulées. Réinitialiser une seule fois (R), puis choisir **R30 · Lâcher précoce** dans **Scénarios**. Ouvrir **Analyse** (A) et activer **Comparer deux essais**.
+
+Revenir à **12,20 s**, soit 10 s de préparation et 2,20 s de traction sur la main gauche. Comparer les forces juste avant la coupure, puis les charges sous les pieds. La cible avance de 33 cm dans les deux cas. Le [cas A41](../experiments/r30-A.csv) reprend ces réglages et observe les trois premières secondes après la coupure. L’atelier continue jusqu’à 16 s.
 
 ## Navigation
 

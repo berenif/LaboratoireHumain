@@ -1,6 +1,6 @@
-# État expérimental au 13 décembre 2026
+# État expérimental au 14 décembre 2026
 
-R26 a rejoint `main` à la [fusion 573a57c](https://github.com/berenif/LaboratoireHumain/commit/573a57c1ea5b75e58bc0afb7752f6f879ec23352). R27 est un diagnostic local. R28 est conservé à `5ebfd78` dans cette branche de recherche. Une intégration Git et une exécution locale ne permettent pas d’établir quelle version est déployée.
+R26 a rejoint `main` à la [fusion 573a57c](https://github.com/berenif/LaboratoireHumain/commit/573a57c1ea5b75e58bc0afb7752f6f879ec23352). R27 est un diagnostic local. Les références R28 et R29 désignent les candidats étudiés. Le [Duel et le banc à force imposée](https://github.com/berenif/LaboratoireHumain/commit/0694b7c6060345c720700c9f962c3fdeea4ad706) figurent dans les sources. La version déployée peut différer.
 
 L’[atelier](mujoco/atelier.md) propose R29 automatique à l’ouverture. Ses indicateurs, courbes et images échantillonnées sont des aides à la lecture. Les verdicts des campagnes restent ceux des registres.
 
@@ -14,6 +14,19 @@ L’[atelier](mujoco/atelier.md) propose R29 automatique à l’ouverture. Ses i
 | Rattrapage · R26 | Station de 10 s, ressort à la main, sol horizontal | [Sept PASS sur huit](experiments/reprise-bilan.md). Série non qualifiée. Le choix du côté dépend de la main. |
 | Témoins · R27 | Même préparation R26, actions restreintes | À 25 cm, [D01 à D03](experiments/r28-bilan.md) réussissent avec pas, en station et en transfert. Le pas est possible. Sa nécessité reste à établir. |
 | Décision · R28, candidat cb2dc0a | Départ commun F04. Ressort ou force prescrite à la main | [H/P10auto, H/P10hold, H/P10transfer](experiments/r28-bilan.md) distinguent pas accepté, station rejetée malgré le retour au calme et transfert en chute à 30 puis 40 N. Le pas commence avant le renforcement. Deux lâchers anticipés à 33 cm font chuter R28. |
+
+## Lâcher R30
+
+Le [protocole](experiments/r30-protocole.md) compare **R29 en pas demandé** à **R30 en pas adaptatif**. Chaque paire partage l’état à la prise, la course de la cible et l’instant du lâcher. R30 adapte la posture avant la coupure du ressort. Les deux mains peuvent donc subir des forces différentes. Le mode automatique de R29 reste le mode initial de l’atelier.
+
+| Série | Paires | Récupérations R29 | Récupérations R30 | Gains R30 | Égalités | Pertes R30 | Non concluantes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [A · développement](experiments/r30-A.csv) | 44 | 16 | 44 | 22 | 16 | 0 | 6 |
+| [B · réserve](experiments/r30-B.csv) | 32 | 12 | 32 | 19 | 12 | 0 | 1 |
+
+Les récupérations comptent les essais qui satisfont le critère physique. Les gains, égalités et pertes exigent en plus que les deux trajectoires passent le contrôle d’Euler. Dans la [réserve B](evidence/r30-B.json), R29 chute sur B17 et R30 récupère, mais un intervalle de R29 échoue au contrôle. B17 reste non concluante. La réserve est close.
+
+Le [plan C](experiments/r30-efforts.md) reprend dix cas connus de A pour isoler l’effet de la force. Il ne constitue pas une nouvelle réserve. Les [mesures](mujoco/mesures.md#lire-les-lâchers-r30) distinguent récupération, avance du pied et reprise de charge. Une récupération peut réussir sans pas.
 
 ## Décision R29
 

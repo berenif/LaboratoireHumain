@@ -1,6 +1,6 @@
 # Architecture de la simulation MuJoCo
 
-L’[interface](../../web/mujoco/app.js) coordonne le temps mural, les sessions et les transitions entre direct et relecture. Elle appelle une seule boucle physique par sous-pas. La cadence d’affichage ne définit ni la durée d’un contact ni la fréquence de commande.
+L’[interface](../../web/mujoco/app.js) coordonne le temps mural, les sessions et les transitions entre direct et relecture. Chaque monde avance d’un intervalle par sous-pas. La cadence d’affichage ne définit ni la durée d’un contact ni la fréquence de commande.
 
 Les modules de l’[atelier](atelier.md) séparent le rendu et la projection (`stage.js`), la capture du pointeur (`pointer.js`), les calques (`overlay.js`), les observations bornées (`recorder.js`), l’inspecteur et ses courbes (`inspector.js`, `plot.js`). La [lecture de la mémoire](enregistrement.md) ne restaure aucun état dans le moteur. Pendant GetUp, chaque décision échue est intégrée et observée dans l’ordre, même lorsque plusieurs intervalles de commande tombent dans la même image.
 
@@ -20,6 +20,7 @@ Le modèle de référence, le réseau étudiant, l’état d’entrée et la ré
 | Équilibre | Régulation articulaire proportionnelle et dérivée, corrections des chevilles et hanches, écrêtage aux limites des actionneurs. Les contrôles de chute désactivent la commande. |
 | Rattrapage R26 | [Recovery](../../web/mujoco/recovery.js) prend possession de `Physics.control`, resserre la tolérance de résolution de 10⁻⁸ à 10⁻¹⁴ et la restaure à la sortie. Avant 0,38 s, il réutilise Équilibre avec correction des genoux. Ensuite, il calcule les tâches à 800 Hz. |
 | Décision R29 | [Decision](../../web/mujoco/r29.js) reprend la boucle de R26 et la géométrie des candidats de R28, calcule deux prédictions à 100 ms et répartit les moments en station. Le [rapport](r29.md) précise les limites de la décision, les règles de réception et les variantes du banc. |
+| Pas adaptatif R30 | [AdaptedStep](../../web/mujoco/r30.js) dérive de R29 en pas demandé. Sous traction de la main, la consigne de posture évolue avant le lâcher. À la coupure, la commande tient compte de l’avance déjà acquise et amortit le retour en station. Le contact reste résolu par MuJoCo. |
 | Décision R28 | [AdaptiveRecovery](../../web/mujoco/r28.js) hérite du même calcul des couples. Il remplace la définition des tâches et arbitre entre maintien, transfert et pas. Le [QP de comparaison](../../web/mujoco/r28-inverse.js) reste au banc. |
 | Traction de référence | Le bouton 25 cm sélectionne R26 et pilote la cible du ressort. L’ancien [pull-step.js](../../web/mujoco/pull-step.js) est exclu du paquet. |
 
@@ -28,6 +29,10 @@ Dans R26, une traction avant dominante au-delà de 8 N associée à un déplacem
 Les tâches combinent posture, tronc, pieds et centre de masse par moindres carrés amortis à 27 inconnues. Chaque accélération cartésienne vérifie `a = J q̈ + J̇ q̇`. Les six équations de la base flottante guident une distribution souhaitée des réactions. Les appels `mj_applyFT` du contrôleur projettent ces efforts dans un tampon. Seuls les 21 actionneurs reçoivent une commande bornée. Les réactions réellement délivrées peuvent donc différer des demandes, même quand un solveur de [dynamique inverse converge](../experiments/r28-inverse.md).
 
 R28 estime la pression requise à partir de la composante divergente et du moment de traction. Il compare deux porteurs selon la charge mesurée, le déplacement latéral, le lacet et la largeur disponible. La pression est projetée sur une direction, la réserve de cheville est approchée et l’engagement dépend d’une persistance du risque. Direction et longueur sont réévaluées en vol. Le calcul conserve des préférences vers l’avant et des termes dans le repère monde. Une [comparaison avec témoins](../experiments/r28-bilan.md) reste nécessaire pour juger l’intérêt d’un pas.
+
+## Deux mondes dans le Duel
+
+L’[interface du Duel](../../web/mujoco/duel-ui.js) suspend l’atelier. Le [moteur du Duel](../../web/mujoco/duel.js) crée deux instances de `Physics` et avance R29 et R30 sur un compteur commun à 800 Hz. Chaque ressort suit sa propre main. Le joueur coupe les deux prises avant le même intervalle. Le [journal des mesures](enregistrement.md#export-du-duel) conserve donc deux forces distinctes. Pour imposer le même effort à plusieurs commandes, utiliser le [banc C](../experiments/r30-efforts.md).
 
 ## Chemin GetUp et SLOW
 

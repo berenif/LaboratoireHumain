@@ -10,18 +10,17 @@ Node ≥ 22.13 et npm, avec accès au registre ou cache conforme au verrou. Les 
 npm ci
 npm run test:portable
 npm run docs:check
-node --test tests/r28-decision.test.mjs tests/r28-inverse.test.mjs tests/r28-verdict.test.mjs
+npm run test:r29
 ```
 
 Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il omet explicitement l’audit d’octobre exigeant des archives. Le [workflow automatique](../.github/workflows/rust-rework.yml) contrôle aussi les documents, les tests R29 et l’enregistreur. Après réussite sur main, il déploie uniquement web/dist via [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
 
 ### Navigateur
 
-Après construction, `npm start` sert uniquement `web/dist` sur [127.0.0.1:5185](http://127.0.0.1:5185/). Arrêter avec Ctrl+C. Pour les vérifications automatisées, installer Chromium pour Playwright si nécessaire, puis indiquer l’exécutable. Le premier test choisit par défaut `/usr/bin/chromium`. Exemple PowerShell depuis la racine.
+Après construction, `npm start` sert uniquement `web/dist` sur [127.0.0.1:5185](http://127.0.0.1:5185/). Arrêter avec Ctrl+C. Les tests utilisent par défaut le Chromium de Playwright. Pour choisir un autre exécutable, définir `CHROMIUM_PATH` dans le terminal. Depuis la racine du dépôt, installer Chromium si nécessaire puis lancer les tests.
 
 ```powershell
 npx playwright install chromium
-$env:CHROMIUM_PATH = node -p "require('playwright').chromium.executablePath()"
 npm test
 npm run test:recovery
 node scripts/r28-browser.mjs ../navigateur-neuf r28 --with-trial
@@ -31,7 +30,7 @@ node scripts/r28-browser.mjs ../navigateur-neuf r28 --with-trial
 
 ### Atelier interactif
 
-Après installation de Chromium et définition de CHROMIUM_PATH, exécuter les suites séparément. Éviter les essais simultanés pendant les mesures de temps.
+Après installation de Chromium, exécuter les suites séparément. Éviter les essais simultanés pendant les mesures de temps.
 
 ```sh
 npm run test:studio
@@ -82,7 +81,7 @@ Lire le champ `verdict`. F07 réussit l’annulation de flexion sans valider de 
 
 ## Candidat R29
 
-La [synthèse](mujoco/r29.md) distingue les contrôles historiques et les comparaisons R29. Utiliser Node 26.15.0 pour se rapprocher des conditions de mesure. Le paquet se reconstruit avec `npm run build`. Les fichiers préinstallés dans la livraison permettent aussi de démarrer directement par `npm start`. Sous Windows, `Lancer-R29.cmd` lance le serveur de boucle locale et ouvre le navigateur. Les deux essais de 33 cm démarrent depuis la pause initiale. **Recommencer** rétablit explicitement le départ entre eux.
+La [synthèse](mujoco/r29.md) distingue les contrôles historiques et les comparaisons R29. Utiliser Node 26.15.0 pour se rapprocher des conditions de mesure. Reconstruire avec `npm run build`, puis lancer `npm start` ou ouvrir [Lancer.cmd](../Lancer.cmd) sous Windows. Les deux essais de 33 cm démarrent depuis la pause initiale. **Réinitialiser** (R) rétablit le départ entre eux.
 
 ### Relectures de la livraison sans intégration
 
@@ -123,6 +122,39 @@ Les temps muraux, dates et empreintes des journaux dépendent de la machine. Com
 ~~~sh
 node scripts/r29-video.mjs ../annulation-neuve.mp4 ../frontiere/I/5-auto ../frontiere/J/5-cancel "Faux départ · cible à 40,5 cm" "H · Retour progressif" "J · Reprise bilatérale"
 ~~~
+
+## Lâchers R30
+
+### Relire les essais au ressort
+
+Les [synthèses et empreintes](evidence/README.md#lâchers-r30) se consultent dès le clonage. Pour contrôler chaque intervalle sans lancer MuJoCo, indiquer au [lecteur](../scripts/r30-review.mjs) un dossier complet de A ou B. Il doit contenir `plan.json`, `results.json`, `summary.csv` et, pour chaque simulation, le JSON individuel et le CSV compressé. Remplacer les chemins d’entrée par ceux des archives disponibles. Omettre le second argument pour ne créer aucun fichier.
+
+```sh
+node scripts/r30-review.mjs ../serie-A ../lecture-A-neuve.json
+node scripts/r30-review.mjs ../serie-B ../lecture-B-neuve.json
+```
+
+Le lecteur recalcule les séparations, les reprises de charge et le calme. Il reprend les refus d’Euler consignés dans les JSON. Comparer les totaux et les empreintes avec les registres [A](evidence/r30-A.json) et [B](evidence/r30-B.json).
+
+### Refaire les simulations
+
+Depuis la racine après installation, choisir des dossiers de sortie inexistants. Chaque série repart du modèle. Le dernier argument du [banc au ressort](../scripts/r30-experiment.mjs) règle le nombre de tâches parallèles de 1 à 8. Répéter B ne crée aucune nouvelle réserve.
+
+```sh
+npm run build
+node scripts/r30-experiment.mjs A ../r30-A-neuf 2
+node scripts/r30-review.mjs ../r30-A-neuf
+node scripts/r30-experiment.mjs B ../r30-B-neuf 2
+node scripts/r30-review.mjs ../r30-B-neuf
+```
+
+Le [banc C](../scripts/r30-forces.mjs) peut se lancer séparément après construction. Il vérifie ses 20 trajectoires sources contre le registre A du dépôt, puis rejoue chaque historique sur six commandes. Il ne lit aucun dossier de B.
+
+```sh
+node scripts/r30-forces.mjs ../r30-C-neuf
+```
+
+Prévoir 873 600 intégrations, sources comprises. Dans `summary.csv`, regrouper les 120 lignes par `id` et `source` avant de comparer les commandes. Le [plan C](experiments/r30-efforts.md) précise pourquoi à force identique la trajectoire de la main peut changer.
 
 ## Archives absentes
 

@@ -34,6 +34,19 @@ node scripts/check-docs.mjs ../revue/outputs/preuves ../R28/outputs/preuves ..
 
 Le manifeste extérieur `SHA256.txt` couvre les fichiers livrés, dont les blocs volumineux, les incidents et les sources du dépôt. Les répertoires techniques `.git`, `.sites-runtime` et `node_modules` sont exclus, ainsi que le manifeste lui-même. Depuis le dépôt livré, `node scripts/r29-manifest.mjs ..` vérifie les octets et signale séparément les ajouts. Un changement de fichier après la livraison doit être distingué des résultats initiaux. Les [instructions de relecture](../reproduction.md) séparent les deux préfixes des groupes.
 
+## Lâchers R30
+
+Le [protocole A et B](../experiments/r30-protocole.md) compare les deux commandes pour une même course de cible. Chaque ligne des CSV décrit une simulation. Les JSON de relecture regroupent les paires et leurs empreintes.
+
+| Série | Synthèse suivie par Git | Relecture | Intervalles contrôlés | Intervalles refusés |
+|---|---|---|---:|---:|
+| Développement A | [88 simulations](../experiments/r30-A.csv) | [44 paires](r30-A.json) | 588 352 | 7 |
+| Réserve B | [64 simulations](../experiments/r30-B.csv) | [32 paires](r30-B.json) | 392 352 | 1 |
+
+Dans le JSON, `summary` est le SHA-256 du CSV de synthèse. Pour retrouver une simulation, chercher par exemple `A31-R30` dans `measures`. Le champ `raw` identifie le CSV par intervalle **décompressé**, `trajectory` les positions, vitesses et commandes successives et `final` les positions et vitesses finales. Les traces compressées et les résultats détaillés par essai restent externes au clone.
+
+Les refus touchent six paires de A, dont deux intervalles sur A25, et une paire de B, B17. Les listes `totals.gains`, `totals.losses` et `totals.inconclusive` permettent de vérifier le [bilan](../status.md#lâcher-r30). Les [commandes de reproduction](../reproduction.md#lâchers-r30) distinguent la lecture des traces, une nouvelle simulation et la [contre-épreuve C](../experiments/r30-efforts.md).
+
 ## Ce qui reste accessible
 
 Les [entrées GetUp et SLOW](../../web/mujoco/local-getup/README.md) sont suivies par Git. Les poids, l’entrée et la référence mesurée sont contrôlés par [le vérificateur de paquet](../../scripts/verify-mujoco-package.mjs). Les vidéos et les autres checkpoints historiques restent externes. Le [bilan des archives de traction](../experiments/reprise-archives.md) détaille les trois originaux d’octobre manquants et le [manifeste du 17 octobre](publication-2026-10-17.md) les exclusions antérieures.

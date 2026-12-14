@@ -37,6 +37,23 @@ Pour le [lecteur R26](../../scripts/reprise-verdict.mjs), les phases participent
 
 Le [dictionnaire des 98 colonnes](../experiments/r29-metriques.md) précise les intervalles de vol, la vitesse tangentielle aux points chargés, la séparation entre travail positif et négatif, les résidus d’impulsion et le coût de calcul. La [relecture cinématique](../experiments/r29-relecture.md) utilise les positions des deux semelles et les normales physiques. Une phase « Double appui » ne qualifie aucun contact à elle seule. Une marge DCM mesurée sur la position courante et la marge de pression [prévue à 100 ms](r29.md) peuvent avoir des signes opposés. Les temps d’appui au seuil de 3 N et les temps de séparation à moins de 1 N avec garde positive sont des observables distinctes.
 
+## Lire les lâchers R30
+
+Dans les synthèses [A](../experiments/r30-A.csv) et [B](../experiments/r30-B.csv), rapprocher les deux lignes de même `id`. Les temps de traction partent de la prise, après `prep_s` secondes de préparation. Les indices du banc partent de zéro à la prise. Un intervalle dure 1,25 ms.
+
+| Champ | Ce que mesure le [lecteur](../../scripts/r30-observer.mjs) |
+|---|---|
+| `flights` | Nombre de séparations des deux pieds, comptées pied par pied. Un intervalle de garde positive avec une normale inférieure à 1 N suffit. |
+| `first8mm_i` | Début de la première séparation dont la garde maximale atteint 8 mm. Le premier franchissement de 8 mm peut survenir plus tard. Une case vide reste compatible avec de petites séparations. |
+| `contact_i`, `advance_mm` | Premier intervalle hors de cette séparation et avance projetée sur l’axe de traction entre le premier et le dernier intervalle séparés. Le pied peut encore être peu chargé. |
+| `both_i` | Borne de fin des 40 premiers intervalles consécutifs après cette séparation avec plus de 30 N par pied. Une nouvelle décharge reste possible. |
+| `quiet_ms`, `recovered` | Durée continue de calme jusqu’à la fin des trois secondes après lâcher. Il faut au moins 1 000 ms, sans chute, arrêt de commande ni autre appui depuis la prise. |
+| `num_rejected` | Intervalles refusés au contrôle d’Euler, préparation comprise. Un seul refus suffit à rendre la paire non concluante pour le [décompte des gains](../status.md#lâcher-r30). |
+
+**Exemple A31.** Main gauche, cible à 33 cm, lâcher après 2,20 s de traction. Chez R30, le pied se sépare sur [1 326, 2 083[, soit `(2083 − 1326) × 1,25 = 946,25 ms`. Il avance de 32,64 mm. La charge bilatérale est confirmée à l’indice 2 123 et le calme terminal dure 1 542,5 ms. R29 en pas demandé retrouve aussi les deux charges à l’indice 2 132, puis chute. Les [forces au lâcher](../evidence/r30-A.json) valent 38,14 N pour R29 et 32,51 N pour R30.
+
+Dans la réserve, [B25](../experiments/r30-B.csv) illustre la différence entre un pas et une séparation. R30 récupère avec quatre épisodes de séparation et une avance de 0,63 mm sur le premier qui atteint 8 mm de garde. Le [Duel](atelier.md#duel-déquilibre) utilise une autre règle pour ouvrir la fenêtre de visée.
+
 ## Recalculer F04
 
 Lire les traces compressées en ordre numérique, en conservant une seule ligne par indice. Les 4 800 lignes depuis la prise doivent être consécutives. Les instants ci-dessous sont relatifs à la prise.
