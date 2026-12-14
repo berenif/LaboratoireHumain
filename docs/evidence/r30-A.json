@@ -1,0 +1,751 @@
+{
+  "set": "A",
+  "plan": "12da1e81e9a29ee5ef92b8f3814c7e948b65cf6cf06cbaf2ce890032e9b92b1e",
+  "summary": "fab04ae08506e59d7ea5d4af19835d079928e5d6c18b7e1608e6531b8bcc6123",
+  "totals": {
+    "pairs": 44,
+    "integrations": 588352,
+    "refused": 7,
+    "R29": 16,
+    "R30": 44,
+    "gains": [
+      "A11",
+      "A12",
+      "A13",
+      "A14",
+      "A15",
+      "A17",
+      "A18",
+      "A19",
+      "A20",
+      "A23",
+      "A24",
+      "A28",
+      "A29",
+      "A31",
+      "A32",
+      "A33",
+      "A34",
+      "A35",
+      "A36",
+      "A38",
+      "A41",
+      "A42"
+    ],
+    "losses": [],
+    "inconclusive": [
+      "A16",
+      "A25",
+      "A26",
+      "A27",
+      "A30",
+      "A37"
+    ]
+  },
+  "measures": [
+    {
+      "id": "A01-R29",
+      "raw": "08005516194e1bb74f34917339c3b3e1c111cadcc496d13ed672d73305357c34",
+      "forceAtReleaseN": 13.32785,
+      "postLoadFlights": null,
+      "trajectory": "c2a2c392d3838b5daebcc62a16623117a0cc4d9c658b24df8914c4efc8820153",
+      "final": "3408bd6392fb60da63eb4b04df33099d0fe029a1ff90d1da720a33f66483effc"
+    },
+    {
+      "id": "A01-R30",
+      "raw": "ca5a5b705bb7a6666d3d4b34bb0df3b4b2f3bc5afe4053327e3145967f43c723",
+      "forceAtReleaseN": 12.78788,
+      "postLoadFlights": null,
+      "trajectory": "362fb5801703675e06eb55ab1f2724e8c8af1d34ac04572d45e918e547459a58",
+      "final": "bd82c29f4508894fa093fcff832446d9a3ff4580c621a453651198f8880f32f1"
+    },
+    {
+      "id": "A02-R29",
+      "raw": "68ca39bedfecbddad2d4d55097e7870e2174a701ac572cd6fa61769d115701b6",
+      "forceAtReleaseN": 13.32785,
+      "postLoadFlights": null,
+      "trajectory": "03cd98e4972f0794c880ac98712b56b235f824314ff86592a51820112e51dd8d",
+      "final": "af9d0b7f45555eac3ef39f422a0ab1fffeae128d932b87245b9baa780a0f4c81"
+    },
+    {
+      "id": "A02-R30",
+      "raw": "1575d47de5cb039cbb582ba7bb64182e86f6dfb7086dca25d7821fe77f08faa9",
+      "forceAtReleaseN": 12.78788,
+      "postLoadFlights": null,
+      "trajectory": "c68e22b838103b0d9da2e1209d4b7150f1292e9282dfb964ea2acfbed8397ba4",
+      "final": "06ae43a5494636564dce44d10781975b1d6ed2379bc5456976da2c8405edf417"
+    },
+    {
+      "id": "A03-R29",
+      "raw": "943ca0d7a40c6e299b2ff8b5833f0817b3e1f73f225a4b294ca5fab3bee0efca",
+      "forceAtReleaseN": 15.09307,
+      "postLoadFlights": 1,
+      "trajectory": "fc4f0a0411c0f1b9f66d3b083a30ce1e6c843003ef48049e22bc0f3a6b3dd5e6",
+      "final": "50b3145c54c7f19cd933df015f49675bf5221c07904ea69a9fb2d845ce155fc9"
+    },
+    {
+      "id": "A03-R30",
+      "raw": "f21d9137edbc4a32785ded002e4e339f7692edabfaea1929ec87320615e430e5",
+      "forceAtReleaseN": 14.25056,
+      "postLoadFlights": 0,
+      "trajectory": "a1fde0742b06d7332341fa6d02fc51185d35762ed78876d54be0123f217923a0",
+      "final": "94517854af7df364c9b04b6fd02545c8a74fc7ac66fc3f2d018d896c32094ca8"
+    },
+    {
+      "id": "A04-R29",
+      "raw": "2963eb9c3aeb38d62ba57035adb7434c2c5cb502d928757096c61128c2287516",
+      "forceAtReleaseN": 15.09307,
+      "postLoadFlights": 1,
+      "trajectory": "5e23602126a2ef6dfd5635e5353214aa23927ff898a9451256e6cc5489ea5244",
+      "final": "1b9350df9d69e4dca24a684cdfc7e468f94a89535266cad89a746c39da90d55a"
+    },
+    {
+      "id": "A04-R30",
+      "raw": "4ce4c12fe60568320974def70a74e8eb4e3a35a7b497b8e00a4ddec8113c816a",
+      "forceAtReleaseN": 14.25056,
+      "postLoadFlights": 0,
+      "trajectory": "9db8716b75a11219e617b1e6a9ec48a9235f14e4753dc9cc861bcc03839b4446",
+      "final": "b81bf4c249ef7384df11bbbf775a7dc46ecec4c05a5e5bba057c14ecd4a5b22e"
+    },
+    {
+      "id": "A05-R29",
+      "raw": "bf60ad1ed19c95ce4bfd73b2f90a2bf92ef54011dd8bec8ab19d29567f1cdfdb",
+      "forceAtReleaseN": 15.46694,
+      "postLoadFlights": 2,
+      "trajectory": "3b09c00deab6da538ae5fbe0d9ac73f7291787d5626ed6b9a0137e859141571e",
+      "final": "4fad2d6bb4fca8b5d9e3cbbe024a72e102d94e26f4b9f7bc77ce1b11ca090db2"
+    },
+    {
+      "id": "A05-R30",
+      "raw": "7fcfc89678ee26122d2954b6e0bdb05c2b7288a2a17e166f150935a8c31d0af1",
+      "forceAtReleaseN": 14.56482,
+      "postLoadFlights": 0,
+      "trajectory": "8829f610e800fa854225a9d7e9a6ca51075c34f38cc18ca0a86a54ac53df9012",
+      "final": "5f9078bcab48cf17dbae04518df914df05c4f29552d73682850229a5b6831808"
+    },
+    {
+      "id": "A06-R29",
+      "raw": "6bbeb20687b868fedd542daee794488a37c79cf0bf53b170c0606a1e9caf4466",
+      "forceAtReleaseN": 15.46694,
+      "postLoadFlights": 2,
+      "trajectory": "db263d479781722971a876fcc8d803e5a22d006b74c2a9edc11a3049234b2553",
+      "final": "bef3495d9fe462da2988175baeb184570e4df9676cf6b20bc46c9b26d47f66f3"
+    },
+    {
+      "id": "A06-R30",
+      "raw": "be064ec89e89fb36357a14d59216938fddb08be28a5e79c77a220a084f7e4d2f",
+      "forceAtReleaseN": 14.56482,
+      "postLoadFlights": 0,
+      "trajectory": "b075164039ce9c35493dac0b8c299da46be7e0e6a4226a730ac5ca3567a2e897",
+      "final": "8f32fac2eacacfbadfa0aa151216342e0c14a148128901dbe91be4d61ff9434a"
+    },
+    {
+      "id": "A07-R29",
+      "raw": "ae17cbd294737562a8cabcc2cdc2cc89a631137fc8a2f803296aa0885897dbbd",
+      "forceAtReleaseN": 15.3007,
+      "postLoadFlights": 1,
+      "trajectory": "72fba044958a6bbc94e5fc2ce9617d070ed909142a0905d19747539ff10a6bc9",
+      "final": "2306b9919a68bda28f39399dc186015ccbe9f54a378d4f2a9f2cce05771a302b"
+    },
+    {
+      "id": "A07-R30",
+      "raw": "20dca92f6425c014f650865ea6d8bb72680766ffcc26693fa234a4e9c0efce31",
+      "forceAtReleaseN": 14.46621,
+      "postLoadFlights": 0,
+      "trajectory": "2cd6a64daee271bd7c1552595ccb307e99777bc4a4fadd78b6a993fe34396691",
+      "final": "667cf9b1ba57925f43669e7b5b3a2d487a9dfd79b590538b760565910e966fa1"
+    },
+    {
+      "id": "A08-R29",
+      "raw": "57b0164650f8d8e78721aac123c9124dd0638dc2346259c6aac06c8be9676ccb",
+      "forceAtReleaseN": 15.3007,
+      "postLoadFlights": 1,
+      "trajectory": "66208606b7bfcbe757913384bf891c64a25a50991422161364fcfef44a4a3be5",
+      "final": "8d23f24f8fcfee6ce0ba1a9bf730c669f7b26ccd863676a50ebe2e59bc42646a"
+    },
+    {
+      "id": "A08-R30",
+      "raw": "93fd9e6709a3fdfc2d6d0289dad8442e1e4d950a08caae872feeff4d09246228",
+      "forceAtReleaseN": 14.46621,
+      "postLoadFlights": 0,
+      "trajectory": "15302663ef61ff928f695583ada359fd4a9c74e0d86b36b63a076e395510ee47",
+      "final": "16183fac4a1103db467ddedaa000949c2491ba02485cb67f089f75174af69bf2"
+    },
+    {
+      "id": "A09-R29",
+      "raw": "a5fbc68a20899f43e43eb157d243568dfdbf6f3b21c3155bb712566e7b56221b",
+      "forceAtReleaseN": 12.22436,
+      "postLoadFlights": 0,
+      "trajectory": "7483c92747640f5202283d016d6bef7faa9f85ae9afcfc3febb8eaa3ba53c265",
+      "final": "acb331b80efee5a77a4a898229d2316415fe46c25b22cfbe65978b2ac2b60641"
+    },
+    {
+      "id": "A09-R30",
+      "raw": "f746423195837da1873de6bd9359d300af54984120fb0b68d44dae904da410d5",
+      "forceAtReleaseN": 11.66854,
+      "postLoadFlights": 0,
+      "trajectory": "4421bace590c34e7a2c4806d5407cc510ccf2ce670a8f6b09b6643a481667e3f",
+      "final": "d332a6137231c22eaca6c22ca9ec4d359ea8731d73c8a5532d123e826f7c7309"
+    },
+    {
+      "id": "A10-R29",
+      "raw": "3f526f8709af6fa3e0789ed616fe66e2cdf2d820e3a3ddf624baefe880c77eca",
+      "forceAtReleaseN": 12.22436,
+      "postLoadFlights": 0,
+      "trajectory": "9ae48be6c3828500bcb05391babc77b5b55c3bfb8d9a3026bea1300d6c58fba9",
+      "final": "2210c64ca0affe757cc697a37160ac935c8cfb6d91063c899724f3ff18371a97"
+    },
+    {
+      "id": "A10-R30",
+      "raw": "d93e4dd3140391cfa5fcb9e175f65904e0178844d6897d7023560cb1c37aeaf2",
+      "forceAtReleaseN": 11.66854,
+      "postLoadFlights": 0,
+      "trajectory": "b9f28f9d55c2c7561dedba87d1065fcd869b3f5eb4581f4904d25df02d2b9bfd",
+      "final": "7e156251a88b8375c5b744e36b221bad90b4e5accf72a50b512d1ea69cb6f2a2"
+    },
+    {
+      "id": "A11-R29",
+      "raw": "a0d697012a785d2a125e8da48db55979601ddc406ec91f4bfa70f60483d54ab7",
+      "forceAtReleaseN": 29.09244,
+      "postLoadFlights": null,
+      "trajectory": "cc9fe0b796a87252d5c263cca4ff58565fd11c487f25d1330564aa5e0aada692",
+      "final": "f2bd0ebc068ff508497c0823129bf3fbaa828c551322b98f888155d59ed5d04b"
+    },
+    {
+      "id": "A11-R30",
+      "raw": "7533b3572f15acc7b9fa047de7f2fd2d3d4c1e137fbae1b1de167b287a2bda4f",
+      "forceAtReleaseN": 24.82165,
+      "postLoadFlights": null,
+      "trajectory": "fc8d704d7161f266d644c97c1a5a5730794f1d1f20b8123896a719d05d589498",
+      "final": "045d2ba8cd436e52513112c0cc5a3ad05b85da66a173be6bcbb4cddb8e65a0ef"
+    },
+    {
+      "id": "A12-R29",
+      "raw": "6087042ea8e7239f8462e4a726949b8b4189c332b1074fe2775895fee00ccaa7",
+      "forceAtReleaseN": 29.09244,
+      "postLoadFlights": null,
+      "trajectory": "28a082b4b541567fddfa82354117634644b7db26f7772b07d3d0d4b66b52b281",
+      "final": "f6fbb3bac4219156147f6b35c9591abee1749302ec8a10b83896a2dbb5979da7"
+    },
+    {
+      "id": "A12-R30",
+      "raw": "ab8e44b9f611f0a06339a48c6057b96410a547dd3d592a093158d39cbef6e4e8",
+      "forceAtReleaseN": 24.82165,
+      "postLoadFlights": null,
+      "trajectory": "c659945f3fcc435bf1a6f34cacf72cd56064caf4f04e37808ea94f697eff7acc",
+      "final": "dc418f8520c198e46af4a513a4214126d4fdd0a6eb964d98ffb70a0577a582c7"
+    },
+    {
+      "id": "A13-R29",
+      "raw": "6c4e44db655dc04701ece1bb2d2dfc1b85898669ac51e91c2f463f4a19981ec0",
+      "forceAtReleaseN": 31.30776,
+      "postLoadFlights": 158,
+      "trajectory": "07289ff7b8d4f9a8261bc32afc0f07bf88fa72a9a4954f54f45dfea9f07e702d",
+      "final": "f747810512678646f908e102488267bcce1239c40bd17ddc3c8a76f4e6d486b0"
+    },
+    {
+      "id": "A13-R30",
+      "raw": "97bb78c7301fe0501de0c8ead717e65661860e1b8cf4b11dc44dc901ced7c9b8",
+      "forceAtReleaseN": 25.43743,
+      "postLoadFlights": 0,
+      "trajectory": "b79fdf0f255e8143172b966a17e1ed47e14d90d4bcb23c9d14630432fdf4a620",
+      "final": "bb4472b6897ca534cbabb0c574bebd12ad2495e38476234712cd5ddd01894bf2"
+    },
+    {
+      "id": "A14-R29",
+      "raw": "05995fbdcca7181a6b7f1d05db0cc6985c520645749864bf006a62f45ad13a6e",
+      "forceAtReleaseN": 31.30776,
+      "postLoadFlights": 158,
+      "trajectory": "c8d69973a1acdffb728ddafce2d624d8bf8ef25b8f436ccf032a7477fe765c38",
+      "final": "735f7c3633b361130d2f8661454dcab504eeabaa4160ecb12fd96390395b8feb"
+    },
+    {
+      "id": "A14-R30",
+      "raw": "e4e684633a887cf733db512226718c220759b9ae342a479d4ff698c0363cec7e",
+      "forceAtReleaseN": 25.43743,
+      "postLoadFlights": 0,
+      "trajectory": "779261764907ff9d360c07f2ce415e2e8a177aa6767c21c3e4e88a01d2233e3f",
+      "final": "37109068c1fefce2a51e55dd57673367cb21e784f575206913c630815562e4a7"
+    },
+    {
+      "id": "A15-R29",
+      "raw": "386cfc4640640ee621b4f5acfd091316c83a0a0c7b9c4c199a51f0e58292d569",
+      "forceAtReleaseN": 31.9031,
+      "postLoadFlights": 145,
+      "trajectory": "5d91cb35e278b204a9b038bc9d3a8832f740126ddfeb2e670124170ef1226ae5",
+      "final": "27531459570010d2d63f058859a3f119bbdcf7219a454b49cef0f4f9ceb145f9"
+    },
+    {
+      "id": "A15-R30",
+      "raw": "d96cdf42b0a8047552f3e48ab631f89642cc9fb22e5a11d46e543c561d98296b",
+      "forceAtReleaseN": 25.87826,
+      "postLoadFlights": 0,
+      "trajectory": "61e778fe0e82388ae63e1831c19571f3dbcf9faba1b3a7192243d50fd0cb8138",
+      "final": "6150e0775585385c56b4ede47e60cfe33ccfb801182762a728538284a1f7a23d"
+    },
+    {
+      "id": "A16-R29",
+      "raw": "a356ce4310ea11efd6e4db8eb1e3af0a5cdd609afd64a961f9e78c4d9a164ab5",
+      "forceAtReleaseN": 31.9031,
+      "postLoadFlights": 118,
+      "trajectory": "59b31edc9b51e6c056c3bd3351c7fcb6508467e0aaec2045114f49419dfa82d2",
+      "final": "067e42fc91415d7681c0e365fe23508bd3bf699d5e73518b6a0f160303012332"
+    },
+    {
+      "id": "A16-R30",
+      "raw": "9cd6df37b37fbc436551dde9b705fa415e751898319e29dd24803dff1b2eeae0",
+      "forceAtReleaseN": 25.87826,
+      "postLoadFlights": 0,
+      "trajectory": "65411adbe0ca8ec9adbb1f79e23d4c2e54b5edf8ca8332967950edfa31a5a87a",
+      "final": "4ea73810b9b4b701b694054fe0a82fba053d268344e56163a3165e631234e507"
+    },
+    {
+      "id": "A17-R29",
+      "raw": "6b821c0c03c2f2ad856ed22379aca3e21524770c94d8128e807a2ab5a9678c8f",
+      "forceAtReleaseN": 31.72871,
+      "postLoadFlights": 196,
+      "trajectory": "791d33e38e40253d95436dcc192dc1a18da9d5ba985fae2fc5dfa409ea52916c",
+      "final": "272e1f0bc90e49c10cabdc57fc7ac15cec825febbe79ed3186bcdcf0bd6dc4be"
+    },
+    {
+      "id": "A17-R30",
+      "raw": "cd82b7a61e2df64ddf6fce7d5fb0071ea82d157c10db5f1c71c37619aa66f16b",
+      "forceAtReleaseN": 25.69798,
+      "postLoadFlights": 0,
+      "trajectory": "c1a105bcfb6b6098403ea3eb1df9a994af124bfcba8f000f410f0a274fd38296",
+      "final": "a35de73736317fcddf97bafef0b80bee98bdd6b1c5150d03329838fd37e2b663"
+    },
+    {
+      "id": "A18-R29",
+      "raw": "f095e5f44ad697346ef387fcec4481e4d9f2b7aaa71de8db1137f82d7ec34a23",
+      "forceAtReleaseN": 31.72871,
+      "postLoadFlights": 49,
+      "trajectory": "f9ff6c6ee7cd081c80ccb157e3352d2c9ecbe4258d5cccd3ac9efc1d892a19e1",
+      "final": "1d3b70ce289d8e407cd9cf23e147956f82315351812cec7749d984cf9206c1eb"
+    },
+    {
+      "id": "A18-R30",
+      "raw": "0ba8d45d1b128cfa8c4e7b08db424b2690736bbc70e0d8acd9f467f062a7faa3",
+      "forceAtReleaseN": 25.69798,
+      "postLoadFlights": 0,
+      "trajectory": "49731bfcc17e68af5cdc1d34fe3e162c2c457af40bfbc7b8b0fac0f044c0e4d7",
+      "final": "4d820898cfa7d4d00855f28277209c0d27fa1a8ae72f9626c4f70d60cacebbb6"
+    },
+    {
+      "id": "A19-R29",
+      "raw": "067f0d6165ea8812c66360c3d57bcef5c0e65dd1cfccb5150d15359aa96a6b63",
+      "forceAtReleaseN": 32.44007,
+      "postLoadFlights": 187,
+      "trajectory": "223f5b4d59089f27308481361971bc8062c3b6efca87331521c83e4f929997d3",
+      "final": "77b9074ae48082d4a181297f80fa9c7939e4303f569b7d7e9d6e371b8ab5c01a"
+    },
+    {
+      "id": "A19-R30",
+      "raw": "aa0c7ec3077dcd5f166271f45bc74b3e0eda7bacdd2dca8435aec4389d1f40da",
+      "forceAtReleaseN": 26.40381,
+      "postLoadFlights": 0,
+      "trajectory": "b87eea49554ab51bc6cd06089a52d3defccde5385304f354d6aff6848db0f1dc",
+      "final": "99c5e7fbae3afe47dd0e0b21837da0e2870710713c6aa0b8b19ac23c756e3f32"
+    },
+    {
+      "id": "A20-R29",
+      "raw": "8e8d64cd83cc5ac86f0a78f2c0f902ad5b9bbd2a13e655867f961f072797a8e5",
+      "forceAtReleaseN": 32.44007,
+      "postLoadFlights": 231,
+      "trajectory": "fb6eb499bb4edcdf377538247c5521dfe181974d0a5f145d5d4761b5bf16ed42",
+      "final": "296f28328ca0a048d83d7596605d9734f3a93fa15b973887ab02a5b2d6cf34fe"
+    },
+    {
+      "id": "A20-R30",
+      "raw": "4962937e5493a59540cda2de3fde8f8a385835cde53358af2c40688fbb4322a3",
+      "forceAtReleaseN": 26.40381,
+      "postLoadFlights": 0,
+      "trajectory": "b3012ad6bfa969e8617fc8d5aac7be90d3c5b8ad3656dcd7280e5c6e784a6600",
+      "final": "2f344e9ea5fb3bf9fde2ae95ce3c9dac4d62baf3467f849f19e1325099697df1"
+    },
+    {
+      "id": "A21-R29",
+      "raw": "ca900da726eb886726bd33e7f26f7e48775d398ee2b27571f752a134f2b1a009",
+      "forceAtReleaseN": 23.93649,
+      "postLoadFlights": 0,
+      "trajectory": "9d0464fa3f57318d775124132e293db4d90fac7d895f1ab54c459f8c72d1df34",
+      "final": "c9b189a9a64c5711312f9b4c59b27c644cff86becf1e78ce51c1563800a78a4b"
+    },
+    {
+      "id": "A21-R30",
+      "raw": "1f13057fab6f35b3130cd903779c279aadb81b13c615a7c46bd9d6f80e84cf07",
+      "forceAtReleaseN": 21.35246,
+      "postLoadFlights": 0,
+      "trajectory": "acab80e515d7432d28c71637b8e14fb0323ded51040bb2e1fa43aaca549f3ef6",
+      "final": "a230093896fa1c50788bd30434c366b1a443ffe7bcb9ef7434bf799293d24da9"
+    },
+    {
+      "id": "A22-R29",
+      "raw": "608649d8422ba8baf7b9060882981618edeec839aaedcf7f3b2a9090f6277339",
+      "forceAtReleaseN": 23.93649,
+      "postLoadFlights": 0,
+      "trajectory": "94afa94a2c5d7bc2e809751321529357aad0e35aaefab1034cee9ea11ffdd9ba",
+      "final": "7df27b0dbe5e11fd5443ffa0ffca3b97ae1d9b726e6d4f48003dc30425551f79"
+    },
+    {
+      "id": "A22-R30",
+      "raw": "acf307da1d714a6274967156fc48ec476120a380c2ebb83e10438740016c32b3",
+      "forceAtReleaseN": 21.35246,
+      "postLoadFlights": 0,
+      "trajectory": "754764d8cc080981157f11397fd7f52627a46f22c73d56180cbdd44b6eadf8fb",
+      "final": "b57e2bd8582cf438c0f74449f40a5a516785102e306242588a055e0b91f90ec8"
+    },
+    {
+      "id": "A23-R29",
+      "raw": "a9837ab0af5b46e85f08d34cd821e49e66aa501c5a54e0784f30e7d3956d2084",
+      "forceAtReleaseN": 35.07147,
+      "postLoadFlights": null,
+      "trajectory": "f652b92a154478116a29db1d0db100556e7bb6b4efd7c6192a7b392d56e0ab97",
+      "final": "46470154dbe6a5004f81db14aa5dbb22903526ea2ed11348c522b3c98fd1f2fa"
+    },
+    {
+      "id": "A23-R30",
+      "raw": "e274c28cc307a125b19b1b7eacd06363e96f7bd6fcd51ebedfb74ac0dd629ff4",
+      "forceAtReleaseN": 31.45508,
+      "postLoadFlights": null,
+      "trajectory": "0c165cd18660837ef252cba8602324955b68661d729a3f1a6bb556bd535d5fcf",
+      "final": "9f5222c083033567e85b43fe95a9e999656d69c0089e07254fdecb87aa0dc8b5"
+    },
+    {
+      "id": "A24-R29",
+      "raw": "471099c6b4599997f01f9c29c9b6b35af5a8781e4ead577427ede685a73054f3",
+      "forceAtReleaseN": 35.07147,
+      "postLoadFlights": null,
+      "trajectory": "0648a36b052ef5e786cb0b98b0dfd4abdc8dec995ae7baf2d35bfae1a47dd44f",
+      "final": "9d6bbd9afe8ce8a0318f08bb01425c9e6f9916ddec0871badfc70e7a2f7f5d90"
+    },
+    {
+      "id": "A24-R30",
+      "raw": "83933ba98bc904bc3ac3a3e6f920a319f4df9b45e7324e27931dbf541d0a2a3a",
+      "forceAtReleaseN": 31.45508,
+      "postLoadFlights": null,
+      "trajectory": "2358fafcb22efa3c62c6fb35c126271afde7c59bdc4448999bf3d274616a6a51",
+      "final": "1e9c58c2b5c206652ab4fe57bb0a523e23681530b0882ed6d4d2964cd6153eb5"
+    },
+    {
+      "id": "A25-R29",
+      "raw": "222026cf929d1c2f4b5f3a530eadb4844f8c087eb42757c63d7a260d16577282",
+      "forceAtReleaseN": 36.38032,
+      "postLoadFlights": 58,
+      "trajectory": "85a1243d962e6fee79db1d2d546f35ece2a6d8e537fc9f5026c7401d7fe59014",
+      "final": "aa505ffeb63483d05e6a656a3e85f5444319ffea8ea5598649bef81421f8b3a4"
+    },
+    {
+      "id": "A25-R30",
+      "raw": "3c0e39f7ba0bfefd82bfe03fa36bcae38e8329461548d1f7de622ac3d24babf7",
+      "forceAtReleaseN": 32.09356,
+      "postLoadFlights": 0,
+      "trajectory": "2a7bde4a1d168ace9978a8347af9dd13c4a34271f8a418c993003cdcc548215a",
+      "final": "a64a3b9354ad72196f36f3a12fe4a0cabec094058123764e42ff8f8031082f0d"
+    },
+    {
+      "id": "A26-R29",
+      "raw": "b2e1949a8587e81acf52641f0a46f2ba3fc145789a7fbd52601b401afb609277",
+      "forceAtReleaseN": 36.38032,
+      "postLoadFlights": 58,
+      "trajectory": "a3e91e6dc6b0bc832a4bda62a47ad3b5ba28cc03dc25824f3d250eccae1d8ca1",
+      "final": "7093ea650aadc15c9cd38eeba7e436e79e901aded9319b04366903371432aff6"
+    },
+    {
+      "id": "A26-R30",
+      "raw": "8d135bbbb320d3888c19910504a3e85733b737f531dc4794e7b3ff548a1f2147",
+      "forceAtReleaseN": 32.09356,
+      "postLoadFlights": 0,
+      "trajectory": "9da312c02550ae84f63d1a6a063d053d1bf3043a48df2bc8484b78fcde0dc49f",
+      "final": "c7856b6ae6d117bd6d3d705682fe1b084360f6aa0331c3a7c5bbb22e50feea41"
+    },
+    {
+      "id": "A27-R29",
+      "raw": "dcc0ca1b4a0039eeb2805a0b6df89948e62b41c919da56a2bcadc5bb48223a8a",
+      "forceAtReleaseN": 37.50575,
+      "postLoadFlights": 136,
+      "trajectory": "4fc998ab5628f3b6a40bbeda9eaaba53001075347990357914dd894489fd6bce",
+      "final": "11388a4e8b42d7323bb233559b3c41b2ee8f7c87e9f2bf6355bea5ee2a560882"
+    },
+    {
+      "id": "A27-R30",
+      "raw": "c0bb36069143751a3444f8c01d088d88176dae47f02a7a903cca4ebf8e6285d1",
+      "forceAtReleaseN": 32.16695,
+      "postLoadFlights": 0,
+      "trajectory": "907ad190c3f61f4281a20deb92786a147689adefe803b3c80e50b1bc25f403b8",
+      "final": "335a0dc4cebc7f6add5823a2d7677a8c82e5550b5a42ee56d2eab36ec19f6b96"
+    },
+    {
+      "id": "A28-R29",
+      "raw": "e8a8453c402d0fc5ee05f020753e10a84b60c094f2dd3a5bb3faca0f54d1347a",
+      "forceAtReleaseN": 37.50575,
+      "postLoadFlights": 136,
+      "trajectory": "06ac2e5851d169e868b70069f88e7ee57ef412d848d378e8e1d3fa6cf0762ca3",
+      "final": "9cf05bbb18d2dee4d62b194adb8fa3e192f6feba3251cedac4741fb668ff3550"
+    },
+    {
+      "id": "A28-R30",
+      "raw": "3c9ccf70e695446f0f1609ff6beaf6071ef6a5761c2fce542819578eafdc0f3a",
+      "forceAtReleaseN": 32.16695,
+      "postLoadFlights": 0,
+      "trajectory": "271ba641569ad6db643c881a18200a2a57d69012d2c3cd5619b67e33ae8d368d",
+      "final": "42506263d9997661efae233bf6d7ff48e22c21bc2fb0461cb7afe8fb16dec79e"
+    },
+    {
+      "id": "A29-R29",
+      "raw": "28121840e6649e7d26c82b47e514d3e383dec77d0da22e99c2ca2b6c769a9986",
+      "forceAtReleaseN": 37.90759,
+      "postLoadFlights": 82,
+      "trajectory": "8532aeca0e6e4302ca9510461f9c7eea55dbc3244a510e0dfd544e5e3af4df94",
+      "final": "775f1d646fea0fab21d43ef1798c7642b682e7e176897ed4fa64c0bddea6b599"
+    },
+    {
+      "id": "A29-R30",
+      "raw": "d7789c4e576b42ed1daea4a8507ef2c966c1219ea56c81762ea54b430d345399",
+      "forceAtReleaseN": 32.40707,
+      "postLoadFlights": 0,
+      "trajectory": "2f2806b5838440621233269e817b09d62f401b694a9efcad8b077f4373d9e6e9",
+      "final": "001f1354667638ac473e3feabbbc33095fca0a88fdefe0d8f324d3a1a9c87c7a"
+    },
+    {
+      "id": "A30-R29",
+      "raw": "ce1c13a4ff2a5a7520505583400a62ecc5aa097dc62e19f6a4108f98604568cd",
+      "forceAtReleaseN": 37.90759,
+      "postLoadFlights": 82,
+      "trajectory": "6cda0ccfc864f3f0db363baeeac9ef4e952c75ae6dc61098efaa8adccf14e781",
+      "final": "1c3d2e6659ab1917a4d34ef01b748c1bb84e8192cd95f3b666d9d648e89fb20c"
+    },
+    {
+      "id": "A30-R30",
+      "raw": "45f9f93f898b5af2b2799b25f8502ca5ad6bd70d1f78a7353966d53657fb07eb",
+      "forceAtReleaseN": 32.40707,
+      "postLoadFlights": 0,
+      "trajectory": "6cc94a0434fbcf9b60990f169b8a73f06c667c9a35173e9a731dbbf5d7674f59",
+      "final": "1d67f9dbf3520c007c511143e05b9fbe6c10dc08bd22ef939e3dd4278d0a4054"
+    },
+    {
+      "id": "A31-R29",
+      "raw": "15f2a92f73c936076f9514bf18138f445b132ecc199e0e2d65ccbea61d3ac1ee",
+      "forceAtReleaseN": 38.13904,
+      "postLoadFlights": 125,
+      "trajectory": "51f7e00c45d037e5842460c87ecb3381a758ef91e5c2d117e6fc7cd1872a6a8d",
+      "final": "cd37b1d9d42ce038fd349d4a9ed050da8ad1270a535fdf5843aa34306f306cdb"
+    },
+    {
+      "id": "A31-R30",
+      "raw": "439029d2661730266eb24489d070abde61d5467c9e0c66e0ef9b7206c3f64e27",
+      "forceAtReleaseN": 32.50847,
+      "postLoadFlights": 0,
+      "trajectory": "e7096804b7a99018c38538a14ee5e9cacfc41478cf01ce67f2df732dac307ec4",
+      "final": "d812fc21d83d74ffb5fef4d278f56c38aeb5b4f76ff384358c503d31fb8dcacc"
+    },
+    {
+      "id": "A32-R29",
+      "raw": "0411c29e6e418b5f7b63d655b7b702d3ed0ce7deec1889bedec9b29c81b3551b",
+      "forceAtReleaseN": 38.13904,
+      "postLoadFlights": 125,
+      "trajectory": "594f1e1b93755ce3a45d69a7d9058ab5bd434b01e8932c5e40fcc3a2fec93940",
+      "final": "7abe9706d0e6a3be2e4eee9978b2e791ad59530bdc87f55c6e01cea4e0abe8a3"
+    },
+    {
+      "id": "A32-R30",
+      "raw": "cb9a028862dc9db940bf86d010f907935a2b99a658238443e365b66484838afe",
+      "forceAtReleaseN": 32.50847,
+      "postLoadFlights": 0,
+      "trajectory": "5849a9287038fc70a426f05d06c7fcb44dee2503a0702c88ddd6d76c4170595a",
+      "final": "6b7d969a8729e055fed4eed7fbf90f0b21f408904975601a44339e998aeb16e3"
+    },
+    {
+      "id": "A33-R29",
+      "raw": "983885572add35bb034f3db15c3734c0f78f81b410b84c8e1792982a05ebe12d",
+      "forceAtReleaseN": 38.28647,
+      "postLoadFlights": 117,
+      "trajectory": "88e87a7af55c2cd03efadbf7ab8081c38f16054d7a3bcc16364bb7a740daf61a",
+      "final": "01dfa9dd3d42f2870e85bbe2b93e64ecbc484b4d20a866fb5e5d04f3fe00c5e4"
+    },
+    {
+      "id": "A33-R30",
+      "raw": "312e9c28933563c17a109f241ee898f32da6fd32b1d753c5d07dbc73c4fe8606",
+      "forceAtReleaseN": 32.47321,
+      "postLoadFlights": 0,
+      "trajectory": "01a77be4917c13d9bfd5f8f3c0ae86eca73f025fe8dcf65d2eba5d50df881093",
+      "final": "def996a17105e6a88f9fb1c4461e9a576be45196bd77345f6ff2ab4f6493baa5"
+    },
+    {
+      "id": "A34-R29",
+      "raw": "b8a2f1d5aada9a4625446be851f03fb9fa64127cdae4c4b3f95ce99476e2afb0",
+      "forceAtReleaseN": 38.28647,
+      "postLoadFlights": 239,
+      "trajectory": "f67e8e13884521d693823de8ac718177e3eed32dcee7e2d9174989f16969c740",
+      "final": "b89528ba1ac978c51ae1e3d6790eacbf359ef9767c7a5b1aff9741dc9e8bd484"
+    },
+    {
+      "id": "A34-R30",
+      "raw": "14a94394009458b7256321e96c7262b57f2b14492672d6d9bdf25614d46f179f",
+      "forceAtReleaseN": 32.47321,
+      "postLoadFlights": 0,
+      "trajectory": "b0629be8b8d5f0b76b4d79672b719e0ce8210ed8359ca47d08ce648ff84f60fa",
+      "final": "54771ef1c1d97a476d1bab2a7ff0dc3cf28a81e6c8635cea52dc7eb9d97722ff"
+    },
+    {
+      "id": "A35-R29",
+      "raw": "5aff3f26ab5f58d9e02a1180e5e99845d87053de6e2dfc53c325bca7635e09fb",
+      "forceAtReleaseN": 37.88926,
+      "postLoadFlights": 145,
+      "trajectory": "84f2e9747bd46015514653586fc469df56038573e3ebc6b6007282ebeb156b62",
+      "final": "6d4ca282bd99c2cb3c27603514a8b3fb247447edfe58a1ed8dabf8e9459e1819"
+    },
+    {
+      "id": "A35-R30",
+      "raw": "67a12b4d50e403fb45d4c6c92f97b1fbaf31c6e50cbb0281574e3bdf796c0370",
+      "forceAtReleaseN": 31.94216,
+      "postLoadFlights": 0,
+      "trajectory": "99207b642139bdf542c3e9791d7b09f39f1dfcb1b6f910498746308cfe457b11",
+      "final": "54af8add12ec86fd4b6071f3963977674216a7d6f53a2409f674fc356d9704ac"
+    },
+    {
+      "id": "A36-R29",
+      "raw": "48567ceaf7da2c8b2c1614954e2899d2bcab0fcdb9366a0756dea981e3e76a2a",
+      "forceAtReleaseN": 37.88926,
+      "postLoadFlights": 175,
+      "trajectory": "41b95a9d1040b599e81d09af62a3312cca37b2b35901d5d7492381bb71f54b3c",
+      "final": "641edc5347f06a0522d5b526c485def2c778e8d30af9184a7a1d5a1357a5f593"
+    },
+    {
+      "id": "A36-R30",
+      "raw": "745769237212a7bf0f64891184618bcd688e7be08450655c4d045831a9744174",
+      "forceAtReleaseN": 31.94216,
+      "postLoadFlights": 0,
+      "trajectory": "c5a6b235c448d0533149b9c688190dcf216e594edafdaf6655c4f57f478acd54",
+      "final": "a61cff65edfe393bb95cd806eac35742a2582807d38fd457b308b31d47ce4095"
+    },
+    {
+      "id": "A37-R29",
+      "raw": "15b8f8f40855289b7bfb67183f78791b74022efec33bfef5706e1a38e743ba03",
+      "forceAtReleaseN": 36.16343,
+      "postLoadFlights": 44,
+      "trajectory": "ba4eb3452f215537de61d7b325f3552e5d608b242ca96b5c2284b33a0b863fd5",
+      "final": "7a81f6ded1843d49b312efe2bfdf82a1cc344ebcea322f09bf1de1e37aa55071"
+    },
+    {
+      "id": "A37-R30",
+      "raw": "3fbc638f5406473c73b22414685b84df124eeeb9c044f2a6f9717af5e7756758",
+      "forceAtReleaseN": 30.89181,
+      "postLoadFlights": 0,
+      "trajectory": "dcab95c567f99f1c6579df87715becce12baf023912a9a0f86efb2202a0d2fd9",
+      "final": "f22acaa6224c23f63afb2132276585e42556c2a1ff7097646ead1ee5c93a32d8"
+    },
+    {
+      "id": "A38-R29",
+      "raw": "303e661f00007f4b989d861ff9b04c840dfd287c582bf49d01aacb429994b045",
+      "forceAtReleaseN": 36.16343,
+      "postLoadFlights": 140,
+      "trajectory": "75b1aac42d29d4ee454eba67d5240c9ec9808e86b35e415f95c6ddd1af81d117",
+      "final": "af464f37169db0fe49bad65e26d2d6f77611d7f9501cf766722d69c152156ca8"
+    },
+    {
+      "id": "A38-R30",
+      "raw": "5fa83f4927b79b575017e6481fd730b62c66fba4fa3b719a946ec105544332f1",
+      "forceAtReleaseN": 30.89181,
+      "postLoadFlights": 0,
+      "trajectory": "1ac256acae00d797178a99ad4dcb33e88b9dcfa65fc9666910e8fb415b9d72ef",
+      "final": "0c324254cc869bf07e16d42aeb05c736d1f454fb7a20151f0e0c8125ffe30bc5"
+    },
+    {
+      "id": "A39-R29",
+      "raw": "f8b9fadcc162ac5627b854d9b4b2d59d562d4441e58c32d6df699cd459dddeef",
+      "forceAtReleaseN": 29.32142,
+      "postLoadFlights": 0,
+      "trajectory": "597f30202ec5dabe9c8e129b5587e7ce26f0ab10dc4e79430eb6d2d0c27d01af",
+      "final": "28b5ca24a807f2868cff892f0ead915f063e5e1f3fa888df94d97070266687d7"
+    },
+    {
+      "id": "A39-R30",
+      "raw": "d77596f02c7b6ec7d8e0ab1cd808a770ebb2a551b559666c32e265674f7ac551",
+      "forceAtReleaseN": 28.07959,
+      "postLoadFlights": 0,
+      "trajectory": "387adc434af758144b80c786c0c32e72a4e5fda0e1f1c00f03f7a931ed6278c0",
+      "final": "6814effed8db49de49f28272d0ccae94f92461127fe214e52c2f60bba77b5f0a"
+    },
+    {
+      "id": "A40-R29",
+      "raw": "f34908bf7fb955bbb7861cdca5a6c0828b4d6625e445a4114dc162326f738e6d",
+      "forceAtReleaseN": 29.32142,
+      "postLoadFlights": 0,
+      "trajectory": "b31477553e6287312f5a1f1f6eedcdae701cc58ce2daf68b853775735222a91a",
+      "final": "3ade1b1db20cda51cd77aac25444b270010e96b4f9f93d3320dc425a68de954a"
+    },
+    {
+      "id": "A40-R30",
+      "raw": "e39aedc10a433001f39ce783282663f16b705d4ea9c6f7ce5a3f4bb58576252a",
+      "forceAtReleaseN": 28.07959,
+      "postLoadFlights": 0,
+      "trajectory": "cf5d73e4e15e382e9a7b0e3f2812cdb25766278280d2de20d6bcf5ccbe4bebf4",
+      "final": "80bb9052a0390c9af4bd3429ab4f1f6c298ea548c4477439e9f52028a54301ca"
+    },
+    {
+      "id": "A41-R29",
+      "raw": "5dc8c07e5988b86c2c01848c75e93164974ff9961f7758e0dd87ef33ea743e9e",
+      "forceAtReleaseN": 38.10228,
+      "postLoadFlights": 157,
+      "trajectory": "46cb4d9e1ddf71ef62740982d98ed022138481b4a2ec1446f2374b11c0ed7abe",
+      "final": "fcd59ad63e7b5ca3016e1345925610da81d4a9138c28d17ea56be75cd4a99310"
+    },
+    {
+      "id": "A41-R30",
+      "raw": "086d10ae2481e6277c99715635a9f3647adcfb0171c275e9ba5989d4abb3bc7f",
+      "forceAtReleaseN": 32.46284,
+      "postLoadFlights": 0,
+      "trajectory": "4dbcb1fd6213b7d70db4c6ef5f83d15ebf62b25735c3e930d1790ed91e21c29a",
+      "final": "0a4283cc4ce5f97f11f13f8e42760ae5e37dd581c0a6fbf46b26e92771e0407b"
+    },
+    {
+      "id": "A42-R29",
+      "raw": "1d8e54d60b001c308cbd6ada9f4aa58fe5159035b77b1f73d52bf9776c20a2da",
+      "forceAtReleaseN": 38.10228,
+      "postLoadFlights": 157,
+      "trajectory": "1e3815a8a4174c6dca700717e1a8dd192eaa0fec20de652f8664d6dc366aae16",
+      "final": "a16f64729d42a3d4591040cf7d039ee5ef95eb75f2e927e32e93cf633a0d8d83"
+    },
+    {
+      "id": "A42-R30",
+      "raw": "0847c1f999138af6b4cc67a4ff6a3d6ddaaea088a3d7b2a142776b67fd02c68f",
+      "forceAtReleaseN": 32.46284,
+      "postLoadFlights": 0,
+      "trajectory": "34c0c41c4f89688732e169c9507ebb556ec84428cb9b0396809c96c9cb33a464",
+      "final": "a69f568f0bba07a7fe40d8332a7eda7cf10583607a40777c7637b95516c7ef03"
+    },
+    {
+      "id": "A43-R29",
+      "raw": "279b5dbd9b8cd22611d9cb01fb9fc7e0a0cf97c74a2fd94b98a1e76aba754710",
+      "forceAtReleaseN": 29.266,
+      "postLoadFlights": 0,
+      "trajectory": "59eb62f081b8fb7b1349ac081689d25fe993082f2a9b72c05f81b7a14758d83c",
+      "final": "fc64fa703a3248a5878c66ecf48e640a33af99fe577628f7d46f8c9c36d0efc9"
+    },
+    {
+      "id": "A43-R30",
+      "raw": "e0a91f1eb29482bc2dce74ffecc5783d4196528adc1fcd9bb168413576c7ece0",
+      "forceAtReleaseN": 28.00976,
+      "postLoadFlights": 0,
+      "trajectory": "6c3ca5fde998cb1ee3de780a2f4dcb89eccbe673079fcc340b855f2430e4921c",
+      "final": "9383350e0d1e6ea2147c80da826f69a362198856a319af05d8343c96a82ec4c4"
+    },
+    {
+      "id": "A44-R29",
+      "raw": "c7f503a369b876c02971c466906e56156e0bb24b704df7944a72cba4eb2486f3",
+      "forceAtReleaseN": 29.266,
+      "postLoadFlights": 0,
+      "trajectory": "d2e2a97bb1652269fbf40950c631e4e65d732d4f0c7aca44e2929c5130db3ced",
+      "final": "87d6425f8a34670699d4272f91f2edc4407865190c0080b9f9e90441cb18e6f1"
+    },
+    {
+      "id": "A44-R30",
+      "raw": "dcde5d158023ad6c697b3a3bd9dba7b330be76cdea3ed2435c8f6ff6e57d9cb2",
+      "forceAtReleaseN": 28.00976,
+      "postLoadFlights": 0,
+      "trajectory": "a59fbe31b0570188630c1edccabc9be25c03649f496d86ce367cc139f7361eff",
+      "final": "f5c72e5037ce593ad07662bd15c2e9368c30ecaae944f93cca81c09c29795d7e"
+    }
+  ]
+}
