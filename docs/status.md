@@ -35,6 +35,8 @@ Ces essais couvrent un modèle et un sol donnés. Une chute reste possible sous 
 
 Budget de 720 simulations sans réglage. Chaque essai repart d’un monde neuf après deux secondes de station sur sol plat. Conserver les [critères du banc](reproduction.md#équilibre-à-360) et compter séparément la marche continue sous effort, l’arrêt validé, les chutes et les relevages. Examiner chaque refus même si le mannequin finit debout. Les réserves de R29 et R30 restent closes.
 
+**Réexamen en cours de balayage.** À 23°, 24° et 29°, les pas alternent sous 45 N pendant 20 s et le mannequin finit debout. À 24°, le dernier pas commence pourtant 2,029 s après le lâcher, au-delà des 1,5 s admises. Pour séparer l’effet de la durée de celui de l’intensité, ajouter deux séries de 360 directions à 35 N pendant 20 s et à 45 N pendant 5 s. Garder les mêmes critères et le même contrôleur pour ces 720 essais complémentaires.
+
 ### Journal des essais
 
 | Étape | Observation | Décision |
