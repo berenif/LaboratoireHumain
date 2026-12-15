@@ -86,7 +86,7 @@ Le [protocole](experiments/r30-protocole.md) compare **R29 en pas demandé** à 
 
 Les récupérations comptent les essais qui satisfont le critère physique. Les gains, égalités et pertes exigent en plus que les deux trajectoires passent le contrôle d’Euler. Dans la [réserve B](evidence/r30-B.json), R29 chute sur B17 et R30 récupère, mais un intervalle de R29 échoue au contrôle. B17 reste non concluante. La réserve est close.
 
-Le [plan C](experiments/r30-efforts.md) reprend dix cas connus de A pour isoler l’effet de la force. Sur les [vingt historiques rejoués](mujoco/r30.md), R29 automatique et le maintien réussissent chaque fois sans séparation des pieds. R30 récupère 14 fois. Deux des six échecs de R30 restent non concluants au contrôle numérique. Cette contre-épreuve ne constitue pas une nouvelle réserve.
+Le [plan C](experiments/r30-efforts.md) reprend dix cas connus de A pour isoler l’effet de la force. Sur les [vingt historiques rejoués](mujoco/r30.md), R29 automatique et le maintien réussissent chaque fois sans séparation des pieds. R30 récupère 14 fois. La [relecture des six chutes à 33 cm](mujoco/r30.md#chronologie-des-six-chutes-à-33-cm) distingue deux chutes après le lâcher et quatre avant, dont deux non concluantes au contrôle numérique. Cette contre-épreuve ne constitue pas une nouvelle réserve.
 
 Le [Duel d’équilibre](mujoco/duel.md) permet de lâcher en vol et de rejouer les forces observées sur un témoin de maintien. Les [mesures](mujoco/mesures.md#lire-les-lâchers-r30) distinguent récupération, avance du pied et reprise de charge. Une récupération peut réussir sans pas.
 

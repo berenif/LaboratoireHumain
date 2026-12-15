@@ -203,6 +203,10 @@ node scripts/r30-review-forces.mjs ../serie-C ../lecture-C-neuve.json
 node scripts/r30-episodes.mjs ../serie-A ../serie-B ../serie-C ../episodes-neufs
 ```
 
+Pour retrouver la [chronologie des six chutes à 33 cm](mujoco/r30.md#chronologie-des-six-chutes-à-33-cm), filtrer les trois CSV de C sur la source `R29` et la commande `R30`. Relier les lignes par identifiant, source et commande. Pour chaque main, retenir le premier vol avec `garde_max_mm >= 8`, puis chercher la plage bilatérale contenant les 40 intervalles qui précèdent `charge_bilaterale_i`. Sa borne `fin_exclue_i` donne le premier intervalle de décharge si la plage prend fin avant la simulation. Les instants de lâcher figurent dans le [plan C](experiments/r30-efforts.md).
+
+Les charges exactes et les positions exigent les traces détaillées. Dans `A39-R29-R30.csv.gz`, relever `Dx_m` et `Dy_m` à l’entrée en phase `Transfert` (indice 189) et mesurer la distance horizontale à ce point aux indices 1 987 et 1 988. Pour A40, utiliser `Gx_m` et `Gy_m`. Dans A31 et A32, lire respectivement `gauche_N` et `droite_N` à 2 105, puis refaire la lecture avec la source `R30` à 2 123.
+
 ### Refaire les simulations
 
 Depuis la racine après installation, choisir des dossiers de sortie inexistants. Chaque série repart du modèle. Le dernier argument du [banc au ressort](../scripts/r30-experiment.mjs) règle le nombre de tâches parallèles de 1 à 8. Répéter B ne crée aucune nouvelle réserve.
