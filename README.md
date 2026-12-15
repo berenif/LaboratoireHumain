@@ -6,11 +6,13 @@ Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux pous
 
 ## Rattraper un déséquilibre
 
-Appuyer sur **Espace** et laisser le mannequin prendre appui pendant deux secondes. Dans **Simulation**, choisir le torse, **Arrière droite**, **100 N** et **100 ms**. Observer le pied droit, puis le retour du pied gauche. Pour essayer une chute, passer à **120 N** pendant **400 ms** et laisser la simulation tourner. Après une traction manuelle, relâcher la prise pour permettre le relevage.
+Appuyer sur **Espace**. Laisser passer la première réception, puis observer une dizaine de secondes sans intervenir. Les bras descendent près du bassin. La charge passe doucement d’une jambe à l’autre sans que les pieds quittent le sol. La courbe **Charges plantaires** permet de voir ce transfert.
 
-Pour marcher, choisir **25 N** et garder **Maintenir la poussée** enfoncé, ou tirer une main horizontalement et garder le pointeur décalé. Relâcher pour s’arrêter. Une petite impulsion peut se résorber sur place. Les scénarios R26 à R30 conservent leurs commandes d’origine.
+Dans **Simulation**, choisir le torse, **Arrière droite**, **100 N** et **100 ms**. Observer le pied droit, puis le retour du pied gauche. Pour essayer une chute, passer à **120 N** pendant **400 ms** et laisser la simulation tourner. Après une traction manuelle, relâcher la prise pour permettre le relevage.
 
-**Comment juger l’arrêt ?** Sous 45 N pendant 20 s, le mannequin marche puis retrouve le calme dans les 360 directions testées. Seuls [347 arrêts sur 360](docs/status.md#contrôle-des-directions-intermédiaires) respectent aussi les limites de délai du dernier pas et de déplacement du pied chargé.
+Pour marcher, choisir **Avant (+X)** et **25 N**, puis garder **Maintenir la poussée** enfoncé. Le bras opposé accompagne la jambe qui avance. Relâcher pour s’arrêter. Essayer aussi de tirer une main horizontalement et de changer progressivement de direction. Le mannequin ajuste le prochain appui à partir du mouvement du corps et de la force de la prise. Une petite impulsion peut se résorber sur place. Les scénarios R26 à R30 conservent leurs commandes d’origine.
+
+**Comment juger l’arrêt ?** La dernière version valide les [24 marches et arrêts de développement](docs/status.md#réception-et-arrêt). Le glissement médian du pied chargé sur une demi-seconde passe de 19,43 à 16,50 mm. Les vérifications sur la grille entière et les deux séries réservées restent ouvertes.
 
 ## Quand lâcher ?
 

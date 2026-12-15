@@ -19,6 +19,8 @@ Le contrôle portable inclut la construction, les empreintes des fichiers, la pa
 
 Après `npm run build`, lancer `npm run test:balance` pour les tests de marche et de relevage. Ils sont déjà inclus dans `npm run test:portable`. Le [banc de rattrapage](../scripts/check-balance.mjs) produit une ligne JSON par essai. **Une commande qui se termine sans erreur peut contenir des chutes et des arrêts refusés.** Lire les [critères de marche et d’arrêt](mujoco/mesures.md#lire-une-marche-en-mode-360) avant de compter les succès.
 
+Les [tests de posture](../tests/balance.test.mjs) utilisent le même modèle. Pour les isoler après construction, lancer `node --test --test-name-pattern="station, soulager|opposé|allégée|en plein pas|effort léger|impulsion latérale|vol initial" tests/balance.test.mjs`. Les valeurs affichées concernent le centre de masse par rapport aux pieds, la course du poignet par rapport à l’épaule, la position du pied à sa remise en charge et la distance parcourue sous poussée. La position du pied est prise au premier intervalle au-dessus de 30 N. La qualification d’un pas complet demande en plus une charge maintenue.
+
 Sans option, le banc teste cinq gestes dans huit directions, soit 40 essais. Les angles augmentent de l’avant vers la gauche du mannequin. `--degrees` fixe le pas angulaire, en degrés. `--yaw=37` tourne le mannequin et la sollicitation de 37° avant le départ. `--baseline` remplace le contrôleur 360° par R29.
 
 | Sollicitation | Options à ajouter à `node scripts/check-balance.mjs` |
@@ -35,9 +37,48 @@ Sans option, le banc teste cinq gestes dans huit directions, soit 40 essais. Les
 
 Chaque essai commence par deux secondes de station. Le banc contrôle les efforts externes, les limites des commandes, la continuité de la pose et l’identité du monde. L’observation se poursuit quatre secondes après la coupure. Si GetUp est intervenu, elle peut durer jusqu’à 30 s après la coupure pour obtenir une seconde de calme. Le champ `stop.timeToQuiet` mesure le délai jusqu’au début de la dernière période calme. Il vaut `null` si celle-ci dure moins d’une seconde.
 
+#### Rejouer les arrêts
+
+Le [banc de freinage](../scripts/check-balance-stops.mjs) appelle le même `simulate` pour chaque marche. Après construction, commencer par les trois directions qui distinguent le pas tardif, la première réception et l’appui en cours au lâcher. Chaque commande produit les résultats individuels sur la sortie standard et les effectifs et empreintes sur la sortie d’erreur. Le code de sortie vaut 1 dès qu’au moins une marche ou un arrêt est refusé. Les autres essais sont conservés.
+
+| Série | Commande | Entrées |
+|---|---|---|
+| Vérification rapide | `node scripts/check-balance-stops.mjs` | 24°, 152° et 168° sous 35 puis 45 N, pendant 5 et 20 s, soit 12 essais |
+| Grille à 1° | `node scripts/check-balance-stops.mjs --series=grid --workers=6` | Les quatre mêmes conditions, de 0° à 359° |
+| Angles et lâchers décalés | `node scripts/check-balance-stops.mjs --series=reserve --workers=6` | Les 360 [entrées fixées avant réglage](status.md#contrôle-du-freinage), avec rotation commune du corps et de l’effort |
+
+Réduire `--workers` pour limiter les calculs simultanés. Les lignes restent ordonnées par série et direction. Chaque ligne donne le groupe, la direction relative, l’orientation, la force, la durée et le champ `result`. Comparer les [empreintes](evidence/README.md#marche-dans-360-directions) sur ce dernier champ uniquement. Les campagnes complètes sont distinctes des tests automatiques.
+
+#### Comparer le glissement sous charge
+
+Le [générateur](../scripts/balance-cases.mjs) fournit aussi `--series=development` (les 12 vérifications rapides et leurs miroirs) et `--series=long` (180 paires). `--list` écrit les seules entrées. Pour le jeu long, la graine `0x5e17c0de` initialise xorshift32. Dans chacun des 15 secteurs de 12° entre 0 et 180°, tirer un angle par combinaison de 35, 40 et 45 N avec 0°, 37°, 90° et 180° de lacet initial. Écarter les angles entiers et demi-entiers et ajouter leur miroir. Les deux membres partagent le même lâcher entre 12 800 et 15 999 intervalles, tiré par tranche puis mélangé. La série `reserve` reste celle à demi-degrés de 4 à 5 s.
+
+Pour la référence, construire séparément la [révision instrumentée](https://github.com/berenif/LaboratoireHumain/commit/4faae61ffc74e9725ff9f96ba72349862dc15ea0). Elle reprend à l’identique la posture, le mouvement des bras et le guidage du pied en vol de [`1fb3f71`](https://github.com/berenif/LaboratoireHumain/commit/1fb3f71cf036b05a1762f4e44cfaa78cfd54844a). Construire la [réception révisée](https://github.com/berenif/LaboratoireHumain/commit/e08a206b63f75dcbb77cae4efa4c19b9df0e1811) avec le même Node et le même observateur. `--baseline` sélectionnerait R29. Chaque répertoire doit avoir son propre `web/dist`.
+
+Dans chaque version, après `npm ci`, lancer les commandes ci-dessous dans des fichiers neufs. Remplacer `a` par `b` pour le candidat. Avec la référence, conserver aussi les sorties des séries dont le code est 1. Utiliser un terminal qui conserve les octets UTF-8 lors de la redirection, par exemple PowerShell 7.4 ou ultérieur.
+
+```sh
+npm run build
+node scripts/check-balance-stops.mjs --series=development --workers=1 --slip-out=a-dev-slip.jsonl > a-dev.jsonl 2> a-dev.log
+node scripts/check-balance-stops.mjs --series=grid --workers=6 --slip-out=a-grid-slip.jsonl > a-grid.jsonl 2> a-grid.log
+node scripts/check-balance-stops.mjs --series=reserve --workers=6 --slip-out=a-reserve-slip.jsonl > a-reserve.jsonl 2> a-reserve.log
+node scripts/check-balance-stops.mjs --series=long --workers=6 --slip-out=a-long-slip.jsonl > a-long.jsonl 2> a-long.log
+```
+
+Avant réglage, répéter `development` avec trois puis quatre travailleurs et une dernière fois sans `--slip-out`. Vérifier l’égalité exacte des résultats physiques. Pour chaque entrée, calculer le plus grand score moins le plus petit des trois relevés. Le maximum de ces 24 écarts donne la tolérance en mm, ici zéro. Réserver les deux dernières séries à une version figée. Si les résultats servent ensuite au réglage, les conserver comme régressions et passer au numéro suivant de `--round` pour les deux versions des séries réservées.
+
+Réunir les fichiers de chaque paire puis exécuter le [comparateur](../scripts/compare-balance-stops.mjs) pour chaque série avec le même numéro. Il vérifie la présence et l’ordre des entrées, les [fenêtres de mesure](mujoco/mesures.md#glissement-sous-charge-pendant-une-demi-seconde) et les verdicts. Un identifiant encode direction, lacet, force et durée en intervalles à 800 Hz. `refused` liste les refus et `worst` les dix plus fortes hausses de glissement. Le code de sortie vaut 1 si un arrêt ou une marche du candidat échoue, si le solveur reste indisponible après reprise ou si l’un des deux gains est insuffisant.
+
+```sh
+node scripts/compare-balance-stops.mjs --series=development --noise=0 a-dev.jsonl a-dev-slip.jsonl b-dev.jsonl b-dev-slip.jsonl
+node scripts/compare-balance-stops.mjs --series=grid --noise=0 a-grid.jsonl a-grid-slip.jsonl b-grid.jsonl b-grid-slip.jsonl
+node scripts/compare-balance-stops.mjs --series=reserve --noise=0 a-reserve.jsonl a-reserve-slip.jsonl b-reserve.jsonl b-reserve-slip.jsonl
+node scripts/compare-balance-stops.mjs --series=long --noise=0 a-long.jsonl a-long-slip.jsonl b-long.jsonl b-long-slip.jsonl
+```
+
 #### Vérifier le freinage à deux angles
 
-Ces huit essais reprennent les [comparaisons de force et de durée](status.md#contrôle-des-directions-intermédiaires). Les quatre arrêts à 35 N passent. À 45 N, le dernier pas est tardif à 24° et la dérive dépasse 5 cm à 152°, pour les deux durées. Les durées sont en secondes et les distances en mètres. Pour refaire les quatre séries complètes, remplacer `[24, 152]` par `Array.from({length:360}, (_, i) => i)` puis comparer les [empreintes par série](evidence/README.md#marche-dans-360-directions).
+Ces huit essais reprennent les [comparaisons de force et de durée](status.md#contrôle-des-directions-intermédiaires). Avec les sources `b9745a2`, les quatre arrêts à 35 N passent. À 45 N, le dernier pas est tardif à 24° et la dérive dépasse 5 cm à 152°, pour les deux durées. Les huit arrêts passent avec la commande révisée. Les durées sont en secondes et les distances en mètres. Pour refaire les quatre séries complètes sur une révision antérieure au banc de freinage, remplacer `[24, 152]` par `Array.from({length:360}, (_, i) => i)` puis comparer les [empreintes par série](evidence/README.md#marche-dans-360-directions).
 
 ```sh
 node --input-type=module -e "
@@ -84,6 +125,22 @@ for (const yaw of [0, 37, 90, 180]) for (const degrees of [1, 359]) {
 #### Repartir et prolonger une marche
 
 Le [test de reprise](../tests/balance.test.mjs) passe plusieurs gestes à un même appel de `simulate` pour conserver le monde après la chute. Pour les essais isolés d’une minute, fixer `seconds` à 60 et répéter les poussées de 15, 25 et 35 N à 0°, 66°, 135°, 180° et 270°. Pour les tractions, utiliser `speed:0.18` et les corps 16, 13 et 1 à 0°, 45°, 95°, 180° et 300°.
+
+Pour les 16 enchaînements du [contrôle du freinage](status.md#contrôle-du-freinage), utiliser les directions du monde initial. Le mannequin peut changer d’orientation pendant le relevage. Vérifier les compteurs cumulés et le verdict de la marche séparément. La chute initiale reste au bilan.
+
+```sh
+node --input-type=module -e "
+import { balanceLab, simulate } from './scripts/check-balance.mjs'
+const lab = await balanceLab()
+const angles = Array.from({length:8}, (_, i) => 45*i)
+for (const angle of angles) for (const [fall, walk] of [[94, angle], [angle, (angle+135)%360]]) {
+  const [a, b] = simulate(lab, [
+    {degrees:fall, newtons:120, seconds:0.4},
+    {degrees:walk, newtons:35, seconds:4.5},
+  ])
+  console.log(fall, walk, a.fall, a.steady, b.falls, b.rises, b.walking.continuous, b.stop.ok)
+}"
+```
 
 ### Navigateur
 

@@ -46,15 +46,41 @@ Le [banc](../../scripts/check-balance.mjs) suit les pieds à 800 Hz dès le déb
 | Le mannequin finit-il au calme ? | `steady` exige une dernière seconde entière avec la tête au-dessus de 1,40 m, le tronc à moins de 0,2 rad, la vitesse du centre de masse sous 0,03 m/s et plus de 30 N par pied, sans autre appui ni relevage en cours. |
 | L’arrêt est-il validé ? | `stop.ok` exige le calme final et exclut toute chute, tout relevage ou appui autre que les pieds depuis le début de la sollicitation. Après la coupure, l’excursion horizontale du centre de masse reste ≤ 35 cm et le dernier pas mesuré doit commencer dans les 1,5 s au plus. La dérive du repère de chaque pied sous charge continue > 30 N reste ≤ 5 cm sur l’essai et sur la période après coupure. Un pivot peut déplacer ce repère. |
 
-**Exemple à 24°.** Sous 45 N pendant 20 s, le mannequin marche puis retrouve le calme. Le dernier décollage intervient 2,029 s après la coupure. La ligne donne donc `walking.continuous=true`, `steady=true` et `stop.ok=false`. Dans le [test à deux angles](../reproduction.md#vérifier-le-freinage-à-deux-angles), lire `stop.lastLift` en secondes par rapport à la coupure. Une valeur négative situe le dernier décollage avant celle-ci. La valeur `null` indique qu’aucun pas n’a été mesuré.
+**Exemple à 24°.** Sous 45 N pendant 20 s, le mannequin marche puis retrouve le calme. Avec `b9745a2`, le dernier décollage intervient 2,029 s après la coupure. La ligne donne donc `walking.continuous=true`, `steady=true` et `stop.ok=false`. Avec le [freinage intermédiaire `2942724`](../status.md#contrôle-du-freinage), le dernier décollage intervient à 0,933 s et les trois champs sont vrais. Dans le [test à deux angles](../reproduction.md#vérifier-le-freinage-à-deux-angles), lire `stop.lastLift` en secondes par rapport à la coupure. Une valeur négative situe le dernier décollage avant celle-ci. La valeur `null` indique qu’aucun pas n’a été mesuré.
+
+### Mouvement du corps au repos et en marche
+
+Pour la [station et la marche coordonnées](../status.md#station-et-marche-coordonnées), mesurer le transfert latéral avec `cᵧ − (y₇ + y₁₀)/2` et les normales de chaque pied, après la première réception. Un transfert peut changer la jambe la plus chargée sans qu’aucun pied ne décolle.
+
+Pour une marche de face, comparer les différences `x₁₀ − x₇` et `(x₁₃ − x₁₁) − (x₁₆ − x₁₄)`. Des signes identiques indiquent que le bras opposé accompagne la jambe avancée. Les positions des poignets sont mesurées par rapport à leurs épaules pour séparer le balancement des bras du déplacement d’ensemble. Le [test de coordination](../../tests/balance.test.mjs) compte les intervalles pendant lesquels les pieds sont décalés de plus de 55 mm. Il compare aussi le signe des rotations du torse et du bassin autour de la verticale.
+
+Pour le changement de direction, partir deux fois du même état. Comparer les positions du pied au dernier intervalle commun, avant de changer la force, puis à la première reprise de charge de chaque essai. Les deux réceptions peuvent se produire à des instants différents. La mesure donne l’écart latéral entre les poses, sans inclure le mouvement du pied suivant.
 
 ### Dérive du pied et mouvement au contact
 
-`stop.maxDrift` prend le maximum sur chaque appui continu. Pour `stop.postDrift`, le banc reprend une origine au lâcher si le pied est déjà chargé. À 168° sous 35 N pendant 20 s, le même essai donne 62,44 mm sur l’appui entier et 46,91 mm avec cette seconde origine. Le premier dépassement suffit à refuser l’arrêt.
+`stop.maxDrift` prend le maximum sur chaque appui continu. Pour `stop.postDrift`, le banc reprend une origine au lâcher si le pied est déjà chargé. À 168° sous 35 N pendant 20 s, l’essai initial `b9745a2` donne 62,44 mm sur l’appui entier et 46,91 mm avec cette seconde origine. Le premier dépassement suffit à refuser l’arrêt. À l’étape `2942724`, les deux maxima passent à 16,75 et 4,27 mm.
 
 Pour la [comparaison sur quatre essais](../status.md#contrôle-des-directions-intermédiaires), suivre l’appui du premier intervalle au-dessus de 30 N jusqu’au maximum de dérive. À chaque intervalle, avant de rafraîchir la pose, relever la position `p` de chaque contact pied-sol dans `contact.pos` et sa force normale positive avec `mj_contactForce`. Si le pied passe de la position et rotation `(x, R)` à `(x′, R′)`, le même point matériel arrive en `x′ + R′ Rᵀ (p − x)`.
 
 Projeter chaque déplacement sur le sol et le pondérer par la part de charge normale du contact dans celle du pied à cet intervalle. La norme de la somme des vecteurs donne le déplacement net. La somme de leurs normes donne la distance cumulée. Les points chargés peuvent changer à chaque intervalle. Ces deux mesures complémentaires laissent le seuil de 5 cm sur le repère du pied inchangé.
+
+### Glissement sous charge pendant une demi-seconde
+
+Avec `--slip-out`, [l’observateur](../../scripts/balance-slip.mjs) suit les points matériels de la même façon, du premier intervalle de poussée jusqu’à quatre secondes après le lâcher. Chaque distance compte si le total du pied dépasse 30 N. Sinon l’intervalle contribue zéro. Ni un bref allègement ni le lâcher n’effacent les contributions antérieures. Un pivot immobile au contact compte zéro. Un aller-retour de 10 mm dans la même fenêtre compte 20 mm.
+
+Le score d’un essai est le plus grand cumul, en mm, sur toutes les fenêtres complètes de 400 intervalles consécutifs de l’un ou l’autre pied. `slip.foot` désigne ce pied et `slip.start` le premier intervalle de la fenêtre, à partir de zéro. Une trace incomplète est refusée. Le fichier des verdicts physiques reste indépendant et conserve les deux seuils de dérive.
+
+| Champ par pied | Lecture |
+|---|---|
+| `mm`, `net` | Distance totale et déplacement vectoriel cumulé, en mm |
+| `loadedTicks`, `impulseNs`, `allImpulseNs` | Durée au-dessus de 30 N en intervalles de 1,25 ms, impulsion normale sous cette charge et sur tous les contacts |
+| `meanMMs`, `peakMMs` | Vitesses moyenne et maximale sous charge, en mm/s |
+| `releaseMM` | Distance de 250 ms avant le lâcher à 750 ms après |
+| `stances` | Épisodes avec au moins une prise de charge, du premier contact résolu positif au dernier intervalle chargé inclus (`end` exclu) |
+
+Dans un épisode, `contact` et `loaded` distinguent le toucher et le premier dépassement de 30 N. `approachMMs` suit les points du premier contact sur l’intervalle précédent, rotation comprise. `earlyMM` cumule les 100 premières ms à partir de la prise de charge. `laterMM` couvre le reste de l’appui, y compris tout l’appui déjà engagé à l’origine du test. `postMM` conserve la partie après le lâcher. Les abscisses locales du centre de pression (`firstX`, `lastX`, `minX`, `maxX`, en mm) servent à vérifier que la pression peut se déplacer du talon à la pointe. Sa course dépend aussi du sens de la marche.
+
+[Comparer les versions](../../scripts/compare-balance-stops.mjs) séparément sur la grille et sur chaque série réservée. Au sein de chaque version, classer les scores sans arrondi. La médiane et la moyenne des 5 % les plus élevés doivent chacune diminuer de plus que la plus grande dispersion entre répétitions. Examiner aussi le cumul sur les deux pieds, le temps en charge, les impulsions, les pas et l’avance. Un score global en baisse peut masquer une aggravation locale.
 
 ## Mesures et contrôles R29
 

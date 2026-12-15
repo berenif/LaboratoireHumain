@@ -1,6 +1,6 @@
-# État expérimental au 15 décembre 2026
+# État expérimental au 16 décembre 2026
 
-Les essais de marche du 15 décembre utilisent les sources [Équilibre 360° · b9745a2](https://github.com/berenif/LaboratoireHumain/commit/b9745a255073a5271bf64796bbe18d51a4661681), qui incluent le [Duel et le banc à force imposée](https://github.com/berenif/LaboratoireHumain/commit/2f839536715d96df6a24763c022ef8b67d65579d). R26 a rejoint `main` à la [fusion 573a57c](https://github.com/berenif/LaboratoireHumain/commit/573a57c1ea5b75e58bc0afb7752f6f879ec23352). R27 est un diagnostic local. R28 et R29 désignent les candidats étudiés.
+Les premiers essais de marche utilisent les sources [Équilibre 360° · b9745a2](https://github.com/berenif/LaboratoireHumain/commit/b9745a255073a5271bf64796bbe18d51a4661681), qui incluent le [Duel et le banc à force imposée](https://github.com/berenif/LaboratoireHumain/commit/2f839536715d96df6a24763c022ef8b67d65579d). Le [contrôle du freinage](#contrôle-du-freinage) compare cette référence et la commande révisée. R26 a rejoint `main` à la [fusion 573a57c](https://github.com/berenif/LaboratoireHumain/commit/573a57c1ea5b75e58bc0afb7752f6f879ec23352). R27 est un diagnostic local. R28 et R29 désignent les candidats étudiés.
 
 L’[atelier](mujoco/atelier.md) propose **Équilibre 360° · GetUp** à l’ouverture. Ses indicateurs, courbes et images échantillonnées sont des aides à la lecture. Les verdicts des campagnes restent ceux des registres.
 
@@ -8,9 +8,58 @@ L’[atelier](mujoco/atelier.md) propose **Équilibre 360° · GetUp** à l’ou
 
 Le [banc de rattrapage](../scripts/check-balance.mjs) sépare trois résultats. Le mannequin peut rester sur place, déplacer un pied et retrouver deux appuis, ou tomber puis se relever. Une chute suivie d’un relevage reste une chute dans le bilan des pas.
 
+### Station et marche coordonnées
+
+**Station.** Une fois les deux pieds chargés et le corps calme, la commande intègre la différence de charge mesurée sous les pieds. Elle décale légèrement la cible du centre de masse le long de la ligne des appuis pour soulager la jambe la plus sollicitée. Une prise, une poussée ou une perte d’appui interrompt ce transfert. Aucun cycle d’animation ni tirage aléatoire ne décide du changement de côté.
+
+**Marche.** Une poussée presque axiale laisse partir la jambe la moins chargée. Une poussée latérale peut exiger d’ouvrir l’appui du côté du déséquilibre. Les bras répondent au décalage réel des jambes et à sa variation. Le tronc et le bassin tournent en sens opposés. La flexion des bras augmente avec le déséquilibre. Une main déjà levée peut céder au ressort sans être aussitôt rabattue vers la hanche.
+
+**Pose du pied.** Le [contrôleur](../web/mujoco/balance.js) estime le point de capture à partir du mouvement du centre de masse et du moment cinétique. Il tient compte de l’effort appliqué et du pied resté au sol. La courbe de chaque pas sert de guide. Tant que le pied libre est dégagé et qu’il reste plus de 65 ms pour freiner, sa destination peut changer. Le [calcul des couples](../web/mujoco/balance-dynamics.js) adapte aussi la pente du pied à sa vitesse et à la garde prévue avant contact. Les 21 moteurs agissent à 800 Hz. Le mannequin reste libre à la racine.
+
+| Geste dans les [tests de posture](reproduction.md#équilibre-à-360) | Observation |
+|---|---|
+| Station de 2 à 16 s | Le centre de masse balaie 20,47 mm latéralement par rapport au milieu des pieds. Les deux appuis restent au-dessus de 100 N. Aucun pas. |
+| Même poussée vers l’avant de 35 N après 4,5 puis 9 s | Le premier pied qui se dégage change avec la charge. Il s’agit du pied droit puis du gauche. |
+| Poussée de 35 N vers l’avant pendant 5 s | Le poignet droit parcourt 152,2 mm d’avant en arrière par rapport à l’épaule. Les deux bras accompagnent la jambe opposée. |
+| Poussée de 35 N, direction déviée de 40° vers la gauche après 105 ms | Dans les deux simulations, la position du pied gauche déjà en vol est identique avant la déviation. À la première reprise de charge, les positions latérales diffèrent de 115,4 mm. Les deux marches se terminent debout. |
+| Prise de la main gauche haute dès le départ puis traction vers l’arrière à 18 cm/s | La force atteint 23,91 N. La marche se poursuit sous la prise. Les deux appuis se stabilisent après le lâcher. |
+
+**Amplitude sous faible effort.** Les trois essais commencent de face après deux secondes de station. La colonne de droite donne l’avance du centre de masse à la coupure de la poussée au torse. Sous 5 N, la dérive maximale du pied chargé passe de 81,78 à 1,47 mm. Ces mesures décrivent une réponse à la charge. Elles ne constituent pas une validation biomécanique de la marche humaine.
+
+| Poussée de 5 s vers l’avant | Référence `b9745a2` | Nouvelle posture |
+|---|---:|---:|
+| 5 N | 1,022 m | 0,549 m |
+| 15 N | 1,012 m | 0,760 m |
+| 25 N | 1,058 m | 1,086 m |
+
+### Réception et arrêt
+
+La [commande e08a206](https://github.com/berenif/LaboratoireHumain/commit/e08a206b63f75dcbb77cae4efa4c19b9df0e1811) adapte le premier pas au décalage du centre de masse quand la pression nécessaire dépasse le milieu du pied extérieur. En vol, un raccord quintique donne ensemble position, vitesse et accélération horizontales. La vitesse finale tient compte de la rotation de la semelle. La correction cesse au contact ou au lâcher. Le solveur peut reprendre la consigne initiale avant l’unique intégration du pas de temps.
+
+Au freinage, le pied chargé reste au sol tant que sa largeur utile suffit. Après la reprise de charge, un second appui peut partir plus tôt si le point de capture dépasse encore les chevilles. Les essais à 214° et 217° avec lâcher à 4,35 s ont montré pourquoi il faut mesurer le décollage réel. La commande de levée peut précéder la séparation de plusieurs intervalles.
+
+**Résultats de développement sur sol plat.** La [référence coordonnée](https://github.com/berenif/LaboratoireHumain/commit/1fb3f71cf036b05a1762f4e44cfaa78cfd54844a) comprend déjà les bras et le guidage du pied. Le [même observateur](mujoco/mesures.md#glissement-sous-charge-pendant-une-demi-seconde) mesure les 24 paires à 24°, 152°, 168° et leurs miroirs, sous 35 ou 45 N pendant 5 ou 20 s. Trois répétitions donnent une dispersion nulle. Les verdicts physiques sont identiques avec et sans observation.
+
+| Mesure | Référence | Réception révisée |
+|---|---:|---:|
+| Marches continues et arrêts stricts | 24/24 | 24/24 |
+| Glissement médian sur 0,5 s | 19,43 mm | 16,50 mm (−15,1 %) |
+| Moyenne des deux plus grands scores | 34,33 mm | 28,46 mm (−17,1 %) |
+| Distance cumulée moyenne des deux semelles | 438,47 mm | 397,75 mm |
+| Dérive maximale du repère chargé | 44,09 mm | 30,25 mm |
+| Dérive maximale après le lâcher | 15,24 mm | 9,59 mm |
+| Excursion maximale du centre de masse | 16,65 cm | 16,86 cm |
+| Dernier décollage le plus tardif après lâcher | 1,021 s | 1,095 s |
+
+À 152° sous 45 N, la vitesse tangentielle du premier toucher passe de 1,29 à 0,94 m/s. Le glissement des 100 premières ms sous charge passe de 10,73 à 8,58 mm. À 208°, il passe de 9,89 à 7,67 mm, mais le reste du premier appui passe de 20,03 à 20,79 mm. À 168° et 192° sous 35 N pendant 20 s, le cumul des deux pieds entre 250 ms avant le lâcher et 750 ms après passe respectivement de 25,62 à 11,17 mm et de 29,90 à 10,78 mm.
+
+**Limites.** Le pic baisse dans 22 paires. Il augmente de 0,12 mm dans les deux autres (`24/0/45/4000` et `24/0/45/16000`). Dans `152/0/45/4000`, le pic baisse mais le cumul augmente de 0,21 mm. Sur les 24 essais, la durée moyenne en charge, additionnée sur les deux pieds, passe de 24,90 à 25,07 s. Aucun refus du solveur. Les tests suivent le déroulé du pied dans les deux sens de marche. Les gains mesurés ici ont été obtenus sans mémoire tangentielle du contact.
+
+**Validation à poursuivre.** Les [24 essais de réglage](evidence/README.md#réception-et-glissement) ne suffisent pas pour conclure sur les 1 440 directions et conditions de la grille, les 360 lâchers réservés et les 360 poussées longues en miroir. Les [trois comparaisons](reproduction.md#comparer-le-glissement-sous-charge) restent à établir sur cette même révision. Les contrôles historiques ci-dessous concernent d’autres versions.
+
 ### Résultats en manipulation libre
 
-Essais au sol plat à 800 Hz, après deux secondes de station. Les angles partent de l’avant du corps. Les [commandes et critères](reproduction.md#équilibre-à-360) permettent de répéter chaque balayage. Le contrôle de l’arrêt vérifie aussi la dérive du pied chargé et le délai du dernier pas.
+Référence `b9745a2` sur sol plat à 800 Hz, après deux secondes de station. Les angles partent de l’avant du corps. Les [commandes et critères](reproduction.md#équilibre-à-360) permettent de répéter chaque balayage. Le contrôle de l’arrêt vérifie aussi la dérive du pied chargé et le délai du dernier pas.
 
 | Sollicitation | Observation |
 |---|---|
@@ -64,6 +113,35 @@ Le plan initial comparait 35 N pendant 5 s à 45 N pendant 20 s. Les pas tardifs
 
 Les reprises et les rotations sont hors du total de 1 440. Ces mesures décrivent des directions et des instants précis sur sol plat. Elles ne donnent pas une probabilité de réussite sur un geste libre.
 
+### Contrôle du freinage
+
+**Étape intermédiaire [2942724](https://github.com/berenif/LaboratoireHumain/commit/2942724dac261a9c1c7d7ed5c750665f9780ff42).** Les quatre séries de 360 directions donnent 1 440 marches continues sans chute et 1 440 arrêts validés, contre 1 409 arrêts validés avec `b9745a2`. La dérive maximale est de 40,84 mm et le dernier décollage le plus tardif arrive 1,364 s après la coupure. Les mesures de cette section et les [empreintes de cette étape](evidence/README.md#marche-dans-360-directions) précèdent les changements de posture au repos et en marche.
+
+**Plan fixé le 15 décembre, avant réglage.** Partir des refus à 24°, 152° et 168° et des rotations à 359°. Conserver le modèle, les efforts, les 800 Hz et tous les [critères de marche et d’arrêt](mujoco/mesures.md#lire-une-marche-en-mode-360). Refaire les quatre séries de 360 directions à 35 et 45 N pendant 5 et 20 s. Vérifier séparément la progression, la dérive sur l’appui entier, le dernier décollage et le calme final.
+
+Réserver 360 autres essais pour comparer la version initiale et la commande retenue, sans les utiliser pour le réglage. Pour `i` de 0 à 359, prendre la direction relative `i + 0,5` degrés, une poussée de `35 + 5 × (i mod 3)` N, une orientation du corps de `[0, 37, 90, 180][i mod 4]` degrés et une durée de `3 200 + (137 × i mod 800)` intervalles. Chaque essai commence dans un monde neuf après deux secondes de station.
+
+**Trois mécanismes distincts.** Le [contrôle rapide](reproduction.md#rejouer-les-arrêts) croise les trois directions avec les quatre couples force-durée. Les douze marches et les douze arrêts passent. Les valeurs ci-dessous portent sur les essais de 20 s.
+
+| Cas | Référence | Commande révisée | Modification |
+|---|---:|---:|---|
+| 24°, 45 N · dernier décollage après coupure | 2,029 s | 0,933 s | Déclencher le pas de freinage avant de rester en bascule sur les talons. |
+| 152°, 45 N · dérive maximale | 52,45 mm | 33,37 mm | Lever davantage le premier pied quand il recule et s’écarte à la fois. Le contact commence à 197,5 ms au lieu de 177,5 ms. |
+| 168°, 35 N · dérive maximale | 62,44 mm | 16,75 mm | Garder le pied droit chargé et déplacer le gauche quand le point de capture reste entre eux, près du droit. |
+
+**Mouvement au contact.** Reprendre les [quatre essais instrumentés](#contrôle-des-directions-intermédiaires) en suivant le point matériel de chaque contact chargé jusqu’au maximum de dérive. Chaque ligne donne les mêmes valeurs arrondies dans les deux directions. L’appui et la durée de mesure peuvent changer avec la commande.
+
+| Poussée de 20 s | Fenêtre révisée depuis le début de la poussée | Déplacement net au contact, avant → après | Distance cumulée au contact, avant → après |
+|---|---|---:|---:|
+| 45 N à 152° et 208° | 0,1975 à 0,46875 s | 26,03 → 11,11 mm | 32,67 → 32,18 mm |
+| 35 N à 168° et 192° | 19,6925 à 20,11625 s | 21,13 → 9,60 mm | 28,09 → 13,33 mm |
+
+À 152°, le déplacement net diminue fortement, alors que la distance cumulée change de moins de 0,5 mm. Le premier pied bouge encore pendant la réception. À 168°, le pied gauche est déchargé plus tôt. Le [seuil sur le repère du pied](mujoco/mesures.md#dérive-du-pied-et-mouvement-au-contact) reste à 50 mm sur chaque appui entier.
+
+**Rotation du geste.** Sous 45 N pendant 20 s, le [contrôle à quatre orientations](reproduction.md#tourner-le-mannequin-et-la-poussée-ensemble) donne huit marches et huit arrêts validés. Aux orientations 0°, 37°, 90° et 180°, les instants coïncident au pas de 1,25 ms pour une même direction relative. Le premier décollage est à 58,75 ms. À 1°, le deuxième est à 391,25 ms et le dernier à 901,25 ms après la coupure. À 359°, ces deux délais sont de 396,25 et 941,25 ms. La rotation commune et la réflexion gauche-droite sont deux contrôles différents.
+
+**Repartir après GetUp.** À 94°, la référence compte une seconde chute pendant la remise en appui. La commande révisée retrouve la station en un seul relevage comptabilisé. GetUp conserve deux tentatives internes avant de rendre la commande. Le [test de reprise](reproduction.md#repartir-et-prolonger-une-marche) vérifie ensuite huit directions de marche à partir de cette chute et huit autres couples chute-marche. Dans ces 16 enchaînements, les 16 marches sont continues, les 16 arrêts sont validés et aucune seconde chute ne survient. La poussée suivante commence après le retour au calme. Ces essais ne mesurent pas la réponse à une perturbation pendant le relevage.
+
 ### Journal des essais
 
 | Étape | Observation | Décision |
@@ -91,6 +169,12 @@ Les reprises et les rotations sont hors du total de 1 440. Ces mesures décriven
 | Reprise après une chute | Une station calme après GetUp peut encore laisser les pieds écartés de 39 cm. Dans huit enchaînements, les huit poussées suivantes provoquent alors une deuxième chute. | Garder le pied le plus chargé comme appui pour rapprocher l’autre. Rejouer les huit enchaînements et garder ce cas dans les tests. |
 | Réception du premier pas | Après 150 ms de poussée à 100 N, 13 directions sur 360 dépassent les limites d’arrêt malgré une fin debout. | Avancer le départ du second pied quand le point de capture dépasse l’appui chargé de 2,5 cm vers l’avant ou de 3 cm vers l’arrière. Les 360 arrêts passent avec les mêmes critères. |
 | Contrôle du 15 décembre | Les [quatre séries à 1°](#contrôle-des-directions-intermédiaires) révèlent 20 dérives et 11 décollages tardifs. À 359°, tourner ensemble le corps et la force change le verdict sans changer le premier pied. | Conserver les seuils. Examiner séparément le premier transfert, l’appui au lâcher et le rapprochement. Comparer les charges dès le deuxième pas en tournant la scène. |
+| Origine de l’écart en rotation | À 359° sous 45 N, une rotation commune de 90° change les commandes dès le tout premier intervalle de préparation. La première différence de charge de plus de 0,001 N apparaît à l’indice 165. L’écart atteint 3,67 N au premier intervalle de poussée. | Pendant les 380 premières ms, projeter la correction de cheville et l’inclinaison de hanche dans les axes de départ du mannequin. Garder la préparation de face et les sources historiques de R26 intactes. |
+| Freinage près des talons | À 24° après 5 s sous 45 N, le transfert commence 1,244 s après la coupure. Après 20 s, le point de capture reste en arrière, un pas de rattrapage part à 1,229 s et le rapprochement à 2,029 s. | Déclencher plus tôt le rattrapage vers l’arrière. Comparer les lâchers à différentes phases avec la même limite de 1,5 s. |
+| Première réception en reculant | À 152° sous 45 N, le premier pied touche le sol à 177,5 ms, alors que sa course horizontale est encore rapide. Réduire la portée de 10 % dans l’axe laisse trois dépassements sur douze directions. | Vérifier ensemble la hauteur du pied libre et la dérive au contact. Une pose plus large aide sous 45 N mais laisse un dépassement à 43 N dans les essais intermédiaires. |
+| Choix du pied au lâcher | Sur 230 coupures à 35 et 45 N avec un premier pas élargi, une commande plus précoce vers l’avant réduit la dérive mais provoque deux chutes, à 126° et 130°. Le pied que le contrôleur veut soulever porte alors l’essentiel du poids. | Écarter cette variante. Quand le point de capture reste à l’intérieur des appuis, essayer de conserver le pied chargé comme porteur et corriger avec le pied opposé. |
+| Garde du pied en reculant | Lever davantage le pied sur tout le secteur arrière réduit la dérive à 152°. Mais à 180° sur la première seconde, la dérive maximale passe de 16 à 29 mm. | Proportionner la garde supplémentaire à la plus petite des composantes de recul et d’écartement. À 180°, la garde reste alors inchangée. |
+| Rechute à 94° | Après le retour de GetUp, le transfert dépasse sa cible de quelques millimètres. Au bout de 1,3 s, la commande annule le transfert puis tente dans le même intervalle de lever le pied qui porte environ 360 N. Le simple retour au centre évite la rechute, mais la poussée suivante fait tomber le mannequin. | Si le point de capture reste entre la cible et l’appui chargé, rapprocher l’autre pied. En cas d’abandon, rétablir aussi la cible centrale et remettre à zéro le délai avant un nouveau pas. Vérifier la marche suivante dans le même monde. |
 
 Ces observations de développement ne modifient aucun verdict historique. Les essais à cible de main identique peuvent exercer des forces différentes. Les essais de poussée utilisent la même force prescrite.
 

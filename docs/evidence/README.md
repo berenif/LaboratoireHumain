@@ -1,4 +1,19 @@
 # Registre des preuves
+## Réception et glissement
+
+Les [résultats de développement](../status.md#réception-et-arrêt) du 16 décembre 2026 comparent la [posture initiale instrumentée](https://github.com/berenif/LaboratoireHumain/commit/4faae61ffc74e9725ff9f96ba72349862dc15ea0) et la [réception révisée](https://github.com/berenif/LaboratoireHumain/commit/e08a206b63f75dcbb77cae4efa4c19b9df0e1811). Les deux paquets ont été construits séparément sous Windows x64, Node 26.15.0, MuJoCo WASM 3.17.0, à 800 Hz. L’ordre des [24 entrées](../../scripts/balance-cases.mjs) est fixé par `--series=development`. Les fichiers JSON Lines emploient UTF-8 et LF avec saut final.
+
+| Fichier dans le dossier `paired` de l’archive de travail `LaboratoireHumain-checks.zip` | SHA-256 |
+|---|---|
+| `development-inputs.jsonl` | `f402c87ef9dee0becfcdc3962b8c0879315075f2bb8317c608c342f79f1eacce` |
+| `development-a.jsonl` | `c48c908bfb2b07b518c8cad02ed97724fe085f5fb8a09458bf94167ebd79a337` |
+| `development-a-slip.jsonl` | `ba5039414c2f5ee179bbb983bc475108a3ef2df7dd200ab415bf7076fee2d397` |
+| `development-b.jsonl` | `5a03afc7399e167e6f10fc8b70e641434677af3f45384b13023435e337087d0e` |
+| `development-b-slip.jsonl` | `9539549a6622266108ac10add41ab36afe255bd0e468475ab9a63c738ad2e705` |
+
+L’archive est livrée séparément du dépôt. `manifest.json` donne les versions, les empreintes des commandes, du modèle, des ressources et des répétitions. Les traces sélectionnées de `development-traces` gardent les deux simulations à 800 Hz. Pour les reconstituer, utiliser les [commandes de comparaison](../reproduction.md#comparer-le-glissement-sous-charge).
+
+Les essais intermédiaires sont conservés à part. Sur la grille, la référence coordonnée donne 1 428 arrêts stricts. Le premier essai de réception (`pilot132`) donne 1 400 marches continues et 1 414 arrêts stricts, dont 26 chutes parmi les refus. Le second (`pilot213`) est incomplet. Aucun de ces deux essais ne valide la révision publiée.
 
 ## Marche dans 360 directions
 
@@ -12,6 +27,15 @@ Le 15 décembre 2026, les [quatre séries de marche](../status.md#contrôle-des-
 | 45 N pendant 20 s | `aeca337267623dea1e193b8a8663a1b152364c54b7dad777afa10853df3625e7` |
 
 Utiliser la [commande de reproduction](../reproduction.md#vérifier-le-freinage-à-deux-angles) avec les 360 angles. Pour chaque série, concaténer dans l’ordre de 0° à 359° les résultats individuels de `simulate` sérialisés par `JSON.stringify` en UTF-8, avec un saut de ligne LF après chacun, dernier compris. La sortie en ligne de commande de `check-balance.mjs` ajoute des champs. Ces empreintes portent sur les résultats par essai et excluent les états intermédiaires. Leur vérification nécessite un nouveau calcul distinct de `npm run docs:check`.
+
+Le [banc de freinage](../reproduction.md#rejouer-les-arrêts) conserve cette définition. Les empreintes suivantes viennent de `--series=grid` avec le même moteur et la même version de Node. Elles permettent de distinguer la [correction du freinage](../status.md#contrôle-du-freinage) et le travail sur la posture.
+
+| Poussée au torse | Freinage intermédiaire [2942724](https://github.com/berenif/LaboratoireHumain/commit/2942724dac261a9c1c7d7ed5c750665f9780ff42) |
+|---|---|
+| 35 N pendant 5 s | `c71d76288813e946b61932904b900d58aefc518a0d2e2a3f555eb55a64292991` |
+| 35 N pendant 20 s | `814e02d763135d543bde7f74a1077bf1fefffb8c1f69ec7c71eb5b312a57cf1d` |
+| 45 N pendant 5 s | `9205d18ef3f8b8d2a95701216174dc8ad9ce78746cd188b5cb598d83b4f69664` |
+| 45 N pendant 20 s | `cf90c0bfda2c52fe9d5d6f4f43bb0e89f113b5847c023a2b01c6418bbab18af2` |
 
 ## Vérifier les résultats de décembre
 
