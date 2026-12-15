@@ -48,6 +48,23 @@ test('La diagonale arrière droite fonctionne aussi en tournant le mannequin de 
   assert.equal(diagonal.steps[0].foot,7);
 });
 
+test('Tourner ensemble le corps et la poussée conserve les deux premiers appuis',()=>{
+  const event=push(359,45,.75);
+  const [reference]=simulate(lab,[event]);
+  const [rotated]=simulate(lab,[event],90);
+  for(const r of [reference,rotated]){
+    standing(r);
+    assert(r.steps.length>=2&&r.steps[1].lift<event.seconds);
+  }
+  for(const i of [0,1]){
+    const a=reference.steps[i],b=rotated.steps[i];
+    assert.equal(b.foot,a.foot);
+    assert.equal(b.lift,a.lift);
+    assert.equal(b.touch,a.touch);
+    assert(Math.abs(b.advance-a.advance)<1e-6);
+  }
+});
+
 test('Si la poussée dure encore à la réception, le second pied prend le relais',()=>{
   const [r]=simulate(lab,[push(180,100,.2)]);
   standing(r);
@@ -89,6 +106,17 @@ test('Une poussée maintenue jusqu’à la chute interrompt la marche et permet 
   assert.equal(r.rises,1);
 });
 
+test('À 94°, stabiliser le transfert après GetUp sans rechute puis repartir',()=>{
+  const [down,next]=simulate(lab,[push(94,120,.4),push(135,35,4.5)]);
+  assert(down.fall&&down.getup&&down.steady);
+  assert.equal(down.falls,1);
+  assert.equal(down.rises,1);
+  standing(next);
+  assert(next.walking.continuous);
+  assert.equal(next.falls,1);
+  assert.equal(next.rises,1);
+});
+
 test('Après GetUp, rapprocher les pieds pour pouvoir marcher de nouveau',()=>{
   const [walk,catching,down,resumed,drag]=simulate(lab,[
     push(0,35,5),push(90),push(180,120,.4),push(315,25,4),
@@ -106,6 +134,10 @@ test('Après GetUp, rapprocher les pieds pour pouvoir marcher de nouveau',()=>{
 for(const [gesture,event] of [
   ['Poussée diagonale arrière',push(135,35,5)],
   ['Poussée soutenue en reculant',push(150,45,12)],
+  ['Réception du premier pas en diagonale',push(152,45,5)],
+  ['Pied déjà en charge au lâcher',push(168,35,20)],
+  ['Freinage près des talons',push(24,45,20)],
+  ['Lâcher en cours de transfert',push(126,45,4.35)],
   ['Traction prolongée de la main vers l’avant',{degrees:0,speed:.18,seconds:12,body:16}],
   ['Traction latérale du torse',{degrees:270,speed:.18,seconds:6,body:1}],
   ['Traction diagonale sans dérive du torse',{degrees:45,speed:.18,seconds:20,body:1}],

@@ -45,13 +45,19 @@ function begin(a,ref,id,delta,duration,phase){
 
 // Prévoir la dérive pendant le vol du pied libre autour de l'appui restant.
 // La prise à ressort et une impulsion brève n'ont pas la même persistance.
-function catchStep(a,ref,p){
+function catchStep(a,ref,p,brake){
   const {feet,axis,left,lat,world,xi,beta,omega,width}=ref;
   // Pour une traction presque axiale, avancer du côté de la main sollicitée
   // limite le couple de lacet et évite de toujours privilégier le pied gauche.
   const hand=p.grab?.body;
   const preferred=hand===13 ? -1 : hand===16 ? 1 : a.last===10 ? -1 : 1;
-  const sign=Math.abs(lat)>.004 ? Math.sign(lat) : preferred;
+  let sign=Math.abs(lat)>.004 ? Math.sign(lat) : preferred;
+  // Au freinage en reculant, le point de capture peut rester entre les
+  // pieds, juste à l’intérieur du pied chargé. Le garder au sol et avancer
+  // l’autre évite de basculer brutalement sur le pied presque déchargé.
+  const margin=.5*width-Math.abs(lat);
+  if(brake&&dot(ref.e,axis)>.03&&margin>0&&margin<.06&&p.reactions.normalLoads[sign>0?10:7]>180)
+    sign=-sign;
   const id=sign>0?10:7,start=feet[id],stance=feet[17-id];
   const duration=p.grab ? .215 : .195;
   const pred=add(xi,beta,p.push ? .30 : 1.65);
@@ -159,11 +165,19 @@ function regroup(p,a,ref){
   if(!a.returning)return;
   const lead=a.last,trail=17-lead;
   ref.target=add(feet[lead],world(0,-side(lead)*.045));
-  if(length(diff(xi,ref.target))<.013&&loads[lead]>160){
+  // Après GetUp, des pieds décalés peuvent faire passer le point de capture
+  // juste au-delà de la cible. S’il est entre la cible et le pied porteur
+  // et que celui-ci a pris la charge, rapprocher le pied libre.
+  const gap=diff(xi,ref.target),towardLead=side(lead)*dot(gap,left);
+  const loaded=loads[lead]>250&&towardLead>0&&towardLead<.025&&Math.abs(dot(gap,ref.axis))<.020;
+  if(loaded||length(gap)<.013&&loads[lead]>160){
     const move=add(diff(feet[lead],feet[trail]),left,-side(lead)*.18);
     begin(a,ref,trail,move,.23,'Rapprochement');
   }else if(time-a.returning>1.3){
     a.returning=null;a.returned=true;a.landing=time;
+    // Annuler aussi la consigne et le délai déjà calculés pour cet intervalle.
+    // Sinon le rattrapage peut lever le porteur au moment de l’abandon.
+    ref.target=ref.neutral;ref.age=0;
   }
 }
 
@@ -276,6 +290,9 @@ function walk(p,a,ref){
       movement=add(movement,axis,offset-clamp(offset,-limit,limit));
     }
     begin(a,ref,id,movement,timing,'Marche');
+    // Un premier pas en diagonale arrière peut toucher avant que le pied
+    // ait ralenti. Ajouter de la garde là où recul et écartement se combinent.
+    if(first)a.swing.delta[2]+=.075*excess*Math.min(Math.max(-x,0),Math.abs(y));
     motion.next=stance;
     motion.count++;
     motion.since=time;
@@ -299,6 +316,31 @@ export class Balance extends Recovery{
     this.state.falls=this.falls??0;
     this.state.rises=this.rises??0;
   }
+  // Pendant les 380 premières ms, le maintien hérité exprime les corrections
+  // de cheville et de hanche dans les axes du monde. Les projeter dans le
+  // repère de départ avant saturation, sans modifier la commande historique.
+  settle(){
+    const {p}=this,{data:d}=p;
+    const axis=this.memory.initialAxis??=unit(d.xmat[9],d.xmat[12]);
+    super.control();
+    if(axis[0]===1&&axis[1]===0)return;
+    const {com,velocity,support,saturated}=p.balance;
+    const feedback=add(diff(com,support).map(x=>200*x),velocity,80);
+    const left=[-axis[1],axis[0]];
+    const pitch=dot(feedback,axis)-feedback[0];
+    const roll=(feedback[1]-dot(feedback,left))/Math.sqrt(.8);
+    const lean=10*((axis[0]-1)*d.xmat[11]+axis[1]*d.xmat[14]);
+    saturated.length=0;
+    for(const {a,name,gear} of p.joints){
+      const u=p.command[a];
+      if(name.endsWith('ankle_y'))u.requested+=pitch;
+      if(name.endsWith('ankle_x'))u.requested+=roll;
+      if(name.endsWith('hip_y'))u.requested+=lean;
+      u.applied=clamp(u.requested,-gear,gear);
+      d.ctrl[a]=u.applied/gear;
+      if(u.applied!==u.requested)saturated.push(name);
+    }
+  }
   fallen(c,v,mid){
     const {p,options,memory:a}=this;
     if(!p.fallen)this.falls++;
@@ -319,7 +361,7 @@ export class Balance extends Recovery{
     if(d.time<.38){
       this.memory.touched ||= weight>20;
       this.memory.disturbed ||= !!(p.push||p.grab);
-      if(!this.memory.disturbed)return super.control();
+      if(!this.memory.disturbed)return this.settle();
     }
     const c=vec(d.subtree_com,3),v=vec(d.subtree_linvel,3);
     const feet={7:origin(p,7),10:origin(p,10)};
@@ -359,12 +401,13 @@ export class Balance extends Recovery{
     }
     const need=p.grab&&a.gripped?length(ref.threat)>.18:ref.risk>1;
     const brake=a.brake!=null&&d.time-a.brake<1.55;
-    // Au freinage il reste moins de marge derrière le talon que vers les orteils.
+    // Garder une marge avant la bascule sur les talons ou la saturation
+    // des chevilles en appui sur l’avant des pieds.
     const along=dot(ref.e,ref.axis);
-    const brakeRisk=Math.hypot(along/(along<0 ? .070 : .085),dot(ref.e,ref.left)/(.5*ref.width+.012));
+    const brakeRisk=Math.hypot(along/.060,dot(ref.e,ref.left)/(.5*ref.width+.012));
     const due=brake ? ref.age>.12&&brakeRisk>1 : ref.age>.38&&need;
     if(!walking&&!a.swing&&!a.returning&&d.time>.79&&due&&weight>80){
-      catchStep(a,ref,p);
+      catchStep(a,ref,p,brake);
       a.brake=undefined;
     }
     if(!walking){
