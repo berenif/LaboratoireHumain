@@ -6,6 +6,12 @@ Une prise contient au plus **2 400 images**. L’historique retient des images e
 
 Les repères temporels signalent la première **image observée** après un changement. Une séparation exige une garde positive et une charge inférieure à 1 N sur le même pied. « Charge » signale le passage à 3 N ou plus. Les transitions entre deux images peuvent échapper à la prise. Pour mesurer la durée d’un vol, certifier une réception ou étudier une saturation brève, utiliser les [journaux par intervalle](mesures.md) et les [lecteurs de référence](../reproduction.md).
 
+## Suivre une chute en mode 360°
+
+Dans le CSV de l’atelier, le mode `omni` désigne **Équilibre 360° · GetUp**. Repérer le premier passage de `chute_signalee` à 1, puis lire `phase`, `gauche_N` et `droite_N` jusqu’à la fin. Le signal peut revenir à 0 après le relevage. La dernière ligne seule peut donc masquer une chute. Pour une marche longue, vérifier que le début de l’effort figure encore dans la fenêtre enregistrée.
+
+Le [banc à 800 Hz](mesures.md#lire-une-marche-en-mode-360) compte séparément le pas, la marche continue et l’arrêt. Ses champs `walking.continuous` et `stop.ok` figurent dans les résultats JSON du banc. Le CSV de l’atelier conserve les images observées.
+
 ## Export du Duel
 
 Le [lien de relecture](duel.md#retrouver-la-même-manche) enregistre la main, la distance et l’instant du lâcher pour reconstruire une manche. Les exports CSV conservent les valeurs mesurées pendant cette exécution.
@@ -24,8 +30,8 @@ Le CSV du Duel utilise le point-virgule et la virgule décimale. Les [synthèses
 
 ## Deux horloges
 
-- `temps_s` indique l’heure du moteur à la pose affichée. GetUp conserve l’heure de son entrée connue. Pour juxtaposer deux prises qui ont des origines différentes, comparer leurs temps écoulés depuis un même événement.
-- `reaction_s` indique le début du dernier intervalle résolu. À 800 Hz, il précède la pose affichée de 1,25 ms. Pendant la chute passive de GetUp, l’écart est de 5 ms. Les informations sans observation disponible restent vides.
+- `temps_s` indique l’heure du moteur à la pose affichée. Le scénario **GetUp · Départ connu** conserve l’heure de son entrée enregistrée. Pour juxtaposer deux prises qui ont des origines différentes, comparer leurs temps écoulés depuis un même événement.
+- `reaction_s` indique le début du dernier intervalle résolu. À 800 Hz, il précède la pose affichée de 1,25 ms, y compris pendant un relevage en mode 360°. Pendant la chute passive du scénario **GetUp · Départ connu**, l’écart est de 5 ms. Les informations sans observation disponible restent vides.
 
 ## Dictionnaire des mesures
 
@@ -43,13 +49,13 @@ Le monde suit les axes du [modèle biomécanique](biomecanique.md). Dans la pose
 | Stratégie | Phase, décision, porteur visé et signal de chute décrivent les sorties du contrôleur. Un indicateur de chute nul signifie qu’aucune chute n’a été signalée par cette voie. Certains modes, dont Passif, n’émettent pas ce signal. |
 | Prédiction | Sous traction, R29 fournit sa marge de pression estimée à 100 ms et sa réserve sagittale approchée. Les valeurs dépendent d’hypothèses de hauteur et de pression constantes. Leur signe ne garantit ni chute ni récupération. Voir les [limites de R29](r29.md). |
 
-GetUp et sa continuation SLOW livrent les normales du dernier sous-pas avec la cinématique actualisée. Le cycle ne fournit pas les points et les bases de contact de cette résolution. L’observateur laisse donc le centre de pression, le contour, les flèches de réaction et la marge vides. Dans ce cas, la DCM, la garde et le compteur de contacts utilisent la cinématique actualisée.
+Le scénario **GetUp · Départ connu** et sa continuation SLOW livrent les normales du dernier sous-pas avec la cinématique actualisée. Le cycle ne fournit pas les points et les bases de contact de cette résolution. L’observateur laisse donc le centre de pression, le contour, les flèches de réaction et la marge vides. Dans ce cas, la DCM, la garde et le compteur de contacts utilisent la cinématique actualisée.
 
 ## Intégration dans le navigateur
 
 Le [module d’enregistrement](../../web/mujoco/recorder.js) fournit une classe `Recorder` par prise. Un nouveau départ explicite crée une nouvelle instance. Les tableaux de la pose sont des copies détachées du tas WASM. Traiter les images en lecture seule.
 
-1. Sur le dernier sous-pas à afficher, appeler `recovery.step(() => rec.inspect(physics))`. En Passif ou Équilibre, appeler `rec.inspect(physics)` après `physics.step()` et avant `physics.forward()`. La lecture précède tout changement d’index des contacts. Le chemin GetUp conserve son propre intégrateur et omet cette inspection.
+1. Sur le dernier sous-pas à afficher, appeler `recovery.step(() => rec.inspect(physics))`, y compris en mode 360°. En Passif ou Équilibre simple, appeler `rec.inspect(physics)` après `physics.step()` et avant `physics.forward()`. La lecture précède tout changement d’index des contacts. Le scénario **GetUp · Départ connu** et sa continuation conservent leur propre intégrateur et omettent cette inspection.
 2. Après rafraîchissement cinématique, appeler `rec.capture(physics, mode, recovery, getup)`. Ce retour est l’image courante. Une nouvelle capture au même instant remplace la précédente. Les caches de vitesse du sous-arbre sont calculés par `mj_subtreeVel` sans intégration.
 3. Lire `rec.frames`, `rec.markers` et `rec.truncated` pour afficher la fenêtre. `rec.at(t)` utilise une recherche binaire, retourne le premier ou le dernier échantillon hors fenêtre et renvoie `null` si la prise est vide. Avant de superposer deux prises, vérifier que les deux couvrent bien l’instant comparé.
 4. `rec.csv()` produit un CSV UTF-8 avec marque d’ordre des octets, séparateur point-virgule et virgule décimale. Les champs `qpos_0` à `qpos_27` et `qvel_0` à `qvel_26` suivent l’ordre natif MuJoCo. La racine utilise trois coordonnées en mètres, un quaternion w, x, y, z, trois vitesses linéaires et trois vitesses angulaires. Les 21 pivots utilisent des radians et des radians par seconde. L’export ne contient pas la mémoire complète du contrôleur ni les 233 composantes d’un point de reprise.

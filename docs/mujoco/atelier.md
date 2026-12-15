@@ -18,11 +18,15 @@ Une nouvelle réinitialisation remplace la référence précédente. Exporter le
 
 En **Équilibre 360° · GetUp**, attendre deux secondes puis essayer **100 N pendant 100 ms** au torse. La liste propose les quatre axes horizontaux et leurs diagonales. Une prise à la souris ou au doigt permet aussi de solliciter un membre entre ces directions. Dans **Couches**, suivre le centre de masse et les appuis. Quand un pied a freiné le déplacement, le mannequin peut rapprocher l’autre pour préparer la sollicitation suivante.
 
-Pour faire marcher le mannequin, choisir le torse et **25 N**. Garder **Maintenir la poussée** enfoncé, puis relâcher le bouton. Le réglage de durée ne concerne que **Appliquer la poussée**.
+Pour faire marcher le mannequin, choisir le torse et **25 N**. Garder **Maintenir la poussée** enfoncé, puis relâcher le bouton. Au clavier, placer le focus sur ce bouton et maintenir **Espace** ou **Entrée**. **Échap** coupe la poussée maintenue. Le réglage de durée ne concerne que **Appliquer la poussée**.
 
 On peut aussi saisir une main ou le torse et tirer horizontalement. À partir de 8 cm dans la scène, garder le pointeur décalé fait avancer la cible du ressort à 18 cm/s, même au bord de l’écran. Le mannequin alterne les appuis pour suivre le geste. Au lâcher, il freine le pied libre et peut encore poser un pied pour stabiliser sa posture. Les tractions programmées conservent leur distance fixe.
 
-Une poussée plus forte peut provoquer une chute. Laisser tourner la simulation et relâcher toute prise. Le mannequin attend la fin du choc, tente de se relever et revient au contrôle de l’équilibre. Il peut échouer et recommencer. Le scénario séparé **GetUp · Départ connu** restaure toujours son entrée enregistrée. Les [essais par direction](../status.md#équilibre-à-360-et-relevage) précisent la portée des observations.
+Pour observer un relevage, essayer **Arrière droite**, **120 N** et **400 ms**, puis **Appliquer la poussée**. Laisser tourner la simulation et relâcher toute prise ou poussée maintenue. Suivre la phase **GetUp · relevage**, puis le retour en **Station**. Le mannequin part de sa pose au sol et peut avoir besoin de plusieurs tentatives. Le scénario séparé **GetUp · Départ connu** restaure son entrée enregistrée.
+
+Si l’atelier indique **Relevage indisponible**, utiliser le site en HTTPS ou le [serveur local](../../README.md#essayer-en-local), puis réinitialiser avec R pour relancer la vérification des ressources au premier mouvement. Le maintien de l’équilibre reste disponible.
+
+Une fin debout peut cacher un dernier pas tardif ou une chute suivie d’un relevage. Pour retrouver la chronologie, [lire le CSV](enregistrement.md#suivre-une-chute-en-mode-360). Pour qualifier une marche et son arrêt, consulter les [mesures par direction](../status.md#contrôle-des-directions-intermédiaires).
 
 ## Duel d’équilibre
 

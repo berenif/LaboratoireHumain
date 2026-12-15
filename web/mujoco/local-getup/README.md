@@ -2,7 +2,9 @@
 
 ## Refaire le scénario à entrée connue
 
-Depuis la racine du dépôt, suivre le [démarrage](../../../README.md#essayer-en-local), puis sélectionner **Essai GetUp**. Cette action ouvre un essai à partir de l’état connu, avec une chute passive de 2 s, le suivi SLOW pendant 8,5 s et une observation de 3,75 s. Après un maintien observé, **Continuer SLOW** poursuit le même état. Les [horloges et contrôles](../../../docs/mujoco/architecture.md#chemin-getup-et-slow) diffèrent de ceux de R26.
+Après le [démarrage](../../../README.md#essayer-en-local), revenir au début avec R si nécessaire. Ouvrir **Scénarios** (S) et choisir **GetUp · Départ connu**. Le scénario restaure une entrée enregistrée, avec une chute passive de 2 s, le suivi SLOW pendant 8,5 s et une observation de 3,75 s. Après un maintien observé, **Continuer SLOW** poursuit le même état. Voir les [horloges et contrôles](../../../docs/mujoco/architecture.md#chemin-getup-et-slow).
+
+Pour repartir de la chute que vous venez de provoquer, rester en [Équilibre 360° · GetUp](../../../docs/mujoco/atelier.md#rattrapage-dans-toutes-les-directions). Relâcher la prise ou la poussée maintenue et laisser la simulation avancer sans réinitialiser.
 
 Le paquet utilise [l’entrée WEAK](../../proofs/getup-weak-seed10/weak-final.json), [la référence mesurée](../../proofs/getup-continuous-slow/reference.json) et les poids étudiant. La référence provient d’un cycle WEAK en échec. La commande en temps réel suit les cibles par des couples articulaires. L’échec d’origine reste au dossier. Voir les [empreintes et crédits](../../../docs/evidence/README.md) et le [détail de reconstruction](#reconstructing-the-local-scenario-from-the-git-backup).
 

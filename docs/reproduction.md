@@ -17,37 +17,54 @@ Le contrôle portable inclut la construction, les empreintes des fichiers, la pa
 
 ### Équilibre à 360°
 
-Après la construction, lancer les tests puis le [banc de rattrapage](../scripts/check-balance.mjs). Le contrôle portable inclut déjà les tests de l’équilibre et du relevage. L’appel avec `--yaw=37` tourne le corps de 37° avant le départ et balaie les 360 directions à un degré d’intervalle.
+Après `npm run build`, lancer `npm run test:balance` pour les tests de marche et de relevage. Ils sont déjà inclus dans `npm run test:portable`. Le [banc de rattrapage](../scripts/check-balance.mjs) produit une ligne JSON par essai. **Une commande qui se termine sans erreur peut contenir des chutes et des arrêts refusés.** Lire les [critères de marche et d’arrêt](mujoco/mesures.md#lire-une-marche-en-mode-360) avant de compter les succès.
+
+Sans option, le banc teste cinq gestes dans huit directions, soit 40 essais. Les angles augmentent de l’avant vers la gauche du mannequin. `--degrees` fixe le pas angulaire, en degrés. `--yaw=37` tourne le mannequin et la sollicitation de 37° avant le départ. `--baseline` remplace le contrôleur 360° par R29.
+
+| Sollicitation | Options à ajouter à `node scripts/check-balance.mjs` |
+|---|---|
+| 15 N au torse pendant 150 ms, 72 directions | `--only=mild --degrees=5` |
+| 100 N pendant 100 ms, mannequin tourné, 360 directions | `--only=push --degrees=1 --yaw=37` |
+| 100 N pendant 150 ou 200 ms | `--only=push --seconds=.15 --degrees=1` puis remplacer `.15` par `.2` |
+| 120 N pendant 400 ms, puis relevage | `--only=fall --degrees=1` |
+| Cible fixe à 33 ou 50 cm après une montée de 0,5 s | `--only=pull --degrees=1` ou `--only=strong --degrees=1`. Refaire avec `--hand=right` pour la main droite. |
+| Marche sous 35 N pendant 5 s | `--only=walk --degrees=1` |
+| Marche sous 45 N pendant 20 s | `--only=walk --newtons=45 --seconds=20 --degrees=10` pour les 36 angles initiaux. Passer à `--degrees=1` pour les 360 angles. |
+| Poussée maintenue jusqu’à la chute, huit directions | `--only=walk --newtons=120 --seconds=4.5` |
+| Cible à 18 cm/s pendant 6 s | `--only=drag --degrees=1` pour la main gauche. Refaire avec `--hand=right` puis avec `--body=torso`. |
+
+Chaque essai commence par deux secondes de station. Le banc contrôle les efforts externes, les limites des commandes, la continuité de la pose et l’identité du monde. L’observation se poursuit quatre secondes après la coupure. Si GetUp est intervenu, elle peut durer jusqu’à 30 s après la coupure pour obtenir une seconde de calme. Le champ `stop.timeToQuiet` mesure le délai jusqu’au début de la dernière période calme. Il vaut `null` si celle-ci dure moins d’une seconde.
+
+#### Vérifier le freinage à deux angles
+
+Ces huit essais reprennent les [comparaisons de force et de durée](status.md#contrôle-des-directions-intermédiaires). À 45 N pendant 20 s, examiner `lastLift` à 24° et `maxDrift` à 152°. Les durées sont en secondes et les distances en mètres. Pour refaire les quatre séries complètes, remplacer `[24, 152]` par `Array.from({length:360}, (_, i) => i)`.
 
 ```sh
-npm run test:balance
-node scripts/check-balance.mjs
-node scripts/check-balance.mjs --baseline
-node scripts/check-balance.mjs --only=push --degrees=1 --yaw=37
-node scripts/check-balance.mjs --only=push --seconds=.15 --degrees=1
-node scripts/check-balance.mjs --only=push --seconds=.2 --degrees=1
-node scripts/check-balance.mjs --only=fall --degrees=1
-node scripts/check-balance.mjs --only=walk
-node scripts/check-balance.mjs --only=walk --newtons=25 --seconds=20 --degrees=10
-node scripts/check-balance.mjs --only=walk --newtons=45 --seconds=20 --degrees=10
-node scripts/check-balance.mjs --only=walk --newtons=120 --seconds=4.5
-node scripts/check-balance.mjs --only=walk --degrees=1
-node scripts/check-balance.mjs --only=drag
-node scripts/check-balance.mjs --only=drag --body=torso
-node scripts/check-balance.mjs --only=drag --hand=right --seconds=12
+node --input-type=module -e "
+import { balanceLab, simulate } from './scripts/check-balance.mjs'
+import { createHash } from 'node:crypto'
+const lab = await balanceLab()
+const angles = [24, 152]
+for (const [newtons, seconds] of [[35, 5], [35, 20], [45, 5], [45, 20]]) {
+  const hash = createHash('sha256')
+  let marches = 0, arrets = 0, chutes = 0, relevages = 0, calmes = 0
+  for (const degrees of angles) {
+    const [r] = simulate(lab, [{degrees, newtons, seconds, sustained:true}])
+    hash.update(JSON.stringify(r) + '\n')
+    marches += Number(r.walking.continuous)
+    arrets += Number(r.stop.ok)
+    chutes += Number(r.fall)
+    relevages += Number(r.getup)
+    calmes += Number(r.steady)
+    if (r.walking.continuous && r.stop.ok) continue
+    console.log(degrees, r.stop)
+  }
+  console.log({newtons, seconds, marches, arrets, chutes, relevages, calmes,
+    sha256:hash.digest('hex')})
+}"
 ```
 
-Le [test de reprise](../tests/balance.test.mjs) utilise `simulate` pour enchaîner des sollicitations sans réinitialiser le monde. Pour les séries d’une minute, fixer `seconds` à 60 et répéter les poussées à 0°, 66°, 135°, 180° et 270°. Les tractions utilisent 0°, 45°, 95°, 180° et 300°. Pour les balayages des mains et du torse, ajouter `--degrees=1` aux commandes de traction.
-
-Le banc émet une ligne JSON par essai. Les angles partent de l’avant du mannequin et augmentent vers sa gauche. Les poussées au torse sont faibles (`mild`), modérées (`push`) ou destinées à provoquer une chute (`fall`). Les tractions visent une course de cible de 33 cm (`pull`) ou 50 cm (`strong`). Ajouter `--hand=right` pour la main droite. Le paramètre `--baseline` sélectionne R29.
-
-Un pas mesuré exige 50 ms de garde à 8 mm, au moins 30 mm de déplacement en vol et une reprise de charge supérieure à 30 N pendant 50 ms. Le champ `headingStep` exige aussi 20 mm dans le sens de la sollicitation, à 45° près. Le champ `steady` exige une seconde de station calme sur les deux pieds. Lire `fall` et `getup` avec ce dernier champ pour distinguer le rattrapage du relevage. À chaque intégration, le banc vérifie les efforts externes, les limites des commandes, la continuité de la pose et l’identité du monde.
-
-Les essais prolongés se lancent séparément. `walk` applique 35 N au torse pendant 5 s. `drag` déplace une cible à 18 cm/s pendant 6 s. L’option `--seconds` modifie cette durée. Pour `walk` et `push`, ajuster aussi la force avec `--newtons`. La poussée maintenue retarde le relevage jusqu’au lâcher.
-
-Dans `walking`, lire le nombre de pas alternés sous charge, le plus grand intervalle entre pas et les déplacements du corps et des pieds au lâcher puis à la fin. `continuous` exige au moins quatre pas progressant chacun de 2 cm, une alternance des pieds et au plus 1,5 s sans progression, début et fin compris. Au lâcher, le centre de masse doit avoir avancé d’au moins 20 cm et chaque pied d’au moins 10 cm. Un appui autre que les pieds, une chute ou un relevage sous charge invalide la marche.
-
-Pendant les quatre secondes qui suivent la coupure, `stop.ok` exige une fin calme sans chute, contact autre que les pieds ou relevage. Il tolère 35 cm d’excursion horizontale du centre de masse, un dernier décollage dans les 1,5 s et 5 cm de dérive par appui continu au-dessus de 30 N. La dérive mesure le déplacement de l’origine du pied, qui peut aussi pivoter. `stop.timeToQuiet` mesure le délai jusqu’au début du dernier intervalle calme.
+Le [test de reprise](../tests/balance.test.mjs) passe plusieurs gestes à un même appel de `simulate` pour conserver le monde après la chute. Pour les essais isolés d’une minute, fixer `seconds` à 60 et répéter les poussées de 15, 25 et 35 N à 0°, 66°, 135°, 180° et 270°. Pour les tractions, utiliser `speed:0.18` et les corps 16, 13 et 1 à 0°, 45°, 95°, 180° et 300°.
 
 ### Navigateur
 

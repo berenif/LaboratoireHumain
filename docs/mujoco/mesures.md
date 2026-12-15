@@ -23,15 +23,30 @@ Pour un pendule à hauteur constante sur sol plat, `ω₀ = √(g/cz)` et `ξ = 
 | Usage | Condition |
 |---|---|
 | Interface | Étiquette « Deux pieds » si chaque charge atteint 3 N et aucun autre corps n’atteint 3 N. Une phase « Double appui » ne certifie aucune charge. |
+| Équilibre 360° · GetUp | Le [banc de marche](#lire-une-marche-en-mode-360) distingue le pas mesuré, la progression sous effort, l’arrêt et le retour au calme après chute. |
 | R26, après établissement | Inclinaison du tronc <20°, aucun contact non plantaire >0,1 N, porteur sous 1 N pendant moins de 20 intervalles contigus, saturation continue inférieure à 200 intervalles. Dérive du porteur depuis la prise <25 mm. |
 | Transfert R26 | Sur 400 intervalles, progression ≥5 mm vers le porteur en monde et en relatif, vitesse terminale dans ce sens ou nulle, inclinaison finale ≤ initiale, norme angulaire ≤0,2 rad/s. Hausse de la charge moyenne du porteur sur 40 échantillons et majorité de la charge. |
 | Avant flexion R26 | Pied à libérer <15 N et porteur >100 N pendant au moins 75 ms. Durée de transfert au plus 2,3 s. |
 | Vol et déplacement R26 | Garde strictement positive et charge <1 N. Garde ≥8 mm pendant au moins 50 ms, avance ≥30 mm au cours d’un même vol continu. Flexion ≤0,7 s, avancée ≤0,6 s et pose ≤0,8 s. |
 | Réception et calme R26 | Charge reçue >30 N pendant au moins 50 ms, retour ≤0,6 s. Pendant au moins la dernière seconde après lâcher, deux charges >30 N, tronc <0,2 rad, vitesse du centre de masse <0,03 m/s. |
-| GetUp | Autre horloge et [autres critères](../../web/mujoco/local-getup/cycle.js). En observation, réception bilatérale à ≥3 N par pied, au moins 80 % du poids total, aucun autre appui à 3 N. Le calme final inclut tête >1,4 m, tronc <20°, vitesse <0,05 m/s et norme angulaire <0,5 rad/s pendant 40 échantillons. |
-| Audit Euler | Avec D diagonal des amortissements et s les forces lisses, `(M+hD) Δv = h (s+Jᵀλ)`. Le contrôle compare chaque erreur de vitesse à `128 ε max(1, |vᵢ|)`. La tolérance de convergence du solveur de contact est distincte. F06 dépasse le seuil à l’intervalle 8504, composante 8. |
+| GetUp · Départ connu | Autre horloge et [autres critères](../../web/mujoco/local-getup/cycle.js). En observation, réception bilatérale à ≥3 N par pied, au moins 80 % du poids total, aucun autre appui à 3 N. Le calme final inclut tête >1,4 m, tronc <20°, vitesse <0,05 m/s et norme angulaire <0,5 rad/s pendant 40 échantillons. |
+| Audit Euler | Avec D diagonal des amortissements et s les forces lisses, `(M+hD) Δv = h (s+Jᵀλ)`. Le contrôle compare chaque erreur de vitesse à `128 ε max(1, abs(vᵢ))`. La tolérance de convergence du solveur de contact est distincte. F06 dépasse le seuil à l’intervalle 8504, composante 8. |
 
 Pour le [lecteur R26](../../scripts/reprise-verdict.mjs), les phases participent à la qualification du pas. Le [lecteur R28](../../scripts/r28-verdict.mjs) infère l’action depuis les traces, vérifie le freinage et projette l’avance sur la traction initiale. La [contre-lecture](../../scripts/r28-blind.mjs) reconstruit le côté porteur et le lâcher à partir des charges et de l’effort.
+
+## Lire une marche en mode 360°
+
+Le [banc](../../scripts/check-balance.mjs) suit les pieds à 800 Hz dès le début de la sollicitation. Le champ `steps` contient les pas mesurés à partir des contacts. Le compteur `reportedSteps` vient du contrôleur et peut inclure des gestes antérieurs dans un enchaînement. Les [images de l’atelier](enregistrement.md) peuvent manquer un contact bref.
+
+| Question | Critère du banc |
+|---|---|
+| Le pied a-t-il fait un pas ? | Pendant la séparation, garde positive, charge < 1 N et pied opposé au-dessus de 1 N. La garde doit atteindre au moins 8 mm pendant 50 ms consécutives. Entre le premier et le dernier intervalle en vol, le déplacement horizontal doit atteindre 30 mm. Le pied doit ensuite reprendre plus de 30 N pendant 50 ms consécutives. |
+| Un pas va-t-il dans le sens demandé ? | `headingStep` exige au moins un pas dont la projection sur l’axe de l’effort atteint 20 mm et dont la direction s’écarte de 45° au plus de cet axe. |
+| La marche est-elle continue ? | `walking.continuous` exige l’alternance des pieds et au moins quatre pas avec une avance projetée ≥ 20 mm. Au plus 1,5 s sépare ces décollages, en comptant aussi l’attente initiale et le temps jusqu’au lâcher. À la coupure, le centre de masse doit avoir avancé de 20 cm et chaque pied de 10 cm au moins. Une chute, un relevage ou un autre appui sous effort interrompt la marche. Un pas engagé avant le lâcher peut se terminer après. |
+| Le mannequin finit-il au calme ? | `steady` exige une dernière seconde entière avec la tête au-dessus de 1,40 m, le tronc à moins de 0,2 rad, la vitesse du centre de masse sous 0,03 m/s et plus de 30 N par pied, sans autre appui ni relevage en cours. |
+| L’arrêt est-il validé ? | `stop.ok` exige le calme final et exclut toute chute, tout relevage ou appui autre que les pieds depuis le début de la sollicitation. Après la coupure, l’excursion horizontale du centre de masse reste ≤ 35 cm et le dernier pas mesuré doit commencer dans les 1,5 s au plus. La dérive du repère de chaque pied sous charge continue > 30 N reste ≤ 5 cm sur l’essai et sur la période après coupure. Un pivot peut déplacer ce repère. |
+
+**Exemple à 24°.** Sous 45 N pendant 20 s, le mannequin marche puis retrouve le calme. Le dernier décollage intervient 2,029 s après la coupure. La ligne donne donc `walking.continuous=true`, `steady=true` et `stop.ok=false`. Dans le [test à deux angles](../reproduction.md#vérifier-le-freinage-à-deux-angles), lire `stop.lastLift` en secondes par rapport à la coupure. Une valeur négative situe le dernier décollage avant celle-ci. La valeur `null` indique qu’aucun pas n’a été mesuré.
 
 ## Mesures et contrôles R29
 

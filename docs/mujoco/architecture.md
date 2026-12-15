@@ -37,7 +37,13 @@ L’[interface du Duel](../../web/mujoco/duel-ui.js) suspend l’atelier. Le [mo
 
 Dans **Mesures**, le [lecteur](../../web/mujoco/duel-measures.js) peut lancer `HoldTest` sur deux mondes supplémentaires. Chaque témoin reçoit les trois composantes mesurées sur la main du côté correspondant, au même point matériel. Les valeurs transmises au moteur physique et à la commande sont vérifiées à chaque intervalle. Le [rapport R30](r30.md) compare six commandes sur des historiques de référence.
 
-## Chemin GetUp et SLOW
+## Deux chemins de relevage
+
+En **Équilibre 360° · GetUp**, la simulation reste à 800 Hz dans le même monde. Au premier mouvement libre, [le chargeur](../../web/mujoco/balance-getup.js) vérifie les empreintes de `student.bin`, `reference.json` et `getup-v1.json`. En cas d’échec, la station et la marche restent disponibles. La réinitialisation permet une nouvelle tentative de chargement.
+
+Après la chute, le contrôleur attend la fin de la prise ou de la poussée maintenue et un appui au sol autre que les pieds. Il choisit le point de départ dans la référence SLOW et le côté du mouvement selon la posture observée. Le réseau ajuste les cibles à 40 Hz, les moteurs reçoivent leurs commandes à 800 Hz. Lors du retour à la station, [Balance](../../web/mujoco/balance.js) utilise le pied le plus chargé pour préparer le rapprochement. Le [banc](mesures.md#lire-une-marche-en-mode-360) distingue l’entrée en relevage, le retour au calme et la réussite du geste initial.
+
+### Chemin GetUp et SLOW
 
 L’[essai GetUp](../../web/mujoco/local-getup/cycle.js) crée un monde dédié et restaure une seule fois les 233 composantes de l’entrée mesurée, avant le premier intervalle. Les prises, poussées libres et changements de mode sont indisponibles pendant le cycle. La caméra et la pause restent utilisables.
 
