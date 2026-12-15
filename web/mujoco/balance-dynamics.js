@@ -47,21 +47,32 @@ export class Dynamics {
     const dx=(.85*v[0]+h[1]/mass)/4.96,dy=(.85*v[1]-h[0]/mass)/4.96;
     const x=clamp(dx*axis[0]+dy*axis[1],-.12,.12);
     const y=clamp(dx*left[0]+dy*left[1],-.10,.10);
-    const advance=(x>0 ? .76 : 1.04)*x-.012;
+    // Si l’effort va se poursuivre au sol, répartir l’écart entre
+    // les deux jambes pendant le vol. Plus on descend vite, moins
+    // il reste de temps pour décaler les deux pieds ensemble.
+    const loaded=ref.preload;
+    const fx=dot(axis,ref.beta),fy=dot(left,ref.beta);
+    const lateral=Math.abs(fy)/Math.max(.001,Math.hypot(fx,fy));
+    const spread=loaded ? Math.min(1,lateral/(fx>0 ? 1 : .33)) : 0;
+    const down=.30*clamp(-v[2]/2,0,1);
+    const advance=loaded ? (x>0 ? .76 : 1.25)*x-.006 : (x>0 ? .76 : 1.04)*x-.012;
+    const half=.09+(.45+1.05*spread)*Math.abs(y)+.72*spread*Math.abs(fy);
+    const kp=loaded ? 225 : 1500,kd=loaded ? 30 : 72;
     const dz=new Float64Array(N);
     let drift=0;
     for(const id of [7,10]){
       const foot=feet[id],sign=id===7?-1:1;
-      const spread=.50*y+sign*(.09+.45*Math.abs(y));
+      const offset=(loaded ? .30 : .50)*y+sign*half;
       mj.mj_jacBody(m,d,P,R,id);
       mj.mj_jacDot(m,d,DP,DR,foot,id);
       const J=P.GetView(),W=R.GetView(),u=9*id;
       const angle=[-mat[u+5],mat[u+2],left[0]*mat[u]+left[1]*mat[u+3]];
       for(let k=0;k<2;k++){
         // Une poussée maintenue dès le départ persiste après le contact.
-        const shift=p.push?.held ? .30*ref.beta[k] : 0;
-        const goal=c[k]+advance*axis[k]+spread*left[k]+shift;
-        const acc=1500*(goal-foot[k])+72*(v[k]-spatial(J,k,vel))+effort.force[k]/mass;
+        const shift=loaded ? ((fx>0 ? .60 : .35)-down)*fx*axis[k]+(.12-down)*fy*left[k] :
+          p.push?.held ? .30*ref.beta[k] : 0;
+        const goal=c[k]+advance*axis[k]+offset*left[k]+shift;
+        const acc=kp*(goal-foot[k])+kd*(v[k]-spatial(J,k,vel))+effort.force[k]/mass;
         t.row(J,k,acc-spatial(DP.GetView(),k,vel),10);
       }
       for(let k=0;k<3;k++){
@@ -79,6 +90,7 @@ export class Dynamics {
     const {mj,model:m,data:d}=p;
     const {c,v,axis,side,feet,free,effort}=ref;
     const left=[-axis[1],axis[0]];
+    const posture=ref.posture;
     const q=d.qpos,qd=d.qvel,mat=d.xmat;
     const orientation=id=>{
       const i=9*id;
@@ -94,14 +106,27 @@ export class Dynamics {
         mj.mj_jacBody(m,d,P,R,id);
         mj.mj_jacDot(m,d,DP,DR,foot,id);
         const jp=P.GetView(),jr=R.GetView();
+        // Relever la pointe en avançant et le talon en reculant.
+        // La hauteur projetée à 60 ms ramène la semelle à plat à la pose.
+        let rock=0;
+        if(swing&&ref.walking&&ref.striding){
+          const along=spatial(jp,0,qd)*axis[0]+spatial(jp,1,qd)*axis[1];
+          const descent=Math.min(0,spatial(jp,2,qd));
+          const clearance=clamp((foot[2]+.06*descent-.028)/.018,0,1);
+          rock=clearance*clamp(-.063*along,-.085,.06);
+        }
+        // Le rayon des deux capsules du pied est de 27 mm. Quand le
+        // porteur remonte vers cette hauteur pendant une impulsion,
+        // freiner sa vitesse verticale sur le prochain intervalle.
+        const damping=ref.impulse&&!swing ? (1/p.dt)*clamp((foot[2]-.0268)/.0002,0,1) : 0;
         for(let k=0;k<3;k++){
           const speed=spatial(jp,k,qd),omega=spatial(jr,k,qd);
           const position=swing?ref.desired[k]:k===2 ? .026 : foot[k];
           const acc=swing&&ref.stop?-60*speed+(k===2?1500*(.022-foot[2]):0):swing?
             ref.acc[k]+90*(ref.speed[k]-speed)+2025*(position-foot[k]):
-            700*(position-foot[k])-52*speed;
+            700*(position-foot[k])-52*speed-(k===2 ? damping*Math.max(0,speed) : 0);
           t.row(jp,k,acc-spatial(DP.GetView(),k,qd),swing?52:120);
-          const ang=-(swing?1000:450)*rot[k]-(swing?62:42)*omega;
+          const ang=-(swing?1000:450)*(rot[k]-(k<2 ? rock*left[k] : 0))-(swing?62:42)*omega;
           t.row(jr,k,ang-spatial(DR.GetView(),k,qd),k===2?5:12);
         }
         if(!swing)stance.push(id);
@@ -113,27 +138,36 @@ export class Dynamics {
       }
       // La correction horizontale doit conserver une réserve de charge verticale.
       const span=Math.hypot(feet[7][0]-feet[10][0],feet[7][1]-feet[10][1]);
-      const height=.831-.17*Math.max(0,span*span-.18*.18);
+      const height=.807+.005*posture.rest-.17*Math.max(0,span*span-.18*.18);
       t.row(P.GetView(),2,120*(height-c[2])-22*v[2],25);
     }
     mj.mj_jacBody(m,d,P,R,1);
     const torso=orientation(1);
     for(let k=0;k<3;k++){
-      const desired=k===2?0:(air ? .075 : .09)*left[k];
+      const desired=air ? (k===2?0:.075*left[k]) :
+        k===2 ? posture.twist : posture.lean*left[k]-posture.roll*axis[k];
       const speed=spatial(R.GetView(),k,qd);
       const acc=(air?300:144)*(desired-torso[k])-(air?36:24)*speed;
-      t.row(R.GetView(),k,acc,air?2.5:k===2?4:8);
+      t.row(R.GetView(),k,acc,ref.preload ? 7 : air ? 2.5 : k===2 ? 4 : 8);
     }
     const ranges=m.jnt_range;
     for(const j of p.joints){
       const name=j.name,pos=q[j.q],vel=qd[j.v];
       let target=0,weight=air ? .12 : .08,kp=air?160:80;
       if(name.includes('knee')){
-        target=air?-.16:-.44;weight=(j.a===6?7:10)===free ? .1 : 1;
+        target=ref.preload ? -.085 : air ? -.16 : posture.knee;
+        weight=(j.a===6?7:10)===free ? .1 : 1;
         if(air)kp=550;
       }
-      if(name.includes('abdomen')){target=name==='abdomen_y'?-.08:0;weight=air ? .35 : name==='abdomen_x'?3:1}
-      if(j.a>=15){target=name.endsWith('elbow')?-.22:0;weight=air ? .09 : 1;kp=air?70:100}
+      if(name.includes('abdomen')){
+        target=name==='abdomen_y' ? -.08 : air ? 0 : name==='abdomen_x' ? .5*posture.roll : -posture.twist;
+        weight=air ? .35 : name==='abdomen_x'?3:1;
+      }
+      if(j.a>=15){
+        target=air ? (name.endsWith('elbow')?-.22:0) : posture.arms[j.a-15];
+        weight=ref.preload ? .025 : air ? .09 : 1;
+        kp=air?70:125;
+      }
       t.joint(j.v,kp*(target-pos)-2*Math.sqrt(kp)*vel,weight);
       const lo=ranges[j.j*2]+.025,hi=ranges[j.j*2+1]-(name.includes('knee')?(air ? .06 : .18):.025);
       const future=pos+.065*vel;
@@ -152,11 +186,12 @@ export class Dynamics {
     mj.mj_fullM(m,d,this.inertia);
     G.GetView().fill(0);
     if(effort.body)mj.mj_applyFT(m,d,effort.force,[0,0,0],effort.point,effort.body,G);
-    // Laisser le bras sollicité céder en partie, sans déplacer la racine.
+    // L’effort complet entre dans le bilan. La souplesse du bras vient
+    // de sa consigne articulaire, même si la main est tirée vers le haut.
     const M=this.inertia.GetView(),ext=G.GetView(),b=d.qfrc_bias,passive=d.qfrc_passive;
     for(let i=0;i<N;i++){
       eq[i].set(M.subarray(i*N,i*N+N));
-      bias[i]=b[i]-passive[i]-ext[i]*(i>=21&&p.grab ? .4 : 1);
+      bias[i]=b[i]-passive[i]-ext[i];
       H.set(t.H.subarray(i*N,i*N+i+1),i*n);
       g[i]=t.rhs[i];
       if(i<6)rows.push({row:eq[i],limit:-bias[i]});

@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {balanceLab,simulate} from '../scripts/check-balance.mjs';
+import {Physics} from '../web/dist/engine.js';
+import {origin,sole} from '../web/dist/recovery.js';
 
 const lab=await balanceLab();
 const push=(degrees,newtons=100,seconds=.1)=>({degrees,newtons,seconds});
@@ -153,3 +155,226 @@ for(const [gesture,event] of [
     if(event.speed)assert(Math.abs(motion.release.com-event.speed*event.seconds)<.20);
   });
 }
+
+function live(t){
+  const p=new Physics(lab.mj,lab.xml);
+  p.setMode('balance');
+  const controller=new lab.Controller(p,{assets:lab.assets});
+  t.after(()=>{controller.dispose();p.dispose()});
+  return {p,controller};
+}
+
+test('En station, soulager les jambes sans décoller les pieds ni s’appuyer sur une force extérieure',t=>{
+  const {p,controller}=live(t),d=p.data;
+  let min=Infinity,max=-Infinity,toRight=false,toLeft=false,planted;
+  for(let i=0;i<16/p.dt;i++){
+    controller.step();
+    if(i<2/p.dt)continue;
+    const loads=p.reactions.normalLoads;
+    const feet=[7,10].map(id=>origin(p,id));
+    planted??=feet;
+    for(const [k,foot] of feet.entries()){
+      assert(Math.hypot(foot[0]-planted[k][0],foot[1]-planted[k][1])<.003);
+    }
+    assert(loads[7]>100&&loads[10]>100&&controller.state.phase==='Station');
+    assert(Math.hypot(...controller.state.velocity)<.03);
+    assert(d.xfrc_applied.every(x=>x===0)&&d.qfrc_applied.every(x=>x===0));
+    // Les poignets descendent sous les coudes et restent près du bassin.
+    for(const id of [13,16]){
+      assert(d.xpos[3*id+2]<d.xpos[3*(id-1)+2]-.10);
+      assert(Math.abs(d.xpos[3*id]-d.xpos[12])<.20);
+    }
+    const y=controller.state.com[1]-.5*(feet[0][1]+feet[1][1]);
+    min=Math.min(min,y);
+    max=Math.max(max,y);
+    if(y>.004&&loads[10]>loads[7]+10)toLeft=true;
+    if(y<-.004&&loads[7]>loads[10]+10)toRight=true;
+  }
+  t.diagnostic('Transfert latéral du centre de masse sur '+((max-min)*1000).toFixed(2)+' mm');
+  assert(toLeft&&toRight&&max-min<.035);
+  assert.equal(controller.stepsTaken,0);
+  assert.equal(controller.falls,0);
+  assert.equal(p.resets,1);
+});
+
+test('Les mains accompagnent le pied opposé et les épaules tournent à l’inverse du bassin',t=>{
+  let total=0,opposite=0,twists=0,handMin=Infinity,handMax=-Infinity;
+  class Measure extends lab.Controller{
+    step(){
+      super.step();
+      const p=this.p,{xpos:q,xmat:m}=p.data;
+      if(!p.push||p.data.time<3)return;
+      const lead=q[3*10]-q[3*7];
+      const right=q[3*13]-q[3*11],left=q[3*16]-q[3*14];
+      handMin=Math.min(handMin,right);
+      handMax=Math.max(handMax,right);
+      if(Math.abs(lead)<.055)return;
+      total++;
+      if(lead*(right-left)>0)opposite++;
+      if(m[12]*m[39]<0)twists++;
+    }
+  }
+  const [r]=simulate({...lab,Controller:Measure},[push(0,35,5)]);
+  standing(r);
+  assert(r.walking.continuous&&total>800);
+  t.diagnostic('Course du poignet droit par rapport à l’épaule '+((handMax-handMin)*1000).toFixed(1)+' mm');
+  assert(handMax-handMin>.08&&opposite>.70*total&&twists>.70*total);
+});
+
+test('À poussée axiale identique, la jambe allégée part la première',t=>{
+  const lifted=[];
+  for(const start of [4.5,9]){
+    const {p,controller}=live(t);
+    for(let i=0;i<start/p.dt;i++)controller.step();
+    const l=p.reactions.normalLoads;
+    const lighter=l[7]<l[10]?7:10;
+    assert(Math.abs(l[7]-l[10])>10);
+    p.push={body:1,held:true,remaining:1,force:[35,0,0]};
+    for(let i=0;i<.4/p.dt;i++){
+      controller.step();
+      const foot=[7,10].find(id=>sole(p,id)>.008&&(p.reactions.normalLoads[id]??0)<1);
+      if(foot){
+        assert.equal(foot,lighter);
+        assert(p.reactions.normalLoads[17-foot]>100);
+        lifted.push(foot);
+        break;
+      }
+    }
+  }
+  assert.equal(lifted.length,2);
+  assert.notEqual(lifted[0],lifted[1]);
+});
+
+test('Main saisie en hauteur avant le premier contact puis tirée vers l’arrière',t=>{
+  const {p,controller}=live(t);
+  const [x,y,z]=origin(p,16),height=controller.state.com[2];
+  p.beginGrab(16,[x,y,z]);
+  let drop=0,peak=0;
+  for(let i=0;i<6/p.dt;i++){
+    // Comme dans l’atelier, la prise suit la descente initiale du corps.
+    if(p.data.time<.45)drop=controller.state.com[2]-height;
+    p.moveGrab([x-.18*(i+1)*p.dt,y,z+drop]);
+    controller.step();
+    peak=Math.max(peak,p.lastForce);
+  }
+  t.diagnostic('Pic à la main '+peak.toFixed(2)+' N');
+  assert(peak<45&&controller.stepsTaken>=4);
+  p.release();
+  for(let i=0;i<4/p.dt;i++)controller.step();
+  assert.equal(controller.falls,0);
+  assert(Math.hypot(...controller.state.velocity)<.03);
+  assert([7,10].every(id=>p.reactions.normalLoads[id]>30));
+});
+
+// Même état et même poussée jusqu’à 105 ms. Aucun indice sur la seconde
+// direction avant de l’appliquer, alors que le premier pied est déjà en vol.
+test('Changer la poussée en plein pas modifie la pose du pied avant le prochain appui',t=>{
+  function run(degrees){
+    const {p,controller}=live(t);
+    for(let i=0;i<2/p.dt;i++)controller.step();
+    p.push={body:1,held:true,remaining:4-p.dt/2,force:[35,0,0]};
+    const angle=degrees*Math.PI/180;
+    let before,landing,quiet=0;
+    for(let i=0;i<8/p.dt;i++){
+      if(i===Math.round(.105/p.dt)){
+        assert(sole(p,10)>.008&&(p.reactions.normalLoads[10]??0)<1);
+        before=origin(p,10);
+        p.push.force=[35*Math.cos(angle),35*Math.sin(angle),0];
+      }
+      controller.step();
+      const loads=p.reactions.normalLoads;
+      if(before&&!landing&&loads[10]>30)landing=origin(p,10);
+      quiet=loads[7]>30&&loads[10]>30&&Math.hypot(...controller.state.velocity)<.03 ? quiet+1 : 0;
+    }
+    assert(landing&&controller.stepsTaken>=4&&quiet*p.dt>=1);
+    assert.equal(controller.falls,0);
+    assert.equal(p.resets,1);
+    return {before,landing};
+  }
+  const straight=run(0),turn=run(40);
+  assert.deepEqual(straight.before,turn.before);
+  const shift=turn.landing[1]-straight.landing[1];
+  t.diagnostic('Écart latéral à la réception '+(1000*shift).toFixed(1)+' mm');
+  assert(shift>.03);
+});
+
+for(const degrees of [20,104,145]){
+  test('Adapter le premier appui à une impulsion prolongée à '+degrees+'°',()=>{
+    const [r]=simulate(lab,[push(degrees,100,.2)]);
+    standing(r);
+    assert(r.headingStep);
+  });
+}
+
+for(const [degrees,newtons] of [[129,45],[176,35],[183,35],[233,45]]){
+  test('Freiner sur des appuis décalés à '+degrees+'° sans dérive excessive',()=>{
+    const [r]=simulate(lab,[push(degrees,newtons,5)]);
+    standing(r);
+    assert(r.walking.continuous);
+  });
+}
+
+test('Préparer la réception dès le vol initial sous une poussée maintenue',t=>{
+  for(const [x,y] of [[1,0],[0,1],[-1,0],[0,-1]]){
+    const {p,controller}=live(t);
+    const start=controller.state.com;
+    p.push={body:1,held:true,remaining:4.5-p.dt/2,force:[45*x,45*y,0]};
+    for(let i=0;i<4.5/p.dt;i++)controller.step();
+    const [cx,cy]=controller.state.com;
+    assert(x*(cx-start[0])+y*(cy-start[1])>.20&&controller.stepsTaken>=4);
+    let quiet=0;
+    for(let i=0;i<4/p.dt;i++){
+      controller.step();
+      const l=p.reactions.normalLoads;
+      quiet=l[7]>30&&l[10]>30&&Math.hypot(...controller.state.velocity)<.03 ? quiet+1 : 0;
+    }
+    assert(quiet*p.dt>=1);
+    assert.equal(controller.falls,0);
+    assert.equal(p.resets,1);
+  }
+});
+
+test('Pendant une impulsion oblique, conserver une semelle en charge au premier pas',()=>{
+  for(const degrees of [38,39,66,69]){
+    const [r]=simulate(lab,[push(degrees)],37);
+    standing(r);
+    // L’observateur exige un appui opposé supérieur à 1 N sur chaque
+    // intervalle de vol. Un pas de retour seul ne suffit pas.
+    assert(r.steps[0]?.lift<.1&&r.steps[0].advance>.02,JSON.stringify(r.steps));
+  }
+});
+
+test('Sous un effort léger, raccourcir les pas sans interrompre la marche',t=>{
+  function forward(force){
+    const [r]=simulate(lab,[push(0,force,5)]);
+    standing(r);
+    assert(r.walking.continuous);
+    return r.walking.release.com;
+  }
+  const light=forward(5),firm=forward(25);
+  t.diagnostic('Avance sous 5 et 25 N en cinq secondes, '+light.toFixed(3)+' et '+firm.toFixed(3)+' m');
+  assert(firm>light+.15);
+});
+
+test('Sous une longue impulsion latérale, garder le porteur au sol pour ramener le pied libre',t=>{
+  for(const [start,sign,lead] of [[4.5,1,10],[9,-1,7]]){
+    const {p,controller}=live(t);
+    for(let i=0;i<start/p.dt;i++)controller.step();
+    const before=p.reactions.normalLoads;
+    assert(before[lead]>before[17-lead]);
+    p.push={body:1,held:false,remaining:.2-p.dt/2,force:[0,sign*100,0]};
+    const lifts=[];
+    let quiet=0;
+    for(let i=0;i<4.2/p.dt;i++){
+      controller.step();
+      const l=p.reactions.normalLoads;
+      for(const id of [7,10]){
+        if(sole(p,id)>.008&&(l[id]??0)<1&&lifts.at(-1)!==id)lifts.push(id);
+      }
+      quiet=l[7]>30&&l[10]>30&&Math.hypot(...controller.state.velocity)<.03 ? quiet+1 : 0;
+    }
+    assert.equal(controller.falls,0);
+    assert(quiet*p.dt>=1);
+    assert.deepEqual(lifts.slice(0,2),[lead,17-lead]);
+  }
+});

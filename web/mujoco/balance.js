@@ -14,6 +14,12 @@ function unit(x,y){
   return n>1e-8?[x/n,y/n]:[1,0];
 }
 
+// Marge dans l’axe du corps, au droit du point de capture. Avec des
+// appuis décalés, la ligne joignant les pieds est oblique.
+function foreAft(along,across,width,stagger){
+  return along-stagger*clamp(across/Math.max(.1,width),-.5,.5);
+}
+
 // Le point de capture inclut le moment cinétique autour du centre de masse.
 // beta est le déplacement de pression dû à l'effort actuel, en mètres.
 function measure(p,axis,c,v,feet,mid){
@@ -31,7 +37,7 @@ function measure(p,axis,c,v,feet,mid){
   const threat=add(e,beta,p.push ? .155 : 1);
   // Mesurer la marge dans le repère des pieds, même en appui décalé.
   const lat=dot(threat,left);
-  const pitch=dot(threat,axis)-stagger*clamp(lat/Math.max(.1,width),-.5,.5);
+  const pitch=foreAft(dot(threat,axis),lat,width,stagger);
   const risk=Math.hypot(pitch/.054,lat/Math.max(.054,.34*width));
   return {axis,left,world,c,v,feet,mid,omega,xi,effort,beta,neutral,e,width,stagger,threat,lat,risk};
 }
@@ -51,26 +57,30 @@ function catchStep(a,ref,p,brake){
   // limite le couple de lacet et évite de toujours privilégier le pied gauche.
   const hand=p.grab?.body;
   const preferred=hand===13 ? -1 : hand===16 ? 1 : a.last===10 ? -1 : 1;
-  let sign=Math.abs(lat)>.004 ? Math.sign(lat) : preferred;
+  let sign=Math.abs(lat)>(hand===13||hand===16 ? .014 : .004) ? Math.sign(lat) : preferred;
   // Au freinage en reculant, le point de capture peut rester entre les
   // pieds, juste à l’intérieur du pied chargé. Le garder au sol et avancer
   // l’autre évite de basculer brutalement sur le pied presque déchargé.
   const margin=.5*width-Math.abs(lat);
-  if(brake&&dot(ref.e,axis)>.03&&margin>0&&margin<.06&&p.reactions.normalLoads[sign>0?10:7]>180)
-    sign=-sign;
+  const planted=brake&&dot(ref.e,axis)>.03&&margin>0&&margin<.06&&p.reactions.normalLoads[sign>0?10:7]>180;
+  if(planted)sign=-sign;
   const id=sign>0?10:7,start=feet[id],stance=feet[17-id];
   const duration=p.grab ? .215 : .195;
   const pred=add(xi,beta,p.push ? .30 : 1.65);
   const press=add(stance,axis,clamp(dot(diff(pred,stance),axis),-.042,.045));
   const aim=add(press,diff(pred,press),Math.exp((duration+.008)*omega));
-  const reach=p.grab ? 1.35 : 1;
+  // Sur un porteur presque seul, donner du bras de levier au pied libre
+  // pour reprendre du poids sans pivoter sur le bord de la semelle.
+  const reach=p.grab||planted ? 1.35 : 1;
   const dx=clamp((dot(diff(aim,start),axis)-.008)*reach,-.235,.24);
   const reachY=sign*dot(diff(aim,start),left)+.036;
-  const dy=sign*clamp(reachY,.15-width,(p.grab ? .37 : .39)-width);
+  const pulse=p.push&&length(p.push.force)>60+1e-8;
+  const span=p.grab ? .37 : pulse ? .38 : .39;
+  const dy=sign*clamp(reachY,.15-width,span-width);
   a.gripped=!!p.grab;
-  a.impulse=p.push&&length(p.push.force)>60+1e-8 ? {foot:id,along:dot(p.push.force,axis)} : null;
+  a.impulse=pulse ? {foot:id,along:dot(p.push.force,axis)} : null;
   begin(a,ref,id,world(dx,dy),duration,'Pas de rattrapage');
-  if(a.impulse)a.swing.extra=sign*clamp(width+reachY-.39,0,.02);
+  if(a.impulse)a.swing.extra=sign*clamp(width+reachY-span,0,.03);
 }
 
 // Une impulsion peut durer presque tout le vol. Si le point de capture
@@ -112,23 +122,58 @@ function swing(ref,s,t,pushing){
     ref.acc[k]=u===1?0:delta*.5*omega*omega*Math.cos(phase);
   }
   ref.desired[2]+=(.025-s.start[2])*u;
-  // Réévaluer l'effort en cours de vol. Un pas large dès le départ peut
-  // décharger le pied porteur. Allonger la course latérale en douceur
-  // seulement si la poussée persiste après les 100 premières millisecondes.
+  // Réévaluer le point de capture en vol. Donner au pied le temps de
+  // ralentir si l’effort persiste, sans présumer la durée de la poussée.
   const delay=.10;
-  if(s.extra&&t>=delay){
-    s.extend??=pushing;
-    if(s.extend){
-      const omega=Math.PI/(s.duration-delay);
-      const phi=Math.min(Math.PI,omega*(t-delay));
-      for(let k=0;k<2;k++){
-        const half=.5*s.extra*ref.left[k];
-        ref.desired[k]+=half*(1-Math.cos(phi));
-        ref.speed[k]+=half*omega*Math.sin(phi);
-        if(t<s.duration)ref.acc[k]+=half*omega*omega*Math.cos(phi);
-      }
+  if(s.extra!=null&&t>=delay&&s.extend===undefined){
+    const {feet,xi,beta,axis,omega}=ref;
+    const support=feet[17-s.id],future=add(xi,beta,.30);
+    const pressure=add(support,axis,clamp(dot(diff(future,support),axis),-.042,.045));
+    const aim=add(pressure,diff(future,pressure),Math.exp((s.duration-t)*omega));
+    const gap=dot(diff(aim,add(s.start,s.delta)),axis);
+    const sign=Math.sign(dot(beta,axis));
+    const room=Math.max(0,.235-sign*dot(s.delta,axis));
+    const extra=sign*clamp(.42*sign*gap,0,Math.min(.048,room));
+    s.extend=pushing ? ref.world(extra,s.extra) : null;
+  }
+  if(s.extend){
+    const omega=Math.PI/(s.duration-delay);
+    const phi=Math.min(Math.PI,omega*(t-delay));
+    for(let k=0;k<2;k++){
+      const half=.5*s.extend[k];
+      ref.desired[k]+=half*(1-Math.cos(phi));
+      ref.speed[k]+=half*omega*Math.sin(phi);
+      if(t<s.duration)ref.acc[k]+=half*omega*omega*Math.cos(phi);
     }
   }
+}
+
+// Recalculer le point d’arrivée en fonction du porteur et du mouvement
+// réels. La correction ne peut commencer qu’une fois le pied dégagé.
+// La garder en fin de vol pour que le pied puisse freiner avant le contact.
+function steer(ref,s,t,support){
+  const {axis,left,xi,beta,omega,world}=ref;
+  const remaining=Math.max(0,s.duration-t);
+  s.heading??=ref.heading;
+  if(!s.clear||remaining>.065){
+    const u=add(xi,beta,.8),delta=diff(u,support);
+    const pressure=add(support,axis,clamp(dot(delta,axis),-.043,.045));
+    const forecast=add(pressure,diff(u,pressure),Math.exp(remaining*omega));
+    if(!s.clear||!s.expected){
+      s.expected=forecast;
+      return;
+    }
+    const sign=side(s.id),shift=diff(forecast,s.expected);
+    // Un virage vers la jambe libre demande plus d’espace. Respecter
+    // l’écartement minimal des pieds et la portée latérale de la hanche.
+    const change=diff(ref.heading,s.heading);
+    const turn=clamp((sign*dot(change,left)-.025)/.22,0,1);
+    const x=clamp(.30*dot(shift,axis),-.025,.025)+.024*dot(change,axis);
+    const y=clamp(.30*dot(shift,left),-.025,.025)+sign*.088*turn;
+    const gap=dot(diff(add(s.start,s.delta),support),left)*sign;
+    s.correction=world(x,sign*clamp(sign*y,Math.min(0,.15-gap),Math.max(0,.39-gap)));
+  }
+  if(s.correction)for(let k=0;k<2;k++)ref.desired[k]+=s.correction[k];
 }
 
 function trackLanding(p,a,ref){
@@ -146,8 +191,10 @@ function trackLanding(p,a,ref){
   }
   a.phase=s.phase;
   swing(ref,s,t,!!p.push);
+  ref.impulse=s.extra!=null;
   ref.stop=s.stop;
   const support=ref.feet[a.support];
+  if(ref.walking&&!s.stop)steer(ref,s,t,support);
   ref.cop=add(support,ref.axis,clamp(dot(diff(ref.walking?add(ref.xi,ref.beta):ref.xi,support),ref.axis),-.043,.045));
 }
 
@@ -160,17 +207,28 @@ function regroup(p,a,ref){
   // de masse revient entre les pieds, sans attendre une seconde oscillation.
   const incoming=width>.36&&Math.abs(stagger)<.13&&dot(e,v)<0;
   const ready=age>.24&&loads[7]>40&&loads[10]>40&&length(e)<.04&&Math.hypot(...v)<(incoming ? .16 : .10);
+  // Si la nouvelle jambe porte déjà le corps, ramener l’autre pied
+  // directement au lieu de renvoyer le poids vers le milieu de l’écart.
+  const lead=a.last;
+  if(!lead)return;
+  const trail=17-lead;
+  const ahead=diff(feet[lead],xi);
+  const inward=side(lead)*dot(ahead,left);
+  // Tester la position du point de capture sur toute la largeur utile
+  // avant de décider de soulever un pied qui porte encore le corps.
+  const near=age>.22&&width>.31&&Math.abs(stagger)<.13&&loads[lead]>250
+    &&inward>0&&inward<.115&&Math.abs(dot(ahead,ref.axis))<.055&&Math.hypot(...v)<.24;
   if(p.grab||p.push||a.swing)a.returning=null;
-  else if(ready&&a.last&&!a.returned&&(Math.abs(width-.18)>.026||Math.abs(stagger)>.035))a.returning??=time;
+  else if((ready||near)&&!a.returned&&(Math.abs(width-.18)>.026||Math.abs(stagger)>.035))a.returning??=time;
   if(!a.returning)return;
-  const lead=a.last,trail=17-lead;
   ref.target=add(feet[lead],world(0,-side(lead)*.045));
   // Après GetUp, des pieds décalés peuvent faire passer le point de capture
   // juste au-delà de la cible. S’il est entre la cible et le pied porteur
   // et que celui-ci a pris la charge, rapprocher le pied libre.
   const gap=diff(xi,ref.target),towardLead=side(lead)*dot(gap,left);
   const loaded=loads[lead]>250&&towardLead>0&&towardLead<.025&&Math.abs(dot(gap,ref.axis))<.020;
-  if(loaded||length(gap)<.013&&loads[lead]>160){
+  const supported=near&&Math.abs(dot(gap,ref.axis))<.03&&inward<.078;
+  if(loaded||supported||length(gap)<.013&&loads[lead]>160){
     const move=add(diff(feet[lead],feet[trail]),left,-side(lead)*.18);
     begin(a,ref,trail,move,.23,'Rapprochement');
   }else if(time-a.returning>1.3){
@@ -213,7 +271,7 @@ function walk(p,a,ref){
     return false;
   }
   if(a.motion?.input!==input){
-    a.motion={input,start:time,hand:grip?.target.slice(),dir:[0,0],count:0,
+    a.motion={input,start:time,hand:grip?.target.slice(),dir:[0,0],fromAir:ref.preload,
       rest:grip&&diff(grip.target,ref.c)};
     a.brake=undefined;
     a.returning=null;
@@ -233,6 +291,9 @@ function walk(p,a,ref){
   if(time<.65&&(!p.push?.held||time<.35||!motion.active&&tilt(p)>.18))return false;
   if(force<3&&(!grip||length(dir)<.06)||!grip&&force>60+1e-8)return false;
 
+  // Le délai de détection d’une traction n’est pas un transfert de poids.
+  // Démarrer l’attente du premier appui lorsque la direction est connue.
+  if(!motion.active)motion.since=time;
   motion.active=true;
   // Suivre également la position. Une faible erreur latérale de vitesse
   // s'accumule à chaque pas et finit sinon par tendre le ressort de côté.
@@ -243,21 +304,33 @@ function walk(p,a,ref){
     demand=add(dir,error,.45);
   }
   const forward=unit(demand[0],demand[1]);
+  ref.heading=unit(dir[0],dir[1]);
   const x=dot(forward,axis),y=dot(forward,left);
   const gamma=grip ? .8 : 1;
   const u=add(xi,beta,gamma);
-  const firstFoot=Math.abs(y)>.05 ? (y>0 ? 10 : 7) : (a.last===10 ? 7 : 10);
+  // Au départ presque axial, libérer la jambe déjà allégée. Une vraie
+  // composante latérale prime pour pouvoir élargir le polygone d’appui.
+  const body=a.body;
+  const light=body?.ease>.20&&Math.abs(body.load)>.06 ? (body.load>0 ? 7 : 10) : null;
+  const firstFoot=Math.abs(y)>.05 ? (y>0 ? 10 : 7) : light??(a.last===10 ? 7 : 10);
+  // Une réception déjà large remplit le rôle du premier appui latéral.
+  // Garder le pied avancé et transférer le poids avant de lever l’autre.
+  if(motion.fromAir&&!motion.next&&ref.width>.22)motion.next=17-firstFoot;
   const id=motion.next??firstFoot;
   const stance=17-id,sign=side(id);
   const rate=grip ? clamp(length(demand),.10,.33) : 0;
-  const stride=grip ? clamp(rate*(x<0 ? .40 : .51),.055,.128) : x<0 ? .13 : .105;
-  const widen=grip ? clamp(.82*rate,.075,.19) : .14;
+  // Sous un faible effort, la cheville absorbe une part du déséquilibre.
+  // Ajuster l’amplitude au déplacement de pression dû à la force réelle.
+  const reserve=grip ? 0 : clamp(1-length(beta)/.080,0,1);
+  const stride=grip ? clamp(rate*(x<0 ? .40 : .51),.055,.128) :
+    (x<0 ? .13 : .105)*(1-.52*reserve);
+  const widen=grip ? clamp(.82*rate,.075,.19) : .14*(1-.50*reserve);
   const leading=sign*y>0;
   let dx=x*stride,dy=sign*(.18+Math.max(0,sign*y)*widen);
-  const first=!grip&&!motion.count&&strong;
+  const first=!grip&&!motion.next&&strong;
   if(first){
     dx=clamp(1.6*dot(diff(u,feet[stance]),axis),-.21,.21);
-    dy=sign*(.18+clamp(.027+1.5*Math.abs(dot(diff(u,ref.mid),left)),0,.235));
+    dy=sign*(.18+clamp(.027+1.5*Math.abs(dot(diff(u,ref.mid),left)),0,.203));
   }else if(!grip&&!leading){
     // Garder une réserve d'appui si la poussée cesse pendant le transfert.
     dy-=dot(beta,left)*.55;
@@ -267,7 +340,7 @@ function walk(p,a,ref){
   const lateral=.36+(leading ? .03 : .20)*sign*y;
   const goal=add(feet[stance],world(pitch*dx+.005,dy*lateral));
   const error=diff(u,goal),ex=dot(error,axis),ey=dot(error,left);
-  const elapsed=time-(motion.since??motion.start);
+  const elapsed=time-motion.since;
   const gate=age>.10&&p.reactions.normalLoads[stance]>45;
   const ready=Math.abs(ey)<.016&&(Math.abs(ex)<(x>=0 ? .022 : .038)||x*ex>0);
   const urgent=x<-.1&&ex<-.025&&Math.abs(ey)<.10||x>.1&&ex>.016&&Math.abs(ey)<.026;
@@ -277,7 +350,7 @@ function walk(p,a,ref){
     // au départ et en marche arrière. Une prise suit la vitesse de sa cible.
     const excess=grip ? 0 : clamp((force-35)/10,0,1);
     const firstTime=launch ? .175 : .205-.030*excess;
-    const timing=first ? firstTime : x<-.1 ? .20-.017*excess : .225;
+    const timing=first ? firstTime : (x<-.1 ? .20-.017*excess : .225)+.025*reserve;
     const destination=add(feet[stance],world(dx,dy));
     let movement=diff(destination,feet[id]);
     const extend=!first&&x<0 ? clamp(ex*1.6,-.095,0) : 0;
@@ -290,16 +363,76 @@ function walk(p,a,ref){
       movement=add(movement,axis,offset-clamp(offset,-limit,limit));
     }
     begin(a,ref,id,movement,timing,'Marche');
-    // Un premier pas en diagonale arrière peut toucher avant que le pied
-    // ait ralenti. Ajouter de la garde là où recul et écartement se combinent.
-    if(first)a.swing.delta[2]+=.075*excess*Math.min(Math.max(-x,0),Math.abs(y));
+    // Garder de la marge au sol en fonction de la distance à parcourir.
+    // Au départ, le risque de contact précoce est en diagonale arrière.
+    if(!first)a.swing.delta[2]+=Math.min(.012,.025*length(movement));
+    else a.swing.delta[2]+=.075*excess*Math.min(Math.max(-x,0),Math.abs(y));
+    a.swing.stride=!!motion.next;
     motion.next=stance;
-    motion.count++;
     motion.since=time;
   }
   ref.target=add(goal,beta,-gamma);
   ref.cop=add(u,error,1.8);
   return true;
+}
+
+// Une fois le poids repris par les deux pieds, soulager progressivement
+// la jambe la plus sollicitée. L’intégrale de la différence de charge
+// détermine le changement de côté, y compris si un effort l’interrompt.
+function posture(p,a,ref){
+  const {axis,left,e,v,stagger,feet,effort}=ref,dt=p.dt;
+  const loads=p.reactions.normalLoads;
+  const l=loads[10]??0,r=loads[7]??0;
+  const body=a.body??={ease:0,rest:0,burden:0,bias:1,load:0,separation:stagger,pace:0};
+  const calm=!p.push&&!p.grab&&!a.swing&&!a.returning&&l>100&&r>100&&length(e)<.027&&Math.hypot(...v)<.026;
+  const share=(l-r)/Math.max(100,l+r);
+  body.load+=(share-body.load)*dt/.084;
+  body.ease+=((calm?1:0)-body.ease)*dt/(calm ? .40 : .08);
+  if(calm){
+    body.burden=clamp(body.burden+body.load*dt,-.21,.21);
+    if(body.burden*body.bias>.20)body.bias=-body.bias;
+  }else body.burden*=1-dt/.40;
+  body.rest+=(body.ease*body.bias-body.rest)*dt/(calm ? .70 : .085);
+  const base=diff(feet[10],feet[7]);
+  ref.target=add(ref.target,base,.010*body.rest/Math.max(.15,length(base)));
+
+  // Distinguer une perte d’équilibre de la vitesse déjà acquise en marche.
+  // Les bras compensent le décalage des pieds et sa variation mesurée.
+  const x=dot(e,axis),y=dot(e,left);
+  const vx=dot(v,axis),vy=dot(v,left);
+  const push=dot(effort.force,axis),side=dot(effort.force,left);
+  body.pace+=((a.motion?.active ? vx : 0)-body.pace)*dt/.26;
+  const bend=clamp(4*Math.abs(x)+2*Math.abs(y)+.55*length(v),0,1);
+  const front=clamp(1.40*x+.46*(vx-body.pace)+.001*push,-.22,.24);
+  const across=clamp(1.20*y+.36*vy+.001*side,-.23,.23);
+  body.separation+=(stagger-body.separation)*dt/.050;
+  // Filtré sur 50 ms, le retard du décalage donne le sens et l’amplitude
+  // de l’avancée. Le bras opposé accompagne cette jambe, même en reculant.
+  const lead=clamp(1.10*stagger+3.6*(stagger-body.separation),-.32,.32);
+  const roll=.027*body.load+.019*body.rest-.18*across;
+  const lean=.050+.027*(1-body.ease)-.18*front;
+  const arms=[];
+  for(const sign of [-1,1]){
+    const id=sign>0 ? 14 : 11;
+    const held=p.grab&&p.grab.body>=id&&p.grab.body<=id+2;
+    const reach=held ? clamp(.004*push,-.22,.22) : front-sign*lead;
+    const spread=held ? clamp(.003*sign*side,-.04,.22)
+      : .16*bend+.10*Math.abs(body.load)+Math.abs(across)+.65*sign*across;
+    const flex=held ? .005*length(effort.force) : .24*bend+.28*Math.max(0,reach);
+    const q=[-sign*(.65-.41*reach-spread),-sign*(-.64+.85*reach-.32*spread),-1.30+flex];
+    if(held){
+      // Si la main est déjà haute à la prise, préserver la configuration
+      // saisie au lieu de tirer sur le ressort en rabattant le bras.
+      const index=sign>0 ? 18 : 15;
+      const arm=a.motion.arm??=q.map((_,k)=>p.data.qpos[p.joints[index+k].q]);
+      const dz=a.motion.handHeight??=p.data.xpos[3*(id+2)+2]-p.data.xpos[3*id+2];
+      const high=clamp((dz+.46)/.43,0,1);
+      const give=[sign*(.41*reach+spread),-sign*(.85*reach-.32*spread),flex];
+      for(let k=0;k<3;k++)q[k]+=high*(arm[k]+.5*give[k]-q[k]);
+    }
+    arms.push(...q);
+  }
+  ref.posture={arms,lean,roll,twist:.20*lead,knee:-.44+.065*body.ease,rest:body.ease};
 }
 
 export class Balance extends Recovery{
@@ -383,6 +516,7 @@ export class Balance extends Recovery{
     a.frame??=unit(r[9],r[12]);
     const ref=measure(p,a.frame,c,v,feet,mid);
     ref.airborne=d.time<.38&&!a.touched;
+    ref.preload=ref.airborne&&p.push?.held&&length(ref.effort.force)<=60+1e-8;
     ref.time=d.time;
     ref.age=d.time-(a.landing??-1);
     a.force=ref.effort.force;
@@ -393,7 +527,9 @@ export class Balance extends Recovery{
     }
     if(!p.grab)a.gripped=false;
     const launch=p.push?.held&&d.time<.65;
-    ref.target=add(ref.neutral,ref.beta,p.grab ? -.30 : launch ? -.50 : 0);
+    const fromAir=ref.preload||(a.motion?.fromAir&&a.motion.input===p.push);
+    const shift=p.grab ? .30 : !launch ? 0 : fromAir ? .25 : .50;
+    ref.target=add(ref.neutral,ref.beta,-shift);
     const walking=walk(p,a,ref);
     if(!walking){
       followThrough(p,a,ref);
@@ -403,17 +539,22 @@ export class Balance extends Recovery{
     const brake=a.brake!=null&&d.time-a.brake<1.55;
     // Garder une marge avant la bascule sur les talons ou la saturation
     // des chevilles en appui sur l’avant des pieds.
-    const along=dot(ref.e,ref.axis);
-    const brakeRisk=Math.hypot(along/.060,dot(ref.e,ref.left)/(.5*ref.width+.012));
-    const due=brake ? ref.age>.12&&brakeRisk>1 : ref.age>.38&&need;
+    const lat=dot(ref.e,ref.left);
+    const along=foreAft(dot(ref.e,ref.axis),lat,ref.width,ref.stagger);
+    const brakeRisk=Math.hypot(along/.060,lat/(.5*ref.width+.012));
+    // La première réaction disponible au lâcher correspond encore à
+    // l’effort précédent. Attendre la nouvelle répartition des charges.
+    const due=brake ? d.time>a.brake&&ref.age>.08&&brakeRisk>1 : ref.age>.38&&need;
     if(!walking&&!a.swing&&!a.returning&&d.time>.79&&due&&weight>80){
       catchStep(a,ref,p,brake);
       a.brake=undefined;
     }
+    posture(p,a,ref);
     if(!walking){
       const loaded=p.grab||p.push&&length(a.force)<=60+1e-8;
       ref.cop=add(add(ref.xi,diff(ref.xi,ref.target),1.3),ref.beta,loaded ? 1 : 0);
     }
+    ref.striding=a.swing?.stride;
     ref.walking=walking;
     if(a.swing)trackLanding(p,a,ref);
     else if(walking)a.phase='Préparation';
