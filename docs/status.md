@@ -41,7 +41,16 @@ Budget de 720 simulations sans réglage. Chaque essai repart d’un monde neuf a
 
 **Relecture des 13 refus.** À chaque décollage tardif, le contrôleur indique « Rapprochement ». Dans les six autres cas, le repère du pied chargé dépasse 50 mm dès les 0,451 à 0,534 premières secondes de poussée. À 152°, le pied gauche franchit le seuil à 0,470 s et atteint 52,45 mm. À 208°, le pied droit donne les mêmes valeurs. Une modification limitée au freinage arriverait trop tard pour ces six essais.
 
-**Contrôle du contact.** Une rotation du pied peut déplacer son origine sans entraîner un glissement de même amplitude. Rejouer quatre essais de 20 s déjà observés, à 152° et 208° sous 45 N, puis à 168° et 192° sous 35 N. Comparer la dérive au déplacement net et cumulé des points chargés, pondéré par les normales, du début de l’appui au maximum de dérive. Vérifier l’identité des résultats du banc. Ces reprises ne s’ajoutent pas aux effectifs.
+**Résultat à 35 N pendant 20 s.** Les 360 marches se terminent au calme. Huit arrêts sont refusés pour dérive à 161°, 164°, 167°, 168°, 192°, 193°, 196° et 199°. Le pied franchit les 50 mm entre 0,50 et 0,54 s après la coupure, sur un appui déjà chargé avant celle-ci. Le moment du dépassement change donc avec la sollicitation.
+
+**Contrôle du contact.** Sur quatre reprises de 20 s, le résultat complet du banc reste identique avec les mesures supplémentaires. Du début de l’appui au maximum de dérive, le repère du pied se déplace davantage que les [points de contact chargés](mujoco/mesures.md#dérive-du-pied-et-mouvement-au-contact). Ces valeurs ne permettent pas d’assimiler la dérive à un glissement de même amplitude.
+
+| Force et directions | Appui observé depuis le début de l’effort | Dérive du repère | Déplacement net au contact | Distance cumulée au contact |
+|---|---|---:|---:|---:|
+| 45 N à 152° et 208° | 0,1775 à 0,54875 s | 52,45 mm | 26,03 mm | 32,67 mm |
+| 35 N à 168° et 192° | 19,6925 à 21,0275 s | 62,44 mm | 21,13 mm | 28,09 mm |
+
+**Vérification du choix de pied.** À 1° et 359°, le premier pied mesuré est le gauche dans les deux cas. Pour distinguer le côté de la poussée et l’orientation du monde, reprendre ces deux directions sous 45 N pendant 20 s avec quatre orientations initiales (0°, 37°, 90°, 180°). Tourner la force avec le mannequin. Comparer premier pied, délai du dernier décollage et verdict sur ces huit essais sans réglage.
 
 ### Journal des essais
 
