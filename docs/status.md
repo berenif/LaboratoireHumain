@@ -29,6 +29,12 @@ Essais au sol plat à 800 Hz, après deux secondes de station. Les angles parten
 
 Ces essais couvrent un modèle et un sol donnés. Une chute reste possible sous une charge excessive ou si la prise change brutalement. Une marche validée permet de petits mouvements des pieds chargés. Leur dérive inclut les rotations de la semelle. Le relevage peut nécessiter plusieurs tentatives.
 
+### Contrôle des directions intermédiaires
+
+**Plan du 15 décembre, avant calcul.** Les 36 marches à 45 N pendant 20 s laissent neuf directions sur dix sans mesure. Avec les sources [b9745a2](https://github.com/berenif/LaboratoireHumain/commit/b9745a255073a5271bf64796bbe18d51a4661681), reprendre les 36 angles multiples de 10° et tester séparément les 324 autres angles entiers de 0° à 359°. Refaire aussi les 360 essais de référence à 35 N pendant 5 s. Les deux séries diffèrent à la fois par leur force et leur durée.
+
+Budget de 720 simulations sans réglage. Chaque essai repart d’un monde neuf après deux secondes de station sur sol plat. Conserver les [critères du banc](reproduction.md#équilibre-à-360) et compter séparément la marche continue sous effort, l’arrêt validé, les chutes et les relevages. Examiner chaque refus même si le mannequin finit debout. Les réserves de R29 et R30 restent closes.
+
 ### Journal des essais
 
 | Étape | Observation | Décision |

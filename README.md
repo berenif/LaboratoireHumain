@@ -51,6 +51,6 @@ Ouvrir [le laboratoire](http://127.0.0.1:5185/). Le contrôle portable construit
 - **R26 · Rattrapage** conserve la traction de 25 cm. R28 reste accessible dans **Simulation**. Le bouton **Couches** (L) affiche les repères et les mesures.
 - **GetUp · Départ connu** charge explicitement une entrée enregistrée. **Continuer SLOW** poursuit le même monde après un maintien observé.
 
-Sept cas R26 sur huit satisfont le contrat historique. Une chute reste non concluante au contrôle numérique. Le relevage depuis une chute quelconque, la marche continue dans le navigateur et la fidélité aux gestes humains restent ouverts.
+Sept cas R26 sur huit satisfont le contrat historique. Une chute reste non concluante au contrôle numérique. En [Équilibre 360°](docs/status.md#équilibre-à-360-et-relevage), le mannequin peut marcher sous effort, freiner au lâcher et se relever après certaines chutes. Les essais portent sur un seul modèle, sur sol plat. La fidélité aux gestes humains reste à mesurer.
 
 [Guide de lecture](docs/README.md) · [Reproduction et Chromium](docs/reproduction.md) · [Travaux ouverts](TODO.md) · [Crédits](ASSET_CREDITS.md) · [Archives](docs/README.md#archives)
