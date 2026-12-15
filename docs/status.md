@@ -37,6 +37,12 @@ Budget de 720 simulations sans réglage. Chaque essai repart d’un monde neuf a
 
 **Réexamen en cours de balayage.** À 23°, 24° et 29°, les pas alternent sous 45 N pendant 20 s et le mannequin finit debout. À 24°, le dernier pas commence pourtant 2,029 s après le lâcher, au-delà des 1,5 s admises. Pour séparer l’effet de la durée de celui de l’intensité, ajouter deux séries de 360 directions à 35 N pendant 20 s et à 45 N pendant 5 s. Garder les mêmes critères et le même contrôleur pour ces 720 essais complémentaires.
 
+**Résultat à 45 N pendant 20 s.** Les 36 angles initiaux passent de nouveau. Sur les 324 autres, 311 arrêts passent. Les 360 marches restent continues et se terminent au calme. Sept derniers décollages sont tardifs (23°, 24°, 29°, 331°, 336°, 337°, 359°) et six essais dépassent 5 cm de dérive sous charge (151° à 153° et 207° à 209°). Les deux motifs sont distincts. À 359°, le dernier pas commence 2,046 s après la coupure. À 1°, il commence 67,5 ms avant la coupure.
+
+**Relecture des 13 refus.** À chaque décollage tardif, le contrôleur indique « Rapprochement ». Dans les six autres cas, le repère du pied chargé dépasse 50 mm dès les 0,451 à 0,534 premières secondes de poussée. À 152°, le pied gauche franchit le seuil à 0,470 s et atteint 52,45 mm. À 208°, le pied droit donne les mêmes valeurs. Une modification limitée au freinage arriverait trop tard pour ces six essais.
+
+**Contrôle du contact.** Une rotation du pied peut déplacer son origine sans entraîner un glissement de même amplitude. Rejouer quatre essais de 20 s déjà observés, à 152° et 208° sous 45 N, puis à 168° et 192° sous 35 N. Comparer la dérive au déplacement net et cumulé des points chargés, pondéré par les normales, du début de l’appui au maximum de dérive. Vérifier l’identité des résultats du banc. Ces reprises ne s’ajoutent pas aux effectifs.
+
 ### Journal des essais
 
 | Étape | Observation | Décision |

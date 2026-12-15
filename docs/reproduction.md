@@ -64,6 +64,8 @@ for (const [newtons, seconds] of [[35, 5], [35, 20], [45, 5], [45, 20]]) {
 }"
 ```
 
+Pour dater un dépassement, suivre `plantedDrift` dans le [banc](../scripts/check-balance.mjs). Dès que la charge dépasse 30 N, mémoriser la position horizontale du pied en début d’intervalle. Mesurer le déplacement à chaque fin d’intervalle jusqu’à une charge ≤ 30 N. La première distance > 0,05 m donne l’instant `(i + 1) / 800` depuis le début de l’effort. Pour un pas tardif, lire la phase du contrôleur au début du vol enregistré dans `steps`, à l’indice `Math.round(800 * steps.at(-1).lift)`. Ces deux informations intermédiaires demandent de suivre l’exécution du banc. Le JSON donne les maxima et les heures de décollage.
+
 Le [test de reprise](../tests/balance.test.mjs) passe plusieurs gestes à un même appel de `simulate` pour conserver le monde après la chute. Pour les essais isolés d’une minute, fixer `seconds` à 60 et répéter les poussées de 15, 25 et 35 N à 0°, 66°, 135°, 180° et 270°. Pour les tractions, utiliser `speed:0.18` et les corps 16, 13 et 1 à 0°, 45°, 95°, 180° et 300°.
 
 ### Navigateur
