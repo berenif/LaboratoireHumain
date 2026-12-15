@@ -113,10 +113,12 @@ function plantedDrift(track,load,from,to,active){
 // Le système flottant n'a pas de moteur à la racine. Vérifier à chaque
 // intervalle que le nouvel état suit l'intégration et que l'unique effort
 // extérieur vient de la perturbation demandée, y compris au relevage.
-function checkedStep(p,c,q,body,force){
+function checkedStep(p,c,q,body,force,observer){
   const d=p.data,n=p.steps,t=d.time;
   q.GetView().set(d.qpos);
-  c.step();
+  observer?.before(p);
+  c.step(observer?.inspect);
+  observer?.after(p,c);
   assert.equal(p.steps,n+1);
   assert.equal(p.resets,1);
   assert.equal(p.data,d);
@@ -131,7 +133,7 @@ function checkedStep(p,c,q,body,force){
   assert(d.qpos.every((x,i)=>Math.abs(x-expected[i])<1e-12),'Discontinuité de pose');
 }
 
-function run(p,c,q,{degrees,newtons,seconds,meters,speed,body=meters||speed?16:1,
+function run(p,c,q,{degrees,newtons,seconds,meters,speed,observer,body=meters||speed?16:1,
   sustained=!!speed||newtons>0&&seconds>=4},yaw){
   const rad=(degrees+yaw)*Math.PI/180,axis=[Math.cos(rad),Math.sin(rad),0];
   const force=meters||speed?null:mul(axis,newtons);
@@ -158,7 +160,7 @@ function run(p,c,q,{degrees,newtons,seconds,meters,speed,body=meters||speed?16:1
     }
     if(grip&&i===duration)p.release();
     const before=poseBefore(p);
-    checkedStep(p,c,q,active?body:null,active?force:null);
+    checkedStep(p,c,q,active?body:null,active?force:null,observer?.complete?null:observer);
     const d=p.data,L=p.reactions.normalLoads;
     const com=vec(d.subtree_com,3);
     if(i+1===duration)releaseCOM=com;
