@@ -16,7 +16,7 @@ La [fiche d’état](status.md) distingue les modes disponibles, les essais loca
 
 | Série | Question | Rapports et données |
 |---|---|---|
-| Équilibre 360° | Le mannequin marche-t-il jusqu’au lâcher et parvient-il à s’arrêter ? | [Résultats et limites](status.md#résultats-en-manipulation-libre), [journal des essais](status.md#journal-des-essais), [reproduction et critères](reproduction.md#équilibre-à-360) |
+| Équilibre 360° | Pourquoi certains arrêts sont-ils refusés malgré le retour au calme ? | [Quatre séries à 360 directions](status.md#contrôle-des-directions-intermédiaires), [critères de marche et d’arrêt](mujoco/mesures.md#lire-une-marche-en-mode-360), [journal des essais](status.md#journal-des-essais) |
 | R30 | Que change l’adaptation du pas avant le lâcher ? | [Bilan des trois séries](mujoco/r30.md), [protocole A et B](experiments/r30-protocole.md), [résultats](evidence/README.md#lâchers-r30), [plan C à force imposée](experiments/r30-efforts.md) |
 | R29 | Dans quelles directions le mannequin tient-il sans faire de pas ? | [Décision d’appui](mujoco/r29.md), [candidat H](experiments/r29-H.md), [carte M et validation V](experiments/r29-M.md), [registre](evidence/r29.json) |
 | R27 et R28 | Quand la station ou le transfert suffisent-ils ? | [Bilan des essais](experiments/r28-bilan.md), [contraintes](experiments/r28-contraintes.md), [dynamique inverse](experiments/r28-inverse.md) |
@@ -26,7 +26,7 @@ L’[architecture](mujoco/architecture.md) explique quand les contacts sont lus 
 
 ## Vérifier et poursuivre
 
-1. [Vérifier les synthèses R30 avec Node](reproduction.md#vérifier-les-synthèses-du-clone) à partir des CSV et des empreintes du dépôt.
+1. Après installation et construction, [reproduire deux arrêts à 24° et 152°](reproduction.md#vérifier-le-freinage-à-deux-angles). Avec Node seul, [vérifier les synthèses R30](reproduction.md#vérifier-les-synthèses-du-clone) à partir des CSV et des empreintes du dépôt.
 2. Pour relire une trajectoire ou lancer une nouvelle simulation, suivre la [procédure de reproduction](reproduction.md). Le [registre des preuves](evidence/README.md) indique les fichiers externes nécessaires à chaque relecture.
 3. Consulter les [travaux ouverts](../TODO.md), la [feuille de route](mujoco/roadmap.md) et la [procédure de sauvegarde des expériences](experiments/durable-experiment-backups.md).
 

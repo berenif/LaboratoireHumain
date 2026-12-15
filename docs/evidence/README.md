@@ -1,8 +1,23 @@
 # Registre des preuves
 
+## Marche dans 360 directions
+
+Le 15 décembre 2026, les [quatre séries de marche](../status.md#contrôle-des-directions-intermédiaires) ont été calculées avec les [sources b9745a2](https://github.com/berenif/LaboratoireHumain/commit/b9745a255073a5271bf64796bbe18d51a4661681), MuJoCo 3.17.0 WASM et Node 26.15.0 sous Windows. Les 1 440 essais comprennent 21 312 000 intervalles à 800 Hz, préparation comprise. Les reprises instrumentées et les essais en rotation sont hors décompte.
+
+| Poussée au torse | SHA-256 des 360 résultats du banc |
+|---|---|
+| 35 N pendant 5 s | `6e9bcba5b752b5380f29dadd605252563d5b855379878b30ca6643c6a9c7a5ce` |
+| 35 N pendant 20 s | `aa4824997188dfe5517da3b1d72972a42f807bd8f6df7fcd7ad7ae9b14698c9d` |
+| 45 N pendant 5 s | `807a72813de07f41fc8b8370d8a03002412d71d90aecee5a1f1ca127a8e4207c` |
+| 45 N pendant 20 s | `aeca337267623dea1e193b8a8663a1b152364c54b7dad777afa10853df3625e7` |
+
+Utiliser la [commande de reproduction](../reproduction.md#vérifier-le-freinage-à-deux-angles) avec les 360 angles. Pour chaque série, concaténer dans l’ordre de 0° à 359° les résultats individuels de `simulate` sérialisés par `JSON.stringify` en UTF-8, avec un saut de ligne LF après chacun, dernier compris. La sortie en ligne de commande de `check-balance.mjs` ajoute des champs. Ces empreintes portent sur les résultats par essai et excluent les états intermédiaires. Leur vérification nécessite un nouveau calcul distinct de `npm run docs:check`.
+
 ## Vérifier les résultats de décembre
 
 Le [registre JSON](registre.json) rattache chaque identifiant au moteur, au modèle, au protocole, à la révision de référence et au fichier à relire. Les empreintes SHA-256 attestent l’identité locale des octets. Elles ne constituent ni une signature indépendante ni une nouvelle validation physique.
+
+**Relecture du 15 décembre.** Le contrôle avec les trois racines externes a vérifié 877 fichiers des lots R26, R28 et R29. La [relecture des traces R30](../reproduction.md#relire-les-forces-et-les-épisodes-dappui) a reproduit à l’octet près les trois registres A, B et C et les six CSV de vols et de charges.
 
 | Lot | Données et provenance | Lecture |
 |---|---|---|

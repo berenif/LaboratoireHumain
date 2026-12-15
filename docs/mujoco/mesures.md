@@ -52,7 +52,7 @@ Le [banc](../../scripts/check-balance.mjs) suit les pieds à 800 Hz dès le déb
 
 `stop.maxDrift` prend le maximum sur chaque appui continu. Pour `stop.postDrift`, le banc reprend une origine au lâcher si le pied est déjà chargé. À 168° sous 35 N pendant 20 s, le même essai donne 62,44 mm sur l’appui entier et 46,91 mm avec cette seconde origine. Le premier dépassement suffit à refuser l’arrêt.
 
-Pour la [comparaison sur quatre essais](../status.md#contrôle-des-directions-intermédiaires), suivre l’appui du premier intervalle au-dessus de 30 N jusqu’au maximum de dérive. À chaque intervalle, relever le point de contact au sol `p` et sa normale positive avec `mj_contactForce`, avant de rafraîchir la pose. Si le pied passe de la position et rotation `(x, R)` à `(x′, R′)`, le même point matériel arrive en `x′ + R′ Rᵀ (p − x)`.
+Pour la [comparaison sur quatre essais](../status.md#contrôle-des-directions-intermédiaires), suivre l’appui du premier intervalle au-dessus de 30 N jusqu’au maximum de dérive. À chaque intervalle, avant de rafraîchir la pose, relever la position `p` de chaque contact pied-sol dans `contact.pos` et sa force normale positive avec `mj_contactForce`. Si le pied passe de la position et rotation `(x, R)` à `(x′, R′)`, le même point matériel arrive en `x′ + R′ Rᵀ (p − x)`.
 
 Projeter chaque déplacement sur le sol et le pondérer par la part de charge normale du contact dans celle du pied à cet intervalle. La norme de la somme des vecteurs donne le déplacement net. La somme de leurs normes donne la distance cumulée. Les points chargés peuvent changer à chaque intervalle. Ces deux mesures complémentaires laissent le seuil de 5 cm sur le repère du pied inchangé.
 

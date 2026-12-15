@@ -8,7 +8,9 @@ Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux pous
 
 Appuyer sur **Espace** et laisser le mannequin prendre appui pendant deux secondes. Dans **Simulation**, choisir le torse, **Arrière droite**, **100 N** et **100 ms**. Observer le pied droit, puis le retour du pied gauche. Pour essayer une chute, passer à **120 N** pendant **400 ms** et laisser la simulation tourner. Après une traction manuelle, relâcher la prise pour permettre le relevage.
 
-Pour marcher, choisir **25 N** et garder **Maintenir la poussée** enfoncé, ou tirer une main horizontalement et garder le pointeur décalé. Relâcher pour s’arrêter. Une petite impulsion peut se résorber sur place. Les [essais par direction](docs/status.md#équilibre-à-360-et-relevage) distinguent maintien, pas de rattrapage, marche et relevage après une chute. Les scénarios R26 à R30 conservent leurs commandes d’origine.
+Pour marcher, choisir **25 N** et garder **Maintenir la poussée** enfoncé, ou tirer une main horizontalement et garder le pointeur décalé. Relâcher pour s’arrêter. Une petite impulsion peut se résorber sur place. Les scénarios R26 à R30 conservent leurs commandes d’origine.
+
+**Comment juger l’arrêt ?** Sous 45 N pendant 20 s, le mannequin marche puis retrouve le calme dans les 360 directions testées. Seuls [347 arrêts sur 360](docs/status.md#contrôle-des-directions-intermédiaires) respectent aussi les limites de délai du dernier pas et de déplacement du pied chargé.
 
 ## Quand lâcher ?
 

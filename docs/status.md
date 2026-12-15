@@ -1,6 +1,6 @@
 # État expérimental au 15 décembre 2026
 
-R26 a rejoint `main` à la [fusion 573a57c](https://github.com/berenif/LaboratoireHumain/commit/573a57c1ea5b75e58bc0afb7752f6f879ec23352). R27 est un diagnostic local. Les références R28 et R29 désignent les candidats étudiés. Le [Duel et le banc à force imposée](https://github.com/berenif/LaboratoireHumain/commit/0694b7c6060345c720700c9f962c3fdeea4ad706) figurent dans les sources. La version déployée peut différer.
+Les essais de marche du 15 décembre utilisent les sources [Équilibre 360° · b9745a2](https://github.com/berenif/LaboratoireHumain/commit/b9745a255073a5271bf64796bbe18d51a4661681), qui incluent le [Duel et le banc à force imposée](https://github.com/berenif/LaboratoireHumain/commit/2f839536715d96df6a24763c022ef8b67d65579d). R26 a rejoint `main` à la [fusion 573a57c](https://github.com/berenif/LaboratoireHumain/commit/573a57c1ea5b75e58bc0afb7752f6f879ec23352). R27 est un diagnostic local. R28 et R29 désignent les candidats étudiés.
 
 L’[atelier](mujoco/atelier.md) propose **Équilibre 360° · GetUp** à l’ouverture. Ses indicateurs, courbes et images échantillonnées sont des aides à la lecture. Les verdicts des campagnes restent ceux des registres.
 
@@ -18,9 +18,9 @@ Essais au sol plat à 800 Hz, après deux secondes de station. Les angles parten
 | 100 N pendant 100 ms au torse, mannequin tourné de 37° | 360 directions à 1° d’intervalle. Dans chaque essai, au moins un pas dans le sens demandé puis un arrêt debout, sans chute. |
 | 100 N pendant 150 ms au torse | Les 360 directions donnent un à trois pas, dont au moins un dans le sens de la poussée. Les 360 arrêts sont validés. |
 | 100 N pendant 200 ms au torse | 360 rattrapages sur 360, avec un à quatre pas mesurés. |
-| 120 N pendant 400 ms au torse | Sur 360 directions à 1° d’intervalle, les 360 chutes aboutissent à une station calme après GetUp dans le même monde. À 94°, le mannequin retombe et se relève une seconde fois. |
+| 120 N pendant 400 ms au torse | Les 360 essais à 1° d’intervalle se terminent en station calme après GetUp dans le même monde. Le banc compte 361 chutes et 361 relevages. À 94°, le mannequin retombe et se relève une seconde fois. |
 | 35 N pendant 5 s au torse | Marche continue puis arrêt validé dans les 360 directions. Le centre de masse avance de 0,58 à 1,18 m sous effort. Il se déplace encore de 17 cm au maximum après le lâcher. |
-| 45 N pendant 20 s au torse | 36 directions espacées de 10°. Marche continue et arrêt validé dans les 36 essais. La dérive maximale d’un pied chargé est de 4,7 cm. |
+| 45 N pendant 20 s au torse | Les 36 arrêts espacés de 10° passent, avec une dérive maximale de 4,7 cm sur cette grille. À 1° d’intervalle, [347 arrêts sur 360](#contrôle-des-directions-intermédiaires) passent. |
 | Cible en mouvement à 18 cm/s pendant 6 s | 360 directions pour chacune des deux mains et le torse. Marche continue et arrêt validé dans les 1 080 essais. |
 | Cible de main fixe après une montée de 0,5 s | À 33 cm, 329 des 360 directions par main provoquent un pas dans le sens demandé. À 50 cm, les 360 en provoquent un. Tous les essais finissent debout. |
 | Maintien pendant une minute | 15 poussées à 15, 25 ou 35 N et 15 tractions sur le torse ou les mains, sur cinq angles par condition. Les 30 marches sont continues et les arrêts validés. Sous traction, le centre de masse suit entre 10,74 et 10,80 m pour 10,80 m de course. |
@@ -31,26 +31,38 @@ Ces essais couvrent un modèle et un sol donnés. Une chute reste possible sous 
 
 ### Contrôle des directions intermédiaires
 
-**Plan du 15 décembre, avant calcul.** Les 36 marches à 45 N pendant 20 s laissent neuf directions sur dix sans mesure. Avec les sources [b9745a2](https://github.com/berenif/LaboratoireHumain/commit/b9745a255073a5271bf64796bbe18d51a4661681), reprendre les 36 angles multiples de 10° et tester séparément les 324 autres angles entiers de 0° à 359°. Refaire aussi les 360 essais de référence à 35 N pendant 5 s. Les deux séries diffèrent à la fois par leur force et leur durée.
+**15 décembre 2026.** Les 1 440 marches sont continues et finissent au calme, sans chute ni relevage. **1 409 arrêts sont validés.** Les 31 refus se situent tous entre les multiples de 10°. À 45 N pendant 20 s, le banc valide les 36 arrêts de la grille initiale et 311 des 324 arrêts supplémentaires.
 
-Budget de 720 simulations sans réglage. Chaque essai repart d’un monde neuf après deux secondes de station sur sol plat. Conserver les [critères du banc](reproduction.md#équilibre-à-360) et compter séparément la marche continue sous effort, l’arrêt validé, les chutes et les relevages. Examiner chaque refus même si le mannequin finit debout. Les réserves de R29 et R30 restent closes.
+Le plan initial comparait 35 N pendant 5 s à 45 N pendant 20 s. Les pas tardifs à 23°, 24° et 29° ont motivé deux séries supplémentaires pour faire varier la force et la durée séparément. Chaque série couvre les angles entiers de 0° à 359°. Chaque essai repart d’un monde neuf avec deux secondes de station. Le contrôleur et les [critères](mujoco/mesures.md#lire-une-marche-en-mode-360) restent inchangés. Voir la [commande de reproduction](reproduction.md#vérifier-le-freinage-à-deux-angles) et les [empreintes des résultats](evidence/README.md#marche-dans-360-directions).
 
-**Réexamen en cours de balayage.** À 23°, 24° et 29°, les pas alternent sous 45 N pendant 20 s et le mannequin finit debout. À 24°, le dernier pas commence pourtant 2,029 s après le lâcher, au-delà des 1,5 s admises. Pour séparer l’effet de la durée de celui de l’intensité, ajouter deux séries de 360 directions à 35 N pendant 20 s et à 45 N pendant 5 s. Garder les mêmes critères et le même contrôleur pour ces 720 essais complémentaires.
+| Poussée au torse | Arrêts validés | Dernier décollage plus de 1,5 s après le lâcher | Dérive du pied chargé supérieure à 5 cm |
+|---|---:|---|---|
+| 35 N pendant 5 s | 360/360 | Aucun | Aucune |
+| 35 N pendant 20 s | 352/360 | Aucun | 161°, 164°, 167°, 168°, 192°, 193°, 196°, 199° |
+| 45 N pendant 5 s | 350/360 | 24°, 35°, 325°, 336° | 151° à 153° et 207° à 209° |
+| 45 N pendant 20 s | 347/360 | 23°, 24°, 29°, 331°, 336°, 337°, 359° | 151° à 153° et 207° à 209° |
 
-**Résultat à 45 N pendant 20 s.** Les 36 angles initiaux passent de nouveau. Sur les 324 autres, 311 arrêts passent. Les 360 marches restent continues et se terminent au calme. Sept derniers décollages sont tardifs (23°, 24°, 29°, 331°, 336°, 337°, 359°) et six essais dépassent 5 cm de dérive sous charge (151° à 153° et 207° à 209°). Les deux motifs sont distincts. À 359°, le dernier pas commence 2,046 s après la coupure. À 1°, il commence 67,5 ms avant la coupure.
+**Quand la limite est-elle franchie ?** Les 31 reprises avec suivi des appuis ont redonné les résultats complets du banc. Chaque refus a un seul motif.
 
-**Relecture des 13 refus.** À chaque décollage tardif, le contrôleur indique « Rapprochement ». Dans les six autres cas, le repère du pied chargé dépasse 50 mm dès les 0,451 à 0,534 premières secondes de poussée. À 152°, le pied gauche franchit le seuil à 0,470 s et atteint 52,45 mm. À 208°, le pied droit donne les mêmes valeurs. Une modification limitée au freinage arriverait trop tard pour ces six essais.
+- Les 11 derniers décollages tardifs ont lieu pendant la phase « Rapprochement ». À 24° sous 45 N, ils surviennent 1,738 s après une poussée de 5 s et 2,029 s après une poussée de 20 s.
+- Sous 45 N, les mêmes six directions dépassent 50 mm entre 0,451 et 0,534 s après le début de la poussée, quelle que soit sa durée. Modifier seulement le freinage arriverait trop tard pour ces 12 essais.
+- Sous 35 N pendant 20 s, les huit dépassements surviennent entre 0,50 et 0,54 s **après le lâcher**, sur un appui déjà chargé avant la coupure. À 168°, une mesure qui redémarre au lâcher donne 46,91 mm et manque le dépassement sur l’appui entier.
 
-**Résultat à 35 N pendant 20 s.** Les 360 marches se terminent au calme. Huit arrêts sont refusés pour dérive à 161°, 164°, 167°, 168°, 192°, 193°, 196° et 199°. Le pied franchit les 50 mm entre 0,50 et 0,54 s après la coupure, sur un appui déjà chargé avant celle-ci. Le moment du dépassement change donc avec la sollicitation.
+**Que mesure la dérive ?** Sur quatre reprises de 20 s, le repère du pied se déplace davantage que les [points de contact chargés](mujoco/mesures.md#dérive-du-pied-et-mouvement-au-contact). Le tableau s’arrête au maximum de dérive. Les deux directions de chaque ligne donnent les mêmes valeurs arrondies, à gauche puis à droite. Une rotation du pied contribue au déplacement de son repère.
 
-**Contrôle du contact.** Sur quatre reprises de 20 s, le résultat complet du banc reste identique avec les mesures supplémentaires. Du début de l’appui au maximum de dérive, le repère du pied se déplace davantage que les [points de contact chargés](mujoco/mesures.md#dérive-du-pied-et-mouvement-au-contact). Ces valeurs ne permettent pas d’assimiler la dérive à un glissement de même amplitude.
-
-| Force et directions | Appui observé depuis le début de l’effort | Dérive du repère | Déplacement net au contact | Distance cumulée au contact |
+| Force et directions | Du début d’appui au maximum, depuis le début de l’effort | Dérive du repère | Déplacement net au contact | Distance cumulée au contact |
 |---|---|---:|---:|---:|
 | 45 N à 152° et 208° | 0,1775 à 0,54875 s | 52,45 mm | 26,03 mm | 32,67 mm |
 | 35 N à 168° et 192° | 19,6925 à 21,0275 s | 62,44 mm | 21,13 mm | 28,09 mm |
 
-**Vérification du choix de pied.** À 1° et 359°, le premier pied mesuré est le gauche dans les deux cas. Pour distinguer le côté de la poussée et l’orientation du monde, reprendre ces deux directions sous 45 N pendant 20 s avec quatre orientations initiales (0°, 37°, 90°, 180°). Tourner la force avec le mannequin. Comparer premier pied, délai du dernier décollage et verdict sur ces huit essais sans réglage.
+**Le résultat dépend-il de l’orientation ?** Dans [huit essais complémentaires](reproduction.md#tourner-le-mannequin-et-la-poussée-ensemble) sous 45 N pendant 20 s, le premier pied à décoller est toujours le gauche, à 58,75 ms. À 359°, le deuxième décollage intervient à 396,25 ms sans rotation et à 392,50 ms après une rotation commune de 90°. Le délai du dernier pas change assez pour modifier le verdict. Une valeur négative indique un départ avant la coupure.
+
+| Direction relative | Orientation 0° | Orientation 37° | Orientation 90° | Orientation 180° |
+|---|---:|---:|---:|---:|
+| 1° | −67,50 ms | 1 323,75 ms | 748,75 ms | −71,25 ms |
+| 359° | **2 046,25 ms · refus** | −57,50 ms | 953,75 ms | 1 488,75 ms |
+
+Les reprises et les rotations sont hors du total de 1 440. Ces mesures décrivent des directions et des instants précis sur sol plat. Elles ne donnent pas une probabilité de réussite sur un geste libre.
 
 ### Journal des essais
 
@@ -78,6 +90,7 @@ Budget de 720 simulations sans réglage. Chaque essai repart d’un monde neuf a
 | Vérification des contacts | À 100 ms de poussée, le test latéral retrouve le premier appui chargé dans les deux sens. La prise de mesure distingue désormais une interruption sous effort d’un pas tardif après le lâcher. | Garder le suivi de l’appui indépendant du message affiché en cas de difficulté du solveur. Exclure les chutes du critère de marche continue. |
 | Reprise après une chute | Une station calme après GetUp peut encore laisser les pieds écartés de 39 cm. Dans huit enchaînements, les huit poussées suivantes provoquent alors une deuxième chute. | Garder le pied le plus chargé comme appui pour rapprocher l’autre. Rejouer les huit enchaînements et garder ce cas dans les tests. |
 | Réception du premier pas | Après 150 ms de poussée à 100 N, 13 directions sur 360 dépassent les limites d’arrêt malgré une fin debout. | Avancer le départ du second pied quand le point de capture dépasse l’appui chargé de 2,5 cm vers l’avant ou de 3 cm vers l’arrière. Les 360 arrêts passent avec les mêmes critères. |
+| Contrôle du 15 décembre | Les [quatre séries à 1°](#contrôle-des-directions-intermédiaires) révèlent 20 dérives et 11 décollages tardifs. À 359°, tourner ensemble le corps et la force change le verdict sans changer le premier pied. | Conserver les seuils. Examiner séparément le premier transfert, l’appui au lâcher et le rapprochement. Comparer les charges dès le deuxième pas en tournant la scène. |
 
 Ces observations de développement ne modifient aucun verdict historique. Les essais à cible de main identique peuvent exercer des forces différentes. Les essais de poussée utilisent la même force prescrite.
 

@@ -37,7 +37,7 @@ Chaque essai commence par deux secondes de station. Le banc contrôle les effort
 
 #### Vérifier le freinage à deux angles
 
-Ces huit essais reprennent les [comparaisons de force et de durée](status.md#contrôle-des-directions-intermédiaires). À 45 N pendant 20 s, examiner `lastLift` à 24° et `maxDrift` à 152°. Les durées sont en secondes et les distances en mètres. Pour refaire les quatre séries complètes, remplacer `[24, 152]` par `Array.from({length:360}, (_, i) => i)`.
+Ces huit essais reprennent les [comparaisons de force et de durée](status.md#contrôle-des-directions-intermédiaires). Les quatre arrêts à 35 N passent. À 45 N, le dernier pas est tardif à 24° et la dérive dépasse 5 cm à 152°, pour les deux durées. Les durées sont en secondes et les distances en mètres. Pour refaire les quatre séries complètes, remplacer `[24, 152]` par `Array.from({length:360}, (_, i) => i)` puis comparer les [empreintes par série](evidence/README.md#marche-dans-360-directions).
 
 ```sh
 node --input-type=module -e "
@@ -64,7 +64,24 @@ for (const [newtons, seconds] of [[35, 5], [35, 20], [45, 5], [45, 20]]) {
 }"
 ```
 
-Pour dater un dépassement, suivre `plantedDrift` dans le [banc](../scripts/check-balance.mjs). Dès que la charge dépasse 30 N, mémoriser la position horizontale du pied en début d’intervalle. Mesurer le déplacement à chaque fin d’intervalle jusqu’à une charge ≤ 30 N. La première distance > 0,05 m donne l’instant `(i + 1) / 800` depuis le début de l’effort. Pour un pas tardif, lire la phase du contrôleur au début du vol enregistré dans `steps`, à l’indice `Math.round(800 * steps.at(-1).lift)`. Ces deux informations intermédiaires demandent de suivre l’exécution du banc. Le JSON donne les maxima et les heures de décollage.
+Pour dater un dépassement, suivre `plantedDrift` dans le [banc](../scripts/check-balance.mjs). Dès que la charge dépasse 30 N, mémoriser la position horizontale du pied en début d’intervalle. Mesurer le déplacement à chaque fin d’intervalle jusqu’à une charge ≤ 30 N. La première distance > 0,05 m donne l’instant `(i + 1) / 800` depuis le début de l’effort. Pour un pas tardif, relever `c.state.phase` après `checkedStep` à l’indice `Math.round(800 * steps.at(-1).lift)`. Le JSON donne les maxima et les instants de décollage. La phase et le premier franchissement demandent de suivre l’exécution du banc.
+
+#### Tourner le mannequin et la poussée ensemble
+
+Le troisième argument de `simulate` tourne le mannequin et l’effort d’un même angle. Garder les directions relatives de 1° et 359°. Le pied 10 est le gauche, le 7 est le droit. Les deux premiers temps sont comptés depuis le début de la poussée, le dernier depuis la coupure.
+
+```sh
+node --input-type=module -e "
+import { balanceLab, simulate } from './scripts/check-balance.mjs'
+const lab = await balanceLab()
+for (const yaw of [0, 37, 90, 180]) for (const degrees of [1, 359]) {
+  const [r] = simulate(lab, [{degrees, newtons:45, seconds:20, sustained:true}], yaw)
+  console.log(yaw, degrees, r.steps[0].foot, r.steps[0].lift, r.steps[1].lift,
+    r.stop.lastLift, r.stop.ok)
+}"
+```
+
+#### Repartir et prolonger une marche
 
 Le [test de reprise](../tests/balance.test.mjs) passe plusieurs gestes à un même appel de `simulate` pour conserver le monde après la chute. Pour les essais isolés d’une minute, fixer `seconds` à 60 et répéter les poussées de 15, 25 et 35 N à 0°, 66°, 135°, 180° et 270°. Pour les tractions, utiliser `speed:0.18` et les corps 16, 13 et 1 à 0°, 45°, 95°, 180° et 300°.
 
