@@ -1,0 +1,206 @@
+// Commande instantanée du mannequin libre. Les forces d'appui calculées
+// ici restent des inconnues du solveur. Seuls les 21 moteurs sont pilotés.
+import {projectQP} from './r28-inverse.js';
+import {vec,tilt} from './recovery.js';
+
+const N=27;
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+function dot(x,y){
+  let s=0;
+  for(let i=0;i<x.length;i++)s+=x[i]*y[i];
+  return s;
+}
+function spatial(J,k,v){
+  let s=0;
+  for(let j=0;j<N;j++)s+=J[N*k+j]*v[j];
+  return s;
+}
+const up=[0,0,1];
+
+// Effort du ressort au même instant que Physics.step, exprimé au point de prise.
+export function external(p){
+  const g=p.grab;
+  if(g){
+    const point=p.worldPoint(g.body,g.local);
+    const raw=point.map((x,k)=>120*(g.target[k]-x)-12*(x-g.previous[k])/p.dt);
+    const scale=180/Math.max(180,Math.hypot(...raw));
+    return {body:g.body,point,force:raw.map(x=>x*scale)};
+  }
+  if(p.push)return {body:p.push.body,point:vec(p.data.xipos,3*p.push.body),force:p.push.force};
+  return {body:0,point:[0,0,0],force:[0,0,0]};
+}
+
+export class Dynamics {
+  constructor(controller){
+    this.ctl=controller;
+    this.inertia=new controller.p.mj.DoubleBuffer(N*N);
+  }
+  dispose(){this.inertia.delete()}
+  // Au départ le mannequin est en vol. Avant le premier impact, viser le
+  // point où le moment au sol changerait de signe. La descente réduit la
+  // distance de capture : h*sqrt(g/h) - vz ≈ 4,96 m/s à la réception.
+  flight(ref){
+    const {p,tasks:t,buffers:[P,R,DP,DR]}=this.ctl;
+    const {data:d,model:m,mj}=p,{axis,c,v,effort,feet}=ref;
+    const left=[-axis[1],axis[0]],mass=m.body_subtreemass[1];
+    const h=vec(d.subtree_angmom,3),vel=d.qvel,mat=d.xmat;
+    const dx=(.85*v[0]+h[1]/mass)/4.96,dy=(.85*v[1]-h[0]/mass)/4.96;
+    const x=clamp(dx*axis[0]+dy*axis[1],-.12,.12);
+    const y=clamp(dx*left[0]+dy*left[1],-.10,.10);
+    const advance=(x>0 ? .76 : 1.04)*x-.012;
+    const dz=new Float64Array(N);
+    let drift=0;
+    for(const id of [7,10]){
+      const foot=feet[id],sign=id===7?-1:1;
+      const spread=.50*y+sign*(.09+.45*Math.abs(y));
+      mj.mj_jacBody(m,d,P,R,id);
+      mj.mj_jacDot(m,d,DP,DR,foot,id);
+      const J=P.GetView(),W=R.GetView(),u=9*id;
+      const angle=[-mat[u+5],mat[u+2],left[0]*mat[u]+left[1]*mat[u+3]];
+      for(let k=0;k<2;k++){
+        // Une poussée maintenue dès le départ persiste après le contact.
+        const shift=p.push?.held ? .30*ref.beta[k] : 0;
+        const goal=c[k]+advance*axis[k]+spread*left[k]+shift;
+        const acc=1500*(goal-foot[k])+72*(v[k]-spatial(J,k,vel))+effort.force[k]/mass;
+        t.row(J,k,acc-spatial(DP.GetView(),k,vel),10);
+      }
+      for(let k=0;k<3;k++){
+        const acc=-1000*angle[k]-62*spatial(W,k,vel);
+        t.row(W,k,acc-spatial(DR.GetView(),k,vel),4);
+      }
+      for(let j=0;j<N;j++)dz[j]+=sign*J[2*N+j];
+      drift+=sign*spatial(DP.GetView(),2,vel);
+    }
+    // Garder les semelles à même hauteur sans contraindre la chute libre.
+    t.row(dz,0,1600*(feet[7][2]-feet[10][2])-78*spatial(dz,0,vel)-drift,12);
+  }
+  solve(ref){
+    const {p,tasks:t,buffers:[P,R,DP,DR,,G]}=this.ctl;
+    const {mj,model:m,data:d}=p;
+    const {c,v,axis,side,feet,free,effort}=ref;
+    const left=[-axis[1],axis[0]];
+    const q=d.qpos,qd=d.qvel,mat=d.xmat;
+    const orientation=id=>{
+      const i=9*id;
+      return [-mat[i+5],mat[i+2],left[0]*mat[i]+left[1]*mat[i+3]];
+    };
+    t.clear();
+    const stance=[];
+    const air=ref.airborne;
+    if(air)this.flight(ref);
+    else{
+      for(const id of [7,10]){
+        const foot=feet[id],rot=orientation(id),swing=id===free;
+        mj.mj_jacBody(m,d,P,R,id);
+        mj.mj_jacDot(m,d,DP,DR,foot,id);
+        const jp=P.GetView(),jr=R.GetView();
+        for(let k=0;k<3;k++){
+          const speed=spatial(jp,k,qd),omega=spatial(jr,k,qd);
+          const position=swing?ref.desired[k]:k===2 ? .026 : foot[k];
+          const acc=swing&&ref.stop?-60*speed+(k===2?1500*(.022-foot[2]):0):swing?
+            ref.acc[k]+90*(ref.speed[k]-speed)+2025*(position-foot[k]):
+            700*(position-foot[k])-52*speed;
+          t.row(jp,k,acc-spatial(DP.GetView(),k,qd),swing?52:120);
+          const ang=-(swing?1000:450)*rot[k]-(swing?62:42)*omega;
+          t.row(jr,k,ang-spatial(DR.GetView(),k,qd),k===2?5:12);
+        }
+        if(!swing)stance.push(id);
+      }
+      mj.mj_jacSubtreeCom(m,d,P,1);
+      for(let k=0;k<2;k++){
+        const target=36*(ref.target[k]-c[k])-12*v[k];
+        t.row(P.GetView(),k,target,20);
+      }
+      // La correction horizontale doit conserver une réserve de charge verticale.
+      const span=Math.hypot(feet[7][0]-feet[10][0],feet[7][1]-feet[10][1]);
+      const height=.831-.17*Math.max(0,span*span-.18*.18);
+      t.row(P.GetView(),2,120*(height-c[2])-22*v[2],25);
+    }
+    mj.mj_jacBody(m,d,P,R,1);
+    const torso=orientation(1);
+    for(let k=0;k<3;k++){
+      const desired=k===2?0:(air ? .075 : .09)*left[k];
+      const speed=spatial(R.GetView(),k,qd);
+      const acc=(air?300:144)*(desired-torso[k])-(air?36:24)*speed;
+      t.row(R.GetView(),k,acc,air?2.5:k===2?4:8);
+    }
+    const ranges=m.jnt_range;
+    for(const j of p.joints){
+      const name=j.name,pos=q[j.q],vel=qd[j.v];
+      let target=0,weight=air ? .12 : .08,kp=air?160:80;
+      if(name.includes('knee')){
+        target=air?-.16:-.44;weight=(j.a===6?7:10)===free ? .1 : 1;
+        if(air)kp=550;
+      }
+      if(name.includes('abdomen')){target=name==='abdomen_y'?-.08:0;weight=air ? .35 : name==='abdomen_x'?3:1}
+      if(j.a>=15){target=name.endsWith('elbow')?-.22:0;weight=air ? .09 : 1;kp=air?70:100}
+      t.joint(j.v,kp*(target-pos)-2*Math.sqrt(kp)*vel,weight);
+      const lo=ranges[j.j*2]+.025,hi=ranges[j.j*2+1]-(name.includes('knee')?(air ? .06 : .18):.025);
+      const future=pos+.065*vel;
+      if(future<lo||future>hi){
+        const edge=clamp(future,lo,hi);
+        t.joint(j.v,625*(edge-pos)-50*vel,3*clamp(Math.abs(future-edge)/.035,0,1));
+      }
+    }
+
+    // Variables : accélérations et torseur en chaque centre de semelle.
+    // Les six lignes de base flottante sont des égalités, sans moteur fictif.
+    const n=N+6*stance.length;
+    const zeros=()=>new Float64Array(n);
+    const H=new Float64Array(n*n),g=zeros(),rows=[];
+    const eq=Array.from({length:N},zeros),bias=new Float64Array(N);
+    mj.mj_fullM(m,d,this.inertia);
+    G.GetView().fill(0);
+    if(effort.body)mj.mj_applyFT(m,d,effort.force,[0,0,0],effort.point,effort.body,G);
+    // Laisser le bras sollicité céder en partie, sans déplacer la racine.
+    const M=this.inertia.GetView(),ext=G.GetView(),b=d.qfrc_bias,passive=d.qfrc_passive;
+    for(let i=0;i<N;i++){
+      eq[i].set(M.subarray(i*N,i*N+N));
+      bias[i]=b[i]-passive[i]-ext[i]*(i>=21&&p.grab ? .4 : 1);
+      H.set(t.H.subarray(i*N,i*N+i+1),i*n);
+      g[i]=t.rhs[i];
+      if(i<6)rows.push({row:eq[i],limit:-bias[i]});
+    }
+    const zero=[0,0,0],dirs=[[...axis,0],[...left,0],up];
+    const moment=[zeros(),zeros()];
+    for(const [index,id] of stance.entries()){
+      const start=N+6*index;
+      const center=feet[id].map((x,k)=>k===2?0:x+(id===7?-.01:.01)*left[k]);
+      for(let k=0;k<6;k++){
+        G.GetView().fill(0);
+        mj.mj_applyFT(m,d,k<3?dirs[k]:zero,k>=3?dirs[k-3]:zero,center,id,G);
+        const jac=G.GetView();
+        for(let i=0;i<N;i++)eq[i][start+k]=-jac[i];
+        H[(start+k)*(n+1)]=[.001,.001,.0002,1,.05,.2][k];
+      }
+      // Pression dans la semelle, frottement et couple de lacet limités.
+      for(const [k,min,max] of [[0,-.52,.52],[1,-.52,.52],[3,-.012,.012],[4,-.127,.059],[5,-.038,.038]]){
+        const upper=zeros(),lower=zeros();
+        upper[start+k]=1;upper[start+2]=-max;
+        lower[start+k]=-1;lower[start+2]=min;
+        rows.push({row:upper,limit:0},{row:lower,limit:0});
+      }
+      for(let k=0;k<2;k++){
+        moment[k][start+2]=center[k]-ref.cop[k];
+        moment[k][start+3]=left[k];
+        moment[k][start+4]=-axis[k];
+      }
+    }
+    for(const r of moment)for(let i=N;i<n;i++)for(let j=N;j<=i;j++)H[i*n+j]+=8*r[i]*r[j];
+    for(const j of p.joints){
+      const r=eq[j.v];
+      rows.push({row:r,limit:j.gear-bias[j.v]},{row:r.map(x=>-x),limit:j.gear+bias[j.v]});
+    }
+    const result=projectQP(H,g,rows,6);
+    p.command=[];p.balance={com:c,velocity:v,support:side?feet[side]:ref.mid,tilt:tilt(p),saturated:[]};
+    if(!result.ok)return false;
+    for(const j of p.joints){
+      const requested=dot(eq[j.v],result.x)+bias[j.v];
+      const applied=clamp(requested,-j.gear,j.gear);
+      d.ctrl[j.a]=applied/j.gear;
+      if(Math.abs(applied)>=j.gear-1e-6)p.balance.saturated.push(j.name);
+      p.command.push({name:j.name,requested,applied});
+    }
+    return true;
+  }
+}

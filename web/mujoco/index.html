@@ -75,6 +75,7 @@
   <section>
    <h2>Comportement</h2>
    <label class="select"><i data-i="activity"></i><select id="mode" aria-label="Contrôleur" disabled>
+    <option value="omni">Équilibre 360° · GetUp</option>
     <option value="r29">Décision d’appui · R29</option>
     <option value="r29-step">R29 · Pas demandé</option>
     <option value="r30">R30 · Pas adaptatif</option>
@@ -109,13 +110,20 @@
    </div>
    <fieldset id="options" disabled>
     <label class="line" for="target">Cible<select id="target"></select></label>
-    <label class="line" for="push-direction">Direction<select id="push-direction"><option value="forward">Avant (+X)</option><option value="backward">Arrière (−X)</option><option value="lateral">Gauche (+Y)</option><option value="right">Droite (−Y)</option><option value="up">Haut (+Z)</option></select></label>
+    <label class="line" for="push-direction">Direction<select id="push-direction">
+     <option value="forward">Avant (+X)</option><option value="45">Avant gauche</option>
+     <option value="lateral">Gauche (+Y)</option><option value="135">Arrière gauche</option>
+     <option value="backward">Arrière (−X)</option><option value="225">Arrière droite</option>
+     <option value="right">Droite (−Y)</option><option value="315">Avant droite</option>
+     <option value="up">Haut (+Z)</option>
+    </select></label>
     <div class="range-line"><label for="intensity" id="intensity-label">Intensité</label><output id="magnitude" for="intensity"></output></div>
     <input id="intensity" type="range" min="5" max="120" step="5" value="15">
     <div class="range-line"><label for="duration" id="duration-label">Durée</label><output id="duration-value" for="duration"></output></div>
     <input id="duration" type="range" min="50" max="600" step="25" value="150">
     <button id="apply" class="tint"><i data-i="zap"></i><span id="apply-label">Appliquer la poussée</span></button>
    </fieldset>
+   <button id="hold-push" class="outline" aria-pressed="false" disabled><i data-i="hand"></i>Maintenir la poussée</button>
    <p id="locked" hidden></p>
   </section>
   <section>
@@ -364,6 +372,8 @@
 <dialog id="layers"><h1>Couches visuelles</h1><p>Les forces mesurées sont tracées en continu. Les repères estimés sont en pointillés.</p><div id="all-layers"></div><button id="clear" class="outline">Masquer toutes les couches</button></dialog>
 <dialog id="force-info"><h1>Appliquer un effort</h1>
  <p>La poussée applique une force constante au centre du corps choisi pendant la durée indiquée. Elle lance aussi la simulation.</p>
+ <p>En mode 360°, gardez le bouton <b>Maintenir la poussée</b> enfoncé pour marcher sous une force continue. Essayez 25 N au torse. Relâchez le bouton ou appuyez sur Échap pour couper la force.</p>
+ <p>Pour marcher en tirant un membre, écartez le pointeur horizontalement puis gardez la prise. La cible avance tant que vous maintenez le geste. Relâchez pour arrêter.</p>
  <p>La traction déplace la cible d’un ressort en 0,5 s, puis la maintient jusqu’au lâcher. Le déplacement indiqué ne garantit ni la position de la main ni la force délivrée. Le ressort est limité à 180 N.</p>
  <p>Les directions sont fixes dans le monde. Pour étudier l’équilibre, attendez que les deux pieds soient chargés et le corps stabilisé.</p></dialog>
 <dialog id="exports"><h1>Exporter l’essai</h1><p id="extent"></p>

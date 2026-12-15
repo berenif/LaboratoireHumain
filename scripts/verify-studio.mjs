@@ -164,7 +164,7 @@ async function exercise(page,url,run) {
   const initial=await state();
   run.renderer=initial.renderer;
   assert(initial.paused && !initial.failed && initial.time===0 && !initial.replay);
-  assert.equal(await page.inputValue('#mode'),'r29');
+  assert.equal(await page.inputValue('#mode'),'omni');
   assert.equal(await page.isVisible('#mobile-nav'),mobile);
   await photo('accueil');
   await check('accueil');
@@ -312,6 +312,51 @@ async function exercise(page,url,run) {
     assert.equal((await state()).grab,null);
     await click('#pause');
     run.pull={body:pulled.grab.body,forceN:pulled.force};
+    if(!mobile){
+      await click('[data-action=push]');
+      await click('#reset');
+      await click('#pause');
+      const wait=t=>page.waitForFunction(t=>window.__lhMujoco.state.time>=t,t);
+      await wait(2);
+      const hold=page.locator('#hold-push');
+      await hold.hover();
+      await page.mouse.down();
+      await page.mouse.move(400,60);
+      const begin=await state();
+      await wait(begin.time+4);
+      const moving=await state();
+      assert.equal(await hold.getAttribute('aria-pressed'),'true');
+      assert(moving.recovery.stepsTaken>=4 && moving.recovery.falls===0);
+      await page.mouse.up();
+      await wait(moving.time+4);
+      await click('#pause');
+      const stopped=await state();
+      assert.equal(await hold.getAttribute('aria-pressed'),'false');
+      assert.equal(stopped.recovery.falls,0);
+      assert(Math.hypot(...stopped.recovery.velocity)<.03);
+      assert.equal(stopped.resets,moving.resets);
+      run.walk={steps:moving.recovery.stepsTaken,phase:stopped.recovery.phase};
+      await click('#reset');
+      await click('#camera-reset');
+      await click('[data-tool=pick]');
+      const box=await page.locator('#simulation').boundingBox();
+      const hand=(await state()).screen.find(point=>point.body===16);
+      const x=box.x+hand.x,y=box.y+hand.y;
+      await page.mouse.move(x,y);
+      await page.mouse.down();
+      await page.mouse.move(x+.33*hand.scale,y,{steps:10});
+      await wait(5);
+      const dragging=await state();
+      assert.equal(dragging.grab?.body,16);
+      assert(dragging.recovery.stepsTaken>=4);
+      await page.mouse.up();
+      await wait(dragging.time+4);
+      await click('#pause');
+      const letGo=await state();
+      assert(!letGo.grab&&!letGo.failed&&letGo.recovery.falls===0);
+      assert(Math.hypot(...letGo.recovery.velocity)<.03);
+      run.drag={steps:dragging.recovery.stepsTaken,phase:letGo.recovery.phase};
+    }
   }
   assert.equal(await page.isVisible('#error'),false);
 }

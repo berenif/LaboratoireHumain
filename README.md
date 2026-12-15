@@ -1,8 +1,14 @@
 # Laboratoire Humain
 
-Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux poussées dans le navigateur. MuJoCo **3.17.0 WASM** calcule les contacts et le mouvement. L’application démarre en **R29 automatique**, en pause.
+Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux poussées dans le navigateur. MuJoCo **3.17.0 WASM** calcule les contacts et le mouvement. L’application démarre en **Équilibre 360° · GetUp**, en pause.
 
 [Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Jouer au Duel d’équilibre](https://berenif.github.io/LaboratoireHumain/#duel) · [Commandes et interface](docs/mujoco/atelier.md) · [Lire les courbes et le CSV](docs/mujoco/enregistrement.md)
+
+## Rattraper un déséquilibre
+
+Appuyer sur **Espace** et laisser le mannequin prendre appui pendant deux secondes. Dans **Simulation**, choisir le torse, **Arrière droite**, **100 N** et **100 ms**. Observer le pied droit, puis le retour du pied gauche. Pour essayer une chute, passer à **120 N** pendant **400 ms** et laisser la simulation tourner. Après une traction manuelle, relâcher la prise pour permettre le relevage.
+
+Pour marcher, choisir **25 N** et garder **Maintenir la poussée** enfoncé, ou tirer une main horizontalement et garder le pointeur décalé. Relâcher pour s’arrêter. Une petite impulsion peut se résorber sur place. Les [essais par direction](docs/status.md#équilibre-à-360-et-relevage) distinguent maintien, pas de rattrapage, marche et relevage après une chute. Les scénarios R26 à R30 conservent leurs commandes d’origine.
 
 ## Quand lâcher ?
 

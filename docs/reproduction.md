@@ -15,6 +15,40 @@ npm run test:r29
 
 Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il rejoue les deux mains du Duel à 33 cm et leurs témoins de maintien. Il omet explicitement l’audit d’octobre exigeant des archives. Le [workflow automatique](../.github/workflows/rust-rework.yml) contrôle aussi les documents, les tests R29 et l’enregistreur. Après réussite sur main, il déploie uniquement web/dist via [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
 
+### Équilibre à 360°
+
+Après la construction, lancer les tests puis le [banc de rattrapage](../scripts/check-balance.mjs). Le contrôle portable inclut déjà les tests de l’équilibre et du relevage. L’appel avec `--yaw=37` tourne le corps de 37° avant le départ et balaie les 360 directions à un degré d’intervalle.
+
+```sh
+npm run test:balance
+node scripts/check-balance.mjs
+node scripts/check-balance.mjs --baseline
+node scripts/check-balance.mjs --only=push --degrees=1 --yaw=37
+node scripts/check-balance.mjs --only=push --seconds=.15 --degrees=1
+node scripts/check-balance.mjs --only=push --seconds=.2 --degrees=1
+node scripts/check-balance.mjs --only=fall --degrees=1
+node scripts/check-balance.mjs --only=walk
+node scripts/check-balance.mjs --only=walk --newtons=25 --seconds=20 --degrees=10
+node scripts/check-balance.mjs --only=walk --newtons=45 --seconds=20 --degrees=10
+node scripts/check-balance.mjs --only=walk --newtons=120 --seconds=4.5
+node scripts/check-balance.mjs --only=walk --degrees=1
+node scripts/check-balance.mjs --only=drag
+node scripts/check-balance.mjs --only=drag --body=torso
+node scripts/check-balance.mjs --only=drag --hand=right --seconds=12
+```
+
+Le [test de reprise](../tests/balance.test.mjs) utilise `simulate` pour enchaîner des sollicitations sans réinitialiser le monde. Pour les séries d’une minute, fixer `seconds` à 60 et répéter les poussées à 0°, 66°, 135°, 180° et 270°. Les tractions utilisent 0°, 45°, 95°, 180° et 300°. Pour les balayages des mains et du torse, ajouter `--degrees=1` aux commandes de traction.
+
+Le banc émet une ligne JSON par essai. Les angles partent de l’avant du mannequin et augmentent vers sa gauche. Les poussées au torse sont faibles (`mild`), modérées (`push`) ou destinées à provoquer une chute (`fall`). Les tractions visent une course de cible de 33 cm (`pull`) ou 50 cm (`strong`). Ajouter `--hand=right` pour la main droite. Le paramètre `--baseline` sélectionne R29.
+
+Un pas mesuré exige 50 ms de garde à 8 mm, au moins 30 mm de déplacement en vol et une reprise de charge supérieure à 30 N pendant 50 ms. Le champ `headingStep` exige aussi 20 mm dans le sens de la sollicitation, à 45° près. Le champ `steady` exige une seconde de station calme sur les deux pieds. Lire `fall` et `getup` avec ce dernier champ pour distinguer le rattrapage du relevage. À chaque intégration, le banc vérifie les efforts externes, les limites des commandes, la continuité de la pose et l’identité du monde.
+
+Les essais prolongés se lancent séparément. `walk` applique 35 N au torse pendant 5 s. `drag` déplace une cible à 18 cm/s pendant 6 s. L’option `--seconds` modifie cette durée. Pour `walk` et `push`, ajuster aussi la force avec `--newtons`. La poussée maintenue retarde le relevage jusqu’au lâcher.
+
+Dans `walking`, lire le nombre de pas alternés sous charge, le plus grand intervalle entre pas et les déplacements du corps et des pieds au lâcher puis à la fin. `continuous` exige au moins quatre pas progressant chacun de 2 cm, une alternance des pieds et au plus 1,5 s sans progression, début et fin compris. Au lâcher, le centre de masse doit avoir avancé d’au moins 20 cm et chaque pied d’au moins 10 cm. Un appui autre que les pieds, une chute ou un relevage sous charge invalide la marche.
+
+Pendant les quatre secondes qui suivent la coupure, `stop.ok` exige une fin calme sans chute, contact autre que les pieds ou relevage. Il tolère 35 cm d’excursion horizontale du centre de masse, un dernier décollage dans les 1,5 s et 5 cm de dérive par appui continu au-dessus de 30 N. La dérive mesure le déplacement de l’origine du pied, qui peut aussi pivoter. `stop.timeToQuiet` mesure le délai jusqu’au début du dernier intervalle calme.
+
 ### Navigateur
 
 Après construction, `npm start` sert uniquement `web/dist` sur [127.0.0.1:5185](http://127.0.0.1:5185/). Arrêter avec Ctrl+C. Les tests utilisent par défaut le Chromium de Playwright. Pour choisir un autre exécutable, définir `CHROMIUM_PATH` dans le terminal. Depuis la racine du dépôt, installer Chromium si nécessaire puis lancer les tests.

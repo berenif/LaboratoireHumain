@@ -1,8 +1,62 @@
-# État expérimental au 14 décembre 2026
+# État expérimental au 15 décembre 2026
 
 R26 a rejoint `main` à la [fusion 573a57c](https://github.com/berenif/LaboratoireHumain/commit/573a57c1ea5b75e58bc0afb7752f6f879ec23352). R27 est un diagnostic local. Les références R28 et R29 désignent les candidats étudiés. Le [Duel et le banc à force imposée](https://github.com/berenif/LaboratoireHumain/commit/0694b7c6060345c720700c9f962c3fdeea4ad706) figurent dans les sources. La version déployée peut différer.
 
-L’[atelier](mujoco/atelier.md) propose R29 automatique à l’ouverture. Ses indicateurs, courbes et images échantillonnées sont des aides à la lecture. Les verdicts des campagnes restent ceux des registres.
+L’[atelier](mujoco/atelier.md) propose **Équilibre 360° · GetUp** à l’ouverture. Ses indicateurs, courbes et images échantillonnées sont des aides à la lecture. Les verdicts des campagnes restent ceux des registres.
+
+## Équilibre à 360° et relevage
+
+Le [banc de rattrapage](../scripts/check-balance.mjs) sépare trois résultats. Le mannequin peut rester sur place, déplacer un pied et retrouver deux appuis, ou tomber puis se relever. Une chute suivie d’un relevage reste une chute dans le bilan des pas.
+
+### Résultats en manipulation libre
+
+Essais au sol plat à 800 Hz, après deux secondes de station. Les angles partent de l’avant du corps. Les [commandes et critères](reproduction.md#équilibre-à-360) permettent de répéter chaque balayage. Le contrôle de l’arrêt vérifie aussi la dérive du pied chargé et le délai du dernier pas.
+
+| Sollicitation | Observation |
+|---|---|
+| 15 N pendant 150 ms au torse | 72 directions espacées de 5°. Maintien sur place dans les 72 essais. |
+| 100 N pendant 100 ms au torse, mannequin tourné de 37° | 360 directions à 1° d’intervalle. Dans chaque essai, au moins un pas dans le sens demandé puis un arrêt debout, sans chute. |
+| 100 N pendant 150 ms au torse | Les 360 directions donnent un à trois pas, dont au moins un dans le sens de la poussée. Les 360 arrêts sont validés. |
+| 100 N pendant 200 ms au torse | 360 rattrapages sur 360, avec un à quatre pas mesurés. |
+| 120 N pendant 400 ms au torse | Sur 360 directions à 1° d’intervalle, les 360 chutes aboutissent à une station calme après GetUp dans le même monde. À 94°, le mannequin retombe et se relève une seconde fois. |
+| 35 N pendant 5 s au torse | Marche continue puis arrêt validé dans les 360 directions. Le centre de masse avance de 0,58 à 1,18 m sous effort. Il se déplace encore de 17 cm au maximum après le lâcher. |
+| 45 N pendant 20 s au torse | 36 directions espacées de 10°. Marche continue et arrêt validé dans les 36 essais. La dérive maximale d’un pied chargé est de 4,7 cm. |
+| Cible en mouvement à 18 cm/s pendant 6 s | 360 directions pour chacune des deux mains et le torse. Marche continue et arrêt validé dans les 1 080 essais. |
+| Cible de main fixe après une montée de 0,5 s | À 33 cm, 329 des 360 directions par main provoquent un pas dans le sens demandé. À 50 cm, les 360 en provoquent un. Tous les essais finissent debout. |
+| Maintien pendant une minute | 15 poussées à 15, 25 ou 35 N et 15 tractions sur le torse ou les mains, sur cinq angles par condition. Les 30 marches sont continues et les arrêts validés. Sous traction, le centre de masse suit entre 10,74 et 10,80 m pour 10,80 m de course. |
+| 120 N maintenus pendant 4,5 s | Huit chutes dans huit directions à 45° d’intervalle. Les huit relevages après lâcher aboutissent à une station calme. La marche est comptée comme interrompue. |
+| Enchaînement dans le même monde | Huit séquences comprenant une marche, un rattrapage, une chute, un relevage, une nouvelle marche et une traction continue. Les huit se terminent debout, sans deuxième chute. |
+
+Ces essais couvrent un modèle et un sol donnés. Une chute reste possible sous une charge excessive ou si la prise change brutalement. Une marche validée permet de petits mouvements des pieds chargés. Leur dérive inclut les rotations de la semelle. Le relevage peut nécessiter plusieurs tentatives.
+
+### Journal des essais
+
+| Étape | Observation | Décision |
+|---|---|---|
+| Point de départ | Après deux secondes de station, une poussée au torse de 100 N pendant 100 ms fait chuter R29 à 135°, 180° et 225° sur huit directions espacées de 45°. Son déclenchement de pas est limité au secteur avant. | Estimer le déséquilibre horizontal à partir du centre de masse, de sa vitesse et du moment cinétique. Examiner aussi les instants sans prise. |
+| Premier essai | Sur les mêmes huit directions, le pied avance en vol et reprend du poids huit fois. Seuls six essais finissent avec une seconde entière de calme. À ±90°, un sursaut tardif dépasse le seuil de vitesse. Certaines tractions à 33 cm produisent un pas opposé à la traction lors du lâcher. | Réduire l’écartement maximal, adoucir la correction près des butées et distinguer l’effort prolongé de l’impulsion. |
+| Chutes provoquées | À 120 N pendant 400 ms, huit chutes sur huit sont suivies d’un retour au calme dans le même monde au premier essai. | Réutiliser la commande SLOW de GetUp depuis la pose mesurée au sol. Vérifier la reprise de l’équilibre par une nouvelle poussée. |
+| Deuxième appui | Après un grand pas latéral, le pied chargé pouvait décoller de nouveau alors que le corps revenait déjà vers le centre. Dans Chromium, huit poussées successives de 100 N pendant 100 ms ont ensuite donné seize pas sans chute. À 150 ms, huit des 24 essais isolés ont encore provoqué une chute. | Tenir compte de la largeur et du décalage des pieds. Transférer le poids vers le pied avancé avant de rapprocher l’autre. Réexaminer la durée du vol pour les poussées longues. |
+| Relais après GetUp | Dans une série intermédiaire de 40 essais, les 40 finissent debout. Deux des huit chutes provoquées demandent pourtant un second relevage, à 135° et 270°. Un tronc vertical peut encore laisser le centre de masse trop en avant. | Contrôler la charge des deux pieds, la vitesse et la position projetée du centre de masse avant de rendre la commande au maintien debout. |
+| Effort prolongé | Les premiers pas alternés permettent de suivre la poussée. Au lâcher, poursuivre la même trajectoire de pied peut entraîner une chute du côté opposé. Sur huit directions à 35 N pendant 5 s, le freinage en vol a ensuite permis 11 à 15 pas sous effort et huit arrêts debout. | Freiner le pied libre dès la coupure de la poussée et attendre la charge mesurée. Tester aussi des lâchers à différentes phases du pas. |
+| Traction de la main | À 18 cm/s pendant 6 s, la version intermédiaire suit la cible sur huit directions. Elle dépasse parfois une cible qui s’est arrêtée. Un enchaînement dans le navigateur révèle aussi une chute après deux changements de direction. | Suivre la vitesse de la cible pendant le glissement. Distinguer une cible immobile et une force maintenue. Vérifier la posture avant la poussée suivante. |
+| Instant du lâcher | Sur six angles entre 60° et 135°, dix instants de coupure et deux intensités de 35 et 45 N, la première marche a donné 20 chutes sur 120. Reculer le pied suiveur a évité ces chutes sur la même grille, avec quatre arrêts encore trop lents. D’autres angles et 50 N font réapparaître des chutes. | Mesurer le déplacement après lâcher et la dérive de chaque pied sous charge. Vérifier les directions obliques durant tout le cycle. |
+| Glissement à l’écran | Huit des douze gestes de souris se terminent debout dans la première série. Tirer de 33 cm d’un coup fait parfois tomber le mannequin avant qu’il puisse suivre. | Borner la vitesse horizontale de la cible du ressort. Conserver les trajectoires des essais programmés. |
+| Traction continue | Après limitation de la vitesse, les douze gestes passent dans Chromium, à 16 et 33 cm, dans les deux sens, sur le torse et les deux mains. Les 216 essais de simulation à 14, 18 et 20 cm/s, sur 24 directions par point de prise, finissent debout. | Conserver 18 cm/s dans l’atelier. Vérifier aussi les efforts dès la pose de départ, au-dessus du sol. |
+| Poussées de 20 s | Lors du réglage du pied suiveur, les 24 angles par intensité à 15, 25 et 35 N donnent une marche puis un arrêt debout. À 45 N, deux chutes persistent à 150° et 210°. | Comparer les cibles de pas calculées avec et sans l’effort appliqué. Vérifier que la marge au lâcher laisse aussi assez de portée pour continuer la marche. |
+| Dérive en diagonale | Le suivi de vitesse seul échoue sur six des 72 tractions de 20 s. À 45° sur le torse, la force atteint 137 N malgré la vitesse constante de la cible. | Utiliser aussi l’écart entre le trajet du centre de masse et celui de la prise. Les 72 répétitions portées à 35 s finissent debout. |
+| Freinage et départ | Neuf instants de coupure entre 2,50 et 3,19 s, 19 angles de 0 à 180° et deux forces (35 et 45 N) donnent 342 arrêts sans chute dans le banc de réglage. Trois des 72 tractions lancées en vol se terminent en chute. | Limiter la portée par rapport au point de capture sans poussée. Mesurer aussi la composante verticale du ressort au premier contact. |
+| Prise au départ | En suivant la descente initiale du centre de masse jusqu’à 0,45 s, les 72 tractions horizontales lancées en vol se terminent debout. Le contrôle Chromium du scénario GetUp signale un chargement de ressources dès l’ouverture. | Préparer le réseau de relevage au premier mouvement libre. Le contrôle du départ connu passe de nouveau, y compris les 14 200 intégrations et la réinitialisation. |
+| Balayage à 1° | À 35 N pendant 5 s, les 360 marches restent continues et finissent debout. Dix dépassent le délai de dernier pas ou la dérive admise du pied chargé. À 50 cm de traction programmée, le pied arrière dérive parfois de 7 cm. | Réduire légèrement la portée des pas de marche dans l’axe du corps. Comparer un pas de rattrapage plus long sous traction et un amortissement accru du pied posé. |
+| Portée et freinage | Un pas de rattrapage plus long ramène la dérive sous 5 cm sur les vingt tractions de contrôle. Augmenter l’amortissement seul laisse encore cinq dépassements sur quatorze. La portée de marche révisée réduit la dérive maximale à 2,8 cm, avec quatre derniers pas tardifs sur 360. | Garder le pas plus long sous traction et anticiper le freinage quand le centre de masse revient vers les talons. |
+| Impulsion prolongée | À 100 N pendant 200 ms, le premier essai fait chuter le mannequin dans 30 des 36 directions. En mesurant la position du point de capture dès la réception et en libérant le second pied si nécessaire, les 72 directions espacées de 5° finissent debout. | N’engager ce second pas qu’après reprise de charge du pied avancé. Refaire le balayage à 1° et contrôler séparément les chutes provoquées. |
+| Appui latéral | Élargir le premier pas à 41 cm d’écart donne de bons arrêts sur les chocs longs mais décharge parfois le pied porteur lors d’un choc de 100 ms. | Limiter d’abord l’écartement à 39 cm. Après 100 ms de vol, ajouter progressivement jusqu’à 2 cm si la force persiste. |
+| Marche sous 45 N | Après accélération du premier pas et du recul, les 36 directions testées pendant 20 s finissent debout. Sur deux diagonales, la dérive dépasse encore 5 cm d’environ un demi-millimètre. | Réduire la durée du premier pas jusqu’à 175 ms à 45 N. Garder la limite de dérive et répéter les lâchers. |
+| Vérification des contacts | À 100 ms de poussée, le test latéral retrouve le premier appui chargé dans les deux sens. La prise de mesure distingue désormais une interruption sous effort d’un pas tardif après le lâcher. | Garder le suivi de l’appui indépendant du message affiché en cas de difficulté du solveur. Exclure les chutes du critère de marche continue. |
+| Reprise après une chute | Une station calme après GetUp peut encore laisser les pieds écartés de 39 cm. Dans huit enchaînements, les huit poussées suivantes provoquent alors une deuxième chute. | Garder le pied le plus chargé comme appui pour rapprocher l’autre. Rejouer les huit enchaînements et garder ce cas dans les tests. |
+| Réception du premier pas | Après 150 ms de poussée à 100 N, 13 directions sur 360 dépassent les limites d’arrêt malgré une fin debout. | Avancer le départ du second pied quand le point de capture dépasse l’appui chargé de 2,5 cm vers l’avant ou de 3 cm vers l’arrière. Les 360 arrêts passent avec les mêmes critères. |
+
+Ces observations de développement ne modifient aucun verdict historique. Les essais à cible de main identique peuvent exercer des forces différentes. Les essais de poussée utilisent la même force prescrite.
 
 ## Capacités et limites
 

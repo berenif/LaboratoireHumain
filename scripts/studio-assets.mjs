@@ -1,6 +1,7 @@
 import {copyFile,readFile,writeFile} from 'node:fs/promises';
 
-export const studio=['stage.js','challenge.js','game-ui.js','recorder.js','plot.js','overlay.js','pointer.js','inspector.js','r30.js','duel.js','duel-display.js','duel-measures.js','duel-ui.js','duel.css','mark.svg','credits.txt'];
+export const studio=['stage.js','challenge.js','game-ui.js','recorder.js','plot.js','overlay.js','pointer.js','inspector.js','r30.js','duel.js','duel-display.js','duel-measures.js','duel-ui.js','duel.css','mark.svg','credits.txt',
+ 'balance.js','balance-dynamics.js','balance-getup.js','r28-inverse.js'];
 export const resources={
  'vendor/three.module.min.js':'three/build/three.module.min.js',
  'vendor/three.core.min.js':'three/build/three.core.min.js',

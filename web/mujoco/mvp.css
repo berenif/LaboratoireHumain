@@ -25,6 +25,8 @@ fieldset[disabled] :disabled{opacity:1}
 .outline{border:1px solid #d6dde7;box-shadow:0 1px 2px #17223308}
 .tint{width:100%;margin-top:14px;font-weight:590;background:var(--tint);color:#1f51d3;min-height:41px}
 .tint:hover:enabled{background:#dee9ff;color:#113eae}
+#hold-push{width:100%;margin-top:8px;touch-action:none;user-select:none}
+#hold-push[aria-pressed=true]{color:white;background:var(--blue)}
 button[aria-pressed=true]:not(.tabs button,.seg button){background:var(--tint);color:var(--blue)}
 select{font-size:13px;border:1px solid #d6dde7;box-shadow:0 1px 2px #17223307;border-radius:8px;appearance:none;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m5 8 5 5 5-5' stroke='%23405268' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center/15px;height:38px;padding:0 31px 0 12px}
 select:enabled:hover{border-color:#aab8ca}

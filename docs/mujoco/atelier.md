@@ -9,10 +9,20 @@ Dans le [Défi](jeu.md), lâcher après la réception. Dans le [Duel](#duel-déq
 1. Appuyer sur Espace. Les pieds descendent sur le sol et les deux charges apparaissent. La position de départ est celle du modèle, avec environ 21,5 cm de garde.
 2. Sélectionner un membre. Pour le tirer, faire glisser le point de prise. Échap ou le relâchement coupe la prise. À l’arrêt, Ctrl + glisser permet d’observer la cible en restant en pause.
 3. Dans **Simulation**, appliquer une poussée au torse. Choisir le segment, la direction, les newtons et la durée. Pour une traction, choisir la main, la distance de cible et le délai de lâcher. Le ressort monte en 0,5 s. La distance parcourue par la main et la force résultante dépendent de la réponse du mannequin.
-4. Mettre en pause, faire défiler les images avec la barre temporelle et revenir au direct. Un pas manuel avance de 20 ms, ou d’une décision de 25 ms pour GetUp.
+4. Mettre en pause, faire défiler les images avec la barre temporelle et revenir au direct. Un pas manuel avance de 20 ms, ou d’une décision de 25 ms dans le scénario **GetUp · Départ connu**.
 5. Pour comparer, réinitialiser avec R. Ouvrir les scénarios avec S, choisir **R29 · Automatique**, laisser finir, réinitialiser puis jouer **R29 · Pas demandé**. Les deux essais de 16 s partagent la cible à 33 cm après 10 s de station. Dans **Analyse**, superposer les essais. Revenir vers 11 s et observer la charge du pied gauche. Un même déplacement de cible peut produire des forces différentes. Le contour rose est la prise précédente, à temps simulé comparable.
 
-Une nouvelle réinitialisation remplace la référence précédente. Exporter le CSV avant de perdre la prise souhaitée. Un clic sur la courbe ne change aucun état physique. GetUp restaure son entrée explicitement annoncée et SLOW peut continuer le même monde après un maintien observé. Un lâcher précoce peut faire chuter le mannequin.
+Une nouvelle réinitialisation remplace la référence précédente. Exporter le CSV avant de perdre la prise souhaitée. Un clic sur la courbe ne change aucun état physique.
+
+## Rattrapage dans toutes les directions
+
+En **Équilibre 360° · GetUp**, attendre deux secondes puis essayer **100 N pendant 100 ms** au torse. La liste propose les quatre axes horizontaux et leurs diagonales. Une prise à la souris ou au doigt permet aussi de solliciter un membre entre ces directions. Dans **Couches**, suivre le centre de masse et les appuis. Quand un pied a freiné le déplacement, le mannequin peut rapprocher l’autre pour préparer la sollicitation suivante.
+
+Pour faire marcher le mannequin, choisir le torse et **25 N**. Garder **Maintenir la poussée** enfoncé, puis relâcher le bouton. Le réglage de durée ne concerne que **Appliquer la poussée**.
+
+On peut aussi saisir une main ou le torse et tirer horizontalement. À partir de 8 cm dans la scène, garder le pointeur décalé fait avancer la cible du ressort à 18 cm/s, même au bord de l’écran. Le mannequin alterne les appuis pour suivre le geste. Au lâcher, il freine le pied libre et peut encore poser un pied pour stabiliser sa posture. Les tractions programmées conservent leur distance fixe.
+
+Une poussée plus forte peut provoquer une chute. Laisser tourner la simulation et relâcher toute prise. Le mannequin attend la fin du choc, tente de se relever et revient au contrôle de l’équilibre. Il peut échouer et recommencer. Le scénario séparé **GetUp · Départ connu** restaure toujours son entrée enregistrée. Les [essais par direction](../status.md#équilibre-à-360-et-relevage) précisent la portée des observations.
 
 ## Duel d’équilibre
 
