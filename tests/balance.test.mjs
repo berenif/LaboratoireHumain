@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {balanceLab,simulate} from '../scripts/check-balance.mjs';
+import {SlipMeter} from '../scripts/balance-slip.mjs';
 import {Physics} from '../web/dist/engine.js';
 import {origin,sole} from '../web/dist/recovery.js';
 
@@ -245,6 +246,31 @@ test('À poussée axiale identique, la jambe allégée part la première',t=>{
   assert.notEqual(lifted[0],lifted[1]);
 });
 
+test('Ouvrir le pas quand la poussée latérale arrive du côté déjà chargé',t=>{
+  for(const [start,sign,lead] of [[4.5,1,10],[9,-1,7]]){
+    const {p,controller}=live(t);
+    for(let i=0;i<start/p.dt;i++)controller.step();
+    const before=p.reactions.normalLoads;
+    assert(before[lead]>before[17-lead]+10);
+    const y=controller.state.com[1];
+    p.push={body:1,held:true,remaining:4.5-p.dt/2,force:[0,sign*45,0]};
+    const lifts=[];
+    let quiet=0;
+    for(let i=0;i<8.5/p.dt;i++){
+      controller.step();
+      const l=p.reactions.normalLoads;
+      if(i<4.5/p.dt){
+        for(const id of [7,10]){
+          if(sole(p,id)>.008&&(l[id]??0)<1&&lifts.at(-1)!==id)lifts.push(id);
+        }
+      }else quiet=l[7]>30&&l[10]>30&&Math.hypot(...controller.state.velocity)<.03 ? quiet+1 : 0;
+    }
+    assert.equal(controller.falls,0);
+    assert(lifts.length>=4&&lifts[0]===lead);
+    assert(sign*(controller.state.com[1]-y)>.20&&quiet*p.dt>=1);
+  }
+});
+
 test('Main saisie en hauteur avant le premier contact puis tirée vers l’arrière',t=>{
   const {p,controller}=live(t);
   const [x,y,z]=origin(p,16),height=controller.state.com[2];
@@ -306,11 +332,46 @@ for(const degrees of [20,104,145]){
   });
 }
 
-for(const [degrees,newtons] of [[129,45],[176,35],[183,35],[233,45]]){
-  test('Freiner sur des appuis décalés à '+degrees+'° sans dérive excessive',()=>{
+for(const [degrees,newtons,seconds=5] of [
+  [129,45],[176,35],[183,35],[233,45],
+  [65,45,19.875],[291,45,19.8],[291,45,20.05],[143,45,19.725],[214,45,20.125],[208,45,4.75],
+  [111,45,4.125],[187,45,4.575],[214,45,4.35],[217,45,4.35],
+]){
+  test('Freiner sur des appuis décalés à '+degrees+'° après '+seconds+' s',()=>{
+    const [r]=simulate(lab,[push(degrees,newtons,seconds)]);
+    standing(r);
+    assert(r.walking.continuous);
+  });
+}
+
+// Le centre de pression est mesuré dans le repère du pied, en mm.
+// Il doit parcourir la semelle même si celle-ci glisse très peu.
+for(const [degrees,sign] of [[0,1],[180,-1]]){
+  test('Dérouler les deux pieds dans le sens de la marche à '+degrees+'°',()=>{
+    const observer=new SlipMeter(4000);
+    const [r]=simulate(lab,[{...push(degrees,35,5),observer}]);
+    standing(r);
+    assert(r.walking.continuous);
+    for(const foot of Object.values(observer.result().feet)){
+      const stances=foot.stances.filter(s=>s.contact>400&&s.end<4000&&s.end-s.loaded>=80);
+      assert(stances.length>=3);
+      for(const s of stances)assert(sign*(s.lastX-s.firstX)>100,JSON.stringify(s));
+    }
+  });
+}
+
+// Une brève séparation après le premier contact peut faire disparaître
+// le premier pas des verdicts sans interrompre le reste de la marche.
+// Vérifier le porteur, la garde et la reprise de charge des deux pas
+// avec les mêmes critères que pour la marche complète.
+for(const [degrees,newtons,lead] of [[97,35,10],[55,45,10],[285,45,7],[213,45,7]]){
+  test('Charger les deux premiers appuis à '+degrees+'° sous '+newtons+' N',()=>{
     const [r]=simulate(lab,[push(degrees,newtons,5)]);
     standing(r);
     assert(r.walking.continuous);
+    const [first,second]=r.steps;
+    assert.deepEqual([first.foot,second.foot],[lead,17-lead]);
+    assert(first.lift<.1&&first.loaded<second.lift&&second.lift<.85);
   });
 }
 
@@ -377,4 +438,78 @@ test('Sous une longue impulsion latérale, garder le porteur au sol pour ramener
     assert(quiet*p.dt>=1);
     assert.deepEqual(lifts.slice(0,2),[lead,17-lead]);
   }
+});
+
+// Enregistrer une marche ininterrompue, puis la rejouer avec trois lâchers.
+// Le moteur connaît la durée de la force. Aucune commande ne peut anticiper
+// l’intervalle où cette force disparaîtra.
+test('Lâcher juste avant la correction, en vol et après le retour de la charge',t=>{
+  const reference=[],active=[];
+  const hz=800;
+  function run(ticks,record){
+    let matched=0,checked=false;
+    class Observe extends lab.Controller {
+      step(inspect){
+        super.step(inspect);
+        const i=this.p.steps-2*hz-1;
+        if(i<0||i>ticks)return;
+        if(!record&&i===ticks){
+          assert(!this.memory.swing?.approach);
+          checked=true;
+          return;
+        }
+        const {qpos,qvel,ctrl}=this.p.data;
+        const state=[...qpos,...qvel,...ctrl];
+        if(record){
+          reference.push(state);
+          const s=this.memory.swing;
+          active.push({foot:s?.approach?s.id:0,loads:this.p.reactions.normalLoads});
+        }else{
+          assert.deepEqual(state,reference[i]);
+          matched++;
+        }
+      }
+    }
+    const [r]=simulate({...lab,Controller:Observe},[push(0,35,ticks/hz)]);
+    standing(r);
+    assert(r.walking.continuous);
+    if(!record)assert(checked&&matched===ticks);
+  }
+  run(6*hz,true);
+  const start=active.findIndex(({foot},i)=>i>=4*hz&&foot&&!active[i-1].foot);
+  assert(start>4*hz);
+  const id=active[start].foot;
+  const touch=active.findIndex(({loads},i)=>i>start&&loads[id]>30);
+  const during=Math.floor((start+touch)/2);
+  assert(touch>start+2&&active[during].foot===id);
+  const releases=[start,during,touch+2];
+  t.diagnostic('Lâchers à '+releases.map(n=>n/hz).join(', ')+' s');
+  for(const n of releases)run(n,false);
+});
+
+test('En cas de refus, reprendre la consigne initiale avant la même intégration',t=>{
+  const {p,controller}=live(t);
+  for(let i=0;i<2/p.dt;i++)controller.step();
+  const drive=controller.drive,solve=drive.solve.bind(drive);
+  let rejected,accepted=false,step;
+  drive.solve=ref=>{
+    if(!rejected&&ref.nominal){
+      rejected=ref.nominal;
+      step=p.steps;
+      return false;
+    }
+    if(rejected){
+      assert.equal(p.steps,step);
+      assert.deepEqual([ref.desired,ref.speed,ref.acc],rejected);
+      accepted=solve(ref);
+      return accepted;
+    }
+    return solve(ref);
+  };
+  p.push={body:1,held:true,remaining:2,force:[35,0,0]};
+  for(let i=0;i<400&&!rejected;i++)controller.step();
+  assert(rejected&&accepted&&p.balance.retried);
+  assert.equal(controller.memory.swing.approach,null);
+  assert.equal(p.steps,step+1);
+  assert.equal(p.resets,1);
 });

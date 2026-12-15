@@ -16,6 +16,11 @@ function spatial(J,k,v){
   return s;
 }
 const up=[0,0,1];
+// Centre décalé vers l’extérieur du pied et demi-largeur admissible
+// de la pression, dans le même repère que le choix du pied porteur.
+const soleOffset=.010;
+export const pressureHalfWidth=.012;
+export const outerEdge=soleOffset+pressureHalfWidth;
 
 // Effort du ressort au même instant que Physics.step, exprimé au point de prise.
 export function external(p){
@@ -122,9 +127,12 @@ export class Dynamics {
         for(let k=0;k<3;k++){
           const speed=spatial(jp,k,qd),omega=spatial(jr,k,qd);
           const position=swing?ref.desired[k]:k===2 ? .026 : foot[k];
+          const rising=Math.max(0,speed);
+          const hold=id===ref.guarded ? Math.max(ref.tip,(ref.unload??0)*rising/p.dt) : 0;
+          const brake=k===2&&!swing ? damping*rising+hold : 0;
           const acc=swing&&ref.stop?-60*speed+(k===2?1500*(.022-foot[2]):0):swing?
             ref.acc[k]+90*(ref.speed[k]-speed)+2025*(position-foot[k]):
-            700*(position-foot[k])-52*speed-(k===2 ? damping*Math.max(0,speed) : 0);
+            700*(position-foot[k])-52*speed-brake;
           t.row(jp,k,acc-spatial(DP.GetView(),k,qd),swing?52:120);
           const ang=-(swing?1000:450)*(rot[k]-(k<2 ? rock*left[k] : 0))-(swing?62:42)*omega;
           t.row(jr,k,ang-spatial(DR.GetView(),k,qd),k===2?5:12);
@@ -200,7 +208,7 @@ export class Dynamics {
     const moment=[zeros(),zeros()];
     for(const [index,id] of stance.entries()){
       const start=N+6*index;
-      const center=feet[id].map((x,k)=>k===2?0:x+(id===7?-.01:.01)*left[k]);
+      const center=feet[id].map((x,k)=>k===2?0:x+(id===7?-soleOffset:soleOffset)*left[k]);
       for(let k=0;k<6;k++){
         G.GetView().fill(0);
         mj.mj_applyFT(m,d,k<3?dirs[k]:zero,k>=3?dirs[k-3]:zero,center,id,G);
@@ -209,7 +217,7 @@ export class Dynamics {
         H[(start+k)*(n+1)]=[.001,.001,.0002,1,.05,.2][k];
       }
       // Pression dans la semelle, frottement et couple de lacet limités.
-      for(const [k,min,max] of [[0,-.52,.52],[1,-.52,.52],[3,-.012,.012],[4,-.127,.059],[5,-.038,.038]]){
+      for(const [k,min,max] of [[0,-.52,.52],[1,-.52,.52],[3,-pressureHalfWidth,pressureHalfWidth],[4,-.127,.059],[5,-.038,.038]]){
         const upper=zeros(),lower=zeros();
         upper[start+k]=1;upper[start+2]=-max;
         lower[start+k]=-1;lower[start+2]=min;

@@ -1,6 +1,6 @@
 // Rattrapage et relevage dans un seul monde MuJoCo, à 800 Hz.
 import {Recovery,vec,origin,sole,tilt} from './recovery.js';
-import {Dynamics,external} from './balance-dynamics.js';
+import {Dynamics,external,outerEdge,pressureHalfWidth} from './balance-dynamics.js';
 import {BalanceGetUp} from './balance-getup.js';
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -58,11 +58,13 @@ function catchStep(a,ref,p,brake){
   const hand=p.grab?.body;
   const preferred=hand===13 ? -1 : hand===16 ? 1 : a.last===10 ? -1 : 1;
   let sign=Math.abs(lat)>(hand===13||hand===16 ? .014 : .004) ? Math.sign(lat) : preferred;
-  // Au freinage en reculant, le point de capture peut rester entre les
-  // pieds, juste à l’intérieur du pied chargé. Le garder au sol et avancer
-  // l’autre évite de basculer brutalement sur le pied presque déchargé.
+  // Le milieu du pied n’est pas sa limite d’appui. Tant que la
+  // pression peut contenir le point de capture, garder la jambe chargée
+  // au sol et libérer l’autre, en particulier si elle porte peu.
   const margin=.5*width-Math.abs(lat);
-  const planted=brake&&dot(ref.e,axis)>.03&&margin>0&&margin<.06&&p.reactions.normalLoads[sign>0?10:7]>180;
+  const loadedFoot=sign>0?10:7,loads=p.reactions.normalLoads;
+  const planted=brake&&margin> -outerEdge&&loads[loadedFoot]>180
+    &&(margin<.060||(loads[17-loadedFoot]??0)<125);
   if(planted)sign=-sign;
   const id=sign>0?10:7,start=feet[id],stance=feet[17-id];
   const duration=p.grab ? .215 : .195;
@@ -71,15 +73,17 @@ function catchStep(a,ref,p,brake){
   const aim=add(press,diff(pred,press),Math.exp((duration+.008)*omega));
   // Sur un porteur presque seul, donner du bras de levier au pied libre
   // pour reprendre du poids sans pivoter sur le bord de la semelle.
-  const reach=p.grab||planted ? 1.35 : 1;
+  const forward=planted?clamp((dot(diff(xi,stance),axis)-.035)/.035,0,1):0;
+  const reach=p.grab||planted ? 1.35+.80*forward : 1;
   const dx=clamp((dot(diff(aim,start),axis)-.008)*reach,-.235,.24);
   const reachY=sign*dot(diff(aim,start),left)+.036;
   const pulse=p.push&&length(p.push.force)>60+1e-8;
   const span=p.grab ? .37 : pulse ? .38 : .39;
-  const dy=sign*clamp(reachY,.15-width,span-width);
+  const dy=sign*clamp(reachY,.15+.03*forward-width,span-width);
   a.gripped=!!p.grab;
   a.impulse=pulse ? {foot:id,along:dot(p.push.force,axis)} : null;
   begin(a,ref,id,world(dx,dy),duration,'Pas de rattrapage');
+  a.swing.braced=planted;
   if(a.impulse)a.swing.extra=sign*clamp(width+reachY-span,0,.03);
 }
 
@@ -176,12 +180,94 @@ function steer(ref,s,t,support){
   if(s.correction)for(let k=0;k<2;k++)ref.desired[k]+=s.correction[k];
 }
 
+// Vitesse du point bas de la capsule par rapport à la cheville.
+// La vitesse angulaire spatiale est exprimée dans le repère du monde.
+function rolling(p,id,foot){
+  const {model:m,data:d}=p;
+  let z=Infinity,x=0,y=0;
+  for(let i=m.body_geomadr[id];i<m.body_geomadr[id]+m.body_geomnum[id];i++){
+    const j=9*i,k=3*i;
+    const h=m.geom_size[k+1]*(d.geom_xmat[j+8]>0?-1:1);
+    const low=d.geom_xpos[k+2]+d.geom_xmat[j+8]*h-m.geom_size[k]-foot[2];
+    if(low<z){
+      z=low;
+      x=d.geom_xpos[k]+d.geom_xmat[j+2]*h-foot[0];
+      y=d.geom_xpos[k+1]+d.geom_xmat[j+5]*h-foot[1];
+    }
+  }
+  const [wx,wy,wz]=vec(d.cvel,6*id);
+  return [wy*z-wz*y,wz*x-wx*z];
+}
+
+// Raccord quintique en temps normalisé. Les trois consignes proviennent
+// du même polynôme. L’accélération finale est nulle.
+function connector(x,v,a,target,endSpeed,h){
+  const b=v*h,c=.5*a*h*h,d=target-x,m=endSpeed*h;
+  return [x,b,c,10*d-6*b-3*c-4*m,-15*d+8*b+3*c+7*m,6*d-3*b-c-3*m];
+}
+
+function approach(p,s,ref,t){
+  const left=s.duration-t;
+  if(!s.clear||!s.approach&&left<.060)return;
+  // Lors d’un grand écart à vitesse élevée, la hanche ne dispose plus
+  // de la marge nécessaire pour accélérer puis freiner sur le même pas.
+  const outward=side(s.id)*dot(s.delta,ref.left)/s.duration;
+  if(outward>.80||outward< -1.10)return;
+  ref.nominal=[ref.desired,ref.speed,ref.acc];
+  ref.desired=ref.desired.slice();
+  ref.speed=ref.speed.slice();
+  ref.acc=ref.acc.slice();
+
+  // Une cheville en flexion peut amener la pointe au sol avant le freinage.
+  // Restituer une partie de la garde perdue puis la relâcher à la descente.
+  const loss=ref.feet[s.id][2]-.027-sole(p,s.id);
+  const buffer=clamp(loss-.004,0,.032);
+  const descent=clamp((.55*s.duration-left)/.02,0,1)*clamp((left-.004)/.028,0,1);
+  ref.desired[2]+=.60*buffer*descent;
+
+  // Réserver plus de temps au ralentissement quand la durée du pas le permet.
+  const lead=.011+.007*clamp((s.duration-.185)/.015,0,1);
+  if(s.approach){
+    const a=s.approach,near=t>=a.t+a.h;
+    const h=near?lead:a.h;
+    const u=clamp((t-a.t-(near?a.h:0))/h,0,1);
+    for(let k=0;k<2;k++){
+      const [x,b,c,d,e,f]=near?a.settle[k]:a.path[k];
+      ref.desired[k]=x+u*(b+u*(c+u*(d+u*(e+u*f))));
+      ref.speed[k]=(b+u*(2*c+u*(3*d+u*(4*e+u*5*f))))/h;
+      ref.acc[k]=(2*c+u*(6*d+u*(12*e+u*20*f)))/(h*h);
+    }
+    if(left<=.065)return;
+  }
+  // Jusqu’à la dernière correction de direction, rejoindre le nouveau
+  // but sans rupture de commande. Annuler la vitesse due à la rotation
+  // de la semelle, puis revenir au repos si le contact se fait attendre.
+  const h=left-lead;
+  const spin=rolling(p,s.id,ref.feet[s.id]);
+  const desired=ref.world(clamp(-dot(spin,ref.axis),-.06,.06),clamp(-dot(spin,ref.left),-.06,.06));
+  const goal=add(add(s.start,s.delta),s.correction??[0,0]);
+  const path=goal.map((x,k)=>connector(ref.desired[k],ref.speed[k],ref.acc[k],x,desired[k],h));
+  const settle=goal.map((x,k)=>connector(x,desired[k],0,x,0,lead));
+  s.approach={t,h,path,settle};
+}
+
+// Dépend uniquement de la garde de toute la semelle. Prévoir une
+// séparation sur les deux intervalles suivants et freiner la remontée
+// verticale du pied. Un pivot qui garde un point au sol reste possible.
+function supportRise(p,ref,track,id,margin){
+  const z=sole(p,id),rise=Math.max(0,z-(track.z??z));
+  track.z=z;
+  ref.guarded=id;
+  ref.tip=clamp((z+margin+2*rise)/(p.dt*p.dt),0,45);
+}
+
 function trackLanding(p,a,ref){
   const s=a.swing;
   const t=ref.time-s.begin,loads=p.reactions.normalLoads;
   const load=loads[s.id]??0;
   if(sole(p,s.id)>.008&&load<1)s.clear=true;
   if(t>=s.duration+.06||(s.stop||t>=.66*s.duration)&&load>10){
+    a.braced=s.braced;
     a.returned=s.phase==='Rapprochement';
     a.swing=null;a.landing=ref.time;a.support=null;a.last=s.id;
     a.pending=s.clear&&length(diff(ref.feet[s.id],s.start))>.03;
@@ -194,7 +280,15 @@ function trackLanding(p,a,ref){
   ref.impulse=s.extra!=null;
   ref.stop=s.stop;
   const support=ref.feet[a.support];
-  if(ref.walking&&!s.stop)steer(ref,s,t,support);
+  if(ref.walking&&s.phase==='Marche'){
+    supportRise(p,ref,s,a.support,.00004);
+    ref.unload=clamp(1-(loads[a.support]??0)/200,0,1);
+  }
+  if(!ref.walking||s.stop||load>0)s.approach=null;
+  if(ref.walking&&!s.stop){
+    steer(ref,s,t,support);
+    if(!load&&s.phase==='Marche')approach(p,s,ref,t);
+  }
   ref.cop=add(support,ref.axis,clamp(dot(diff(ref.walking?add(ref.xi,ref.beta):ref.xi,support),ref.axis),-.043,.045));
 }
 
@@ -219,7 +313,12 @@ function regroup(p,a,ref){
   const near=age>.22&&width>.31&&Math.abs(stagger)<.13&&loads[lead]>250
     &&inward>0&&inward<.115&&Math.abs(dot(ahead,ref.axis))<.055&&Math.hypot(...v)<.24;
   if(p.grab||p.push||a.swing)a.returning=null;
-  else if((ready||near)&&!a.returned&&(Math.abs(width-.18)>.026||Math.abs(stagger)>.035))a.returning??=time;
+  else if((ready||near)&&!a.returned&&!a.returning){
+    // L’appui est déjà confortable. Une dérive lente de quelques dixièmes
+    // de millimètre pendant le repos ne doit pas relancer un transfert.
+    if(Math.abs(width-.18)<=.026&&Math.abs(stagger)<=.035)a.returned=true;
+    else a.returning=time;
+  }
   if(!a.returning)return;
   ref.target=add(feet[lead],world(0,-side(lead)*.045));
   // Après GetUp, des pieds décalés peuvent faire passer le point de capture
@@ -258,7 +357,7 @@ function stopWalk(a,time){
   a.motion.next=null;
   a.returned=false;
   a.brake=time;
-  if(a.swing?.phase==='Marche')a.swing.stop=true;
+  if(a.swing?.phase==='Marche'){a.swing.stop=true;a.swing.approach=null}
 }
 
 // Lors d'un effort continu, alterner les appuis autour de la ligne du déplacement.
@@ -274,6 +373,7 @@ function walk(p,a,ref){
     a.motion={input,start:time,hand:grip?.target.slice(),dir:[0,0],fromAir:ref.preload,
       rest:grip&&diff(grip.target,ref.c)};
     a.brake=undefined;
+    a.braced=false;
     a.returning=null;
   }
   const motion=a.motion;
@@ -286,7 +386,14 @@ function walk(p,a,ref){
   // Les seuils de force sont indépendants du sens, y compris pour les
   // composantes obliques dont la norme est arrondie en virgule flottante.
   const strong=force>=22-1e-8;
-  const delay=grip ? .65 : strong ? .05 : .16;
+  // Si la poussée exige déjà une pression au-delà du milieu du
+  // pied extérieur, tenir compte du transfert en cours. Un centre de
+  // masse décalé dans ce sens laisse moins de temps pour ouvrir le pas.
+  const offset=dot(beta,left);
+  const bias=dot(diff(ref.c,ref.mid),left)*Math.sign(offset);
+  const opening=clamp((Math.abs(offset)-.5*ref.width)/.040,0,1);
+  const readyTime=.05-opening*clamp((bias-.004)*4,0,.044);
+  const delay=grip ? .65 : strong ? readyTime : .16;
   if(time-motion.start<delay)return false;
   if(time<.65&&(!p.push?.held||time<.35||!motion.active&&tilt(p)>.18))return false;
   if(force<3&&(!grip||length(dir)<.06)||!grip&&force>60+1e-8)return false;
@@ -349,7 +456,13 @@ function walk(p,a,ref){
     // Au-delà de 35 N, raccourcir progressivement le temps en appui simple
     // au départ et en marche arrière. Une prise suit la vitesse de sa cible.
     const excess=grip ? 0 : clamp((force-35)/10,0,1);
-    const firstTime=launch ? .175 : .205-.030*excess;
+    // Une ouverture rapide sollicite fortement les hanches. Donner un
+    // peu plus de temps et de garde pour charger la nouvelle jambe sans
+    // décoller le porteur. En reculant, la pointe limite déjà la garde.
+    const wide=first&&!launch ? excess*clamp((Math.abs(dy)-.32)/.04,0,1) : 0;
+    const advance=clamp((Math.hypot(Math.max(0,dx),Math.abs(dy)-.18)-.205)/.025,0,1);
+    const firstTime=launch ? .175 : .205-.030*excess+(.008+.015*advance)*wide;
+    if(wide)dy+=sign*wide*opening*clamp(bias-.004,0,.008);
     const timing=first ? firstTime : (x<-.1 ? .20-.017*excess : .225)+.025*reserve;
     const destination=add(feet[stance],world(dx,dy));
     let movement=diff(destination,feet[id]);
@@ -366,13 +479,31 @@ function walk(p,a,ref){
     // Garder de la marge au sol en fonction de la distance à parcourir.
     // Au départ, le risque de contact précoce est en diagonale arrière.
     if(!first)a.swing.delta[2]+=Math.min(.012,.025*length(movement));
-    else a.swing.delta[2]+=.075*excess*Math.min(Math.max(-x,0),Math.abs(y));
+    else{
+      const backward=clamp(-x/.45,0,1);
+      const diagonal=Math.min(Math.max(-x,0),Math.abs(y));
+      a.swing.delta[2]+=(.005-.015*backward)*wide+.075*excess*diagonal;
+    }
     a.swing.stride=!!motion.next;
     motion.next=stance;
     motion.since=time;
   }
   ref.target=add(goal,beta,-gamma);
   ref.cop=add(u,error,1.8);
+  // Le pied posé peut rouler de la pointe au talon avant la pleine
+  // charge. Freiner une séparation imminente pendant le double appui.
+  if(!a.swing&&a.last&&age<.10)supportRise(p,ref,motion,a.last,.00006);
+  else motion.z=null;
+  if(!a.swing&&a.last&&age<.25){
+    // Quand le point de capture sous effort revient entre les pieds,
+    // ramener la pression vers le nouvel appui au lieu de demander au
+    // porteur de la déplacer au-delà de son bord externe.
+    const support=feet[17-a.last],sign=side(a.last);
+    const inside=sign*dot(diff(u,support),left);
+    const wanted=sign*dot(diff(ref.cop,support),left);
+    const transfer=clamp(inside/.020,0,1)*clamp(.006-wanted,0,.15);
+    ref.cop=add(ref.cop,left,sign*transfer);
+  }
   return true;
 }
 
@@ -479,7 +610,9 @@ export class Balance extends Recovery{
     if(!p.fallen)this.falls++;
     p.fallen=true;
     a.phase=options.loading ? 'GetUp · chargement' : options.assets ? 'Chute' : 'Chute · GetUp indisponible';
-    a.support=null;
+    // Une trajectoire en vol appartient au pas en cours. GetUp repart
+    // de l’état physique à la chute, sans cible de marche à reprendre.
+    a.support=a.swing=a.motion=null;
     p.command=[];
     p.balance={com:c,velocity:v,support:mid,tilt:tilt(p),saturated:[]};
     if(options.assets){
@@ -541,10 +674,15 @@ export class Balance extends Recovery{
     // des chevilles en appui sur l’avant des pieds.
     const lat=dot(ref.e,ref.left);
     const along=foreAft(dot(ref.e,ref.axis),lat,ref.width,ref.stagger);
-    const brakeRisk=Math.hypot(along/.060,lat/(.5*ref.width+.012));
+    const brakeRisk=Math.hypot(along/(along>0 ? .055 : .060),lat/(.5*ref.width+pressureHalfWidth));
     // La première réaction disponible au lâcher correspond encore à
-    // l’effort précédent. Attendre la nouvelle répartition des charges.
-    const due=brake ? d.time>a.brake&&ref.age>.08&&brakeRisk>1 : ref.age>.38&&need;
+    // l’effort précédent. Laisser la charge se répartir, puis réagir
+    // avant que la cheville en butée ne fasse pivoter le pied délesté.
+    const brakingStep=d.time>a.brake&&ref.age>.060&&brakeRisk>1;
+    // Si le pied libre a repris du poids et que le corps dépasse encore
+    // les chevilles, lui confier l’appui avant que l’autre pied pivote.
+    const relay=a.braced&&a.reloaded>=.05&&ref.age>.12&&loads[a.last]>55&&Math.abs(along)>.055;
+    const due=brake ? brakingStep : (relay||ref.age>.38)&&need;
     if(!walking&&!a.swing&&!a.returning&&d.time>.79&&due&&weight>80){
       catchStep(a,ref,p,brake);
       a.brake=undefined;
@@ -560,6 +698,15 @@ export class Balance extends Recovery{
     else if(walking)a.phase='Préparation';
     else if(ref.age>.38)a.phase=a.returning?'Transfert':'Station';
     ref.side=a.support;
-    if(!this.drive.solve(ref))a.phase='Appui indisponible';
+    let ok=this.drive.solve(ref);
+    if(!ok&&ref.nominal){
+      // Le prochain raccord doit repartir de la commande réellement
+      // suivie, sans prolonger la courbe que le solveur a refusée.
+      a.swing.approach=null;
+      [ref.desired,ref.speed,ref.acc]=ref.nominal;
+      ok=this.drive.solve(ref);
+      p.balance.retried=true;
+    }
+    if(!ok)a.phase='Appui indisponible';
   }
 }
