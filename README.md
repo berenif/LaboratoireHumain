@@ -2,7 +2,7 @@
 
 Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux poussées dans le navigateur. MuJoCo **3.17.0 WASM** calcule les contacts et le mouvement. L’application démarre en **Équilibre 360° · GetUp**, en pause.
 
-[Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Jouer au Duel d’équilibre](https://berenif.github.io/LaboratoireHumain/#duel) · [Commandes et interface](docs/mujoco/atelier.md) · [Lire les courbes et le CSV](docs/mujoco/enregistrement.md)
+[Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Commandes et interface](docs/mujoco/atelier.md) · [Lire les courbes et le CSV](docs/mujoco/enregistrement.md)
 
 ## Rattraper un déséquilibre
 
@@ -14,19 +14,13 @@ Pour marcher, choisir **Avant (+X)** et **25 N**, puis garder **Maintenir la pou
 
 **Comment juger l’arrêt ?** La dernière version valide les [24 marches et arrêts de développement](docs/status.md#réception-et-arrêt). Le glissement médian du pied chargé sur une demi-seconde passe de 19,43 à 16,50 mm. Les vérifications sur la grille entière et les deux séries réservées restent ouvertes.
 
-## Quand lâcher ?
+## Comparer deux lâchers
 
-**[Revoir la manche A31](https://berenif.github.io/LaboratoireHumain/#duel/r30/G/33/3360)** pour commencer sans avoir à viser. Le navigateur recalcule la traction de la main gauche à 33 cm et le lâcher à 2,20 s. Choisir **Revoir ×0,5** pour observer le pas ou **Rejouer** pour prendre la main.
-
-| Pour essayer | Geste à faire |
-|---|---|
-| [Duel d’équilibre](docs/mujoco/duel.md) · J | À 33 cm, suivre le pied bleu de R30. Toucher **Lâcher** ou appuyer sur **D** en plein vol, au plus près de 30 mm d’avance. Les deux ressorts se coupent ensemble. |
-| [Défi](docs/mujoco/jeu.md) · D | Avec R29, attendre que le pied se repose et reprenne du poids. Appuyer sur **D** dès la réception. |
-| [Scénarios](docs/mujoco/atelier.md#comparer-deux-lâchers-précoces) · S | Comparer les deux essais **Lâcher précoce**. Le ressort se coupe automatiquement après 2,20 s de traction. |
+Dans **Scénarios** (S), essayer successivement les deux [lâchers précoces](docs/mujoco/atelier.md#comparer-deux-lâchers-précoces). Après une réinitialisation entre les essais, ouvrir **Analyse** (A) pour superposer les prises.
 
 **Que change R30 ?** Sur les [32 paires réservées](docs/status.md#lâcher-r30), R30 retrouve l’équilibre 32 fois et R29 en pas demandé 12 fois. Après contrôle numérique, il reste 19 gains, 12 égalités et une paire non concluante. R30 modifie la posture pendant la traction, avant le lâcher. À cible identique, la force peut donc changer. [Lire un exemple dans les mesures](docs/mujoco/mesures.md#lire-les-lâchers-r30).
 
-**Et si les pieds restaient au sol ?** Après une manche, choisir **Mesures** puis **Tester le maintien**. Le laboratoire réapplique les forces de chaque main à deux nouveaux mannequins sans demande de pas. Dans la [série à force imposée](docs/mujoco/r30.md), R29 automatique tient sans soulever les pieds sur les 20 historiques essayés. R30 récupère 14 fois. Deux des six échecs de R30 restent non concluants au contrôle numérique.
+**Et si les pieds restaient au sol ?** Dans la [série à force imposée](docs/mujoco/r30.md), R29 automatique tient sans soulever les pieds sur les 20 historiques essayés. R30 récupère 14 fois. Deux des six échecs de R30 restent non concluants au contrôle numérique.
 
 ## Quand faut-il faire un pas ?
 
@@ -38,7 +32,7 @@ Pour marcher, choisir **Avant (+X)** et **25 N**, puis garder **Maintenir la pou
 
 ## Essayer en local
 
-Installer Node ≥ 22.13 et npm. Sous Windows, ouvrir [Lancer.cmd](Lancer.cmd) pour préparer le premier démarrage. Après une mise à jour des sources, reconstruire avec `npm run build` avant de relancer.
+Installer Node ≥ 22.13 et npm. Sous Windows, ouvrir [Lancer.cmd](Lancer.cmd) pour préparer le premier démarrage. Le lanceur reconstruit l’atelier à chaque ouverture.
 
 Sur toutes les plateformes, on peut installer, vérifier et lancer le projet depuis la racine du dépôt, sans compilation Rust.
 
@@ -48,7 +42,7 @@ npm run test:portable
 npm start
 ```
 
-Ouvrir [le laboratoire](http://127.0.0.1:5185/). Le contrôle portable construit le paquet, vérifie les contrats et réintègre les témoins du Duel.
+Ouvrir [le laboratoire](http://127.0.0.1:5185/). Le contrôle portable construit le paquet, vérifie les contrats et réintègre les témoins R29 et R30.
 
 - Sélectionner un membre ou le tirer directement. Faire glisser le fond pour tourner, pincer ou utiliser la molette pour zoomer. La prise de charge est visible au démarrage.
 - Ouvrir **Scénarios** (S) et essayer **R29 · Automatique**. Après les 16 secondes, réinitialiser (R), puis choisir **R29 · Pas demandé** dans **Scénarios**. À la fin du second essai, ouvrir **Analyse** (A) et choisir **Comparer à l’essai précédent**. Les deux cibles sont à 33 cm. La force dépend du mouvement de la main.

@@ -8,11 +8,11 @@ Le paquet autonome combine les modules de commande et les entrées GetUp locales
 
 La simulation démarre en **Équilibre 360° · GetUp**, en pause. Le [guide de l’atelier](../../docs/mujoco/atelier.md#rattrapage-dans-toutes-les-directions) explique la poussée maintenue et la traction à la souris. Le relevage automatique utilise la pose réelle au sol. Il exige les trois ressources GetUp vérifiées sur HTTPS ou sur le serveur local. Si leur vérification échoue, l’équilibre reste disponible et l’interface signale l’absence de relevage.
 
-## Lâcher précoce et Duel R30
+## Lâcher précoce R30
 
-Sélectionner **R30 · Pas adaptatif** dans **Simulation** pour une prise libre avec ce contrôleur. Le [guide de l’atelier](../../docs/mujoco/atelier.md#comparer-deux-lâchers-précoces) décrit les scénarios à lâcher programmé. Pour choisir soi-même quand couper les deux ressorts, ouvrir le [Duel](../../docs/mujoco/atelier.md#duel-déquilibre) avec J. Le [Défi](../../docs/mujoco/jeu.md) conserve ses règles de réception avec R29.
+Sélectionner **R30 · Pas adaptatif** dans **Simulation** pour une prise libre avec ce contrôleur. Le [guide de l’atelier](../../docs/mujoco/atelier.md#comparer-deux-lâchers-précoces) décrit les scénarios à lâcher programmé. Le [Défi](../../docs/mujoco/jeu.md) conserve ses règles de réception avec R29.
 
-Le [guide du Duel](../../docs/mujoco/duel.md) explique la relecture en 3D et le test de maintien avec les forces de la manche. Le [rapport R30](../../docs/mujoco/r30.md) distingue les essais au ressort et ceux à effort imposé.
+Le [rapport R30](../../docs/mujoco/r30.md) distingue les essais au ressort et ceux à effort imposé.
 
 ## Option locale R29
 

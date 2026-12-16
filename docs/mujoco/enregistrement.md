@@ -12,22 +12,6 @@ Dans le CSV de l’atelier, le mode `omni` désigne **Équilibre 360° · GetUp*
 
 Le [banc à 800 Hz](mesures.md#lire-une-marche-en-mode-360) compte séparément le pas, la marche continue et l’arrêt. Ses champs `walking.continuous` et `stop.ok` figurent dans les résultats JSON du banc. Le CSV de l’atelier conserve les images observées.
 
-## Export du Duel
-
-Le [lien de relecture](duel.md#retrouver-la-même-manche) enregistre la main, la distance et l’instant du lâcher pour reconstruire une manche. Les exports CSV conservent les valeurs mesurées pendant cette exécution.
-
-Le [Duel](atelier.md#duel-déquilibre) conserve une ligne par intervalle de 1,25 ms pour les deux mannequins. Les colonnes `R29_` et `R30_` partagent le même index. La relecture 3D conserve une pose tous les huit intervalles, ainsi que les poses au lâcher et à la fin.
-
-1. Repérer l’unique ligne où `dernier_intervalle_tire` vaut 1. Comparer `R29_traction_N` et `R30_traction_N` sur cette ligne. La suivante est la première sans ressort.
-2. Pour retrouver le même instant dans **Mesures**, soustraire les deux secondes de préparation à `fin_s`. Un lâcher à 4,20 s dans le fichier apparaît à 2,20 s sur la courbe. Le graphique convertit les radians en degrés et les m/s en cm/s.
-3. Pour lire l’avance pendant le vol, filtrer `R30_pied_en_vol` sur 10 (gauche) ou 7 (droit). Après la pose, `R30_avance_mm` conserve sa dernière valeur et le code du pied revient à 0. Le même principe vaut pour R29.
-
-**Exemple à 33 cm, main gauche.** Pour un lâcher exactement à 2,20 s de traction, la ligne `intervalle = 3359` donne 38,14 N pour R29 et 32,51 N pour R30. L’avance de R30 vaut alors 32,51 mm. Elle atteint 32,64 mm juste avant la pose. La visée se juge au lâcher. Un clic à un autre instant donne d’autres valeurs.
-
-Dans **Mesures**, **Tester le maintien** donne accès à un deuxième export. Il conserve les colonnes d’origine et ajoute les préfixes `maintien_effort_R29_` et `maintien_effort_R30_`. Comparer les composantes de traction d’un témoin à celles de sa source à chaque intervalle. Le [guide du Duel](duel.md#exporter) précise les colonnes et les unités.
-
-Le CSV du Duel utilise le point-virgule et la virgule décimale. Les [synthèses du banc R30](mesures.md#lire-les-lâchers-r30) ont une ligne par simulation et des conventions différentes. Les sections suivantes décrivent l’enregistreur de l’atelier.
-
 ## Deux horloges
 
 - `temps_s` indique l’heure du moteur à la pose affichée. Le scénario **GetUp · Départ connu** conserve l’heure de son entrée enregistrée. Pour juxtaposer deux prises qui ont des origines différentes, comparer leurs temps écoulés depuis un même événement.

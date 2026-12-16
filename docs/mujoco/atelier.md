@@ -2,7 +2,7 @@
 
 [Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Architecture](architecture.md) · [Données et relecture](enregistrement.md) · [Reproduire](../reproduction.md)
 
-Dans le [Défi](jeu.md), lâcher après la réception. Dans le [Duel](#duel-déquilibre), viser une avance du pied pendant le vol. Pour observer le même geste sans avoir à choisir l’instant du lâcher, utiliser les [scénarios](#comparer-deux-lâchers-précoces).
+Commencer par [agir sur le mannequin](#rattrapage-dans-toutes-les-directions). Les [scénarios](#comparer-deux-lâchers-précoces) permettent de répéter un geste avec un lâcher programmé.
 
 ## Essayer en une minute
 
@@ -28,22 +28,6 @@ Si l’atelier indique **Relevage indisponible**, utiliser le site en HTTPS ou l
 
 Une fin debout peut cacher un dernier pas tardif ou une chute suivie d’un relevage. Pour retrouver la chronologie, [lire le CSV](enregistrement.md#suivre-une-chute-en-mode-360). Pour qualifier une marche et son arrêt, consulter les [mesures par direction](../status.md#contrôle-des-directions-intermédiaires).
 
-## Duel d’équilibre
-
-1. Ouvrir **Duel** avec J. Choisir la main et une cible à 33 cm, puis **Lancer le duel**. Après deux secondes, la traction commence. À gauche, R29 reçoit une demande de pas. À droite, R30 adapte sa posture et son pas.
-2. Suivre le pied bleu de R30. Le jeu passe au ralenti (×0,25) dès que le vol est confirmé. Appuyer sur **D** ou **Lâcher** dans la zone verte. Les deux ressorts se coupent ensemble.
-3. Attendre les trois secondes d’observation. Pour marquer, R30 doit éviter la chute, tout appui hors des pieds et tout arrêt de commande, puis rester [au calme pendant la dernière seconde](mesures.md#lire-les-lâchers-r30). Le résultat de R29 ne change pas le score.
-4. Choisir **Au lâcher** (cible), puis **Mesures** (graphique) pour comparer les forces. Avec **Tester le maintien**, observer la réponse de deux témoins sans demande de pas aux mêmes forces. Leur tableau donne accès au [CSV des quatre essais](enregistrement.md#export-du-duel).
-5. Pour ne garder que la manche, fermer les mesures et utiliser la flèche de téléchargement avant de rejouer ou de quitter le Duel. Le [guide du Duel](duel.md) détaille les mesures et la relecture.
-
-| Course de la cible à la main | Avance à viser pour le pied de R30 |
-|---:|---:|
-| 15 cm | 16 ± 6 mm |
-| 27 cm | 23 ± 5 mm |
-| 33 cm | 30 ± 4 mm |
-
-Le premier vol est confirmé après 50 ms de garde positive avec moins de 1 N sous le pied levé et au moins 30 N sous l’autre. Une fois l’équilibre retrouvé, une visée exacte rapporte 100 points, une visée au bord de la zone 50. Un lâcher hors zone, hors du premier vol confirmé ou automatique après 4,5 s de traction donne zéro. **P** suspend la manche et permet de s’entraîner sans enregistrer de record. Voir les [règles de calcul](../../web/mujoco/duel.js).
-
 ## Comparer deux lâchers précoces
 
 1. Au départ en pause, ouvrir **Scénarios** (S) et choisir **R29 · Lâcher précoce**. Attendre la fin des 16 s simulées.
@@ -56,7 +40,7 @@ Les deux scénarios préparent le mannequin pendant 10 s, puis tirent la main ga
 
 | Intention | Souris, clavier ou tactile |
 |---|---|
-| Comparer les deux pas | J ou Duel, D pour lâcher, P pour suspendre, Échap pour revenir à l’atelier |
+| [Défi de réception](jeu.md) | D pour ouvrir puis D pour lâcher la main |
 | Tourner | Glisser sur le fond, flèches ou menu des vues |
 | Déplacer le cadre | Maj + glisser, bouton secondaire, Maj + flèches ou translation à deux doigts |
 | Zoomer ou recadrer | Molette, pincement, touches + et −, 0 pour recentrer |

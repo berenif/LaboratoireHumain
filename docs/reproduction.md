@@ -13,7 +13,7 @@ npm run docs:check
 npm run test:r29
 ```
 
-Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il rejoue les deux mains du Duel à 33 cm et leurs témoins de maintien. Il omet explicitement l’audit d’octobre exigeant des archives. Le [workflow automatique](../.github/workflows/rust-rework.yml) contrôle aussi les documents, les tests R29 et l’enregistreur. Après réussite sur main, il déploie uniquement web/dist via [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
+Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il rejoue les deux mains de R29 et R30 à 33 cm et leurs témoins de maintien. Il omet explicitement l’audit d’octobre exigeant des archives. Le [workflow automatique](../.github/workflows/rust-rework.yml) contrôle aussi les documents, les tests R29 et l’enregistreur. Après réussite sur main, il déploie uniquement web/dist via [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
 
 ### Équilibre à 360°
 
@@ -163,15 +163,10 @@ Après installation de Chromium, exécuter les suites séparément. Éviter les 
 npm run test:studio
 npm run test:physics
 npm run test:game
-npm run test:duel
 node scripts/bench-studio.mjs ../mesure-atelier.json
 ```
 
 La première suite vérifie les sept formats, le tactile, les essais, GetUp, l’analyse et les exports. La seconde compare les intégrations et les réactions par corps à la référence locale 05f5bf1. F06 conserve son rejet numérique au pas 8 504. La troisième suite teste le [Défi avec R29](mujoco/jeu.md) et contrôle les poses finales par réintégration indépendante. Le banc ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
-
-La quatrième suite vérifie le [Duel](mujoco/duel.md) sous Chromium sur onze formats, avec les deux mains, les trois cibles, le clavier, la souris et les événements tactiles. Le [test navigateur](../scripts/verify-duel.mjs) relit les CSV et réintègre les huit manches à partir de la seule configuration et de l’instant du lâcher. Il contrôle aussi le maintien à forces identiques, la reprise de l’atelier et le scénario R30. Après construction locale, définir la variable `SITE` à l’URL complète du site avec son / final pour employer le même test sur le déploiement.
-
-Le même test ouvre [le cas A31](https://berenif.github.io/LaboratoireHumain/#duel/r30/G/33/3360) depuis un lien et compare les deux états finaux aux empreintes publiées. Il relit aussi une manche tactile à 27 cm, compare chaque octet du CSV, vérifie le lâcher automatique et le retour à l’atelier. La copie du lien est testée dans la page avec un presse-papiers simulé, y compris le cas où elle est refusée.
 
 ### Nouvelles trajectoires
 

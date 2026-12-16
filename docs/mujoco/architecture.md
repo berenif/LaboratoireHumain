@@ -31,12 +31,6 @@ Les tâches combinent posture, tronc, pieds et centre de masse par moindres carr
 
 R28 estime la pression requise à partir de la composante divergente et du moment de traction. Il compare deux porteurs selon la charge mesurée, le déplacement latéral, le lacet et la largeur disponible. La pression est projetée sur une direction, la réserve de cheville est approchée et l’engagement dépend d’une persistance du risque. Direction et longueur sont réévaluées en vol. Le calcul conserve des préférences vers l’avant et des termes dans le repère monde. Une [comparaison avec témoins](../experiments/r28-bilan.md) reste nécessaire pour juger l’intérêt d’un pas.
 
-## Deux mondes dans le Duel
-
-L’[interface du Duel](../../web/mujoco/duel-ui.js) suspend l’atelier. Le [moteur du Duel](../../web/mujoco/duel.js) crée deux instances de `Physics` et avance R29 et R30 sur un compteur commun à 800 Hz. Chaque ressort suit sa propre main. Le joueur coupe les deux prises avant le même intervalle. Le [journal des mesures](enregistrement.md#export-du-duel) conserve donc deux forces distinctes. Pour imposer le même effort à plusieurs commandes, utiliser le [banc C](../experiments/r30-efforts.md).
-
-Dans **Mesures**, le [lecteur](../../web/mujoco/duel-measures.js) peut lancer `HoldTest` sur deux mondes supplémentaires. Chaque témoin reçoit les trois composantes mesurées sur la main du côté correspondant, au même point matériel. Les valeurs transmises au moteur physique et à la commande sont vérifiées à chaque intervalle. Le [rapport R30](r30.md) compare six commandes sur des historiques de référence.
-
 ## Deux chemins de relevage
 
 En **Équilibre 360° · GetUp**, la simulation reste à 800 Hz dans le même monde. Au premier mouvement libre, [le chargeur](../../web/mujoco/balance-getup.js) vérifie les empreintes de `student.bin`, `reference.json` et `getup-v1.json`. En cas d’échec, la station et la marche restent disponibles. La réinitialisation permet une nouvelle tentative de chargement.

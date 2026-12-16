@@ -2,7 +2,7 @@
 
 [Ouvrir le jeu dans l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Voir les commandes](atelier.md) · [Comparer aux expériences de laboratoire](r29.md)
 
-Ce guide décrit le **Défi** avec R29. Pour comparer R29 et R30 en lâchant pendant le vol, ouvrir le [Duel d’équilibre](atelier.md#duel-déquilibre) avec J.
+Ce guide décrit le **Défi** avec R29. Pour comparer R29 et R30, essayer les [deux lâchers précoces](atelier.md#comparer-deux-lâchers-précoces).
 
 ## Jouer
 

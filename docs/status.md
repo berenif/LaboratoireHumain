@@ -1,6 +1,6 @@
 # État expérimental au 16 décembre 2026
 
-Les premiers essais de marche utilisent les sources [Équilibre 360° · b9745a2](https://github.com/berenif/LaboratoireHumain/commit/b9745a255073a5271bf64796bbe18d51a4661681), qui incluent le [Duel et le banc à force imposée](https://github.com/berenif/LaboratoireHumain/commit/2f839536715d96df6a24763c022ef8b67d65579d). Le [contrôle du freinage](#contrôle-du-freinage) compare cette référence et la commande révisée. R26 a rejoint `main` à la [fusion 573a57c](https://github.com/berenif/LaboratoireHumain/commit/573a57c1ea5b75e58bc0afb7752f6f879ec23352). R27 est un diagnostic local. R28 et R29 désignent les candidats étudiés.
+Les premiers essais de marche utilisent les sources [Équilibre 360° · b9745a2](https://github.com/berenif/LaboratoireHumain/commit/b9745a255073a5271bf64796bbe18d51a4661681), qui incluent le [banc à force imposée](https://github.com/berenif/LaboratoireHumain/commit/2f839536715d96df6a24763c022ef8b67d65579d). Le [contrôle du freinage](#contrôle-du-freinage) compare cette référence et la commande révisée. R26 a rejoint `main` à la [fusion 573a57c](https://github.com/berenif/LaboratoireHumain/commit/573a57c1ea5b75e58bc0afb7752f6f879ec23352). R27 est un diagnostic local. R28 et R29 désignent les candidats étudiés.
 
 L’[atelier](mujoco/atelier.md) propose **Équilibre 360° · GetUp** à l’ouverture. Ses indicateurs, courbes et images échantillonnées sont des aides à la lecture. Les verdicts des campagnes restent ceux des registres.
 
@@ -202,7 +202,7 @@ Les récupérations comptent les essais qui satisfont le critère physique. Les 
 
 Le [plan C](experiments/r30-efforts.md) reprend dix cas connus de A pour isoler l’effet de la force. Sur les [vingt historiques rejoués](mujoco/r30.md), R29 automatique et le maintien réussissent chaque fois sans séparation des pieds. R30 récupère 14 fois. La [relecture des six chutes à 33 cm](mujoco/r30.md#chronologie-des-six-chutes-à-33-cm) distingue deux chutes après le lâcher et quatre avant, dont deux non concluantes au contrôle numérique. Cette contre-épreuve ne constitue pas une nouvelle réserve.
 
-Le [Duel d’équilibre](mujoco/duel.md) permet de lâcher en vol et de rejouer les forces observées sur un témoin de maintien. Les [mesures](mujoco/mesures.md#lire-les-lâchers-r30) distinguent récupération, avance du pied et reprise de charge. Une récupération peut réussir sans pas.
+Les [deux scénarios de lâcher](mujoco/atelier.md#comparer-deux-lâchers-précoces) appliquent le même déplacement de cible. Le [banc C](mujoco/r30.md#c-à-force-imposée) rejoue les forces mesurées. Les [mesures](mujoco/mesures.md#lire-les-lâchers-r30) distinguent récupération, avance du pied et reprise de charge. Une récupération peut réussir sans pas.
 
 ## Décision R29
 

@@ -1,18 +1,22 @@
-import {buildStudio} from './studio-assets.mjs';
-import {mkdir,copyFile,readFile,writeFile,link,rename} from 'node:fs/promises';
+import {buildStudio,studio} from './studio-assets.mjs';
+import {mkdir,copyFile,readFile,writeFile,link,rename,readdir} from 'node:fs/promises';
 import {constants} from 'node:fs';
-// Only the opt-in controllers listed below enter the local browser build.
-// Move an old generated copy aside rather than packaging it or deleting evidence.
-try{
- const stale=await readFile('web/dist/pull-step.js');
- const {createHash}=await import('node:crypto');
- const hash=createHash('sha256').update(stale).digest('hex');
+import {createHash} from 'node:crypto';
+const out='web/dist';
+const main=['index.html','app.js','engine.js','recovery.js','r28.js','r29.js','mvp.css','LICENSE-MuJoCo.txt'];
+await mkdir(out+'/vendor',{recursive:true});
+// Preserve retired scripts and styles outside the package on incremental builds.
+// Never overwrite a modified asset or copy experimental modules into the release.
+const active=new Set([...main,...studio]);
+for(const entry of await readdir(out,{withFileTypes:true})){
+ const name=entry.name;
+ if(!entry.isFile()||active.has(name)||!/[.](js|css)$/.test(name))continue;
+ const stale=out+'/'+name;
+ const hash=createHash('sha256').update(await readFile(stale)).digest('hex');
  await mkdir('web/proofs/build-preserved',{recursive:true});
- await rename('web/dist/pull-step.js','web/proofs/build-preserved/pull-step-'+hash+'.js');
-}catch(e){if(e.code!=='ENOENT')throw e;}
-const out='web/dist';await mkdir(out+'/vendor',{recursive:true});
-for(const f of ['index.html','app.js','engine.js','recovery.js','r28.js','r29.js','mvp.css','LICENSE-MuJoCo.txt'])await copyFile('web/mujoco/'+f,out+'/'+f);
-await copyFile('rust/browser/app.css',out+'/app.css');
+ await rename(stale,'web/proofs/build-preserved/'+name.replace(/([.][^.]+)$/,'-'+hash+'$1'));
+}
+for(const f of main)await copyFile('web/mujoco/'+f,out+'/'+f);
 for(const f of ['mujoco.js','mujoco.wasm'])await copyFile('node_modules/@mujoco/mujoco/'+f,out+'/vendor/'+f);
 // Only presentation includes/materials are removed. Body/joint/actuator,
 // collision and passive parameters remain those of the preserved MJCF.

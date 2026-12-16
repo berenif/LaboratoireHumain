@@ -16,7 +16,8 @@ for(const [name,[source,hash]] of Object.entries(assets)){
  assert.equal(sha(read(root+name)),hash,name);assert(read(root+name).equals(read(source)),name);
 }
 assert.equal(sha(read(root+'humanoid.xml')),'7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765');
-for(const file of ['app.js','engine.js','recovery.js','r28.js','r29.js','index.html','mvp.css','LICENSE-MuJoCo.txt','local-getup/cycle.js','local-getup/continuation.js','local-getup/slow.js'])assert(read(root+file).equals(read('web/mujoco/'+file)),file);
+const modules=['app.js','engine.js','recovery.js','r28.js','r29.js','index.html','mvp.css','LICENSE-MuJoCo.txt','local-getup/cycle.js','local-getup/continuation.js','local-getup/slow.js'];
+for(const file of modules)assert(read(root+file).equals(read('web/mujoco/'+file)),file);
 for(const file of ['mujoco.js','mujoco.wasm'])assert(read(root+'vendor/'+file).equals(read('node_modules/@mujoco/mujoco/'+file)),file);
 assert.equal(JSON.parse(read('node_modules/@mujoco/mujoco/package.json')).version,'3.17.0');
 assert.match(read(root+'index.html').toString(),/data-getup="known-entry"/);
@@ -49,5 +50,7 @@ assert(raw<=2e-4&&action<=5e-5&&pd<=2e-7);
 const files=fs.readdirSync(root,{recursive:true}).filter(p=>fs.statSync(root+p).isFile());
 for(const file of studio)assert(read(root+file).equals(read('web/mujoco/'+file)),file);
 for(const [file,source] of Object.entries(resources))assert(read(root+file).equals(read('node_modules/'+source)),file);
-assert.equal(files.length,19+studio.length+Object.keys(resources).length+1);assert(!files.some(p=>/proofs|\.mp4$|\.png$|teacher\.bin/.test(p)));
+const expected=[...modules,...studio,...Object.keys(assets),...Object.keys(resources),
+ 'vendor/mujoco.js','vendor/mujoco.wasm','humanoid.xml','icons.svg'];
+assert.deepEqual(files.map(p=>p.replaceAll('\\','/')).sort(),expected.sort());
 console.log(JSON.stringify({passed:true,integrations:0,files:files.length,assetBytes:files.reduce((n,p)=>n+fs.statSync(root+p).size,0),controllerUnchanged:true,studentFixtures:fixture.actors.filter(f=>f.actor==='student').length,pdFixtures:fixture.pd.length,raw,action,pd}));

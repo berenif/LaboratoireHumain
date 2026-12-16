@@ -6,7 +6,6 @@ import {Decision} from './r29.js';
 import {Balance} from './balance.js';
 import {loadLiveAssets} from './balance-getup.js';
 import {AdaptedStep} from './r30.js';
-import {setupDuel} from './duel-ui.js';
 import {Recorder} from './recorder.js';
 import {Challenge} from './challenge.js';
 import {gameUI,recordResult} from './game-ui.js';
@@ -402,7 +401,6 @@ function refresh(){
  put('status',status);
  put('session',getup||trial||finished?rec.title:'Manipulation libre');
  $('challenge').disabled=!physics||busy||!!game;
- $('duel').disabled=!physics||busy||!!game;
  gameUI(game,f,{paused,playing,review});
  const phase=f.fallen&&f.mode!=='omni'?'Chute détectée':f.decision||f.phase;
  const onset=trial?trial.delay/800:0;
@@ -569,7 +567,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(e.shiftKey)stage.pan(dx,dy);else stage.orbit(dx,dy);
   $('view').value='free';invalidate();return;
  }
- const keys={Space:'pause',KeyJ:'duel',KeyR:'reset',Period:'step',KeyS:'scenarios',KeyL:'raw',KeyG:'raw',KeyP:'apply',Digit0:'camera-reset',Equal:'zoom-in',Minus:'zoom-out',NumpadAdd:'zoom-in',NumpadSubtract:'zoom-out'};
+ const keys={Space:'pause',KeyR:'reset',Period:'step',KeyS:'scenarios',KeyL:'raw',KeyG:'raw',KeyP:'apply',Digit0:'camera-reset',Equal:'zoom-in',Minus:'zoom-out',NumpadAdd:'zoom-in',NumpadSubtract:'zoom-out'};
  const tools={KeyH:'pan',KeyV:'pick',KeyO:'orbit'};
  if(e.key==='?')$('help').click();
  else if(e.code==='KeyF'&&!mobile())$('expand').click();
@@ -604,7 +602,6 @@ $('capture').onclick=$('png').onclick=()=>{
 try{
  physics=await Physics.create();
  setMode();resetStats();paintFrame();$('loading').hidden=true;
- setupDuel(physics.mj,()=>{stop();closePanel()});
  document.fonts.ready.then(invalidate);
  requestAnimationFrame(tick);
 }catch(e){fail(e)}
