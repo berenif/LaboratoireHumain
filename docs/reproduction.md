@@ -208,6 +208,15 @@ La première suite vérifie les sept formats, le tactile, les essais, GetUp, l�
 
 La [suite interactive](../scripts/verify-balance-ui.mjs) teste la poussée au disque, le virage, le freinage et les interruptions à la souris, au clavier et au toucher. Elle compare la marche guidée à 152° sous 45 N pendant 5 s à une exécution indépendante du banc Node. Elle vérifie aussi le lâcher précoce sur téléphone, les ralentis, le retour au direct sans changement de pose et les valeurs exportées dans le CSV.
 
+Le [banc du disque](../scripts/check-pad.mjs) applique les mêmes gestes avec ou sans assistance. La série `basic` comprend 25 gestes, dont les départs avant contact, les changements de direction après 105 ms, les arcs et les petites impulsions. La série `turns` ajoute 39 virages à différents moments du pas. Les angles du geste sont en degrés dans le plan de la vue, l’azimut de la caméra est en radians. Les champs `applied`, `onTarget` et les transitions de force sont exprimés en pas de 1/800 s depuis le geste. Il faut atteindre le cap final pendant au moins 100 ms au total et réussir l’arrêt sans chute, relevage ni refus du solveur. Un seul échec suffit à renvoyer le code 1. Les journaux gardent les échecs. L’assistance change la poussée réellement reçue. Aucune de ces séries ne compte dans la validation à force imposée.
+
+```sh
+node scripts/check-pad.mjs --series=basic > disque.jsonl
+node scripts/check-pad.mjs --series=turns > virages.jsonl
+node scripts/check-pad.mjs --series=basic --direct > disque-direct.jsonl
+node scripts/check-pad.mjs --series=turns --direct > virages-directs.jsonl
+```
+
 Le banc de performances ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
 
 ### Nouvelles trajectoires

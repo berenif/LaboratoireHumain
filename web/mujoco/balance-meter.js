@@ -101,15 +101,20 @@ export class BalanceMeter {
  previousLift=0;
  maxGap=0;
  alternate=true;
- constructor(p,axis=null){
+ waiting=false;
+ waitingTicks=0;
+ constructor(p,axis=null,assist=null){
   this.start=p.data.time;
   this.startCOM=center(p);
   this.feet=[new Foot(p,7),new Foot(p,10)];
   this.axis=axis; // Uniquement pour la marche rectiligne de l'essai guidé.
+  this.assist=assist; // Seulement pour le disque. Les essais guidés sont directs.
  }
  get complete(){return this.released!=null&&this.ticks-this.released===4*hz}
- before(p){
-  if(!p.push&&!p.grab&&this.released==null){
+ before(p,holding=!!(p.push||p.grab)){
+  this.waiting=holding&&!p.push&&!p.grab;
+  if(this.waiting)this.waitingTicks++;
+  if(!holding&&this.released==null){
    this.released=this.ticks;
    this.atRelease=center(p);
    if(this.axis){
@@ -177,6 +182,7 @@ export class BalanceMeter {
    &&Math.max(this.maxGap,end-this.previousLift)<=1.5*hz
    &&this.progress>=.20&&this.footAdvance.every(x=>x>=.10):null;
   return {start,steps,peak,peakFoot,peakTime:peak==null?null:start+peakStart/hz,
+   assist:this.assist,waiting:this.waiting,waitingTime:this.waitingTicks/hz,
    rightSlip:peak==null?null:this.feet[0].sum,leftSlip:peak==null?null:this.feet[1].sum,
    release:end==null?null:start+end/hz,calm:this.calm/hz,quiet:steady?(this.ticks-end-this.calm)/hz:null,
    fall,other,drift,postDrift,excursion,lastLift,stop,walk,progress:this.progress,complete};

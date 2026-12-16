@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {attachPad,pushVector} from '../web/dist/push-pad.js';
+import {attachPad,PadDrive,pushVector} from '../web/dist/push-pad.js';
 
 const near=(x,y)=>assert(Math.abs(x-y)<1e-10,x+' au lieu de '+y);
 test('Disque de poussée horizontal, relatif à la caméra et limité à 45 N',()=>{
@@ -88,4 +88,88 @@ test('Les flèches simultanées tournent la force et gardent 35 N',()=>{
  send('keydown',{code:'Space',repeat:true});
  assert(!pad.active());
  assert.equal(forces.at(-1),null);
+});
+
+function simulation(){
+ const drive=new PadDrive(),loads={7:180,10:210};
+ const p={dt:1/800,reactions:{normalLoads:loads},data:{xpos:{8:1.75},subtree_linvel:new Float64Array(6)}};
+ function advance(n){
+  for(let i=0;i<n;i++)p.push=drive.step(p);
+  return p.push;
+ }
+ return {drive,loads,p,advance};
+}
+
+test('L’assistance attend une station sur les deux pieds. Le lâcher supprime aussi toute attente.',()=>{
+ const {drive,loads,p,advance}=simulation();
+ const force=[45,0,0];
+ drive.set(force);
+ loads[7]=30;
+ assert.equal(advance(200),null);
+ loads[7]=175;
+ p.data.subtree_linvel[3]=.1;
+ assert.equal(advance(200),null);
+ p.data.subtree_linvel[3]=0;
+ assert.equal(advance(63),null);
+ assert.equal(drive.source,null);
+ drive.set(null);
+ assert.equal(advance(400),null);
+ assert(!drive.active);
+ drive.set(force);
+ const push=advance(1);
+ assert.deepEqual(push.force,force);
+ assert.equal(push.body,1);
+ assert.equal(push,drive.source);
+ drive.set(null);
+ assert.equal(advance(1),null);
+ assert.equal(drive.source,null);
+});
+
+test('Un virage progressif garde la même poussée, y compris au passage de ±π',()=>{
+ const {drive,p,advance}=simulation();
+ const f=a=>[35*Math.cos(a),35*Math.sin(a),0];
+ drive.set(f(3));
+ const initial=advance(80);
+ drive.set(f(-3));
+ assert.equal(advance(1),initial);
+ near(initial.force[0],f(3+1.4*p.dt)[0]);
+ near(initial.force[1],f(3+1.4*p.dt)[1]);
+ assert.equal(advance(180),initial);
+ assert.deepEqual(initial.force,f(-3));
+});
+
+test('Un demi-tour coupe la force jusqu’au retour des appuis et à une direction stable',()=>{
+ const {drive,loads,advance}=simulation();
+ drive.set([35,0,0]);
+ const initial=advance(100);
+ drive.set([-35,0,0]);
+ assert.equal(advance(1),null);
+ assert.equal(drive.source,initial);
+ loads[10]=0;
+ assert.equal(advance(320),null);
+ loads[10]=180;
+ drive.set([0,35,0]);
+ assert.equal(advance(80),null);
+ drive.set([.2,35,0]);
+ assert.equal(advance(20),initial);
+ assert.deepEqual(initial.force,[.2,35,0]);
+ drive.set([0,-35,0]);
+ assert.equal(advance(1),null);
+ drive.set(null);
+ assert.equal(advance(1000),null);
+ assert.equal(drive.source,null);
+});
+
+test('Sans assistance, aucune attente, aucune modification du geste',()=>{
+ const {drive,loads,advance}=simulation();
+ loads[7]=loads[10]=0;
+ const first=[45,0,0],second=[-32,3,0];
+ drive.set(first,false);
+ const push=advance(1);
+ assert.deepEqual(push.force,first);
+ drive.set(second);
+ assert.equal(advance(1),push);
+ assert.deepEqual(push.force,second);
+ drive.set(null);
+ assert.equal(advance(1),null);
 });

@@ -16,7 +16,8 @@ En mode 360°, le [compteur](../../web/mujoco/balance-meter.js) lit les deux sem
 
 | Colonnes | Lecture |
 |---|---|
-| `effort_debut_s`, `effort_fin_s` | Début et lâcher dans le temps de la simulation. Le dernier bilan reste affiché jusqu’à l’effort suivant. |
+| `effort_debut_s`, `effort_fin_s` | Premier effort effectif et lâcher dans le temps de la simulation. Le dernier bilan reste affiché jusqu’à l’effort suivant. |
+| `assistance_disque`, `pause_disque_s` | Disque assisté (1), direct (0) ou autre entrée (vide). La pause cumule le temps sans poussée entre le premier effort et le lâcher du disque. La soustraire pour retrouver la durée effective de la poussée. |
 | `pas_confirmes`, `progression_lacher_m` | Pas rechargés, freinage compris. Pour l’essai guidé, avance du centre de masse sur l’axe choisi au moment du lâcher. |
 | `glissement_gauche_500ms_mm`, `glissement_droit_500ms_mm` | Trajet cumulé des points chargés de chaque semelle sur les 400 derniers intervalles. Champs vides avant la première fenêtre complète et après les 4 s d’observation. |
 | `pic_glissement_mm`, `pied_pic`, `debut_pic_s` | Plus grande valeur atteinte depuis le début de l’effort, pied droit (7) ou gauche (10) et début de la fenêtre dans le temps de la simulation. |

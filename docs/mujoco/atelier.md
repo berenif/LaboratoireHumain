@@ -20,6 +20,10 @@ En **Équilibre 360° · GetUp**, faire glisser le disque bleu **Pousser** pour 
 
 Au clavier, sélectionner le disque avec Tab puis maintenir une ou deux flèches pour pousser à 35 N. Les flèches retrouvent leur rôle de rotation de la caméra en quittant le disque. Échap, la perte de focus et la pause libèrent la poussée manuelle.
 
+**Assistance du disque** est activée au départ. Le bouton indique « Appuis… » et la force reste à 0 N le temps de se stabiliser sur les deux pieds. Tourner progressivement pour marcher sans interruption. Lors d’un demi-tour brusque, le disque coupe la force et attend la reprise des appuis. Si le geste est toujours maintenu, la poussée reprend dans la nouvelle direction. Un lâcher pendant cette attente annule la reprise.
+
+Pour transmettre chaque variation immédiatement, désactiver **Assistance du disque** dans **Simulation**. Le mannequin peut perdre l’équilibre, notamment si l’on pousse avant le premier contact avec le sol. Les autres commandes, la traction d’un membre et les essais guidés sont indépendants de ce réglage.
+
 Pour une impulsion reproductible, attendre deux secondes puis essayer **100 N pendant 100 ms** au torse. La liste propose les quatre axes horizontaux et leurs diagonales. Une prise à la souris ou au doigt permet aussi de solliciter un membre entre ces directions. Dans **Couches**, suivre le centre de masse et les appuis. Quand un pied a freiné le déplacement, le mannequin peut rapprocher l’autre pour préparer la sollicitation suivante.
 
 Pour faire marcher le mannequin, choisir le torse et **25 N**. Garder **Maintenir la poussée** enfoncé, puis relâcher le bouton. Au clavier, placer le focus sur ce bouton et maintenir **Espace** ou **Entrée**. **Échap** coupe la poussée maintenue. Le réglage de durée ne concerne que **Appliquer la poussée**.

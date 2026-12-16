@@ -80,6 +80,7 @@ export function setupWalk({open,start,release,report,review}){
 function headline(m){
  if(m.fall)return 'Chute';
  if(m.other)return 'Appui hors pieds';
+ if(m.waiting)return 'Reprise d’appui';
  if(m.release==null)return 'Effort en cours';
  if(m.complete&&m.walk===false)return 'Marche incomplète';
  if(m.complete)return m.stop?'Arrêt stable':'Arrêt hors limites';
@@ -121,7 +122,9 @@ export function showReport(m,firstTime){
   label.textContent=name;data.textContent=value;
   body.append(label,data);
  };
- if(m.release!=null)row('Durée de l’effort',dec(m.release-m.start,2)+' s');
+ if(m.assist!=null)row('Disque',m.assist?'Avec assistance':'Direct');
+ if(m.release!=null)row('Durée de l’effort',dec(m.release-m.start-m.waitingTime,2)+' s');
+ if(m.waitingTime>0)row('Pause entre poussées',dec(m.waitingTime,2)+' s');
  row('Pas confirmés',m.steps);
  if(m.progress!=null)row('Progression au lâcher',dec(m.progress,2)+' m');
  row('Pic de glissement',m.peak==null?'—':dec(m.peak,2)+' mm · '+footName(m.peakFoot));

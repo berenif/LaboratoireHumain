@@ -11,7 +11,7 @@ import {AdaptedStep} from './r30.js';
 import {Recorder} from './recorder.js';
 import {Challenge} from './challenge.js';
 import {gameUI,recordResult} from './game-ui.js';
-import {attachPad} from './push-pad.js';
+import {attachPad,PadDrive} from './push-pad.js';
 import {Stage} from './stage.js';
 import {paintOverlay} from './overlay.js';
 import {attachPointer,projected,bodies} from './pointer.js';
@@ -24,10 +24,11 @@ let rec=new Recorder(),previous=null,compare=false,replay=null,playing=false,mod
 const liveBalance={assets:null,loading:false,error:null};
 let last=0,acc=0,speed=1,dirty=true,action='push',pendingFrame=false,auditStarted=false,auditContinued=false;
 let perf=null,stats=null,meter=null,source=null,clip=null;
+let drive=new PadDrive();
 const invalidate=()=>{dirty=true};
 const layers=setup(invalidate);
 const shown=()=>replay===null?rec.frames.at(-1):rec.at(replay);
-const allowed=()=>physics&&!trial&&!rec.walk&&!pull&&!physics.push&&!physics.grab&&!getup&&!failed&&!busy&&replay===null&&!finished;
+const allowed=()=>physics&&!trial&&!rec.walk&&!pull&&!drive.active&&!physics.push&&!physics.grab&&!getup&&!failed&&!busy&&replay===null&&!finished;
 function take(){
  const m=meter?.snapshot();
  // Conserver le dernier bilan sans prolonger les courbes après les quatre
@@ -125,6 +126,7 @@ async function prepareGetUp(){
  }
 }
 function setMode(reset=false){
+ drive=new PadDrive();
  meter=source=null;
  recovery?.dispose();recovery=null;mode=$('mode').value;
  const Controller=mode==='omni'?Balance:mode==='r30'?AdaptedStep:mode.startsWith('r29')?Decision:mode==='r28'?AdaptiveRecovery:mode==='recovery'?Recovery:null;
@@ -358,20 +360,22 @@ for(const btn of all('[data-action]'))btn.onclick=()=>edit(btn.dataset.action);
 $('intensity').oninput=$('duration').oninput=ranges;edit('push');
 // La commande maintenue agit exactement au même point que la poussée minutée.
 const holdPush=$('hold-push');
+const assist=$('pad-assist');
+assist.onchange=invalidate;
 const pad=attachPad($('push-pad'),{
  yaw:()=>stage.yaw,
  ready:()=>allowed()&&!dragging()&&mode==='omni',
  change(force){
   if(!force){
+   drive.set(null);
    if(physics?.push?.pad)releasePush();
+   invalidate();
    return;
   }
-  // Conserver l'identité de la sollicitation pendant tout le virage.
-  // Le contrôleur réévalue alors le pas en vol sans repartir du premier pas.
-  if(physics.push?.pad)physics.push.force=force;
+  if(drive.active)drive.set(force);
   else if(allowed()&&!dragging()){
    pointer.deselect();
-   physics.push={body:1,force,remaining:Infinity,held:true,pad:true};
+   drive.set(force,assist.checked);
    run();
   }
   invalidate();
@@ -474,7 +478,7 @@ async function advanceGetup(){
  }finally{busy=false}
 }
 const notes={
- omni:'Glissez le disque bleu pour pousser le torse ou tirez une main. Relâchez pour observer le freinage.',
+ omni:'Glissez le disque bleu ou tirez une main. Relâchez pour freiner.',
  r29:'Le mannequin tente de garder l’équilibre et peut décider de faire un pas.',
  'r29-step':'Le contrôleur prépare un pas sous traction. Le pied reste libre de prendre ou de perdre appui.',
  r30:'Expérimental. La posture s’adapte à la traction de la main. Le pied peut finir son pas après le lâcher.',
@@ -500,6 +504,7 @@ function refresh(){
  const onset=trial?trial.delay/800:0;
  let detail=trial&&f.t<onset?'Traction dans '+dec(onset-f.t,1)+' s':f.t>0||mode==='r28'?phase:'';
  if(rec.walk&&f.t<2-1e-8)detail='Poussée dans '+dec(2-f.t,1)+' s';
+ if(drive.active&&!physics.push)detail=(drive.turn?'Freinage':'Mise en appui')+' · 0 N';
  if(game)detail=detail.replace(' · appui ',' · appui visé ');
  else if((!f.t&&mode==='r28')||detail.includes(' · appui '))detail+=' · consigne';
  if(f.force>.01)detail+=' · '+dec(f.force,1)+' N';
@@ -552,9 +557,14 @@ function refresh(){
  holdPush.hidden=action!=='push'||displayed!=='omni';
  holdPush.disabled=!allowed()&&(!physics.push?.held||physics.push.pad===true);
  $('push-pad').hidden=mode!=='omni'||review||!!rec.walk||!!trial||!!getup||!!game||finished||failed;
- $('pad').disabled=!allowed()&&!physics.push?.pad||!!dragging();
+ $('pad').disabled=!allowed()&&!drive.active||!!dragging();
+ assist.parentElement.hidden=$('push-pad').hidden;
+ assist.disabled=pad.active();
+ put('assist-note',assist.checked?'Le disque attend les deux appuis au départ et après un virage brusque.':'Le disque applique immédiatement la force demandée. Un geste brusque peut provoquer une chute.');
+ assist.parentElement.title=$('assist-note').textContent;
+ pad.display(physics.push?.pad?physics.push:null);
  for(const button of all('[data-action]'))button.disabled=!allowed();
- $('locked').hidden=!!allowed()||!!physics.push?.held||!!dragging();
+ $('locked').hidden=!!allowed()||drive.active||!!physics.push?.held||!!dragging();
  if(!allowed())put('locked',review?'Revenez au direct pour manipuler le mannequin.':finished?'Réinitialisez pour préparer un autre essai.':trial||getup?'Les sollicitations libres sont suspendues pendant ce scénario.':paused?'Reprenez la simulation pour terminer l’effort.':'Effort en cours.');
  const showLoads=!failed&&f.left!=null;
  $('loads').hidden=!showLoads;$('hint').hidden=showLoads||failed;
@@ -587,11 +597,13 @@ function paintFrame(){
 // Les images dépendent de l'écran. Chaque contact et chaque fenêtre du bilan
 // sont mesurés à 800 Hz, même pendant une image lente ou un pas manuel.
 function stepBalance(inspect){
- const input=physics.grab??physics.push;
- if(input&&input!==source)meter=new BalanceMeter(physics,rec.walk?.axis);
+ // Une pause d'appui au milieu d'un virage appartient au même geste.
+ // Démarrer le bilan au premier effort réel et le terminer au lâcher.
+ const input=drive.source??physics.grab??physics.push;
+ if(input&&input!==source)meter=new BalanceMeter(physics,rec.walk?.axis,drive.active?drive.assist:null);
  source=input;
  const measuring=meter&&!meter.complete;
- if(measuring)meter.before(physics);
+ if(measuring)meter.before(physics,!!input);
  recovery.step(measuring||inspect?()=>{
   if(measuring)meter.inspect(physics);
   if(inspect)rec.inspect(physics);
@@ -626,6 +638,10 @@ async function tick(now){
      if(trial)driveSpring(trial);
      if(pull)driveSpring(pull);
      if(heldDrag)continueDrag();
+     if(mode==='omni'){
+      const push=drive.step(physics);
+      if(drive.active)physics.push=push;
+     }
      const final=rec.walk?rec.walk.prepare(physics):trial&&physics.steps-trial.start===(game?game.stop:12800)-1;
      // Un écran lent ne doit pas réduire le ralenti d'un contact à quelques
      // images. Garder un échantillon intermédiaire tous les 16 pas au besoin.

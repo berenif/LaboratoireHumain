@@ -147,6 +147,8 @@ try{
   const first=(await state()).time;
   await wait(first+1.4);
   const forward=await state();
+  assert.equal(forward.measurement.assist,true);
+  assert.equal(forward.measurement.waitingTime,0);
   assert(forward.recovery.force[0]>30&&forward.recovery.force[0]<=45);
   assert(Math.abs(forward.recovery.force[1])<2);
   await drag(1,.55);
@@ -167,6 +169,7 @@ try{
   assert(Math.hypot(...settled.recovery.velocity)<.03);
   assert.equal(settled.measurement.stop,true);
   assert.equal(settled.measurement.walk,null);
+  assert.equal(settled.measurement.waitingTime,0);
   near(settled.measurement.start,first,.15);
   assert.equal(Math.hypot(...settled.recovery.force),0);
   assert(!settled.failed&&settled.paused);
@@ -195,6 +198,30 @@ try{
   await page.click('#reset');
   const reset=await state();
   assert(reset.paused&&!reset.failed&&!reset.grab&&reset.time===0);
+  if(!touch){
+   // Le premier appui arrive après le départ. Annuler la demande avant
+   // le contact ne doit jamais provoquer de poussée différée.
+   await pad.focus();
+   await page.keyboard.down('ArrowLeft');
+   await wait(.10);
+   assert(await pad.evaluate(b=>b.hasAttribute('data-waiting')));
+   await page.keyboard.up('ArrowLeft');
+   await wait(1.7);
+   assert.equal((await state()).measurement,null);
+   await page.click('#reset');
+   await page.uncheck('#pad-assist');
+   await pad.focus();
+   await page.keyboard.down('ArrowLeft');
+   await wait(.10);
+   const direct=await state();
+   near(direct.measurement.start,0);
+   assert.equal(direct.measurement.assist,false);
+   near(Math.hypot(...direct.recovery.force),35);
+   await page.keyboard.up('ArrowLeft');
+   await page.click('#reset');
+   await page.check('#pad-assist');
+   await page.focus('#simulation');
+  }
   console.log(touch?'Tactile':'Souris et clavier',turned.recovery.stepsTaken,'pas en marche, arrêt debout');
   await guided(page,touch,state,wait);
   await page.close();

@@ -61,7 +61,7 @@
  </div>
  <button id="release-walk" hidden class="primary" title="Interrompre la poussée (Échap)"><i data-i="hand"></i>Lâcher</button>
  <div id="push-pad" hidden>
-   <button id="pad" aria-label="Pousser le torse" aria-describedby="pad-tip" aria-pressed="false" title="Glissez pour pousser le torse. Au clavier, maintenez les flèches.">
+   <button id="pad" aria-label="Pousser le torse" aria-describedby="pad-tip assist-note" aria-pressed="false" title="Glissez pour pousser le torse. Au clavier, maintenez les flèches.">
      <svg viewBox="0 0 100 100" aria-hidden="true">
        <circle cx="50" cy="50" r="44" pathLength="48" stroke-dasharray=".22 .78"/>
        <circle cx="50" cy="50" r="30"/>
@@ -99,6 +99,8 @@
     <option value="passive">Passif</option>
    </select></label>
    <p id="mode-note">Le mannequin tente de garder l’équilibre et peut décider de faire un pas.</p>
+   <label class="layer" hidden><span>Assistance du disque</span><input id="pad-assist" type="checkbox" role="switch" aria-describedby="assist-note" checked></label>
+   <p id="assist-note" hidden>Le disque attend les deux appuis au départ et après un virage brusque.</p>
    <div id="getup-panel" hidden>
     <output id="getup-previous" hidden></output>
     <output id="getup-result"></output>
@@ -276,6 +278,7 @@
  <p>La poussée applique une force constante au centre du corps choisi pendant la durée indiquée. Elle lance aussi la simulation.</p>
  <p>En mode 360°, gardez le bouton <b>Maintenir la poussée</b> enfoncé pour marcher sous une force continue. Essayez 25 N au torse. Relâchez le bouton ou appuyez sur Échap pour couper la force.</p>
  <p>Le disque bleu pousse le torse dans la direction du geste, selon la vue. Éloignez-vous du centre pour augmenter l’effort, jusqu’à 45 N. Au clavier, placez le focus sur le disque et maintenez une ou deux flèches pour pousser à 35 N.</p>
+ <p>Avec l’assistance, maintenez le disque jusqu’à la mise en appui. Tournez progressivement pour marcher sans interruption. Un changement brusque coupe la poussée le temps de reprendre appui. Désactivez <b>Assistance du disque</b> pour transmettre directement chaque changement de force, au risque de tomber.</p>
  <p>Pour marcher en tirant un membre, écartez le pointeur horizontalement puis gardez la prise. La cible avance tant que vous maintenez le geste. Relâchez pour arrêter.</p>
  <p>La traction déplace la cible d’un ressort en 0,5 s, puis la maintient jusqu’au lâcher. Le déplacement indiqué ne garantit ni la position de la main ni la force délivrée. Le ressort est limité à 180 N.</p>
  <p>Les directions sont fixes dans le monde. Pour étudier l’équilibre, attendez que les deux pieds soient chargés et le corps stabilisé.</p></dialog>

@@ -11,6 +11,65 @@ export function pushVector(x,y,yaw){
  return [(x*c-y*s)*n/r,(x*s+y*c)*n/r,0];
 }
 
+// Le disque ne pilote qu'une poussée au torse. L'aide facultative laisse
+// poser les pieds au départ. En virage, si le geste prend trop d'avance
+// sur la poussée, la couper et attendre une nouvelle prise d'appui.
+const angle=(x,y)=>Math.atan2(Math.sin(x-y),Math.cos(x-y));
+export class PadDrive {
+ stable=0;
+ get active(){return !!this.request}
+ get source(){return this.request?.force?this.request:null}
+ set(force,assist=true){
+  if(!force){
+   this.request=this.turn=this.heading=null;
+   return;
+  }
+  if(!this.active){
+   this.request={held:true,remaining:Infinity,body:1,pad:true};
+   this.assist=assist;
+  }
+  this.target=force;
+ }
+ step(p){
+  const {dt,data:d}=p;
+  if(!this.active||this.assist&&this.heading==null){
+   const loads=p.reactions.normalLoads;
+   const planted=!p.push&&!p.grab&&!p.fallen&&loads[7]>30&&loads[10]>30&&d.xpos[8]>1.4
+    &&Math.hypot(...d.subtree_linvel.subarray(3,6))<.03;
+   this.stable=planted?this.stable+dt:0;
+   if(!this.active)return null;
+  }
+  let force=this.target;
+  if(this.assist){
+   const goal=Math.atan2(force[1],force[0]);
+   if(this.heading==null){
+    // Tolérer le tremblement d'un doigt qui s'immobilise.
+    if(this.turn){
+     if(Math.abs(angle(goal,this.turn.goal))>.08)this.turn={goal,time:0};
+     this.turn.time+=dt;
+    }
+    if(this.stable<.08||this.turn&&this.turn.time<.12)return null;
+    this.turn=null;
+    this.heading=goal;
+   }
+   const change=angle(goal,this.heading),step=1.4*dt;
+   if(Math.abs(change)>.55){
+    this.heading=null;
+    this.turn={goal,time:0};
+    return null;
+   }
+   if(Math.abs(change)>step){
+    this.heading+=Math.sign(change)*step;
+    const n=Math.hypot(...force);
+    force=[n*Math.cos(this.heading),n*Math.sin(this.heading),0];
+   }else this.heading=goal;
+  }
+  this.stable=0;
+  this.request.force=force;
+  return this.request;
+ }
+}
+
 // Une seule prise à la fois. Ne jamais réarmer une poussée à partir d'un
 // mouvement résiduel après sortie du direct, perte de focus ou Échap.
 export function attachPad(element,{ready,change,yaw}){
@@ -20,13 +79,20 @@ export function attachPad(element,{ready,change,yaw}){
  const active=()=>owner!==null;
  function move(x,y){
   const force=pushVector(x,y,yaw());
-  const amount=force?Math.hypot(...force):0;
   const scale=force?Math.min(.33/Math.hypot(x,y),.33/radius):0;
   button.style.setProperty('--dx',100*scale*x+'%');
   button.style.setProperty('--dy',-100*scale*y+'%');
   button.setAttribute('aria-pressed',String(!!force));
-  label.textContent=active()?Math.round(amount)+' N':'Pousser';
+  if(!force)button.removeAttribute('data-waiting');
+  if(!force)label.textContent=active()?'0 N':'Pousser';
   change(force);
+ }
+ function display(push){
+  if(!active())return;
+  const waiting=!push&&button.getAttribute('aria-pressed')==='true';
+  button.toggleAttribute('data-waiting',waiting);
+  const text=push?Math.round(Math.hypot(...push.force))+' N':waiting?'Appuis…':'0 N';
+  if(label.textContent!==text)label.textContent=text;
  }
  function cancel(){
   if(!active())return;
@@ -75,5 +141,5 @@ export function attachPad(element,{ready,change,yaw}){
  }
  button.addEventListener('keydown',keyboard);
  button.addEventListener('keyup',keyboard);
- return {active,cancel};
+ return {active,cancel,display};
 }

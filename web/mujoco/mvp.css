@@ -344,6 +344,7 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 #pad .icon{width:51%;height:51%}
 #pad:enabled:hover{background:#fff;color:var(--blue)}
 #pad[aria-pressed=true]:enabled{background:#edf4ffeb;color:#224ac3;border-color:#95b5ff;cursor:grabbing}
+#pad[data-waiting] b{color:var(--blue);background:white;outline:2px dashed currentColor}
 #push-pad>span{font-size:12px;line-height:1.2;font-weight:650;color:#284984}
 #zoom{bottom:auto;top:44%;transform:translateY(-50%)}
 #push-pad:has(:disabled){opacity:.5}
