@@ -6,7 +6,7 @@ Commencer par [agir sur le mannequin](#rattrapage-dans-toutes-les-directions) ou
 
 ## Essayer en une minute
 
-1. Appuyer sur Espace. Les pieds descendent sur le sol et les deux charges apparaissent. La position de départ est celle du modèle, avec environ 21,5 cm de garde.
+1. Choisir **Poser les pieds** pour observer la première réception et faire une pause après 2 s. Le mannequin part de la pose du modèle, à environ 21,5 cm du sol. Les 1 600 intervalles sont simulés et la prise reste disponible en relecture. Une poussée ou une traction pendant la descente annule la pause prévue. Pour laisser la simulation tourner librement, appuyer sur **Espace**.
 2. Sélectionner un membre. Pour le tirer, faire glisser le point de prise. Échap ou le relâchement coupe la prise. À l’arrêt, Ctrl + glisser permet d’observer la cible en restant en pause.
 3. Dans **Simulation**, appliquer une poussée au torse. Choisir le segment, la direction, les newtons et la durée. Pour une traction, choisir la main, la distance de cible et le délai de lâcher. Le ressort monte en 0,5 s. La distance parcourue par la main et la force résultante dépendent de la réponse du mannequin.
 4. Mettre en pause, faire défiler les images avec la barre temporelle et revenir au direct. Un pas manuel avance de 20 ms, ou d’une décision de 25 ms dans le scénario **GetUp · Départ connu**.

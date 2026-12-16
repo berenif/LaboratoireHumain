@@ -26,6 +26,7 @@ const liveBalance={assets:null,loading:false,error:null};
 let last=0,acc=0,speed=1,dirty=true,action='push',pendingFrame=false,auditStarted=false,auditContinued=false;
 let perf=null,stats=null,meter=null,source=null,clip=null;
 let drive=new PadDrive(),recording=null;
+let pauseAtRest=null;
 const invalidate=()=>{dirty=true};
 const layers=setup(invalidate);
 const shown=()=>replay===null?rec.frames.at(-1):rec.at(replay);
@@ -98,6 +99,7 @@ function sampleStats(wall,ms,n,t){
  }
 }
 function stop(){
+ pauseAtRest=null;
  pad.cancel();releasePush();
  if(game&&!game.done)game.assisted=true;
  paused=true;playing=false;pendingFrame=false;acc=0;pointer.clear();invalidate();
@@ -218,6 +220,15 @@ $('speed').onchange=e=>{
  if(game&&!game.done&&speed!==1)game.assisted=true;
 };
 $('reset').onclick=()=>reset();
+$('stance').onclick=()=>{
+ if(!allowed()||mode!=='omni'||!paused||physics.data.time!==0)return;
+ // Les mêmes deux secondes qu'en marche guidée, visibles et enregistrées.
+ // Une intervention libre rend aussitôt la main à l'utilisateur.
+ pointer.deselect();
+ canvas.focus({preventScroll:true});
+ pauseAtRest=physics.steps+Math.round(2/physics.dt);
+ run();
+};
 $('new-run').onclick=()=>{reset();refresh()};
 $('library').addEventListener('beforetoggle',e=>{if(e.newState==='open'&&physics)refresh()});
 
@@ -562,6 +573,7 @@ function refresh(){
  const onset=trial?trial.delay/800:0;
  let detail=trial&&f.t<onset?'Traction dans '+dec(onset-f.t,1)+' s':f.t>0||mode==='r28'?phase:'';
  if(rec.walk&&f.t<2-1e-8)detail='Poussée dans '+dec(2-f.t,1)+' s';
+ if(pauseAtRest!==null)detail='Pause dans '+dec(2-f.t,1)+' s';
  if(drive.active&&!physics.push)detail=(drive.turn?'Freinage':'Mise en appui')+' · 0 N';
  if(review&&f.measurement?.waiting)detail='Reprise d’appui · 0 N';
  if(game)detail=detail.replace(' · appui ',' · appui visé ');
@@ -606,6 +618,7 @@ function refresh(){
     '\nCalme continu · '+dec(s.calmSeconds,3)+' s'+(getup.done?'\n'+getup.reason+'\n'+(s.observedHold?'Calme observé sur ce cas.':'Tous les critères ne sont pas atteints.'):''));
  }
  const start=allowed()&&f.t===0&&paused;
+ $('stance').hidden=!start||mode!=='omni';
  for(const id of Object.keys(tests))$(id).disabled=!start;
  $('scenarios').disabled=!!game;
  $('push').disabled=!allowed();
@@ -685,6 +698,7 @@ async function tick(now){
    replay=Math.min(end,replay+wall*speed);
    if(replay>=end)playing=false;
   }else if(!paused||pendingFrame){
+   if(pauseAtRest!==null&&!allowed())pauseAtRest=null;
    const single=pendingFrame;pendingFrame=false;
    const start=performance.now(),before=physics.data.time,steps=physics.steps;
    if(single)acc=getup ? .025 : 16*physics.dt;
@@ -714,13 +728,15 @@ async function tick(now){
      // images. Garder un échantillon intermédiaire tous les 16 pas au besoin.
      const extra=mode==='omni'&&(physics.grab||physics.push||meter&&!meter.complete)
       &&(physics.steps+1)%16===0&&acc>=2*dt-1e-12&&!final;
-     const inspect=acc<2*dt-1e-12||final||extra;
+     const resting=physics.steps+1===pauseAtRest;
+     const inspect=acc<2*dt-1e-12||final||extra||resting;
      if(mode==='omni')stepBalance(inspect);
      else if(recovery)recovery.step(inspect?()=>rec.inspect(physics):null);
      else{physics.step();if(inspect)rec.inspect(physics)}
      if(extra)take();
      if(game){game.observe(physics);if(game.done)recordResult(game)}
      acc=Math.max(0,acc-dt);
+     if(resting){pauseAtRest=null;paused=true;acc=0;break}
      if(final){trial=null;paused=finished=true;acc=0;break}
     }
     if(!recovery&&physics.steps!==steps)physics.forward();

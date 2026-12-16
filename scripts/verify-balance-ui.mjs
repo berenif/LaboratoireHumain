@@ -373,8 +373,16 @@ try{
    await page.goto(url);
    await page.waitForSelector('#pad:enabled');
    await page.selectOption('#view','side');
-   await page.click('#pause');
-   await wait(2);
+   const origin=await state();
+   if(touch)await page.tap('#stance');
+   else await page.click('#stance');
+   await page.waitForFunction(()=>window.__lhMujoco.state.paused&&window.__lhMujoco.state.time>1);
+   const rest=await state();
+   near(rest.time,2);
+   assert.equal(rest.steps-origin.steps,1600);
+   assert.equal(rest.resets,origin.resets);
+   assert(!rest.failed&&!rest.measurement&&rest.reactions.normalLoads[7]>30&&rest.reactions.normalLoads[10]>30);
+   assert(await page.isHidden('#stance'));
   };
   await start();
   const pad=page.locator('#pad');
@@ -504,7 +512,18 @@ try{
   await page.click('#reset');
   const reset=await state();
   assert(reset.paused&&!reset.failed&&!reset.grab&&reset.time===0);
+  assert(await page.isVisible('#stance'));
   if(!touch){
+   // Saisir le disque avant la pause prévue permet de continuer à marcher.
+   await page.click('#stance');
+   await wait(.35);
+   await pad.focus();
+   await page.keyboard.down('ArrowRight');
+   await page.waitForFunction(()=>window.__lhMujoco.state.paused||window.__lhMujoco.state.time>2.1);
+   const interrupted=await state();
+   assert(!interrupted.paused&&interrupted.time>2&&interrupted.measurement?.assist);
+   await page.keyboard.up('ArrowRight');
+   await page.click('#reset');
    // Le premier appui arrive après le départ. Annuler la demande avant
    // le contact ne doit jamais provoquer de poussée différée.
    await pad.focus();

@@ -6,7 +6,9 @@ Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux pous
 
 ## Rattraper un déséquilibre
 
-Appuyer sur **Espace**. Laisser passer la première réception, puis observer une dizaine de secondes sans intervenir. Les bras descendent près du bassin. La charge passe doucement d’une jambe à l’autre sans que les pieds quittent le sol. La courbe **Charges plantaires** permet de voir ce transfert.
+Cliquer sur **Poser les pieds**. Après deux secondes, l’atelier se met en pause sur les deux appuis. On peut alors pousser le mannequin ou tirer une main. **R** rétablit la position de départ.
+
+Pour observer la station debout, appuyer sur **Espace** et laisser passer une dizaine de secondes sans intervenir. Les bras descendent près du bassin. La charge passe doucement d’une jambe à l’autre sans que les pieds quittent le sol. La courbe **Charges plantaires** permet de voir ce transfert.
 
 Dans **Simulation**, choisir le torse, **Arrière droite**, **100 N** et **100 ms**. Observer le pied droit, puis le retour du pied gauche. Pour essayer une chute, passer à **120 N** pendant **400 ms** et laisser la simulation tourner. Après une traction manuelle, relâcher la prise pour permettre le relevage.
 
