@@ -9,6 +9,18 @@ import {SlipMeter} from './balance-slip.mjs';
 
 const near=(x,y,tolerance=1e-8)=>assert(Math.abs(x-y)<tolerance,x+' au lieu de '+y);
 
+async function readCSV(page,press){
+ await press('#export');
+ const [download]=await Promise.all([page.waitForEvent('download'),press('#csv')]);
+ let csv='';
+ const stream=await download.createReadStream();
+ stream.setEncoding('utf8');
+ for await(const part of stream)csv+=part;
+ const [head,...rows]=csv.trim().split('\r\n').map(line=>line.split(';'));
+ assert(rows.length&&rows.every(r=>r.length===head.length));
+ return {head,rows};
+}
+
 async function guided(page,touch,state,wait){
  const press=selector=>touch?page.tap(selector):page.click(selector);
  const initial=await state();
@@ -173,15 +185,8 @@ async function guided(page,touch,state,wait){
  assert.deepEqual(back.camera,end.camera);
  assert.equal(back.steps,end.steps);
  assert.equal(await page.inputValue('#speed'),'1');
- await press('#export');
- const [download]=await Promise.all([page.waitForEvent('download'),press('#csv')]);
- let csv='';
- const stream=await download.createReadStream();
- stream.setEncoding('utf8');
- for await(const part of stream)csv+=part;
- const lines=csv.trim().split('\r\n'),head=lines[0].split(';');
- const last=lines.at(-1).split(';');
- assert.equal(last.length,head.length);
+ const {head,rows}=await readCSV(page,press),last=rows.at(-1);
+ assert(rows.every(r=>r[head.indexOf('disque_x_N')]===''&&r[head.indexOf('disque_y_N')]===''));
  const read=k=>Number(last[head.indexOf(k)].replace(',','.'));
  near(read('effort_fin_s'),release);
  near(read('pic_glissement_mm'),m.peak);
@@ -267,6 +272,15 @@ try{
   };
   await start();
   const pad=page.locator('#pad');
+  async function checkDirection(){
+   const [x,y,a]=await pad.evaluate(button=>{
+    const parent=button.getBoundingClientRect(),thumb=button.querySelector('b').getBoundingClientRect();
+    return [thumb.x+thumb.width/2-parent.x-parent.width/2,thumb.y+thumb.height/2-parent.y-parent.height/2,
+     parseFloat(button.style.getPropertyValue('--bearing'))];
+   });
+   assert(x>0&&y<0,'La poignée doit suivre le geste en haut à droite');
+   near(Math.atan2(y,x),a,.02);
+  }
   const box=await pad.boundingBox();
   const xy=(x,y)=>[box.x+box.width*(.5+x/2),box.y+box.height*(.5-y/2)];
   const cdp=touch?await page.context().newCDPSession(page):null;
@@ -292,6 +306,7 @@ try{
   assert(Math.abs(Math.hypot(...turned.recovery.force)-45)<1e-8);
   assert(turned.recovery.stepsTaken>=4);
   assert.equal(await pad.getAttribute('aria-pressed'),'true');
+  await checkDirection();
   if(touch)await finger('touchEnd');
   else await page.mouse.up();
   assert.equal(await pad.getAttribute('aria-pressed'),'false');
@@ -318,6 +333,8 @@ try{
   await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.intent?.[1]>15);
   assert.match(await page.textContent('#balance-score'),/Demande · 45 N/);
   assert.deepEqual((await state()).measurement.intent,turned.measurement.intent);
+  await page.waitForFunction(()=>window.__lhMujoco.state.shownTime>window.__lhMujoco.state.measurement.start+2.2);
+  await checkDirection();
   await scrub.press('End');
   await page.waitForSelector('#pad[data-replay][aria-pressed=false]');
   assert.equal(await page.textContent('#push-pad>span'),'Lâché');
@@ -331,6 +348,17 @@ try{
    await page.selectOption('#field','force');
    await page.waitForFunction(()=>document.querySelector('#plot').getAttribute('aria-label')?.includes('Demande du disque'));
    await page.click('[data-tab=setup]');
+   const {head,rows}=await readCSV(page,selector=>page.click(selector));
+   const read=(r,k)=>Number(r[head.indexOf(k)].replace(',','.'));
+   const turn=rows.filter(r=>read(r,'disque_y_N')>15);
+   assert(turn.length>1);
+   for(const [k,axis] of ['x','y'].entries()){
+    const requested='disque_'+axis+'_N',applied='force_ext_'+axis+'_N';
+    near(read(turn[0],requested),turned.measurement.intent[k]);
+    near(read(turn.at(-1),applied),read(turn.at(-1),requested));
+    assert.equal(rows.at(-1)[head.indexOf(requested)],'');
+   }
+   assert(read(turn[0],'force_ext_y_N')<read(turn[0],'disque_y_N'));
   }
   if(touch){
    await finger('touchStart',.8,.2);
