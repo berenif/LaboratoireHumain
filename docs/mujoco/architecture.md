@@ -14,6 +14,10 @@ Le modèle de référence, le réseau étudiant, l’état d’entrée et la ré
 
 [Physics.step](../../web/mujoco/engine.js) efface commandes et torseurs externes, appelle le propriétaire de la commande, applique la prise ou la poussée, vérifie les valeurs finies puis exécute un seul `mj_step`. Les charges sont lues après la résolution. Un état non fini interrompt l’essai. Pause et perte de focus coupent la saisie manuelle. **Réinitialiser** (R) ouvre une nouvelle prise.
 
+Le [disque](../../web/mujoco/push-pad.js) transforme le geste selon l’azimut de la caméra. Pendant un virage, il modifie le vecteur de la même poussée. L’[essai guidé](../../web/mujoco/walk-ui.js) garde son calendrier dans l’interface et ne communique à la physique que la force courante. La pause y suspend l’avancement du calendrier. Le pas de lâcher se décide avant l’intégration suivante.
+
+En mode 360°, le [compteur](../../web/mujoco/balance-meter.js) copie la pose initiale des pieds, lit les points et forces de contact résolus dans le rappel de `Recovery.step`, puis calcule le déplacement après rafraîchissement. Il conserve deux fenêtres circulaires de 400 distances et des agrégats. Il ne lit aucune échéance et ne transmet aucune correction au contrôleur. Le [banc Node](../../scripts/balance-slip.mjs) réalise sa propre mesure et conserve les appuis détaillés.
+
 | Chemin | Propriétaire de la commande et limites |
 |---|---|
 | Passif | Commandes nulles. Gravité, amortissement, raideurs, interactions et contacts restent actifs. |

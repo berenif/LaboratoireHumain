@@ -1,0 +1,184 @@
+// Lecture en ligne pour l'atelier. Aucune commande, aucun accès au calendrier
+// de la poussée. Le banc Node reste une vérification indépendante des valeurs.
+import {origin,sole,tilt,vec} from './recovery.js';
+
+const hz=800,windowSize=hz/2;
+const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const along=(a,b,axis)=>(a[0]-b[0])*axis[0]+(a[1]-b[1])*axis[1];
+const center=p=>vec(p.data.subtree_com,3);
+
+class Foot {
+ contacts=[];
+ ring=new Float64Array(windowSize);
+ sum=0;
+ drift=0;
+ postDrift=0;
+
+ constructor(p,id){
+  this.id=id;
+  this.start=origin(p,id);
+ }
+ before(p){
+  this.from=origin(p,this.id);
+  this.rotation=p.data.xmat.slice(9*this.id,9*this.id+9);
+  this.z=sole(p,this.id);
+  this.contacts.length=0;
+ }
+ // Déplacement du même point matériel entre les deux poses, raméné à sa
+ // part de la charge normale. Le changement de centre de pression ne glisse pas.
+ travel(to,m,load){
+  const u=this.rotation,i=9*this.id;
+  let mm=0;
+  for(const {point,weight} of this.contacts){
+   const x=point[0]-this.from[0],y=point[1]-this.from[1],z=point[2]-this.from[2];
+   const a=u[0]*x+u[3]*y+u[6]*z,b=u[1]*x+u[4]*y+u[7]*z,c=u[2]*x+u[5]*y+u[8]*z;
+   const dx=to[0]+m[i]*a+m[i+1]*b+m[i+2]*c-point[0];
+   const dy=to[1]+m[i+3]*a+m[i+4]*b+m[i+5]*c-point[1];
+   mm+=weight*Math.hypot(dx,dy);
+  }
+  return mm*(1000/load);
+ }
+ after(p,trial){
+  const loads=p.reactions.normalLoads,load=loads[this.id]??0;
+  const to=origin(p,this.id),i=trial.ticks,slot=i%windowSize;
+  const mm=load>30?this.travel(to,p.data.xmat,load):0;
+  this.sum-=this.ring[slot];
+  this.ring[slot]=mm;
+  this.sum+=mm;
+  if(i+1>=windowSize&&this.sum>(trial.peak??-1)){
+   trial.peak=this.sum;
+   trial.peakFoot=this.id;
+   trial.peakStart=i+1-windowSize;
+  }
+  if(load>30){
+   this.anchor??=this.from;
+   this.drift=Math.max(this.drift,distance(to,this.anchor));
+   if(trial.released!=null){
+    this.post??=this.from;
+    this.postDrift=Math.max(this.postDrift,distance(to,this.post));
+   }
+  }else this.anchor=this.post=null;
+
+  // N'inscrire un pas qu'après une vraie séparation, au moins 50 ms de
+  // garde à 8 mm puis 50 ms de reprise de charge. La phase peut se tromper.
+  if(trial.fall||trial.other)return;
+  if(this.z>0&&load<1){
+   const air=this.air??={from:this.from,lift:i,high:0,clear:false,supported:true};
+   this.pending=null;
+   air.high=this.z>=.008?air.high+1:0;
+   air.clear||=air.high>=40;
+   air.supported&&=loads[17-this.id]>1;
+   air.to=this.from;
+  }else{
+   if(this.air){
+    const a=this.air;
+    if(a.clear&&a.supported&&distance(a.to,a.from)>=.03)this.pending=a;
+    this.air=null;
+    this.reload=0;
+   }
+   if(this.pending){
+    this.reload=load>30?this.reload+1:0;
+    if(this.reload===40){
+     trial.step(this.id,this.pending);
+     this.pending=null;
+    }
+   }
+  }
+ }
+}
+
+export class BalanceMeter {
+ ticks=0;
+ steps=0;
+ calm=0;
+ excursion=0;
+ released=null;
+ fall=false;
+ other=false;
+ peak=null;
+ lastLift=null;
+ advancing=0;
+ previousLift=0;
+ maxGap=0;
+ alternate=true;
+ constructor(p,axis=null){
+  this.start=p.data.time;
+  this.startCOM=center(p);
+  this.feet=[new Foot(p,7),new Foot(p,10)];
+  this.axis=axis; // Uniquement pour la marche rectiligne de l'essai guidé.
+ }
+ get complete(){return this.released!=null&&this.ticks-this.released===4*hz}
+ before(p){
+  if(!p.push&&!p.grab&&this.released==null){
+   this.released=this.ticks;
+   this.atRelease=center(p);
+   if(this.axis){
+    this.progress=along(this.atRelease,this.startCOM,this.axis);
+    this.footAdvance=this.feet.map(f=>along(origin(p,f.id),f.start,this.axis));
+   }
+  }
+  for(const foot of this.feet)foot.before(p);
+ }
+ // Recovery.step appelle ce lecteur après résolution et avant la mise à jour
+ // des positions. Ne conserver aucune vue du tas WASM dans une image.
+ inspect({mj,model:m,data:d,contactBuffer}){
+  const contacts=d.contact;
+  try{
+   for(let j=0;j<d.ncon;j++){
+    const c=contacts.get(j);
+    try{
+     const a=m.geom_bodyid[c.geom1],b=m.geom_bodyid[c.geom2];
+     if(a&&b)continue;
+     const foot=this.feet.find(f=>f.id===(a||b));
+     if(!foot)continue;
+     mj.mj_contactForce(m,d,j,contactBuffer);
+     const weight=contactBuffer.GetView()[0];
+     if(weight>0)foot.contacts.push({point:c.pos.slice(),weight});
+    }finally{c.delete()}
+   }
+  }finally{contacts.delete()}
+ }
+ step(id,{from,to,lift}){
+  this.steps++;
+  this.lastLift=lift;
+  if(!this.axis||this.released!=null&&lift>=this.released)return;
+  this.alternate&&=this.previousFoot!==id;
+  this.previousFoot=id;
+  if(along(to,from,this.axis)>=.02){
+   this.advancing++;
+   this.maxGap=Math.max(this.maxGap,lift-this.previousLift);
+   this.previousLift=lift;
+  }
+ }
+ after(p,c){
+  const d=p.data,loads=p.reactions.normalLoads;
+  const other=p.reactions.supportedBodies.some(b=>b!==7&&b!==10);
+  this.other||=other;
+  this.fall||=!!c.getup||d.xpos[8]<.9&&(other||d.xmat[17]<.5);
+  if(this.released==null&&(this.fall||this.other))this.interrupted=true;
+  for(const foot of this.feet)foot.after(p,this);
+  if(this.released!=null){
+   this.excursion=Math.max(this.excursion,distance(center(p),this.atRelease));
+   const quiet=!c.getup&&!other&&d.xpos[8]>1.4&&tilt(p)<.2&&loads[7]>30&&loads[10]>30
+    &&Math.hypot(...vec(d.subtree_linvel,3))<.03;
+   this.calm=quiet?this.calm+1:0;
+  }
+  this.ticks++;
+ }
+ snapshot(){
+  const {start,steps,peak,peakFoot,peakStart,fall,other,excursion,complete}=this;
+  const drift=Math.max(...this.feet.map(f=>f.drift));
+  const postDrift=Math.max(...this.feet.map(f=>f.postDrift));
+  const end=this.released,steady=this.calm>=hz;
+  const lastLift=end==null||this.lastLift==null?null:(this.lastLift-end)/hz;
+  const stop=complete?steady&&!fall&&!other&&drift<=.05&&postDrift<=.05&&excursion<=.35
+   &&(lastLift==null||lastLift<=1.5):null;
+  const walk=complete&&this.axis?!this.interrupted&&this.advancing>=4&&this.alternate
+   &&Math.max(this.maxGap,end-this.previousLift)<=1.5*hz
+   &&this.progress>=.20&&this.footAdvance.every(x=>x>=.10):null;
+  return {start,steps,peak,peakFoot,peakTime:peak==null?null:start+peakStart/hz,
+   rightSlip:peak==null?null:this.feet[0].sum,leftSlip:peak==null?null:this.feet[1].sum,
+   release:end==null?null:start+end/hz,calm:this.calm/hz,quiet:steady?(this.ticks-end-this.calm)/hz:null,
+   fall,other,drift,postDrift,excursion,lastLift,stop,walk,progress:this.progress,complete};
+ }
+}

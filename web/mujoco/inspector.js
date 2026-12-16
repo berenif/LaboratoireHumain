@@ -137,7 +137,7 @@ export function analyze(frame,rec,reference,previous,joints,force=false){
  }
 }
 let trackKey;
-export function timeline(f,rec,planned,replay){
+export function timeline(f,rec,planned,replay,clip){
  const el=$('scrub'),start=rec.frames[0].t,end=rec.frames.at(-1).t;
  const max=Math.max(end,planned||Math.max(10,Math.ceil(end/5)*5));
  const key=[Math.floor(start*10),Math.floor(max*10),rec.markers.length,rec.markers.at(-1)?.t,el.clientWidth].join();
@@ -152,6 +152,12 @@ export function timeline(f,rec,planned,replay){
   $('ticks').replaceChildren(...rec.markers.map(m=>{
    const i=document.createElement('i');i.style.left=(m.t-start)/(max-start)*100+'%';return i;
   }));
+ }
+ const interval=$('interval');
+ interval.hidden=!clip;
+ if(clip){
+  interval.firstChild.style.left=100*(clip.start-start)/(max-start)+'%';
+  interval.firstChild.style.width=100*(clip.end-clip.start)/(max-start)+'%';
  }
  el.disabled=end===start;el.min=start;el.max=max;
  if(document.activeElement!==el||!el.matches(':active'))el.value=f.t;

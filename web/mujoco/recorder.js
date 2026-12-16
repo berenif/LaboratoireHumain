@@ -158,6 +158,8 @@ function mark(events,before,after) {
   if (!before.grab && after.grab) add('Saisie',after.grab.body);
   if (before.grab && !after.grab) add('Lâcher',before.grab.body);
   if (!after.grab && !before.external.length && after.external.length) add('Poussée',after.external[0].body);
+  if (!before.grab && before.measurement?.release==null && after.measurement?.release!=null)
+    add('Fin de poussée',before.external[0]?.body);
   if (after.fallen && !before.fallen) add('Chute',1);
   for (const [side,id,name] of [['left',LEFT,'G'],['right',RIGHT,'D']]) {
     if (before[side]==null || after[side]==null) continue;
@@ -190,12 +192,13 @@ export class Recorder {
     };
   }
 
-  capture(p,mode,recovery=null,getup=null) {
+  capture(p,mode,recovery=null,getup=null,measurement=null) {
     const frames=this.frames, t=p.data.time, last=frames.at(-1);
     if (last && t<last.t) throw Error('Commencez une nouvelle prise après réinitialisation');
     if (!last) this.#names=p.joints.map(j=>j.name);
     const solved=!getup && this.#solved?.t===t ? this.#solved : null;
     const frame=sample(p,mode,recovery,getup,solved);
+    frame.measurement=measurement;
     // Image courante toujours disponible. Garder au plus 100 images/s simulée
     // dans l'historique pour couvrir un essai entier, même au ralenti.
     if (last && (t===last.t || frames.length>=2 && last.t-frames.at(-2).t < .01-1e-9)) {
@@ -236,7 +239,11 @@ export class Recorder {
       ...this.#names.map(name=>'couple_'+name+'_Nm'),
       ...this.#names.map(name=>'demande_'+name+'_Nm'),
       ...Array.from({length:28},(_,i)=>'qpos_'+i),
-      ...Array.from({length:27},(_,i)=>'qvel_'+i)];
+      ...Array.from({length:27},(_,i)=>'qvel_'+i),
+      'effort_debut_s','effort_fin_s','pas_confirmes','pic_glissement_mm','pied_pic','debut_pic_s',
+      'derive_m','derive_apres_m','excursion_m','calme_s','arret_strict','marche_continue',
+      'glissement_gauche_500ms_mm','glissement_droit_500ms_mm','progression_lacher_m',
+      'dernier_lever_relatif_s','retour_calme_s'];
     const encode=x=>{
       if (x==null) return '';
       if (typeof x==='number') return String(x).replace('.',',');
@@ -252,7 +259,15 @@ export class Recorder {
       ...foot(f,LEFT),...foot(f,RIGHT),...f.forceVector,
       f.grab?.body,...(f.grab?.point??empty),...(f.grab?.target??empty),
       ...f.torques,...f.requested,
-      ...f.qpos,...f.qvel
+      ...f.qpos,...f.qvel,
+      f.measurement?.start,f.measurement?.release,f.measurement?.steps,f.measurement?.peak,
+      f.measurement?.peakFoot,f.measurement?.peakTime,f.measurement?.drift,
+      f.measurement?.release==null?null:f.measurement.postDrift,
+      f.measurement?.release==null?null:f.measurement.excursion,f.measurement?.calm,
+      f.measurement?.stop==null?null:+f.measurement.stop,
+      f.measurement?.walk==null?null:+f.measurement.walk,
+      f.measurement?.leftSlip,f.measurement?.rightSlip,f.measurement?.progress,
+      f.measurement?.lastLift,f.measurement?.quiet
     ].map(encode).join(';'));
     return '\ufeff'+rows.join('\r\n')+'\r\n';
   }

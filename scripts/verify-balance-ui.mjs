@@ -4,6 +4,108 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {chromium} from 'playwright';
+import {balanceLab,simulate} from './check-balance.mjs';
+import {SlipMeter} from './balance-slip.mjs';
+
+const near=(x,y,tolerance=1e-8)=>assert(Math.abs(x-y)<tolerance,x+' au lieu de '+y);
+
+async function guided(page,touch,state,wait){
+ const press=selector=>touch?page.tap(selector):page.click(selector);
+ const initial=await state();
+ if(touch)await press('#walk');
+ else await page.keyboard.press('m');
+ await page.waitForSelector('#walk-setup[open]');
+ if(touch){
+  const compass=page.locator('#compass');
+  const c=await compass.boundingBox();
+  // Garder la cible dans le repère de la boussole, même sur écran étroit.
+  await compass.tap({position:{x:.12*c.width,y:c.height/2}});
+  assert.equal(+await page.inputValue('#walk-angle'),90);
+  await press('[name=newtons][value="40"]');
+  await press('[name=seconds][value="20"]');
+ }else{
+  await page.fill('#walk-angle','152');
+  await page.check('[name=newtons][value="45"]');
+ }
+ await press('#walk-start');
+ await wait(2.7);
+ assert(!await page.isVisible('#push-pad'));
+ assert(await page.isVisible('#release-walk'));
+ await press('#pause');
+ const held=await state();
+ assert(held.paused&&!held.failed);
+ near(held.measurement.start,2);
+ assert.equal(held.measurement.release,null);
+ near(Math.hypot(...held.recovery.force),touch?40:45);
+ const release=touch?held.time:7;
+ if(touch){
+  await press('#release-walk');
+  await page.waitForSelector('#release-walk',{state:'hidden'});
+  assert.deepEqual((await state()).qpos,held.qpos);
+ }
+ await press('#pause');
+ await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.complete);
+ const end=await state(),m=end.measurement;
+ near(end.time,release+4);
+ near(m.release,release);
+ near(end.steps-initial.steps,end.time*800);
+ assert(end.paused&&!end.failed&&!m.other&&!m.fall);
+ assert.equal(m.stop,true);
+ assert.equal(typeof m.walk,'boolean');
+ if(!touch){
+  assert.equal(m.walk,true);
+  const observer=new SlipMeter(4000);
+  const [reference]=simulate(await balanceLab(),[{degrees:152,newtons:45,seconds:5,sustained:true,observer}]);
+  const score=observer.result();
+  assert.equal(m.steps,reference.steps.length);
+  near(m.progress,reference.walking.release.com,1e-5);
+  near(m.peak,score.score,1e-4);
+  assert.equal(m.peakFoot,score.foot);
+  near(m.peakTime,2+score.start/800);
+  near(m.quiet,reference.stop.timeToQuiet);
+  near(m.drift,reference.stop.maxDrift,1e-5);
+  near(m.postDrift,reference.stop.postDrift,1e-5);
+ }
+ await press('#balance-result');
+ assert.match(await page.textContent('#measures'),/Pic de glissement/);
+ await press('#review-slide');
+ await page.waitForSelector('#interval:visible');
+ assert.equal(await page.inputValue('#speed'),'.25');
+ await page.waitForSelector('#pause[data-label=Lire]');
+ const peak=await state();
+ assert(peak.replay);
+ near(peak.shownTime,m.peakTime+.5,.04);
+ assert.deepEqual(peak.qpos,end.qpos);
+ await press('#balance-result');
+ await press('#review-release');
+ await page.waitForSelector('#interval:visible');
+ assert.equal(await page.inputValue('#speed'),'.5');
+ await press('#live');
+ const back=await state();
+ assert(!back.replay&&back.paused);
+ assert.deepEqual(back.qpos,end.qpos);
+ assert.equal(back.steps,end.steps);
+ assert.equal(await page.inputValue('#speed'),'1');
+ await press('#export');
+ const [download]=await Promise.all([page.waitForEvent('download'),press('#csv')]);
+ let csv='';
+ const stream=await download.createReadStream();
+ stream.setEncoding('utf8');
+ for await(const part of stream)csv+=part;
+ const lines=csv.trim().split('\r\n'),head=lines[0].split(';');
+ const last=lines.at(-1).split(';');
+ assert.equal(last.length,head.length);
+ const read=k=>Number(last[head.indexOf(k)].replace(',','.'));
+ near(read('effort_fin_s'),release);
+ near(read('pic_glissement_mm'),m.peak);
+ assert.equal(read('arret_strict'),1);
+ assert.equal(read('marche_continue'),+m.walk);
+ await press('#reset');
+ await page.waitForSelector('#pad:enabled');
+ assert.equal((await state()).measurement,null);
+ assert(!await page.isVisible('#balance-result'));
+ console.log(touch?'Lâcher anticipé':'Marche programmée',m.steps,'pas, pic de',m.peak.toFixed(3),'mm, ralentis et CSV vérifiés');
+}
 
 const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0','/LaboratoireHumain/'],
  {stdio:['ignore','pipe','inherit']});
@@ -63,6 +165,9 @@ try{
   assert.equal(settled.recovery.falls,0);
   assert.equal(settled.resets,forward.resets);
   assert(Math.hypot(...settled.recovery.velocity)<.03);
+  assert.equal(settled.measurement.stop,true);
+  assert.equal(settled.measurement.walk,null);
+  near(settled.measurement.start,first,.15);
   assert.equal(Math.hypot(...settled.recovery.force),0);
   assert(!settled.failed&&settled.paused);
   if(touch){
@@ -91,6 +196,7 @@ try{
   const reset=await state();
   assert(reset.paused&&!reset.failed&&!reset.grab&&reset.time===0);
   console.log(touch?'Tactile':'Souris et clavier',turned.recovery.stepsTaken,'pas en marche, arrêt debout');
+  await guided(page,touch,state,wait);
   await page.close();
  }
  assert.deepEqual(errors,[]);

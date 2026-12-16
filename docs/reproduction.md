@@ -167,7 +167,11 @@ npm run test:interaction
 node scripts/bench-studio.mjs ../mesure-atelier.json
 ```
 
-La première suite vérifie les sept formats, le tactile, les essais, GetUp, l’analyse et les exports. La seconde compare les intégrations et les réactions par corps à la référence locale 05f5bf1. F06 conserve son rejet numérique au pas 8 504. La troisième suite teste le [Défi avec R29](mujoco/jeu.md) et contrôle les poses finales par réintégration indépendante. La [suite interactive](../scripts/verify-balance-ui.mjs) teste la poussée au disque, le virage, le freinage et les interruptions à la souris, au clavier et au toucher. Le banc ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
+La première suite vérifie les sept formats, le tactile, les essais, GetUp, l’analyse et les exports. La seconde compare les intégrations et les réactions par corps à la référence locale 05f5bf1. F06 conserve son rejet numérique au pas 8 504. La troisième suite teste le [Défi avec R29](mujoco/jeu.md) et contrôle les poses finales par réintégration indépendante.
+
+La [suite interactive](../scripts/verify-balance-ui.mjs) teste la poussée au disque, le virage, le freinage et les interruptions à la souris, au clavier et au toucher. Elle compare la marche guidée à 152° sous 45 N pendant 5 s à une exécution indépendante du banc Node. Elle vérifie aussi le lâcher précoce sur téléphone, les ralentis, le retour au direct sans changement de pose et les valeurs exportées dans le CSV.
+
+Le banc de performances ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
 
 ### Nouvelles trajectoires
 

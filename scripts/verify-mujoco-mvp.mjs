@@ -20,7 +20,8 @@ try{
  await page.locator('#pause').click();
  const box=await page.locator('#simulation').boundingBox();const hand=(await state()).screen.find(p=>p.name==='left_hand');
  await page.mouse.move(box.x+hand.x,box.y+hand.y);await page.mouse.down();assert.equal((await state()).grab,null,'selection alone applies no force');
- await page.mouse.move(box.x+hand.x+75,box.y+hand.y-55,{steps:4});await page.waitForTimeout(180);
+ await page.mouse.move(box.x+hand.x+75,box.y+hand.y-55,{steps:4});
+ await page.waitForFunction(()=>window.__lhMujoco.state.force>0);
  const pulled=await state();assert.equal(pulled.grab?.body,16,'drag picks the left hand');assert(pulled.force>0&&pulled.force<=180.0001);assert(pulled.qvel.some(x=>Math.abs(x)>.1));await page.screenshot({path:output+'/mujoco-pull.png'});
  await page.mouse.up();assert.equal((await state()).grab,null);assert.equal((await state()).force,0);report.checks.push('pointer pick, bounded spring traction, body response, release');report.pull={body:pulled.grab.body,forceN:pulled.force,time:pulled.time};
  await page.locator('#reset').click();await page.locator('#scenarios').click();await page.locator('#push').click();await page.waitForFunction(()=>window.__lhMujoco.state.time>.10);const pushed=await state();assert(pushed.qvel[0]>.01);report.push={rootVelocityX:pushed.qvel[0],time:pushed.time};report.checks.push('explicit push changes physical velocity');
@@ -28,7 +29,16 @@ try{
  for(let i=0;i<25;i++){await page.locator('#reset').click();const s=await state();assert.equal(s.time,0);assert(s.paused);assert.equal(s.grab,null);assert.deepEqual(s.qpos,initial.qpos);assert(s.qvel.every(x=>x===0));}report.checks.push('25 repeated resets restore initial state with zero velocity');
  const c0=(await state()).camera;await page.mouse.move(box.x+50,box.y+100);await page.mouse.down();await page.mouse.move(box.x+120,box.y+125,{steps:4});await page.mouse.up();assert.notEqual((await state()).camera.yaw,c0.yaw);await page.locator('#zoom-in').click();assert((await state()).camera.zoom>c0.zoom);await page.locator('#camera-reset').click();assert.deepEqual((await state()).camera,c0);report.checks.push('background orbit, zoom and camera reset');
  // Loss of pointer capture/focus must never leave a spring attached.
- await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(60);const currentBox=await page.locator('#simulation').boundingBox();const h=(await state()).screen.find(p=>p.name==='left_hand');await page.mouse.move(currentBox.x+h.x,currentBox.y+h.y);await page.mouse.down();await page.mouse.move(currentBox.x+h.x+12,currentBox.y+h.y);assert((await state()).grab);await page.evaluate(()=>window.dispatchEvent(new Event('blur')));assert.equal((await state()).grab,null);assert((await state()).paused);await page.mouse.up();report.checks.push('focus loss releases body and pauses');
+ // Le repère de projection se met à jour au rendu suivant le recadrage.
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ const currentBox=await page.locator('#simulation').boundingBox();
+ const h=(await state()).screen.find(p=>p.name==='left_hand');
+ await page.mouse.move(currentBox.x+h.x,currentBox.y+h.y);await page.mouse.down();
+ await page.mouse.move(currentBox.x+h.x+12,currentBox.y+h.y);
+ assert.equal((await state()).grab?.body,16);
+ await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
+ assert.equal((await state()).grab,null);assert((await state()).paused);
+ await page.mouse.up();report.checks.push('focus loss releases body and pauses');
  report.mujocoIntegrationSteps=(await state()).steps;
  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(100);assert(await page.locator('#simulation').isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:output+'/mujoco-mobile.png'});report.checks.push('mobile layout fits viewport');
  assert.deepEqual(errors,[]);report.browserErrors=errors;report.passed=true;

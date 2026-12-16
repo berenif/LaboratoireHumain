@@ -4,6 +4,9 @@ const fields = {
   loads: {title:'Charges plantaires', unit:'N', decimals:1, minSpan:10, series:[
     ['Gauche', 'G', f=>f.left], ['Droite', 'D', f=>f.right]
   ]},
+  slip: {title:'Glissement sur 0,5 s', unit:'mm', decimals:2, minSpan:1, series:[
+    ['Gauche', 'G', f=>f.measurement?.leftSlip], ['Droite', 'D', f=>f.measurement?.rightSlip]
+  ]},
   clear: {title:'Garde au sol', unit:'mm', decimals:2, minSpan:1, series:[
     ['Gauche', 'G', f=>mm(f.leftClear)], ['Droite', 'D', f=>mm(f.rightClear)]
   ]},

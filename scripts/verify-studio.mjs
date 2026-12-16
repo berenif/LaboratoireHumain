@@ -41,7 +41,7 @@ function layout() {
   // Chaque ensemble contient des éléments frères qui doivent rester distincts.
   for (const group of [
     'header,#scene,#transport,aside,footer,#mobile-nav','.brand,nav','nav button',
-    '#corner,.views,#tools,#zoom,#hint,#loads,#pick-label','.views>*','#tools button','#zoom button',
+    '#corner,.views,#tools,#zoom,#hint,#loads,#pick-label,#push-pad,#release-walk','.views>*','#tools button','#zoom button',
     '#transport>*','.controls>*','#mobile-nav button','.tabs button','.seg button','#choices button',
     '#quick-layers .layer','#all-layers .layer','#ruler span'
   ]) {

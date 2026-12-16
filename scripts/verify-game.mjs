@@ -134,6 +134,7 @@ async function exercise(page,width,height,mobile){
   await page.evaluate(()=>document.fonts.ready);
   const start=await state();
   assert(start.paused&&!start.failed&&start.time===0);
+  await click('#scenarios');
   await click('#challenge');
   await page.waitForSelector('#play-left:visible');
   await page.waitForSelector('#play-right:visible');

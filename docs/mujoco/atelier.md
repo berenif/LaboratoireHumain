@@ -2,7 +2,7 @@
 
 [Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Architecture](architecture.md) · [Données et relecture](enregistrement.md) · [Reproduire](../reproduction.md)
 
-Commencer par [agir sur le mannequin](#rattrapage-dans-toutes-les-directions). Les [scénarios](#comparer-deux-lâchers-précoces) permettent de répéter un geste avec un lâcher programmé.
+Commencer par [agir sur le mannequin](#rattrapage-dans-toutes-les-directions) ou [choisir une marche](#marche-et-arrêt). Les [scénarios](#comparer-deux-lâchers-précoces) permettent aussi de répéter une traction de la main.
 
 ## Essayer en une minute
 
@@ -10,7 +10,7 @@ Commencer par [agir sur le mannequin](#rattrapage-dans-toutes-les-directions). L
 2. Sélectionner un membre. Pour le tirer, faire glisser le point de prise. Échap ou le relâchement coupe la prise. À l’arrêt, Ctrl + glisser permet d’observer la cible en restant en pause.
 3. Dans **Simulation**, appliquer une poussée au torse. Choisir le segment, la direction, les newtons et la durée. Pour une traction, choisir la main, la distance de cible et le délai de lâcher. Le ressort monte en 0,5 s. La distance parcourue par la main et la force résultante dépendent de la réponse du mannequin.
 4. Mettre en pause, faire défiler les images avec la barre temporelle et revenir au direct. Un pas manuel avance de 20 ms, ou d’une décision de 25 ms dans le scénario **GetUp · Départ connu**.
-5. Pour comparer, réinitialiser avec R. Ouvrir les scénarios avec S, choisir **R29 · Automatique**, laisser finir, réinitialiser puis jouer **R29 · Pas demandé**. Les deux essais de 16 s partagent la cible à 33 cm après 10 s de station. Dans **Analyse**, superposer les essais. Revenir vers 11 s et observer la charge du pied gauche. Un même déplacement de cible peut produire des forces différentes. Le contour rose est la prise précédente, à temps simulé comparable.
+5. Ouvrir **Marche et arrêt** (M), lancer un essai et attendre le bilan. Refaire le même essai en lâchant plus tôt. Dans **Analyse**, superposer les deux prises. Le contour rose montre la prise précédente au même temps simulé.
 
 Une nouvelle réinitialisation remplace la référence précédente. Exporter le CSV avant de perdre la prise souhaitée. Un clic sur la courbe ne change aucun état physique.
 
@@ -32,6 +32,18 @@ Si l’atelier indique **Relevage indisponible**, utiliser le site en HTTPS ou l
 
 Une fin debout peut cacher un dernier pas tardif ou une chute suivie d’un relevage. Pour retrouver la chronologie, [lire le CSV](enregistrement.md#suivre-une-chute-en-mode-360). Pour qualifier une marche et son arrêt, consulter les [mesures par direction](../status.md#contrôle-des-directions-intermédiaires).
 
+## Marche et arrêt
+
+1. Sélectionner les empreintes **Marche et arrêt** ou appuyer sur M. L’ouverture met la simulation en pause. Lancer l’essai réinitialise le mannequin. La prise précédente reste disponible pour la comparaison.
+2. Glisser sur la boussole ou saisir un angle. Ici, 0° pointe vers l’avant du mannequin au départ, 90° vers sa gauche et 180° vers l’arrière, quelle que soit la caméra. Choisir 35, 40 ou 45 N et une durée maximale de 5 ou 20 s.
+3. Essayer **152°, 45 N, 5 s**. Les pieds prennent appui pendant 2 s. La poussée au torse s’arrête à 7 s. On peut la couper plus tôt avec **Lâcher** ou Échap. La pause suspend le temps simulé, y compris le délai restant. Le mannequin dispose ensuite de 4 s pour retrouver son équilibre.
+4. Toucher le compteur de pas. Le bilan distingue la marche continue et l’arrêt. Un lâcher précoce peut donner un arrêt stable après trop peu de pas pour valider la marche. Une chute reste un échec même si le mannequin se relève.
+5. **Voir le pic** relit à 0,25× la demi-seconde où la semelle a le plus glissé. Le pied concerné passe en orange. **Revoir le lâcher** commence 0,5 s avant la coupure et suit le freinage à 0,5×. La bande orange repère le passage choisi. **Lire** le rejoue. Le curseur quitte le passage et **Au direct** revient à la simulation en pause.
+
+En manipulation libre, le compteur mesure aussi les poussées et les tractions. Changer de direction sans lâcher le disque garde le même bilan. Un nouvel effort en ouvre un autre. Le bilan de l’effort précédent reste lisible dans les images conservées. Seul l’essai guidé donne le verdict de marche continue, qui demande un axe de progression fixe.
+
+Dans **Analyse**, choisir **Glissement sur 0,5 s** puis **Charges plantaires** pour situer le mouvement par rapport à la prise de charge. Le [CSV](enregistrement.md#mesures-de-léquilibre) conserve les deux courbes échantillonnées, les valeurs maximales et les verdicts. Les [critères du banc](mesures.md#lire-une-marche-en-mode-360) décrivent les seuils et leurs limites.
+
 ## Comparer deux lâchers précoces
 
 1. Au départ en pause, ouvrir **Scénarios** (S) et choisir **R29 · Lâcher précoce**. Attendre la fin des 16 s simulées.
@@ -44,7 +56,8 @@ Les deux scénarios préparent le mannequin pendant 10 s, puis tirent la main ga
 
 | Intention | Souris, clavier ou tactile |
 |---|---|
-| [Défi de réception](jeu.md) | D pour ouvrir puis D pour lâcher la main |
+| [Marche et arrêt](#marche-et-arrêt) | M pour choisir la marche, Échap pour couper la poussée |
+| [Défi de réception](jeu.md) | Scénarios ou D pour ouvrir puis D pour lâcher la main |
 | Pousser et diriger | Glisser le disque bleu, ou maintenir les flèches sur le disque |
 | Tourner | Glisser sur le fond, flèches hors du disque ou menu des vues |
 | Déplacer le cadre | Maj + glisser, bouton secondaire, Maj + flèches ou translation à deux doigts |
@@ -93,4 +106,4 @@ Le rendu Three.js WebGL 2 associe les éléments de surface à chaque corps et c
 
 ## Ce que l’on peut conclure
 
-Les deux charges sont des réactions résolues, la garde est une grandeur géométrique et le choix d’appui est une commande. La DCM et la marge anticipée restent des estimations. Une séparation visible sur une image ne qualifie pas un pas. Les fenêtres de 2 400 images sont destinées à l’exploration. Pour une question sur un intervalle de 1,25 ms, consulter les [mesures originales](mesures.md). Les limites de R29, les tractions arrière et les lâchers en vol sont décrits dans le [bilan de décision](r29.md).
+Les deux charges sont des réactions résolues, la garde est une grandeur géométrique et le choix d’appui est une commande. La DCM et la marge anticipée restent des estimations. Une séparation visible sur une image ne qualifie pas un pas. La relecture échantillonnée aide à explorer le mouvement. Pour une question sur un intervalle de 1,25 ms, consulter les [mesures originales](mesures.md). Les limites de R29, les tractions arrière et les lâchers en vol sont décrits dans le [bilan de décision](r29.md).

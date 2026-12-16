@@ -6,7 +6,7 @@ Ce guide décrit le **Défi** avec R29. Pour comparer R29 et R30, essayer les [d
 
 ## Jouer
 
-Choisir **Défi** (trophée ou touche D), puis une distance et une main. Le mannequin descend sur le sol et le ressort se tend après deux secondes. Pendant la traction, regarder la charge des pieds sous la scène. Un pied se soulève, puis se repose. **Appuyer sur Lâcher ou sur D** quand son poids revient. Le but est de lâcher au plus tôt après la réception et de finir debout, au calme. Relâcher avant le retour de charge peut entraîner une chute retardée.
+Ouvrir **Scénarios** puis **Défi · Quand lâcher ?**, ou appuyer sur D. Choisir une distance et une main. Le mannequin descend sur le sol et le ressort se tend après deux secondes. Pendant la traction, regarder la charge des pieds sous la scène. Un pied se soulève, puis se repose. **Appuyer sur Lâcher ou sur D** quand son poids revient. Le but est de lâcher au plus tôt après la réception et de finir debout, au calme. Relâcher avant le retour de charge peut entraîner une chute retardée.
 
 **Ralenti** montre les poses à partir de 0,75 s avant le lâcher à la moitié de la vitesse normale. **Direct** restaure la vitesse antérieure et la dernière pose calculée. **Rejouer** réinitialise explicitement le monde avec la même main et le même profil. **Quitter** conserve la prise consultable dans Analyse. Une manche interrompue ne donne aucun résultat. La réinitialisation standard R reste accessible. Passer par **Défi** pour changer de profil ou de côté.
 
