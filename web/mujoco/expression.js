@@ -22,7 +22,8 @@ export function sampleExpression(frame,previous){
   const force=Math.hypot(fx,fy),lead=Math.min(.008,.26/(force||1));
   // Hold eye contact through the initial landing. Once someone interacts,
   // keep following the action even if the first push is very short.
-  const lookAway=Math.min(last?.lookAway??2.05,grab||force||frame.fallen?t:Infinity);
+  const interrupted=grab||forceVector.some(v=>v!==0)||frame.fallen;
+  const lookAway=Math.min(last?.lookAway??2.05,interrupted?t:Infinity);
   const eyeContact=available*(1-smooth(lookAway,lookAway+.65,t));
   const dx=follow(last?.dx,velocity[0]+lead*fx,.13);
   const dy=follow(last?.dy,velocity[1]+lead*fy,.13);

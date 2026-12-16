@@ -156,11 +156,14 @@ test('À l’arrivée le regard rencontre la caméra, puis cède la place au mou
     // En vue arrière ou de dessus, ne pas tordre la nuque vers la caméra.
     for(const eye of [[-5,0,1],[0,0,5]])
       assert.deepEqual(mannequin(start,{eye}).matrices,natural.matrices);
-    const at=(t,previous,patch)=>{const f={...start,t,...patch};return {...f,expression:sampleExpression(f,previous)}};
+    const at=(t,previous,patch)=>{
+      const frame={...start,t,...patch};
+      return {...frame,expression:sampleExpression(frame,previous)};
+    };
     const quiet=at(2,start);
     near(quiet.expression.eyeContact,1);
     near(at(3,quiet).expression.eyeContact,0);
-    for(const action of [{grab:{body:13}},{forceVector:[0,25,0]}]){
+    for(const action of [{grab:{body:13}},{forceVector:[0,25,0]},{forceVector:[0,0,15]}]){
       const first=at(.2,start,action),released=at(.5,first),end=at(1,released);
       near(first.expression.eyeContact,1);
       assert(released.expression.eyeContact>0&&released.expression.eyeContact<1);
