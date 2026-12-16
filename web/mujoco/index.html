@@ -284,7 +284,11 @@
    <input type="range" id="gesture-timepoint" min="0" step="1" title="Parcourez la demande. Les flèches passent d’un changement de consigne au suivant.">
    <span id="gesture-position"></span>
   </div>
-  <p>Le mannequin repart de face. Après 2 s au repos, le disque refait ce geste. Un virage brusque sans aide peut provoquer une chute.</p>
+  <div id="gesture-timing">
+   <label for="gesture-start">Départ du geste</label>
+   <select id="gesture-start" aria-describedby="gesture-advice"></select>
+  </div>
+  <p id="gesture-advice"></p>
   <div class="report-tools">
    <button class="primary" id="load-assisted">Avec aide</button>
    <button class="outline" id="load-direct">Sans aide</button>
@@ -330,11 +334,12 @@
  <button class="outline" id="review-gesture" hidden><i data-i="move"></i>Revoir le geste du disque</button>
  <details id="retry-gesture" hidden>
   <summary>Refaire le geste <span id="gesture-time"></span></summary>
-  <small>Le mannequin est réinitialisé. Après 2 s au repos, il reçoit les mêmes commandes du disque à 800 Hz. Essayez les deux réglages pour comparer leurs bilans.</small>
+  <small id="retry-timing"></small>
   <div class="report-tools">
    <button class="tint" id="try-assisted">Avec aide</button>
    <button class="outline" id="try-direct">Sans aide</button>
   </div>
+  <button class="outline" id="change-start">Changer le départ du geste</button>
  </details>
  <button class="outline" id="repeat-walk" hidden><i data-i="rotate-ccw"></i>Reprendre les réglages <span id="repeat-id"></span></button>
 </dialog>

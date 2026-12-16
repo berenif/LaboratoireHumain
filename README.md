@@ -18,7 +18,7 @@ Après le lâcher, cliquer sur le compteur de pas puis **Revoir le geste du disq
 
 Pour essayer deux gestes enregistrés, choisir **Marche et arrêt → Geste du disque**. **Virage progressif** conserve la poussée dans la courbe. Sur **Quart de tour**, comparer l’arrêt avec aide à la chute sans aide. Faire glisser le curseur avant de lancer l’essai pour voir comment la direction change. La touche **B** ouvre le bilan. Les [essais du disque](docs/status.md#pousser-le-torse-avec-le-disque) montrent les effets de l’aide sur le temps de réponse et la force reçue.
 
-Pour conserver son propre mouvement, choisir **Exporter → Dernier geste du disque · JSON**. [Rouvrir le fichier](docs/mujoco/enregistrement.md#conserver-un-geste-du-disque) dans **Marche et arrêt → Geste du disque**.
+Pour conserver son propre mouvement, choisir **Exporter → Dernier geste du disque · JSON**. [Rouvrir le fichier](docs/mujoco/enregistrement.md#conserver-un-geste-du-disque) dans **Marche et arrêt → Geste du disque**. **Départ du geste** permet aussi de pousser dès le départ en l’air ou de laisser au mannequin le temps de prendre appui. Les exemples commencent après 2 s.
 
 Pour imposer un effort précis, choisir **Avant (+X)** et **25 N** dans **Simulation**, puis garder **Maintenir la poussée** enfoncé. Le bras opposé accompagne la jambe qui avance. Essayer aussi de tirer une main horizontalement. Le mannequin ajuste le prochain appui à partir du mouvement du corps et de la force de la prise. Une petite impulsion peut se résorber sur place. Les scénarios R26 à R30 conservent leurs commandes d’origine.
 

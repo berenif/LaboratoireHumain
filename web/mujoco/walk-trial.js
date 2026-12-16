@@ -2,6 +2,8 @@
 // que la force courante, exactement comme lors d'une poussée au disque.
 const hz=800,settle=2*hz;
 const padFormat='laboratoire-humain/disque-v1';
+const timedFormat='laboratoire-humain/disque-v2';
+const validStart=tick=>Number.isSafeInteger(tick)&&tick>=0&&tick<=30*hz;
 
 export function walkId({degrees,yaw=0,newtons,seconds}){
  return [degrees,yaw,newtons,Math.round(seconds*hz)].join('/');
@@ -38,6 +40,7 @@ export class WalkTrial {
   this.title='Marche · '+String(degrees).replace('.',',')+'° · '+newtons+' N';
  }
  get id(){return walkId({...this.settings,seconds:(this.cut-settle)/hz})}
+ get onset(){return settle/hz}
  get end(){return this.cut+4*hz}
  get schedule(){
   const {yaw}=this.settings;
@@ -67,6 +70,19 @@ export class PadGesture {
  impulse=0;
  requested=0;
  runs={};
+ constructor(startTick=settle){
+  if(!validStart(startTick))throw Error('Départ du geste invalide');
+  this.startTick=startTick;
+ }
+ // Modifier le départ crée un nouvel essai. Ne jamais comparer deux
+ // mesures prises après des temps de mise en charge différents.
+ withStart(startTick){
+  if(startTick===this.startTick)return this;
+  const copy=new PadGesture(startTick);
+  copy.changes=this.changes.slice();
+  copy.ticks=this.ticks;
+  return copy;
+ }
  sample(force,applied=force){
   const prev=this.changes.at(-1)?.force;
   if(!prev||prev[0]!==force[0]||prev[1]!==force[1])
@@ -77,7 +93,7 @@ export class PadGesture {
   this.ticks++;
  }
  matches(other){
-  return this.ticks===other.ticks&&this.changes.length===other.changes.length&&
+  return this.startTick===other.startTick&&this.ticks===other.ticks&&this.changes.length===other.changes.length&&
    this.changes.every(({tick,force},i)=>{
     const next=other.changes[i];
     return tick===next.tick&&force[0]===next.force[0]&&force[1]===next.force[1];
@@ -87,16 +103,24 @@ export class PadGesture {
  // dans le plan du sol. La posture, les moteurs et les bilans sont recalculés.
  serialize(){
   const commands=this.changes.map(({tick,force})=>[tick,force[0],force[1]]);
-  return JSON.stringify({format:padFormat,hz,ticks:this.ticks,commands})+'\n';
+  // Conserver les fichiers à 2 s octet pour octet. Une ancienne version
+  // de l'atelier doit refuser un autre départ au lieu d'ignorer le délai.
+  const format=this.startTick===settle?padFormat:timedFormat;
+  const startTick=format===timedFormat?this.startTick:undefined;
+  return JSON.stringify({format,hz,startTick,ticks:this.ticks,commands})+'\n';
  }
  static parse(text){
   let data;
   try{data=JSON.parse(text)}catch{return null}
-  if(data?.format!==padFormat||data.hz!==hz)return null;
+  if(data?.hz!==hz)return null;
+  const timed=data.format===timedFormat;
+  if(!timed&&(data.format!==padFormat||'startTick' in data))return null;
+  const startTick=timed?data.startTick:settle;
+  if(!validStart(startTick))return null;
   const {ticks,commands}=data;
-  if(!Number.isSafeInteger(ticks)||ticks<=0||!Number.isSafeInteger(ticks+settle+4*hz)||
+  if(!Number.isSafeInteger(ticks)||ticks<=0||!Number.isSafeInteger(ticks+startTick+4*hz)||
    !Array.isArray(commands)||!commands.length||commands.length>ticks)return null;
-  const gesture=new PadGesture();
+  const gesture=new PadGesture(startTick);
   let last=-1;
   for(const item of commands){
    if(!Array.isArray(item)||item.length!==3)return null;
@@ -113,8 +137,8 @@ export class PadGesture {
  }
 }
 
-// Refaire le geste sur un corps au repos. Les deux réglages passent par
-// le disque ordinaire et le même contrôleur, dans une simulation neuve.
+// Refaire le geste après le délai choisi. Les deux réglages passent par le
+// disque ordinaire et le même contrôleur, dans une simulation neuve.
 export class GestureTrial {
  constructor(p,gesture,assist){
   if(!gesture.ticks)throw Error('Geste vide');
@@ -122,19 +146,21 @@ export class GestureTrial {
   this.gesture=gesture;
   this.assist=assist;
   this.next=0;
-  this.cut=settle+gesture.ticks;
+  this.cut=gesture.startTick+gesture.ticks;
   this.title=assist?'Disque · avec assistance':'Disque · sans assistance';
  }
+ get onset(){return this.gesture.startTick/hz}
  get end(){return this.cut+4*hz}
  get schedule(){
-  return [[0,'Mise en charge','Départ de face, sans effort'],[2,'Geste du disque',this.title],
+  const rest=this.onset?[[0,'Mise en charge','Départ de face, sans effort']]:[];
+  return [...rest,[this.onset,'Geste du disque',this.title],
    [this.cut/hz,'Lâcher','Mesure du freinage pendant 4 s'],[this.end/hz,'Bilan','Fin de l’observation']];
  }
  prepare(p,drive){
   const n=p.steps-this.start;
   const command=this.gesture.changes[this.next];
   if(n===this.cut)this.release(p,drive);
-  else if(n<this.cut&&command?.tick===n-settle){
+  else if(n<this.cut&&command?.tick===n-this.gesture.startTick){
    drive.set(command.force,this.assist);
    this.next++;
   }
@@ -146,7 +172,6 @@ export class GestureTrial {
   p.push=null;
   this.cut=p.steps-this.start;
  }
- // Seules les reprises avec 2 s de mise en charge sont comparables.
  // Un lâcher anticipé crée un geste plus court avec son propre bilan.
  finish(recording,m){
   if(!m.complete||m.assist!==this.assist)return;

@@ -473,7 +473,11 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 #gesture-demand{display:block;margin:5px 0 6px;color:#1646b2;font-size:17px}
 #gesture-preview input,#gesture-position{grid-column:1/-1}
 #gesture-position{color:var(--muted);font-size:12px;text-align:center}
-#loaded-gesture #gesture-preview+p{margin-top:12px}
+#gesture-timing{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-top:12px}
+#gesture-timing label{font-size:13px;font-weight:580}
+#gesture-timing select{width:auto;max-width:100%;min-width:124px;height:36px;font-size:13px}
+#loaded-gesture #gesture-advice{margin-top:8px}
+#change-start{width:100%;min-height:38px;height:auto;white-space:normal;padding:8px;margin-top:8px}
 #unload-gesture{width:100%;margin-top:12px;color:var(--blue)}
 @media(max-width:380px){
  #walk-source button,#gesture-choices .outline{font-size:12px}
@@ -594,10 +598,12 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  #gesture-choices [data-gesture]{padding:10px;gap:8px}
  #gesture-choices [data-gesture] svg:last-child{display:none}
  #gesture-choices [data-gesture] b,#gesture-choices [data-gesture] strong{font-size:12px}
- #gesture-preview{grid-row:1/6;grid-column:1;gap:8px;padding:12px}
+ #gesture-preview{grid-row:1/7;grid-column:1;gap:8px;padding:12px}
  #gesture-demand{font-size:14px}
  #gesture-preview small{font-size:11px}
- #loaded-gesture p,#loaded-gesture #loaded-summary,#loaded-gesture #gesture-preview+p{font-size:12px;line-height:1.45;margin:0}
+ #gesture-timing{margin:0;gap:4px}
+ #gesture-timing :is(label,select){font-size:12px;min-width:0}
+ #loaded-gesture p,#loaded-gesture #loaded-summary,#loaded-gesture #gesture-advice{font-size:12px;line-height:1.45;margin:0}
  #loaded-gesture .report-tools button{padding:0 6px;min-height:38px}
  #unload-gesture{margin:0;min-height:30px;font-size:12px}
 }

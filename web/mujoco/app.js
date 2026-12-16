@@ -302,6 +302,7 @@ function showSchedule(rows){
   const li=document.createElement('li'),time=document.createElement('time');
   const step=document.createElement('span'),note=document.createElement('small');
   time.textContent=dec(s,s%1?2:0)+' s';
+  time.title=String(Math.round(800*s)/800).replace('.',',')+' s';
   note.textContent=description;
   step.append(name,note);li.append(time,step);
   return li;
@@ -318,10 +319,14 @@ function startTrial(settings,gesture,assisted){
  // Jusqu'à 100 images/s plus les deux bornes. Pour un geste long,
  // conserver la fin du film sans limiter la durée de l’effort.
  const seconds=gesture?gesture.ticks/800:settings.seconds;
- reset(Math.min(3602,Math.ceil((seconds+6)*100)+2),settings?.yaw);
+ const delay=gesture?gesture.startTick/800:2;
+ reset(Math.min(3602,Math.ceil((seconds+delay+4)*100)+2),settings?.yaw);
  if(failed)return;
  if(gesture){
-  recording=new PadGesture();
+  recording=new PadGesture(gesture.startTick);
+  // Même si le geste finit pendant la première mise en charge, garder
+  // sa demande pour choisir un départ plus tardif ou la rejouer en direct.
+  rec.gesture={start:null,input:recording};
   rec.walk=new GestureTrial(physics,gesture,assisted);
  }else rec.walk=new WalkTrial(physics,settings);
  rec.title=rec.walk.title;
@@ -330,17 +335,19 @@ function startTrial(settings,gesture,assisted){
  canvas.focus({preventScroll:true});
  run();refresh();
 }
-const offerWalk=setupWalk({
+const walkUI=setupWalk({
  open(){
   stop();
   return rec.frames.length>1;
  },
  start:startTrial,
+ lastGesture:()=>rec.gesture?.input,
  retry(assisted){startTrial(null,rec.gesture.input,assisted)},
  release:releaseWalk,
  report(){
   stop();
   const m=clip?.measurement??shown().measurement;
+  if(!m&&rec.walk?.gesture&&finished)return walkUI.edit();
   const gesture=m?.assist!=null&&m.release!=null&&m.start===rec.gesture?.start?rec.gesture.input:null;
   showReport(m,rec.frames[0].t,gesture);
  },
@@ -568,12 +575,14 @@ function refresh(){
  put('session',getup||trial||rec.walk||finished?rec.title:mode==='omni'?'Équilibre 360°':'Manipulation libre');
  $('challenge').disabled=$('walk').disabled=!physics||busy||!!game;
  $('release-walk').hidden=!rec.walk||review||!physics.push&&!drive.active;
- showResult(f.measurement,clip,replay);
+ const unapplied=!!(finished&&!review&&rec.walk?.gesture&&!meter);
+ showResult(f.measurement,clip,replay,unapplied);
  gameUI(game,f,{paused,playing,review});
  const phase=f.fallen&&f.mode!=='omni'?'Chute détectée':f.decision||f.phase;
  const onset=trial?trial.delay/800:0;
  let detail=trial&&f.t<onset?'Traction dans '+dec(onset-f.t,1)+' s':f.t>0||mode==='r28'?phase:'';
- if(rec.walk&&f.t<2-1e-8)detail='Poussée dans '+dec(2-f.t,1)+' s';
+ if(rec.walk&&f.t<rec.walk.onset-1e-8)detail='Poussée dans '+dec(rec.walk.onset-f.t,1)+' s';
+ if(unapplied)detail='Geste terminé avant l’appui';
  if(pauseAtRest!==null)detail='Pause dans '+dec(2-f.t,1)+' s';
  if(drive.active&&!physics.push)detail=(drive.turn?'Freinage':'Mise en appui')+' · 0 N';
  if(review&&f.measurement?.waiting)detail='Reprise d’appui · 0 N';
@@ -836,7 +845,7 @@ $('capture').onclick=$('png').onclick=()=>{
 try{
  physics=await Physics.create();
  setMode();resetStats();paintFrame();$('loading').hidden=true;
- offerWalk(new URLSearchParams(location.hash.slice(1)));
+ walkUI.fromLink(new URLSearchParams(location.hash.slice(1)));
  document.fonts.ready.then(invalidate);
  requestAnimationFrame(tick);
 }catch(e){fail(e)}

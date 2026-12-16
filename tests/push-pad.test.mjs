@@ -200,6 +200,55 @@ test('Le fichier du disque garde exactement les forces, les intervalles et aucun
  }
 });
 
+test('Départ du disque au bon intervalle, y compris dès la première intégration',()=>{
+ const free=new PadGesture();
+ for(const f of [[15,0,0],[15,0,0],[0,35,0]])free.sample(f);
+ const original=free.serialize();
+ const state={steps:350};
+ for(const tick of [0,1,1200,1600,3200,7200,24000]){
+  const timed=free.withStart(tick);
+  const text=timed.serialize(),event=PadGesture.parse(text);
+  assert(event.matches(timed));
+  assert.equal(event.startTick,tick);
+  assert.equal(event.matches(free),tick===1600);
+  assert.equal(timed.withStart(1600).serialize(),original);
+  assert.equal(text===original,tick===1600);
+  assert.equal(JSON.parse(text).format,'laboratoire-humain/disque-v'+(tick===1600?1:2));
+  const trial=new GestureTrial(state,event,false),actions=[];
+  const drive={set(f){this.active=!!f;actions.push([state.steps-trial.start,f])}};
+  assert.equal(trial.onset,tick/800);
+  assert.equal(trial.schedule.filter(r=>r[0]===0).length,1);
+  assert.equal(trial.schedule.find(r=>r[1]==='Geste du disque')[0],tick/800);
+  for(let step=0;step<tick+3+3200;step++){
+   state.steps=trial.start+step;
+   assert.equal(trial.prepare(state,drive),step===tick+3+3199);
+  }
+  assert.deepEqual(actions,[[tick,[15,0,0]],[tick+2,[0,35,0]],[tick+3,null]]);
+ }
+ const data=JSON.parse(free.withStart(0).serialize());
+ for(const startTick of [null,undefined,false,'0',-1,1.5,24001,Number.MAX_SAFE_INTEGER])
+  assert.equal(PadGesture.parse(JSON.stringify({...data,startTick})),null);
+ assert.equal(PadGesture.parse(JSON.stringify({...JSON.parse(original),startTick:0})),null);
+ assert.throws(()=>free.withStart(-1),/invalide/);
+ assert.equal(free.serialize(),original);
+});
+
+test('Une nouvelle mise en charge sépare les comparaisons du disque',()=>{
+ const input=new PadGesture();
+ input.sample([35,0,0]);
+ const measured=new PadGesture();
+ measured.sample([35,0,0]);
+ new GestureTrial({steps:0},input,false).finish(measured,{assist:false,complete:true});
+ assert(measured.runs.direct);
+ const earlier=measured.withStart(1200);
+ assert.deepEqual(earlier.runs,{});
+ const retake=new PadGesture(1200);
+ retake.sample([35,0,0]);
+ new GestureTrial({steps:0},earlier,true).finish(retake,{assist:true,complete:true});
+ assert(!retake.runs.direct&&retake.runs.assisted);
+ assert(measured.runs.direct&&!measured.runs.assisted);
+});
+
 test('Comparer seulement deux reprises complètes des mêmes commandes à 800 Hz',()=>{
  function sample({assist=false,ticks=800,flip=400}={}){
   const r=new PadGesture();

@@ -80,6 +80,61 @@ async function gestureFile(page,state,ticks){
  assert.equal((await state()).resets,initial.resets);
 }
 
+async function checkGestureTiming(page,url,state){
+ const short={format:'laboratoire-humain/disque-v2',hz:800,startTick:0,ticks:80,commands:[[0,15,0]]};
+ await page.goto('about:blank');
+ await page.goto(url+'#geste='+encodeURIComponent(JSON.stringify(short)));
+ await page.waitForSelector('#loaded-gesture:visible');
+ assert.equal(await page.inputValue('#gesture-start'),'0');
+ assert.equal((await state()).steps,0);
+ // Une demande de 100 ms en vol se termine avant que l'aide puisse agir.
+ await page.click('#load-assisted');
+ await page.waitForSelector('#balance-result:visible');
+ const noForce=await state();
+ assert(noForce.paused&&!noForce.failed&&!noForce.measurement);
+ assert.equal(noForce.steps,3280);
+ assert.equal(await page.textContent('#balance-state'),'Aucune poussée');
+ await page.keyboard.press('b');
+ await page.waitForSelector('#loaded-gesture:visible');
+ assert.equal(await page.inputValue('#gesture-start'),'0');
+ await page.selectOption('#gesture-start','1200');
+ await page.click('#load-direct');
+ await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.complete);
+ const first=await state();
+ assert.equal(first.steps-noForce.steps,4480);
+ near(first.measurement.start,1.5);
+ near(first.measurement.release,1.6);
+ await page.click('#export');
+ const [file]=await Promise.all([page.waitForEvent('download'),page.click('#export-gesture')]);
+ let json='';
+ for await(const bytes of await file.createReadStream())json+=bytes;
+ assert.deepEqual(JSON.parse(json),{...short,startTick:1200});
+ await page.click('#balance-result');
+ await page.click('#retry-gesture summary');
+ assert.match(await page.textContent('#retry-timing'),/1,5 s/);
+ await page.click('#try-assisted');
+ await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.complete&&window.__lhMujoco.state.measurement.assist);
+ const second=await state();
+ assert.equal(second.steps-first.steps,4480);
+ near(second.measurement.release,1.6);
+ await page.click('#balance-result');
+ assert(await page.isVisible('#gesture-report'));
+ await page.click('#retry-gesture summary');
+ await page.click('#change-start');
+ await page.waitForSelector('#loaded-gesture:visible');
+ assert.equal(await page.inputValue('#gesture-start'),'1200');
+ await page.selectOption('#gesture-start','1600');
+ await page.click('#load-direct');
+ await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.complete&&!window.__lhMujoco.state.measurement.assist);
+ const third=await state();
+ assert.equal(third.steps-second.steps,4880);
+ near(third.measurement.start,2);
+ await page.click('#balance-result');
+ assert(!await page.isVisible('#gesture-report'));
+ await page.keyboard.press('Escape');
+ console.log('Départ immédiat sans poussée, export, comparaison à 1,5 s et nouveau départ à 2 s');
+}
+
 async function checkReleaseLayout(page,state){
  const original=page.viewportSize();
  await page.click('#pause');
@@ -642,6 +697,7 @@ try{
    assert(await page.isVisible('#gesture-choices'));
    await page.keyboard.press('Escape');
    assert((await state()).paused);
+   await checkGestureTiming(page,url,state);
   }
   await page.close();
  }

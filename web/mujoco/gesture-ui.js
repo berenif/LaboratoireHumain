@@ -58,6 +58,10 @@ function preview(input){
 export function setupGestures(start){
  const dialog=$('walk-setup'),file=$('gesture-file'),button=$('open-gesture');
  const fixed=$('choose-fixed'),disk=$('choose-gesture'),choices=$('gesture-choices');
+ const timing=$('gesture-start');
+ timing.onchange=()=>put('gesture-advice',+timing.value<160?
+  'Le mannequin est encore en l’air. Avec aide, le disque attend les appuis. Un geste très court peut finir avant la poussée.':
+  'Le mannequin repart de face. Un virage brusque sans aide peut provoquer une chute.');
  let input=null,version=0,last=button;
  function switchTo(form){
   version++;
@@ -82,6 +86,13 @@ export function setupGestures(start){
   last=source;
   put('gesture-name',name);
   preview(input);
+  // Les départs du banc sont disponibles en un geste. Garder aussi
+  // l'instant exact d'un fichier importé, même entre ces repères.
+  const ticks=new Set([0,1200,1600,3200,7200,gesture.startTick]);
+  timing.replaceChildren(...[...ticks].sort((a,b)=>a-b).map(tick=>
+   new Option(tick?'Après '+seconds(tick):'Immédiat',String(tick))));
+  timing.value=String(gesture.startTick);
+  timing.onchange();
   choices.hidden=true;
   $('loaded-gesture').hidden=false;
   dialog.scrollTop=0;
@@ -121,7 +132,7 @@ export function setupGestures(start){
  };
  for(const [id,assist] of [['load-assisted',true],['load-direct',false]]){
   $(id).onclick=()=>{
-   const gesture=input;
+   const gesture=input.withStart(+timing.value);
    dialog.close();
    start(null,gesture,assist);
   };
@@ -129,10 +140,11 @@ export function setupGestures(start){
  // Un fragment transporte une consigne du disque, sans URL à télécharger.
  // Comme pour un fichier, l’utilisateur garde la main sur le lancement.
  return (text,configure)=>{
-  const gesture=text&&PadGesture.parse(text);
+  const local=text instanceof PadGesture;
+  const gesture=local?text:text&&PadGesture.parse(text);
   if(!gesture)return;
   configure();
   switchTo(false);
-  show(button,'Geste du lien',gesture);
+  show(button,local?'Dernier geste du disque':'Geste du lien',gesture);
  };
 }

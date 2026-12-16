@@ -6,7 +6,7 @@ import {balanceCriteria} from './balance-meter.js';
 const headings=['Avant','Avant gauche','Gauche','Arrière gauche','Arrière','Arrière droite','Droite','Avant droite'];
 const decimal=n=>String(n).replace('.',',');
 
-export function setupWalk({open,start,release,report,review,retry}){
+export function setupWalk({open,start,release,report,review,retry,lastGesture}){
  const offerGesture=setupGestures(start);
  const form=$('walk-form'),field=$('walk-angle'),compass=$('compass');
  const time=$('walk-time'),yaw=$('walk-yaw'),id=$('walk-id'),extra=$('walk-extra');
@@ -83,6 +83,8 @@ export function setupWalk({open,start,release,report,review,retry}){
  };
  $('release-walk').onclick=release;
  $('balance-result').onclick=report;
+ const edit=()=>offerGesture(lastGesture(),configure);
+ $('change-start').onclick=()=>{$('balance-report').close();edit()};
  for(const [id,assisted] of [['try-assisted',true],['try-direct',false]]){
   $(id).onclick=()=>{$('balance-report').close();retry(assisted)};
  }
@@ -94,12 +96,13 @@ export function setupWalk({open,start,release,report,review,retry}){
  }
  // Un lien peut préremplir le formulaire. Seule sa validation par
  // l'utilisateur réinitialise la simulation et applique l'effort.
- return params=>{
+ function fromLink(params){
   const value=params.get('marche');
   const job=value&&parseWalkId(value);
   if(job)configure(job);
   else offerGesture(params.get('geste'),configure);
- };
+ }
+ return {fromLink,edit};
 }
 
 function headline(m){
@@ -115,10 +118,21 @@ function headline(m){
 
 const footName=id=>id===7?'droit':'gauche';
 
-export function showResult(current,clip,replay){
+export function showResult(current,clip,replay,unapplied=false){
  const m=clip?.measurement??current;
  const button=$('balance-result');
- button.hidden=!m;
+ button.hidden=!m&&!unapplied;
+ if(unapplied){
+  const note='Geste terminé avant la mise en appui. Aucune poussée reçue. Appuyez sur B pour changer le départ.';
+  put('balance-announcement',note);
+  put('balance-state','Aucune poussée');
+  put('balance-score','Changer le départ');
+  button.title='Changer le départ du geste (B)';
+  button.setAttribute('aria-label',note);
+  button.dataset.state='pending';
+  return;
+ }
+ if(m)button.title='Voir le bilan de l’effort (B)';
  // Annoncer le verdict une fois, sans lire à voix haute chaque pas ni
  // modifier le focus pendant une manipulation ou une relecture.
  put('balance-announcement',m?.complete&&replay===null?
@@ -234,7 +248,7 @@ function showGestures(m,gesture){
   th.setAttribute('aria-current',String(f.assist===m.assist));
   body.rows[0].cells[i+1].toggleAttribute('data-failed',!f.stop||f.solver.unavailable>0);
  });
- put('gesture-note','Même départ au repos. Demande de '+dec(gesture.requested,1)+' N·s. Les intensités s’additionnent même quand la direction change. L’attente inclut le départ et les pauses de la poussée.');
+ put('gesture-note','Même départ à '+decimal(gesture.startTick/800)+' s. Demande de '+dec(gesture.requested,1)+' N·s. Les intensités s’additionnent même quand la direction change. L’attente inclut le départ et les pauses de la poussée.');
 }
 
 export function showReport(m,firstTime,gesture=null){
@@ -290,7 +304,11 @@ export function showReport(m,firstTime,gesture=null){
  $('review-gesture').disabled=m.start<firstTime-1e-8;
  $('retry-gesture').hidden=!gesture;
  $('retry-gesture').open=false;
- if(gesture)put('gesture-time',decimal(gesture.ticks/800)+' s');
+ if(gesture){
+  put('gesture-time',decimal(gesture.ticks/800)+' s');
+  const when=gesture.startTick?'après '+decimal(gesture.startTick/800)+' s':'dès le départ';
+  put('retry-timing','Le mannequin repart de face. Le geste commence '+when+'. Essayez les deux réglages au même instant pour comparer leurs bilans.');
+ }
  $('review-slide').disabled=m.peakTime==null||m.peakTime<firstTime-1e-8;
  $('repeat-walk').hidden=!m.trialId;
  if(m.trialId){
