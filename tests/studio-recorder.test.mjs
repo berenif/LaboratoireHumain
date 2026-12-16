@@ -8,6 +8,7 @@ import {Decision} from '../web/mujoco/r29.js';
 import {GetUpCycle} from '../web/mujoco/local-getup/cycle.js';
 import {DenseActor,target} from '../web/mujoco/local-getup/slow.js';
 import {Recorder,supportHull,signedMargin} from '../web/mujoco/recorder.js';
+import {footFraming} from '../web/dist/stage.js';
 
 const mj=await load(), xml=read('web/dist/humanoid.xml','utf8');
 const near=(x,y,tol=1e-10)=>assert(Math.abs(x-y)<tol,x+' ≠ '+y);
@@ -44,6 +45,20 @@ test('La marge suit les segments du contour, sans surface fictive',()=>{
   assert.equal(hull.length,4);
   near(signedMargin(hull,[.5,.5]), .5);
   near(signedMargin(hull,[2,2]), -Math.SQRT2);
+});
+
+test('Le plan des appuis englobe les deux semelles sur tout le passage, sans suivre le torse',()=>{
+  const sole=(body,x,y)=>({body,a:[x,y,.027],b:[x+.20,y,.027],radius:.027});
+  const frames=[{geometries:[sole(7,0,-.1),sole(10,.4,.1)]},
+    {geometries:[sole(7,.8,-.1),sole(10,.4,.1),sole(1,-10,2)]}];
+  const copy=structuredClone(frames);
+  const {center,soles}=footFraming(frames);
+  near(center[0],.5);
+  near(center[1],0);
+  near(center[2],.027+.085);
+  assert.equal(soles.length,4);
+  assert.deepEqual(frames,copy);
+  assert.deepEqual(footFraming(frames.toReversed()).center,center);
 });
 
 test('La prise garde la pose exacte, remplace un instant identique et borne son historique',()=>{

@@ -92,12 +92,24 @@ async function guided(page,touch,state,wait){
  assert.equal(!!await page.locator('#criteria li[data-failed]').count(),!m.walk);
  assert.match(await page.textContent('#solver-note'),/800 Hz/);
  await press('#criteria summary');
+ const checkCloseUp=async(state,foot)=>{
+  assert(state.camera.feet);
+  assert.equal(await page.inputValue('#view'),'feet');
+  const score=m.feet[foot].peak.toFixed(1).replace('.',',');
+  assert.equal(await page.textContent('#balance-score'),score+' / '+score+' mm');
+  const {width,height}=await page.locator('#simulation').boundingBox();
+  const soles=state.screen.filter(g=>g.body===7||g.body===10);
+  assert.equal(soles.length,4);
+  assert(soles.every(g=>g.x>0&&g.x<width&&g.y>0&&g.y<height));
+  assert(soles[0].scale>end.screen.find(g=>g.body===7).scale*1.15);
+ };
  await press('#review-slide');
  await page.waitForSelector('#interval:visible');
  assert.equal(await page.inputValue('#speed'),'.25');
  await page.waitForSelector('#pause[data-label=Lire]');
  const peak=await state();
  assert(peak.replay);
+ await checkCloseUp(peak,m.peakFoot);
  near(peak.shownTime,m.peakTime+.5,.04);
  assert.deepEqual(peak.qpos,end.qpos);
  await press('#balance-result');
@@ -111,6 +123,7 @@ async function guided(page,touch,state,wait){
   &&document.getElementById('pause').dataset.label==='Lire',foot===7?'pied droit':'pied gauche');
  const other=await state();
  assert(other.replay);
+ await checkCloseUp(other,foot);
  near(other.shownTime,m.feet[foot].peakTime+.5,.04);
  assert.match(await page.textContent('#balance-state'),foot===7?/pied droit/:/pied gauche/);
  assert.deepEqual(other.qpos,end.qpos);
@@ -118,10 +131,12 @@ async function guided(page,touch,state,wait){
  await press('#review-release');
  await page.waitForSelector('#interval:visible');
  assert.equal(await page.inputValue('#speed'),'.5');
+ assert.deepEqual((await state()).camera,end.camera);
  await press('#live');
  const back=await state();
  assert(!back.replay&&back.paused);
  assert.deepEqual(back.qpos,end.qpos);
+ assert.deepEqual(back.camera,end.camera);
  assert.equal(back.steps,end.steps);
  assert.equal(await page.inputValue('#speed'),'1');
  await press('#export');

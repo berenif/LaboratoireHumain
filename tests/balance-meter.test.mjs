@@ -64,6 +64,7 @@ for(const [degrees,newtons,seconds] of [[152,45,5],[168,35,20],[24,45,5],[90,40,
  test('Mesures en direct et banc indépendant, '+degrees+'° · '+newtons+' N · '+seconds+' s',()=>{
   const a=degrees*Math.PI/180;
   const slip=new SlipMeter(Math.round(800*seconds));
+  const totals={7:[0],10:[0]};
   let live,first;
   const observer={
    get complete(){return slip.complete},
@@ -81,6 +82,7 @@ for(const [degrees,newtons,seconds] of [[152,45,5],[168,35,20],[24,45,5],[90,40,
     live.after(p,c);
     for(const foot of live.feet){
      const f=slip.feet[foot.id];
+     totals[foot.id].push(f.total);
      if(p.reactions.normalLoads[foot.id]>30)near(foot.copX,f.stances.at(-1).lastX);
      else assert.equal(foot.copX,null);
     }
@@ -114,6 +116,8 @@ for(const [degrees,newtons,seconds] of [[152,45,5],[168,35,20],[24,45,5],[90,40,
   for(const id of [7,10]){
    const f=m.feet[id],ref=s.feet[id];
    near(f.peak,ref.score);
+   near(f.peakBase,totals[id][ref.start]);
+   near(f.peakBase+f.peak,totals[id][ref.start+400]);
    near(f.peakTime,2+ref.start/800);
    near(f.total,ref.mm);
    near(f.net,Math.hypot(...ref.net));

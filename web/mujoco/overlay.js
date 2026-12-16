@@ -44,7 +44,8 @@ function vector(ctx,proj,p,v,k,color,unit){
   for(const s of [-.49,.49])line(ctx,b,{x:b.x-Math.cos(theta+s)*Math.min(d/2,10),y:b.y-Math.sin(theta+s)*Math.min(d/2,10)},color,2.7);
  }
  const n=Math.hypot(...v);
- if(n>=.05)tag(ctx,{x:Math.min(ctx.canvas.clientWidth-37,Math.max(37,b.x)),y:Math.max(18,Math.min(ctx.canvas.clientHeight-18,b.y-19))},n.toFixed(unit==='N'?0:2).replace('.',',')+' '+unit,color);
+ if(n>=.05&&Math.max(a.y,b.y)>=0&&Math.min(a.y,b.y)<ctx.canvas.clientHeight)
+  tag(ctx,{x:Math.min(ctx.canvas.clientWidth-37,Math.max(37,b.x)),y:Math.max(18,Math.min(ctx.canvas.clientHeight-18,b.y-19))},n.toFixed(unit==='N'?0:2).replace('.',',')+' '+unit,color);
 }
 function plantar(c,proj,f,l){
  if(l.hull&&f.hull.length>=2){
@@ -90,11 +91,17 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference)
   c.strokeStyle=amber;c.lineWidth=2;c.stroke();
  }
  plantar(c,proj,f,l);
+ if(stage.feet&&l.hull)for(const r of f.reactions){
+  if((r.body===7?f.right:f.left)<=30)continue;
+  const p=proj(r.point),color=r.body===7?green:blue;
+  dot(c,p,6,'#fff',color,2);
+  dot(c,p,2.5,color,color,.5);
+ }
  if(l.com){
   const a=proj(f.com),b=proj([f.com[0],f.com[1],0]);
   line(c,a,b,'#ffffffaa',3,[4,5]);line(c,a,b,amber,1.5,[4,5]);
   dot(c,b,5,'#fff8',amber);dot(c,a,6,amber,'white',2);dot(c,a,1.5,'white','white',.5);
-  if(w>650&&h>430&&f.t===0&&!drag){
+  if(!stage.feet&&w>650&&h>430&&f.t===0&&!drag){
    const elbow={x:a.x-38,y:a.y+26},end={x:elbow.x-40,y:elbow.y};
    line(c,{x:a.x-7,y:a.y+4},elbow,amber);line(c,elbow,end,amber);
    tag(c,{x:end.x-65,y:end.y},'Centre de masse','#913906');
@@ -106,7 +113,7 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference)
  if(drag){
   const a=proj(drag.point),b=proj(drag.target);
   line(c,a,b,'#223b64',1.5,[3,4]);dot(c,b,5,'#ffffff8a','#223b64',1.6);dot(c,a,4,blue);
- }else if(showHandles){
+ }else if(showHandles&&!stage.feet){
   for(const g of f.geometries)if(g.body===13||g.body===16){
    const a=proj(g.a);dot(c,a,g.radius*a.scale+3,'#ffffff10','#ffffffdb',1.4);
    dot(c,a,4,'#fff',blue,1.5);

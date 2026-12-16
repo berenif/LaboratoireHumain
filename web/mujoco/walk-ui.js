@@ -102,14 +102,21 @@ function headline(m){
 
 const footName=id=>id===7?'droit':'gauche';
 
-export function showResult(m,clip){
+export function showResult(current,clip,replay){
+ const m=clip?.measurement??current;
  const button=$('balance-result');
  button.hidden=!m;
  if(!m)return;
  const title=clip?clip.foot?'Pic · pied '+footName(clip.foot):'Lâcher au ralenti':headline(m);
  const peak=clip?.foot?m.feet[clip.foot].peak:m.peak;
  put('balance-state',title);
- put('balance-score',m.steps+' pas'+(peak==null?'':' · pic '+dec(peak,1)+' mm'));
+ if(clip?.foot){
+  const total=current?.start===m.start?current.feet[clip.foot].total:0;
+  // Les poses sont espacées. À la borne finale, le bilan connaît déjà
+  // la distance exacte des 400 intervalles, même entre deux images.
+  const partial=replay>=clip.end ? peak : Math.max(0,Math.min(peak,total-m.feet[clip.foot].peakBase));
+  put('balance-score',dec(partial,1)+' / '+dec(peak,1)+' mm');
+ }else put('balance-score',m.steps+' pas'+(peak==null?'':' · pic '+dec(peak,1)+' mm'));
  button.setAttribute('aria-label','Bilan de l’effort. '+title+'. '+m.steps+' pas'+
   (peak==null?'':'. Pic de glissement de '+dec(peak,2)+' mm'));
  button.dataset.state=m.fall||m.other||m.solver.unavailable||m.walk===false||m.stop===false?'warn':m.complete?'ok':'pending';

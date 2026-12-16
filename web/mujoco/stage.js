@@ -394,6 +394,21 @@ function shadows(stage,frame){
   ctx.restore();
 }
 
+// En relecture, cadrer toute la fenêtre d’un seul coup. Si la caméra
+// suivait le pied à chaque image, le sol semblerait glisser à sa place.
+export function footFraming(frames){
+  const soles=frames.flatMap(f=>f.geometries.filter(g=>g.body===7||g.body===10));
+  if(!soles.length)return null;
+  const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+  for(const g of soles)for(const x of [g.a,g.b])for(let i=0;i<3;i++){
+    lo[i]=Math.min(lo[i],x[i]-g.radius);
+    hi[i]=Math.max(hi[i],x[i]+g.radius);
+  }
+  const center=lo.map((n,i)=>(n+hi[i])/2);
+  center[2]+=.085;
+  return {center,soles};
+}
+
 export class Stage {
   constructor(canvas){
     this.canvas=canvas;
@@ -413,7 +428,12 @@ export class Stage {
     this.floorContext=this.floor.getContext('2d',{willReadFrequently:software});
     this.reset();
   }
-  get camera(){return {yaw:this.yaw,pitch:this.pitch,zoom:this.zoom,pan:[...this.shift]};}
+  get camera(){return {yaw:this.yaw,pitch:this.pitch,zoom:this.zoom,pan:[...this.shift],feet:this.feet};}
+  restore({yaw,pitch,zoom,pan,feet}){
+    this.yaw=yaw;this.pitch=pitch;this.zoom=zoom;this.feet=feet;
+    this.shift=[...pan];
+    this.background=null;
+  }
   get right(){return [Math.cos(this.yaw),Math.sin(this.yaw),0];}
   get up(){
     const t=-Math.sin(this.pitch);
@@ -421,8 +441,9 @@ export class Stage {
   }
   get backend(){return this.rig&&!this.rig.gl.isContextLost()?'WebGL2':'Canvas 2D';}
   reset(view='iso'){
-    this.yaw=view==='front'?Math.PI/2:view==='iso' ? .94 : view==='left' ? Math.PI : 0;
-    this.pitch=view==='top'?Math.PI/2-.0001:view==='iso' ? .185:.045;
+    this.feet=view==='feet';
+    this.yaw=view==='front'?Math.PI/2:view==='iso'||this.feet ? .94 : view==='left' ? Math.PI : 0;
+    this.pitch=view==='top'?Math.PI/2-.0001:this.feet ? .44:view==='iso' ? .185:.045;
     this.zoom=1;
     this.shift=[0,0,0];
     this.background=null;
@@ -468,13 +489,14 @@ export class Stage {
     // Manual pan/zoom are offsets from this framing, never pose changes.
     const [cx,cy,cz]=frame.com,drift=Math.hypot(cx,cy);
     const follow=drift>.25?1-.25/drift:0;
-    const center=[.055+follow*cx,follow*cy,.837-.67*Math.max(0,.68-cz)];
-    let focal=5*Math.min(h/2.245,w/1.26);
+    const feet=this.feet&&(options.framing??footFraming([frame]));
+    const center=feet?feet.center:[.055+follow*cx,follow*cy,.837-.67*Math.max(0,.68-cz)];
+    let focal=feet?5*Math.min(h/.58,w/.80):5*Math.min(h/2.245,w/1.26);
     const du=dot(center,this.u),dv=dot(center,this.v),depth=5+dot(center,this.back);
-    for(const g of frame.geometries)for(const p of [g.a,g.b]){
+    for(const g of feet?feet.soles:frame.geometries)for(const p of [g.a,g.b]){
       const d=depth-dot(p,this.back);
-      focal=Math.min(focal,.425*w*d/(Math.abs(dot(p,this.u)-du)+g.radius),
-        .435*h*d/(Math.abs(dot(p,this.v)-dv)+g.radius));
+      focal=Math.min(focal,(feet ? .37 : .425)*w*d/(Math.abs(dot(p,this.u)-du)+g.radius),
+        (feet ? .32 : .435)*h*d/(Math.abs(dot(p,this.v)-dv)+g.radius));
     }
     this.center=center.map((v,i)=>v+this.shift[i]);
     this.eye=this.center.map((v,i)=>v+5*this.back[i]);

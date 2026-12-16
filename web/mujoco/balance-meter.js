@@ -81,6 +81,7 @@ class Foot {
   this.sum+=mm;
   if(i+1>=windowSize&&this.sum>(this.peak??-1)){
    this.peak=this.sum;
+   this.peakBase=this.total-this.sum;
    this.peakTime=trial.start+(i+1-windowSize)/hz;
   }
   if(load>30){
@@ -120,7 +121,7 @@ class Foot {
  }
  snapshot(){
   const {peak,total,copX,impulse}=this;
-  return {peak,peakTime:this.peakTime??null,copX,total,impulse,loaded:this.loaded/hz,
+  return {peak,peakTime:this.peakTime??null,peakBase:this.peakBase??null,copX,total,impulse,loaded:this.loaded/hz,
    net:Math.hypot(this.netX,this.netY),speed:this.loaded?total*hz/this.loaded:null};
  }
 }

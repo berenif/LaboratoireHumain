@@ -51,6 +51,7 @@ body.immersive aside{display:none}
 .running #status:before,#live:before{background:#069d78}
 .replay #status:before{background:#be590a}
 #progress{max-width:min(36vw,300px);font-size:12px;color:#43556e;line-height:1.45}
+.feet #session,.feet #progress:not(:empty){background:#f9fbfeef;box-shadow:0 0 0 3px #f9fbfeef;border-radius:4px}
 .views{right:var(--edge)}
 .views>*{position:relative}
 .toolbox,#loads,#hint,#pick-label{background:#fffffff5;border-radius:12px;box-shadow:var(--shadow);border:1px solid #152e4e14}

@@ -13,7 +13,7 @@ import {Recorder} from './recorder.js';
 import {Challenge} from './challenge.js';
 import {gameUI,recordResult} from './game-ui.js';
 import {attachPad,PadDrive} from './push-pad.js';
-import {Stage} from './stage.js';
+import {Stage,footFraming} from './stage.js';
 import {paintOverlay} from './overlay.js';
 import {attachPointer,projected,bodies} from './pointer.js';
 import {$,all,put,dec,icon,setup,toast,events,analyze,timeline,tab,closePanel,pressed,mobile} from './inspector.js';
@@ -161,11 +161,11 @@ function reset(capacity,yaw=0){
 }
 function seek(t){
  if(!Number.isFinite(t)||busy||!physics||rec.frames.length<2)return;
- if(clip)restoreSpeed();
+ if(clip)restorePlayback();
  stop();replay=Math.max(rec.frames[0].t,Math.min(t,rec.frames.at(-1).t));invalidate();
 }
 $('scrub').oninput=e=>seek(e.target.valueAsNumber);
-$('live').onclick=()=>{stop();replay=null;restoreSpeed()};
+$('live').onclick=()=>{stop();replay=null;restorePlayback()};
 events(seek,invalidate);
 $('compare').onclick=()=>{
  if(!previous||rec.frames.length<2){toast('Terminez une prise, réinitialisez et démarrez une seconde prise pour les comparer.');return}
@@ -196,16 +196,20 @@ $('reset').onclick=()=>reset();
 $('new-run').onclick=()=>{reset();refresh()};
 $('library').addEventListener('beforetoggle',e=>{if(e.newState==='open'&&physics)refresh()});
 
-function restoreSpeed(){
+function restorePlayback(){
  const owner=clip??game;
  if(owner?.originalSpeed!=null){
   speed=owner.originalSpeed;$('speed').value=String(speed).replace(/^0\./,'.');
   owner.originalSpeed=null;
  }
+ if(clip?.camera){
+  stage.restore(clip.camera);
+  $('view').value=clip.view;
+ }
  clip=null;
 }
 function endGame(){
- restoreSpeed();
+ restorePlayback();
  if(game){
   if(!game.done){
    stop();physics.release();trial=null;finished=true;
@@ -302,6 +306,16 @@ setupWalk({
   seek(peak?t:t-.5);
   clip={measurement,originalSpeed:speed,foot:peak?foot??measurement.peakFoot:null,
    start:replay,end:Math.min(rec.frames.at(-1).t,t+(peak ? .5 : 2.25))};
+  if(peak){
+   clip.camera=stage.camera;
+   clip.view=$('view').value;
+   const first=rec.at(clip.start),last=rec.at(clip.end);
+   clip.framing=footFraming(rec.frames.filter(f=>f.t>=first.t&&f.t<=last.t));
+   // Observer du côté de la semelle choisie, quelle que soit l’orientation initiale.
+   const i=9*clip.foot;
+   view('feet');
+   stage.yaw=Math.atan2(first.xmat[i+3],first.xmat[i])+(clip.foot===7 ? .94 : Math.PI-.94);
+  }
   speed=peak ? .25 : .5;
   $('speed').value=peak?'.25':'.5';
   canvas.focus({preventScroll:true});
@@ -500,12 +514,13 @@ function refresh(){
  const review=replay!==null,active=playing||!paused;
  document.body.classList.toggle('running',active);
  document.body.classList.toggle('replay',review);
+ $('scene').classList.toggle('feet',stage.feet);
  const status=failed?'Arrêt sur erreur':busy?'Chargement…':review?'Relecture':finished?'Essai terminé':paused?'En pause':'En cours';
  put('status',status);
  put('session',getup||trial||rec.walk||finished?rec.title:mode==='omni'?'Équilibre 360°':'Manipulation libre');
  $('challenge').disabled=$('walk').disabled=!physics||busy||!!game;
  $('release-walk').hidden=!rec.walk||review||!physics.push;
- showResult(clip?.measurement??f.measurement,clip);
+ showResult(f.measurement,clip,replay);
  gameUI(game,f,{paused,playing,review});
  const phase=f.fallen&&f.mode!=='omni'?'Chute détectée':f.decision||f.phase;
  const onset=trial?trial.delay/800:0;
@@ -596,7 +611,7 @@ function paintFrame(){
  const f=shown();if(!f)return;
  const grab=dragging()?{point:physics.worldPoint(physics.grab.body,physics.grab.local),target:physics.grab.target}:replay!==null||trial||pull?f.grab:null;
  const selected=grab?physics.grab?.body||f.grab?.body:pointer.selected;
- stage.render(f,{...layers,hover:pointer.hover,selected:clip?.foot??selected});
+ stage.render(f,{...layers,hover:pointer.hover,selected:clip?.foot??selected,framing:clip?.framing});
  const ref=compare&&replay!==null&&f.t>=previous.frames[0].t&&f.t<=previous.frames.at(-1).t+1e-9?previous.at(f.t):null;
  paintOverlay($('overlay'),stage,f,layers,rec.frames,grab,allowed()&&!layers.raw&&(!f.t||!!pointer.hover),ref);
  refresh();dirty=false;
