@@ -241,6 +241,16 @@ Un geste court commence aussi au premier intervalle, avant le contact. La suite 
 
 Le [test hors ligne](../scripts/verify-offline.mjs) donne à Chromium le seul document initial en mémoire, avec le réseau désactivé. Il exige zéro autre requête, ouvre la marche par le fragment `#marche=152/0/45/4000`, vérifie le glissement avec le banc Node et contrôle la pose après le ralenti. Il exécute aussi les 10 200 intégrations du scénario GetUp, les 4 000 de sa suite et le quart de tour du disque après vérification du curseur. Les règles propres au navigateur pour ouvrir un fichier local dépendent du poste.
 
+Pour reprendre ce contrôle avec les deux autres moteurs de Playwright, installer les navigateurs et leurs bibliothèques, puis lancer les commandes suivantes. Pour ces deux essais, le test fournit le seul document autorisé et coupe le réseau aussitôt après sa réception. Une coupure avant réception empêche même la navigation interceptée dans Firefox.
+
+```sh
+npx playwright install firefox webkit
+npm run test:offline -- --browser=firefox
+npm run test:offline -- --browser=webkit
+```
+
+Sous WebKit 26.0 en mode hors ligne simulé, la lecture d’un `Blob` en mémoire par `stream()` peut échouer avec `NotReadableError`. La construction transmet directement les octets compressés à `Response` pour alimenter `DecompressionStream`. Cette opération conserve les octets du modèle et la commande de marche. Ces essais sur ordinateur ne couvrent pas le matériel ni les politiques d’ouverture de fichiers de chaque téléphone.
+
 #### Essais du disque
 
 Les [fichiers importables](mujoco/enregistrement.md#conserver-un-geste-du-disque) conservent le premier intervalle de la demande. Dans la page de résultats, ouvrir **Gestes du disque**, puis **Essayer dans l’atelier** pour réutiliser le même délai. **Écart à l’écran** sélectionne les gestes dont le bilan ou la dérive diffère à la précision affichée entre Node et Chromium. Les résultats numériques avant arrondi restent dans l’archive.

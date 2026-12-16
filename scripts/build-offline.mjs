@@ -22,7 +22,9 @@ export async function resource(url){
  const el=document.getElementById(id);
  if(!el)throw Error('Ressource absente du fichier · '+id);
  const compressed=Uint8Array.from(atob(el.textContent),ch=>ch.charCodeAt(0));
- return new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip')));
+ // WebKit peut refuser la lecture d’un Blob quand le réseau est coupé.
+ const stream=new Response(compressed).body.pipeThrough(new DecompressionStream('gzip'));
+ return new Response(stream);
 }
 export async function mujoco(){
  const wasm=await resource('vendor/mujoco.wasm');

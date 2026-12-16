@@ -1,23 +1,33 @@
 // Fournir uniquement le document initial en mémoire. Les ressources suivantes
 // doivent provenir du document lui-même, sans serveur ni cache préexistant.
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
+import {parseArgs} from 'node:util';
+import {chromium,firefox,webkit} from 'playwright';
 import {offlinePath} from './build-offline.mjs';
 import {balanceLab,simulate} from './check-balance.mjs';
 import {SlipMeter} from './balance-slip.mjs';
 
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
- args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
+const {values:{browser:name}}=parseArgs({options:{browser:{type:'string',default:'chromium'}}});
+const engines={chromium,firefox,webkit};
+assert(Object.hasOwn(engines,name),'Choisir chromium, firefox ou webkit');
+const engine=engines[name];
+const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM_PATH||undefined,
+ args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']}:
+ {executablePath:engine.executablePath()});
 try{
- const page=await browser.newPage({viewport:{width:1056,height:738},offline:true});
+ const page=await browser.newPage({viewport:{width:1056,height:738},offline:engine===chromium});
  const documentURL='http://localhost/atelier.html';
  const errors=[],requests=[];
- page.setDefaultTimeout(120000);
+ page.setDefaultTimeout(engine===chromium?120000:300000);
  page.on('pageerror',e=>errors.push(e.message.slice(0,200)));
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))});
  page.on('request',r=>{if(!r.url().startsWith('data:'))requests.push(r.url().slice(0,160))});
- await page.route(documentURL,r=>r.fulfill({path:offlinePath,contentType:'text/html;charset=utf-8'}));
+ // Firefox refuse même la première navigation interceptée si la coupure
+ // précède la réponse. N’autoriser que ce document dès le début.
+ await page.route(/^https?:/,r=>r.request().url()===documentURL
+  ?r.fulfill({path:offlinePath,contentType:'text/html;charset=utf-8'}):r.abort());
  await page.goto(documentURL+'#marche=152/0/45/4000');
+ if(engine!==chromium)await page.context().setOffline(true);
  assert.equal(await page.evaluate(()=>navigator.onLine),false);
  await page.waitForSelector('#pad:enabled');
  assert(await page.evaluate(()=>document.fonts.check('14px Inter')&&
@@ -82,7 +92,7 @@ try{
  assert(Math.abs(disk.release-5)<1e-9);
  assert.deepEqual(errors,[]);
  assert.deepEqual(requests,[documentURL]);
- console.log(JSON.stringify({renderer:initial.renderer,externalRequests:requests.length-1,
+ console.log(JSON.stringify({browser:name,version:browser.version(),renderer:initial.renderer,externalRequests:requests.length-1,
   steps:m.steps,slideMM:m.peak,stop:m.stop,rise:rise.getup.ticks,continuation:continuation.getup.ticks,
   gestureSteps:disk.steps,gestureWait:disk.waitingTime,gestureStop:disk.stop}));
 }finally{await browser.close()}
