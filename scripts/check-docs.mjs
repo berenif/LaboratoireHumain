@@ -9,8 +9,24 @@ const read = f => fs.readFileSync(f, 'utf8').replaceAll('\r\n', '\n');
 const json = f => JSON.parse(read(f));
 const sha = b => createHash('sha256').update(b).digest('hex');
 const digest = s => /^[0-9a-f]{64}$/.test(s);
-const tracked = new Set(execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
-  {encoding:'utf8', maxBuffer:16e6}).split('\0').filter(f => f && fs.existsSync(f)));
+function sourceFiles() {
+  if (fs.existsSync('.git') || !fs.existsSync('SHA256SUMS')) {
+    return new Set(execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+      {encoding:'utf8', maxBuffer:16e6}).split('\0').filter(f => f && fs.existsSync(f)));
+  }
+  // Dans l’archive distribuée, limiter le contrôle aux fichiers livrés et vérifier leurs octets.
+  const files = new Set();
+  for (const line of read('SHA256SUMS').trimEnd().split('\n')) {
+    const hash = line.slice(0,64), file = line.slice(66);
+    assert(digest(hash) && line.slice(64,66)==='  ' && !/[\\:]/.test(file) &&
+      file.split('/').every(p=>p && p!=='.' && p!=='..'), 'Entrée SHA256SUMS invalide');
+    assert(!files.has(file), 'Doublon dans SHA256SUMS '+file);
+    assert.equal(sha(fs.readFileSync(file)), hash, 'Source modifiée '+file);
+    files.add(file);
+  }
+  return files;
+}
+const tracked = sourceFiles();
 const paths = new Set(['.']);
 for (const f of tracked) {
   paths.add(f);

@@ -4,7 +4,7 @@ Depuis la racine du dépôt. Les dossiers de sortie doivent être neufs. Garder 
 
 ## Accessible après installation
 
-Utiliser Node ≥ 22.13 et npm avec accès au registre ou un cache conforme au fichier de verrouillage. Le [contrôle documentaire](../scripts/check-docs.mjs) appelle `git ls-files` et requiert un clone avec Git accessible dans le terminal. Les commandes suivantes construisent le paquet et ne lancent aucune campagne.
+Utiliser Node ≥ 22.13 et npm avec accès au registre ou un cache conforme au fichier de verrouillage. Dans un clone, le [contrôle documentaire](../scripts/check-docs.mjs) appelle `git ls-files`. Dans `LaboratoireHumain-Sources.zip`, il vérifie les empreintes du fichier `SHA256SUMS` après extraction, sans Git. Pour modifier les sources, utiliser un clone ou lancer `git init` dans le dossier extrait avant de travailler. Les commandes suivantes construisent le paquet et ne lancent aucune campagne.
 
 ```sh
 npm ci
