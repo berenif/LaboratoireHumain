@@ -7,7 +7,15 @@ rust/crates/sim/data/recovery-contract-v1.json -text
 # The MuJoCo package and checkpoint readers verify bytes, also on Windows.
 web/mujoco/*.js text eol=lf
 web/mujoco/local-getup/*.js text eol=lf
+web/mujoco/*.html text eol=lf
+web/mujoco/*.css text eol=lf
+web/mujoco/*.svg text eol=lf
+web/mujoco/*.txt text eol=lf
+web/mujoco/*.geste.json text eol=lf
 scripts/*balance*.mjs text eol=lf
+scripts/check-pad.mjs text eol=lf
+scripts/pad-cases.mjs text eol=lf
+docs/evidence/balance-360.json text eol=lf
 tests/balance*.test.mjs text eol=lf
 package-lock.json text eol=lf
 scripts/reprise-*.mjs text eol=lf
