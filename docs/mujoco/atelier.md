@@ -50,6 +50,8 @@ La vue **Appuis** est aussi disponible dans le sélecteur de caméra. En direct,
 
 **Rejouer une mesure.** Dans **Réglages précis**, coller un identifiant du banc, par exemple `214/0/45/3480`. La direction vaut 214° par rapport au mannequin, l’orientation initiale est de 0°, la poussée de 45 N dure 3 480 intervalles à 800 Hz, soit 4,35 s. On peut aussi modifier les réglages séparément. La direction accepte quatre décimales. L’orientation vaut 0°, 37°, 90° ou 180° dans le monde. La durée va de 1,25 ms à 30 s, par pas de 1,25 ms. **Reprendre les réglages** dans le bilan ouvre la configuration de l’effort effectivement reçu, même après un lâcher anticipé. Les identifiants reproduisent les entrées, pas une trajectoire enregistrée.
 
+Pour rouvrir directement cet essai, ajouter `#marche=214/0/45/3480` à l’adresse de l’atelier avant de charger la page. Le lien ouvre le formulaire avec les valeurs indiquées. Vérifier la durée et choisir **Lancer l’essai**. Un identifiant invalide laisse le laboratoire à l’arrêt, sans ouvrir le formulaire.
+
 Pour essayer l’autre côté à durée et force identiques, choisir **Reprendre les réglages** puis **Miroir**. Le bouton échange par exemple 152° et 208° en gardant l’orientation initiale. Les directions 0° et 180° sont déjà symétriques.
 
 En manipulation libre, le compteur mesure aussi les poussées et les tractions. Changer de direction sans lâcher le disque garde le même bilan. Un nouvel effort en ouvre un autre. Le bilan de l’effort précédent reste lisible dans les images conservées. Seul l’essai guidé donne le verdict de marche continue, qui demande un axe de progression fixe.

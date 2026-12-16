@@ -17,7 +17,7 @@ try{
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))});
  page.on('request',r=>{if(!r.url().startsWith('data:'))requests.push(r.url().slice(0,160))});
  await page.route(documentURL,r=>r.fulfill({path:offlinePath,contentType:'text/html;charset=utf-8'}));
- await page.goto(documentURL);
+ await page.goto(documentURL+'#marche=152/0/45/4000');
  assert.equal(await page.evaluate(()=>navigator.onLine),false);
  await page.waitForSelector('#pad:enabled');
  assert(await page.evaluate(()=>document.fonts.check('14px Inter')&&
@@ -26,9 +26,10 @@ try{
  const state=()=>page.evaluate(()=>window.__lhMujoco.state);
  const initial=await state();
  assert(initial.paused&&initial.steps===0);
- await page.click('#walk');
- await page.fill('#walk-angle','152');
- await page.check('[name=newtons][value="45"]');
+ assert(await page.isVisible('#walk-setup'));
+ assert.equal(await page.inputValue('#walk-id'),'152/0/45/4000');
+ assert.equal(await page.inputValue('#walk-angle'),'152');
+ assert(await page.isChecked('[name=newtons][value="45"]'));
  await page.click('#walk-start');
  await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.complete);
  const end=await state(),m=end.measurement;

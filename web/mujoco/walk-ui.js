@@ -139,6 +139,12 @@ export function setupWalk({open,start,release,report,review,retry}){
  for(const [id,foot] of [['review-left',10],['review-right',7]]){
   $(id).onclick=()=>{$('balance-report').close();review('peakTime',foot)};
  }
+ // Un lien peut préremplir le formulaire. Seule sa validation par
+ // l'utilisateur réinitialise la simulation et applique l'effort.
+ return value=>{
+  const job=value&&parseWalkId(value);
+  if(job)configure(job);
+ };
 }
 
 function headline(m){
