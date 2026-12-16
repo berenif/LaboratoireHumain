@@ -106,7 +106,7 @@ Les deux versions réussissent les 24 marches et arrêts. Les trois répétition
 | `168/0/35/16000` | 14,68 → 13,95 mm | 11,17 → 11,82 mm | 9,29 → 16,61 cm | 1,070 → 1,349 s |
 | `192/0/35/16000` | 13,05 → 12,20 mm | 10,78 → 11,87 mm | 9,59 → 15,66 cm | 0,998 → 1,325 s |
 
-#### Quatre paires à revoir sur la grille
+#### Six paires à revoir sur la grille
 
 Le [lecteur de traces](reproduction.md#revoir-les-contacts-à-800-hz) retrouve les deux versions à chaque intervalle. Les identifiants ci-dessous s’ouvrent aussi dans l’atelier avec **M → Réglages précis**. La seconde valeur de chaque comparaison correspond à la nouvelle commande.
 
@@ -116,6 +116,8 @@ Le [lecteur de traces](reproduction.md#revoir-les-contacts-à-800-hz) retrouve l
 | `118/0/45/4000` | Le plus grand pic révisé vaut 31,00 mm contre 33,00 mm. La vitesse au toucher (955 mm/s) et les 100 premières ms sous charge (13,75 mm) restent identiques. La différence apparaît plus tard sur l’appui gauche. |
 | `327/0/45/4000` | La plus forte hausse vaut 1,70 mm (+8,81 %). Elle concerne le pied gauche dans la première demi-seconde. Le droit touche pendant ce transfert. Son trajet sur les 100 premières ms chargées double, de 3,01 à 6,08 mm. Les deux cumuls augmentent. La poussée de 20 s donne le même pic. |
 | `236/0/35/16000` | Le pic baisse de 13,61 à 12,03 mm mais le cumul des deux pieds augmente de 489,17 à 498,35 mm. Entre 250 ms avant le lâcher et 750 ms après, le trajet passe de 9,30 à 23,72 mm. À la coupure, la charge est passée de deux pieds au seul pied droit. Le temps de retour au calme passe de 1,11 à 1,36 s. |
+| `156/0/45/4000` | La dérive maximale de la grille révisée atteint 33,28 mm contre 38,23 mm sur la même entrée. La semelle gauche touche à 813 au lieu de 908 mm/s. Le trajet en début d’appui baisse de 9,28 à 8,08 mm, puis de 26,20 à 21,43 mm sur le reste de l’appui. |
+| `107/0/45/4000` | Le dernier décollage passe de 1,23375 à 1,24625 s, le plus tardif de la grille révisée. L’excursion passe de 16,27 à 16,13 cm. Le trajet des deux pieds autour du lâcher reste voisin de 7 mm. |
 
 Sur les 720 couples de poussées de 5 et 20 s, les deux durées donnent les mêmes pas confirmés, les mêmes débuts de charge et les mêmes appuis terminés avant la première coupure. Ce contrôle couvre 10 855 pas confirmés sur la version révisée. Le choix du freinage reste lié à la disparition effective de la force.
 
@@ -132,6 +134,21 @@ Les demi-degrés, l’orientation initiale et les instants de coupure de cette r
 | `162.5/90/35/3794` | La révision donne son décollage le plus tardif à 1,219 s contre 0,945 s sur la même entrée. Le retour au calme avance de 1,713 à 1,631 s. Le trajet autour du lâcher baisse de 44,00 à 40,91 mm. |
 
 À 160,5°, la première réception gauche s’améliore. La vitesse baisse de 407 à 376 mm/s et le glissement initial de 6,32 à 5,10 mm. Le cumul des deux pieds sur tout l’essai baisse aussi, de 200,30 à 198,90 mm. Le problème apparaît plus tard. De 250 ms avant le lâcher à 750 ms après, les deux pieds parcourent 42,59 mm contre 25,95 mm. Le gauche repasse au-dessus de 30 N après 279 ms. La charge retombe sous le seuil pendant deux intervalles puis remonte après 404 ms. La même fenêtre de 0,5 s inclut ces deux reprises.
+
+#### Six paires à revoir sur la réserve longue
+
+Les 180 couples en miroir reçoivent les mêmes intensités pendant les mêmes durées. Pour chaque version, 173 couples commencent par des pieds opposés. L’écart absolu médian entre les pics d’un couple passe de 1,355 à 1,364 mm, le plus grand de 10,325 à 6,698 mm. Sur la révision, ce dernier correspond à `142.6544/0/40/12929` et `217.3456/0/40/12929`.
+
+| Entrée | Ce que montre le contact |
+|---|---|
+| `155.7006/0/45/13509` | Le pic le plus élevé de la référence passe de 39,37 à 27,07 mm (−31,24 %). La semelle gauche touche à 789 au lieu de 917 mm/s. Le trajet sur les 100 premières ms chargées passe de 9,41 à 7,63 mm. La dérive maximale passe de 42,66 à 31,08 mm. Le cumul des deux pieds diminue de 117,30 mm sur 65 pas. |
+| `204.2994/0/45/13509` | Dans la direction miroir, le pic passe de 29,22 à 24,64 mm. La nouvelle commande fait un pas de plus. Le dernier décollage passe de 0,9675 à 1,255 s, le plus tardif de la réserve longue. |
+| `116.0879/90/45/14405` | Le pic le plus élevé de la révision vaut 30,53 mm contre 31,00 mm sur le pied gauche. L’excursion passe de 6,27 à 18,34 cm et le délai de retour au calme de 1,12 à 1,68 s. |
+| `202.0292/0/35/13815` | La plus forte hausse en distance vaut 3,42 mm (+24,32 %). Le pic passe de 14,07 à 17,49 mm. Le cumul des deux pieds baisse de 625,14 à 568,05 mm. Le retour au calme passe de 1,01 à 1,92 s. |
+| `298.5721/37/35/15784` | La plus forte hausse en proportion vaut 25,55 % (+2,63 mm). Le pic du pied droit passe de 10,29 à 12,92 mm. La nouvelle fenêtre commence 148,75 ms avant le lâcher. Le cumul des deux pieds augmente de 350,43 à 364,00 mm. |
+| `61.4279/37/35/15784` | Dans la direction miroir, le pic baisse de 16,87 à 15,93 mm mais le cumul augmente de 357,46 à 371,79 mm. Les deux orientations terminent en 55 pas au lieu de 56. |
+
+À 202,0292°, le maximum de la référence se situe sur le pied gauche dans la première demi-seconde de poussée. Celui de la révision survient au freinage sur le pied droit. Dans le rapport, sélectionner cet essai puis **Appuis à 800 Hz → Droit → Pic révisé**. De 5 ms avant la coupure à 495 ms après, la semelle droite parcourt 1,80 mm sur l’appui en cours, puis 15,69 mm au total pendant les deux reprises de charge à 271,25 et 397,5 ms. Entre les deux reprises, la charge repasse sous 30 N pendant trois intervalles de 1,25 ms. Le calcul conserve les trajets à travers ces interruptions et le lâcher. La dérive après lâcher atteint 17,44 mm contre 3,38 mm.
 
 #### Première révision de la réception
 

@@ -15,11 +15,14 @@ L’archive `LaboratoireHumain-Mesures.zip` accompagne cette révision. Les chem
 | [`balance-360.json`](balance-360.json) | `0c00c55b3489653715a73e2547495fcedf8ba3c506dc1d603439dcfe573578be` |
 | `runs/appuis.json` | `d56561cf1a6ef281b90828e62f550af25fb06e6d27699f1162ae1fc4805eee1b` |
 | `runs/transferts.json` | `5ac55e7b4f259845000c2eaeb5477b5c03120f1c5eaf4e99e8fc26a72a5d9de3` |
+| `runs/traces-completes.jsonl` | `36e7ae24bebad82a691eaad57f0fdbf39901701765d1721a2f5818aa30df487a` |
 | [`gestures/bilan.json`](gestes-disque.json) | `35b6c700f024551de01ffbd2453db913b21bb9a8c1da554012789ca97076b297` |
 
 Le dossier `initial` donne les révisions, les empreintes de départ et deux fichiers vides, `original-status` et `original-diff`. La comparaison oppose la tête initiale `78f37a6` dans `ref` à la commande figée à `0e60fc9` dans `candidate`. Les 24 entrées de `development.cases` ont la même empreinte que `development-inputs.jsonl` ci-dessous. Les sélections réservées portent le numéro 0. Elles ont été fixées avant réglage et leurs résultats ouverts après la grille.
 
 Pour retrouver une paire, prendre le même numéro de ligne dans le fichier d’entrées et dans les fichiers `.out` et `.slip` des deux versions. Par exemple, chercher le même identifiant dans `ref/grid.out`, `ref/grid.slip`, `candidate/grid.out` et `candidate/grid.slip`. Le [protocole de contrôle](../reproduction.md#vérifier-les-journaux-complets) précise le rôle des synthèses et des répétitions. Les `.trace-index` signent les CSV décompressés des appuis sélectionnés.
+
+Pour les [six directions de réglage](../status.md#réception-sur-les-six-directions-de-réglage), les [six diagnostics de grille](../status.md#six-paires-à-revoir-sur-la-grille), les [cinq poussées courtes](../status.md#cinq-paires-à-revoir-sur-la-réserve-courte) et les [six poussées longues](../status.md#six-paires-à-revoir-sur-la-réserve-longue), `check-traces.py` reconstitue `runs/traces-completes.jsonl` à partir des 46 CSV. Les positions en temps sont en intervalles de 1,25 ms. Le champ `offset` des CSV prend la valeur zéro au premier intervalle sans poussée.
 
 Dans le [rapport de campagne](balance-360.json), chercher `series.grid`, `series.reserve` ou `series.long`, puis `reference.sha256` et `candidate.sha256`. Le champ `physics` signe le fichier `.out` et `contact` le fichier `.slip`. Les listes `refused` recensent les refus, `worst` les dix plus fortes hausses et `mostAddedTravel` les cumuls à revoir. Les empreintes de la série de réglage sont sous `repeats`.
 
