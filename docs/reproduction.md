@@ -113,6 +113,18 @@ node scripts/verify-balance-evidence.mjs --data="$data" --reference=../avant > "
 
 Pour contrôler un rapport existant, remplacer la redirection par `--check="$data/rapport.json"`. Pour une nouvelle série indépendante, passer le même `--round` au générateur, au banc et au lecteur. Le numéro concerne uniquement `reserve` et `long`. Les enregistrements refusés restent dans leurs fichiers d’origine.
 
+#### Revoir les contacts à 800 Hz
+
+Le [lecteur de traces](../scripts/trace-balance.mjs) relance uniquement les identifiants demandés avec le banc de la construction désignée. Il vérifie les sources, puis exige l’égalité du résultat physique entier et de la mesure de glissement avant d’écrire le CSV compressé. Il refuse d’écraser un CSV existant. Les empreintes portent sur le CSV décompressé, avec séparateur virgule, point décimal, UTF-8 et LF.
+
+```sh
+ids="152/0/45/4000 208/0/45/4000 24/0/45/4000 336/0/45/4000 168/0/35/16000 192/0/35/16000"
+node scripts/trace-balance.mjs --build=../avant --records="$data/ref/dev1" $ids > "$data/ref/dev1.trace-index"
+node scripts/trace-balance.mjs --build=. --records="$data/candidate/dev1" $ids > "$data/candidate/dev1.trace-index"
+```
+
+Dans `dev1.traces`, `tick` compte les intervalles depuis la poussée et `offset` depuis le lâcher. Une valeur de −200 désigne le début des 250 ms qui précèdent le lâcher. Chaque ligne associe la charge résolue à la pose actualisée en fin d’intervalle. Positions et gardes sont en m, vitesses du centre de masse en m/s et forces en N. `saturated` compte les moteurs en butée et `retried` indique un retour à la consigne initiale. Les suffixes 7 et 10 désignent respectivement les pieds droit et gauche. `cop_x` donne l’abscisse locale du contact moyen en mm et `approach` la vitesse tangentielle avant le contact en mm/s. `mm`, `dx`, `dy` donnent la distance et les composantes signées sous charge en mm, `window` le cumul glissant dès que 400 intervalles sont disponibles. Pour une autre série, remplacer `dev1` par son nom et choisir ses identifiants.
+
 #### Vérifier le freinage à deux angles
 
 Ces huit essais reprennent les [comparaisons de force et de durée](status.md#contrôle-des-directions-intermédiaires). Avec les sources `b9745a2`, les quatre arrêts à 35 N passent. À 45 N, le dernier pas est tardif à 24° et la dérive dépasse 5 cm à 152°, pour les deux durées. Les huit arrêts passent avec la commande révisée. Les durées sont en secondes et les distances en mètres. Pour refaire les quatre séries complètes sur une révision antérieure au banc de freinage, remplacer `[24, 152]` par `Array.from({length:360}, (_, i) => i)` puis comparer les [empreintes par série](evidence/README.md#marche-dans-360-directions).
