@@ -20,21 +20,34 @@ export function boundaryRows(before){
 }
 
 const input=({id,job,assist})=>({id,job,assist});
+// L’empreinte de l’exécution sans observateur porte sur la sortie du
+// simulateur. L’entrée reste jointe à chaque ligne pour son appariement.
+export function guardRecord(trial,observed,plain){
+ const {movement,...result}=observed;
+ assert.deepEqual(result,plain,'Observation intrusive · '+trial.id);
+ return {...input(trial),...result,movement,observerOffSHA256:sha(JSON.stringify(plain))};
+}
+
+export function verifyGuardRecord(record,trial){
+ assert.deepEqual(input(record),input(trial));
+ const {movement,observerOffSHA256,id,job,assist,...result}=record;
+ assert.equal(sha(JSON.stringify(result)),observerOffSHA256,'Observation intrusive · '+id);
+ assert(movement.complete&&movement.behaviour.force.continuous&&movement.behaviour.force.maxErrorN===0);
+}
+
 function analyze(before,after,tests){
  const selected=boundaryRows(before);
  assert.equal(tests.length,selected.length);
  const pairs=selected.map(({id,job},i)=>{
   const a=after.rows.find(t=>!t.assist&&t.id===id);
   const b=tests[i];
-  assert.deepEqual(input(b),{id,job,assist:false});
-  assert.deepEqual(input(a),input(b));
-  const {movement:m,observerOffSHA256,id:key,...result}=b;
-  assert.equal(sha(JSON.stringify(result)),observerOffSHA256,'Observation intrusive · '+key);
-  assert(m.complete&&m.behaviour.force.continuous&&m.behaviour.force.maxErrorN===0);
+  assert.deepEqual(input(a),{id,job,assist:false});
+  verifyGuardRecord(b,a);
+  const m=b.movement;
   assert.deepEqual(m.behaviour.force,a.movement.behaviour.force);
   const old=a.movement.turns[0],turn=m.turns[0];
   for(const field of ['tick','estimatedLandingS','loadsN','velocityMS','captureErrorM','requestedN'])
-   assert.deepEqual(turn[field],old[field],key+' · '+field);
+   assert.deepEqual(turn[field],old[field],id+' · '+field);
   return {a,b};
  });
  const standard=pairs.map(p=>p.a);
@@ -47,7 +60,13 @@ function analyze(before,after,tests){
 }
 
 export function verifyGuard(before,after,report){
- assert.equal(report.revision,after.report.revision);
+ // Le script d’analyse peut être publié après le contrôleur. Vérifier
+ // sa révision séparément et exiger la même construction physique.
+ assert.match(report.revision,/^[0-9a-f]{40}$/);
+ assert.equal(report.controllerRevision,after.report.revision);
+ assert.equal(report.node,after.report.node);
+ assert.equal(report.platform,after.report.platform);
+ assert.equal(report.arch,after.report.arch);
  assert.equal(report.guardS,landingGuard);
  assert.equal(report.alternativeS,extra);
  assert.equal(report.standardSHA256,after.report.records.sha256);
@@ -74,14 +93,14 @@ if(fileURLToPath(import.meta.url)===process.argv[1]){
    constructor(p,options){super(p,{...options,recoveryGuardS:extra})}
   }
   const test={...lab,Controller:Buffered};
-  const results=jobs.map(({id,job,assist})=>{
+  const results=jobs.map(trial=>{
    const opts={adaptiveRecovery:true,trajectory:true};
-   const {movement,...result}=measureGesture(test,job,assist,{...opts,diagnostics:true});
-   const off=measureGesture(test,job,assist,opts);
-   assert.deepEqual(off,result);
-   return {id,...result,movement,observerOffSHA256:sha(JSON.stringify(off))};
+   const observed=measureGesture(test,trial.job,trial.assist,{...opts,diagnostics:true});
+   const off=measureGesture(test,trial.job,trial.assist,opts);
+   return guardRecord(trial,observed,off);
   });
-  const report={...metadata,guardS:landingGuard,alternativeS:extra,standardSHA256:after.report.records.sha256,
+  const report={...metadata,controllerRevision:after.report.revision,
+   guardS:landingGuard,alternativeS:extra,standardSHA256:after.report.records.sha256,
    results,resultsSHA256:fingerprint(results),comparison:analyze(before,after,results)};
   verifyGuard(before,after,report);
   writeFileSync(file,JSON.stringify(report,null,2)+'\n',{flag:'wx'});

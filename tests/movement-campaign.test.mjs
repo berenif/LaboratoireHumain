@@ -5,8 +5,22 @@ import {pushVector} from '../web/dist/push-pad.js';
 import {fingerprint,gestureJobs} from '../scripts/movement-report.mjs';
 import {pairedMetrics,response} from '../scripts/compare-movement.mjs';
 import {fixedDynamics,pairedStops} from '../scripts/compare-movement-stops.mjs';
+import {guardRecord,verifyGuardRecord} from '../scripts/check-landing-guard.mjs';
 import {replay} from '../scripts/render-movement.mjs';
 import {PadGesture} from '../web/dist/walk-trial.js';
+
+test('La comparaison des marges conserve l’entrée et signe la sortie sans observateur après relecture',()=>{
+ const trial={...gestureJobs('highlights')[0],assist:false};
+ const plain={ok:true,trajectorySHA256:'a'.repeat(64),measurement:{progress:undefined,fall:false}};
+ const observed={...plain,movement:{complete:true,behaviour:{force:{continuous:true,maxErrorN:0}}}};
+ const record=JSON.parse(JSON.stringify(guardRecord(trial,observed,plain)));
+ verifyGuardRecord(record,trial);
+ assert.deepEqual(record.job,trial.job);
+ assert.throws(()=>verifyGuardRecord({...record,job:undefined},trial));
+ assert.throws(()=>verifyGuardRecord({...record,assist:true},trial));
+ assert.throws(()=>verifyGuardRecord({...record,ok:false},trial));
+ assert.throws(()=>guardRecord(trial,observed,{...plain,trajectorySHA256:'b'.repeat(64)}));
+});
 
 test('La grille réservée couvre les 97 délais par direction et intensité, avec huit recoupements explicites',()=>{
  const jobs=gestureJobs('validation');
