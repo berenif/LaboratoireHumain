@@ -110,6 +110,14 @@ Sur les séries complètes, examiner séparément les pas à 15° ou moins de l�
 
 Les efforts libres n’ont pas d’axe de marche imposé. Le [bilan des reprises](atelier.md) compare l’arrêt et les mesures des deux pieds. Les N·s de poussée reçue additionnent la norme de la force au torse multipliée par 1,25 ms à chaque intervalle. Les demi-tours ne s’annulent donc pas. Cette grandeur est distincte de l’impulsion normale mesurée sous les pieds. L’attente compte tous les intervalles avec demande et sans force, y compris avant le premier départ. Si l’aide interrompt la force, les fenêtres de glissement continuent. Le lâcher final du disque déclenche les quatre secondes d’observation.
 
+Le [départ du geste](enregistrement.md#conserver-un-geste-du-disque) fixe le premier intervalle de demande. Le compteur ouvre ses fenêtres à la première poussée **reçue**. La préparation avant le geste et les éventuelles attentes avant cette poussée sont donc deux délais différents. Un geste entièrement retenu par l’aide ne donne ni pas attribuables à la poussée ni verdict d’arrêt. L’atelier conserve la demande pour la rejouer.
+
+### Comparer un bilan du navigateur au banc
+
+L’identifiant de marche ou le fichier du disque fixe l’entrée de l’essai. Vérifier le départ, la durée de la demande et la coupure avant de comparer les valeurs. Lire d’abord la présence d’une chute, le recours à GetUp, les pas, l’arrêt et le pied du pic. Les décimales affichées ne servent jamais à décider du respect d’un seuil.
+
+La dispersion entre répétitions se mesure avec la **même** version du moteur JavaScript. Avec les mêmes fichiers MuJoCo, deux moteurs peuvent calculer une fonction trigonométrique avec un écart sur le dernier chiffre. Dans la [relecture du disque](../reproduction.md#essais-du-disque), la quatrième entrée de `basic` sans aide donne un premier écart de commande à l’intervalle 305. Les deux calculs signalent la chute. Sur le mouvement complet, le pic s’affiche à 156,45 mm dans les deux cas. Le cumul des semelles atteint 665,2 mm avec Node et 665,1 mm avec Chromium. Un contact ultérieur peut amplifier un tel écart.
+
 ## Mesures et contrôles R29
 
 Le [dictionnaire des 98 colonnes](../experiments/r29-metriques.md) précise les intervalles de vol, la vitesse tangentielle aux points chargés, la séparation entre travail positif et négatif, les résidus d’impulsion et le coût de calcul. La [relecture cinématique](../experiments/r29-relecture.md) utilise les positions des deux semelles et les normales physiques. Une phase « Double appui » ne qualifie aucun contact à elle seule. Une marge DCM mesurée sur la position courante et la marge de pression [prévue à 100 ms](r29.md) peuvent avoir des signes opposés. Les temps d’appui au seuil de 3 N et les temps de séparation à moins de 1 N avec garde positive sont des observables distinctes.

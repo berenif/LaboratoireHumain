@@ -243,6 +243,10 @@ Le [test hors ligne](../scripts/verify-offline.mjs) donne à Chromium le seul do
 
 #### Essais du disque
 
+Les [fichiers importables](mujoco/enregistrement.md#conserver-un-geste-du-disque) conservent le premier intervalle de la demande. Dans la page de résultats, ouvrir **Gestes du disque**, puis **Essayer dans l’atelier** pour réutiliser le même délai. **Écart à l’écran** sélectionne les gestes dont le bilan ou la dérive diffère à la précision affichée entre Node et Chromium. Les résultats numériques avant arrondi restent dans l’archive.
+
+Pour examiner le premier intervalle où les deux calculs diffèrent, ouvrir `atelier/precision.json` dans les mesures. Le script `atelier/tests/precision.mjs` fournit les mêmes commandes aux mêmes modules sous Node et Chromium. Il vérifie d’abord la mesure Node contre celle de la campagne. Il compare ensuite les empreintes des commandes motrices, positions, vitesses, accélérations et forces extérieures de chaque intervalle. Une deuxième intégration indépendante jusqu’à la première différence conserve les premiers nombres qui divergent et les appels mathématiques correspondants. L’essai `basic-4/direct` illustre cette [précaution de lecture](mujoco/mesures.md#comparer-un-bilan-du-navigateur-au-banc).
+
 Le [banc du disque](../scripts/check-pad.mjs) applique les mêmes gestes avec ou sans assistance. La série `basic` comprend 25 gestes, dont les départs avant contact, les changements de direction après 105 ms, les arcs et les petites impulsions. La série `turns` ajoute 39 virages à différents moments du pas. Les angles du geste sont en degrés dans le plan de la vue, l’azimut de la caméra est en radians. Les champs `applied`, `onTarget` et les transitions de force sont exprimés en pas de 1/800 s depuis le geste. Il faut atteindre le cap final pendant au moins 100 ms au total et réussir l’arrêt sans chute, relevage ni refus du solveur. Un seul échec suffit à renvoyer le code 1. Les journaux gardent les échecs. L’assistance change la poussée réellement reçue. Aucune de ces séries ne compte dans la validation à force imposée.
 
 ```sh
