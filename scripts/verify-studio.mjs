@@ -299,7 +299,7 @@ async function exercise(page,url,run) {
   await check('analyse');
   if (detailed) await photo('analyse');
   await page.selectOption('#field','margin');
-  await click('#analysis details:first-of-type summary');
+  await click('#analysis details:has(#torques) > summary');
   await page.waitForSelector('#torques:not(:empty)');
   await check('couples');
   if (mobile) await close(); else await open('setup');
