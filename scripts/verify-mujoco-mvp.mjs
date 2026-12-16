@@ -17,10 +17,16 @@ try{
  await page.locator('#pause').click();await page.waitForFunction(()=>window.__lhMujoco.state.time>.4);assert((await state()).contacts>0);report.checks.push('real gravity integration and ground contacts');
  await page.locator('#pause').click();const frozen=await state();await page.waitForTimeout(120);assert.equal((await state()).steps,frozen.steps);report.checks.push('pause stops integration');
  await page.locator('#reset').click();assert.deepEqual((await state()).qpos,initial.qpos);
- await page.locator('#pause').click();
+ // Cibler la main sur une image à jour. Si la chute commence avant la
+ // sélection, elle peut être sortie de la cible à la livraison du clic.
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
  const box=await page.locator('#simulation').boundingBox();const hand=(await state()).screen.find(p=>p.name==='left_hand');
  await page.mouse.move(box.x+hand.x,box.y+hand.y);await page.mouse.down();assert.equal((await state()).grab,null,'selection alone applies no force');
+ await page.keyboard.press('Space');
+ await page.waitForFunction(()=>window.__lhMujoco.state.time>0);
+ assert.equal((await state()).grab,null,'a running selection is still force-free');
  await page.mouse.move(box.x+hand.x+75,box.y+hand.y-55,{steps:4});
+ assert.equal((await state()).grab?.body,16,'the pointer remains on the selected hand');
  await page.waitForFunction(()=>window.__lhMujoco.state.force>0);
  const pulled=await state();assert.equal(pulled.grab?.body,16,'drag picks the left hand');assert(pulled.force>0&&pulled.force<=180.0001);assert(pulled.qvel.some(x=>Math.abs(x)>.1));await page.screenshot({path:output+'/mujoco-pull.png'});
  await page.mouse.up();assert.equal((await state()).grab,null);assert.equal((await state()).force,0);report.checks.push('pointer pick, bounded spring traction, body response, release');report.pull={body:pulled.grab.body,forceN:pulled.force,time:pulled.time};
