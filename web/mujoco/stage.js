@@ -301,7 +301,7 @@ function backdrop(stage,grid){
   if(layer.width!==canvas.width||layer.height!==canvas.height){
     layer.width=canvas.width;layer.height=canvas.height;
   }
-  const ctx=layer.getContext('2d');
+  const ctx=stage.floorContext;
   ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
   ctx.globalAlpha=1;
   const grad=ctx.createLinearGradient(0,0,0,h);
@@ -405,6 +405,12 @@ export class Stage {
       console.warn('WebGL indisponible, projection des capsules en 2D.',error);
       this.rig=null;
     }
+    // The camera follows the walker, so the floor is repainted every frame.
+    // Avoid sending hundreds of short grid strokes through a software GPU.
+    // Keep hardware acceleration for the figure and the main canvas.
+    const gl=this.rig?.gl,info=gl?.getExtension('WEBGL_debug_renderer_info');
+    const software=!!info&&/swiftshader|llvmpipe|softpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+    this.floorContext=this.floor.getContext('2d',{willReadFrequently:software});
     this.reset();
   }
   get camera(){return {yaw:this.yaw,pitch:this.pitch,zoom:this.zoom,pan:[...this.shift]};}
