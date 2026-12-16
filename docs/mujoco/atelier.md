@@ -56,6 +56,8 @@ En manipulation libre, le compteur mesure aussi les poussées et les tractions. 
 
 Après un lâcher, ouvrir ce bilan et choisir **Revoir le geste du disque**. Le bouton bleu suit la demande. Le point vert sur sa couronne indique la direction réellement appliquée, et la valeur sous le disque donne la force en newtons. Si la poussée s’interrompt pour reprendre appui, le bouton devient blanc. Tourner la caméra recale les deux directions. Le passage commence au premier effort et va jusqu’à 2,25 s après le lâcher si les images sont disponibles. La lecture laisse le monde physique en pause.
 
+Pour essayer les deux réglages du disque, ouvrir **Refaire le geste** dans le dernier bilan, puis choisir **Avec aide** ou **Sans aide**. Le laboratoire réinitialise le mannequin, le laisse prendre appui pendant 2 s et lui soumet la même demande à chaque intervalle de 1,25 ms. Le geste conserve sa direction dans le monde même si la caméra a tourné. Il comprend les demandes pendant les pauses de l’assistance. **Lâcher** permet de le raccourcir. Après 4 s d’observation, ouvrir le bilan et essayer l’autre réglage. Les deux nouveaux essais partent de la même station. Le geste libre d’origine a pu commencer dans une autre posture.
+
 Dans **Analyse**, choisir **Force extérieure**. Si la prise contient un geste du disque, le tracé bleu donne l’intensité demandée et le vert l’intensité appliquée. Les deux courbes se recouvrent quand les intensités coïncident.
 
 Dans le bilan, **Comparer les appuis** montre les deux pieds côte à côte. Revoir le pic du pied gauche ou droit avec **G** ou **D**. Un pic faible peut s’accompagner d’un grand cumul sur plusieurs pas. Examiner aussi la durée en charge et l’impulsion pour repérer un transfert du poids vers l’autre jambe.

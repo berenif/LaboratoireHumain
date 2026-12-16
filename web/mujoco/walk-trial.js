@@ -55,3 +55,52 @@ export class WalkTrial {
   this.cut=p.steps-this.start;
  }
 }
+
+// Conserver les changements de consigne aux intervalles physiques où le
+// disque les lit. Ni les images de la caméra ni la force filtrée ne peuvent
+// restituer le geste d'origine pendant une interruption de la poussée.
+export class PadGesture {
+ changes=[];
+ ticks=0;
+ sample(force){
+  const prev=this.changes.at(-1)?.force;
+  if(!prev||prev[0]!==force[0]||prev[1]!==force[1])
+   this.changes.push({tick:this.ticks,force:force.slice()});
+  this.ticks++;
+ }
+}
+
+// Refaire le geste sur un corps au repos. Les deux réglages passent par
+// le disque ordinaire et le même contrôleur, dans une simulation neuve.
+export class GestureTrial {
+ constructor(p,gesture,assist){
+  if(!gesture.ticks)throw Error('Geste vide');
+  this.start=p.steps;
+  this.gesture=gesture;
+  this.assist=assist;
+  this.next=0;
+  this.cut=settle+gesture.ticks;
+  this.title=assist?'Disque · avec assistance':'Disque · sans assistance';
+ }
+ get end(){return this.cut+4*hz}
+ get schedule(){
+  return [[0,'Mise en charge','Départ de face, sans effort'],[2,'Geste du disque',this.title],
+   [this.cut/hz,'Lâcher','Mesure du freinage pendant 4 s'],[this.end/hz,'Bilan','Fin de l’observation']];
+ }
+ prepare(p,drive){
+  const n=p.steps-this.start;
+  const command=this.gesture.changes[this.next];
+  if(n===this.cut)this.release(p,drive);
+  else if(n<this.cut&&command?.tick===n-settle){
+   drive.set(command.force,this.assist);
+   this.next++;
+  }
+  return n+1===this.end;
+ }
+ release(p,drive){
+  if(!drive.active)return;
+  drive.set(null);
+  p.push=null;
+  this.cut=p.steps-this.start;
+ }
+}

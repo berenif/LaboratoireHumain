@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {attachPad,PadDrive,pushVector} from '../web/dist/push-pad.js';
+import {PadGesture,GestureTrial} from '../web/dist/walk-trial.js';
 
 const near=(x,y)=>assert(Math.abs(x-y)<1e-10,x+' au lieu de '+y);
 test('Disque de poussée horizontal, relatif à la caméra et limité à 45 N',()=>{
@@ -130,6 +131,49 @@ function simulation(){
  }
  return {drive,loads,p,advance};
 }
+
+test('Refaire un geste conserve la demande à chaque intervalle, même pendant une reprise d’appui',()=>{
+ const gesture=new PadGesture();
+ const f=[35,0,0];
+ for(let i=0;i<480;i++){
+  if(i===80)f[0]=-35;
+  if(i===104)f[1]=2;
+  gesture.sample(f);
+ }
+ f[0]=0;
+ assert.deepEqual(gesture.changes,[
+  {tick:0,force:[35,0,0]},{tick:80,force:[-35,0,0]},{tick:104,force:[-35,2,0]},
+ ]);
+ const repeat=(assist,cut=gesture.ticks)=>{
+  const {drive,p,advance}=simulation();
+  p.steps=124;
+  const trial=new GestureTrial(p,gesture,assist),samples=[],applied=[];
+  for(let i=0;i<1600+cut+3200;i++,p.steps++){
+   if(i===1600+cut&&cut<gesture.ticks)trial.release(p,drive);
+   const end=trial.prepare(p,drive);
+   const push=advance(1);
+   if(i>=1600&&i<1600+cut){
+    samples.push(drive.target.slice());
+    applied.push(push?.force??null);
+   }else assert(!drive.active&&!push);
+   assert.equal(end,i===1600+cut+3200-1);
+  }
+  assert.equal(trial.end,1600+cut+3200);
+  assert.equal(trial.schedule[2][0],2+cut/800);
+  return {samples,applied};
+ };
+ const direct=repeat(false),helped=repeat(true);
+ assert.deepEqual(direct.samples,direct.applied);
+ assert.deepEqual(helped.samples,direct.samples);
+ assert.deepEqual(helped.applied[79],[35,0,0]);
+ assert.equal(helped.applied[80],null);
+ assert.deepEqual(helped.applied.at(-1),[-35,2,0]);
+ // Le lâcher pendant la pause doit couper aussi les commandes futures.
+ const stop=repeat(true,90);
+ assert.deepEqual(stop.samples,helped.samples.slice(0,90));
+ assert.deepEqual(stop.applied,helped.applied.slice(0,90));
+ assert.deepEqual(repeat(false),direct);
+});
 
 test('L’assistance attend une station sur les deux pieds. Le lâcher supprime aussi toute attente.',()=>{
  const {drive,loads,p,advance}=simulation();

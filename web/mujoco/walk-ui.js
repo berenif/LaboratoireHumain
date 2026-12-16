@@ -5,7 +5,7 @@ import {balanceCriteria} from './balance-meter.js';
 const headings=['Avant','Avant gauche','Gauche','Arrière gauche','Arrière','Arrière droite','Droite','Avant droite'];
 const decimal=n=>String(n).replace('.',',');
 
-export function setupWalk({open,start,release,report,review}){
+export function setupWalk({open,start,release,report,review,retry}){
  const form=$('walk-form'),field=$('walk-angle'),compass=$('compass');
  const time=$('walk-time'),yaw=$('walk-yaw'),id=$('walk-id'),extra=$('walk-extra');
  const read=()=>({degrees:field.valueAsNumber,newtons:+form.elements.newtons.value,
@@ -81,6 +81,9 @@ export function setupWalk({open,start,release,report,review}){
  };
  $('release-walk').onclick=release;
  $('balance-result').onclick=report;
+ for(const [id,assisted] of [['try-assisted',true],['try-direct',false]]){
+  $(id).onclick=()=>{$('balance-report').close();retry(assisted)};
+ }
  for(const [id,key] of [['review-release','release'],['review-slide','peakTime'],['review-gesture','start']]){
   $(id).onclick=()=>{$('balance-report').close();review(key)};
  }
@@ -176,7 +179,7 @@ function showCriteria(m){
   ' avec nouvel essai de calcul et '+unavailable+' avec refus du solveur. Les critères sont évalués avant arrondi.');
 }
 
-export function showReport(m,firstTime){
+export function showReport(m,firstTime,gesture=null){
  if(!m)return;
  put('verdict-title',headline(m));
  const reason=m.fall?'Un relevage ne valide pas l’arrêt.':m.other?'Un autre segment a touché le sol.':
@@ -239,6 +242,9 @@ export function showReport(m,firstTime){
  $('review-release').disabled=m.release==null||m.release<firstTime-1e-8;
  $('review-gesture').hidden=m.assist==null||m.release==null;
  $('review-gesture').disabled=m.start<firstTime-1e-8;
+ $('retry-gesture').hidden=!gesture;
+ $('retry-gesture').open=false;
+ if(gesture)put('gesture-time',decimal(gesture.ticks/800)+' s');
  $('review-slide').disabled=m.peakTime==null||m.peakTime<firstTime-1e-8;
  $('repeat-walk').hidden=!m.trialId;
  if(m.trialId){

@@ -21,6 +21,44 @@ async function readCSV(page,press){
  return {head,rows};
 }
 
+async function retryGesture(page,state,previous){
+ const ticks=Math.round((previous.release-previous.start)*800);
+ let direct;
+ for(const assisted of [false,true,false]){
+  const initial=await state();
+  await page.click('#balance-result');
+  await page.click('#retry-gesture summary');
+  const duration=await page.textContent('#gesture-time');
+  near(Number(duration.replace(',','.').split(' ')[0]),ticks/800);
+  await page.click(assisted?'#try-assisted':'#try-direct');
+  await page.waitForSelector('#pad[data-replay][data-pushing]');
+  assert(await page.isDisabled('#pad'));
+  assert(await page.isVisible('#release-walk'));
+  assert(!await page.isVisible('#pad-assist'));
+  await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.complete);
+  const end=await state(),m=end.measurement;
+  assert(end.paused&&!end.replay&&!end.failed);
+  assert.equal(end.resets,initial.resets+1);
+  assert.equal(end.steps-initial.steps,1600+ticks+3200);
+  near(end.time,6+ticks/800);
+  assert.equal(m.assist,assisted);
+  assert.equal(m.walk,null);
+  assert(!m.trialId);
+  near(m.start,2);
+  near(m.release,2+ticks/800);
+  if(!assisted){
+   assert.equal(m.waitingTime,0);
+   if(direct){
+    assert.deepEqual(end.qpos,direct.qpos);
+    assert.deepEqual(m,direct.measurement);
+   }
+   direct=end;
+  }
+ }
+ assert(await page.isChecked('#pad-assist'));
+ console.log('Même geste de',ticks,'intervalles. Deux simulations directes identiques, une avec assistance.');
+}
+
 async function guided(page,touch,state,wait){
  const press=selector=>touch?page.tap(selector):page.click(selector);
  const initial=await state();
@@ -99,6 +137,7 @@ async function guided(page,touch,state,wait){
  }
  await press('#balance-result');
  assert(!await page.isVisible('#review-gesture'));
+ assert(!await page.isVisible('#retry-gesture'));
  assert.match(await page.textContent('#measures'),/Pic de glissement/);
  await press('#criteria summary');
  assert.equal(await page.locator('#criteria li').count(),13);
@@ -323,6 +362,13 @@ try{
   assert.equal(Math.hypot(...settled.recovery.force),0);
   assert(!settled.failed&&settled.paused);
   await page.click('#balance-result');
+  if(touch){
+   await page.tap('#retry-gesture summary');
+   for(const mode of ['#try-direct','#try-assisted']){
+    const b=await page.locator(mode).boundingBox();
+    assert(b.width>90&&b.x>=0&&b.x+b.width<=390);
+   }
+  }
   await page.click('#review-gesture');
   await page.waitForSelector('#pad[data-replay][data-pushing]');
   assert(await pad.isDisabled());
@@ -359,6 +405,11 @@ try{
     assert.equal(rows.at(-1)[head.indexOf(requested)],'');
    }
    assert(read(turn[0],'force_ext_y_N')<read(turn[0],'disque_y_N'));
+   await retryGesture(page,state,settled.measurement);
+   await page.click('#reset');
+   await page.selectOption('#view','side');
+   await page.click('#pause');
+   await wait(2);
   }
   if(touch){
    await finger('touchStart',.8,.2);
@@ -367,11 +418,12 @@ try{
    assert.equal(await pad.getAttribute('aria-pressed'),'false');
    await cdp.detach();
   }else{
+   const before=await state();
    await pad.focus();
    await page.keyboard.down('ArrowLeft');
-   await wait(settled.time+.25);
+   await wait(before.time+.25);
    const backwards=await state();
-   assert.equal(backwards.camera.yaw,settled.camera.yaw);
+   assert.equal(backwards.camera.yaw,before.camera.yaw);
    assert(Math.abs(backwards.recovery.force[0]+35)<1e-8);
    await page.keyboard.press('Escape');
    await page.keyboard.up('ArrowLeft');

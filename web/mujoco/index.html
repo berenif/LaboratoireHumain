@@ -273,6 +273,14 @@
   <button class="primary" id="review-release"><i data-i="history"></i>Revoir le lâcher</button>
  </div>
  <button class="outline" id="review-gesture" hidden><i data-i="move"></i>Revoir le geste du disque</button>
+ <details id="retry-gesture" hidden>
+  <summary>Refaire le geste <span id="gesture-time"></span></summary>
+  <small>Le mannequin est réinitialisé. Après 2 s au repos, il reçoit les mêmes commandes du disque à 800 Hz. L’aide peut ralentir ou interrompre la poussée.</small>
+  <div class="report-tools">
+   <button class="tint" id="try-assisted">Avec aide</button>
+   <button class="outline" id="try-direct">Sans aide</button>
+  </div>
+ </details>
  <button class="outline" id="repeat-walk" hidden><i data-i="rotate-ccw"></i>Reprendre les réglages <span id="repeat-id"></span></button>
 </dialog>
 <dialog id="challenge-intro">

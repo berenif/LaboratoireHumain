@@ -5,7 +5,7 @@ import {AdaptiveRecovery} from './r28.js';
 import {Decision} from './r29.js';
 import {Balance} from './balance.js';
 import {BalanceMeter} from './balance-meter.js';
-import {WalkTrial,orientStart} from './walk-trial.js';
+import {WalkTrial,PadGesture,GestureTrial,orientStart} from './walk-trial.js';
 import {setupWalk,showResult,showReport} from './walk-ui.js';
 import {loadLiveAssets} from './balance-getup.js';
 import {AdaptedStep} from './r30.js';
@@ -25,14 +25,14 @@ let rec=new Recorder(),previous=null,compare=false,replay=null,playing=false,mod
 const liveBalance={assets:null,loading:false,error:null};
 let last=0,acc=0,speed=1,dirty=true,action='push',pendingFrame=false,auditStarted=false,auditContinued=false;
 let perf=null,stats=null,meter=null,source=null,clip=null;
-let drive=new PadDrive();
+let drive=new PadDrive(),recording=null;
 const invalidate=()=>{dirty=true};
 const layers=setup(invalidate);
 const shown=()=>replay===null?rec.frames.at(-1):rec.at(replay);
 const allowed=()=>physics&&!trial&&!rec.walk&&!pull&&!drive.active&&!physics.push&&!physics.grab&&!getup&&!failed&&!busy&&replay===null&&!finished;
 function take(){
  const m=meter?.snapshot();
- if(m?.release!=null&&rec.walk)m.trialId=rec.walk.id;
+ if(m?.release!=null&&rec.walk?.id)m.trialId=rec.walk.id;
  if(m?.assist!=null&&drive.source)m.intent=drive.target.slice(0,2);
  // Conserver le dernier bilan sans prolonger les courbes après les quatre
  // secondes d'observation, même si la prise libre continue.
@@ -132,6 +132,7 @@ async function prepareGetUp(){
 }
 function setMode(reset=false,yaw=0){
  drive=new PadDrive();
+ recording=null;
  meter=source=null;
  recovery?.dispose();recovery=null;mode=$('mode').value;
  const Controller=mode==='omni'?Balance:mode==='r30'?AdaptedStep:mode.startsWith('r29')?Decision:mode==='r28'?AdaptiveRecovery:mode==='recovery'?Recovery:null;
@@ -294,32 +295,41 @@ function showSchedule(rows){
  }));
 }
 function releaseWalk(){
- if(!rec.walk||replay!==null||!physics.push)return;
- rec.walk.release(physics);
+ if(!rec.walk||replay!==null||!physics.push&&!drive.active)return;
+ rec.walk.release(physics,drive);
  showSchedule(rec.walk.schedule);
  invalidate();
+}
+function startTrial(settings,gesture,assisted){
+ mode='omni';
+ // Jusqu'à 100 images/s plus les deux bornes. Pour un geste long,
+ // conserver la fin du film sans limiter la durée de l’effort.
+ const seconds=gesture?gesture.ticks/800:settings.seconds;
+ reset(Math.min(3602,Math.ceil((seconds+6)*100)+2),settings?.yaw);
+ if(failed)return;
+ if(gesture){
+  recording=new PadGesture();
+  rec.walk=new GestureTrial(physics,gesture,assisted);
+ }else rec.walk=new WalkTrial(physics,settings);
+ rec.title=rec.walk.title;
+ showSchedule(rec.walk.schedule);
+ if(!mobile())tab('setup');
+ canvas.focus({preventScroll:true});
+ run();refresh();
 }
 setupWalk({
  open(){
   stop();
   return rec.frames.length>1;
  },
- start(settings){
-  mode='omni';
-  // Jusqu'à 100 images/s plus les deux bornes, même au ralenti.
-  reset(Math.ceil((settings.seconds+6)*100)+2,settings.yaw);
-  if(failed)return;
-  rec.walk=new WalkTrial(physics,settings);
-  rec.title=rec.walk.title;
-  showSchedule(rec.walk.schedule);
-  if(!mobile())tab('setup');
-  canvas.focus({preventScroll:true});
-  run();refresh();
- },
+ start:startTrial,
+ retry(assisted){startTrial(null,rec.gesture.input,assisted)},
  release:releaseWalk,
  report(){
   stop();
-  showReport(clip?.measurement??shown().measurement,rec.frames[0].t);
+  const m=clip?.measurement??shown().measurement;
+  const gesture=m?.assist!=null&&m.release!=null&&m.start===rec.gesture?.start?rec.gesture.input:null;
+  showReport(m,rec.frames[0].t,gesture);
  },
  review(key,foot=null){
   const measurement=clip?.measurement??shown().measurement;
@@ -420,6 +430,7 @@ const pad=attachPad($('push-pad'),{
   if(drive.active)drive.set(force);
   else if(allowed()&&!dragging()){
    pointer.deselect();
+   recording=new PadGesture();
    drive.set(force,assist.checked);
    run();
   }
@@ -543,7 +554,7 @@ function refresh(){
  put('status',status);
  put('session',getup||trial||rec.walk||finished?rec.title:mode==='omni'?'Équilibre 360°':'Manipulation libre');
  $('challenge').disabled=$('walk').disabled=!physics||busy||!!game;
- $('release-walk').hidden=!rec.walk||review||!physics.push;
+ $('release-walk').hidden=!rec.walk||review||!physics.push&&!drive.active;
  showResult(f.measurement,clip,replay);
  gameUI(game,f,{paused,playing,review});
  const phase=f.fallen&&f.mode!=='omni'?'Chute détectée':f.decision||f.phase;
@@ -603,15 +614,15 @@ function refresh(){
  $('options').disabled=!allowed();
  holdPush.hidden=action!=='push'||displayed!=='omni';
  holdPush.disabled=!allowed()&&(!physics.push?.held||physics.push.pad===true);
- const gesture=review&&clip?.gesture;
- $('push-pad').hidden=!gesture&&(mode!=='omni'||review||!!rec.walk||!!trial||!!getup||!!game||finished||failed);
- $('pad').disabled=!allowed()&&!drive.active||!!dragging();
- assist.parentElement.hidden=$('push-pad').hidden||review;
+ const gesture=review&&clip?.gesture,scheduled=!review&&rec.walk?.gesture&&drive.active;
+ $('push-pad').hidden=!gesture&&!scheduled&&(mode!=='omni'||review||!!rec.walk||!!trial||!!getup||!!game||finished||failed);
+ $('pad').disabled=!!rec.walk||!allowed()&&!drive.active||!!dragging();
+ assist.parentElement.hidden=$('push-pad').hidden||review||!!scheduled;
  assist.disabled=pad.active();
  put('assist-note',assist.checked?'Le disque accompagne la montée en force et les virages. Un geste brusque attend la reprise des appuis.':'Le disque applique immédiatement la force demandée. Un geste brusque peut provoquer une chute.');
  assist.parentElement.title=$('assist-note').textContent;
- const intent=gesture&&f.measurement?.start===clip.measurement.start?f.measurement.intent:null;
- pad.display(gesture?f.forceVector:physics.push?.pad?physics.push.force:null,gesture?{intent}:null);
+ const intent=scheduled?drive.target:gesture&&f.measurement?.start===clip.measurement.start?f.measurement.intent:null;
+ pad.display(gesture?f.forceVector:physics.push?.pad?physics.push.force:null,gesture||scheduled?{intent}:null);
  for(const button of all('[data-action]'))button.disabled=!allowed();
  $('locked').hidden=!!allowed()||drive.active||!!physics.push?.held||!!dragging();
  if(!allowed())put('locked',review?'Revenez au direct pour manipuler le mannequin.':finished?'Réinitialisez pour préparer un autre essai.':trial||getup?'Les sollicitations libres sont suspendues pendant ce scénario.':paused?'Reprenez la simulation pour terminer l’effort.':'Effort en cours.');
@@ -649,7 +660,10 @@ function stepBalance(inspect){
  // Une pause d'appui au milieu d'un virage appartient au même geste.
  // Démarrer le bilan au premier effort réel et le terminer au lâcher.
  const input=drive.source??physics.grab??physics.push;
- if(input&&input!==source)meter=new BalanceMeter(physics,rec.walk?.axis,drive.active?drive.assist:null);
+ if(input&&input!==source){
+  meter=new BalanceMeter(physics,rec.walk?.axis,drive.active?drive.assist:null);
+  if(drive.active)rec.gesture={start:meter.start,input:recording};
+ }
  source=input;
  const measuring=meter&&!meter.complete;
  if(measuring)meter.before(physics,!!input);
@@ -687,11 +701,12 @@ async function tick(now){
      if(trial)driveSpring(trial);
      if(pull)driveSpring(pull);
      if(heldDrag)continueDrag();
+     const final=rec.walk?rec.walk.prepare(physics,drive):trial&&physics.steps-trial.start===(game?game.stop:12800)-1;
      if(mode==='omni'){
+      if(drive.active)recording.sample(drive.target);
       const push=drive.step(physics);
       if(drive.active)physics.push=push;
      }
-     const final=rec.walk?rec.walk.prepare(physics):trial&&physics.steps-trial.start===(game?game.stop:12800)-1;
      // Un écran lent ne doit pas réduire le ralenti d'un contact à quelques
      // images. Garder un échantillon intermédiaire tous les 16 pas au besoin.
      const extra=mode==='omni'&&(physics.grab||physics.push||meter&&!meter.complete)
