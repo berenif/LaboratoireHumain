@@ -127,13 +127,16 @@ input[type=range]::-moz-range-thumb{height:12px;width:12px;border:2px solid var(
 #speed{width:77px;padding-left:7px;padding-right:24px;border:0;box-shadow:none;background-color:var(--hover);background-position:right 7px center}
 #clock{font-size:13px;color:var(--muted);white-space:nowrap}
 #time{font-size:17px;font-weight:580;color:var(--ink);letter-spacing:-.6px}
-#history{flex:1;position:relative;min-width:0;height:54px}
+#history{flex:1;display:flex;align-items:center;gap:6px;min-width:0;height:54px}
+#track{flex:1;position:relative;min-width:0;height:100%}
 #ruler{position:absolute;inset:0 8px;display:flex;align-items:flex-end;justify-content:space-between;font-size:10px;color:var(--muted);white-space:nowrap}
 #ruler:before{content:"";position:absolute;inset:5px 0 auto;height:9px;background:repeating-linear-gradient(90deg,#c1cbd9 0 1px,transparent 1px 2.5%);background-size:100%}
 #ticks{position:absolute;inset:1px 8px;pointer-events:none}
 #ticks i{position:absolute;width:6px;height:6px;transform:translate(-3px,1px) rotate(45deg);background:#cd6417}
-#interval{position:absolute;inset:0 8px 17px;pointer-events:none}
-#interval i{position:absolute;inset-block:0;border-inline:1px solid #d9660e;background:#ed802126;border-radius:4px}
+#interval{color:#964305;background:#fff1e6;min-height:min(var(--hit),100%)}
+#interval:hover{background:#ffe3cb}
+#history:has(#interval:not([hidden])) #track{background:#fff7ec;border-radius:7px}
+#history:has(#interval:not([hidden])) #ruler{color:#843a0a}
 #scrub{position:absolute;top:11px;height:28px;cursor:ew-resize}
 #scrub:disabled{cursor:default}
 #scrub::-webkit-slider-thumb{border-radius:3px;width:8px;height:20px;background:var(--blue);margin-top:-8px}
@@ -392,8 +395,10 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  #tools{top:auto}
 }
 @media(max-height:390px){
- #zoom{top:9px;right:calc(var(--edge) + 165px)}
  #push-pad{--size:72px}
+}
+@media(max-height:390px) and (min-width:651px){
+ #scene:has(#push-pad:not([hidden])) #zoom{right:calc(var(--edge) + 82px)}
 }
 @media(max-height:390px) and (max-width:650px){
  #zoom{top:auto;bottom:8px;right:94px}
@@ -540,4 +545,32 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  #scene:has(#balance-result:not([hidden])) #zoom{right:165px}
  #scene:has(#balance-result:not([hidden])) #loads{bottom:12px}
  #scene:has(#push-pad:not([hidden])):has(#balance-result:not([hidden])) #zoom{right:256px}
+ .replay #scene:has(#balance-result:not([hidden])) #zoom{right:var(--edge);top:56px;bottom:auto}
+}
+/* Quand la scène elle-même mesure à peine trois boutons de haut,
+   garder le geste, les mesures et le corps visibles. Le pincement reste actif. */
+@container (max-height:208px){
+ #zoom{display:none}
+}
+@container (max-height:154px){
+ #corner:has(#balance-result:not([hidden])) .state{display:none}
+ .views{top:4px}
+ #push-pad{--size:66px}
+ #release-walk{top:49px;bottom:auto}
+ #loads{top:44px;padding-block:5px}
+ #scene:has(#balance-result:not([hidden])) #loads{bottom:5px}
+}
+@media(max-height:550px) and (max-width:550px){
+ @container (max-height:224px){
+  #scene:has(#balance-result:not([hidden])) #zoom{display:none}
+ }
+}
+/* Sur un téléphone en paysage, garder toute la largeur du passage. */
+@media(max-height:550px) and (min-width:516px) and (max-width:650px){
+ .replay #transport{display:grid;grid-template-rows:28px 44px}
+ .replay main{grid-template-rows:minmax(0,1fr) 78px}
+ .replay #history{margin-right:84px;height:28px}
+ .replay #history #scrub{top:3px}
+ .replay #ruler span{display:none}
+ .replay #live{min-height:28px}
 }

@@ -176,9 +176,11 @@
  </div>
  <div id="clock"><output id="time">0,000</output> s</div>
  <div id="history">
-   <div id="ruler"></div><div id="ticks"></div>
-   <div id="interval" hidden aria-hidden="true"><i></i></div>
-   <input type="range" id="scrub" aria-label="Relire la trajectoire" min="0" max="1" step="any" value="0" disabled>
+   <div id="track">
+    <div id="ruler"></div><div id="ticks"></div>
+    <input type="range" id="scrub" aria-label="Relire la trajectoire" min="0" max="1" step="any" value="0" disabled>
+   </div>
+   <button id="interval" hidden title="Revenir à la prise entière (Échap)" aria-label="Revenir à la prise entière" aria-keyshortcuts="Escape"><i data-i="x"></i></button>
  </div>
  <button id="live" disabled>Direct</button>
 </section>

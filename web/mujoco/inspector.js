@@ -141,31 +141,28 @@ export function analyze(frame,rec,reference,previous,joints,force=false){
 }
 let trackKey;
 export function timeline(f,rec,planned,replay,clip){
- const el=$('scrub'),start=rec.frames[0].t,end=rec.frames.at(-1).t;
- const max=Math.max(end,planned||Math.max(10,Math.ceil(end/5)*5));
- const key=[Math.floor(start*10),Math.floor(max*10),rec.markers.length,rec.markers.at(-1)?.t,el.clientWidth].join();
+ const el=$('scrub'),start=clip?.start??rec.frames[0].t,end=rec.frames.at(-1).t;
+ const max=clip?.end??Math.max(end,planned||Math.max(10,Math.ceil(end/5)*5));
+ const cursor=clip?replay:f.t;
+ $('interval').hidden=!clip;
+ const key=[clip?.start,clip?.end,Math.floor(start*10),Math.floor(max*10),rec.markers.length,rec.markers.at(-1)?.t,el.clientWidth].join();
  if(key!==trackKey){
   trackKey=key;
-  const count=el.clientWidth>390?5:el.clientWidth>220?3:2;
+  const count=el.clientWidth>390?5:el.clientWidth>220?3:el.clientWidth>154?2:1;
   const labels=Array.from({length:count+1},(_,i)=>{
    const node=document.createElement('span'),x=start+(max-start)*i/count;
    node.textContent=dec(x,Math.abs(Math.round(x)-x)<.001?0:Math.abs(x*10-Math.round(x*10))<.001?1:2)+' s';return node;
   });
   $('ruler').replaceChildren(...labels);
-  $('ticks').replaceChildren(...rec.markers.map(m=>{
+  $('ticks').replaceChildren(...rec.markers.filter(m=>m.t>=start&&m.t<=max).map(m=>{
    const i=document.createElement('i');i.style.left=(m.t-start)/(max-start)*100+'%';return i;
   }));
  }
- const interval=$('interval');
- interval.hidden=!clip;
- if(clip){
-  interval.firstChild.style.left=100*(clip.start-start)/(max-start)+'%';
-  interval.firstChild.style.width=100*(clip.end-clip.start)/(max-start)+'%';
- }
  el.disabled=end===start;el.min=start;el.max=max;
- if(document.activeElement!==el||!el.matches(':active'))el.value=f.t;
- el.style.setProperty('--fill',100*(f.t-start)/(max-start)+'%');
+ if(document.activeElement!==el||!el.matches(':active'))el.value=cursor;
+ el.style.setProperty('--fill',100*(cursor-start)/(max-start)+'%');
+ el.setAttribute('aria-label',clip?'Relire le passage au ralenti':'Relire la trajectoire');
  el.setAttribute('aria-valuetext',dec(f.t,3)+' secondes');
- $('live').disabled=!replay;put('live',replay?'Au direct':'Direct');
+ $('live').disabled=replay===null;put('live',replay===null?'Direct':'Au direct');
  put('time',dec(f.t,3));
 }

@@ -159,12 +159,26 @@ function reset(capacity,yaw=0){
  physics.release();perf=null;failed=false;$('error').hidden=true;
  try{setMode(true,yaw);resetStats();refresh()}catch(e){fail(e)}
 }
-function seek(t){
+function seek(t,inTrack=false){
  if(!Number.isFinite(t)||busy||!physics||rec.frames.length<2)return;
- if(clip)restorePlayback();
- stop();replay=Math.max(rec.frames[0].t,Math.min(t,rec.frames.at(-1).t));invalidate();
+ if(clip&&!inTrack)restorePlayback();
+ const start=clip?.start??rec.frames[0].t,end=clip?.end??rec.frames.at(-1).t;
+ // Un curseur HTML peut arrondir le dernier chiffre de la borne.
+ stop();replay=t>=end-1e-8?end:Math.max(start,t);invalidate();
 }
-$('scrub').oninput=e=>seek(e.target.valueAsNumber);
+function stepReplay(forward){
+ // Relire les poses réellement enregistrées, même à cadence irrégulière.
+ const time=shown().t;
+ const frame=forward?rec.frames.find(f=>f.t>replay+1e-9):rec.frames.findLast(f=>f.t<time-1e-9);
+ if(frame)seek(frame.t,true);
+}
+$('scrub').oninput=e=>seek(e.target.valueAsNumber,true);
+$('scrub').onkeydown=e=>{
+ if(replay===null||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();
+ stepReplay(e.key==='ArrowRight');
+};
+$('interval').onclick=()=>{seek(replay);$('scrub').focus({preventScroll:true})};
 $('live').onclick=()=>{stop();replay=null;restorePlayback()};
 events(seek,invalidate);
 $('compare').onclick=()=>{
@@ -182,9 +196,8 @@ $('pause').onclick=()=>{
  else run();
 };
 $('step').onclick=()=>{
- if(replay!==null){
-  const next=rec.frames.find(f=>f.t>replay+1e-9);if(next)seek(next.t);
- }else if(paused&&!busy&&!finished)pendingFrame=true;
+ if(replay!==null)stepReplay(true);
+ else if(paused&&!busy&&!finished)pendingFrame=true;
 };
 $('step').title='Image suivante · 20 ms en direct, 25 ms pour GetUp (.)';
 $('speed').onchange=e=>{
@@ -319,7 +332,7 @@ setupWalk({
   speed=peak ? .25 : .5;
   $('speed').value=peak?'.25':'.5';
   canvas.focus({preventScroll:true});
-  run();
+  run();refresh();
  }
 });
 
@@ -540,7 +553,7 @@ function refresh(){
   pause.dataset.label=label;pause.innerHTML=icon(active?'pause':'play')+'<span>'+label+'</span>';pause.title=label+' (Espace)';
  }
  pause.disabled=failed||busy;
- $('step').disabled=active||busy||failed||(review?replay>=rec.frames.at(-1).t-1e-8:finished);
+ $('step').disabled=active||busy||failed||(review?replay>=(clip?.end??rec.frames.at(-1).t)-1e-8:finished);
  $('reset').disabled=busy;
  $('mode').disabled=!allowed();
  const displayed=review&&!getup?f.mode:mode;
@@ -604,7 +617,7 @@ function refresh(){
   put('hz',dec(perf.hz)+' Hz');put('fps',dec(perf.fps)+' FPS');put('rtf',dec(perf.ratio,2)+' ×');
  }else{put('hz','— Hz');put('fps','— FPS');put('rtf','— ×')}
  if($('exports').open)exportSummary();
- timeline(f,rec,rec.walk?rec.walk.end/800:rec.schedule?16:getup?rec.frames[0].t+(getup.continuation?19.25:14.25):0,review,clip);
+ timeline(f,rec,rec.walk?rec.walk.end/800:rec.schedule?16:getup?rec.frames[0].t+(getup.continuation?19.25:14.25):0,replay,clip);
  analyze(f,rec,compare?previous:null,previous,physics.joints,dirty||!active);
 }
 function paintFrame(){
@@ -713,6 +726,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(game)releaseGame();else $('challenge').click();return;
  }
  if(e.key==='Escape'){
+  if(clip&&!document.body.classList.contains('panel')){$('interval').click();return}
   releaseWalk();
   pad.cancel();releasePush();
   closePanel();pointer.deselect();
