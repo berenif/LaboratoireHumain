@@ -8,6 +8,9 @@ import {verifyCampaign} from './verify-movement.mjs';
 import {compareCampaigns} from './compare-movement.mjs';
 import {fixedDynamics,verifyStops} from './compare-movement-stops.mjs';
 import {verifyGuard} from './check-landing-guard.mjs';
+import {verifyOrigin} from './check-movement-origin.mjs';
+import {verifyPeriods} from './inspect-movement.mjs';
+import {artifacts,verifyArtifacts} from './summarize-movement.mjs';
 
 export const evidenceDir=fileURLToPath(new URL('../docs/evidence/mouvement/',import.meta.url));
 
@@ -26,7 +29,11 @@ export function verifyEvidence(dir=evidenceDir,checkBuild=false){
  assert.deepEqual(grid,json('validation'));
  assert.equal(grid.series,'validation');
  assert(validation.report.directOnly&&adaptive.report.directOnly);
+ const periods=get('periodes');
+ const inspected=verifyPeriods(validation,adaptive,periods);
+ verifyArtifacts(dir,artifacts(before,after,validation,adaptive));
  const stop=verifyStops(walks);
+ verifyOrigin(json('origine'),before,walks);
  assert.equal(stop.passed,2160);
  assert.equal(stop.identical,2160);
  for(const group of Object.values(stop.series)){
@@ -41,7 +48,7 @@ export function verifyEvidence(dir=evidenceDir,checkBuild=false){
  assert.deepEqual(walks.report.physics,after.report.physics);
  if(checkBuild){
   const root=new URL('../',import.meta.url);
-  for(const source of [after.report,walks.report.after,guard]){
+  for(const source of [after.report,walks.report.after,guard,periods.report]){
    for(const [path,digest] of Object.entries(source.sources)){
     assert.equal(sha(read(new URL(path,root))),digest,'Construction différente · '+path);
    }
@@ -83,7 +90,7 @@ export function verifyEvidence(dir=evidenceDir,checkBuild=false){
  return {direct:regression.direct.after,assisted:regression.assisted.after,
   turnsAndMirrors:regression.turnsAndMirrors.after,highlights:outcomes,walking:stop.passed,
   validation:grid.direct.after,unseen:grid.unseen.after,unseenLost:grid.unseen.lost.length,
-  guardPairs:guard.results.length,
+  guardPairs:guard.results.length,inspected,
   observerPairs:[before,after,validation,adaptive].reduce((n,t)=>n+t.report.observerPairs,guard.results.length)};
 }
 

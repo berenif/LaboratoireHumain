@@ -22,7 +22,7 @@ select,.nav button{background:white;border:1px solid #9db1b5;border-radius:8px;p
 .nav{display:flex;flex-wrap:wrap;gap:6px}.nav button{min-width:42px}
 button:focus-visible,select:focus-visible{outline:3px solid #0a557d;outline-offset:3px}
 #scroll{position:relative;overflow-x:auto;padding-block:12px}
-#grid{display:grid;grid-template-columns:94px repeat(97,minmax(7px,1fr));min-width:810px;row-gap:5px;font-size:12px}
+#grid{display:grid;grid-template-columns:94px repeat(97,minmax(7px,1fr));min-width:810px;row-gap:5px;font-size:12px;padding:0 4px}
 .label{padding:4px 8px 4px 0;font-weight:580;z-index:2;position:sticky;left:0;background:white}
 .tick{color:var(--muted);justify-self:center;white-space:nowrap;min-width:max-content}
 .cell{height:27px;border:none;padding:0;border-right:1px solid white;position:relative;font-size:10px;font-weight:bold}
@@ -39,6 +39,12 @@ th,td{text-align:right;font-weight:450;padding:6px 5px;border-bottom:1px solid #
 th:first-child{text-align:left;color:var(--muted)}
 thead th{font-weight:650}td:last-child{font-weight:620}#result td{font-weight:650}
 #decisions{padding-left:18px;margin:8px 0}#decisions li{margin-top:4px}
+#novel{margin-top:8px;color:var(--green);font-weight:600}
+#failure{margin-bottom:12px}
+#per-table{margin:15px 0 12px}
+#per-table td{width:20%}
+#per-table td:nth-child(2){background:linear-gradient(to right,#dfe8ef var(--fill),transparent var(--fill))}
+#per-table td:nth-child(3){background:linear-gradient(to right,#d4eee7 var(--fill),transparent var(--fill))}
 .good{color:var(--green)}.bad{color:var(--red)}
 details{margin-top:24px;overflow-wrap:anywhere;line-height:1.75;color:var(--muted)}
 summary{font-size:15px;color:var(--text);font-weight:600;cursor:pointer}code{font-size:12px}
@@ -53,6 +59,7 @@ summary{font-size:15px;color:var(--text);font-weight:600;cursor:pointer}code{fon
  <b>Laboratoire Humain · MuJoCo à 800 Hz</b>
  <h1>Virages sous effort continu</h1>
  <p>Un quart de tour sans assistance, après 100 à 2 500 ms de poussée. Le torse reçoit la nouvelle force pendant trois secondes. Le bilan inclut les quatre secondes après le lâcher.</p>
+ <p id="novel"></p>
 </header>
 <div id="numbers"></div>
 <section>
@@ -74,6 +81,7 @@ summary{font-size:15px;color:var(--text);font-weight:600;cursor:pointer}code{fon
   <h2 id="title" aria-live="polite"></h2>
   <div class="nav"><button id="prev" aria-label="Cas précédent">←</button><button id="next" aria-label="Cas suivant">→</button><button id="download">Télécharger le geste</button><button id="loss" hidden>Prochaine réussite perdue</button></div>
   <p id="support"></p>
+  <p class="note bad" id="failure"></p>
   <p class="note" id="choice"></p>
   <p class="note">Pour reproduire ce cas dans l’atelier, choisissez le réglage de rattrapage, chargez le JSON dans <b>Marche et arrêt → Geste du disque</b> et lancez sans aide.</p><br>
   <p class="note">Le tiret indique une valeur indisponible. Une référence humaine compatible reste nécessaire pour juger de la ressemblance du mouvement.</p>
@@ -87,9 +95,23 @@ summary{font-size:15px;color:var(--text);font-weight:600;cursor:pointer}code{fon
  </div>
  <table aria-label="Mesures appariées"><thead><tr><th>Mesure</th><th>Initial</th><th>Adaptatif</th></tr></thead><tbody id="values"></tbody></table>
 </section>
+<section id="periods" hidden>
+ <div class="line"><h2>Mesures par période</h2>
+  <select id="slice" aria-label="Mesure par période">
+   <option value="slip">Glissement cumulé · mm</option>
+   <option value="saturation">Saturation des moteurs · %</option>
+   <option value="limits">Dépassement des butées · ms</option>
+   <option value="unloaded">Pieds déchargés · ms</option>
+   <option value="tilt">Inclinaison maximale · °</option>
+   <option value="correlation">Corrélation bras et jambes</option>
+  </select>
+ </div>
+ <table id="per-table"><thead><tr><th>Depuis le virage</th><th>Initial</th><th>Adaptatif</th><th>Écart</th></tr></thead><tbody id="segments"></tbody></table>
+ <p class="note" id="units"></p>
+ <p class="note">Le temps zéro marque le virage. L’effort cesse à 3 000 ms. L’écart vaut la mesure adaptative moins la mesure initiale. Les chutes et le relevage éventuel peuvent modifier les mesures après le lâcher.</p>
+</section>
 <details open>
  <summary>Protocole et identification</summary>
- <p id="novel"></p>
  <p>Une réussite exige le maintien de la direction finale, un arrêt conforme, aucun relevage et un appui calculable à chaque intervalle. Le glissement suit le même point de la semelle au-dessus de 30 N. La saturation compte les intervalles où au moins un moteur atteint sa borne. La corrélation mesure l’alternance des épaules et des hanches avant la chute. Les moyennes de récupération excluent les données manquantes.</p>
  <p>Révision <code id="revision"></code></p><p>SHA-256 des entrées <code id="hash"></code></p><p id="physics"></p>
 </details>
@@ -105,6 +127,9 @@ const fmt=(x,n=1,m=1)=>x==null?'—':(x*m).toLocaleString('fr-FR',{minimumFracti
 const ms=x=>fmt(x,0,1000);
 const names={left:'gauche',right:'droit',double:'double',flight:'aucun'};
 const phases={early:'début du pas',late:'fin du pas',double:'deux pieds chargés',unplanned:'hors pas prévu'};
+const criteria={upright:'chute ou autre appui',calm:'calme inférieur à 1 s',drift:'dérive en charge supérieure à 50 mm',
+ postDrift:'dérive au freinage supérieure à 50 mm',excursion:'excursion supérieure à 35 cm',lastLift:'dernier pas tardif',
+ solver:'solveur indisponible',rise:'relevage',direction:'direction finale trop brève'};
 const title=r=>r.force+' N · '+(r.to>0?'+':'−')+'90° · '+ms(r.delay)+' ms';
 function make(parent,tag,text,cls){
  const node=document.createElement(tag);
@@ -131,7 +156,10 @@ make(grid,'div','Délai · ms','label');
 for(let t=100;t<=2500;t+=200){
  const tick=make(grid,'div',t,'tick');
  tick.style.gridColumn=2+(t-100)/25;
- if(t===100||t===2500)tick.style.justifySelf=t===100?'start':'end';
+ if(t===100||t===2500){
+  tick.style.justifySelf=t===100?'start':'end';
+  if(t===100)tick.style.paddingLeft='3px';
+ }
 }
 for(const force of [35,40,45])for(const to of [90,-90]){
  const label=make(grid,'div',force+' N   '+(to>0?'+':'−')+'90°','label');
@@ -179,6 +207,33 @@ function paint(){
  'Les écarts ne portent que sur les deux réussites avec valeur disponible. Une hausse de corrélation ne prouve pas une meilleure coordination humaine.');
 }
 let selected;
+function showPeriods(r){
+ $('periods').hidden=!r.periods;
+ if(!r.periods)return;
+ const metrics={
+  slip:[w=>w.loadedSlipMm,'Glissement sous charge, cumulé pour les deux pieds sur chaque période.'],
+  saturation:[w=>100*w.saturationTicks/(w.toTick-w.fromTick),'Part de la période avec au moins une commande à sa borne.'],
+  limits:[w=>w.limitTicks*1.25,'Durée avec au moins un angle au-delà d’une limite souple du modèle.'],
+  unloaded:[w=>w.unloadedTicks*1.25,'Durée avec moins de 1 N sous chaque pied. Une chute peut aussi décharger les deux pieds.'],
+  tilt:[w=>w.peakTiltRad*180/Math.PI,'Plus grand angle du tronc par rapport à la verticale.'],
+  correlation:[w=>w.armLegCorrelation,'Calcul sur les seules poses sous effort avant la première chute.']
+ };
+ const key=$('slice').value,[get,help]=metrics[key],dp=key==='correlation'?3:2;
+ put('units',help);
+ const table=$('segments');table.replaceChildren();
+ const windows=r.periods.before.windows.map((w,i)=>[w,get(w),get(r.periods.after.windows[i])]);
+ const max=Math.max(1e-10,...windows.flatMap(([,x,y])=>[x,y]));
+ for(const [w,x,y] of windows){
+  const tr=make(table,'tr');
+  make(tr,'th',w.fromTick<0?'Avant le virage':fmt(w.fromTick*1.25,0)+' à '+fmt(w.toTick*1.25,0)+' ms').scope='row';
+  for(const z of [x,y]){
+   const td=make(tr,'td',fmt(z,dp));
+   td.style.setProperty('--fill',(key==='correlation'?0:85*z/max)+'%');
+  }
+  const d=x==null||y==null?null:y-x;
+  make(tr,'td',d==null?'—':(d>=.5*10**(-dp)?'+':'')+fmt(Math.abs(d)<.5*10**(-dp)?0:d,dp));
+ }
+}
 function select(i,focus=false){
  if(!buttons[i])return;
  if(selected!=null)buttons[selected].btn.setAttribute('aria-pressed','false');
@@ -192,6 +247,9 @@ function select(i,focus=false){
   view.scrollLeft=btn.offsetLeft-view.clientWidth/2;
  put('case',r.id+' · '+(r.known?'Déjà connu':'Inédit'));
  put('title',title(r));
+ showPeriods(r);
+ put('failure',[['Initial',r.before],['Adaptatif',r.after]].map(([label,run])=>run.failed?.length
+  ?label+' · '+run.failed.map(key=>criteria[key]).join(', ')+'.':'').filter(Boolean).join(' '));
  put('support','Appui '+names[r.support]+' · '+phases[r.phase]+(r.swingFoot?' · pas '+names[r.swingFoot]:'')+
   (r.estimatedLandingS==null?'':' · contact prévu à '+ms(r.estimatedLandingS)+' ms'));
  const values=$('values');values.replaceChildren();
@@ -199,10 +257,13 @@ function select(i,focus=false){
  const foot=step=>step?(step.foot==='left'?'G':'D')+' · '+ms(step.time-r.delay):'—';
  for(const [label,format] of [
   ['Verdict',outcome],['Pic sur 0,5 s · mm',x=>fmt(x.slip,2)],['Glissement total · mm',x=>fmt(x.total,2)],
+  ['Dérive en charge · mm',x=>fmt(x.drift,2,1000)],['Dérive au freinage · mm',x=>fmt(x.postDrift,2,1000)],
   ['Saturation · %',x=>fmt(x.saturation,3)],['Marge minimale · °',x=>fmt(x.margin,2)],
+  ['Chute après virage · ms',x=>x.firstFall==null?'—':ms(x.firstFall-r.delay)],
   ['Contact mesuré · ms',x=>ms(x.contact)],['Première pose · ms',x=>foot(x.first)],['Deuxième pose · ms',x=>foot(x.second)],
   ['Appui stable · ms',x=>ms(x.stable)],['Calme après lâcher · ms',x=>ms(x.quiet)],
   ['Corrélation bras et jambes',x=>fmt(x.coordination,3)],['À-coup RMS · rad/s³',x=>fmt(x.jerk,0)],
+  ['Impulsion cumulée · N·s',x=>fmt(x.force.deliveredNs,2)],
   ['Intervalles de force en écart',x=>x.force.mismatchTicks]
  ]){
   const tr=make(values,'tr');make(tr,'th',label).scope='row';
@@ -228,6 +289,7 @@ function select(i,focus=false){
  }
 }
 $('metric').onchange=paint;
+$('slice').onchange=()=>showPeriods(buttons[selected].item);
 $('loss').hidden=!lost;
 $('loss').onclick=()=>{
  for(let j=1;j<=buttons.length;j++){

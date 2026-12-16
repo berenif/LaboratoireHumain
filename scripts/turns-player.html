@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virages sous 45 N · Laboratoire Humain</title>
+<style>
+@font-face{font-family:Inter;src:url("/*font*/") format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#162b47;--muted:#546880;--line:#d5dfeb;--blue:#124ec2;--green:#006b60;--rust:#a23a15}
+body{margin:0;background:#f3f6fa;color:var(--ink);font:500 14px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1192px;padding:21px 28px 48px}
+header,.controls,.choice,.mast,.top,.transport,.key,.actions,.speeds,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.top,.transport,.controls,footer{justify-content:space-between}
+header{margin-bottom:14px}
+.mast{font-size:15px;font-weight:730;letter-spacing:-.4px}
+.mast svg{color:var(--blue)}
+.mast small{margin-left:6px;border-left:1px solid var(--line);padding-left:14px}
+small,.info,footer,th{font-size:12px;color:var(--muted);font-weight:550;letter-spacing:0}
+h1{font-size:clamp(23px,3.2vw,37px);letter-spacing:-.055em;line-height:1.14;margin:0 0 5px}
+p{margin:.3em 0;color:var(--muted)}
+h2{font-size:17px;letter-spacing:-.025em;margin:0}
+.controls{margin:17px 0 11px}
+.choice{gap:12px}
+.choice strong{font-size:12px}
+.group{display:inline-flex;border:1px solid #c9d5e6;background:white;padding:3px;border-radius:11px;gap:2px}
+button,select{color:inherit;border:1px solid #c8d6e7;font:inherit;font-size:13px;font-weight:630;background:#fff;padding:8px 12px;border-radius:8px;line-height:1.3;cursor:pointer;touch-action:manipulation}
+.group button{border:0;padding:7px 13px;white-space:nowrap}
+button:hover,select:hover{background:#edf3ff}
+button[aria-pressed=true],#play{border-color:var(--blue);background:var(--blue);color:white}
+#play{min-width:106px}
+#play:hover,button[aria-pressed=true]:hover{background:#0f3a92}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #2072fc;outline-offset:3px}
+select{padding-left:9px}
+label{display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer}
+input{accent-color:var(--blue)}
+input[type=checkbox]{width:16px;height:16px}
+.card{background:#fff;box-shadow:0 2px 10px #25395509;border-radius:17px;border:1px solid var(--line);overflow:hidden}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel{min-width:0;--accent:#2b4d79}
+.panel+.panel{--accent:var(--green);border-left:1px solid #c8d6e6}
+.top{padding:11px 18px}
+.top h2{color:var(--accent);display:flex;align-items:center;gap:9px}
+.top h2:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.verdict,.force,.phase{font-size:12px;font-weight:650;line-height:1.6;padding:2px 9px;border-radius:6px}
+.verdict{background:#ffede4;color:var(--rust)}
+.good{background:#ddf4ed;color:var(--green)}
+.view{position:relative;background:#eaf0f6}
+canvas{display:block;width:100%;height:clamp(250px,38svh,436px);touch-action:none;cursor:grab;user-select:none}
+canvas:active{cursor:grabbing}
+.force,.phase{position:absolute;left:12px;top:12px;pointer-events:none;background:#fffffff5;border:1px solid #dbe3ef}
+.force{color:var(--rust)}
+.off{color:var(--muted)}
+.phase{left:auto;right:12px;color:var(--accent)}
+.loads{display:flex;gap:20px;padding:11px 17px;border-bottom:1px solid var(--line)}
+.load{display:flex;flex:1;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.load b{width:53px;color:var(--ink);font-weight:620;text-align:right}
+.bar{flex:1;position:relative;height:5px;border-radius:4px;background:#e5ebf2;overflow:hidden}
+.bar i{position:absolute;inset:0;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.timeline{padding:14px 18px 16px}
+.transport{gap:10px}
+.actions button{display:inline-flex;gap:7px;align-items:center;justify-content:center}
+.actions svg{width:16px;height:16px;fill:currentColor}
+#play .pause,#play.playing .read{display:none}
+#play.playing .pause{display:block}
+#time{font-size:16px;font-weight:700;white-space:nowrap}
+#time small{margin-left:4px}
+.track{position:relative;margin:12px 0 4px;height:24px;display:flex;align-items:center}
+.rail{position:absolute;left:9px;right:9px;height:7px;background:linear-gradient(to right,#789edb var(--turn),#eb9051 var(--turn),#eb9051 var(--end),#d9e2ef var(--end));border-radius:9px}
+.rail:before,.rail:after{content:"";position:absolute;top:-5px;height:17px;width:2px;background:var(--ink);left:var(--turn)}
+.rail:after{left:var(--end)}
+#seek{position:relative;appearance:none;background:transparent;width:100%;margin:0;height:28px;cursor:pointer}
+#seek::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border:3px solid #fff;box-shadow:0 0 0 1px #15355f72,0 1px 6px #152e5359;background:#102e55;border-radius:50%}
+#seek::-moz-range-thumb{width:12px;height:12px;border:3px solid #fff;box-shadow:0 0 0 1px #15355f72;background:#102e55;border-radius:50%}
+.key{gap:6px}
+.key button{font-size:12px;padding:4px 10px;background:#f0f4f9;border:1px solid transparent}
+.key button:hover{border-color:#adc4ea}
+.key .dot:before{content:"";display:inline-block;width:8px;height:8px;vertical-align:1px;background:var(--dot);border-radius:2px;margin-right:6px}
+#start{--dot:#628acc}
+#turn{--dot:#dc7328}
+#release{--dot:#b3bfd1}
+#marks{display:contents}
+#marks button{color:var(--green);background:#e5f5f1}
+.result{margin-top:18px;padding:17px 20px}
+.result h2{margin-bottom:5px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px}
+td,th{padding:8px 5px;border-bottom:1px solid #e4eaf2}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:nth-child(3){font-weight:680;color:var(--green)}
+th:last-child,td:last-child{width:23%}
+details{font-size:13px;margin-top:14px}
+summary{cursor:pointer;font-weight:660}
+details p{max-width:88ch;margin-top:10px}
+code{font-size:12px;overflow-wrap:anywhere}
+footer{margin-top:15px}
+a{color:var(--blue);text-underline-offset:3px}
+#status:not(:empty){padding:11px 16px;background:#fff0d7}
+@media(max-width:955px){
+ main{padding:16px}
+ .controls{justify-content:flex-start;gap:10px 20px}
+ .choice{gap:6px}
+ .choice strong{display:none}
+ .group button{padding:7px 10px}
+ .loads{gap:12px;padding:9px}
+ .load{gap:5px}
+ .phase{right:7px}.force{left:7px}
+ .phase,.force{font-size:11px;top:6px;padding:2px 5px}
+}
+@media(max-width:700px){
+ body{font-size:13px}
+ main{padding:13px 10px 32px}
+ header{margin-bottom:11px}
+ .mast small,header>.info{display:none}
+ .controls{gap:6px 9px;margin:11px 0 9px}
+ .group{padding:2px;border-radius:9px}
+ .group button,select,button{font-size:12px;padding:8px}
+ .card{border-radius:12px}
+ .top{padding:9px 9px 7px;gap:2px 4px}
+ .top h2{font-size:14px;gap:6px}
+ .verdict{font-size:11px;padding:1px 5px}
+ .top h2:before{width:7px;height:7px}
+ canvas{height:clamp(204px,57vw,294px)}
+ .force,.phase{background:#ffffffe3;border:0;line-height:1.4}
+ .phase{top:auto;bottom:5px;right:6px}
+ .loads{gap:6px;padding:8px}
+ .load{display:grid;grid-template-columns:auto 1fr;font-size:11px;gap:2px}
+ .load b{width:auto}
+ .bar{grid-column:span 2;height:4px}
+ .timeline,.result{padding:11px}
+ .transport{gap:9px}
+ .actions{gap:5px}
+ #play{min-width:82px}
+ #time{font-size:14px}
+ #time small{font-size:10px;margin-left:0;display:block}
+ .track{margin:4px 0}
+ .key{gap:5px}
+ .key button{font-size:11px;padding:6px 8px}
+ .result{margin-top:12px}
+ table,th{font-size:11px}
+ td,th{padding:7px 2px}
+ .info,small,footer{font-size:11px}
+ .speeds{gap:4px}
+}
+@media(max-width:460px){
+ .controls{justify-content:space-between}
+ .controls .choice:first-child{width:100%}
+ .controls .choice:first-child .group{width:100%}
+ .controls .choice:first-child button{flex:1}
+ .controls .choice strong{display:none}
+ .top{align-items:start;flex-direction:column}
+ .actions{width:100%}
+ .actions button{flex:1;padding:8px 4px}
+ #play{flex:2}
+ .speeds button{padding:7px 10px}
+}
+</style>
+<main>
+<header>
+ <div class="mast"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 1h6L6 16h5l-2 6H0zM15 2h6l-2 6h-6zm-3 9h6l-4 11H8zM19 14h5l-2.5 8h-5z"/></svg>Laboratoire Humain<small>Relecture synchronisée</small></div>
+ <span class="info" id="source">MuJoCo WASM · 800 Hz</span>
+</header>
+<h1>Virages sous 45 N</h1>
+<p>Même poussée au torse, sans assistance. Après le quart de tour, l’effort continue pendant trois secondes.</p>
+<div class="controls">
+ <div class="choice"><strong>Virage après</strong><div class="group" id="delays" role="group" aria-label="Délai avant le virage"></div></div>
+ <div class="choice"><strong>Angle</strong><div class="group" id="directions" role="group" aria-label="Sens du virage"></div></div>
+ <div class="choice"><select id="view" aria-label="Angle de vue"><option value="iso">Trois quarts</option><option value="front">Face</option><option value="side">Profil</option><option value="feet">Pieds</option><option value="top">Dessus</option></select>
+ <label><input type="checkbox" id="raw">Collisions</label></div>
+</div>
+<section class="card" aria-label="Paire de simulations">
+ <div id="status" role="status">Chargement des deux essais…</div>
+ <div class="duo"></div>
+ <template id="panel">
+  <article class="panel">
+   <div class="top"><h2></h2><span class="verdict"></span></div>
+   <div class="view"><canvas></canvas><span class="force"></span><span class="phase"></span></div>
+   <div class="loads" aria-label="Charges normales sur les semelles">
+    <div class="load">G<span class="bar"><i></i></span><b></b></div>
+    <div class="load">D<span class="bar"><i></i></span><b></b></div>
+   </div>
+  </article>
+ </template>
+ <div class="timeline">
+  <div class="transport">
+   <div class="actions">
+    <button id="play" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path class="read" d="M3 1v14l11-7Z"/><path class="pause" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><span>Lire</span></button>
+    <button id="prev" aria-label="Reculer de 10 ms">−10 ms</button><button id="next" aria-label="Avancer de 10 ms">+10 ms</button>
+   </div>
+   <div id="time"><span></span> <small>depuis le virage</small></div>
+   <div class="speeds"><small>Vitesse</small><div id="speed" class="group" role="group" aria-label="Vitesse de lecture"></div></div>
+  </div>
+  <div class="track"><div class="rail"></div><input type="range" min="0" step="1" value="0" id="seek" aria-label="Parcourir les deux essais"></div>
+  <div class="key"><button class="dot" id="start">Début</button><button class="dot" id="turn">Virage</button><button class="dot" id="release">Lâcher</button><span id="marks"></span></div>
+ </div>
+</section>
+<section class="result card">
+ <h2>Bilan du geste</h2>
+ <p id="explanation"></p>
+ <table><thead><tr><th>Mesure</th><th>Initial</th><th>Adaptatif</th></tr></thead><tbody></tbody></table>
+ <details>
+  <summary>Lire les mesures et vérifier les empreintes</summary>
+  <p>Le temps zéro marque le changement de direction. La simulation commence deux secondes avant la poussée. Chaque flèche orange montre la direction de l’effort reçu au torse. Les charges G et D correspondent au dernier contact calculé sous les pieds gauche et droit. Les barres plafonnent à 600 N. Les nombres gardent leur valeur réelle.</p>
+  <p>Les boutons verts visent les deux premières reprises d’appui du mannequin adaptatif. La pose est datée au premier des huit intervalles consécutifs au-dessus de 30 N après dégagement. Le retour à l’appui exige 50 ms de double appui stable. Il peut survenir pendant la marche. Le verdict porte aussi sur les quatre secondes après le lâcher.</p>
+  <p>Le glissement est le plus grand cumul d’un pied chargé sur 0,5 s. La saturation compte les intervalles avec au moins un moteur à sa limite, chute comprise. La coordination mesure la corrélation entre les mouvements opposés des bras et des jambes, pendant l’effort avant chute. Aucune référence humaine n’est fournie.</p>
+  <p>Les poses de MuJoCo sont enregistrées toutes les 10 ms et arrondies en simple précision pour l’affichage. Les boutons de contact affichent la pose la plus proche. Faites glisser une vue pour orienter les deux caméras. L’option Collisions affiche les capsules aux dimensions physiques. Les bilans et les empreintes utilisent tous les intervalles de 1,25 ms à pleine précision.</p>
+  <p id="identity"></p>
+ </details>
+</section>
+<footer><span id="provenance"></span><a href="about:licences" download="licences.txt">Crédits et licences</a></footer>
+</main>
+<script type="importmap"><!--modules--></script>
+<script type="application/json" id="data"><!--data--></script>
+<script type="module">
+import {Stage} from 'lh/stage';
+const $=selector=>document.querySelector(selector);
+const {geometry,cases,initial,revision,inputs,physics}=JSON.parse($('#data').textContent);
+const labels=['Initial','Adaptatif'];
+const stages=labels.map(title=>{
+ const panel=$('#panel').content.firstElementChild.cloneNode(true);
+ panel.querySelector('h2').textContent=title;
+ const canvas=panel.querySelector('canvas');
+ canvas.setAttribute('aria-label','Relecture · '+title);
+ $('.duo').append(panel);
+ return {stage:new Stage(canvas),verdict:panel.querySelector('.verdict'),phase:panel.querySelector('.phase'),
+  force:panel.querySelector('.force'),loads:[...panel.querySelectorAll('.load')].map(e=>({bar:e.querySelector('i'),n:e.querySelector('b')}))};
+});
+const fmt=(value,dp=0)=>value.toLocaleString('fr-FR',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const sign=t=>t<0?'−':t>0?'+':'';
+const ms=t=>sign(t)+fmt(Math.abs(t))+' ms';
+const at=(x,d=2,u='')=>x==null?'—':fmt(x,d)+u;
+const phases=['En appui','Pas','Correction','Pas chassé','Chute','GetUp'];
+const seek=$('#seek'),play=$('#play'),raw=$('#raw');
+let chosen=cases[0],speed=.5,frames,position=0,anchor,raf,poster=true,sequence=0;
+const onTurn=()=>Math.round(chosen.delay*100);
+const maximum=()=>onTurn()+700;
+const clamp=x=>Math.max(0,Math.min(maximum(),x));
+const relative=()=>10*(position-onTurn());
+$('#source').textContent=physics.engine+' '+physics.version+' · '+physics.hz+' Hz';
+$('#provenance').textContent='Deux contrôleurs · '+cases.length+' gestes directs · poses à 100 Hz';
+function arrow(stage,at,f){
+ const {ctx,pose}=stage;
+ const base=pose?pose.point(1,at):at;
+ const a=stage.project(base),b=stage.project(base.map((x,k)=>x+.011*f[k]));
+ const d=Math.hypot(b.x-a.x,b.y-a.y);
+ if(d<3||a.y<0||a.y>stage.h)return;
+ const r=Math.min(10,d*.32);
+ ctx.save();
+ ctx.translate(a.x,a.y);
+ ctx.rotate(Math.atan2(b.y-a.y,b.x-a.x));
+ ctx.beginPath();
+ ctx.moveTo(0,-2.4);ctx.lineTo(d-r,-2.4);ctx.lineTo(d-r,-r*.74);
+ ctx.lineTo(d,0);ctx.lineTo(d-r,r*.74);ctx.lineTo(d-r,2.4);ctx.lineTo(0,2.4);
+ ctx.closePath();
+ ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='white';ctx.stroke();
+ ctx.fillStyle='#d45c0a';ctx.fill();
+ ctx.restore();
+}
+function unpack(frame){
+ const xpos=frame.subarray(0,51),xmat=frame.subarray(51,204),com=Array.from(frame.subarray(204,207));
+ const toWorld=(id,[x,y,z])=>[0,1,2].map(k=>{
+  const q=id*9+k*3;
+  return xpos[3*id+k]+x*xmat[q]+y*xmat[q+1]+z*xmat[q+2];
+ });
+ const geometries=geometry.map(g=>({...g,a:toWorld(g.body,g.a),b:toWorld(g.body,g.b)}));
+ const sole=id=>Math.min(...geometries.filter(g=>g.body===id).map(g=>Math.min(g.a[2],g.b[2])-g.radius));
+ return {xpos,xmat,com,geometries,leftClear:sole(10),rightClear:sole(7)};
+}
+function paint(){
+ if(!frames)return;
+ for(const [i,{stage,loads,phase,force}] of stages.entries()){
+  const f=frames[i].subarray(position*216,(position+1)*216);
+  stage.render(unpack(f),{raw:raw.checked,expressive:false});
+  const vector=Array.from(f.subarray(212,215)),mag=Math.hypot(...vector);
+  if(mag)arrow(stage,Array.from(f.subarray(207,210)),vector);
+  const direction=vector[0]>1?'+X':vector[1]>0?'+Y':'−Y';
+  force.textContent=mag?fmt(mag)+' N · '+direction:'0 N · relâché';
+  force.classList.toggle('off',!mag);
+  phase.textContent=position===maximum()?'Fin':phases[f[215]];
+  loads.forEach(({bar,n},k)=>{
+   const load=f[210+k];
+   n.textContent=fmt(load)+' N';
+   bar.style.transform='scaleX('+Math.min(1,Math.max(0,load/600))+')';
+  });
+ }
+ seek.value=position;
+ seek.setAttribute('aria-valuetext',ms(relative())+' par rapport au virage');
+ $('#time span').textContent=ms(relative());
+}
+function report(){
+ const [a,b]=chosen.runs;
+ for(const [i,run] of chosen.runs.entries()){
+  const {verdict}=stages[i];
+  verdict.textContent=run.passed?'Réussite':run.fall?'Chute':'Échec';
+  verdict.classList.toggle('good',run.passed);
+ }
+ const body=$('tbody');
+ body.replaceChildren();
+ function add(name,field){
+  const line=body.insertRow();
+  for(const x of [name,field(a),field(b)])line.insertCell().textContent=x;
+ }
+ add('Impulsion cumulée',r=>fmt(r.impulse,2)+' N·s');
+ add('Intervalles sous poussée',r=>fmt(r.ticks));
+ add('Erreur de force maximale',r=>fmt(r.error)+' N');
+ for(const i of [0,1])add((i?'2ᵉ':'1ʳᵉ')+' pose après virage',r=>{
+  const p=r.placements[i];
+  return p?(p.foot==='left'?'G':'D')+' · '+ms(1000*(p.time-chosen.delay)):'—';
+ });
+ add('Retour à l’appui stable',r=>r.stable==null?'Non observé':ms(1000*r.stable));
+ add('Glissement maximal',r=>at(r.peak,2,' mm'));
+ add('Saturation des moteurs',r=>at(r.saturation*100,2,' %'));
+ add('Corrélation bras et jambes',r=>at(r.coordination,3));
+ $('#explanation').textContent='Virage de '+sign(chosen.to)+Math.abs(chosen.to)+'° après '+fmt(1000*chosen.delay)+' ms. '+
+  'Lâcher à +3 000 ms, fin à +7 000 ms.';
+ const identity=$('#identity');
+ identity.replaceChildren();
+ for(const [title,value] of [['Essai',chosen.id],['Révision initiale',initial],['Révision adaptative',revision],
+    ['Entrées de la campagne complète',inputs],['Trajectoire initiale',a.trajectorySHA256],['Trajectoire adaptative',b.trajectorySHA256]]){
+  const code=document.createElement('code');code.textContent=value;
+  identity.append(title+' · ',code,document.createElement('br'));
+ }
+ const marks=$('#marks');
+ marks.replaceChildren();
+ b.placements.forEach((p,i)=>{
+  if(!p)return;
+  const btn=document.createElement('button');
+  btn.textContent='Pose '+(i+1)+' · '+(p.foot==='left'?'G':'D')+' '+ms(1000*(p.time-chosen.delay));
+  btn.onclick=()=>jump(Math.round(p.time*100));
+  marks.append(btn);
+ });
+}
+function updatePlay(){
+ play.classList.toggle('playing',!!raf);
+ $('#play span').textContent=raf?'Pause':poster||position>=maximum()?'Rejouer':'Lire';
+}
+function halt(){
+ cancelAnimationFrame(raf);raf=null;updatePlay();
+}
+function jump(i){
+ poster=false;
+ position=clamp(i);
+ halt();paint();
+}
+function loop(time){
+ const next=clamp(Math.floor(anchor.i+(time-anchor.time)*speed/10));
+ if(position!==next){position=next;paint()}
+ if(next===maximum())halt();
+ else raf=requestAnimationFrame(loop);
+}
+function toggle(){
+ if(!frames)return;
+ if(raf){halt();return}
+ if(poster||position===maximum())jump(0);
+ anchor={i:position,time:performance.now()};
+ raf=requestAnimationFrame(loop);
+ updatePlay();
+}
+function group(selector,options,active,label,onSelect){
+ const buttons=options.map(value=>{
+  const b=document.createElement('button');
+  b.textContent=label(value);
+  b.onclick=()=>{
+   select(value);
+   onSelect(value);
+  };
+  $(selector).append(b);
+  return b;
+ });
+ function select(value){
+  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',options[k]===value?'true':'false'));
+ }
+ select(active);
+}
+async function decode(run,size){
+ const packed=Uint8Array.from(atob(run.frames),c=>c.charCodeAt(0));
+ const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
+ const bytes=await new Response(stream).arrayBuffer();
+ if(bytes.byteLength!==size*4)throw Error('Taille de trajectoire incorrecte');
+ if(new Uint8Array(new Uint16Array([1]).buffer)[0]===1)return new Float32Array(bytes);
+ const view=new DataView(bytes);
+ return Float32Array.from({length:size},(_,k)=>view.getFloat32(k*4,true));
+}
+async function load(delay,to){
+ const ticket=++sequence;
+ halt();
+ frames=null;
+ play.disabled=seek.disabled=true;
+ $('#status').textContent='Chargement des deux essais…';
+ chosen=cases.find(c=>c.delay===delay&&c.to===to);
+ try{
+  const sample=await Promise.all(chosen.runs.map(r=>decode(r,(maximum()+1)*216)));
+  if(ticket!==sequence)return;
+  frames=sample;
+  position=onTurn()+90;
+  poster=true;
+  seek.max=maximum();
+  $('.rail').style.setProperty('--turn',100*onTurn()/maximum()+'%');
+  $('.rail').style.setProperty('--end',100*(onTurn()+300)/maximum()+'%');
+  $('#start').textContent='Début '+ms(-10*onTurn());
+  $('#release').textContent='Lâcher +3 s';
+  $('#status').textContent='';
+  report();
+  updatePlay();
+  paint();
+  play.disabled=seek.disabled=false;
+ }catch(error){
+  if(ticket===sequence)$('#status').textContent='Lecture indisponible. Utilisez un navigateur récent prenant en charge la décompression gzip. '+error.message;
+  console.error(error);
+ }
+}
+const distinct=key=>[...new Set(cases.map(c=>c[key]))];
+group('#delays',distinct('delay'),chosen.delay,t=>fmt(t*1000)+' ms',t=>load(t,chosen.to));
+group('#directions',distinct('to'),chosen.to,t=>sign(t)+Math.abs(t)+'°',t=>load(chosen.delay,t));
+group('#speed',[.1,.25,.5,1],speed,t=>String(t).replace('.',',')+'×',s=>{
+ speed=s;anchor={i:position,time:performance.now()};
+});
+play.onclick=toggle;
+seek.oninput=()=>jump(Number(seek.value));
+$('#start').onclick=()=>jump(0);
+$('#turn').onclick=()=>jump(onTurn());
+$('#release').onclick=()=>jump(onTurn()+300);
+$('#prev').onclick=()=>jump(position-1);
+$('#next').onclick=()=>jump(position+1);
+raw.onchange=paint;
+$('#view').onchange=e=>{
+ for(const {stage} of stages)stage.reset(e.target.value);
+ paint();
+};
+for(const {stage:{canvas}} of stages){
+ let drag;
+ canvas.onpointerdown=e=>{
+  if(e.button!==0)return;
+  canvas.setPointerCapture(e.pointerId);
+  drag=e;
+ };
+ canvas.onlostpointercapture=()=>{drag=null};
+ canvas.onpointermove=e=>{
+  if(drag?.pointerId!==e.pointerId)return;
+  for(const {stage} of stages)stage.orbit(e.clientX-drag.clientX,e.clientY-drag.clientY);
+  drag=e;paint();
+ };
+}
+document.addEventListener('keydown',e=>{
+ if(e.target!==document.body||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if(e.key==='ArrowLeft')jump(position-1);
+ if(e.key==='ArrowRight')jump(position+1);
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()});
+window.addEventListener('resize',paint);
+await load(chosen.delay,chosen.to);
+</script>
+</html>
