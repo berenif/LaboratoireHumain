@@ -154,6 +154,18 @@ async function exercise(page,url,run) {
   page.on('response',r=>{if (r.status()>=400) run.errors.push(r.status()+' '+r.url());});
   page.on('requestfailed',r=>{if (r.url().startsWith(url)) run.errors.push(r.url()+' '+r.failure()?.errorText);});
   page.setDefaultTimeout(10000);
+  // Sous rendu logiciel, le rapport temps simulé / temps mural varie.
+  // Garder 30 s de délai par seconde de simulation et repérer un blocage
+  // dès le premier palier manqué, même pendant une longue traction.
+  const wait=async end=>{
+    for(let t=(await state()).time;t<end;t+=1){
+      await page.waitForFunction(target=>{
+        const s=window.__lhMujoco.state;
+        if(s.failed)throw Error('Simulation interrompue à '+s.time+' s');
+        return s.time>=target;
+      },Math.min(t+1,end),{timeout:30000});
+    }
+  };
   await page.goto(url);
   await page.waitForFunction(()=>window.__lhMujoco?.state && !document.querySelector('#pause').disabled);
   await page.waitForSelector('#loading',{state:'hidden'});
@@ -212,7 +224,7 @@ async function exercise(page,url,run) {
   assert.equal((await state()).camera.zoom,initial.camera.zoom);
   if (width===390) run.touch=await fingers(page);
   await click('#pause');
-  await page.waitForFunction(()=>window.__lhMujoco.state.time>=1,null,{timeout:30000});
+  await wait(1);
   await click('#pause');
   const paused=await state(), loads=paused.reactions.normalLoads;
   assert(paused.paused && !paused.failed && !paused.fallen);
@@ -316,9 +328,6 @@ async function exercise(page,url,run) {
       await click('[data-action=push]');
       await click('#reset');
       await click('#pause');
-      // Le rendu logiciel peut mettre plus de 10 s à simuler 4 s.
-      // Garder le même délai mural que pour la mise en appui ci-dessus.
-      const wait=t=>page.waitForFunction(t=>window.__lhMujoco.state.time>=t,t,{timeout:30000});
       await wait(2);
       const hold=page.locator('#hold-push');
       await hold.hover();
