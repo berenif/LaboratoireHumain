@@ -39,6 +39,7 @@
     "test:r29": "node --test tests/reprise-integrite.test.mjs tests/r28-decision.test.mjs tests/r28-inverse.test.mjs tests/r28-verdict.test.mjs tests/r29-decision.test.mjs",
     "test:recovery": "node scripts/reprise-browser.mjs",
     "test:mujoco": "node scripts/verify-mujoco-mvp.mjs",
+    "verify:observer": "npm run build && node scripts/verify-movement-observer.mjs",
     "test:legacy": "node --test tests/rust-*.test.mjs",
     "test:studio": "npm run build && node --test tests/studio-recorder.test.mjs && node scripts/verify-studio.mjs && node scripts/verify-studio-getup.mjs && node scripts/verify-studio-trials.mjs",
     "test:interaction": "npm run build && node scripts/verify-balance-ui.mjs",

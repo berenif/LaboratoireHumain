@@ -4,6 +4,8 @@
 
 Commencer par [agir sur le mannequin](#rattrapage-dans-toutes-les-directions) ou [choisir une marche](#marche-et-arrêt). Les [scénarios](#comparer-deux-lâchers-précoces) permettent aussi de répéter une traction de la main.
 
+Dans **Analyse → Qualité du mouvement**, suivre la charge des pieds et la reprise d’appui. Les [mesures initiales de V1](../evidence/mouvement/observateur.md) permettent de comparer les résultats par appui, phase, effort et changement de cap.
+
 ## Essayer en une minute
 
 1. Choisir **Poser les pieds** pour observer la première réception et faire une pause après 2 s. Le mannequin part de la pose du modèle, à environ 21,5 cm du sol. Les 1 600 intervalles sont simulés et la prise reste disponible en relecture. Une poussée ou une traction pendant la descente annule la pause prévue. Pour laisser la simulation tourner librement, appuyer sur **Espace**.
