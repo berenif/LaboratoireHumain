@@ -16,7 +16,11 @@ Une nouvelle réinitialisation remplace la référence précédente. Exporter le
 
 ## Rattrapage dans toutes les directions
 
-En **Équilibre 360° · GetUp**, attendre deux secondes puis essayer **100 N pendant 100 ms** au torse. La liste propose les quatre axes horizontaux et leurs diagonales. Une prise à la souris ou au doigt permet aussi de solliciter un membre entre ces directions. Dans **Couches**, suivre le centre de masse et les appuis. Quand un pied a freiné le déplacement, le mannequin peut rapprocher l’autre pour préparer la sollicitation suivante.
+En **Équilibre 360° · GetUp**, faire glisser le disque bleu **Pousser** pour appliquer une force horizontale au torse. Le haut du disque pointe vers le fond de la vue. Plus le geste s’éloigne du centre, plus la force augmente, jusqu’à 45 N. Garder la prise et tourner pour changer de cap. Revenir au centre ou relâcher pour couper l’effort. Le disque reste disponible sur téléphone sans ouvrir le volet **Simulation**.
+
+Au clavier, sélectionner le disque avec Tab puis maintenir une ou deux flèches pour pousser à 35 N. Les flèches retrouvent leur rôle de rotation de la caméra en quittant le disque. Échap, la perte de focus et la pause libèrent la poussée manuelle.
+
+Pour une impulsion reproductible, attendre deux secondes puis essayer **100 N pendant 100 ms** au torse. La liste propose les quatre axes horizontaux et leurs diagonales. Une prise à la souris ou au doigt permet aussi de solliciter un membre entre ces directions. Dans **Couches**, suivre le centre de masse et les appuis. Quand un pied a freiné le déplacement, le mannequin peut rapprocher l’autre pour préparer la sollicitation suivante.
 
 Pour faire marcher le mannequin, choisir le torse et **25 N**. Garder **Maintenir la poussée** enfoncé, puis relâcher le bouton. Au clavier, placer le focus sur ce bouton et maintenir **Espace** ou **Entrée**. **Échap** coupe la poussée maintenue. Le réglage de durée ne concerne que **Appliquer la poussée**.
 
@@ -41,7 +45,8 @@ Les deux scénarios préparent le mannequin pendant 10 s, puis tirent la main ga
 | Intention | Souris, clavier ou tactile |
 |---|---|
 | [Défi de réception](jeu.md) | D pour ouvrir puis D pour lâcher la main |
-| Tourner | Glisser sur le fond, flèches ou menu des vues |
+| Pousser et diriger | Glisser le disque bleu, ou maintenir les flèches sur le disque |
+| Tourner | Glisser sur le fond, flèches hors du disque ou menu des vues |
 | Déplacer le cadre | Maj + glisser, bouton secondaire, Maj + flèches ou translation à deux doigts |
 | Zoomer ou recadrer | Molette, pincement, touches + et −, 0 pour recentrer |
 | Démarrer, suspendre, avancer | Espace, puis point pour une image en pause |

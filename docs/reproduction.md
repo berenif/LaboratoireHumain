@@ -163,10 +163,11 @@ Après installation de Chromium, exécuter les suites séparément. Éviter les 
 npm run test:studio
 npm run test:physics
 npm run test:game
+npm run test:interaction
 node scripts/bench-studio.mjs ../mesure-atelier.json
 ```
 
-La première suite vérifie les sept formats, le tactile, les essais, GetUp, l’analyse et les exports. La seconde compare les intégrations et les réactions par corps à la référence locale 05f5bf1. F06 conserve son rejet numérique au pas 8 504. La troisième suite teste le [Défi avec R29](mujoco/jeu.md) et contrôle les poses finales par réintégration indépendante. Le banc ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
+La première suite vérifie les sept formats, le tactile, les essais, GetUp, l’analyse et les exports. La seconde compare les intégrations et les réactions par corps à la référence locale 05f5bf1. F06 conserve son rejet numérique au pas 8 504. La troisième suite teste le [Défi avec R29](mujoco/jeu.md) et contrôle les poses finales par réintégration indépendante. La [suite interactive](../scripts/verify-balance-ui.mjs) teste la poussée au disque, le virage, le freinage et les interruptions à la souris, au clavier et au toucher. Le banc ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
 
 ### Nouvelles trajectoires
 

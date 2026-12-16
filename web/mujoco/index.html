@@ -56,6 +56,18 @@
    <b></b>
    <button id="camera-reset" aria-label="Recentrer" title="Recentrer (0)"><i data-i="focus"></i></button>
  </div>
+ <div id="push-pad" hidden>
+   <button id="pad" aria-label="Pousser le torse" aria-describedby="pad-tip" aria-pressed="false" title="Glissez pour pousser le torse. Au clavier, maintenez les flèches.">
+     <svg viewBox="0 0 100 100" aria-hidden="true">
+       <circle cx="50" cy="50" r="44" pathLength="48" stroke-dasharray=".22 .78"/>
+       <circle cx="50" cy="50" r="30"/>
+       <path d="M45 16 50 11 55 16M45 84 50 89 55 84M16 45 11 50 16 55M84 45 89 50 84 55"/>
+     </svg>
+     <b><i data-i="move"></i></b>
+   </button>
+   <span aria-hidden="true">Pousser</span>
+   <p id="pad-tip" class="sr-only">Glissez dans la direction souhaitée, jusqu’à 45 N. Maintenez les flèches pour pousser à 35 N. Relâchez pour freiner.</p>
+ </div>
  <div id="hint"><i data-i="mouse"></i><span id="hint-text">Démarrez pour poser les pieds</span></div>
  <div id="loads" hidden><span>G <strong id="left-load"></strong></span><div><b id="balance-bar"></b></div><span>D <strong id="right-load"></strong></span><span id="support"></span></div>
  <div id="pick-label" hidden></div>
@@ -213,6 +225,7 @@
 <dialog id="force-info"><h1>Appliquer un effort</h1>
  <p>La poussée applique une force constante au centre du corps choisi pendant la durée indiquée. Elle lance aussi la simulation.</p>
  <p>En mode 360°, gardez le bouton <b>Maintenir la poussée</b> enfoncé pour marcher sous une force continue. Essayez 25 N au torse. Relâchez le bouton ou appuyez sur Échap pour couper la force.</p>
+ <p>Le disque bleu pousse le torse dans la direction du geste, selon la vue. Éloignez-vous du centre pour augmenter l’effort, jusqu’à 45 N. Au clavier, placez le focus sur le disque et maintenez une ou deux flèches pour pousser à 35 N.</p>
  <p>Pour marcher en tirant un membre, écartez le pointeur horizontalement puis gardez la prise. La cible avance tant que vous maintenez le geste. Relâchez pour arrêter.</p>
  <p>La traction déplace la cible d’un ressort en 0,5 s, puis la maintient jusqu’au lâcher. Le déplacement indiqué ne garantit ni la position de la main ni la force délivrée. Le ressort est limité à 180 N.</p>
  <p>Les directions sont fixes dans le monde. Pour étudier l’équilibre, attendez que les deux pieds soient chargés et le corps stabilisé.</p></dialog>
@@ -222,6 +235,7 @@
  <p>L’export contient les images échantillonnées de la simulation courante. Une relecture ne relance aucun calcul physique.</p>
 </dialog>
 <dialog id="guide"><h1>Prendre en main le laboratoire</h1>
+ <p>Glissez le disque bleu pour pousser le torse. Changez de direction sans le lâcher. Relâchez pour freiner. Au clavier, sélectionnez le disque avec Tab puis maintenez les flèches.</p>
  <p>Le mannequin part au-dessus du sol. Démarrez pour observer la première prise de charge. Glisser un membre lance la traction. À l’arrêt, maintenez Ctrl pendant le geste pour examiner la cible sans démarrer. Pour interrompre la prise, relâchez-le ou appuyez sur Échap.</p>
  <p>Glissez le fond pour tourner, utilisez Maj et glissez pour déplacer la vue, ou pincez à deux doigts pour zoomer et déplacer.</p>
  <p>Pour comparer deux stratégies, lancez un scénario R29, réinitialisez et lancez l’autre. Dans Analyse, choisissez « Comparer deux essais ». Les courbes se superposent en secondes simulées. En relecture, le contour rose montre la prise précédente.</p>

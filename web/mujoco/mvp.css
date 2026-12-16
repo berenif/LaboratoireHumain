@@ -308,3 +308,51 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  #game-actions{height:46px;padding-bottom:0}
  #gamebar button{min-height:40px}
 }
+
+/* Le disque de poussée reste accessible quand l’inspecteur est replié. */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;clip-path:inset(50%);white-space:nowrap;overflow:hidden}
+#push-pad{--size:116px;position:absolute;right:var(--edge);bottom:var(--edge);display:grid;justify-items:center;gap:7px;user-select:none;-webkit-user-select:none}
+#pad{width:var(--size);height:var(--size);position:relative;padding:0;border-radius:50%;border:1px solid #2e568326;background:#ffffffdb;box-shadow:0 3px 14px #253c6b14,inset 0 0 0 4px #ffffff90;touch-action:none;cursor:grab;color:#3564d4;-webkit-touch-callout:none}
+#pad>svg{width:100%;height:100%;position:absolute;inset:0;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#pad circle{stroke-width:3;stroke-linecap:butt;opacity:.38}
+#pad circle+circle{stroke-width:1;opacity:.17}
+#pad b{position:absolute;inset:calc(31% - var(--dy,0%)) auto auto calc(31% + var(--dx,0%));width:38%;height:38%;border-radius:50%;background:var(--blue);color:white;display:grid;place-items:center;box-shadow:0 2px 6px #11398b33,inset 0 1px 2px #ffffff55;pointer-events:none}
+#pad .icon{width:51%;height:51%}
+#pad:enabled:hover{background:#fff;color:var(--blue)}
+#pad[aria-pressed=true]:enabled{background:#edf4ffeb;color:#224ac3;border-color:#95b5ff;cursor:grabbing}
+#push-pad>span{font-size:12px;line-height:1.2;font-weight:650;color:#284984}
+#zoom{bottom:auto;top:44%;transform:translateY(-50%)}
+#push-pad:has(:disabled){opacity:.5}
+#pad:disabled{opacity:1}
+@media(min-width:651px) and (max-height:765px){
+ #push-pad{--size:98px;bottom:15px}
+}
+@media(max-width:650px){
+ #push-pad{--size:88px;bottom:60px;gap:4px}
+ #push-pad>span{font-size:11px}
+ #zoom{top:36%}
+}
+@media(max-height:670px) and (max-width:650px){
+ #push-pad{--size:76px;bottom:50px}
+ #zoom{top:max(128px,32%)}
+}
+@media(max-width:650px) and (max-height:605px){
+ #tools{top:52%}
+ #tools button[data-tool=pan],#tools button[data-tool=orbit]{display:none}
+}
+@media(max-height:550px){
+ #push-pad{--size:78px;bottom:8px;right:10px}
+ #push-pad>span{display:none}
+ #zoom{flex-direction:row;right:var(--edge);top:60px;transform:none}
+ .views{top:10px}
+ #loads{bottom:auto;top:62px;left:var(--edge);transform:none}
+ #tools{top:auto}
+}
+@media(max-height:390px){
+ #zoom{top:9px;right:calc(var(--edge) + 165px)}
+ #push-pad{--size:72px}
+}
+@media(max-height:390px) and (max-width:650px){
+ #zoom{top:auto;bottom:8px;right:110px}
+ #session{display:none}
+}

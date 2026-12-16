@@ -15,7 +15,7 @@
     "preview:rust": "node scripts/serve-rust-preview.mjs rust/dist/app 5185",
     "start": "node scripts/serve-rust-preview.mjs web/dist 5185",
     "test": "npm run build && npm run test:mujoco",
-    "test:balance": "node --test tests/balance.test.mjs tests/balance-getup.test.mjs tests/balance-slip.test.mjs",
+    "test:balance": "node --test tests/balance.test.mjs tests/balance-getup.test.mjs tests/balance-slip.test.mjs tests/push-pad.test.mjs",
     "test:rust": "node scripts/run-rust-checks.mjs test",
     "lint:rust": "node scripts/run-rust-checks.mjs lint",
     "verify:rust": "node scripts/run-rust-gates.mjs",
@@ -35,6 +35,7 @@
     "test:mujoco": "node scripts/verify-mujoco-mvp.mjs",
     "test:legacy": "node --test tests/rust-*.test.mjs",
     "test:studio": "npm run build && node --test tests/studio-recorder.test.mjs && node scripts/verify-studio.mjs && node scripts/verify-studio-getup.mjs && node scripts/verify-studio-trials.mjs",
+    "test:interaction": "npm run build && node scripts/verify-balance-ui.mjs",
     "test:game": "npm run build && node --test tests/challenge.test.mjs && node scripts/verify-game.mjs",
     "test:physics": "npm run build && node scripts/check-studio-physics.mjs",
     "docs:check": "node scripts/check-docs.mjs"

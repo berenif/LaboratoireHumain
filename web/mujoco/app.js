@@ -9,6 +9,7 @@ import {AdaptedStep} from './r30.js';
 import {Recorder} from './recorder.js';
 import {Challenge} from './challenge.js';
 import {gameUI,recordResult} from './game-ui.js';
+import {attachPad} from './push-pad.js';
 import {Stage} from './stage.js';
 import {paintOverlay} from './overlay.js';
 import {attachPointer,projected,bodies} from './pointer.js';
@@ -82,7 +83,7 @@ function sampleStats(wall,ms,n,t){
  }
 }
 function stop(){
- releasePush();
+ pad.cancel();releasePush();
  if(game&&!game.done)game.assisted=true;
  paused=true;playing=false;pendingFrame=false;acc=0;pointer.clear();invalidate();
 }
@@ -289,8 +290,27 @@ for(const btn of all('[data-action]'))btn.onclick=()=>edit(btn.dataset.action);
 $('intensity').oninput=$('duration').oninput=ranges;edit('push');
 // La commande maintenue agit exactement au même point que la poussée minutée.
 const holdPush=$('hold-push');
+const pad=attachPad($('push-pad'),{
+ yaw:()=>stage.yaw,
+ ready:()=>allowed()&&!dragging()&&mode==='omni',
+ change(force){
+  if(!force){
+   if(physics?.push?.pad)releasePush();
+   return;
+  }
+  // Conserver l'identité de la sollicitation pendant tout le virage.
+  // Le contrôleur réévalue alors le pas en vol sans repartir du premier pas.
+  if(physics.push?.pad)physics.push.force=force;
+  else if(allowed()&&!dragging()){
+   pointer.deselect();
+   physics.push={body:1,force,remaining:Infinity,held:true,pad:true};
+   run();
+  }
+  invalidate();
+ }
+});
 function sustainPush(){
- if(!allowed()||dragging()||mode!=='omni'||action!=='push')return;
+ if(!allowed()||dragging()||pad.active()||mode!=='omni'||action!=='push')return;
  pointer.deselect();
  const force=mul(directions[$('push-direction').value],+$('intensity').value);
  physics.push={body:+$('target').value,force,remaining:Infinity,held:true};
@@ -310,12 +330,15 @@ holdPush.onpointerdown=e=>{
   sustainPush();
  }
 };
-holdPush.onpointerup=holdPush.onpointercancel=holdPush.onlostpointercapture=releasePush;
+function releaseButton(){
+ if(!physics?.push?.pad)releasePush();
+}
+holdPush.onpointerup=holdPush.onpointercancel=holdPush.onlostpointercapture=releaseButton;
 holdPush.onkeydown=e=>{
  if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)sustainPush()}
 };
-holdPush.onkeyup=e=>{if(e.code==='Space'||e.code==='Enter')releasePush()};
-holdPush.onblur=releasePush;
+holdPush.onkeyup=e=>{if(e.code==='Space'||e.code==='Enter')releaseButton()};
+holdPush.onblur=releaseButton;
 $('apply').onclick=()=>{
  if(!allowed()||dragging())return;
  pointer.deselect();closePanel();
@@ -382,7 +405,7 @@ async function advanceGetup(){
  }finally{busy=false}
 }
 const notes={
- omni:'Maintenez une poussée ou tirez une main pour marcher. Relâchez pour vous arrêter ou laisser le mannequin se relever.',
+ omni:'Glissez le disque bleu pour pousser le torse ou tirez une main. Relâchez pour observer le freinage.',
  r29:'Le mannequin tente de garder l’équilibre et peut décider de faire un pas.',
  'r29-step':'Le contrôleur prépare un pas sous traction. Le pied reste libre de prendre ou de perdre appui.',
  r30:'Expérimental. La posture s’adapte à la traction de la main. Le pied peut finir son pas après le lâcher.',
@@ -399,7 +422,7 @@ function refresh(){
  document.body.classList.toggle('replay',review);
  const status=failed?'Arrêt sur erreur':busy?'Chargement…':review?'Relecture':finished?'Essai terminé':paused?'En pause':'En cours';
  put('status',status);
- put('session',getup||trial||finished?rec.title:'Manipulation libre');
+ put('session',getup||trial||finished?rec.title:mode==='omni'?'Équilibre 360°':'Manipulation libre');
  $('challenge').disabled=!physics||busy||!!game;
  gameUI(game,f,{paused,playing,review});
  const phase=f.fallen&&f.mode!=='omni'?'Chute détectée':f.decision||f.phase;
@@ -455,7 +478,9 @@ function refresh(){
  $('new-run').disabled=busy;
  $('options').disabled=!allowed();
  holdPush.hidden=action!=='push'||displayed!=='omni';
- holdPush.disabled=!allowed()&&!physics.push?.held;
+ holdPush.disabled=!allowed()&&(!physics.push?.held||physics.push.pad===true);
+ $('push-pad').hidden=mode!=='omni'||review||!!trial||!!getup||!!game||finished||failed;
+ $('pad').disabled=!allowed()&&!physics.push?.pad||!!dragging();
  for(const button of all('[data-action]'))button.disabled=!allowed();
  $('locked').hidden=!!allowed()||!!physics.push?.held;
  if(!allowed())put('locked',review?'Revenez au direct pour manipuler le mannequin.':finished?'Réinitialisez pour préparer un autre essai.':trial||getup?'Les sollicitations libres sont suspendues pendant ce scénario.':'Effort en cours. Reprenez la lecture pour le terminer.');
@@ -466,7 +491,7 @@ function refresh(){
   put('left-load',load(f.left));put('right-load',load(f.right));put('support',f.support);
   $('balance-bar').parentElement.style.visibility=f.left+f.right>0?'visible':'hidden';
   $('balance-bar').style.width=100*f.left/(f.left+f.right||1)+'%';
- }else put('hint-text',review?'Relecture de la pose initiale':dragging()&&paused?'Cible du ressort · aucune intégration':mobile()?'Démarrez pour poser les pieds':'Glissez un membre ou démarrez pour poser les pieds');
+ }else put('hint-text',review?'Relecture de la pose initiale':dragging()&&paused?'Cible du ressort · aucune intégration':mode==='omni'?'Glissez le disque bleu ou tirez une main':mobile()?'Démarrez pour poser les pieds':'Glissez un membre ou démarrez pour poser les pieds');
  const id=pointer.hover||pointer.selected;
  $('pick-label').hidden=!id;
  if(id)put('pick-label',bodies[id]+(dragging()?' · '+dec(physics.lastForce,1)+' N':''));
@@ -555,7 +580,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(game)releaseGame();else $('challenge').click();return;
  }
  if(e.key==='Escape'){
-  releasePush();
+  pad.cancel();releasePush();
   closePanel();pointer.deselect();
   if(pull){physics.release();pull=null;toast('Traction interrompue')}
   return;
