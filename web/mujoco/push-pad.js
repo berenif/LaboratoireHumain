@@ -15,6 +15,15 @@ export function pushVector(x,y,yaw){
 // poser les pieds au départ. En virage, si le geste prend trop d'avance
 // sur la poussée, la couper et attendre une nouvelle prise d'appui.
 const angle=(x,y)=>Math.atan2(Math.sin(x-y),Math.cos(x-y));
+function centered(d){
+ // Au cours d’un transfert, les deux pieds peuvent être chargés et le
+ // corps momentanément immobile, tout en restant décalé d’un côté.
+ const c=d.subtree_com,x=d.xpos;
+ const dx=c[3]-(x[3*7]+x[3*10])*.5;
+ const dy=c[4]-(x[3*7+1]+x[3*10+1])*.5;
+ return Math.hypot(dx,dy)<.025;
+}
+
 export class PadDrive {
  stable=0;
  get active(){return !!this.request}
@@ -35,7 +44,7 @@ export class PadDrive {
   if(!this.active||this.assist&&this.heading==null){
    const loads=p.reactions.normalLoads;
    const planted=!p.push&&!p.grab&&!p.fallen&&loads[7]>30&&loads[10]>30&&d.xpos[8]>1.4
-    &&Math.hypot(...d.subtree_linvel.subarray(3,6))<.03;
+    &&Math.hypot(...d.subtree_linvel.subarray(3,6))<.03&&centered(d);
    this.stable=planted?this.stable+dt:0;
    if(!this.active)return null;
   }

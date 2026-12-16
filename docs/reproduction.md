@@ -229,6 +229,8 @@ node scripts/check-pad.mjs --series=basic --direct > disque-direct.jsonl
 node scripts/check-pad.mjs --series=turns --direct > virages-directs.jsonl
 ```
 
+Au départ, l’assistance attend 80 ms de station avec plus de 30 N par pied, la tête à plus de 1,40 m, une vitesse du centre de masse inférieure à 3 cm/s et sa projection à moins de 25 mm du milieu des pieds. Elle limite les changements de cap à 1,4 rad/s. Au-delà de 0,55 rad d’écart, elle coupe la force. Pour reprendre, il faut à nouveau 80 ms de station et un cap demandé stable à 0,08 rad près pendant 120 ms. Ces deux attentes peuvent se chevaucher. Une annulation supprime l’effort dès l’intervalle suivant.
+
 Le banc de performances ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
 
 ### Nouvelles trajectoires

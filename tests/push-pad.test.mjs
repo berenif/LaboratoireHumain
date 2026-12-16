@@ -92,7 +92,8 @@ test('Les flèches simultanées tournent la force et gardent 35 N',()=>{
 
 function simulation(){
  const drive=new PadDrive(),loads={7:180,10:210};
- const p={dt:1/800,reactions:{normalLoads:loads},data:{xpos:{8:1.75},subtree_linvel:new Float64Array(6)}};
+ const p={dt:1/800,reactions:{normalLoads:loads},data:{xpos:{8:1.75,21:0,22:-.09,30:0,31:.09},
+  subtree_com:new Float64Array(6),subtree_linvel:new Float64Array(6)}};
  function advance(n){
   for(let i=0;i<n;i++)p.push=drive.step(p);
   return p.push;
@@ -123,6 +124,23 @@ test('L’assistance attend une station sur les deux pieds. Le lâcher supprime 
  drive.set(null);
  assert.equal(advance(1),null);
  assert.equal(drive.source,null);
+});
+
+test('Deux appuis chargés ne suffisent pas pendant un transfert latéral',()=>{
+ const {drive,p,advance}=simulation();
+ const com=p.data.subtree_com;
+ drive.set([0,35,0]);
+ const push=advance(80);
+ drive.set([0,-35,0]);
+ assert.equal(advance(1),null);
+ // Pieds décalés et tournés, centre de masse à 4 cm du milieu.
+ Object.assign(p.data.xpos,{21:1.09,22:2,30:.91,31:2});
+ com.set([1.04,2],3);
+ assert.equal(advance(400),null);
+ com[3]=1.01;
+ assert.equal(advance(63),null);
+ assert.equal(advance(1),push);
+ assert.deepEqual(push.force,[0,-35,0]);
 });
 
 test('Un virage progressif garde la même poussée, y compris au passage de ±π',()=>{
