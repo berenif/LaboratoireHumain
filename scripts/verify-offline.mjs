@@ -59,14 +59,20 @@ try{
  const continuation=await state();
  assert(!continuation.failed&&continuation.getup.observedHold&&continuation.getup.ticks===4000);
  assert.equal(continuation.steps,14200);
- // Exemple du guide, chargé depuis un fichier local. Le changement de
+ // Exemple du guide, chargé depuis le paquet. Le changement de
  // direction impose une reprise d’appui avant de reprendre la poussée.
  await page.click('#reset');
  await page.click('#walk');
- await page.click('#walk-extra summary');
- const gesture={format:'laboratoire-humain/disque-v1',hz:800,ticks:2400,commands:[[0,35,0],[800,0,35]]};
- await page.setInputFiles('#gesture-file',{name:'quart-de-tour.geste.json',
-  mimeType:'application/json',buffer:Buffer.from(JSON.stringify(gesture))});
+ await page.click('#choose-gesture');
+ await page.click('[data-gesture="courbe"]');
+ await page.waitForSelector('#loaded-gesture:visible');
+ assert.equal(await page.getAttribute('#gesture-timepoint','max'),'3136');
+ await page.click('#unload-gesture');
+ await page.click('[data-gesture="quart-de-tour"]');
+ await page.waitForSelector('#loaded-gesture:visible');
+ assert.equal(await page.getAttribute('#gesture-timepoint','max'),'2400');
+ await page.press('#gesture-timepoint','ArrowRight');
+ assert.equal(await page.textContent('#gesture-demand'),'35,0 N · 90,0°');
  await page.click('#load-assisted');
  await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.complete||window.__lhMujoco.state.failed);
  const run=await state(),disk=run.measurement;

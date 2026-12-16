@@ -197,6 +197,10 @@
 </div>
 <dialog id="walk-setup">
  <h1>Marche et arrêt</h1>
+ <div id="walk-source" class="seg" role="group" aria-label="Type de poussée">
+  <button id="choose-fixed" aria-pressed="true">Poussée fixe</button>
+  <button id="choose-gesture" aria-pressed="false">Geste du disque</button>
+ </div>
  <p>Après 2 s de mise en charge, une poussée au torse fait marcher le mannequin. Lâchez en cours de route ou attendez la coupure automatique.</p>
  <form id="walk-form">
   <div class="course">
@@ -243,22 +247,47 @@
     <input id="walk-id" type="text" spellcheck="false" autocomplete="off" maxlength="28" aria-describedby="id-tip">
    </label>
    <small id="id-tip">Collez un identifiant du banc avec la direction, l’orientation, la force en N et la durée en pas de 1,25 ms.</small>
-   <button type="button" id="open-gesture" class="outline"><i data-i="move"></i>Ouvrir un geste du disque · JSON</button>
-   <small id="load-gesture-note" role="status"></small>
   </details>
   <p id="walk-duration"></p>
   <button class="primary" type="submit" id="walk-start"><i data-i="play"></i><span id="walk-start-text">Lancer l’essai</span></button>
  </form>
- <input hidden type="file" id="gesture-file" accept=".json,application/json">
+ <div id="gesture-choices" hidden>
+  <p>Essayez le même virage avec ou sans assistance du disque. Comparez les pas et la poussée reçue après le lâcher.</p>
+  <button data-gesture="courbe" class="outline">
+   <i data-i="route"></i><span><strong>Virage progressif</strong><small>70° en 1,68 s · 35 N</small></span><b>3,92 s</b><i data-i="chevron-right"></i>
+  </button>
+  <button data-gesture="quart-de-tour" class="outline">
+   <i data-i="move-left"></i><span><strong>Quart de tour</strong><small>90° d’un coup · 35 N</small></span><b>3 s</b><i data-i="chevron-right"></i>
+  </button>
+  <button id="open-gesture" class="outline"><i data-i="move"></i>Ouvrir un geste du disque · JSON</button>
+  <input hidden type="file" id="gesture-file" accept=".json,application/json">
+  <small id="load-gesture-note" role="status"></small>
+ </div>
  <div id="loaded-gesture" hidden>
   <strong id="gesture-name"></strong>
   <p id="loaded-summary"></p>
-  <p>Le mannequin repart de face. Après 2 s au repos, le disque reprend les commandes enregistrées. Sans aide, un changement brusque peut provoquer une chute.</p>
+  <div id="gesture-preview">
+   <svg viewBox="-56 -56 112 112" aria-hidden="true">
+    <circle r="50" fill="white" stroke="#c9d8f8"/>
+    <path d="M0-49V49M-49 0H49" stroke="#b9c6e1" stroke-dasharray="3 3"/>
+    <path id="gesture-trail" stroke="#8caeee" stroke-width="4" stroke-linecap="round"/>
+    <path id="gesture-vector" stroke="#2456d9" stroke-width="3" stroke-linecap="round"/>
+    <circle r="3" fill="#2456d9"/><circle id="gesture-tip" r="5" fill="#2456d9" stroke="white" stroke-width="1.5"/>
+   </svg>
+   <div>
+    <label for="gesture-timepoint">Poussée demandée</label>
+    <strong id="gesture-demand"></strong>
+    <small>Avant en haut · gauche à 90°</small>
+   </div>
+   <input type="range" id="gesture-timepoint" min="0" step="1" title="Parcourez la demande. Les flèches passent d’un changement de consigne au suivant.">
+   <span id="gesture-position"></span>
+  </div>
+  <p>Le mannequin repart de face. Après 2 s au repos, le disque refait ce geste. Un virage brusque sans aide peut provoquer une chute.</p>
   <div class="report-tools">
    <button class="primary" id="load-assisted">Avec aide</button>
    <button class="outline" id="load-direct">Sans aide</button>
   </div>
-  <button id="unload-gesture">Retour aux réglages</button>
+  <button id="unload-gesture">Choisir un autre geste</button>
  </div>
 </dialog>
 <dialog id="balance-report">

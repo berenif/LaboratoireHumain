@@ -38,7 +38,28 @@ async function gestureFile(page,state,ticks){
  await page.waitForSelector('#pad:enabled');
  const initial=await state();
  await page.click('#walk');
- await page.click('#walk-extra summary');
+ await page.click('#choose-gesture');
+ await page.click('[data-gesture="quart-de-tour"]');
+ await page.waitForSelector('#loaded-gesture:visible');
+ const preview=page.locator('#gesture-timepoint');
+ assert.equal(await page.textContent('#gesture-demand'),'35,0 N · 0,0°');
+ assert.equal(await page.getAttribute('#gesture-tip','cy'),'-35');
+ await preview.press('ArrowRight');
+ assert.equal(await preview.inputValue(),'800');
+ assert.equal(await page.textContent('#gesture-demand'),'35,0 N · 90,0°');
+ assert.equal(await page.getAttribute('#gesture-tip','cx'),'-35');
+ await preview.press('End');
+ assert.equal(await preview.inputValue(),'2400');
+ assert.equal(await page.textContent('#gesture-demand'),'Lâcher · 0 N');
+ await preview.press('ArrowLeft');
+ assert.equal(await preview.inputValue(),'800');
+ await preview.press('ArrowLeft');
+ assert.equal(await preview.inputValue(),'0');
+ assert.equal((await state()).steps,initial.steps);
+ await page.click('#unload-gesture');
+ await page.click('#choose-fixed');
+ assert(await page.isVisible('#walk-form'));
+ await page.click('#choose-gesture');
  const choose=async payload=>{
   const [picker]=await Promise.all([page.waitForEvent('filechooser'),page.click('#open-gesture')]);
   await picker.setFiles({name:file.suggestedFilename(),mimeType:'application/json',buffer:Buffer.from(payload)});
@@ -51,7 +72,7 @@ async function gestureFile(page,state,ticks){
  assert.equal(await page.textContent('#gesture-name'),file.suggestedFilename());
  assert.equal((await state()).steps,initial.steps);
  await page.click('#unload-gesture');
- assert(await page.isVisible('#walk-form'));
+ assert(await page.isVisible('#gesture-choices'));
  await choose(text);
  await page.waitForSelector('#loaded-gesture:visible');
  assert(!await page.isVisible('#walk-form'));
@@ -370,8 +391,9 @@ try{
   const state=()=>page.evaluate(()=>window.__lhMujoco.state);
   const wait=async t=>page.waitForFunction(t=>window.__lhMujoco.state.time>=t,t);
   const start=async()=>{
-   await page.goto(url);
+   await page.goto(url+(touch?'':'#marche=15/0/500/800'));
    await page.waitForSelector('#pad:enabled');
+   assert(await page.isHidden('#walk-setup'));
    await page.selectOption('#view','side');
    const origin=await state();
    if(touch)await page.tap('#stance');

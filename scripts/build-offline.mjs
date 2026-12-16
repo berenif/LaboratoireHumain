@@ -10,7 +10,7 @@ const bytes=path=>readFileSync(resolve('web/dist',path));
 const text=path=>bytes(path).toString('utf8');
 const url=(type,b)=>'data:'+type+';base64,'+Buffer.from(b).toString('base64');
 const js=code=>url('text/javascript',code);
-const archive=['vendor/mujoco.wasm','humanoid.xml',
+const archive=['vendor/mujoco.wasm','humanoid.xml','courbe.geste.json','quart-de-tour.geste.json',
  ...['student.bin','reference.json','getup-v1.json','weak-final.json'].map(n=>'getup-assets/'+n)];
 const packed=archive.map(name=>{
  const content=gzipSync(bytes(name),{level:9}).toString('base64');

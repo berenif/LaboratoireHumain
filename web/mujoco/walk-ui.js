@@ -1,60 +1,13 @@
 import {$,dec,put} from './inspector.js';
-import {parseWalkId,walkId,PadGesture} from './walk-trial.js';
+import {parseWalkId,walkId} from './walk-trial.js';
+import {setupGestures} from './gesture-ui.js';
 import {balanceCriteria} from './balance-meter.js';
 
 const headings=['Avant','Avant gauche','Gauche','Arrière gauche','Arrière','Arrière droite','Droite','Avant droite'];
 const decimal=n=>String(n).replace('.',',');
 
-function setupGestureFile(start){
- const dialog=$('walk-setup'),form=$('walk-form'),file=$('gesture-file'),button=$('open-gesture');
- let input=null,version=0;
- function clear(){
-  version++;
-  input=null;
-  file.value='';
-  form.hidden=false;
-  $('loaded-gesture').hidden=true;
-  put('load-gesture-note','');
- }
- dialog.addEventListener('close',clear);
- $('unload-gesture').onclick=()=>{clear();button.focus()};
- button.onclick=()=>file.click();
- file.onchange=async()=>{
-  const source=file.files[0],request=++version;
-  if(!source)return;
-  file.value='';
-  if(source.size>16*1024*1024){
-   put('load-gesture-note','Le fichier dépasse la limite de 16 Mio.');
-   return;
-  }
-  let text;
-  try{text=await source.text()}catch{text=''}
-  if(request!==version||!dialog.open)return;
-  input=PadGesture.parse(text);
-  if(!input){
-   put('load-gesture-note','Geste invalide. Choisissez un fichier JSON exporté depuis le disque.');
-   return;
-  }
-  let peak=0;
-  for(const {force} of input.changes)peak=Math.max(peak,Math.hypot(...force));
-  put('gesture-name',source.name);
-  put('loaded-summary','Geste de '+decimal(input.ticks/800)+' s · Demande maximale de '+dec(peak,1)+' N');
-  form.hidden=true;
-  $('loaded-gesture').hidden=false;
-  dialog.scrollTop=0;
-  $('load-assisted').focus({preventScroll:true});
- };
- for(const [id,assist] of [['load-assisted',true],['load-direct',false]]){
-  $(id).onclick=()=>{
-   const gesture=input;
-   dialog.close();
-   start(null,gesture,assist);
-  };
- }
-}
-
 export function setupWalk({open,start,release,report,review,retry}){
- setupGestureFile(start);
+ setupGestures(start);
  const form=$('walk-form'),field=$('walk-angle'),compass=$('compass');
  const time=$('walk-time'),yaw=$('walk-yaw'),id=$('walk-id'),extra=$('walk-extra');
  const read=()=>({degrees:field.valueAsNumber,newtons:+form.elements.newtons.value,
