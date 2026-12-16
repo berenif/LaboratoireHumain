@@ -671,8 +671,8 @@ function refresh(){
 }
 function paintFrame(){
  const f=shown();if(!f)return;
- const grab=dragging()?{point:physics.worldPoint(physics.grab.body,physics.grab.local),target:physics.grab.target}:replay!==null||trial||pull?f.grab:null;
- const selected=grab?physics.grab?.body||f.grab?.body:pointer.selected;
+ const grab=dragging()?{body:physics.grab.body,point:physics.worldPoint(physics.grab.body,physics.grab.local),target:physics.grab.target}:replay!==null||trial||pull?f.grab:null;
+ const selected=grab?.body??pointer.selected;
  // Réserver la bande des charges dès le départ, sans recadrer au premier contact.
  const bottomSpace=centeredLoads.matches?(innerWidth<=650?52:64):0;
  stage.render(f,{...layers,hover:pointer.hover,selected:clip?.foot??selected,framing:clip?.framing,bottomSpace});

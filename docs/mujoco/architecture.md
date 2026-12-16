@@ -4,7 +4,9 @@ L’[interface](../../web/mujoco/app.js) coordonne le temps mural, les sessions 
 
 Les modules de l’[atelier](atelier.md) séparent le rendu et la projection (`stage.js`), la capture du pointeur (`pointer.js`), les calques (`overlay.js`), les observations bornées (`recorder.js`), l’inspecteur et ses courbes (`inspector.js`, `plot.js`). La [lecture de la mémoire](enregistrement.md) ne restaure aucun état dans le moteur. Pendant GetUp, chaque décision échue est intégrée et observée dans l’ordre, même lorsque plusieurs intervalles de commande tombent dans la même image.
 
-L’[expression du mannequin](../../web/mujoco/expression.js) est calculée à chaque capture, à partir de la vitesse du centre de masse, de l’effort appliqué et des appuis. La relecture retrouve ainsi le même regard et le même rebond, même en remontant le temps. Seules les coques affichées se déplacent. La sélection, les mesures et la vue des géométries physiques utilisent les poses d’origine.
+Le [mannequin compact](../../web/mujoco/mannequin.js) reconstruit sa silhouette à partir de chaque pose enregistrée. Les bras et les jambes mesurent environ deux tiers de leur longueur d’origine. Les semelles gardent la position et l’orientation des pieds de MuJoCo. Le repère du centre de masse descend avec le bassin et sa projection au sol reste inchangée. Le pointeur sélectionne le membre affiché et transmet la prise au point correspondant de la capsule physique.
+
+L’[expression du mannequin](../../web/mujoco/expression.js) est calculée à chaque capture, à partir de la vitesse du centre de masse, de l’effort appliqué et des appuis. Le regard initial vise la caméra dans le repère du casque. Son influence décroît dès la première sollicitation ou après la réception. À caméra identique, la relecture retrouve le même regard et le même rebond, même en remontant le temps. Les mesures et la vue **Géométries physiques** conservent les poses d’origine.
 
 ## Données et construction
 

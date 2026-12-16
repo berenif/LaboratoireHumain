@@ -1,6 +1,6 @@
-// Studio Z-up. Expressions offset the display shells only. All projections,
-// picking and collision meshes use the original sampled world transforms.
+// Studio Z-up. The compact rig and the measured collision view share a camera.
 import * as THREE from './vendor/three.module.min.js';
+import {bodyMatrix,displayCom,mannequin} from './mannequin.js';
 
 const TAU=2*Math.PI;
 const V=(...xyz)=>new THREE.Vector3(...xyz);
@@ -71,25 +71,25 @@ class Shell {
   }
 }
 
-// Cosmetic shell dimensions are local to the corresponding MJCF rigid frame.
-// Side-specific axes follow the two elbow, knee and ankle joint orientations.
+// Sleeves start at the joint centre. The side-specific axes follow the two
+// elbow, knee and ankle joint orientations.
 function shell(id,expressive=false){
   const m=new Shell(),s=id<=7||id===11||id===12||id===13?-1:1;
   const side=[0,s,0];
   switch(id){
     case 1:
-      m.band(black,ZERO,Z,42,37,126);
-      m.band(steel,ZERO,Z,44,86,96);
+      m.band(black,ZERO,Z,42,37,155);
+      m.band(steel,ZERO,Z,44,84,98);
       m.band(black,ZERO,Z,52,-206,-138);
       m.loft(blue,[[-179,0],[-177,50,91,-7,.6],[-160,61,103,-7,.9],
         [-104,66,117,-5],[-10,84,150,0],[22,81,161,0],[44,73,159],
         [60,64,127],[74,47,63],[76,0]],ZERO,Z,32,.81);
-      m.loft(ice,[[-157,60,106,-7],[-150,61,108,-6]],ZERO,Z,32,.81);
+      m.loft(ice,[[-157,62.5,105,-7],[-149,63.2,107,-6.6]],ZERO,Z,32,.81);
       // Small registration mark, matching the LH monogram on the toolbar.
       for(const [a,b] of [
         [[-13,6],[-13,-20]],[[-13,-20],[1,-20]],[[1,6],[1,-5]],
         [[1,-5],[13,-5]],[[13,6],[13,-20]],[[1,-13],[1,-13]]
-      ])m.capsule(ice,[84,...a],[84,...b],3);
+      ])m.capsule(ice,[84,a[0],1.5*a[1]],[84,b[0],1.5*b[1]],3.2);
       break;
     case 2:
       m.loft(blue,[[-104,0],[-101,37,39,19,.58],[-83,58,56,12],[-40,81,81,4],
@@ -123,43 +123,49 @@ function shell(id,expressive=false){
       m.loft(black,[[48,74,138,-10],[64,72,134,-9],[76,63,106,-6]],ZERO,Z,32,.84);
       break;
     case 5: case 8:
-      m.hinge(ZERO,side,61);
-      m.loft(blue,[[-356,27,27,0,.4],[-340,47,49,1,.75],[-302,51,52,4],[-183,61,59,3],
-        [-96,67,62,-4],[-67,64,60,-4,.83],[-43,51,49,-2,.5],[-42,0]], [0,-5*s,0],Z,24,.84);
-      m.loft(ice,[[-321,50,51,3],[-314,51,52,3]],[0,-5*s,0],Z,24,.84);
+      m.hinge(ZERO,side,68);
+      m.loft(blue,[[-218,33,32,0,.5],[-207,54,55,1,.78],[-190,61,61,3],[-132,73,69,2],
+        [-82,79,73,-3],[-62,74,69,-4,.85],[-41,58,56,-2,.54],[-40,0]],ZERO,Z,28,.84);
+      m.loft(ice,[[-197,59.5,60,2.2],[-190,62.4,62.4,3]],ZERO,Z,28,.84);
       break;
     case 6: case 9:
-      m.hinge([0,0,20],side,52);
-      m.band(black,ZERO,Z,29,-348,-271);
-      m.loft(blue,[[-297,22,22,0,.42],[-277,34,32,1,.8],[-193,44,42,-5],
-        [-108,50,51,-8],[-70,51,53,-7],[-39,46,47,0,.95],[-21,37,37,0,.62],[-19,0]],ZERO,Z,24,.86);
-      m.band(steel,ZERO,Z,33,-305,-293);
-      m.band(ice,ZERO,Z,37,-274,-267);
+      m.hinge(ZERO,side,60);
+      m.band(black,ZERO,Z,36,-220,-166);
+      m.loft(blue,[[-194,31,31,0,.42],[-184,46,45,1,.8],[-148,54,53,-3],
+        [-100,62,62,-6],[-71,65,64,-6],[-51,59,58,0,.95],[-37,45,45,0,.62],[-36,0]],ZERO,Z,28,.86);
+      m.band(steel,ZERO,Z,41,-202,-190);
+      m.loft(ice,[[-184,47.4,46.4,1],[-176,49.2,48.2,.1]],ZERO,Z,28,.86);
       break;
-    case 7: case 10:
-      m.hinge([0,0,54],side,36);
+    case 7: case 10: {
+      const shoe=[0,10*s,0];
+      m.hinge([0,0,54],side,42);
       m.band(black,ZERO,Z,28,12,66);
-      // Both load-bearing soles retain the exact radii and endpoints.
+      // The boot flares above the two original load-bearing capsules.
       m.capsule(black,[-70,20*s,0],[140,40*s,0],27);
       m.capsule(black,[-70,0,0],[140,-20*s,0],27);
-      m.loft(blue,[[5,116,39,33],[17,112,42,31],[29,84,39,12],[43,54,36,0],[45,0]], [0,10*s,0],Z,28,.76);
+      m.loft(black,[[-14,0],[-14,118,44,35,.6],[-8,134,59,35],[0,138,62,35],
+        [11,137,61,35],[17,130,57,35],[17,0]],shoe,Z,40,.44);
+      m.loft(steel,[[10,138,62,35],[15,135,60,35]],shoe,Z,40,.44);
+      m.loft(blue,[[15,133,58,35,.76],[27,129,57,35],[40,115,53,30],[49,86,47,19],
+        [58,56,41,3],[60,0]],shoe,Z,40,.49);
       break;
+    }
     case 11: case 14: {
       const arm=[1,s,-1];
-      m.hinge(ZERO,side,56);
-      // The sleeve rises with the shoulder. Keep a short pin inside the
-      // stationary elbow ball through the full range of that travel.
-      m.band(black,ZERO,arm,21,255,296);
-      m.loft(blue,[[29,0],[39,39,39,0,.55],[69,49],[116,48],[214,38],[258,34],[269,28,28,0,.61],[274,0]],ZERO,arm,24,.87);
-      m.loft(ice,[[227,38],[235,37]],ZERO,arm,24,.87);
+      m.hinge(ZERO,side,66);
+      m.band(black,ZERO,arm,30,160,197);
+      m.loft(blue,[[34,0],[42,46,46,0,.55],[64,59],[93,59],[147,51],[169,47],
+        [181,36,36,0,.65],[182,0]],ZERO,arm,24,.87);
+      m.loft(ice,[[151,52],[159,50]],ZERO,arm,24,.87);
       break;
     }
     case 12: case 15: {
       const forearm=[1,-s,1];
-      m.hinge(ZERO,[0,-1,-s],41);
-      m.loft(blue,[[23,0],[31,34,34,0,.62],[59,42],[107,41],[221,31],[249,28],[255,21,21,0,.56],[257,0]],ZERO,forearm,24,.85);
-      m.band(black,ZERO,forearm,25,244,296);
-      m.band(ice,ZERO,forearm,30,249,258);
+      m.hinge(ZERO,[0,-1,-s],50);
+      m.loft(blue,[[27,0],[34,42,42,0,.62],[58,54],[93,55],[141,48],[157,44],
+        [168,34,34,0,.56],[169,0]],ZERO,forearm,24,.85);
+      m.band(black,ZERO,forearm,32,159,192);
+      m.loft(ice,[[151,47],[159,44]],ZERO,forearm,24,.85);
       break;
     }
     case 13: case 16:
@@ -295,34 +301,11 @@ function rig(){
   return {renderer,scene,segments,camera,target,gl};
 }
 
-function bodyMatrix(matrix,frame,id){
-  const {xmat:r,xpos:p}=frame,k=9*id,t=3*id;
-  return matrix.set(r[k],r[k+1],r[k+2],p[t],r[k+3],r[k+4],r[k+5],p[t+1],
-    r[k+6],r[k+7],r[k+8],p[t+2],0,0,0,1);
-}
-
-// Raise the breastplate and shoulder caps together. Keep the elbow, hands
-// and all load-bearing segments on their measured transforms. The helmet
-// pivots at the top of the neck, 55 mm below the head's centre.
-function upperBody(frame,e){
-  const r=frame.xmat;
-  const shoulder=V(r[10],r[13],r[16]).multiplyScalar(e.sway)
-    .addScaledVector(V(r[11],r[14],r[17]),e.chest);
-  const head=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(e.tilt,e.nod,e.turn,'ZYX'));
-  const pivot=V(0,0,.055).applyMatrix4(head);
-  pivot.y+=e.sway;
-  pivot.z+=e.chest+e.rise-.055;
-  head.setPosition(pivot).premultiply(bodyMatrix(new THREE.Matrix4(),frame,2));
-  return {shoulder,head};
-}
-
-const onShoulders=id=>id===1||id===11||id===14;
-
-function drawRig(rig,stage,frame,{raw,hover,selected},pose){
+function drawRig(rig,stage,frame,{raw,hover,selected}){
   const {target,camera,renderer,scene,segments}=rig;
-  const {w,h,eye,center,ctx,focal}=stage;
+  const {w,h,eye,center,ctx,focal,pose}=stage;
   let minX=w,minY=h,maxX=0,maxY=0;
-  for(const g of frame.geometries)for(const xyz of [g.a,g.b]){
+  for(const g of pose?.geometries??frame.geometries)for(const xyz of [g.a,g.b]){
     const {x,y,scale}=stage.project(xyz),rad=(g.radius+.055)*scale*1.14;
     minX=Math.min(minX,x-rad); minY=Math.min(minY,y-rad);
     maxX=Math.max(maxX,x+rad); maxY=Math.max(maxY,y+rad);
@@ -343,17 +326,16 @@ function drawRig(rig,stage,frame,{raw,hover,selected},pose){
     const m=segments[i-1];
     m.geometry=raw?(m.userData.raw??=collision(frame,i)):m.userData.shell;
     m.material.uniforms.focus.value=selected===i?2:hover===i?1:0;
-    bodyMatrix(m.matrix,frame,i);
+    if(pose)m.matrix.copy(pose.matrices[i]);
+    else bodyMatrix(m.matrix,frame,i);
     if(i===2){
       const eyes=m.material.uniforms.expression.value;
-      if(pose){
-        const {gaze,open,worry}=frame.expression;
+      if(pose?.expression){
+        const {gaze,open,worry}=pose.expression;
         m.geometry=m.userData.helmet;
-        m.matrix.copy(pose.head);
         eyes.set(gaze,open,worry);
       }else eyes.set(0,-1,0);
     }
-    if(pose&&onShoulders(i))m.matrix.setPosition(V().fromArray(frame.xpos,3*i).add(pose.shoulder));
     m.matrixWorldNeedsUpdate=true;
   }
   renderer.render(scene,camera);
@@ -398,29 +380,24 @@ function drawVisor(stage,head,{gaze,open,worry}){
 }
 
 // Painter order is an approximation in this fallback only.
-function drawCapsules(stage,frame,{hover,selected},pose){
-  const {ctx}=stage;
-  const centre=pose&&stage.project(V().setFromMatrixPosition(pose.head).toArray());
-  const project=(id,p)=>{
-    if(pose&&id===2)return centre;
-    if(pose&&onShoulders(id))return stage.project(V(...p).add(pose.shoulder).toArray());
-    return stage.project(p);
-  };
+function drawCapsules(stage,geometries,{hover,selected}){
+  const {ctx,pose}=stage;
   if(pose){
     // Keep the neck, spine and shoulder joints connected behind the
     // capsules, including at the highest point of a step.
+    const scale=stage.project(pose.com).scale;
     ctx.strokeStyle='#253654';
-    for(const [width,...ids] of [[.078,2,1,3,4],[.055,11,1,14]]){
+    for(const [width,...ids] of [[.10,2,1,3,4],[.076,11,1,14]]){
       ctx.beginPath();
       for(const id of ids){
-        const p=project(id,frame.xpos.slice(3*id,3*id+3));
+        const p=stage.project(V().setFromMatrixPosition(pose.matrices[id]).toArray());
         ctx.lineTo(p.x,p.y);
       }
-      ctx.lineWidth=width*centre.scale;ctx.stroke();
+      ctx.lineWidth=width*scale;ctx.stroke();
     }
   }
-  const parts=frame.geometries.map(g=>{
-    const a=project(g.body,g.a),b=project(g.body,g.b);
+  const parts=geometries.map(g=>{
+    const a=stage.project(g.a),b=stage.project(g.b);
     return {a,b,id:g.body,r:g.radius*(a.scale+b.scale)*.5,d:a.depth+b.depth};
   }).sort((a,b)=>b.d-a.d);
   ctx.lineCap='round';
@@ -435,7 +412,7 @@ function drawCapsules(stage,frame,{hover,selected},pose){
     for(const [t,i] of [[0,0],[.4,1],[.78,2],[1,1]])g.addColorStop(t,colors[i]);
     ctx.strokeStyle=g;ctx.lineWidth=r*2;ctx.beginPath();
     ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+.001,b.y);ctx.stroke();
-    if(pose&&id===2)drawVisor(stage,pose.head,frame.expression);
+    if(pose?.expression&&id===2)drawVisor(stage,pose.matrices[2],pose.expression);
   }
 }
 
@@ -520,10 +497,10 @@ function penumbra(){
   return stamp;
 }
 
-function shadows(stage,frame){
+function shadows(stage,geometries){
   const {ctx,stamp}=stage;
   ctx.save();
-  for(const {a,b,radius} of frame.geometries){
+  for(const {a,b,radius} of geometries){
     for(let i=0;i<3;i++){
       const t=i*.5,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
       const z=Math.max(0,a[2]+(b[2]-a[2])*t-radius);
@@ -634,10 +611,16 @@ export class Stage {
     // Keep the grid still during quiet stance. Outside the central zone,
     // follow the mass and fit all projected endpoints (also in replay).
     // Manual pan/zoom are offsets from this framing, never pose changes.
-    const [cx,cy,cz]=frame.com,drift=Math.hypot(cx,cy);
+    const com=options.raw?frame.com:displayCom(frame);
+    const [cx,cy,cz]=com,drift=Math.hypot(cx,cy);
     const follow=drift>.25?1-.25/drift:0;
     const feet=this.feet&&(options.framing??footFraming([frame]));
-    const center=feet?feet.center:[.055+follow*cx,follow*cy,.837-.67*Math.max(0,.68-cz)];
+    const centerZ=options.raw ? .837-.67*Math.max(0,.68-cz) : .67-.67*Math.max(0,.48-cz);
+    const center=feet?feet.center:[.055+follow*cx,follow*cy,centerZ];
+    this.center=center.map((v,i)=>v+this.shift[i]);
+    this.eye=this.center.map((v,i)=>v+5*this.back[i]);
+    this.pose=options.raw?null:mannequin(frame,{expressive:options.expressive,eye:this.eye,com});
+    const geometries=this.pose?.geometries??frame.geometries;
     // Fit the lower edge of the body above the load display. Reuse the
     // natural margin on tall screens and keep one projection for picking,
     // the floor, the contact markers and both body renderers.
@@ -645,15 +628,13 @@ export class Stage {
     const viewHeight=clamp((h-(options.bottomSpace||0))/(.5+halfHeight),h*.8,h);
     if(viewHeight!==this.viewHeight)this.background=null;
     this.viewHeight=viewHeight;
-    let focal=feet?5*Math.min(viewHeight/.58,w/.80):5*Math.min(viewHeight/2.245,w/1.26);
+    let focal=feet?5*Math.min(viewHeight/.58,w/.80):5*Math.min(viewHeight/(this.pose?1.94:2.245),w/1.26);
     const du=dot(center,this.u),dv=dot(center,this.v),depth=5+dot(center,this.back);
-    for(const g of feet?feet.soles:frame.geometries)for(const p of [g.a,g.b]){
+    for(const g of feet?feet.soles:geometries)for(const p of [g.a,g.b]){
       const d=depth-dot(p,this.back);
       focal=Math.min(focal,(feet ? .37 : .425)*w*d/(Math.abs(dot(p,this.u)-du)+g.radius),
         halfHeight*viewHeight*d/(Math.abs(dot(p,this.v)-dv)+g.radius));
     }
-    this.center=center.map((v,i)=>v+this.shift[i]);
-    this.eye=this.center.map((v,i)=>v+5*this.back[i]);
     this.focal=focal*this.zoom;
     if(this.lastFocal!==this.focal||this.center.some((v,i)=>v!==this.lastCenter[i])){
       this.background=null;
@@ -663,9 +644,8 @@ export class Stage {
     if(!this.background||grid!==this.grid)this.background=backdrop(this,grid);
     this.grid=grid;
     ctx.drawImage(this.background,0,0,w,h);
-    shadows(this,frame);
-    const pose=!options.raw&&options.expressive!==false&&frame.expression&&upperBody(frame,frame.expression);
-    if(this.backend==='WebGL2')drawRig(this.rig,this,frame,options,pose);
-    else drawCapsules(this,frame,options,pose);
+    shadows(this,geometries);
+    if(this.backend==='WebGL2')drawRig(this.rig,this,frame,options);
+    else drawCapsules(this,geometries,options);
   }
 }

@@ -5,6 +5,8 @@ import {createHash} from 'node:crypto';
 import load from '../web/dist/vendor/mujoco.js';
 import {Physics} from '../web/dist/engine.js';
 import {Balance} from '../web/dist/balance.js';
+import {mannequin} from '../web/dist/mannequin.js';
+import {loadBalanceAssets} from '../scripts/check-balance.mjs';
 import {sampleExpression} from '../web/dist/expression.js';
 import {orientStart} from '../web/dist/walk-trial.js';
 import {Decision} from '../web/mujoco/r29.js';
@@ -62,6 +64,111 @@ test('Le plan des appuis englobe les deux semelles sur tout le passage, sans sui
   assert.equal(soles.length,4);
   assert.deepEqual(frames,copy);
   assert.deepEqual(footFraming(frames.toReversed()).center,center);
+});
+
+function checkSupports(frame,pose){
+  const soles=g=>g.body===7||g.body===10;
+  assert.deepEqual(pose.geometries.filter(soles),frame.geometries.filter(soles));
+  assert.deepEqual(pose.com.slice(0,2),frame.com.slice(0,2));
+  for(const id of [7,10]){
+    const m=pose.matrices[id].elements;
+    for(let i=0;i<3;i++){
+      assert.equal(m[12+i],frame.xpos[id*3+i]);
+      for(let j=0;j<3;j++)assert.equal(m[4*j+i],frame.xmat[id*9+3*i+j]);
+    }
+  }
+}
+
+test('La silhouette compacte raccourcit et épaissit les membres sans déplacer les appuis',()=>{
+  const p=new Physics(mj,xml);
+  try {
+    const frame=new Recorder().capture(p,'passive'),copy=structuredClone(frame);
+    const height=gs=>Math.max(...gs.map(g=>Math.max(g.a[2],g.b[2])+g.radius))
+      -Math.min(...gs.map(g=>Math.min(g.a[2],g.b[2])-g.radius));
+    const length=g=>Math.hypot(...g.a.map((x,i)=>x-g.b[i]));
+    for(const expressive of [false,true]){
+      const pose=mannequin(frame,{expressive});
+      checkSupports(frame,pose);
+      const ratio=height(pose.geometries)/height(frame.geometries);
+      assert(ratio>.72&&ratio<.82);
+      for(const [i,g] of frame.geometries.entries()){
+        const shown=pose.geometries[i];
+        assert.equal(shown.body,g.body);
+        if([5,6,8,9,11,12,14,15].includes(g.body)){
+          assert(length(shown)<.75*length(g));
+          assert(shown.radius>g.radius);
+        }
+        if(g.body===13||g.body===16){
+          const center=pose.matrices[g.body].elements.slice(12,15);
+          pose.point(g.body,g.a).forEach((x,j)=>near(x,center[j]));
+        }
+      }
+    }
+    assert.deepEqual(frame,copy);
+  } finally { p.dispose(); }
+});
+
+test('Les mains rejoignent le sol pendant le relevage et les deux pieds reprennent la charge',()=>{
+  const p=new Physics(mj,xml),rec=new Recorder();
+  p.setMode('balance');
+  const controller=new Balance(p,{assets:loadBalanceAssets()});
+  try {
+    const touched=new Set();
+    for(let i=0;i<6400;i++){
+      if(i===1600)p.push={body:1,remaining:.4-.5*p.dt,force:[-120,0,0]};
+      if((i+1)%16){controller.step();continue;}
+      controller.step(()=>rec.inspect(p));
+      const frame=rec.capture(p,'omni',controller),pose=mannequin(frame);
+      checkSupports(frame,pose);
+      assert(pose.matrices.every(m=>m.elements.every(Number.isFinite)));
+      for(const [index,g] of frame.geometries.entries()){
+        if((g.body===13||g.body===16)&&g.a[2]<=g.radius){
+          const hand=pose.geometries[index];
+          near(hand.a[2],hand.radius,.002);
+          touched.add(g.body);
+        }
+      }
+    }
+    assert.deepEqual(touched,new Set([13,16]));
+    assert.equal(controller.falls,1);
+    assert.equal(controller.rises,1);
+    const last=rec.frames.at(-1);
+    assert(!last.fallen&&last.left>30&&last.right>30);
+  } finally { controller.dispose();p.dispose(); }
+});
+
+test('À l’arrivée le regard rencontre la caméra, puis cède la place au mouvement',()=>{
+  const p=new Physics(mj,xml);
+  try {
+    const start=new Recorder().capture(p,'passive'),copy=structuredClone(start);
+    const natural=mannequin(start);
+    for(const eye of [[4,-2.9,1.59],[4,2.9,1.59],[5,0,1]]){
+      const pose=mannequin(start,{eye}),head=pose.matrices[2].elements;
+      const target=eye.map((v,i)=>v-head[12+i]),forward=head.slice(0,3);
+      const dot=forward.reduce((sum,v,i)=>sum+v*target[i],0);
+      assert(dot/(Math.hypot(...target)*Math.hypot(...forward))>.99999);
+      near(pose.expression.gaze,0);
+      assert(pose.expression.open>.95&&pose.expression.worry>.8);
+      assert(pose.expression.tilt>.1&&pose.expression.tilt<.22);
+      checkSupports(start,pose);
+      assert(!mannequin(start,{eye,expressive:false}).expression);
+    }
+    // En vue arrière ou de dessus, ne pas tordre la nuque vers la caméra.
+    for(const eye of [[-5,0,1],[0,0,5]])
+      assert.deepEqual(mannequin(start,{eye}).matrices,natural.matrices);
+    const at=(t,previous,patch)=>{const f={...start,t,...patch};return {...f,expression:sampleExpression(f,previous)}};
+    const quiet=at(2,start);
+    near(quiet.expression.eyeContact,1);
+    near(at(3,quiet).expression.eyeContact,0);
+    for(const action of [{grab:{body:13}},{forceVector:[0,25,0]}]){
+      const first=at(.2,start,action),released=at(.5,first),end=at(1,released);
+      near(first.expression.eyeContact,1);
+      assert(released.expression.eyeContact>0&&released.expression.eyeContact<1);
+      near(end.expression.eyeContact,0);
+      assert.deepEqual(mannequin(end,{eye:[4,-3,1]}).matrices,mannequin(end).matrices);
+    }
+    assert.deepEqual(start,copy);
+  } finally { p.dispose(); }
 });
 
 test('Le regard suit le déplacement local sans sauter d’une épaule à l’autre en reculant',()=>{
@@ -123,11 +230,14 @@ test('Marche de côté, casque et épaules suivent les appuis sans modifier la p
       if((i+1)%16){controller.step();continue;}
       controller.step(()=>rec.inspect(p));
       const frame=rec.capture(p,'omni',controller);
+      const pose=mannequin(frame);
+      checkSupports(frame,pose);
+      assert(!frame.fallen);
       assert.deepEqual(frame.xpos,p.data.xpos);
       assert.deepEqual(frame.xmat,p.data.xmat);
       assert(Object.values(frame.expression).every(Number.isFinite));
       if(!peak && frame.t>2.3 && Math.max(frame.leftClear,frame.rightClear)>.02)
-        peak={t:frame.t,expression:structuredClone(frame.expression)};
+        peak={t:frame.t,expression:structuredClone(frame.expression),matrices:pose.matrices};
     }
     const walk=rec.frames.filter(f=>f.t>2.3&&f.t<3);
     assert(walk.every(f=>f.expression.turn>.8));
@@ -135,6 +245,7 @@ test('Marche de côté, casque et épaules suivent les appuis sans modifier la p
     assert(walk.some(f=>f.expression.rise>0));
     assert(Math.abs(rec.at(5).expression.turn)<.03);
     assert.deepEqual(rec.at(peak.t).expression,peak.expression);
+    assert.deepEqual(mannequin(rec.at(peak.t)).matrices,peak.matrices);
     near(rec.at(1.32).expression.open,0);
     assert(rec.at(1.6).expression.open>.95);
     const last=rec.frames.at(-1),count=rec.frames.length;
