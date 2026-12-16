@@ -3,6 +3,8 @@ rust/vendor/** -text -whitespace
 # Qualification pins are hashed as exact bytes on every platform.
 rust/crates/sim/data/recovery-profile-v24.json -text
 rust/crates/sim/data/recovery-contract-v1.json -text
+# The browser worker checks the SHA-256 of the original profile bytes.
+docs/evidence/profiles/getup-800hz-3plus1-repeat-cycle-v1.json text eol=lf
 
 # The MuJoCo package and checkpoint readers verify bytes, also on Windows.
 web/mujoco/*.js text eol=lf
