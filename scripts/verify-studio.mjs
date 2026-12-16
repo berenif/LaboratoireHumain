@@ -316,7 +316,9 @@ async function exercise(page,url,run) {
       await click('[data-action=push]');
       await click('#reset');
       await click('#pause');
-      const wait=t=>page.waitForFunction(t=>window.__lhMujoco.state.time>=t,t);
+      // Le rendu logiciel peut mettre plus de 10 s à simuler 4 s.
+      // Garder le même délai mural que pour la mise en appui ci-dessus.
+      const wait=t=>page.waitForFunction(t=>window.__lhMujoco.state.time>=t,t,{timeout:30000});
       await wait(2);
       const hold=page.locator('#hold-push');
       await hold.hover();
