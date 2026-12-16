@@ -32,7 +32,9 @@ Pour une impulsion reproductible, attendre deux secondes puis essayer **100 N pe
 
 Pour faire marcher le mannequin, choisir le torse et **25 N**. Garder **Maintenir la poussée** enfoncé, puis relâcher le bouton. Au clavier, placer le focus sur ce bouton et maintenir **Espace** ou **Entrée**. **Échap** coupe la poussée maintenue. Le réglage de durée ne concerne que **Appliquer la poussée**.
 
-On peut aussi saisir une main ou le torse et tirer horizontalement. À partir de 8 cm dans la scène, garder le pointeur décalé fait avancer la cible du ressort à 18 cm/s, même au bord de l’écran. Le mannequin alterne les appuis pour suivre le geste. Au lâcher, il freine le pied libre et peut encore poser un pied pour stabiliser sa posture. Les tractions programmées conservent leur distance fixe.
+**Pour courir**, saisir une main ou le torse et tirer horizontalement, à la souris ou au doigt. Dès 8 cm dans la scène, maintenir le geste fait marcher le mannequin. Éloigner le pointeur accélère et allonge les pas jusqu’à la course. La consigne atteint son maximum à 50 cm. Pour voir la suspension entre deux appuis, essayer la vue de profil et le ralenti. La vitesse en m/s indique le déplacement horizontal du centre de masse par seconde simulée.
+
+Ramener le pointeur vers le point de départ pour ralentir sans lâcher la prise. Relâcher pour couper le ressort. Le mannequin peut encore faire plusieurs pas pour freiner. Après une course, il peut retrouver son équilibre tout en dépassant la limite de 35 cm du bilan d’arrêt. Les tractions programmées conservent leur distance fixe.
 
 Pour observer un relevage, essayer **Arrière droite**, **120 N** et **400 ms**, puis **Appliquer la poussée**. Laisser tourner la simulation et relâcher toute prise ou poussée maintenue. Suivre la phase **GetUp · relevage**, puis le retour en **Station**. Le mannequin part de sa pose au sol et peut avoir besoin de plusieurs tentatives. Le scénario séparé **GetUp · Départ connu** restaure son entrée enregistrée.
 

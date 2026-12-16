@@ -461,22 +461,26 @@ function backdrop(stage,grid){
   sky.addColorStop(1,'rgba(255,255,255,0)');
   ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
   if(!grid)return layer;
-  const origin=stage.project([0,0,0]);
-  const fog=ctx.createRadialGradient(origin.x,origin.y,0,origin.x,origin.y,Math.max(h*.7,w*.52));
+  // Follow long runs with a window of world-space grid lines. Only the
+  // visible range and the fade move with the camera, never the markings.
+  const [cx,cy]=stage.center;
+  const ground=stage.project([cx,cy,0]);
+  const fog=ctx.createRadialGradient(ground.x,ground.y,0,ground.x,ground.y,Math.max(h*.7,w*.52));
   fog.addColorStop(0,'rgba(79,106,142,.31)');
   fog.addColorStop(.82,'rgba(79,106,142,.12)');
   fog.addColorStop(1,'rgba(79,106,142,.06)');
   ctx.strokeStyle=fog;
   const {eye,back}=stage;
-  for(let i=-40;i<=40;i++)for(let axis=0;axis<2;axis++){
-    const u=i*.25;
-    const start=axis?[u,-35,0]:[-35,u,0],end=axis?[u,35,0]:[35,u,0];
+  for(let j=-40;j<=40;j++)for(let axis=0;axis<2;axis++){
+    const center=stage.center[1-axis];
+    const i=Math.round(center*4)+j,u=i*.25;
+    const start=axis?[u,cy-35,0]:[cx-35,u,0],end=axis?[u,cy+35,0]:[cx+35,u,0];
     const d0=dot(eye,back)-dot(start,back),d1=dot(eye,back)-dot(end,back);
     if(Math.max(d0,d1)<.25)continue;
     if(d0<.25)start[axis]=end[axis]-70*(d1-.25)/(d1-d0);
     if(d1<.25)end[axis]=start[axis]+70*(d0-.25)/(d0-d1);
     const a=stage.project(start),b=stage.project(end);
-    ctx.globalAlpha=Math.min(1,1.3/(1+Math.abs(u)*.42));
+    ctx.globalAlpha=Math.min(1,1.3/(1+Math.abs(u-center)*.42));
     if(Math.min(a.y,b.y)>(h+1)||Math.max(a.y,b.y)<-1)continue;
     ctx.lineWidth=i===0?1.1:i%4===0?.85:.56;
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
@@ -491,6 +495,8 @@ function backdrop(stage,grid){
     haze.addColorStop(1,'rgba(241,245,250,0)');
     ctx.fillStyle=haze;ctx.fillRect(0,0,w,h);
   }
+  // The starting circle stays at the world origin, even after a turn.
+  if(dot(eye,back)<.9)return layer;
   const polar=(r,a)=>stage.project([r*Math.cos(a),r*Math.sin(a),0]);
   for(const radius of [.71,.81]){
     ctx.beginPath();
@@ -635,9 +641,14 @@ export class Stage {
     // follow the mass and fit all projected endpoints (also in replay).
     // Manual pan/zoom are offsets from this framing, never pose changes.
     const [cx,cy,cz]=frame.com,drift=Math.hypot(cx,cy);
-    const follow=drift>.25?1-.25/drift:0;
+    // Keep an outstretched hand and the leading foot clear of the mobile
+    // controls when a pull accelerates into a run.
+    const close=frame.measurement?.pull&&w<600;
+    const margin=close ? .08 : .25;
+    const follow=drift>margin?1-margin/drift:0;
+    const offset=close ? .055*(1-follow) : .055;
     const feet=this.feet&&(options.framing??footFraming([frame]));
-    const center=feet?feet.center:[.055+follow*cx,follow*cy,.837-.67*Math.max(0,.68-cz)];
+    const center=feet?feet.center:[offset+follow*cx,follow*cy,.837-.67*Math.max(0,.68-cz)];
     // Fit the lower edge of the body above the load display. Reuse the
     // natural margin on tall screens and keep one projection for picking,
     // the floor, the contact markers and both body renderers.

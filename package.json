@@ -16,7 +16,7 @@
     "preview:rust": "node scripts/serve-rust-preview.mjs rust/dist/app 5185",
     "start": "node scripts/serve-rust-preview.mjs web/dist 5185",
     "test": "npm run build && npm run test:mujoco",
-    "test:balance": "node --test tests/balance.test.mjs tests/balance-getup.test.mjs tests/balance-slip.test.mjs tests/push-pad.test.mjs tests/balance-meter.test.mjs tests/balance-evidence.test.mjs",
+    "test:balance": "node --test tests/balance.test.mjs tests/balance-getup.test.mjs tests/balance-slip.test.mjs tests/push-pad.test.mjs tests/pull-gait.test.mjs tests/balance-meter.test.mjs tests/balance-evidence.test.mjs",
     "test:rust": "node scripts/run-rust-checks.mjs test",
     "lint:rust": "node scripts/run-rust-checks.mjs lint",
     "verify:rust": "node scripts/run-rust-gates.mjs",

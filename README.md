@@ -8,6 +8,8 @@ Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux pous
 
 Cliquer sur **Poser les pieds**. Après deux secondes, l’atelier se met en pause sur les deux appuis. On peut alors pousser le mannequin ou tirer une main. **R** rétablit la position de départ.
 
+**Pour passer de la marche à la course**, saisir une main ou le torse et tirer horizontalement. Éloigner le pointeur pour accélérer, le ramener vers le point de départ pour ralentir. Relâcher pour freiner. La vitesse affichée en m/s est celle du centre de masse dans le plan du sol.
+
 Pour observer la station debout, appuyer sur **Espace** et laisser passer une dizaine de secondes sans intervenir. Les bras descendent près du bassin. La charge passe doucement d’une jambe à l’autre sans que les pieds quittent le sol. La courbe **Charges plantaires** permet de voir ce transfert.
 
 Dans **Simulation**, choisir le torse, **Arrière droite**, **100 N** et **100 ms**. Observer le pied droit, puis le retour du pied gauche. Pour essayer une chute, passer à **120 N** pendant **400 ms** et laisser la simulation tourner. Après une traction manuelle, relâcher la prise pour permettre le relevage.
@@ -20,7 +22,7 @@ Pour essayer deux gestes enregistrés, choisir **Marche et arrêt → Geste du d
 
 Pour conserver son propre mouvement, choisir **Exporter → Dernier geste du disque · JSON**. [Rouvrir le fichier](docs/mujoco/enregistrement.md#conserver-un-geste-du-disque) dans **Marche et arrêt → Geste du disque**. **Départ du geste** permet aussi de pousser dès le départ en l’air ou de laisser au mannequin le temps de prendre appui. Les exemples commencent après 2 s.
 
-Pour imposer un effort précis, choisir **Avant (+X)** et **25 N** dans **Simulation**, puis garder **Maintenir la poussée** enfoncé. Le bras opposé accompagne la jambe qui avance. Essayer aussi de tirer une main horizontalement. Le mannequin ajuste le prochain appui à partir du mouvement du corps et de la force de la prise. Une petite impulsion peut se résorber sur place. Les scénarios R26 à R30 conservent leurs commandes d’origine.
+Pour imposer un effort précis, choisir **Avant (+X)** et **25 N** dans **Simulation**, puis garder **Maintenir la poussée** enfoncé. Le bras opposé accompagne la jambe qui avance. Le mannequin ajuste le prochain appui à partir du mouvement du corps et de la force reçue. Une petite impulsion peut se résorber sur place. Les scénarios R26 à R30 conservent leurs commandes d’origine.
 
 **Pour reproduire une marche**, ouvrir [Marche et arrêt](docs/mujoco/atelier.md#marche-et-arrêt) avec la touche M. Essayer 152°, 45 N et 5 s. Appuyer sur **Lâcher** à tout moment ou attendre la coupure. Le compteur de pas ouvre le bilan. **Voir le pic** montre au ralenti le pied qui a le plus glissé sur une demi-seconde. **Revoir le lâcher** permet de suivre le freinage.
 

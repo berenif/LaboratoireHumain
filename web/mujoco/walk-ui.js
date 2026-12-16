@@ -112,6 +112,8 @@ function headline(m){
  if(m.waiting)return 'Reprise d’appui';
  if(m.release==null)return 'Effort en cours';
  if(m.complete&&m.walk===false)return 'Marche incomplète';
+ if(m.complete&&m.pull&&m.calm>=1&&m.excursion>.35&&m.drift<=.05&&m.postDrift<=.05)
+  return 'Freinage long';
  if(m.complete)return m.stop?'Arrêt stable':'Arrêt hors limites';
  return m.calm>=1?'Au calme':'Freinage';
 }
@@ -262,6 +264,7 @@ export function showReport(m,firstTime,gesture=null){
   m.walk===false?'Marche et arrêt hors limites.':
   m.calm<1?'Moins d’une seconde de calme à la fin.':
   m.drift>.05||m.postDrift>.05?'Dérive du pied au-delà de 50 mm.':
+  m.pull&&m.excursion>.35?'Retour au calme sur deux pieds. Le freinage a dépassé la limite de 35 cm après le lâcher.':
   m.excursion>.35?'Déplacement du centre de masse au-delà de 35 cm.':
   m.lastLift>1.5?'Dernier pas engagé après 1,5 s.':
   m.walk?'Marche continue et arrêt dans les limites.':'Une seconde de calme confirmée sur deux pieds.';
@@ -278,6 +281,10 @@ export function showReport(m,firstTime,gesture=null){
  if(m.release!=null)row('Durée de l’effort',dec(m.release-m.start-m.waitingTime,2)+' s');
  if(m.waitingTime>0)row('Pause entre poussées',dec(m.waitingTime,2)+' s');
  row('Pas confirmés',m.steps);
+ if(m.pull){
+  row('Vitesse horizontale maximale',dec(m.pull.peakSpeed,2)+' m/s');
+  row('Suspensions de 20 ms ou plus',m.pull.flights);
+ }
  if(m.progress!=null)row('Progression au lâcher',dec(m.progress,2)+' m');
  row('Pic de glissement',m.peak==null?'—':dec(m.peak,2)+' mm · '+footName(m.peakFoot));
  row('Dérive sous charge',dec(1000*m.drift,2)+' mm');

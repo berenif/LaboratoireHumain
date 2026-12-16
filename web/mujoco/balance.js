@@ -2,6 +2,7 @@
 import {Recovery,vec,origin,sole,tilt} from './recovery.js';
 import {Dynamics,external,outerEdge,pressureHalfWidth} from './balance-dynamics.js';
 import {BalanceGetUp} from './balance-getup.js';
+import {followPull} from './pull-gait.js';
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const add=(a,b,k=1)=>[a[0]+k*b[0],a[1]+k*b[1]];
@@ -426,12 +427,12 @@ function walk(p,a,ref){
   if(a.motion?.input!==input){
     a.motion={input,start:time,hand:grip?.target.slice(),dir:[0,0],fromAir:ref.preload,
       rest:grip&&diff(grip.target,ref.c)};
-    a.brake=undefined;
+    if(!grip?.pace)a.brake=undefined;
     a.braced=false;
     a.returning=null;
   }
   const motion=a.motion;
-  const dir=grip ? handDirection(p,motion,time) : effort.force;
+  const dir=grip?.pace ? null : grip ? handDirection(p,motion,time) : effort.force;
   if(!dir){
     stopWalk(a,time);
     return false;
@@ -674,7 +675,7 @@ export class Balance extends Recovery{
     a.phase=options.loading ? 'GetUp · chargement' : options.assets ? 'Chute' : 'Chute · GetUp indisponible';
     // Une trajectoire en vol appartient au pas en cours. GetUp repart
     // de l’état physique à la chute, sans cible de marche à reprendre.
-    a.support=a.swing=a.motion=null;
+    a.support=a.swing=a.motion=a.gait=null;
     p.command=[];
     p.balance={com:c,velocity:v,support:mid,tilt:tilt(p),saturated:[]};
     if(options.assets){
@@ -719,6 +720,10 @@ export class Balance extends Recovery{
       a.reloaded=loads[a.last]>30?a.reloaded+p.dt:0;
       if(a.reloaded>=.05){this.stepsTaken++;a.pending=false}
       if(ref.age>.45)a.pending=false;
+    }
+    if((p.grab?.pace||a.gait)&&followPull(p,a,ref)){
+      if(!this.drive.solve(ref))a.phase='Appui indisponible';
+      return;
     }
     if(!p.grab)a.gripped=false;
     const launch=p.push?.held&&d.time<.65;

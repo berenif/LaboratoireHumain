@@ -97,16 +97,20 @@ class Foot {
   // garde à 8 mm puis 50 ms de reprise de charge. La phase peut se tromper.
   if(trial.fall||trial.other)return;
   if(this.z>0&&load<1){
-   const air=this.air??={from:this.from,lift:i,high:0,clear:false,supported:true};
+   const air=this.air??={from:this.from,lift:i,high:0,clear:false,supported:true,opposite:0};
    this.pending=null;
    air.high=this.z>=.008?air.high+1:0;
    air.clear||=air.high>=40;
    air.supported&&=loads[17-this.id]>1;
+   // En traction libre, la suspension peut précéder et suivre l'appui
+   // opposé. Exiger tout de même 50 ms de charge sur l'autre jambe.
+   air.opposite=loads[17-this.id]>30?air.opposite+1:0;
+   if(trial.pull&&air.opposite>=40)air.relay=true;
    air.to=this.from;
   }else{
    if(this.air){
     const a=this.air;
-    if(a.clear&&a.supported&&distance(a.to,a.from)>=.03)this.pending=a;
+    if(a.clear&&(a.supported||a.relay)&&distance(a.to,a.from)>=.03)this.pending=a;
     this.air=null;
     this.reload=0;
    }
@@ -153,6 +157,7 @@ export class BalanceMeter {
  }
  get complete(){return this.released!=null&&this.ticks-this.released===4*hz}
  before(p,holding=!!(p.push||p.grab)){
+  if(p.grab?.pace)this.pull??={peakSpeed:0,flights:0};
   this.waiting=holding&&!p.push&&!p.grab;
   if(this.waiting)this.waitingTicks++;
   if(!holding&&this.released==null){
@@ -206,6 +211,16 @@ export class BalanceMeter {
   this.other||=other;
   this.fall||=!!c.getup||d.xpos[8]<.9&&(other||d.xmat[17]<.5);
   if(this.released==null&&(this.fall||this.other))this.interrupted=true;
+  if(this.pull&&this.released==null&&!this.interrupted){
+   // Écarter la descente initiale. Après un premier appui, compter les
+   // suspensions sur les contacts réels, quelle que soit la phase affichée.
+   this.grounded||=loads[7]>30||loads[10]>30;
+   const air=this.grounded&&this.feet.every(f=>f.z>0&&(loads[f.id]??0)<1);
+   this.flight=air?(this.flight??0)+1:0;
+   if(this.flight===.020*hz)this.pull.flights++;
+   const v=d.subtree_linvel;
+   this.pull.peakSpeed=Math.max(this.pull.peakSpeed,Math.hypot(v[3],v[4]));
+  }
   for(const foot of this.feet)foot.after(p,this);
   if(this.released!=null){
    this.excursion=Math.max(this.excursion,distance(center(p),this.atRelease));
@@ -234,6 +249,7 @@ export class BalanceMeter {
    release:end==null?null:start+end/hz,calm:this.calm/hz,quiet:steady?(this.ticks-end-this.calm)/hz:null,
    fall,other,drift,postDrift,excursion,lastLift,walking,stop:null,walk:null,progress:this.progress,complete,
    solver:{...this.solver}};
+  if(this.pull)m.pull={...this.pull};
   if(complete){
    const {stop,walk}=balanceCriteria(m);
    m.stop=Object.values(stop).every(Boolean);
