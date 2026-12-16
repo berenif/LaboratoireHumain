@@ -76,6 +76,43 @@ node scripts/compare-balance-stops.mjs --series=reserve --noise=0 a-reserve.json
 node scripts/compare-balance-stops.mjs --series=long --noise=0 a-long.jsonl a-long-slip.jsonl b-long.jsonl b-long-slip.jsonl
 ```
 
+#### Vérifier les journaux complets
+
+Le [lecteur de campagne](../scripts/verify-balance-evidence.mjs) vérifie séparément les deux constructions, les répétitions, chaque empreinte de groupe et les verdicts. Il recalcule les six gains sans arrondi et conserve les refus. Le dossier de mesures contient une liste `.cases` par série, ainsi que deux répertoires `ref` et `candidate`. Dans cet exemple Bash, le dépôt courant contient le candidat et `../avant` la référence. Préparer les deux avec `npm ci` et `npm run build`. Utiliser des fins de ligne LF pour reproduire les empreintes des scripts et du verrou npm.
+
+```sh
+data="$PWD/../mesures"
+mkdir "$data" && mkdir "$data/ref" "$data/candidate"
+for set in anchors development grid reserve long; do
+  node scripts/check-balance-stops.mjs --series="$set" --list > "$data/$set.cases"
+done
+node scripts/verify-balance-evidence.mjs --fingerprint=../avant > "$data/ref/sources.sha256"
+node scripts/verify-balance-evidence.mjs --fingerprint=. > "$data/candidate/sources.sha256"
+```
+
+Exécuter le bloc suivant depuis chaque version, en réglant `out` sur le répertoire correspondant. Garder la variable absolue `data` du même terminal. Les deux commandes sans observateur permettent de vérifier les 12 témoins et l’absence d’effet de la mesure. L’ordre des trois répétitions peut changer. Le lecteur vérifie les scores essai par essai et conserve la dispersion mesurée.
+
+```sh
+out="$data/candidate"  # ou "$data/ref" pour la référence
+node scripts/check-balance-stops.mjs --series=anchors --workers=2 > "$out/anchors.out" 2> "$out/anchors.summary"
+node scripts/check-balance-stops.mjs --series=development --workers=4 > "$out/plain.out" 2> "$out/plain.summary"
+run_series() {
+  node scripts/check-balance-stops.mjs --series="$1" --workers="$3" --slip-out="$out/$2.slip" > "$out/$2.out" 2> "$out/$2.summary"
+}
+run_series development dev1 4
+run_series development dev2 1
+run_series development dev3 3
+run_series grid grid 4
+```
+
+Depuis le candidat, ajouter `--through=development` ou `--through=grid` à la commande de lecture ci-dessous pour examiner les seules séries déjà terminées. Un bilan partiel porte toujours `complete=false`. Une fois le candidat figé et la grille vérifiée, appeler `run_series reserve reserve 4` puis `run_series long long 4` dans chaque version en conservant le bon `out`.
+
+```sh
+node scripts/verify-balance-evidence.mjs --data="$data" --reference=../avant > "$data/rapport.json"
+```
+
+Pour contrôler un rapport existant, remplacer la redirection par `--check="$data/rapport.json"`. Pour une nouvelle série indépendante, passer le même `--round` au générateur, au banc et au lecteur. Le numéro concerne uniquement `reserve` et `long`. Les enregistrements refusés restent dans leurs fichiers d’origine.
+
 #### Vérifier le freinage à deux angles
 
 Ces huit essais reprennent les [comparaisons de force et de durée](status.md#contrôle-des-directions-intermédiaires). Avec les sources `b9745a2`, les quatre arrêts à 35 N passent. À 45 N, le dernier pas est tardif à 24° et la dérive dépasse 5 cm à 152°, pour les deux durées. Les huit arrêts passent avec la commande révisée. Les durées sont en secondes et les distances en mètres. Pour refaire les quatre séries complètes sur une révision antérieure au banc de freinage, remplacer `[24, 152]` par `Array.from({length:360}, (_, i) => i)` puis comparer les [empreintes par série](evidence/README.md#marche-dans-360-directions).
