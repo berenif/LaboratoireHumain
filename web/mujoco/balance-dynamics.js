@@ -90,6 +90,29 @@ export class Dynamics {
     // Garder les semelles à même hauteur sans contraindre la chute libre.
     t.row(dz,0,1600*(feet[7][2]-feet[10][2])-78*spatial(dz,0,vel)-drift,12);
   }
+  // Estimer la vitesse tangentielle restante à la pose, rotation comprise.
+  // La courbe freine déjà la cheville. Ne compléter ce freinage que dans
+  // le dernier centimètre, quand il resterait plus de 25 cm/s au sol.
+  slowSole(ref,id){
+    const {p,tasks:t,buffers:[P,R,DP,DR]}=this.ctl;
+    const {mj,model:m,data:d}=p;
+    const {touch,acc}=ref;
+    mj.mj_jac(m,d,P,R,touch,id);
+    const J=P.GetView(),v=d.qvel;
+    const vx=spatial(J,0,v),vy=spatial(J,1,v),vz=spatial(J,2,v);
+    const speed=Math.hypot(vx,vy);
+    const delay=clamp(touch[2]/Math.max(.15,-vz),0,.035);
+    const along=(vx*acc[0]+vy*acc[1])/Math.max(.01,speed);
+    const arrival=speed+delay*Math.min(0,along)*.9;
+    const risk=clamp((arrival-.25)/(.55-.25),0,1);
+    if(!risk)return;
+    const weight=36*clamp((.010-touch[2])/.010,0,1)*risk;
+    mj.mj_jacDot(m,d,DP,DR,touch,id);
+    for(let k=0;k<2;k++){
+      const brake=clamp(-70*(k===0?vx:vy),-250,250);
+      t.row(J,k,brake-spatial(DP.GetView(),k,v),weight);
+    }
+  }
   solve(ref){
     const {p,tasks:t,buffers:[P,R,DP,DR,,G]}=this.ctl;
     const {mj,model:m,data:d}=p;
@@ -134,9 +157,13 @@ export class Dynamics {
             ref.acc[k]+90*(ref.speed[k]-speed)+2025*(position-foot[k]):
             700*(position-foot[k])-52*speed-brake;
           t.row(jp,k,acc-spatial(DP.GetView(),k,qd),swing?52:120);
-          const ang=-(swing?1000:450)*(rot[k]-(k<2 ? rock*left[k] : 0))-(swing?62:42)*omega;
+          // Amortir le lacet du pied porteur en marche. Préserver le
+          // déroulé talon-pointe et la liberté de la cheville en vol.
+          const rate=swing?62:ref.walking&&k===2?110:42;
+          const ang=-(swing?1000:450)*(rot[k]-(k<2 ? rock*left[k] : 0))-rate*omega;
           t.row(jr,k,ang-spatial(DR.GetView(),k,qd),k===2?5:12);
         }
+        if(swing&&ref.touch)this.slowSole(ref,id);
         if(!swing)stance.push(id);
       }
       mj.mj_jacSubtreeCom(m,d,P,1);

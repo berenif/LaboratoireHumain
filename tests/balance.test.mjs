@@ -384,11 +384,28 @@ for(const [degrees,sign] of [[0,1],[180,-1]]){
   });
 }
 
+// Repères arrondis par défaut sur 78f37a6. Mesurer à l'instant où le
+// contact reprend, y compris la rotation de la semelle avant la pose.
+for(const [degrees,lead,speed,early,peak] of [[152,10,940,8.57,27.62],[208,7,800,7.66,28.45]]){
+  test('Ralentir la semelle avant le premier contact à '+degrees+'°',()=>{
+    const observer=new SlipMeter(4000);
+    const [r]=simulate(lab,[{...push(degrees,45,5),sustained:true,observer}]);
+    standing(r);
+    assert(r.walking.continuous&&r.steps[0].foot===lead);
+    const s=observer.result(),first=s.feet[lead].stances.find(f=>f.contact>0);
+    assert.equal(first.contact,Math.round(800*r.steps[0].touch));
+    assert(first.end-first.loaded>=80);
+    assert(first.approachMMs>0&&first.approachMMs<speed,JSON.stringify(first));
+    assert(first.earlyMM<early&&s.score<peak,JSON.stringify({first,peak:s.score}));
+    assert.equal(s.solver.unavailable,0);
+  });
+}
+
 // Une brève séparation après le premier contact peut faire disparaître
 // le premier pas des verdicts sans interrompre le reste de la marche.
 // Vérifier le porteur, la garde et la reprise de charge des deux pas
 // avec les mêmes critères que pour la marche complète.
-for(const [degrees,newtons,lead] of [[97,35,10],[55,45,10],[285,45,7],[213,45,7]]){
+for(const [degrees,newtons,lead] of [[97,35,10],[55,45,10],[285,45,7],[213,45,7],[214,45,7]]){
   test('Charger les deux premiers appuis à '+degrees+'° sous '+newtons+' N',()=>{
     const [r]=simulate(lab,[push(degrees,newtons,5)]);
     standing(r);
@@ -511,29 +528,67 @@ test('Lâcher juste avant la correction, en vol et après le retour de la charge
   for(const n of releases)run(n,false);
 });
 
-test('En cas de refus, reprendre la consigne initiale avant la même intégration',t=>{
-  const {p,controller}=live(t);
-  for(let i=0;i<2/p.dt;i++)controller.step();
-  const drive=controller.drive,solve=drive.solve.bind(drive);
-  let rejected,accepted=false,step;
-  drive.solve=ref=>{
-    if(!rejected&&ref.nominal){
-      rejected=ref.nominal;
-      step=p.steps;
-      return false;
+test('Lâcher dans le dernier centimètre interrompt le freinage de la semelle dès le même intervalle',t=>{
+  const degrees=152,angle=degrees*Math.PI/180;
+  const run=ticks=>{
+    const {p,controller:c}=live(t);
+    for(let i=0;i<1600;i++)c.step();
+    const drive=c.drive,solve=drive.solve.bind(drive);
+    const active=[],states=[];
+    drive.solve=ref=>{
+      if(ref.touch){
+        assert(p.push&&ref.walking&&!ref.stop&&ref.nominal);
+        assert.equal(p.reactions.normalLoads[ref.free]??0,0);
+        assert(Math.abs(ref.touch[2]-sole(p,ref.free))<1e-10&&ref.touch[2]<.01);
+        active.push(p.steps-1600);
+      }
+      return solve(ref);
+    };
+    p.push={body:1,held:true,remaining:(ticks-.5)*p.dt,force:[45*Math.cos(angle),45*Math.sin(angle),0]};
+    for(let i=0;i<220;i++){
+      c.step();
+      states.push([...p.data.qpos,...p.data.qvel,...p.data.ctrl]);
+      if(i>=ticks)assert(!c.memory.swing?.approach);
     }
-    if(rejected){
-      assert.equal(p.steps,step);
-      assert.deepEqual([ref.desired,ref.speed,ref.acc],rejected);
-      accepted=solve(ref);
-      return accepted;
-    }
-    return solve(ref);
+    return {active,states};
   };
-  p.push={body:1,held:true,remaining:2,force:[35,0,0]};
-  for(let i=0;i<400&&!rejected;i++)controller.step();
-  assert(rejected&&accepted&&p.balance.retried);
-  assert.equal(controller.memory.swing.approach,null);
-  assert.equal(p.steps,step+1);
-  assert.equal(p.resets,1);
+  const full=run(400);
+  assert(full.active.length>=3);
+  const release=full.active[Math.floor(full.active.length/2)],cut=run(release);
+  assert.deepEqual(cut.active,full.active.filter(i=>i<release));
+  assert.deepEqual(cut.states.slice(0,release),full.states.slice(0,release));
+  assert.notDeepEqual(cut.states[release],full.states[release]);
 });
+
+for(const late of [false,true]){
+  test('Reprendre la consigne initiale à la même intégration si le solveur refuse '+
+    (late?'le freinage de la semelle':'le raccord'),t=>{
+    const {p,controller}=live(t);
+    for(let i=0;i<2/p.dt;i++)controller.step();
+    const drive=controller.drive,solve=drive.solve.bind(drive);
+    let rejected,accepted=false,step;
+    drive.solve=ref=>{
+      if(!rejected&&ref.nominal&&(!late||ref.touch)){
+        rejected=ref.nominal;
+        step=p.steps;
+        return false;
+      }
+      if(rejected){
+        assert.equal(p.steps,step);
+        assert.deepEqual([ref.desired,ref.speed,ref.acc],rejected);
+        assert(!ref.touch);
+        accepted=solve(ref);
+        return accepted;
+      }
+      return solve(ref);
+    };
+    const angle=152*Math.PI/180;
+    const force=late?[45*Math.cos(angle),45*Math.sin(angle),0]:[35,0,0];
+    p.push={body:1,held:true,remaining:2,force};
+    for(let i=0;i<400&&!rejected;i++)controller.step();
+    assert(rejected&&accepted&&p.balance.retried);
+    assert.equal(controller.memory.swing.approach,null);
+    assert.equal(p.steps,step+1);
+    assert.equal(p.resets,1);
+  });
+}

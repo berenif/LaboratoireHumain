@@ -195,9 +195,9 @@ function steer(ref,s,t,support){
   if(s.correction)for(let k=0;k<2;k++)ref.desired[k]+=s.correction[k];
 }
 
-// Vitesse du point bas de la capsule par rapport à la cheville.
-// La vitesse angulaire spatiale est exprimée dans le repère du monde.
-function rolling(p,id,foot){
+// Décalage du point le plus bas des deux capsules par rapport à la cheville,
+// dans les axes du monde. Recalculer ce point quand la semelle bascule.
+function soleOffset(p,id,foot){
   const {model:m,data:d}=p;
   let z=Infinity,x=0,y=0;
   for(let i=m.body_geomadr[id];i<m.body_geomadr[id]+m.body_geomnum[id];i++){
@@ -210,7 +210,12 @@ function rolling(p,id,foot){
       y=d.geom_xpos[k+1]+d.geom_xmat[j+5]*h-foot[1];
     }
   }
-  const [wx,wy,wz]=vec(d.cvel,6*id);
+  return [x,y,z];
+}
+
+function rolling(p,id,foot){
+  const [x,y,z]=soleOffset(p,id,foot);
+  const [wx,wy,wz]=vec(p.data.cvel,6*id);
   return [wy*z-wz*y,wz*x-wx*z];
 }
 
@@ -252,7 +257,15 @@ function approach(p,s,ref,t){
       ref.speed[k]=(b+u*(2*c+u*(3*d+u*(4*e+u*5*f))))/h;
       ref.acc[k]=(2*c+u*(6*d+u*(12*e+u*20*f)))/(h*h);
     }
-    if(left<=.065)return;
+    if(left<=.065){
+      // Le but est fixé. Si la pointe ou le talon arrive en avance,
+      // amortir le mouvement réel au ras du sol sans décaler le but.
+      if(left>0){
+        const foot=ref.feet[s.id],offset=soleOffset(p,s.id,foot);
+        if(foot[2]+offset[2]<.010)ref.touch=foot.map((x,k)=>x+offset[k]);
+      }
+      return;
+    }
   }
   // Jusqu’à la dernière correction de direction, rejoindre le nouveau
   // but sans rupture de commande. Annuler la vitesse due à la rotation
@@ -267,13 +280,13 @@ function approach(p,s,ref,t){
 }
 
 // Dépend uniquement de la garde de toute la semelle. Prévoir une
-// séparation sur les deux intervalles suivants et freiner la remontée
+// séparation sur les trois intervalles suivants et freiner la remontée
 // verticale du pied. Un pivot qui garde un point au sol reste possible.
 function supportRise(p,ref,track,id,margin){
   const z=sole(p,id),rise=Math.max(0,z-(track.z??z));
   track.z=z;
   ref.guarded=id;
-  ref.tip=clamp((z+margin+2*rise)/(p.dt*p.dt),0,45);
+  ref.tip=clamp((z+margin+3*rise)/(p.dt*p.dt),0,45);
 }
 
 function trackLanding(p,a,ref){
@@ -744,6 +757,7 @@ export class Balance extends Recovery{
       // Le prochain raccord doit repartir de la commande réellement
       // suivie, sans prolonger la courbe que le solveur a refusée.
       a.swing.approach=null;
+      delete ref.touch;
       [ref.desired,ref.speed,ref.acc]=ref.nominal;
       ok=this.drive.solve(ref);
       p.balance.retried=true;
