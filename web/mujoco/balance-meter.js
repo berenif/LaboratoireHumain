@@ -7,6 +7,22 @@ const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const along=(a,b,axis)=>(a[0]-b[0])*axis[0]+(a[1]-b[1])*axis[1];
 const center=p=>vec(p.data.subtree_com,3);
 
+// Les lignes du bilan et le verdict doivent toujours utiliser les mêmes
+// valeurs, avant arrondi. Une poussée libre n'a pas d'axe de marche imposé.
+export function balanceCriteria(m){
+ const w=m.walking;
+ return {
+  walk:w&&{
+   uninterrupted:!w.interrupted,advancing:w.advancing>=4,alternating:w.alternating,
+   gap:w.maxGap<=1.5,progress:m.progress>=.20,left:w.left>=.10,right:w.right>=.10,
+  },
+  stop:{
+   upright:!m.fall&&!m.other,calm:m.calm>=1,drift:m.drift<=.05,postDrift:m.postDrift<=.05,
+   excursion:m.excursion<=.35,lastLift:m.lastLift==null||m.lastLift<=1.5,
+  },
+ };
+}
+
 class Foot {
  contacts=[];
  ring=new Float64Array(windowSize);
@@ -119,11 +135,14 @@ export class BalanceMeter {
  other=false;
  lastLift=null;
  advancing=0;
+ activeSteps=0;
+ interrupted=false;
  previousLift=0;
  maxGap=0;
  alternate=true;
  waiting=false;
  waitingTicks=0;
+ solver={unavailable:0,retries:0,saturated:0};
  constructor(p,axis=null,assist=null){
   this.start=p.data.time;
   this.startCOM=center(p);
@@ -168,6 +187,7 @@ export class BalanceMeter {
   this.steps++;
   this.lastLift=lift;
   if(!this.axis||this.released!=null&&lift>=this.released)return;
+  this.activeSteps++;
   this.alternate&&=this.previousFoot!==id;
   this.previousFoot=id;
   if(along(to,from,this.axis)>=.02){
@@ -178,6 +198,9 @@ export class BalanceMeter {
  }
  after(p,c){
   const d=p.data,loads=p.reactions.normalLoads;
+  if(c.state.phase==='Appui indisponible')this.solver.unavailable++;
+  if(p.balance?.retried)this.solver.retries++;
+  if(p.balance?.saturated?.length)this.solver.saturated++;
   const other=p.reactions.supportedBodies.some(b=>b!==7&&b!==10);
   this.other||=other;
   this.fall||=!!c.getup||d.xpos[8]<.9&&(other||d.xmat[17]<.5);
@@ -200,15 +223,21 @@ export class BalanceMeter {
   const postDrift=Math.max(...this.feet.map(f=>f.postDrift));
   const end=this.released,steady=this.calm>=hz;
   const lastLift=end==null||this.lastLift==null?null:(this.lastLift-end)/hz;
-  const stop=complete?steady&&!fall&&!other&&drift<=.05&&postDrift<=.05&&excursion<=.35
-   &&(lastLift==null||lastLift<=1.5):null;
-  const walk=complete&&this.axis?!this.interrupted&&this.advancing>=4&&this.alternate
-   &&Math.max(this.maxGap,end-this.previousLift)<=1.5*hz
-   &&this.progress>=.20&&this.footAdvance.every(x=>x>=.10):null;
-  return {start,steps,feet,peak,peakFoot:peak==null?null:id,peakTime,
+  const walking=complete&&this.axis?{
+   interrupted:this.interrupted,advancing:this.advancing,alternating:this.activeSteps>=2&&this.alternate,
+   maxGap:Math.max(this.maxGap,end-this.previousLift)/hz,right:this.footAdvance[0],left:this.footAdvance[1],
+  }:null;
+  const m={start,steps,feet,peak,peakFoot:peak==null?null:id,peakTime,
    assist:this.assist,waiting:this.waiting,waitingTime:this.waitingTicks/hz,
    rightSlip:peak==null?null:this.feet[0].sum,leftSlip:peak==null?null:this.feet[1].sum,
    release:end==null?null:start+end/hz,calm:this.calm/hz,quiet:steady?(this.ticks-end-this.calm)/hz:null,
-   fall,other,drift,postDrift,excursion,lastLift,stop,walk,progress:this.progress,complete};
+   fall,other,drift,postDrift,excursion,lastLift,walking,stop:null,walk:null,progress:this.progress,complete,
+   solver:{...this.solver}};
+  if(complete){
+   const {stop,walk}=balanceCriteria(m);
+   m.stop=Object.values(stop).every(Boolean);
+   if(walk)m.walk=Object.values(walk).every(Boolean);
+  }
+  return m;
  }
 }

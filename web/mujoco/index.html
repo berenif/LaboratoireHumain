@@ -207,6 +207,7 @@
     <label for="walk-angle">Direction</label>
     <div class="angle"><input id="walk-angle" type="number" value="0" min="0" max="359.9999" step="0.0001" required aria-label="Direction en degrés">°</div>
     <small id="heading">Avant</small>
+    <button type="button" class="tint" id="walk-mirror" title="Inverser gauche et droite en conservant les autres réglages" disabled><i data-i="flip-horizontal-2"></i>Miroir</button>
    </div>
   </div>
   <fieldset class="presets">
@@ -246,6 +247,11 @@
  <h1>Bilan de l’effort</h1>
  <div id="verdict"><i data-i="footprints"></i><div><strong id="verdict-title"></strong><small id="verdict-note"></small></div></div>
  <dl id="measures"></dl>
+ <details id="criteria">
+  <summary>Critères de l’essai <span id="criteria-summary"></span></summary>
+  <div id="criteria-list"></div>
+  <small id="solver-note"></small>
+ </details>
  <details id="feet-report">
   <summary>Comparer les appuis</summary>
   <table>

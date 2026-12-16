@@ -28,6 +28,9 @@ En mode 360°, le [compteur](../../web/mujoco/balance-meter.js) lit les deux sem
 | `excursion_m`, `dernier_lever_relatif_s` | Distance horizontale maximale du centre de masse à sa position au lâcher et début du dernier pas confirmé par rapport au lâcher. Une valeur négative indique un lever antérieur. |
 | `calme_s`, `retour_calme_s` | Durée calme en cours et début de cette période depuis le lâcher dès qu’elle atteint une seconde. |
 | `arret_strict`, `marche_continue` | Verdicts à la fin de l’observation. 1 signifie réussite et 0 signifie échec. La marche continue reste vide sans direction guidée. |
+| `pas_progressifs`, `alternance`, `intervalle_max_s` | Dans le bilan guidé, nombre de pas engagés sous la poussée avançant d’au moins 2 cm, alternance de tous les pas engagés sous la poussée et plus longue attente entre deux avancées, bornes comprises. |
+| `avance_gauche_m`, `avance_droit_m`, `marche_interrompue` | Avance de chaque pied au lâcher. La dernière colonne vaut 1 en cas de chute, de relevage ou d’appui hors pieds pendant la poussée guidée. |
+| `appui_indisponible`, `nouvelles_resolutions`, `pas_satures` | Nombres d’intervalles physiques avec refus du solveur, reprise du calcul sans correction d’approche ou saturation d’au moins un moteur. Un refus signale une mesure à examiner même si les critères physiques passent. |
 
 Le [banc indépendant](mesures.md#lire-une-marche-en-mode-360) produit `walking.continuous` et `stop.ok` dans ses résultats JSON. Les [tests du compteur](../../tests/balance-meter.test.mjs) comparent les deux observateurs sur les mêmes pas physiques, y compris lors d’une chute.
 

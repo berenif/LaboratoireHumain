@@ -249,7 +249,9 @@ export class Recorder {
       'glissement_gauche_500ms_mm','glissement_droit_500ms_mm','progression_lacher_m',
       'dernier_lever_relatif_s','retour_calme_s','assistance_disque','pause_disque_s','essai_marche',
       ...['gauche','droit'].flatMap(side=>['cumul_mm','net_mm','charge_s','vitesse_mm_s','impulsion_Ns',
-       'pression_x_mm','pic_mm','debut_pic_s'].map(k=>side+'_'+k))];
+       'pression_x_mm','pic_mm','debut_pic_s'].map(k=>side+'_'+k)),
+      'pas_progressifs','alternance','intervalle_max_s','avance_gauche_m','avance_droit_m','marche_interrompue',
+      'appui_indisponible','nouvelles_resolutions','pas_satures'];
     const encode=x=>{
       if (x==null) return '';
       if (typeof x==='number') return String(x).replace('.',',');
@@ -276,7 +278,11 @@ export class Recorder {
       f.measurement?.lastLift,f.measurement?.quiet,
       f.measurement?.assist==null?null:+f.measurement.assist,
       f.measurement?.assist==null?null:f.measurement.waitingTime,f.measurement?.trialId,
-      ...plantar(f,10),...plantar(f,7)
+      ...plantar(f,10),...plantar(f,7),
+      f.measurement?.walking?.advancing,f.measurement?.walking?+f.measurement.walking.alternating:null,
+      f.measurement?.walking?.maxGap,f.measurement?.walking?.left,f.measurement?.walking?.right,
+      f.measurement?.walking?+f.measurement.walking.interrupted:null,
+      f.measurement?.solver.unavailable,f.measurement?.solver.retries,f.measurement?.solver.saturated
     ].map(encode).join(';'));
     return '\ufeff'+rows.join('\r\n')+'\r\n';
   }

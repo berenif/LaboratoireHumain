@@ -1,5 +1,6 @@
 import {$,dec,put} from './inspector.js';
 import {parseWalkId,walkId} from './walk-trial.js';
+import {balanceCriteria} from './balance-meter.js';
 
 const headings=['Avant','Avant gauche','Gauche','Arrière gauche','Arrière','Arrière droite','Droite','Avant droite'];
 const decimal=n=>String(n).replace('.',',');
@@ -22,6 +23,7 @@ export function setupWalk({open,start,release,report,review}){
   if(job)fill(job);
   id.setCustomValidity(typing&&!job?'Vérifiez les quatre nombres de l’identifiant.':'');
   const settings=read(),{degrees,seconds}=settings;
+  $('walk-mirror').disabled=!field.validity.valid||!id.validity.valid||degrees===0||degrees===180;
   if(!typing)id.value=field.validity.valid&&time.validity.valid?walkId(settings):'';
   if(field.validity.valid){
    $('bearing').setAttribute('transform','rotate('+(-degrees)+' 80 80)');
@@ -37,6 +39,10 @@ export function setupWalk({open,start,release,report,review}){
    ' s, dont 4 s pour observer l’arrêt.':'Choisissez une durée entre 0,00125 et 30 s, par pas de 0,00125 s.');
  };
  form.oninput=update;
+ $('walk-mirror').onclick=()=>{
+  field.value=Number((360-field.valueAsNumber).toFixed(4));
+  update();
+ };
  form.addEventListener('invalid',e=>{if(extra.contains(e.target))extra.open=true},true);
  const point=e=>{
   const b=compass.getBoundingClientRect();
@@ -86,6 +92,7 @@ export function setupWalk({open,start,release,report,review}){
 function headline(m){
  if(m.fall)return 'Chute';
  if(m.other)return 'Appui hors pieds';
+ if(m.solver.unavailable)return 'Appui indisponible';
  if(m.waiting)return 'Reprise d’appui';
  if(m.release==null)return 'Effort en cours';
  if(m.complete&&m.walk===false)return 'Marche incomplète';
@@ -105,14 +112,67 @@ export function showResult(m,clip){
  put('balance-score',m.steps+' pas'+(peak==null?'':' · pic '+dec(peak,1)+' mm'));
  button.setAttribute('aria-label','Bilan de l’effort. '+title+'. '+m.steps+' pas'+
   (peak==null?'':'. Pic de glissement de '+dec(peak,2)+' mm'));
- button.dataset.state=m.fall||m.other||m.walk===false||m.stop===false?'warn':m.complete?'ok':'pending';
+ button.dataset.state=m.fall||m.other||m.solver.unavailable||m.walk===false||m.stop===false?'warn':m.complete?'ok':'pending';
+}
+
+function showCriteria(m){
+ const panel=$('criteria'),list=$('criteria-list');
+ panel.hidden=!m.complete;
+ panel.open=false;
+ if(!m.complete)return;
+ list.replaceChildren();
+ const {walk,stop}=balanceCriteria(m);
+ let missed=0;
+ const group=(name,rows)=>{
+  const title=document.createElement('h3'),ul=document.createElement('ul');
+  title.textContent=name;
+  list.append(title,ul);
+  for(const [ok,label,value] of rows){
+   if(!ok)missed++;
+   const li=document.createElement('li'),icon=document.createElement('b'),result=document.createElement('strong');
+   li.toggleAttribute('data-failed',!ok);
+   icon.textContent=ok?'✓':'×';
+   icon.setAttribute('role','img');
+   icon.setAttribute('aria-label',ok?'Validé':'Non validé');
+   result.textContent=value;
+   li.append(icon,label,result);
+   ul.append(li);
+  }
+ };
+ const yes=b=>b?'Oui':'Non',cm=v=>dec(v*100,2)+' cm',mm=v=>dec(v*1000,2)+' mm';
+ const w=m.walking;
+ if(walk)group('Marche sous poussée',[
+  [walk.uninterrupted,'Sans chute ni appui hors pieds',yes(walk.uninterrupted)],
+  [walk.advancing,'Au moins 4 pas avançant de 2 cm',w.advancing],
+  [walk.alternating,'Alternance des pieds',yes(walk.alternating)],
+  [walk.gap,'Au plus 1,5 s sans progression',dec(w.maxGap,3)+' s'],
+  [walk.progress,'Avance du centre de masse ≥ 20 cm',cm(m.progress)],
+  [walk.left,'Avance du pied gauche ≥ 10 cm',cm(w.left)],
+  [walk.right,'Avance du pied droit ≥ 10 cm',cm(w.right)],
+ ]);
+ group('Arrêt',[
+  [stop.upright,'Essai sans chute ni appui hors pieds',yes(stop.upright)],
+  [stop.calm,'Au moins 1 s de calme final',dec(m.calm,3)+' s'],
+  [stop.drift,'Dérive sous charge ≤ 50 mm',mm(m.drift)],
+  [stop.postDrift,'Dérive après lâcher ≤ 50 mm',mm(m.postDrift)],
+  [stop.excursion,'Excursion du centre de masse ≤ 35 cm',cm(m.excursion)],
+  [stop.lastLift,'Dernier lever après lâcher ≤ 1,5 s',m.lastLift==null||m.lastLift<0?'Aucun':dec(m.lastLift,3)+' s'],
+ ]);
+ const note=$('criteria-summary');
+ note.toggleAttribute('data-failed',missed>0);
+ note.textContent=missed?missed+(missed===1?' écart':' écarts'):'Tous validés';
+ const {unavailable,retries,saturated}=m.solver;
+ put('solver-note','Sur les intervalles à 800 Hz, '+saturated+' avec saturation moteur, '+retries+
+  ' avec nouvel essai de calcul et '+unavailable+' avec refus du solveur. Les critères sont évalués avant arrondi.');
 }
 
 export function showReport(m,firstTime){
  if(!m)return;
  put('verdict-title',headline(m));
  const reason=m.fall?'Un relevage ne valide pas l’arrêt.':m.other?'Un autre segment a touché le sol.':
+  m.solver.unavailable?'Le solveur n’a pas trouvé de commande réalisable. Essai à vérifier.':
   !m.complete?'Les mesures sont en cours à cet instant.':
+  m.walk===false&&m.stop&&m.walking.advancing<4?'Arrêt stable. Moins de quatre pas ont avancé d’au moins 2 cm sous la poussée.':
   m.walk===false&&m.stop?'Arrêt stable. La marche n’a pas atteint tous les critères de continuité.':
   m.walk===false?'Marche et arrêt hors limites.':
   m.calm<1?'Moins d’une seconde de calme à la fin.':
@@ -143,6 +203,7 @@ export function showReport(m,firstTime){
   row('Retour au calme',m.quiet==null?'—':dec(m.quiet,2)+' s');
   row('Calme continu',dec(m.calm,2)+' s');
  }
+ showCriteria(m);
  $('feet-report').open=false;
  const table=$('foot-measures');
  table.replaceChildren();

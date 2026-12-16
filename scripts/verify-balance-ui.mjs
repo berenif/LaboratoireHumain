@@ -15,6 +15,7 @@ async function guided(page,touch,state,wait){
  if(touch)await press('#walk');
  else await page.keyboard.press('m');
  await page.waitForSelector('#walk-setup[open]');
+ assert(await page.isDisabled('#walk-mirror'));
  if(touch){
   const compass=page.locator('#compass');
   const c=await compass.boundingBox();
@@ -27,6 +28,9 @@ async function guided(page,touch,state,wait){
   await page.fill('#walk-angle','152');
   await page.check('[name=newtons][value="45"]');
  }
+ await press('#walk-mirror');
+ assert.equal(await page.inputValue('#walk-id'),touch?'270/0/40/16000':'208/0/45/4000');
+ await press('#walk-mirror');
  await press('#walk-start');
  await wait(2.7);
  assert(!await page.isVisible('#push-pad'));
@@ -83,6 +87,11 @@ async function guided(page,touch,state,wait){
  }
  await press('#balance-result');
  assert.match(await page.textContent('#measures'),/Pic de glissement/);
+ await press('#criteria summary');
+ assert.equal(await page.locator('#criteria li').count(),13);
+ assert.equal(!!await page.locator('#criteria li[data-failed]').count(),!m.walk);
+ assert.match(await page.textContent('#solver-note'),/800 Hz/);
+ await press('#criteria summary');
  await press('#review-slide');
  await page.waitForSelector('#interval:visible');
  assert.equal(await page.inputValue('#speed'),'.25');
@@ -129,6 +138,15 @@ async function guided(page,touch,state,wait){
  near(read('pic_glissement_mm'),m.peak);
  assert.equal(read('arret_strict'),1);
  assert.equal(read('marche_continue'),+m.walk);
+ assert.equal(read('pas_progressifs'),m.walking.advancing);
+ near(read('intervalle_max_s'),m.walking.maxGap);
+ near(read('avance_gauche_m'),m.walking.left);
+ near(read('avance_droit_m'),m.walking.right);
+ assert.equal(read('alternance'),+m.walking.alternating);
+ assert.equal(read('marche_interrompue'),+m.walking.interrupted);
+ assert.equal(read('appui_indisponible'),m.solver.unavailable);
+ assert.equal(read('nouvelles_resolutions'),m.solver.retries);
+ assert.equal(read('pas_satures'),m.solver.saturated);
  assert.equal(last[head.indexOf('essai_marche')],'"'+id+'"');
  for(const [side,foot] of [['gauche',10],['droit',7]]){
   near(read(side+'_pic_mm'),m.feet[foot].peak);
@@ -145,6 +163,9 @@ async function guided(page,touch,state,wait){
   await page.fill('#walk-id','142.3005/37/40/0');
   assert(!await page.locator('#walk-form').evaluate(f=>f.checkValidity()));
   await page.fill('#walk-id','142.3005/37/40/3501');
+  await press('#walk-mirror');
+  assert.equal(await page.inputValue('#walk-id'),'217.6995/37/40/3501');
+  await press('#walk-mirror');
   assert.equal(await page.inputValue('#walk-angle'),'142.3005');
   assert.equal(await page.inputValue('#walk-yaw'),'37');
   assert(await page.isChecked('[name=newtons][value="40"]'));

@@ -60,7 +60,7 @@ test('Un lâcher anticipé conserve sa durée exacte et le départ ne peut tourn
 
 // Le banc ignore les mesures de l'interface et reconstitue lui-même les pas,
 // la dérive, le calme et chaque fenêtre de glissement des deux semelles.
-for(const [degrees,newtons,seconds] of [[152,45,5],[168,35,20],[24,45,5],[225,120,.4]]){
+for(const [degrees,newtons,seconds] of [[152,45,5],[168,35,20],[24,45,5],[90,40,.25],[225,120,.4]]){
  test('Mesures en direct et banc indépendant, '+degrees+'° · '+newtons+' N · '+seconds+' s',()=>{
   const a=degrees*Math.PI/180;
   const slip=new SlipMeter(Math.round(800*seconds));
@@ -125,6 +125,12 @@ for(const [degrees,newtons,seconds] of [[152,45,5],[168,35,20],[24,45,5],[225,12
   assert.equal(m.other,r.nonfoot);
   assert.equal(m.walk,r.walking.continuous);
   assert.equal(m.stop,r.stop.ok);
+  assert.deepEqual(m.solver,s.solver);
+  for(const key of ['advancing','alternating','interrupted'])assert.equal(m.walking[key],r.walking[key]);
+  near(m.walking.maxGap,r.walking.maxGap);
+  near(m.walking.right,r.walking.release.right);
+  near(m.walking.left,r.walking.release.left);
+  if(seconds===.25)assert(m.stop&&!m.walk&&!m.walking.alternating);
   near(m.progress,r.walking.release.com);
   if(!m.fall){
    assert.equal(m.steps,r.steps.length);
