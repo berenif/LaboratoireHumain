@@ -116,6 +116,8 @@ Le [départ du geste](enregistrement.md#conserver-un-geste-du-disque) fixe le pr
 
 L’identifiant de marche ou le fichier du disque fixe l’entrée de l’essai. Vérifier le départ, la durée de la demande et la coupure avant de comparer les valeurs. Lire d’abord la présence d’une chute, le recours à GetUp, les pas, l’arrêt et le pied du pic. Les décimales affichées ne servent jamais à décider du respect d’un seuil.
 
+Les durées sont comptées en intervalles de 1,25 ms. Pour comparer le dernier décollage affiché à la milliseconde, retrouver le nombre entier d’intervalles depuis le lâcher, puis diviser par 800 et arrondir une seule fois. La soustraction de deux dates déjà converties en secondes peut changer le dernier chiffre si l’instant tombe à une demi-milliseconde de la valeur affichée. Le champ **Aucun** signifie que la marche s’est terminée sans nouveau décollage à partir de la coupure.
+
 La dispersion entre répétitions se mesure avec la **même** version du moteur JavaScript. Avec les mêmes fichiers MuJoCo, deux moteurs peuvent calculer une fonction trigonométrique avec un écart sur le dernier chiffre. Dans la [relecture du disque](../reproduction.md#essais-du-disque), la quatrième entrée de `basic` sans aide donne un premier écart de commande à l’intervalle 305. Les deux calculs signalent la chute. Sur le mouvement complet, le pic s’affiche à 156,45 mm dans les deux cas. Le cumul des semelles atteint 665,2 mm avec Node et 665,1 mm avec Chromium. Un contact ultérieur peut amplifier un tel écart.
 
 ## Mesures et contrôles R29

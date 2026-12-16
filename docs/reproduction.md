@@ -127,6 +127,17 @@ Pour contrôler un rapport existant, remplacer la redirection par `--check="$dat
 
 Dans la campagne sur Linux, les deux constructions partagent les mêmes dépendances installées. Les 26 fichiers comparés comprennent le verrou npm, le banc, le modèle, les ressources et le moteur. Seules les empreintes de `web/dist/balance.js` et `web/dist/balance-dynamics.js` changent. Le lecteur vérifie aussi l’identité des 24 entrées de développement avec les lignes homologues de chaque grille.
 
+Pour **contrôler les enregistrements livrés** sans refaire les simulations, extraire [l’archive de mesures](evidence/README.md#campagne-de-marche-sous-linux) à côté du projet. Préparer les deux constructions comme ci-dessus. Les commandes suivantes partent du dépôt et utilisent le dossier extrait sans y écrire.
+
+```sh
+data="$PWD/../mesures"
+(cd "$data" && sha256sum --quiet -c SHA256SUMS)
+node scripts/verify-balance-evidence.mjs --data="$data" --reference=../avant --check="$data/balance-360.json"
+cmp docs/evidence/gestes-disque.json "$data/gestures/bilan.json"
+```
+
+Le dossier `relecture` contient aussi les calculs répétés avec le compteur de l’atelier et l’observateur en parallèle. Le dossier `atelier` conserve les essais séparés du fichier HTML dans le navigateur. Les commandes du fichier `LIRE-MOI.md` de l’archive reconstruisent les tableaux et la page interactive à partir de ces enregistrements.
+
 #### Revoir les contacts à 800 Hz
 
 Le [lecteur de traces](../scripts/trace-balance.mjs) relance uniquement les identifiants demandés avec le banc de la construction désignée. Il vérifie les sources, puis exige l’égalité du résultat physique entier et de la mesure de glissement avant d’écrire le CSV compressé. Il refuse d’écraser un CSV existant. Les empreintes portent sur le CSV décompressé, avec séparateur virgule, point décimal, UTF-8 et LF.

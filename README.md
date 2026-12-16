@@ -24,7 +24,7 @@ Pour imposer un effort précis, choisir **Avant (+X)** et **25 N** dans **Simula
 
 **Pour reproduire une marche**, ouvrir [Marche et arrêt](docs/mujoco/atelier.md#marche-et-arrêt) avec la touche M. Essayer 152°, 45 N et 5 s. Appuyer sur **Lâcher** à tout moment ou attendre la coupure. Le compteur de pas ouvre le bilan. **Voir le pic** montre au ralenti le pied qui a le plus glissé sur une demi-seconde. **Revoir le lâcher** permet de suivre le freinage.
 
-**Comment juger l’arrêt ?** Les deux versions valident les [24 marches et arrêts de développement](docs/status.md#réception-et-arrêt). Le glissement médian du pied chargé sur une demi-seconde passe de 16,50 à 15,64 mm. Les vérifications sur la grille entière et les deux séries réservées restent ouvertes.
+**Comment juger l’arrêt ?** Sur sol plat, les deux versions réussissent les [2 160 marches et arrêts stricts](docs/status.md#réception-et-arrêt) à force imposée. Sur la grille de 1 440 essais, le glissement médian sur une demi-seconde baisse de 15,32 à 14,84 mm. La moyenne des 72 plus grands pics baisse de 30,75 à 28,22 mm. Ces deux mesures baissent aussi sur chacune des deux séries réservées. Le pic augmente dans certaines directions. Pour en voir un exemple, saisir `327/0/45/4000` dans **Réglages précis**.
 
 ## Comparer deux lâchers
 

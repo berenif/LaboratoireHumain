@@ -1,4 +1,30 @@
 # Registre des preuves
+
+## Campagne de marche sous Linux
+
+L’archive `LaboratoireHumain-Mesures.zip` accompagne cette révision. Les chemins ci-dessous partent de son dossier `mesures`. Son fichier `SHA256SUMS` permet de contrôler les fichiers après extraction. Les mesures de la [marche à force imposée](../status.md#réception-et-arrêt) et les [gestes du disque](../status.md#pousser-le-torse-avec-le-disque) sont conservés séparément.
+
+| Fichier | SHA-256 |
+|---|---|
+| `initial/original.sha256` | `853ae575719f3962850f15816a49cb533f0549088f5e9b68e08681ebcc0d3a45` |
+| `ref/sources.sha256` | `8e25672c0cb005144e1c29497358576e0e064cc10bbd9388d3a2e9e6f1782b1f` |
+| `candidate/sources.sha256` | `da290ad1d0ce64ed7f7323f39579ea316a0cbe2018588e57ac8f4acbc5cdcd1a` |
+| `grid.cases` | `bc04d56cf27ac0747065d4c2123ada015d11612e1a51e6073659079b37bf1d7b` |
+| `reserve.cases` | `d97dd4e6bd0293856a48d7b1669d0cd075616b8bb3624b87a258a62de4f7f7f8` |
+| `long.cases` | `6dd4f1e1dfe882b58f9332e35436631210c29ac91af5bbb27e949414d6ff92aa` |
+| [`balance-360.json`](balance-360.json) | `0c00c55b3489653715a73e2547495fcedf8ba3c506dc1d603439dcfe573578be` |
+| `runs/appuis.json` | `d56561cf1a6ef281b90828e62f550af25fb06e6d27699f1162ae1fc4805eee1b` |
+| `runs/transferts.json` | `5ac55e7b4f259845000c2eaeb5477b5c03120f1c5eaf4e99e8fc26a72a5d9de3` |
+| [`gestures/bilan.json`](gestes-disque.json) | `35b6c700f024551de01ffbd2453db913b21bb9a8c1da554012789ca97076b297` |
+
+Le dossier `initial` donne les révisions, les empreintes de départ et deux fichiers vides, `original-status` et `original-diff`. La comparaison oppose la tête initiale `78f37a6` dans `ref` à la commande figée à `0e60fc9` dans `candidate`. Les 24 entrées de `development.cases` ont la même empreinte que `development-inputs.jsonl` ci-dessous. Les sélections réservées portent le numéro 0. Elles ont été fixées avant réglage et leurs résultats ouverts après la grille.
+
+Pour retrouver une paire, prendre le même numéro de ligne dans le fichier d’entrées et dans les fichiers `.out` et `.slip` des deux versions. Par exemple, chercher le même identifiant dans `ref/grid.out`, `ref/grid.slip`, `candidate/grid.out` et `candidate/grid.slip`. Le [protocole de contrôle](../reproduction.md#vérifier-les-journaux-complets) précise le rôle des synthèses et des répétitions. Les `.trace-index` signent les CSV décompressés des appuis sélectionnés.
+
+Dans le [rapport de campagne](balance-360.json), chercher `series.grid`, `series.reserve` ou `series.long`, puis `reference.sha256` et `candidate.sha256`. Le champ `physics` signe le fichier `.out` et `contact` le fichier `.slip`. Les listes `refused` recensent les refus, `worst` les dix plus fortes hausses et `mostAddedTravel` les cumuls à revoir. Les empreintes de la série de réglage sont sous `repeats`.
+
+Le dossier `historique` conserve une comparaison supplémentaire avec `4faae61`. Après une interruption du calcul, le lecteur a vérifié et conservé 508 marches de la première version et 552 de la seconde. Il a reproduit les quatre dernières marches complètes de chaque préfixe avant de continuer. Les fichiers de grille de `historique/candidate` sont rigoureusement identiques à ceux de `ref`. Les refus des prototypes et les reprises ciblées se trouvent dans `essais`.
+
 ## Réception et glissement
 
 Les [résultats de développement](../status.md#réception-et-arrêt) du 16 décembre 2026 comparent la [posture initiale instrumentée](https://github.com/berenif/LaboratoireHumain/commit/4faae61ffc74e9725ff9f96ba72349862dc15ea0) et la [réception révisée](https://github.com/berenif/LaboratoireHumain/commit/e08a206b63f75dcbb77cae4efa4c19b9df0e1811). Les deux paquets ont été construits séparément sous Windows x64, Node 26.15.0, MuJoCo WASM 3.17.0, à 800 Hz. L’ordre des [24 entrées](../../scripts/balance-cases.mjs) est fixé par `--series=development`. Les fichiers JSON Lines emploient UTF-8 et LF avec saut final.

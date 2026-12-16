@@ -36,7 +36,53 @@ Le [banc de rattrapage](../scripts/check-balance.mjs) sépare trois résultats. 
 
 ### Réception et arrêt
 
+**Les 2 160 marches restent continues et les 2 160 arrêts passent les mêmes critères dans les deux versions.** Le glissement typique et celui des cas les plus sévères diminuent dans chaque série. La réception et l’amortissement de la rotation du pied suffisent ici. La commande ne mémorise donc pas de point d’ancrage de la semelle.
+
 La comparaison sur Linux part de [`78f37a6`](https://github.com/berenif/LaboratoireHumain/commit/78f37a6cd94649b8ad7daec32ed71c85a1b801c3). Cette version possède déjà le freinage, la marche coordonnée et une première correction de la réception. La commande révisée est figée à `0e60fc9`. Le [protocole](reproduction.md#comparer-le-glissement-sous-charge) fixe le mannequin, le sol, les entrées et l’observateur. Chaque poussée arrive directement au torse après 2 s au repos. Le contrôleur connaît la force actuelle et découvre son interruption au lâcher. L’assistance du disque reste hors du banc.
+
+#### Résultats des trois séries
+
+Le [pic de glissement](mujoco/mesures.md#glissement-sous-charge-pendant-une-demi-seconde) est la plus grande distance parcourue sous charge par les contacts d’un pied sur une demi-seconde. Le [rapport de campagne](evidence/balance-360.json) classe chaque version séparément et utilise les valeurs non arrondies. La colonne de droite compte les paires dans lesquelles le pic baisse ou augmente. Les 24 marches de réglage font partie de la grille. Les deux séries réservées ont été ouvertes après le gel de la commande et la réussite de la grille.
+
+| Poussées | Marches et arrêts par version | Pic médian en mm | Moyenne des 5 % les plus élevés en mm | Baisses / hausses |
+|---|---:|---:|---:|---:|
+| Grille, 5 ou 20 s | 1 440 / 1 440 | 15,32 → 14,84 (−3,12 %) | 30,75 → 28,22 (−8,23 %, 72 pics) | 1 100 / 340 |
+| Réserve courte, 4 à 5 s | 360 / 360 | 15,59 → 14,90 (−4,44 %) | 29,95 → 27,23 (−9,09 %, 18 pics) | 283 / 77 |
+| Réserve longue, 16 à 20 s | 360 / 360 | 15,43 → 14,82 (−3,99 %) | 30,67 → 27,75 (−9,52 %, 18 pics) | 268 / 92 |
+
+Chaque arrêt comprend au moins une seconde continue de calme dans les quatre secondes suivant le lâcher. Aucune marche ne requiert de relevage ni d’appui sur une autre partie du corps. Les maxima ci-dessous peuvent provenir d’essais différents. La dérive suit le repère du pied, le pic suit les contacts de la semelle. La dérive maximale après la coupure augmente légèrement sur la grille et sur les poussées longues.
+
+| Maximum par série | Dérive sur appui ≤ 50 mm | Dérive après lâcher ≤ 50 mm | Excursion du centre de masse ≤ 35 cm | Dernier décollage ≤ 1,5 s |
+|---|---:|---:|---:|---:|
+| Grille | 40,89 → 33,28 | 23,30 → 23,33 | 22,50 → 22,15 | 1,245 → 1,24625 |
+| Courte | 41,20 → 31,09 | 20,06 → 17,46 | 21,96 → 21,72 | 1,2425 → 1,21875 |
+| Longue | 42,66 → 31,08 | 17,71 → 19,24 | 22,50 → 22,05 | 1,260 → 1,255 |
+
+Le solveur n’a signalé ni refus ni reprise de la consigne initiale. Le nombre d’intervalles avec au moins un moteur en butée augmente. Il passe de 5 583 415 à 5 636 538 sur 19 008 000 pour la grille, de 574 842 à 578 341 sur 2 447 340 pour la réserve courte et de 1 976 233 à 1 988 073 sur 6 335 614 pour les poussées longues. Les limites des moteurs et le frottement sont inchangés.
+
+#### Charge et mouvement des deux pieds
+
+Un pic plus bas peut masquer un glissement étalé dans le temps ou une modification du pied porteur. Parmi les 1 100 baisses sur la grille, le cumul des deux semelles augmente 33 fois, la durée de charge diminue 569 fois et le pied du pic change 32 fois. Sur les 283 baisses de la réserve courte, ces nombres sont 5, 150 et 13. Sur les 268 baisses de la réserve longue, ils sont 4, 131 et 16. Ces groupes peuvent se recouvrir.
+
+Les [mesures complémentaires](evidence/README.md#campagne-de-marche-sous-linux) donnent les moyennes suivantes. On additionne les charges des deux pieds et leurs durées respectives. Une seconde sur deux pieds compte pour deux secondes de charge. La vitesse moyenne est le cumul des deux trajets divisé par cette durée pour chaque essai.
+
+| Série | Cumul en mm | Charge en s | Impulsion normale en N·s | Vitesse en mm/s | Avance au lâcher en m |
+|---|---:|---:|---:|---:|---:|
+| Grille | 317,26 → 295,10 | 25,071 → 25,069 | 6 603,98 → 6 604,17 | 11,82 → 11,02 | 1,946 → 1,945 |
+| Courte | 133,38 → 124,98 | 13,829 → 13,831 | 3 400,37 → 3 400,41 | 9,64 → 9,04 | 0,706 → 0,705 |
+| Longue | 442,11 → 412,51 | 32,835 → 32,842 | 8 807,05 → 8 807,25 | 13,46 → 12,56 | 2,802 → 2,800 |
+
+Le pic, le cumul, la vitesse et le cumul par mètre d’avance diminuent ensemble sur 1 060 marches de la grille, 277 de la réserve courte et 263 de la longue. Sur la grille, les 100 premières ms de chaque mise en charge représentent en moyenne 45,72 puis 44,44 mm de trajet cumulé. La suite de ces appuis représente 271,54 puis 250,66 mm. Le gain se prolonge donc au-delà de la réception.
+
+Le [transfert de pression](mujoco/mesures.md#vérifier-le-transfert-de-poids) reste visible. À 15° ou moins des axes avant et arrière, le contact moyen se déplace de plus de 100 mm dans le sens de la marche sur tous les appuis retenus des deux versions. En marche avant, il va du talon vers la pointe. Pour la marche arrière, le sens est inversé.
+
+| Série | Vers l’avant, médiane en mm | Appuis | Vers l’arrière, médiane en mm | Appuis |
+|---|---:|---:|---:|---:|
+| Grille | 139,56 → 139,54 | 3 895 → 3 895 | 168,11 → 168,12 | 4 862 → 4 862 |
+| Courte | 139,21 → 139,01 | 281 → 282 | 160,05 → 160,48 | 378 → 378 |
+| Longue | 136,96 → 136,61 | 1 642 → 1 643 | 166,66 → 166,94 | 1 518 → 1 516 |
+
+Ces résultats portent sur un seul mannequin et un seul sol plat. Le transfert de pression fournit un indice de déroulé. Il reste à comparer le mouvement à celui de personnes réelles et à éprouver la commande sur d’autres corps et d’autres sols.
 
 #### Réception sur les six directions de réglage
 
@@ -75,7 +121,7 @@ Sur les 720 couples de poussées de 5 et 20 s, les deux durées donnent les mêm
 
 #### Cinq paires à revoir sur la réserve courte
 
-Les 360 poussées durent de 4 à 5 s. Les deux versions valident 360 marches et 360 arrêts stricts. Le pic baisse dans 283 paires et augmente dans 77. Dans cinq des 283, le cumul monte malgré la baisse du pic. Le temps total de charge est plus court dans 150 des 283 et le pied portant le pic change dans 13. Ces groupes peuvent se recouvrir.
+Les demi-degrés, l’orientation initiale et les instants de coupure de cette réserve font varier le transfert de poids au lâcher.
 
 | Entrée | Ce que montre le contact |
 |---|---|
