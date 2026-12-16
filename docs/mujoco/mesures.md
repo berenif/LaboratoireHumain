@@ -88,6 +88,16 @@ Dans un épisode, `contact` et `loaded` distinguent le toucher et le premier dé
 
 Le [compteur de l’atelier](../../web/mujoco/balance-meter.js) refait les mesures en ligne, avec une mémoire de 400 intervalles par semelle. Il ne conserve aucun point matériel au-delà de son intervalle. Il suit séparément les deux pics, la distance cumulée, le déplacement net, le temps, l’impulsion et l’abscisse locale du centre de pression. Les [tests de concordance](../../tests/balance-meter.test.mjs) confrontent les résultats aux mesures du banc, y compris pendant une chute. Le graphe et le CSV échantillonnent ces mesures à la cadence de l’enregistreur. Les fenêtres et les maxima utilisent tous les pas de calcul à 800 Hz.
 
+### Vérifier le transfert de poids
+
+Dans les [tests de marche](../../tests/balance.test.mjs), la première pose doit correspondre à un contact mesuré. Un intervalle de vol peut se terminer dans la commande avant la prise de charge réelle. La reprise d’appui demande 40 intervalles consécutifs au-dessus de 30 N. Les essais de grande ouverture vérifient aussi le retour de la jambe opposée.
+
+Pour examiner le déroulé, prendre les appuis dont le premier contact survient après 0,5 s, qui se terminent avant le lâcher et qui couvrent au moins 100 ms entre la première et la dernière charge. Lire `lastX − firstX` vers l’avant et l’opposé vers l’arrière. Ce déplacement signé du centre de pression complète son étendue `maxX − minX`. Un déplacement du centre de pression peut se produire sans que la semelle glisse. À 0° et 180° sous 35 N pendant 5 s, le test demande plus de 100 mm dans le sens de la marche pour chaque appui retenu sur chaque pied.
+
+### Lire les efforts du disque
+
+Les efforts libres n’ont pas d’axe de marche imposé. Le [bilan des reprises](atelier.md) compare l’arrêt et les mesures des deux pieds. Les N·s de poussée reçue additionnent la norme de la force au torse multipliée par 1,25 ms à chaque intervalle. Les demi-tours ne s’annulent donc pas. Cette grandeur est distincte de l’impulsion normale mesurée sous les pieds. L’attente compte tous les intervalles avec demande et sans force, y compris avant le premier départ. Si l’aide interrompt la force, les fenêtres de glissement continuent. Le lâcher final du disque déclenche les quatre secondes d’observation.
+
 ## Mesures et contrôles R29
 
 Le [dictionnaire des 98 colonnes](../experiments/r29-metriques.md) précise les intervalles de vol, la vitesse tangentielle aux points chargés, la séparation entre travail positif et négatif, les résidus d’impulsion et le coût de calcul. La [relecture cinématique](../experiments/r29-relecture.md) utilise les positions des deux semelles et les normales physiques. Une phase « Double appui » ne qualifie aucun contact à elle seule. Une marge DCM mesurée sur la position courante et la marge de pression [prévue à 100 ms](r29.md) peuvent avoir des signes opposés. Les temps d’appui au seuil de 3 N et les temps de séparation à moins de 1 N avec garde positive sont des observables distinctes.
