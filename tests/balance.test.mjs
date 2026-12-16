@@ -405,7 +405,12 @@ for(const [degrees,lead,speed,early,peak] of [[152,10,940,8.57,27.62],[208,7,800
 // le premier pas des verdicts sans interrompre le reste de la marche.
 // Vérifier le porteur, la garde et la reprise de charge des deux pas
 // avec les mêmes critères que pour la marche complète.
-for(const [degrees,newtons,lead] of [[97,35,10],[55,45,10],[285,45,7],[213,45,7],[214,45,7]]){
+for(const [degrees,newtons,lead] of [
+  [97,35,10],[55,45,10],[285,45,7],[213,45,7],[214,45,7],
+  // Rebond sur la pointe, puis difficulté à recharger la jambe opposée
+  // après une grande ouverture latérale.
+  [161,45,10],[163,45,10],[164,45,10],[68,45,10],[69,45,10],[72,45,10],
+]){
   test('Charger les deux premiers appuis à '+degrees+'° sous '+newtons+' N',()=>{
     const [r]=simulate(lab,[push(degrees,newtons,5)]);
     standing(r);

@@ -159,7 +159,7 @@ export class Dynamics {
           t.row(jp,k,acc-spatial(DP.GetView(),k,qd),swing?52:120);
           // Amortir le lacet du pied porteur en marche. Préserver le
           // déroulé talon-pointe et la liberté de la cheville en vol.
-          const rate=swing?62:ref.walking&&k===2?110:42;
+          const rate=swing?62:ref.walking&&k===2?42+68*ref.room:42;
           const ang=-(swing?1000:450)*(rot[k]-(k<2 ? rock*left[k] : 0))-rate*omega;
           t.row(jr,k,ang-spatial(DR.GetView(),k,qd),k===2?5:12);
         }

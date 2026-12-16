@@ -279,14 +279,15 @@ function approach(p,s,ref,t){
   s.approach={t,h,path,settle};
 }
 
-// Dépend uniquement de la garde de toute la semelle. Prévoir une
-// séparation sur les trois intervalles suivants et freiner la remontée
-// verticale du pied. Un pivot qui garde un point au sol reste possible.
+// Freiner la remontée de la semelle entière. En double appui, anticiper
+// le rebond jusqu’à 5 ms pour laisser la nouvelle jambe prendre la charge.
+// Un pivot qui garde un point au sol reste possible.
 function supportRise(p,ref,track,id,margin){
   const z=sole(p,id),rise=Math.max(0,z-(track.z??z));
   track.z=z;
   ref.guarded=id;
-  ref.tip=clamp((z+margin+3*rise)/(p.dt*p.dt),0,45);
+  const ahead=2+(ref.free?1:2)*ref.room;
+  ref.tip=clamp((z+margin+ahead*rise)/(p.dt*p.dt),0,45+30*ref.room);
 }
 
 function trackLanding(p,a,ref){
@@ -542,6 +543,13 @@ function walk(p,a,ref){
     motion.next=stance;
     motion.since=time;
   }
+  // Près de la portée latérale des hanches, contrarier le pivot du pied
+  // ou le transfert de charge peut empêcher la jambe suivante de se poser.
+  // Revenir progressivement au maintien d’origine, dès l’ouverture du pas
+  // et jusqu’au rapprochement des pieds.
+  const s=a.swing;
+  const span=s?side(s.id)*dot(diff(add(s.start,s.delta),feet[a.support]),left):ref.width;
+  ref.room=clamp((.37-Math.max(span,ref.width))/.04,0,1);
   ref.target=add(goal,beta,-gamma);
   ref.cop=add(u,error,1.8);
   // Le pied posé peut rouler de la pointe au talon avant la pleine
