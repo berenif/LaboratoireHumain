@@ -1,5 +1,5 @@
-// Visual cues only. Sample in simulation time so a pause, camera move or
-// backward seek always shows the same expression, even after a long take.
+// Visual cues only. The timing follows the recording, including when paused
+// or seeking backwards. The opening glance is aimed at the viewer at draw time.
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 function smooth(a,b,x){
   const u=clamp((x-a)/(b-a),0,1);
@@ -20,6 +20,11 @@ export function sampleExpression(frame,previous){
   // filtered velocity carries the gaze through weight shifts and braking.
   const [fx,fy]=forceVector;
   const force=Math.hypot(fx,fy),lead=Math.min(.008,.26/(force||1));
+  // Hold eye contact through the initial landing. Once someone interacts,
+  // keep following the action even if the first push is very short.
+  const interrupted=grab||forceVector.some(v=>v!==0)||frame.fallen;
+  const lookAway=Math.min(last?.lookAway??2.05,interrupted?t:Infinity);
+  const eyeContact=available*(1-smooth(lookAway,lookAway+.65,t));
   const dx=follow(last?.dx,velocity[0]+lead*fx,.13);
   const dy=follow(last?.dy,velocity[1]+lead*fy,.13);
   const forward=r[9]*dx+r[12]*dy,side=r[9]*dy-r[12]*dx;
@@ -59,7 +64,7 @@ export function sampleExpression(frame,previous){
   const lids=1-.5*smooth(.14,.55,sigh);
   const eyes=clamp((target-turn)*1.6+.5*target+.12*breath,-1,1);
   return {
-    dx,dy,pace,glance,step,bob,weight,effort,flinch,free,turn,
+    dx,dy,pace,glance,step,bob,weight,effort,flinch,free,turn,lookAway,eyeContact,
     nod:available*(.14-.09*pace+.15*Math.abs(glance)+.20*sigh+.23*flinch-.095*bob-.032*breath),
     tilt:available*(.095*(1-pace)+.04*Math.sin(t*1.35)-.09*weight-.075*turn),
     chest:available*(.010*step+.0035*breath-.005*sigh-.006*flinch),
