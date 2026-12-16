@@ -1,0 +1,65 @@
+// Fournir uniquement le document initial en mémoire. Les ressources suivantes
+// doivent provenir du document lui-même, sans serveur ni cache préexistant.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {offlinePath} from './build-offline.mjs';
+import {balanceLab,simulate} from './check-balance.mjs';
+import {SlipMeter} from './balance-slip.mjs';
+
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
+ args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
+try{
+ const page=await browser.newPage({viewport:{width:1056,height:738},offline:true});
+ const documentURL='http://localhost/atelier.html';
+ const errors=[],requests=[];
+ page.setDefaultTimeout(120000);
+ page.on('pageerror',e=>errors.push(e.message.slice(0,200)));
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))});
+ page.on('request',r=>{if(!r.url().startsWith('data:'))requests.push(r.url().slice(0,160))});
+ await page.route(documentURL,r=>r.fulfill({path:offlinePath,contentType:'text/html;charset=utf-8'}));
+ await page.goto(documentURL);
+ assert.equal(await page.evaluate(()=>navigator.onLine),false);
+ await page.waitForSelector('#pad:enabled');
+ assert(await page.evaluate(()=>document.fonts.check('14px Inter')&&
+  [...document.querySelectorAll('img')].every(e=>e.complete&&e.naturalWidth>0)&&
+  [...document.querySelectorAll('use')].every(e=>document.querySelector(e.getAttribute('href')))));
+ const state=()=>page.evaluate(()=>window.__lhMujoco.state);
+ const initial=await state();
+ assert(initial.paused&&initial.steps===0);
+ await page.click('#walk');
+ await page.fill('#walk-angle','152');
+ await page.check('[name=newtons][value="45"]');
+ await page.click('#walk-start');
+ await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.complete);
+ const end=await state(),m=end.measurement;
+ const observer=new SlipMeter(4000);
+ const [ref]=simulate(await balanceLab(),[{degrees:152,newtons:45,seconds:5,sustained:true,observer}]);
+ assert(m.stop&&m.walk&&end.paused&&!end.failed);
+ assert.equal(end.steps,8800);
+ assert.equal(m.steps,ref.steps.length);
+ assert(Math.abs(m.peak-observer.result().score)<1e-4);
+ await page.click('#balance-result');
+ await page.click('#review-slide');
+ await page.waitForSelector('#interval:visible');
+ await page.waitForSelector('#pause[data-label=Lire]');
+ const peak=await state();
+ assert(peak.replay&&peak.camera.feet);
+ assert.deepEqual(peak.qpos,end.qpos);
+ await page.click('#reset');
+ assert.equal((await state()).time,0);
+ await page.click('#scenarios');
+ await page.click('#getup-start');
+ await page.waitForFunction(()=>window.__lhMujoco.state.getup?.done||window.__lhMujoco.state.failed);
+ const rise=await state();
+ assert(!rise.failed&&rise.getup.observedHold&&rise.getup.ticks===10200);
+ await page.click('#getup-continue');
+ await page.waitForFunction(()=>window.__lhMujoco.state.getup?.continuation&&window.__lhMujoco.state.getup.done
+   ||window.__lhMujoco.state.failed);
+ const continuation=await state();
+ assert(!continuation.failed&&continuation.getup.observedHold&&continuation.getup.ticks===4000);
+ assert.equal(continuation.steps,14200);
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(requests,[documentURL]);
+ console.log(JSON.stringify({renderer:initial.renderer,externalRequests:requests.length-1,
+  steps:m.steps,slideMM:m.peak,stop:m.stop,rise:rise.getup.ticks,continuation:continuation.getup.ticks}));
+}finally{await browser.close()}

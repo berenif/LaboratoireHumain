@@ -213,12 +213,17 @@ npm run test:studio
 npm run test:physics
 npm run test:game
 npm run test:interaction
+npm run test:offline
 node scripts/bench-studio.mjs ../mesure-atelier.json
 ```
 
 La première suite vérifie les sept formats, le tactile, les essais, GetUp, l’analyse et les exports. La seconde compare les intégrations et les réactions par corps à la référence locale 05f5bf1. F06 conserve son rejet numérique au pas 8 504. La troisième suite teste le [Défi avec R29](mujoco/jeu.md) et contrôle les poses finales par réintégration indépendante.
 
 La [suite interactive](../scripts/verify-balance-ui.mjs) teste la poussée au disque, le virage, le freinage et les interruptions à la souris, au clavier et au toucher. Elle compare la marche guidée à 152° sous 45 N pendant 5 s à une exécution indépendante du banc Node. Elle vérifie aussi le lâcher précoce sur téléphone, les ralentis, le retour au direct sans changement de pose et les valeurs exportées dans le CSV.
+
+**Fichier autonome.** `npm run build:offline` produit un seul HTML dans `outputs/`. Son nom porte les douze premiers chiffres hexadécimaux de son empreinte SHA-256. La [construction](../scripts/build-offline.mjs) conserve les modules ES et embarque les ressources binaires compressées. Le navigateur doit prendre en charge les cartes d’importation, WebAssembly, Web Crypto et `DecompressionStream`. Les notices sont accessibles sous **Aide → Sources et licences**.
+
+Le [test hors ligne](../scripts/verify-offline.mjs) donne à Chromium le seul document initial en mémoire, avec le réseau désactivé. Il exige zéro autre requête, vérifie le glissement avec le banc Node et contrôle la pose après le ralenti. Il exécute aussi les 10 200 intégrations du scénario GetUp et les 4 000 de sa suite. Les règles propres au navigateur pour ouvrir un fichier local dépendent du poste.
 
 Le [banc du disque](../scripts/check-pad.mjs) applique les mêmes gestes avec ou sans assistance. La série `basic` comprend 25 gestes, dont les départs avant contact, les changements de direction après 105 ms, les arcs et les petites impulsions. La série `turns` ajoute 39 virages à différents moments du pas. Les angles du geste sont en degrés dans le plan de la vue, l’azimut de la caméra est en radians. Les champs `applied`, `onTarget` et les transitions de force sont exprimés en pas de 1/800 s depuis le geste. Il faut atteindre le cap final pendant au moins 100 ms au total et réussir l’arrêt sans chute, relevage ni refus du solveur. Un seul échec suffit à renvoyer le code 1. Les journaux gardent les échecs. L’assistance change la poussée réellement reçue. Aucune de ces séries ne compte dans la validation à force imposée.
 

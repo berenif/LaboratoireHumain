@@ -6,7 +6,7 @@ Le paquet autonome combine les modules de commande et les entrées GetUp locales
 
 ## Équilibre et marche
 
-La simulation démarre en **Équilibre 360° · GetUp**, en pause. Le [guide de l’atelier](../../docs/mujoco/atelier.md#rattrapage-dans-toutes-les-directions) explique la poussée maintenue et la traction à la souris. Le relevage automatique utilise la pose réelle au sol. Il exige les trois ressources GetUp vérifiées sur HTTPS ou sur le serveur local. Si leur vérification échoue, l’équilibre reste disponible et l’interface signale l’absence de relevage.
+La simulation démarre en **Équilibre 360° · GetUp**, en pause. Le [guide de l’atelier](../../docs/mujoco/atelier.md#rattrapage-dans-toutes-les-directions) explique la poussée maintenue et la traction à la souris. Le relevage automatique utilise la pose réelle au sol. Web Crypto vérifie les trois ressources GetUp, y compris dans le [fichier hors ligne](../../docs/reproduction.md#atelier-interactif). Si leur vérification échoue, l’équilibre reste disponible et l’interface signale l’absence de relevage.
 
 Le disque bleu dirige la poussée par rapport à la caméra. [Marche et arrêt](../../docs/mujoco/atelier.md#marche-et-arrêt) impose une direction par rapport au mannequin. Dans les deux cas, le compteur ouvre le bilan des pas, des glissements et du retour au calme. Le calcul à 800 Hz reste indépendant de la cadence de relecture.
 

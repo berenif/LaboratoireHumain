@@ -48,6 +48,8 @@ npm start
 
 Ouvrir [le laboratoire](http://127.0.0.1:5185/). Le contrôle portable construit le paquet, vérifie les contrats et réintègre les témoins R29 et R30.
 
+**Pour emporter l’atelier**, lancer `npm run build:offline` après l’installation. Ouvrir le fichier HTML indiqué dans `outputs/` avec un navigateur récent. Il inclut le moteur, le modèle, le relevage et les mesures. Si le navigateur interdit les fichiers locaux ou limite Web Crypto, utiliser le lanceur ci-dessus. Les [droits de redistribution des poids](ASSET_CREDITS.md) restent à vérifier avant toute publication.
+
 - Sélectionner un membre ou le tirer directement. Faire glisser le fond pour tourner, pincer ou utiliser la molette pour zoomer. La prise de charge est visible au démarrage.
 - Ouvrir **Scénarios** (S) et essayer **R29 · Automatique**. Après les 16 secondes, réinitialiser (R), puis choisir **R29 · Pas demandé** dans **Scénarios**. À la fin du second essai, ouvrir **Analyse** (A) et choisir **Comparer à l’essai précédent**. Les deux cibles sont à 33 cm. La force dépend du mouvement de la main.
 - **R26 · Rattrapage** conserve la traction de 25 cm. R28 reste accessible dans **Simulation**. Le bouton **Couches** (L) affiche les repères et les mesures.
