@@ -175,6 +175,35 @@ test('Refaire un geste conserve la demande à chaque intervalle, même pendant u
  assert.deepEqual(repeat(false),direct);
 });
 
+test('Comparer seulement deux reprises complètes des mêmes commandes à 800 Hz',()=>{
+ function sample({assist=false,ticks=800,flip=400}={}){
+  const r=new PadGesture();
+  for(let i=0;i<ticks;i++){
+   const ask=[i<flip?35:-35,0,0];
+   r.sample(ask,assist&&i>=flip&&i<flip+200?null:ask);
+  }
+  return r;
+ }
+ const free=sample(),direct=sample(),helped=sample({assist:true});
+ const p={steps:0};
+ const one=new GestureTrial(p,free,false);
+ one.finish(direct,{assist:false,complete:false});
+ assert.deepEqual(direct.runs,{});
+ one.finish(direct,{assist:false,complete:true});
+ const two=new GestureTrial(p,direct,true);
+ two.finish(helped,{assist:true,complete:true});
+ assert(!free.runs.direct&&!direct.runs.assisted);
+ near(helped.requested,35);
+ near(helped.runs.direct.impulse,35);
+ near(helped.runs.direct.waiting,0);
+ near(helped.runs.assisted.impulse,26.25);
+ near(helped.runs.assisted.waiting,.25);
+ for(const changed of [sample({flip:401}),sample({ticks:730})]){
+  two.finish(changed,{assist:true,complete:true});
+  assert(changed.runs.assisted&&!changed.runs.direct);
+ }
+});
+
 test('L’assistance attend une station sur les deux pieds. Le lâcher supprime aussi toute attente.',()=>{
  const {drive,loads,p,advance}=simulation();
  const force=[45,0,0];

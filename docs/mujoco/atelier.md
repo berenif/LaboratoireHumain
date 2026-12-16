@@ -58,6 +58,8 @@ Après un lâcher, ouvrir ce bilan et choisir **Revoir le geste du disque**. Le 
 
 Pour essayer les deux réglages du disque, ouvrir **Refaire le geste** dans le dernier bilan, puis choisir **Avec aide** ou **Sans aide**. Le laboratoire réinitialise le mannequin, le laisse prendre appui pendant 2 s et lui soumet la même demande à chaque intervalle de 1,25 ms. Le geste conserve sa direction dans le monde même si la caméra a tourné. Il comprend les demandes pendant les pauses de l’assistance. **Lâcher** permet de le raccourcir. Après 4 s d’observation, ouvrir le bilan et essayer l’autre réglage. Les deux nouveaux essais partent de la même station. Le geste libre d’origine a pu commencer dans une autre posture.
 
+Après deux reprises complètes du même geste avec les deux réglages, choisir **Comparer avec et sans aide**. La colonne de la reprise affichée est marquée en bleu. Lire la poussée reçue et l’attente avant de comparer les pas et le glissement. La poussée reçue additionne les intensités à 800 Hz en N·s, y compris quand la direction change. L’attente inclut le départ et toutes les pauses sans effort. Un lâcher anticipé commence une nouvelle comparaison avec le geste raccourci.
+
 Dans **Analyse**, choisir **Force extérieure**. Si la prise contient un geste du disque, le tracé bleu donne l’intensité demandée et le vert l’intensité appliquée. Les deux courbes se recouvrent quand les intensités coïncident.
 
 Dans le bilan, **Comparer les appuis** montre les deux pieds côte à côte. Revoir le pic du pied gauche ou droit avec **G** ou **D**. Un pic faible peut s’accompagner d’un grand cumul sur plusieurs pas. Examiner aussi la durée en charge et l’impulsion pour repérer un transfert du poids vers l’autre jambe.

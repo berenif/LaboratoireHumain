@@ -33,6 +33,7 @@ const allowed=()=>physics&&!trial&&!rec.walk&&!pull&&!drive.active&&!physics.pus
 function take(){
  const m=meter?.snapshot();
  if(m?.release!=null&&rec.walk?.id)m.trialId=rec.walk.id;
+ if(m?.complete&&rec.walk?.gesture)rec.walk.finish(recording,m);
  if(m?.assist!=null&&drive.source)m.intent=drive.target.slice(0,2);
  // Conserver le dernier bilan sans prolonger les courbes après les quatre
  // secondes d'observation, même si la prise libre continue.
@@ -703,9 +704,11 @@ async function tick(now){
      if(heldDrag)continueDrag();
      const final=rec.walk?rec.walk.prepare(physics,drive):trial&&physics.steps-trial.start===(game?game.stop:12800)-1;
      if(mode==='omni'){
-      if(drive.active)recording.sample(drive.target);
       const push=drive.step(physics);
-      if(drive.active)physics.push=push;
+      if(drive.active){
+       recording.sample(drive.target,push?.force??null);
+       physics.push=push;
+      }
      }
      // Un écran lent ne doit pas réduire le ralenti d'un contact à quelques
      // images. Garder un échantillon intermédiaire tous les 16 pas au besoin.

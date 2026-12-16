@@ -12,7 +12,7 @@ Dans **Simulation**, choisir le torse, **Arrière droite**, **100 N** et **100 m
 
 Pour marcher, **glisser le disque bleu** et garder le geste jusqu’à la mise en appui. S’éloigner du centre augmente la force au torse jusqu’à 45 N. Tourner doucement pour changer de cap, relâcher pour freiner. Au clavier, sélectionner le disque avec Tab et maintenir les flèches. Un virage ou une hausse brusque de la force peut interrompre la poussée le temps de reprendre appui. Pour transmettre le geste sans délai, désactiver **Assistance du disque** dans **Simulation**.
 
-Après le lâcher, cliquer sur le compteur de pas puis **Revoir le geste du disque**. Le point vert indique la direction de la poussée reçue. La courbe **Force extérieure** dans **Analyse** compare la demande du disque à la force réellement appliquée. Pour refaire une simulation depuis la station debout, choisir **Refaire le geste**, avec ou sans aide.
+Après le lâcher, cliquer sur le compteur de pas puis **Revoir le geste du disque**. Le point vert indique la direction de la poussée reçue. La courbe **Force extérieure** dans **Analyse** compare la demande du disque à la force réellement appliquée. Pour mesurer l’effet de l’assistance, choisir **Refaire le geste** une fois avec aide et une fois sans aide. Ouvrir **Comparer avec et sans aide** dans le bilan.
 
 Pour imposer un effort précis, choisir **Avant (+X)** et **25 N** dans **Simulation**, puis garder **Maintenir la poussée** enfoncé. Le bras opposé accompagne la jambe qui avance. Essayer aussi de tirer une main horizontalement. Le mannequin ajuste le prochain appui à partir du mouvement du corps et de la force de la prise. Une petite impulsion peut se résorber sur place. Les scénarios R26 à R30 conservent leurs commandes d’origine.
 

@@ -469,9 +469,9 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 #verdict small{font-size:12px;color:var(--muted);margin-top:4px}
 #measures{margin-block:18px 12px;gap:12px 8px;font-size:13px}
 #measures dd{font-weight:610}
-#criteria,#feet-report,#retry-gesture{border-top:1px solid var(--line);margin:0}
-#retry-gesture{margin-top:14px}
-#criteria summary,#feet-report summary,#retry-gesture summary{color:#2356c1;padding:13px 0}
+#balance-report details{border-top:1px solid var(--line);margin:0}
+#balance-report #retry-gesture{margin-top:14px}
+#balance-report summary{color:#2356c1;padding:13px 0}
 #criteria-summary,#gesture-time{font-size:12px;color:var(--muted);float:right;font-weight:520}
 #criteria-list{font-size:12px;line-height:1.45}
 #criteria-list h3{font-size:13px;margin:0 0 6px}
@@ -480,15 +480,17 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 #criteria-list b{font-weight:680;color:var(--green)}
 #criteria-list strong{font-weight:580;color:var(--ink)}
 #criteria [data-failed],#criteria [data-failed] b,#criteria [data-failed] strong{color:#aa4309}
-#feet-report table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
-#feet-report th,#feet-report td{text-align:right;font-weight:550;padding:6px 3px}
-#feet-report th:first-child{text-align:left;color:var(--muted);font-weight:480}
-#feet-report thead{background:#f4f7fc}
+#balance-report table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+#balance-report th,#balance-report td{text-align:right;font-weight:550;padding:6px 3px}
+#balance-report th:first-child{text-align:left;color:var(--muted);font-weight:480}
+#balance-report thead{background:#f4f7fc}
+#gesture-report .current{background:#edf3ff;color:#2356c1}
+#gesture-measures [data-failed]{color:#aa4309}
 #feet-report thead th:nth-child(2){color:var(--blue)}
 #feet-report thead th:nth-child(3){color:#08775f}
 #feet-report button{margin:0 0 0 auto;width:100%;min-width:55px;min-height:37px;padding:0 6px}
 #feet-report button svg{width:14px}
-#feet-report small,#solver-note,#retry-gesture small{display:block;color:var(--muted);line-height:1.55;font-size:12px;margin:6px 0 14px}
+#balance-report details small{display:block;color:var(--muted);line-height:1.55;font-size:12px;margin:6px 0 14px}
 #balance-report>p{margin-top:0}
 #repeat-walk,#review-gesture{min-height:42px;flex-wrap:wrap;padding:9px}
 #repeat-id{font-size:12px;color:var(--muted);user-select:text}

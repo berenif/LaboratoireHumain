@@ -62,11 +62,25 @@ export class WalkTrial {
 export class PadGesture {
  changes=[];
  ticks=0;
- sample(force){
+ waiting=0;
+ impulse=0;
+ requested=0;
+ runs={};
+ sample(force,applied=force){
   const prev=this.changes.at(-1)?.force;
   if(!prev||prev[0]!==force[0]||prev[1]!==force[1])
    this.changes.push({tick:this.ticks,force:force.slice()});
+  this.requested+=Math.hypot(...force)/hz;
+  if(applied)this.impulse+=Math.hypot(...applied)/hz;
+  else this.waiting++;
   this.ticks++;
+ }
+ matches(other){
+  return this.ticks===other.ticks&&this.changes.length===other.changes.length&&
+   this.changes.every(({tick,force},i)=>{
+    const next=other.changes[i];
+    return tick===next.tick&&force[0]===next.force[0]&&force[1]===next.force[1];
+   });
  }
 }
 
@@ -102,5 +116,14 @@ export class GestureTrial {
   drive.set(null);
   p.push=null;
   this.cut=p.steps-this.start;
+ }
+ // Seules les reprises avec 2 s de mise en charge sont comparables.
+ // Un lâcher anticipé crée un geste plus court avec son propre bilan.
+ finish(recording,m){
+  if(!m.complete||m.assist!==this.assist)return;
+  const prior=recording.matches(this.gesture)?this.gesture.runs:{};
+  recording.runs={...prior,[this.assist?'assisted':'direct']:{
+   impulse:recording.impulse,waiting:recording.waiting/hz,measurement:m,
+  }};
  }
 }

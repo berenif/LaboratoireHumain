@@ -23,10 +23,30 @@ async function readCSV(page,press){
 
 async function retryGesture(page,state,previous){
  const ticks=Math.round((previous.release-previous.start)*800);
- let direct;
+ let direct,helped;
  for(const assisted of [false,true,false]){
   const initial=await state();
   await page.click('#balance-result');
+  assert.equal(await page.isVisible('#gesture-report'),!!helped);
+  if(helped){
+   await page.click('#gesture-report summary');
+   const read=async(row,col)=>page.locator('#gesture-measures tr').nth(row).locator('td').nth(col).textContent();
+   const number=async(row,col)=>Number((await read(row,col)).replace(',','.'));
+   for(const [i,r] of [helped,direct].entries()){
+    const m=r.measurement;
+    assert.equal(await number(3,i),m.steps);
+    assert.equal(await number(4,i),Number(m.peak.toFixed(2)));
+    assert.equal(await number(5,i),Number((m.feet[7].total+m.feet[10].total).toFixed(1)));
+    assert.equal(await number(6,i),Number((m.excursion*100).toFixed(1)));
+   }
+   assert.equal(await number(2,1),0);
+   assert(await number(1,1)>=await number(1,0));
+   assert.equal(await page.textContent('#gesture-report th[aria-current=true]'),'Avec aide');
+   for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:800});
+    assert(await page.locator('#balance-report').evaluate(el=>el.scrollWidth===el.clientWidth));
+   }
+  }
   await page.click('#retry-gesture summary');
   const duration=await page.textContent('#gesture-time');
   near(Number(duration.replace(',','.').split(' ')[0]),ticks/800);
@@ -46,7 +66,8 @@ async function retryGesture(page,state,previous){
   assert(!m.trialId);
   near(m.start,2);
   near(m.release,2+ticks/800);
-  if(!assisted){
+  if(assisted)helped=end;
+  else{
    assert.equal(m.waitingTime,0);
    if(direct){
     assert.deepEqual(end.qpos,direct.qpos);
@@ -55,6 +76,9 @@ async function retryGesture(page,state,previous){
    direct=end;
   }
  }
+ await page.click('#balance-result');
+ assert.equal(await page.textContent('#gesture-report th[aria-current=true]'),'Sans aide');
+ await page.keyboard.press('Escape');
  assert(await page.isChecked('#pad-assist'));
  console.log('Même geste de',ticks,'intervalles. Deux simulations directes identiques, une avec assistance.');
 }

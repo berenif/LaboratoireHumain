@@ -179,6 +179,50 @@ function showCriteria(m){
   ' avec nouvel essai de calcul et '+unavailable+' avec refus du solveur. Les critères sont évalués avant arrondi.');
 }
 
+function tableRows(body,columns,rows){
+ body.replaceChildren();
+ for(const [label,read] of rows){
+  const tr=document.createElement('tr'),th=document.createElement('th');
+  th.scope='row';
+  th.textContent=label;
+  tr.append(th);
+  for(const col of columns){
+   const td=document.createElement('td');
+   td.textContent=read(col);
+   tr.append(td);
+  }
+  body.append(tr);
+ }
+}
+
+function showGestures(m,gesture){
+ const panel=$('gesture-report');
+ const {direct,assisted}=gesture?.runs??{};
+ panel.open=false;
+ panel.hidden=!m.complete||!direct||!assisted;
+ if(panel.hidden)return;
+ const result=({measurement:f})=>f.fall?'Chute':f.other?'Contact':f.solver.unavailable?'À vérifier':f.stop?'Stable':'Hors limites';
+ const columns=[assisted,direct];
+ const body=$('gesture-measures');
+ tableRows(body,columns,[
+  ['Arrêt',result],
+  ['Poussée reçue (N·s)',r=>dec(r.impulse,1)],
+  ['Attente (s)',r=>dec(r.waiting,2)],
+  ['Pas confirmés',r=>r.measurement.steps],
+  ['Pic sur 0,5 s (mm)',r=>dec(r.measurement.peak,2)],
+  ['Cumul des pieds (mm)',({measurement:f})=>dec(f.feet[7].total+f.feet[10].total,1)],
+  ['Excursion (cm)',r=>dec(r.measurement.excursion*100,1)],
+  ['Retour au calme (s)',r=>dec(r.measurement.quiet,2)],
+ ]);
+ columns.forEach(({measurement:f},i)=>{
+  const th=panel.querySelector('thead tr').cells[i+1];
+  th.classList.toggle('current',f.assist===m.assist);
+  th.setAttribute('aria-current',String(f.assist===m.assist));
+  body.rows[0].cells[i+1].toggleAttribute('data-failed',!f.stop||f.solver.unavailable>0);
+ });
+ put('gesture-note','Même départ au repos. Demande de '+dec(gesture.requested,1)+' N·s. Les intensités s’additionnent même quand la direction change. L’attente inclut le départ et les pauses de la poussée.');
+}
+
 export function showReport(m,firstTime,gesture=null){
  if(!m)return;
  put('verdict-title',headline(m));
@@ -217,24 +261,12 @@ export function showReport(m,firstTime,gesture=null){
   row('Calme continu',dec(m.calm,2)+' s');
  }
  showCriteria(m);
+ showGestures(m,gesture);
  $('feet-report').open=false;
- const table=$('foot-measures');
- table.replaceChildren();
- for(const [name,key,digits] of [
+ tableRows($('foot-measures'),[m.feet[10],m.feet[7]],[
   ['Pic sur 0,5 s (mm)','peak',2],['Cumul (mm)','total',2],['Déplacement net (mm)','net',2],
   ['Durée (s)','loaded',2],['Vitesse moyenne (mm/s)','speed',2],['Impulsion (N·s)','impulse',1]
- ]){
-  const tr=document.createElement('tr'),th=document.createElement('th');
-  th.scope='row';
-  th.textContent=name;
-  tr.append(th);
-  for(const id of [10,7]){
-   const cell=document.createElement('td');
-   cell.textContent=dec(m.feet[id][key],digits);
-   tr.append(cell);
-  }
-  table.append(tr);
- }
+ ].map(([name,key,digits])=>[name,f=>dec(f[key],digits)]));
  for(const [id,foot] of [['review-left',10],['review-right',7]]){
   const t=m.feet[foot].peakTime;
   $(id).disabled=t==null||t<firstTime-1e-8;

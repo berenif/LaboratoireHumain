@@ -267,6 +267,14 @@
   </table>
   <small>Chaque pied compte au-dessus de 30 N. Le cumul additionne les allers et retours. Le déplacement net tient compte du sens.</small>
  </details>
+ <details id="gesture-report" hidden>
+  <summary>Comparer avec et sans aide</summary>
+  <table>
+   <thead><tr><th scope="col">Même geste</th><th scope="col">Avec aide</th><th scope="col">Sans aide</th></tr></thead>
+   <tbody id="gesture-measures"></tbody>
+  </table>
+  <small id="gesture-note"></small>
+ </details>
  <p>Le pic cumule le glissement des contacts chargés sur 0,5 s. La dérive suit le repère du pied, qui peut aussi pivoter. Retrouvez les deux semelles dans Analyse.</p>
  <div class="report-tools">
   <button class="outline" id="review-slide"><i data-i="scan"></i>Voir le pic</button>
@@ -275,7 +283,7 @@
  <button class="outline" id="review-gesture" hidden><i data-i="move"></i>Revoir le geste du disque</button>
  <details id="retry-gesture" hidden>
   <summary>Refaire le geste <span id="gesture-time"></span></summary>
-  <small>Le mannequin est réinitialisé. Après 2 s au repos, il reçoit les mêmes commandes du disque à 800 Hz. L’aide peut ralentir ou interrompre la poussée.</small>
+  <small>Le mannequin est réinitialisé. Après 2 s au repos, il reçoit les mêmes commandes du disque à 800 Hz. Essayez les deux réglages pour comparer leurs bilans.</small>
   <div class="report-tools">
    <button class="tint" id="try-assisted">Avec aide</button>
    <button class="outline" id="try-direct">Sans aide</button>
