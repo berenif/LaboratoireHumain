@@ -88,11 +88,23 @@ Dans un épisode, `contact` et `loaded` distinguent le toucher et le premier dé
 
 Le [compteur de l’atelier](../../web/mujoco/balance-meter.js) refait les mesures en ligne, avec une mémoire de 400 intervalles par semelle. Il ne conserve aucun point matériel au-delà de son intervalle. Il suit séparément les deux pics, la distance cumulée, le déplacement net, le temps, l’impulsion et l’abscisse locale du centre de pression. Les [tests de concordance](../../tests/balance-meter.test.mjs) confrontent les résultats aux mesures du banc, y compris pendant une chute. Le graphe et le CSV échantillonnent ces mesures à la cadence de l’enregistreur. Les fenêtres et les maxima utilisent tous les pas de calcul à 800 Hz.
 
+### Vérifier une baisse de glissement
+
+Lire ensemble le pic, le cumul et le temps en charge de chaque pied. Le pied du pic peut changer. Les deux semelles peuvent aussi glisser moins à un instant et davantage sur toute la marche. Dans le [rapport des essais](../status.md#réception-et-arrêt), les paires qui présentent ces effets restent dans la série. Un écart de signe favorable sur le seul pic ne démontre pas une amélioration de tout l’appui.
+
+1. Additionner les deux cumuls et les deux durées de charge. Une seconde sur deux appuis compte pour deux secondes de charge. La vitesse moyenne sous charge est le rapport de ces sommes. Vérifier aussi l’impulsion et l’avance du centre de masse au lâcher.
+2. Repérer les éventuels transferts en additionnant les trajets des deux pieds **dans chaque même fenêtre** de 0,5 s puis en prenant le maximum. Additionner deux pics séparés dans le temps donnerait une autre grandeur.
+3. Refaire le calcul par pied sur 0,25 s puis 1 s au seuil habituel de 30 N. Reprendre ensuite 0,5 s avec des seuils stricts de 20 N puis 50 N. Enfin, pour chaque contact de charge positive, y compris sous le seuil, multiplier le trajet par sa charge. Diviser la somme par l’impulsion normale totale pour obtenir une vitesse pondérée par la charge en mm/s.
+
+Ces lectures complémentaires testent la sensibilité à la durée du mouvement et à l’allègement du pied. Elles conservent les mêmes intégrations et les mêmes points matériels. Seul le pic individuel à 30 N sur 0,5 s intervient dans les deux critères de glissement par série.
+
 ### Vérifier le transfert de poids
 
 Dans les [tests de marche](../../tests/balance.test.mjs), la première pose doit correspondre à un contact mesuré. Un intervalle de vol peut se terminer dans la commande avant la prise de charge réelle. La reprise d’appui demande 40 intervalles consécutifs au-dessus de 30 N. Les essais de grande ouverture vérifient aussi le retour de la jambe opposée.
 
 Pour examiner le déroulé, prendre les appuis dont le premier contact survient après 0,5 s, qui se terminent avant le lâcher et qui couvrent au moins 100 ms entre la première et la dernière charge. Lire `lastX − firstX` vers l’avant et l’opposé vers l’arrière. Ce déplacement signé du centre de pression complète son étendue `maxX − minX`. Un déplacement du centre de pression peut se produire sans que la semelle glisse. À 0° et 180° sous 35 N pendant 5 s, le test demande plus de 100 mm dans le sens de la marche pour chaque appui retenu sur chaque pied.
+
+Sur les séries complètes, examiner séparément les pas à 15° ou moins de l’avant et ceux à 15° ou moins de l’arrière, relativement au mannequin. Le bilan compte les appuis et donne leur déplacement médian de pression. Les grands angles latéraux ne se prêtent pas à la même interprétation du déroulé. Une trajectoire du centre de pression ne suffit pas pour conclure à la fidélité du mouvement humain.
 
 ### Lire les efforts du disque
 

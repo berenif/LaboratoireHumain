@@ -1,5 +1,7 @@
 # État expérimental au 16 décembre 2026
 
+[Marche et arrêt](#réception-et-arrêt) · [Assistance du disque](#pousser-le-torse-avec-le-disque) · [Observations antérieures](#résultats-en-manipulation-libre) · [Protocole](reproduction.md#comparer-le-glissement-sous-charge)
+
 Les premiers essais de marche utilisent les sources [Équilibre 360° · b9745a2](https://github.com/berenif/LaboratoireHumain/commit/b9745a255073a5271bf64796bbe18d51a4661681), qui incluent le [banc à force imposée](https://github.com/berenif/LaboratoireHumain/commit/2f839536715d96df6a24763c022ef8b67d65579d). Le [contrôle du freinage](#contrôle-du-freinage) compare cette référence et la commande révisée. R26 a rejoint `main` à la [fusion 573a57c](https://github.com/berenif/LaboratoireHumain/commit/573a57c1ea5b75e58bc0afb7752f6f879ec23352). R27 est un diagnostic local. R28 et R29 désignent les candidats étudiés.
 
 L’[atelier](mujoco/atelier.md) propose **Équilibre 360° · GetUp** à l’ouverture. Ses indicateurs, courbes et images échantillonnées sont des aides à la lecture. Les verdicts des campagnes restent ceux des registres.
@@ -34,6 +36,32 @@ Le [banc de rattrapage](../scripts/check-balance.mjs) sépare trois résultats. 
 
 ### Réception et arrêt
 
+La comparaison sur Linux part de [`78f37a6`](https://github.com/berenif/LaboratoireHumain/commit/78f37a6cd94649b8ad7daec32ed71c85a1b801c3). Cette version possède déjà le freinage, la marche coordonnée et une première correction de la réception. La commande révisée est figée à `0e60fc9`. Le [protocole](reproduction.md#comparer-le-glissement-sous-charge) fixe le mannequin, le sol, les entrées et l’observateur. Chaque poussée arrive directement au torse après 2 s au repos. Le contrôleur connaît la force actuelle et découvre son interruption au lâcher. L’assistance du disque reste hors du banc.
+
+#### Réception sur les six directions de réglage
+
+Dans le dernier centimètre de descente, la [commande](../web/mujoco/balance.js) repère la partie la plus basse de la semelle. Le [solveur](../web/mujoco/balance-dynamics.js) estime sa vitesse tangentielle à l’arrivée, rotation et freinage déjà prévu compris. Au-delà de 0,25 m/s, il augmente progressivement l’effort de freinage. Le raccord quintique conserve son point de pose. Le contact ou la fin de l’effort coupe la correction. En cas de refus, le solveur réessaie la consigne initiale avant l’unique intégration.
+
+Le pied chargé amortit aussi sa rotation autour de la verticale. Le maintien supplémentaire diminue quand l’écartement latéral observé ou prévu passe de 33 à 37 cm. La hanche garde ainsi de la marge pour transférer le poids à l’autre jambe. Une correction trop forte faisait perdre l’alternance des pas à 68° et provoquait des chutes à 69° et 72° sous 45 N. La version figée termine les 27 vérifications ciblées, y compris ces cas. Ces répétitions servent à surveiller les régressions.
+
+Les deux versions réussissent les 24 marches et arrêts. Les trois répétitions donnent une dispersion maximale de **0 mm**. Les résultats physiques restent identiques sans l’observateur. Le [pic sur une demi-seconde](mujoco/mesures.md#glissement-sous-charge-pendant-une-demi-seconde) baisse dans 18 paires, chaque fois avec une baisse du cumul et de la vitesse moyenne sous charge. Dans les six autres, la plus grande hausse vaut 0,162 mm (+1,57 % à `24/0/35/4000`). La médiane passe de 16,50 à 15,64 mm et la moyenne des deux pics les plus élevés de 28,46 à 22,58 mm.
+
+| Entrée à reprendre dans [Marche et arrêt](mujoco/atelier.md#marche-et-arrêt) | Vitesse au premier toucher | Trajet des 100 premières ms chargées | Suite de cet appui | Pic de l’essai |
+|---|---:|---:|---:|---:|
+| `152/0/45/4000` | 941 → 790 mm/s | 8,58 → 7,02 mm | 19,05 → 15,42 mm | 27,63 → 22,44 mm |
+| `208/0/45/4000` | 800 → 708 mm/s | 7,67 → 6,56 mm | 20,79 → 16,02 mm | 28,46 → 22,58 mm |
+
+À 24° et 336° sous 45 N pendant 5 s, le dernier décollage révisé survient 0,804 et 0,803 s après le lâcher. L’excursion du centre de masse vaut 3,46 et 2,92 cm. Ces prises ne reproduisent plus les pas tardifs des premiers essais.
+
+À 35 N en marche arrière pendant 20 s, le mouvement autour du lâcher augmente malgré la baisse du pic. La fenêtre commence 250 ms avant la coupure et finit 750 ms après. Le pied droit à 168° et le gauche à 192° restent chargés à travers la coupure.
+
+| Entrée | Pic sur 0,5 s | Trajet des deux pieds autour du lâcher | Excursion après lâcher | Retour au calme |
+|---|---:|---:|---:|---:|
+| `168/0/35/16000` | 14,68 → 13,95 mm | 11,17 → 11,82 mm | 9,29 → 16,61 cm | 1,070 → 1,349 s |
+| `192/0/35/16000` | 13,05 → 12,20 mm | 10,78 → 11,87 mm | 9,59 → 15,66 cm | 0,998 → 1,325 s |
+
+#### Première révision de la réception
+
 La [commande e08a206](https://github.com/berenif/LaboratoireHumain/commit/e08a206b63f75dcbb77cae4efa4c19b9df0e1811) adapte le premier pas au décalage du centre de masse quand la pression nécessaire dépasse le milieu du pied extérieur. En vol, un raccord quintique donne ensemble position, vitesse et accélération horizontales. La vitesse finale tient compte de la rotation de la semelle. La correction cesse au contact ou au lâcher. Le solveur peut reprendre la consigne initiale avant l’unique intégration du pas de temps.
 
 Au freinage, le pied chargé reste au sol tant que sa largeur utile suffit. Après la reprise de charge, un second appui peut partir plus tôt si le point de capture dépasse encore les chevilles. Les essais à 214° et 217° avec lâcher à 4,35 s ont montré pourquoi il faut mesurer le décollage réel. La commande de levée peut précéder la séparation de plusieurs intervalles.
@@ -55,7 +83,30 @@ Au freinage, le pied chargé reste au sol tant que sa largeur utile suffit. Apr�
 
 **Limites.** Le pic baisse dans 22 paires. Il augmente de 0,12 mm dans les deux autres (`24/0/45/4000` et `24/0/45/16000`). Dans `152/0/45/4000`, le pic baisse mais le cumul augmente de 0,21 mm. Sur les 24 essais, la durée moyenne en charge, additionnée sur les deux pieds, passe de 24,90 à 25,07 s. Aucun refus du solveur. Les tests suivent le déroulé du pied dans les deux sens de marche. Les gains mesurés ici ont été obtenus sans mémoire tangentielle du contact.
 
-**Validation à poursuivre.** Les [24 essais de réglage](evidence/README.md#réception-et-glissement) ne suffisent pas pour conclure sur les 1 440 directions et conditions de la grille, les 360 lâchers réservés et les 360 poussées longues en miroir. Les [trois comparaisons](reproduction.md#comparer-le-glissement-sous-charge) restent à établir sur cette même révision. Les contrôles historiques ci-dessous concernent d’autres versions.
+**Reprise sur Linux.** Les [24 essais de réglage](evidence/README.md#réception-et-glissement) retrouvent les empreintes Windows des deux versions pour les verdicts et les contacts. Sur la grille complète, la première correction fait passer le nombre d’arrêts stricts de 1 428 à 1 440 et les chutes de 8 à 0. La médiane passe de 18,98 à 15,32 mm et la moyenne des 72 pics les plus élevés de 47,76 à 30,75 mm. Les résultats de droite servent de référence à la campagne suivante. Les contrôles historiques ci-dessous concernent d’autres versions.
+
+### Pousser le torse avec le disque
+
+**Pour essayer le même virage deux fois**, ouvrir [Marche et arrêt](mujoco/atelier.md#marche-et-arrêt) (M), puis **Geste du disque → Quart de tour → Avec aide**. Dans le bilan (B), ouvrir **Refaire le geste** et choisir **Sans aide**. Le premier essai coupe la poussée pendant 1,34 s, fait six pas et freine debout. Le second transmet les 35 N pendant les 3 s complètes. Le mannequin tombe après deux pas. Sur **Virage progressif**, les deux essais font 14 pas et s’arrêtent avec le même pic de 13,12 mm.
+
+Le [banc du disque](reproduction.md#essais-du-disque) compare 280 demandes identiques avec et sans assistance sur la commande figée. Il vérifie la direction reçue et l’arrêt. Pour un lâcher en plein virage, la poussée doit en plus rester continue. Ces gestes ont servi au développement. Leurs résultats ne comptent dans aucune série à force imposée.
+
+| Geste | Essais | Réussis avec aide | Réussis sans aide | Chutes sans aide |
+|---|---:|---:|---:|---:|
+| Départs, changements de cap et impulsions (`basic`) | 25 | 25 | 15 | 9 |
+| Virages à différents instants du pas (`turns`) | 39 | 39 | 24 | 14 |
+| Virages en miroir (`mirrors`) | 72 | 72 | 22 | 48 |
+| Demi-tours progressifs (`curves`) | 32 | 32 | 32 | 0 |
+| Variations d’intensité (`ramps`) | 32 | 32 | 30 | 2 |
+| Efforts légers (`fine`) | 32 | 32 | 32 | 0 |
+| Déplacements du centre vers le bord (`launch`) | 16 | 16 | 11 | 5 |
+| Lâchers en plein virage (`bend`) | 16 | 16 | 16 | 0 |
+| Changement de cap et d’intensité (`mixed`) | 16 | 16 | 16 | 0 |
+| **Ensemble** | **280** | **280** | **198** | **78** |
+
+Les deux modes atteignent le cap demandé 280 fois. Avec aide, aucun essai ne tombe. La dérive maximale en charge vaut 40,75 mm et l’excursion après lâcher atteint 21,94 cm. Sans aide, quatre arrêts debout dépassent 50 mm de dérive. Il s’agit de `basic-9` (244,70 mm), `turns-24` (52,77 mm), `mirrors-8` (51,19 mm) et `mirrors-38` (59,74 mm). Le [relevé par série](evidence/gestes-disque.json) conserve les numéros de tous les refus, à partir de 1.
+
+**Ce que change l’aide.** Elle diffère le départ 16 fois et interrompt puis reprend la force sur 125 gestes. L’attente atteint 2,066 s dans `mirrors-41`. La médiane du rapport entre impulsion reçue et demandée vaut 93,41 %. Le plus petit rapport vaut 40,32 % (`mirrors-25`). Les transferts réussis peuvent donc correspondre à une poussée bien moindre. Le pic de glissement peut aussi augmenter. Pour `mixed-1`, les deux essais réussissent avec environ 163 N·s. L’aide fait passer le nombre de pas de 11 à 12 et le pic de 10,33 à 13,52 mm.
 
 ### Résultats en manipulation libre
 

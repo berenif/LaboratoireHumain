@@ -16,6 +16,7 @@ scripts/*balance*.mjs text eol=lf
 scripts/check-pad.mjs text eol=lf
 scripts/pad-cases.mjs text eol=lf
 docs/evidence/balance-360.json text eol=lf
+docs/evidence/gestes-disque.json text eol=lf
 tests/balance*.test.mjs text eol=lf
 package-lock.json text eol=lf
 scripts/reprise-*.mjs text eol=lf

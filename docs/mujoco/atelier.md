@@ -1,6 +1,6 @@
 # Atelier du mouvement
 
-[Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Architecture](architecture.md) · [Données et relecture](enregistrement.md) · [Reproduire](../reproduction.md)
+[Essayer cette version](../../README.md#essayer-en-local) · [Architecture](architecture.md) · [Données et relecture](enregistrement.md) · [Reproduire](../reproduction.md) · [Version publiée](https://berenif.github.io/LaboratoireHumain/)
 
 Commencer par [agir sur le mannequin](#rattrapage-dans-toutes-les-directions) ou [choisir une marche](#marche-et-arrêt). Les [scénarios](#comparer-deux-lâchers-précoces) permettent aussi de répéter une traction de la main.
 

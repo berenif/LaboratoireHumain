@@ -53,7 +53,19 @@ Réduire `--workers` pour limiter les calculs simultanés. Les lignes restent or
 
 Le [générateur](../scripts/balance-cases.mjs) fournit aussi `--series=development` (les 12 vérifications rapides et leurs miroirs) et `--series=long` (180 paires). `--list` écrit les seules entrées. Pour le jeu long, la graine `0x5e17c0de` initialise xorshift32. Dans chacun des 15 secteurs de 12° entre 0 et 180°, tirer un angle par combinaison de 35, 40 et 45 N avec 0°, 37°, 90° et 180° de lacet initial. Écarter les angles entiers et demi-entiers et ajouter leur miroir. Les deux membres partagent le même lâcher entre 12 800 et 15 999 intervalles, tiré par tranche puis mélangé. La série `reserve` reste celle à demi-degrés de 4 à 5 s.
 
-Pour la référence, construire séparément la [révision instrumentée](https://github.com/berenif/LaboratoireHumain/commit/4faae61ffc74e9725ff9f96ba72349862dc15ea0). Elle reprend à l’identique la posture, le mouvement des bras et le guidage du pied en vol de [`1fb3f71`](https://github.com/berenif/LaboratoireHumain/commit/1fb3f71cf036b05a1762f4e44cfaa78cfd54844a). Construire la [réception révisée](https://github.com/berenif/LaboratoireHumain/commit/e08a206b63f75dcbb77cae4efa4c19b9df0e1811) avec le même Node et le même observateur. `--baseline` sélectionnerait R29. Chaque répertoire doit avoir son propre `web/dist`.
+La référence de la campagne sur Linux est [`78f37a6`](https://github.com/berenif/LaboratoireHumain/commit/78f37a6cd94649b8ad7daec32ed71c85a1b801c3), tête de la branche principale au départ. Elle contient la [première révision de la réception](https://github.com/berenif/LaboratoireHumain/commit/e08a206b63f75dcbb77cae4efa4c19b9df0e1811), le guidage en vol, le mouvement des bras et le freinage. Le témoin historique [`4faae61`](https://github.com/berenif/LaboratoireHumain/commit/4faae61ffc74e9725ff9f96ba72349862dc15ea0) reproduit la posture de [`1fb3f71`](https://github.com/berenif/LaboratoireHumain/commit/1fb3f71cf036b05a1762f4e44cfaa78cfd54844a) avant cette réception. Il sert à retrouver les résultats antérieurs.
+
+La commande à éprouver a été figée à `0e60fc9aa6103e175b3b0a5a12deec8d43ad0e2a`. Utiliser la même version de Node pour les deux constructions. Chaque répertoire doit avoir son propre `web/dist`. L’option `--baseline` sélectionnerait R29. Les sollicitations du banc arrivent directement au torse, indépendamment de l’assistance du disque.
+
+Pour préparer les deux dossiers depuis un dépôt Git contenant la révision de départ, on peut utiliser ces commandes Bash. Le calcul du 16 décembre a utilisé Node 24.22.3, npm 11.19.1, Debian 13 x86-64 et MuJoCo 3.17.0 WASM.
+
+```sh
+mkdir ../avant
+git archive 78f37a6cd94649b8ad7daec32ed71c85a1b801c3 | tar -xf - -C ../avant
+(cd ../avant && npm ci && npm run build)
+npm ci
+npm run build
+```
 
 Dans chaque version, après `npm ci`, lancer les commandes ci-dessous dans des fichiers neufs. Remplacer `a` par `b` pour le candidat. Avec la référence, conserver aussi les sorties des séries dont le code est 1. Utiliser un terminal qui conserve les octets UTF-8 lors de la redirection, par exemple PowerShell 7.4 ou ultérieur.
 
@@ -99,9 +111,9 @@ node scripts/check-balance-stops.mjs --series=development --workers=4 > "$out/pl
 run_series() {
   node scripts/check-balance-stops.mjs --series="$1" --workers="$3" --slip-out="$out/$2.slip" > "$out/$2.out" 2> "$out/$2.summary"
 }
-run_series development dev1 4
+run_series development dev1 3
 run_series development dev2 1
-run_series development dev3 3
+run_series development dev3 4
 run_series grid grid 4
 ```
 
@@ -112,6 +124,8 @@ node scripts/verify-balance-evidence.mjs --data="$data" --reference=../avant > "
 ```
 
 Pour contrôler un rapport existant, remplacer la redirection par `--check="$data/rapport.json"`. Pour une nouvelle série indépendante, passer le même `--round` au générateur, au banc et au lecteur. Le numéro concerne uniquement `reserve` et `long`. Les enregistrements refusés restent dans leurs fichiers d’origine.
+
+Dans la campagne sur Linux, les deux constructions partagent les mêmes dépendances installées. Les 26 fichiers comparés comprennent le verrou npm, le banc, le modèle, les ressources et le moteur. Seules les empreintes de `web/dist/balance.js` et `web/dist/balance-dynamics.js` changent. Le lecteur vérifie aussi l’identité des 24 entrées de développement avec les lignes homologues de chaque grille.
 
 #### Revoir les contacts à 800 Hz
 
@@ -219,11 +233,13 @@ node scripts/bench-studio.mjs ../mesure-atelier.json
 
 La première suite vérifie les sept formats, le tactile, les essais, GetUp, l’analyse et les exports. La seconde compare les intégrations et les réactions par corps à la référence locale 05f5bf1. F06 conserve son rejet numérique au pas 8 504. La troisième suite teste le [Défi avec R29](mujoco/jeu.md) et contrôle les poses finales par réintégration indépendante.
 
-La [suite interactive](../scripts/verify-balance-ui.mjs) teste la poussée au disque, le virage, le freinage et les interruptions à la souris, au clavier et au toucher. Elle compare la marche guidée à 152° sous 45 N pendant 5 s à une exécution indépendante du banc Node. Elle vérifie aussi le lâcher précoce sur téléphone, les ralentis, le retour au direct sans changement de pose et les valeurs exportées dans le CSV.
+La [suite interactive](../scripts/verify-balance-ui.mjs) teste la poussée au disque, le virage, le freinage et les interruptions à la souris, au clavier et au toucher. Elle compare la marche guidée à 152° sous 45 N pendant 5 s à une exécution indépendante du banc Node. Elle vérifie aussi la première pause après 1 600 intervalles, la possibilité de reprendre la main en cours de descente, le lâcher précoce sur téléphone, les ralentis, le retour au direct sans changement de pose et les valeurs exportées dans le CSV. Pour un geste du disque, la suite vérifie la réouverture du JSON après rechargement, deux répétitions en direct et une reprise avec aide.
 
 **Fichier autonome.** `npm run build:offline` produit un seul HTML dans `outputs/`. Son nom porte les douze premiers chiffres hexadécimaux de son empreinte SHA-256. La [construction](../scripts/build-offline.mjs) conserve les modules ES et embarque les ressources binaires compressées. Le navigateur doit prendre en charge les cartes d’importation, WebAssembly, Web Crypto et `DecompressionStream`. Les notices sont accessibles sous **Aide → Sources et licences**.
 
-Le [test hors ligne](../scripts/verify-offline.mjs) donne à Chromium le seul document initial en mémoire, avec le réseau désactivé. Il exige zéro autre requête, vérifie le glissement avec le banc Node et contrôle la pose après le ralenti. Il exécute aussi les 10 200 intégrations du scénario GetUp et les 4 000 de sa suite. Les règles propres au navigateur pour ouvrir un fichier local dépendent du poste.
+Le [test hors ligne](../scripts/verify-offline.mjs) donne à Chromium le seul document initial en mémoire, avec le réseau désactivé. Il exige zéro autre requête, ouvre la marche par le fragment `#marche=152/0/45/4000`, vérifie le glissement avec le banc Node et contrôle la pose après le ralenti. Il exécute aussi les 10 200 intégrations du scénario GetUp, les 4 000 de sa suite et le quart de tour du disque après vérification du curseur. Les règles propres au navigateur pour ouvrir un fichier local dépendent du poste.
+
+#### Essais du disque
 
 Le [banc du disque](../scripts/check-pad.mjs) applique les mêmes gestes avec ou sans assistance. La série `basic` comprend 25 gestes, dont les départs avant contact, les changements de direction après 105 ms, les arcs et les petites impulsions. La série `turns` ajoute 39 virages à différents moments du pas. Les angles du geste sont en degrés dans le plan de la vue, l’azimut de la caméra est en radians. Les champs `applied`, `onTarget` et les transitions de force sont exprimés en pas de 1/800 s depuis le geste. Il faut atteindre le cap final pendant au moins 100 ms au total et réussir l’arrêt sans chute, relevage ni refus du solveur. Un seul échec suffit à renvoyer le code 1. Les journaux gardent les échecs. L’assistance change la poussée réellement reçue. Aucune de ces séries ne compte dans la validation à force imposée.
 
@@ -239,6 +255,14 @@ Les [séries supplémentaires](../scripts/pad-cases.mjs) comprennent 72 virages 
 Au départ, l’assistance attend 80 ms avec plus de 30 N par pied, moins de 26 cm entre les chevilles, la tête à plus de 1,40 m, une vitesse du centre de masse inférieure à 2 cm/s et sa projection à moins de 25 mm du milieu des pieds. Après la première commande, elle limite les changements de cap à 1,4 rad/s et la hausse de l’intensité à 65 N/s. La réduction et le lâcher restent immédiats.
 
 L’effort se coupe si le geste s’écarte de plus de 0,55 rad ou si la demande dépasse l’intensité possible de plus de 6 N en dessous de 25 N et de plus de 12 N au-delà. Pour reprendre, il faut à nouveau 80 ms sur les appuis et une demande stable à 0,08 rad et 2 N près pendant 120 ms. Ces attentes peuvent se chevaucher.
+
+Pour contrôler les [280 demandes](status.md#pousser-le-torse-avec-le-disque) sans relancer la physique, décompresser l’archive des mesures dans `../mesures`. Après la construction, exécuter les commandes Bash suivantes depuis le dépôt. Le lecteur contrôle les sources, les entrées, les intervalles d’effort, le cap, les arrêts et les compteurs par série. Dans le [bilan](evidence/gestes-disque.json), chaque empreinte `measurements` porte sur le fichier de verdicts de la série avec LF final.
+
+```sh
+node ../mesures/gestures/relire.mjs | cmp - docs/evidence/gestes-disque.json
+```
+
+#### Performances
 
 Le banc de performances ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
 

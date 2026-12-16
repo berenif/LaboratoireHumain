@@ -2,7 +2,7 @@
 
 Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux poussées dans le navigateur. MuJoCo **3.17.0 WASM** calcule les contacts et le mouvement. L’application démarre en **Équilibre 360° · GetUp**, en pause.
 
-[Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Commandes et interface](docs/mujoco/atelier.md) · [Lire les courbes et le CSV](docs/mujoco/enregistrement.md)
+[Essayer cette version](#essayer-en-local) · [Commandes et interface](docs/mujoco/atelier.md) · [Lire les courbes et le CSV](docs/mujoco/enregistrement.md) · [Version publiée](https://berenif.github.io/LaboratoireHumain/)
 
 ## Rattraper un déséquilibre
 
@@ -16,7 +16,7 @@ Pour marcher, **glisser le disque bleu** et garder le geste jusqu’à la mise e
 
 Après le lâcher, cliquer sur le compteur de pas puis **Revoir le geste du disque**. Le point vert indique la direction de la poussée reçue. La courbe **Force extérieure** dans **Analyse** compare la demande du disque à la force réellement appliquée. Pour mesurer l’effet de l’assistance, choisir **Refaire le geste** une fois avec aide et une fois sans aide. Ouvrir **Comparer avec et sans aide** dans le bilan.
 
-Pour essayer deux gestes enregistrés, choisir **Marche et arrêt → Geste du disque**. **Virage progressif** conserve la poussée dans la courbe. Sur **Quart de tour**, comparer l’arrêt avec aide à la chute sans aide. Faire glisser le curseur avant de lancer l’essai pour voir comment la direction change.
+Pour essayer deux gestes enregistrés, choisir **Marche et arrêt → Geste du disque**. **Virage progressif** conserve la poussée dans la courbe. Sur **Quart de tour**, comparer l’arrêt avec aide à la chute sans aide. Faire glisser le curseur avant de lancer l’essai pour voir comment la direction change. La touche **B** ouvre le bilan. Les [essais du disque](docs/status.md#pousser-le-torse-avec-le-disque) montrent les effets de l’aide sur le temps de réponse et la force reçue.
 
 Pour conserver son propre mouvement, choisir **Exporter → Dernier geste du disque · JSON**. [Rouvrir le fichier](docs/mujoco/enregistrement.md#conserver-un-geste-du-disque) dans **Marche et arrêt → Geste du disque**.
 
@@ -24,7 +24,7 @@ Pour imposer un effort précis, choisir **Avant (+X)** et **25 N** dans **Simula
 
 **Pour reproduire une marche**, ouvrir [Marche et arrêt](docs/mujoco/atelier.md#marche-et-arrêt) avec la touche M. Essayer 152°, 45 N et 5 s. Appuyer sur **Lâcher** à tout moment ou attendre la coupure. Le compteur de pas ouvre le bilan. **Voir le pic** montre au ralenti le pied qui a le plus glissé sur une demi-seconde. **Revoir le lâcher** permet de suivre le freinage.
 
-**Comment juger l’arrêt ?** La dernière version valide les [24 marches et arrêts de développement](docs/status.md#réception-et-arrêt). Le glissement médian du pied chargé sur une demi-seconde passe de 19,43 à 16,50 mm. Les vérifications sur la grille entière et les deux séries réservées restent ouvertes.
+**Comment juger l’arrêt ?** Les deux versions valident les [24 marches et arrêts de développement](docs/status.md#réception-et-arrêt). Le glissement médian du pied chargé sur une demi-seconde passe de 16,50 à 15,64 mm. Les vérifications sur la grille entière et les deux séries réservées restent ouvertes.
 
 ## Comparer deux lâchers
 
