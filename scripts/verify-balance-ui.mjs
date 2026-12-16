@@ -9,6 +9,27 @@ import {SlipMeter} from './balance-slip.mjs';
 
 const near=(x,y,tolerance=1e-8)=>assert(Math.abs(x-y)<tolerance,x+' au lieu de '+y);
 
+// Le sol et le mannequin traversent l'arrière-plan pendant une rotation.
+// Pour ces libellés sombres, vérifier le cas d'un fond entièrement noir.
+async function checkSceneContrast(page){
+ const rows=await page.evaluate(()=>{
+  const values=s=>s.match(/[\d.]+/g).map(Number);
+  return [...document.querySelectorAll('#session,#progress,#push-pad>span')]
+   .filter(e=>e.offsetWidth&&e.textContent)
+   .map(e=>{
+    const s=getComputedStyle(e);
+    return {label:e.textContent,ink:values(s.color),paper:values(s.backgroundColor)};
+   });
+ });
+ const linear=n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4;
+ const brightness=rgb=>[.2126,.7152,.0722].reduce((sum,k,i)=>sum+k*linear(rgb[i]/255),0);
+ assert(rows.length);
+ for(const {label,ink,paper} of rows){
+  const dim=paper.map(c=>Math.floor(c*(paper[3]??1)));
+  assert((brightness(dim)+.05)/(brightness(ink)+.05)>=4.5,'Contraste de '+label);
+ }
+}
+
 async function readCSV(page,press){
  await press('#export');
  const [download]=await Promise.all([page.waitForEvent('download'),press('#csv')]);
@@ -496,6 +517,7 @@ try{
    await page.goto(url+(touch?'#geste=%7B':'#marche=15/0/500/800'));
    await page.waitForSelector('#pad:enabled');
    assert(await page.isHidden('#walk-setup'));
+   await checkSceneContrast(page);
    if(!touch){
     const azerty=(key,code)=>page.evaluate(([key,code])=>document.body.dispatchEvent(
      new KeyboardEvent('keydown',{key,code,bubbles:true,cancelable:true})),[key,code]);
@@ -517,6 +539,7 @@ try{
    assert.equal(rest.steps-origin.steps,1600);
    assert.equal(rest.resets,origin.resets);
    assert(!rest.failed&&!rest.measurement&&rest.reactions.normalLoads[7]>30&&rest.reactions.normalLoads[10]>30);
+   await checkSceneContrast(page);
    assert(await page.isHidden('#stance'));
   };
   await start();
