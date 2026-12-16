@@ -3,9 +3,60 @@ import assert from 'node:assert/strict';
 import {balanceLab,simulate} from '../scripts/check-balance.mjs';
 import {SlipMeter} from '../scripts/balance-slip.mjs';
 import {BalanceMeter} from '../web/dist/balance-meter.js';
+import {parseWalkId,walkId,WalkTrial,orientStart} from '../web/dist/walk-trial.js';
+import {cases} from '../scripts/balance-cases.mjs';
 
 const lab=await balanceLab();
 const near=(x,y)=>assert(Math.abs(x-y)<1e-9,x+' au lieu de '+y);
+
+test('Chaque identifiant du banc donne le même geste sur le même pas de temps',()=>{
+ for(const name of ['grid','reserve','long']){
+  for(const {group,...job} of cases(name)){
+   const id=walkId(job),settings=parseWalkId(id);
+   assert.deepEqual(settings,job);
+   const p={steps:975};
+   const trial=new WalkTrial(p,settings);
+   assert.equal(trial.id,id);
+   const n=Math.round(800*job.seconds);
+   assert.equal(trial.end,n+4800);
+   p.steps+=1600;
+   trial.prepare(p);
+   const angle=(job.degrees+job.yaw)*Math.PI/180;
+   near(p.push.force[0],job.newtons*Math.cos(angle));
+   near(p.push.force[1],job.newtons*Math.sin(angle));
+   assert.equal(p.push.remaining,Infinity);
+   p.steps+=n-1;
+   trial.prepare(p);
+   assert(p.push);
+   p.steps++;
+   trial.prepare(p);
+   assert.equal(p.push,null);
+   p.steps+=3199;
+   assert(trial.prepare(p));
+  }
+ }
+});
+
+test('Un lâcher anticipé conserve sa durée exacte et le départ ne peut tourner en cours de marche',()=>{
+ const p={steps:500,data:{time:0,qpos:new Float64Array(7)},forward(){this.synced=true}};
+ const settings=parseWalkId(' 42,3045/37/40/16000 ');
+ orientStart(p,settings.yaw);
+ assert(p.synced);
+ near(p.data.qpos[3],Math.cos(37*Math.PI/360));
+ near(p.data.qpos[6],Math.sin(37*Math.PI/360));
+ const trial=new WalkTrial(p,settings);
+ p.steps+=1600;
+ p.data.time=2;
+ assert.throws(()=>orientStart(p,90));
+ trial.prepare(p);
+ p.steps+=3501;
+ trial.release(p);
+ assert.equal(trial.id,'42.3045/37/40/3501');
+ assert.equal(trial.end,8301);
+ for(const bad of ['','360/0/45/4000','-1/0/35/1','0/3/45/100','0/0/10/4','0/0/45/0',
+   '10/0/35/24001','1.23567/0/35/10','4/0/35/2.5','2/0/35/2/0','1/0/35/1e3'])
+  assert.equal(parseWalkId(bad),null);
+});
 
 // Le banc ignore les mesures de l'interface et reconstitue lui-même les pas,
 // la dérive, le calme et chaque fenêtre de glissement des deux semelles.

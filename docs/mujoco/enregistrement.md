@@ -2,7 +2,7 @@
 
 La relecture montre les poses enregistrées pendant la simulation. Le curseur choisit la dernière image à l’instant demandé ou avant celui-ci. Il ne fait jamais avancer MuJoCo, ne réinstalle aucun état et n’interpole pas les articulations. Revenir au direct retrouve l’état courant de la simulation.
 
-Une prise libre contient au plus **2 400 images**. L’historique retient des images espacées d’au moins 10 ms de simulation, plus l’image courante. En mode 360°, pendant la mesure d’un effort, l’enregistreur capture aussi des poses intermédiaires tous les 16 pas de calcul si nécessaire. **Marche et arrêt** réserve 2 602 places pour conserver les 26 secondes de l’essai long, même au ralenti. Une fois la mémoire pleine, les images et les repères les plus anciens sortent de la fenêtre. Exporter le CSV avant une longue continuation pour conserver le début de l’essai.
+Une prise libre contient au plus **2 400 images**. L’historique retient des images espacées d’au moins 10 ms de simulation, plus l’image courante. En mode 360°, pendant la mesure d’un effort, l’enregistreur capture aussi des poses intermédiaires tous les 16 pas de calcul si nécessaire. **Marche et arrêt** adapte la taille de l’historique à la durée programmée, jusqu’à 3 602 places pour 36 secondes. Une fois la mémoire pleine, les images et les repères les plus anciens sortent de la fenêtre. Exporter le CSV avant une longue continuation pour conserver le début de l’essai.
 
 Les repères temporels signalent la première **image observée** après un changement. Une séparation exige une garde positive et une charge inférieure à 1 N sur le même pied. « Charge » signale le passage à 3 N ou plus. Les transitions entre deux images peuvent échapper à la prise. Pour mesurer la durée d’un vol, certifier une réception ou étudier une saturation brève, utiliser les [journaux par intervalle](mesures.md) et les [lecteurs de référence](../reproduction.md).
 
@@ -18,6 +18,7 @@ En mode 360°, le [compteur](../../web/mujoco/balance-meter.js) lit les deux sem
 |---|---|
 | `effort_debut_s`, `effort_fin_s` | Premier effort effectif et lâcher dans le temps de la simulation. Le dernier bilan reste affiché jusqu’à l’effort suivant. |
 | `assistance_disque`, `pause_disque_s` | Disque assisté (1), direct (0) ou autre entrée (vide). La pause cumule le temps sans poussée entre le premier effort et le lâcher du disque. La soustraire pour retrouver la durée effective de la poussée. |
+| `essai_marche` | Identifiant du [geste guidé](atelier.md#marche-et-arrêt) après le lâcher effectif, au format `direction/orientation/force/intervalles`. |
 | `pas_confirmes`, `progression_lacher_m` | Pas rechargés, freinage compris. Pour l’essai guidé, avance du centre de masse sur l’axe choisi au moment du lâcher. |
 | `glissement_gauche_500ms_mm`, `glissement_droit_500ms_mm` | Trajet cumulé des points chargés de chaque semelle sur les 400 derniers intervalles. Champs vides avant la première fenêtre complète et après les 4 s d’observation. |
 | `pic_glissement_mm`, `pied_pic`, `debut_pic_s` | Plus grande valeur atteinte depuis le début de l’effort, pied droit (7) ou gauche (10) et début de la fenêtre dans le temps de la simulation. |

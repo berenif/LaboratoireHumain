@@ -403,6 +403,7 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 #walk-setup,#balance-report{width:min(440px,94vw)}
 /* Garder le centre de la boussole fixe dès le premier contact. */
 #walk-setup[open]{animation:none}
+#walk-setup:has(#walk-extra[open])>p{display:none}
 #walk-form .course{display:flex;align-items:center;justify-content:center;gap:40px;padding:0 10px 6px}
 #compass{position:relative;width:158px;aspect-ratio:1;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
 #compass svg{width:100%;height:100%;stroke:#b8c6df;stroke-width:1;display:block}
@@ -420,15 +421,27 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 #compass span:last-child{right:0}
 #walk-form label,#walk-form legend{font-weight:550;font-size:13px}
 #walk-form .angle{display:flex;align-items:center;color:var(--blue);font-size:21px;gap:5px;margin:8px 0}
-#walk-angle{font-weight:630;letter-spacing:-.4px;width:98px;padding:7px 5px 7px 10px;border:1px solid #c9d6ec;border-radius:8px;cursor:text}
+#walk-angle{font-weight:630;letter-spacing:-.4px;width:120px;padding:7px 5px 7px 10px;border:1px solid #c9d6ec;border-radius:8px;cursor:text;font-size:18px}
 #heading{display:block;color:var(--muted);font-size:12px}
 .presets{margin-top:16px;display:flex;gap:8px}
 .presets legend{margin-bottom:8px}
 .presets label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
 .presets input{accent-color:var(--blue)}
 .presets label:has(:checked){background:var(--tint);color:#1446be;border-color:#94b1fb}
+#walk-custom{flex:1.55}
+#walk-form #walk-custom span{font-size:12px}
 #walk-start{width:100%;min-height:44px}
-#walk-duration{margin-top:15px}
+#walk-extra{border-block:1px solid var(--line);margin-top:14px}
+#walk-extra summary{padding-block:12px}
+#walk-exact{float:right;color:var(--blue);font-size:12px}
+#walk-extra>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+#walk-extra label{display:block}
+#walk-extra input,#walk-yaw{display:block;width:100%;margin-top:6px;border:1px solid #c9d6ec;border-radius:8px;font-size:14px;font-weight:480}
+#walk-extra input{padding:9px 10px;cursor:text}
+#walk-id{font-variant-numeric:tabular-nums}
+#walk-id:invalid{border-color:#b85517}
+#id-tip{display:block;color:var(--muted);font-size:12px;line-height:1.55;margin:6px 0 12px}
+#walk-duration{margin-top:12px}
 #release-walk{position:absolute;bottom:var(--edge);right:var(--edge);height:44px;min-width:120px}
 #balance-result{pointer-events:auto;background:white;border:1px solid #233b6e14;box-shadow:var(--shadow);border-radius:11px;gap:10px;padding:10px 12px;color:var(--ink);text-align:left}
 #balance-result:hover{border-color:#9bb4ed}
@@ -445,6 +458,8 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 #verdict small{font-size:12px;color:var(--muted);margin-top:4px}
 #measures{margin-block:18px 12px;gap:12px 8px;font-size:13px}
 #measures dd{font-weight:610}
+#repeat-walk{min-height:42px;flex-wrap:wrap;padding:9px}
+#repeat-id{font-size:12px;color:var(--muted);user-select:text}
 #balance-report p{padding:10px 0 0;border-top:1px solid var(--line);font-size:12px}
 .report-tools{display:flex;gap:10px}
 .report-tools button{flex:1;min-height:43px;white-space:normal}
@@ -460,7 +475,9 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 @media(max-width:380px){
  #walk-form .course{gap:10px}
  #compass{width:135px}
- #walk-angle{width:87px}
+ #walk-angle{width:109px;font-size:16px;padding-inline:5px}
+ #walk-form .angle{gap:2px}
+ #walk-extra label{font-size:12px}
  #measures{font-size:12px}
  .report-tools button{font-size:12px;padding:0 7px;gap:4px}
  .report-tools button svg{display:none}

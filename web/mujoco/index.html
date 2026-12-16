@@ -205,7 +205,7 @@
    </div>
    <div>
     <label for="walk-angle">Direction</label>
-    <div class="angle"><input id="walk-angle" type="number" value="0" min="0" max="359.9" step="0.1" required aria-label="Direction en degrés">°</div>
+    <div class="angle"><input id="walk-angle" type="number" value="0" min="0" max="359.9999" step="0.0001" required aria-label="Direction en degrés">°</div>
     <small id="heading">Avant</small>
    </div>
   </div>
@@ -219,7 +219,25 @@
    <legend>Durée de la poussée</legend>
    <label><input type="radio" name="seconds" value="5" checked>5 s</label>
    <label><input type="radio" name="seconds" value="20">20 s</label>
+   <label id="walk-custom" hidden><input type="radio" name="seconds"><span></span></label>
   </fieldset>
+  <details id="walk-extra">
+   <summary>Réglages précis <span id="walk-exact"></span></summary>
+   <div>
+    <label>Durée en secondes
+     <input id="walk-time" type="number" min="0.00125" max="30" step="0.00125" value="5" required>
+    </label>
+    <label>Orientation initiale
+     <select id="walk-yaw">
+      <option value="0">0°</option><option value="37">37°</option><option value="90">90°</option><option value="180">180°</option>
+     </select>
+    </label>
+   </div>
+   <label>Identifiant de l’essai
+    <input id="walk-id" type="text" spellcheck="false" autocomplete="off" maxlength="28" aria-describedby="id-tip">
+   </label>
+   <small id="id-tip">Collez un identifiant du banc avec la direction, l’orientation, la force en N et la durée en pas de 1,25 ms.</small>
+  </details>
   <p id="walk-duration"></p>
   <button class="primary" type="submit" id="walk-start"><i data-i="play"></i><span id="walk-start-text">Lancer l’essai</span></button>
  </form>
@@ -233,6 +251,7 @@
   <button class="outline" id="review-slide"><i data-i="scan"></i>Voir le pic</button>
   <button class="primary" id="review-release"><i data-i="history"></i>Revoir le lâcher</button>
  </div>
+ <button class="outline" id="repeat-walk" hidden><i data-i="rotate-ccw"></i>Reprendre les réglages <span id="repeat-id"></span></button>
 </dialog>
 <dialog id="challenge-intro">
  <h1>Quand lâcher ?</h1>

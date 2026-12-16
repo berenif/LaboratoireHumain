@@ -1,49 +1,43 @@
 import {$,dec,put} from './inspector.js';
+import {parseWalkId,walkId} from './walk-trial.js';
 
-const hz=800,settle=2*hz;
 const headings=['Avant','Avant gauche','Gauche','Arrière gauche','Arrière','Arrière droite','Droite','Avant droite'];
-
-// Le calendrier appartient à l'interface. La commande physique ne reçoit
-// que la force courante, exactement comme lors d'une poussée au disque.
-export class WalkTrial {
- constructor(p,{degrees,newtons,seconds}){
-  const angle=degrees*Math.PI/180;
-  this.axis=[Math.cos(angle),Math.sin(angle),0];
-  this.force=this.axis.map(x=>x*newtons);
-  this.start=p.steps;
-  this.cut=settle+seconds*hz;
-  this.title='Marche · '+String(degrees).replace('.',',')+'° · '+newtons+' N';
- }
- get end(){return this.cut+4*hz}
- get schedule(){
-  return [[0,'Mise en charge','Départ de face, sans effort'],[2,'Poussée',this.title],
-   [this.cut/hz,'Lâcher','Mesure du freinage pendant 4 s'],[this.end/hz,'Bilan','Fin de l’observation']];
- }
- prepare(p){
-  const n=p.steps-this.start;
-  if(n===settle)p.push={body:1,held:true,remaining:Infinity,force:this.force};
-  if(n===this.cut)p.push=null;
-  return n+1===this.end;
- }
- release(p){
-  if(!p.push)return;
-  p.push=null;
-  this.cut=p.steps-this.start;
- }
-}
+const decimal=n=>String(n).replace('.',',');
 
 export function setupWalk({open,start,release,report,review}){
  const form=$('walk-form'),field=$('walk-angle'),compass=$('compass');
- const read=()=>({degrees:field.valueAsNumber,newtons:+form.elements.newtons.value,seconds:+form.elements.seconds.value});
- const update=()=>{
-  const {degrees,seconds}=read();
+ const time=$('walk-time'),yaw=$('walk-yaw'),id=$('walk-id'),extra=$('walk-extra');
+ const read=()=>({degrees:field.valueAsNumber,newtons:+form.elements.newtons.value,
+  seconds:time.valueAsNumber,yaw:+yaw.value});
+ const fill=job=>{
+  field.value=job.degrees;
+  form.elements.newtons.value=String(job.newtons);
+  time.value=job.seconds;
+  yaw.value=job.yaw;
+ };
+ const update=event=>{
+  if(event?.target.name==='seconds')time.value=event.target.value;
+  const typing=event?.target===id;
+  const job=typing?parseWalkId(id.value):null;
+  if(job)fill(job);
+  id.setCustomValidity(typing&&!job?'Vérifiez les quatre nombres de l’identifiant.':'');
+  const settings=read(),{degrees,seconds}=settings;
+  if(!typing)id.value=field.validity.valid&&time.validity.valid?walkId(settings):'';
   if(field.validity.valid){
    $('bearing').setAttribute('transform','rotate('+(-degrees)+' 80 80)');
    put('heading',headings[Math.round(degrees/45)%8]);
   }
-  put('walk-duration','Durée totale de '+(seconds+6)+' s, dont 4 s pour observer l’arrêt.');
+  const custom=$('walk-custom');
+  custom.hidden=!time.validity.valid||seconds===5||seconds===20;
+  custom.querySelector('input').value=custom.hidden?'':seconds;
+  custom.querySelector('span').textContent=custom.hidden?'':decimal(seconds)+' s';
+  for(const input of form.elements.seconds)input.checked=+input.value===seconds;
+  put('walk-exact','Départ '+settings.yaw+'°');
+  put('walk-duration',time.validity.valid?'Durée totale de '+decimal(Math.round((seconds+6)*800)/800)+
+   ' s, dont 4 s pour observer l’arrêt.':'Choisissez une durée entre 0,00125 et 30 s, par pas de 0,00125 s.');
  };
  form.oninput=update;
+ form.addEventListener('invalid',e=>{if(extra.contains(e.target))extra.open=true},true);
  const point=e=>{
   const b=compass.getBoundingClientRect();
   const x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
@@ -59,11 +53,20 @@ export function setupWalk({open,start,release,report,review}){
   }
  };
  compass.onpointermove=e=>{if(compass.hasPointerCapture(e.pointerId))point(e)};
- $('walk').onclick=()=>{
+ const configure=job=>{
   const restart=open();
+  if(job)fill(job);
+  extra.open=!!job||!time.validity.valid;
   put('walk-start-text',restart?'Réinitialiser et lancer':'Lancer l’essai');
   update();
   $('walk-setup').showModal();
+  $('walk-setup').scrollTop=0;
+ };
+ $('walk').onclick=()=>configure();
+ $('repeat-walk').onclick=()=>{
+  const job=parseWalkId($('repeat-walk').dataset.id);
+  $('balance-report').close();
+  configure(job);
  };
  form.onsubmit=e=>{
   e.preventDefault();
@@ -138,5 +141,10 @@ export function showReport(m,firstTime){
  }
  $('review-release').disabled=m.release==null||m.release<firstTime-1e-8;
  $('review-slide').disabled=m.peakTime==null||m.peakTime<firstTime-1e-8;
+ $('repeat-walk').hidden=!m.trialId;
+ if(m.trialId){
+  $('repeat-walk').dataset.id=m.trialId;
+  put('repeat-id',m.trialId);
+ }
  $('balance-report').showModal();
 }

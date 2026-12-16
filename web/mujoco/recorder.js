@@ -243,7 +243,7 @@ export class Recorder {
       'effort_debut_s','effort_fin_s','pas_confirmes','pic_glissement_mm','pied_pic','debut_pic_s',
       'derive_m','derive_apres_m','excursion_m','calme_s','arret_strict','marche_continue',
       'glissement_gauche_500ms_mm','glissement_droit_500ms_mm','progression_lacher_m',
-      'dernier_lever_relatif_s','retour_calme_s','assistance_disque','pause_disque_s'];
+      'dernier_lever_relatif_s','retour_calme_s','assistance_disque','pause_disque_s','essai_marche'];
     const encode=x=>{
       if (x==null) return '';
       if (typeof x==='number') return String(x).replace('.',',');
@@ -269,7 +269,7 @@ export class Recorder {
       f.measurement?.leftSlip,f.measurement?.rightSlip,f.measurement?.progress,
       f.measurement?.lastLift,f.measurement?.quiet,
       f.measurement?.assist==null?null:+f.measurement.assist,
-      f.measurement?.assist==null?null:f.measurement.waitingTime
+      f.measurement?.assist==null?null:f.measurement.waitingTime,f.measurement?.trialId
     ].map(encode).join(';'));
     return '\ufeff'+rows.join('\r\n')+'\r\n';
   }

@@ -46,6 +46,9 @@ async function guided(page,touch,state,wait){
  await press('#pause');
  await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.complete);
  const end=await state(),m=end.measurement;
+ const id=(touch?'90/0/40/':'152/0/45/')+Math.round((release-2)*800);
+ assert.equal(m.trialId,id);
+ assert.equal(m.assist,null);
  near(end.time,release+4);
  near(m.release,release);
  near(end.steps-initial.steps,end.time*800);
@@ -100,6 +103,35 @@ async function guided(page,touch,state,wait){
  near(read('pic_glissement_mm'),m.peak);
  assert.equal(read('arret_strict'),1);
  assert.equal(read('marche_continue'),+m.walk);
+ assert.equal(last[head.indexOf('essai_marche')],'"'+id+'"');
+ await press('#balance-result');
+ await press('#repeat-walk');
+ assert.equal(await page.inputValue('#walk-id'),id);
+ near(+await page.inputValue('#walk-time'),release-2);
+ if(touch)await press('#walk-setup .close');
+ else{
+  await page.fill('#walk-id','142.3005/37/40/0');
+  assert(!await page.locator('#walk-form').evaluate(f=>f.checkValidity()));
+  await page.fill('#walk-id','142.3005/37/40/3501');
+  assert.equal(await page.inputValue('#walk-angle'),'142.3005');
+  assert.equal(await page.inputValue('#walk-yaw'),'37');
+  assert(await page.isChecked('[name=newtons][value="40"]'));
+  near(+await page.inputValue('#walk-time'),3501/800);
+  await press('#walk-start');
+  await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.trialId==='142.3005/37/40/3501'&&window.__lhMujoco.state.measurement.complete);
+  const exact=await state(),n=exact.measurement,observer=new SlipMeter(3501);
+  const [ref]=simulate(await balanceLab(),[{degrees:142.3005,newtons:40,seconds:3501/800,sustained:true,observer}],37);
+  near(exact.time,8301/800);
+  assert.equal(exact.steps-end.steps,8301);
+  near(n.release,2+3501/800);
+  assert.equal(n.walk,ref.walking.continuous);
+  assert.equal(n.stop,ref.stop.ok);
+  assert.equal(n.steps,ref.steps.length);
+  near(n.peak,observer.result().score,1e-4);
+  near(n.progress,ref.walking.release.com,1e-5);
+  near(n.quiet,ref.stop.timeToQuiet);
+  console.log('Reprise par identifiant, orientation de 37°, durée et contacts vérifiés');
+ }
  await press('#reset');
  await page.waitForSelector('#pad:enabled');
  assert.equal((await state()).measurement,null);

@@ -39,10 +39,12 @@ Une fin debout peut cacher un dernier pas tardif ou une chute suivie d’un rele
 ## Marche et arrêt
 
 1. Sélectionner les empreintes **Marche et arrêt** ou appuyer sur M. L’ouverture met la simulation en pause. Lancer l’essai réinitialise le mannequin. La prise précédente reste disponible pour la comparaison.
-2. Glisser sur la boussole ou saisir un angle. Ici, 0° pointe vers l’avant du mannequin au départ, 90° vers sa gauche et 180° vers l’arrière, quelle que soit la caméra. Choisir 35, 40 ou 45 N et une durée maximale de 5 ou 20 s.
+2. Glisser sur la boussole ou saisir un angle. Ici, 0° pointe vers l’avant du mannequin au départ, 90° vers sa gauche et 180° vers l’arrière, quelle que soit la caméra. Choisir 35, 40 ou 45 N et une des durées proposées, 5 ou 20 s.
 3. Essayer **152°, 45 N, 5 s**. Les pieds prennent appui pendant 2 s. La poussée au torse s’arrête à 7 s. On peut la couper plus tôt avec **Lâcher** ou Échap. La pause suspend le temps simulé, y compris le délai restant. Le mannequin dispose ensuite de 4 s pour retrouver son équilibre.
 4. Toucher le compteur de pas. Le bilan distingue la marche continue et l’arrêt. Un lâcher précoce peut donner un arrêt stable après trop peu de pas pour valider la marche. Une chute reste un échec même si le mannequin se relève.
 5. **Voir le pic** relit à 0,25× la demi-seconde où la semelle a le plus glissé. Le pied concerné passe en orange. **Revoir le lâcher** commence 0,5 s avant la coupure et suit le freinage à 0,5×. La bande orange repère le passage choisi. **Lire** le rejoue. Le curseur quitte le passage et **Au direct** revient à la simulation en pause.
+
+**Rejouer une mesure.** Dans **Réglages précis**, coller un identifiant du banc, par exemple `214/0/45/3480`. La direction vaut 214° par rapport au mannequin, l’orientation initiale est de 0°, la poussée de 45 N dure 3 480 intervalles à 800 Hz, soit 4,35 s. On peut aussi modifier les réglages séparément. La direction accepte quatre décimales. L’orientation vaut 0°, 37°, 90° ou 180° dans le monde. La durée va de 1,25 ms à 30 s, par pas de 1,25 ms. **Reprendre les réglages** dans le bilan ouvre la configuration de l’effort effectivement reçu, même après un lâcher anticipé. Les identifiants reproduisent les entrées, pas une trajectoire enregistrée.
 
 En manipulation libre, le compteur mesure aussi les poussées et les tractions. Changer de direction sans lâcher le disque garde le même bilan. Un nouvel effort en ouvre un autre. Le bilan de l’effort précédent reste lisible dans les images conservées. Seul l’essai guidé donne le verdict de marche continue, qui demande un axe de progression fixe.
 

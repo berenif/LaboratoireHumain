@@ -5,7 +5,8 @@ import {AdaptiveRecovery} from './r28.js';
 import {Decision} from './r29.js';
 import {Balance} from './balance.js';
 import {BalanceMeter} from './balance-meter.js';
-import {WalkTrial,setupWalk,showResult,showReport} from './walk-ui.js';
+import {WalkTrial,orientStart} from './walk-trial.js';
+import {setupWalk,showResult,showReport} from './walk-ui.js';
 import {loadLiveAssets} from './balance-getup.js';
 import {AdaptedStep} from './r30.js';
 import {Recorder} from './recorder.js';
@@ -31,6 +32,7 @@ const shown=()=>replay===null?rec.frames.at(-1):rec.at(replay);
 const allowed=()=>physics&&!trial&&!rec.walk&&!pull&&!drive.active&&!physics.push&&!physics.grab&&!getup&&!failed&&!busy&&replay===null&&!finished;
 function take(){
  const m=meter?.snapshot();
+ if(m?.release!=null&&rec.walk)m.trialId=rec.walk.id;
  // Conserver le dernier bilan sans prolonger les courbes après les quatre
  // secondes d'observation, même si la prise libre continue.
  if(m?.complete&&physics.data.time>m.release+4+1e-8)m.leftSlip=m.rightSlip=null;
@@ -125,19 +127,22 @@ async function prepareGetUp(){
   invalidate();
  }
 }
-function setMode(reset=false){
+function setMode(reset=false,yaw=0){
  drive=new PadDrive();
  meter=source=null;
  recovery?.dispose();recovery=null;mode=$('mode').value;
  const Controller=mode==='omni'?Balance:mode==='r30'?AdaptedStep:mode.startsWith('r29')?Decision:mode==='r28'?AdaptiveRecovery:mode==='recovery'?Recovery:null;
  physics.setMode(Controller?'balance':mode);
- if(reset)physics.reset();
+ if(reset){
+  physics.reset();
+  if(yaw)orientStart(physics,yaw);
+ }
  if(Controller)recovery=new Controller(physics,mode==='omni'?liveBalance:{action:mode==='r29-step'?'step':'auto'});
  if(physics.data.time===0){rec.title=title();take()}
  else{rec.title='Commandes multiples';toast('Commande sélectionnée pour la reprise. La pose est conservée.')}
  invalidate();
 }
-function reset(capacity){
+function reset(capacity,yaw=0){
  if(!physics||busy)return;
  liveBalance.error=null;
  endGame();
@@ -150,7 +155,7 @@ function reset(capacity){
   if(!window.__lhGetupAudit&&!checkpoint)auditStarted=auditContinued=false;
  }
  physics.release();perf=null;failed=false;$('error').hidden=true;
- try{setMode(true);resetStats();refresh()}catch(e){fail(e)}
+ try{setMode(true,yaw);resetStats();refresh()}catch(e){fail(e)}
 }
 function seek(t){
  if(!Number.isFinite(t)||busy||!physics||rec.frames.length<2)return;
@@ -272,8 +277,8 @@ setupWalk({
  },
  start(settings){
   mode='omni';
-  // 26 s au maximum, jusqu'à 100 images/s plus les deux bornes.
-  reset(2602);
+  // Jusqu'à 100 images/s plus les deux bornes, même au ralenti.
+  reset(Math.ceil((settings.seconds+6)*100)+2,settings.yaw);
   if(failed)return;
   rec.walk=new WalkTrial(physics,settings);
   rec.title=rec.walk.title;
