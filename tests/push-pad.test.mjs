@@ -19,7 +19,7 @@ test('Disque de poussée horizontal, relatif à la caméra et limité à 45 N',(
  near(pushVector((.13+.82)/2,0,0)[0],22.5);
 });
 
-function setup(){
+function setup(yaw=()=>0){
  const {window}=new JSDOM('<div><button></button><span></span></div>');
  const root=window.document.querySelector('div'),b=root.querySelector('button');
  const forces=[];
@@ -28,7 +28,7 @@ function setup(){
  b.setPointerCapture=id=>captured=id;
  b.hasPointerCapture=id=>captured===id;
  b.releasePointerCapture=()=>captured=null;
- const pad=attachPad(root,{ready:()=>enabled,change:f=>forces.push(f),yaw:()=>0});
+ const pad=attachPad(root,{ready:()=>enabled,change:f=>forces.push(f),yaw});
  const send=(type,props={})=>b.dispatchEvent(Object.assign(new window.Event(type,{bubbles:true,cancelable:true}),
   {pointerId:1,isPrimary:true,button:0,clientX:60,clientY:70,...props}));
  return {pad,forces,send,button:b,disable:()=>enabled=false};
@@ -53,6 +53,36 @@ test('Glisser, réorienter, revenir au centre et lâcher hors du disque',()=>{
  assert(!pad.active());
  assert.equal(forces.at(-1),null);
  assert.equal(button.getAttribute('aria-pressed'),'false');
+});
+
+test('La relecture montre la demande et la force réelle sans appliquer de poussée',()=>{
+ let yaw=0;
+ const {pad,button,forces}=setup(()=>yaw);
+ const recording={intent:[45,0]};
+ const value=name=>parseFloat(button.style.getPropertyValue(name));
+ pad.display([0,30,0],recording);
+ near(value('--dx'),33);
+ near(value('--dy'),0);
+ near(value('--bearing'),-Math.PI/2);
+ assert(button.hasAttribute('data-replay'));
+ assert(button.hasAttribute('data-pushing'));
+ assert.equal(button.nextElementSibling.textContent,'30 N');
+ yaw=Math.PI/2;
+ pad.display([0,0,0],recording);
+ near(value('--dx'),0);
+ near(value('--dy'),33);
+ assert(button.hasAttribute('data-waiting'));
+ assert(!button.hasAttribute('data-pushing'));
+ assert.equal(button.nextElementSibling.textContent,'Appuis…');
+ pad.display([0,0,0],{});
+ assert.equal(button.nextElementSibling.textContent,'Lâché');
+ assert(!button.hasAttribute('data-waiting'));
+ pad.display(null);
+ assert(!button.hasAttribute('data-replay'));
+ assert.equal(button.nextElementSibling.textContent,'Pousser');
+ assert.equal(button.getAttribute('aria-pressed'),'false');
+ assert(!pad.active());
+ assert.deepEqual(forces,[]);
 });
 
 test('Annulation et perte de capture ne laissent aucune poussée active',()=>{

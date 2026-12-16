@@ -251,7 +251,7 @@ export class Recorder {
       ...['gauche','droit'].flatMap(side=>['cumul_mm','net_mm','charge_s','vitesse_mm_s','impulsion_Ns',
        'pression_x_mm','pic_mm','debut_pic_s'].map(k=>side+'_'+k)),
       'pas_progressifs','alternance','intervalle_max_s','avance_gauche_m','avance_droit_m','marche_interrompue',
-      'appui_indisponible','nouvelles_resolutions','pas_satures'];
+      'appui_indisponible','nouvelles_resolutions','pas_satures','disque_x_N','disque_y_N'];
     const encode=x=>{
       if (x==null) return '';
       if (typeof x==='number') return String(x).replace('.',',');
@@ -282,7 +282,8 @@ export class Recorder {
       f.measurement?.walking?.advancing,f.measurement?.walking?+f.measurement.walking.alternating:null,
       f.measurement?.walking?.maxGap,f.measurement?.walking?.left,f.measurement?.walking?.right,
       f.measurement?.walking?+f.measurement.walking.interrupted:null,
-      f.measurement?.solver.unavailable,f.measurement?.solver.retries,f.measurement?.solver.saturated
+      f.measurement?.solver.unavailable,f.measurement?.solver.retries,f.measurement?.solver.saturated,
+      f.measurement?.intent?.[0],f.measurement?.intent?.[1]
     ].map(encode).join(';'));
     return '\ufeff'+rows.join('\r\n')+'\r\n';
   }

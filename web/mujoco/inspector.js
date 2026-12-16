@@ -161,7 +161,7 @@ export function timeline(f,rec,planned,replay,clip){
  el.disabled=end===start;el.min=start;el.max=max;
  if(document.activeElement!==el||!el.matches(':active'))el.value=cursor;
  el.style.setProperty('--fill',100*(cursor-start)/(max-start)+'%');
- el.setAttribute('aria-label',clip?'Relire le passage au ralenti':'Relire la trajectoire');
+ el.setAttribute('aria-label',clip?.gesture?'Relire le geste du disque':clip?'Relire le passage au ralenti':'Relire la trajectoire');
  el.setAttribute('aria-valuetext',dec(f.t,3)+' secondes');
  $('live').disabled=replay===null;put('live',replay===null?'Direct':'Au direct');
  put('time',dec(f.t,3));

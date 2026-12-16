@@ -54,6 +54,10 @@ Pour essayer l’autre côté à durée et force identiques, choisir **Reprendre
 
 En manipulation libre, le compteur mesure aussi les poussées et les tractions. Changer de direction sans lâcher le disque garde le même bilan. Un nouvel effort en ouvre un autre. Le bilan de l’effort précédent reste lisible dans les images conservées. Seul l’essai guidé donne le verdict de marche continue, qui demande un axe de progression fixe.
 
+Après un lâcher, ouvrir ce bilan et choisir **Revoir le geste du disque**. Le bouton bleu suit la demande. Le point vert sur sa couronne indique la direction réellement appliquée, et la valeur sous le disque donne la force en newtons. Si la poussée s’interrompt pour reprendre appui, le bouton devient blanc. Tourner la caméra recale les deux directions. Le passage commence au premier effort et va jusqu’à 2,25 s après le lâcher si les images sont disponibles. La lecture laisse le monde physique en pause.
+
+Dans **Analyse**, choisir **Force extérieure**. Si la prise contient un geste du disque, le tracé bleu donne l’intensité demandée et le vert l’intensité appliquée. Les deux courbes se recouvrent quand les intensités coïncident.
+
 Dans le bilan, **Comparer les appuis** montre les deux pieds côte à côte. Revoir le pic du pied gauche ou droit avec **G** ou **D**. Un pic faible peut s’accompagner d’un grand cumul sur plusieurs pas. Examiner aussi la durée en charge et l’impulsion pour repérer un transfert du poids vers l’autre jambe.
 
 Dans **Analyse**, choisir **Glissement sur 0,5 s** puis **Charges plantaires** pour situer le mouvement par rapport à la prise de charge. **Du talon à la pointe** suit le déplacement du centre de pression dans le repère de chaque pied. La valeur monte quand la charge se rapproche des orteils. Un pied peut ainsi se dérouler sans glisser. Le [CSV](enregistrement.md#mesures-de-léquilibre) conserve les courbes échantillonnées, les valeurs maximales et les verdicts. Les [critères du banc](mesures.md#lire-une-marche-en-mode-360) décrivent les seuils et leurs limites.

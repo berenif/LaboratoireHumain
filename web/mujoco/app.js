@@ -33,6 +33,7 @@ const allowed=()=>physics&&!trial&&!rec.walk&&!pull&&!drive.active&&!physics.pus
 function take(){
  const m=meter?.snapshot();
  if(m?.release!=null&&rec.walk)m.trialId=rec.walk.id;
+ if(m?.assist!=null&&drive.source)m.intent=drive.target.slice(0,2);
  // Conserver le dernier bilan sans prolonger les courbes après les quatre
  // secondes d'observation, même si la prise libre continue.
  if(m?.complete&&physics.data.time>m.release+4+1e-8){
@@ -173,8 +174,17 @@ function stepReplay(forward){
  if(frame)seek(frame.t,true);
 }
 $('scrub').oninput=e=>seek(e.target.valueAsNumber,true);
+$('scrub').onpointerdown=()=>{if(playing)stop()};
 $('scrub').onkeydown=e=>{
- if(replay===null||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ if(replay===null)return;
+ // Une touche de borne doit suspendre la lecture même si la poignée
+ // est déjà sur cette borne et que le navigateur n'émet pas « input ».
+ if(e.key==='Home'||e.key==='End'){
+  e.preventDefault();
+  seek(e.key==='Home'?clip?.start??rec.frames[0].t:clip?.end??rec.frames.at(-1).t,true);
+  return;
+ }
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
  e.preventDefault();
  stepReplay(e.key==='ArrowRight');
 };
@@ -315,10 +325,11 @@ setupWalk({
   const measurement=clip?.measurement??shown().measurement;
   const t=foot?measurement?.feet[foot].peakTime:measurement?.[key];
   if(t==null)return;
-  const peak=key==='peakTime';
-  seek(peak?t:t-.5);
-  clip={measurement,originalSpeed:speed,foot:peak?foot??measurement.peakFoot:null,
-   start:replay,end:Math.min(rec.frames.at(-1).t,t+(peak ? .5 : 2.25))};
+  const peak=key==='peakTime',gesture=key==='start';
+  seek(peak||gesture?t:t-.5);
+  const end=gesture?measurement.release+2.25:t+(peak ? .5 : 2.25);
+  clip={measurement,gesture,originalSpeed:speed,foot:peak?foot??measurement.peakFoot:null,
+   start:replay,end:Math.min(rec.frames.at(-1).t,end)};
   if(peak){
    clip.camera=stage.camera;
    clip.view=$('view').value;
@@ -329,8 +340,8 @@ setupWalk({
    view('feet');
    stage.yaw=Math.atan2(first.xmat[i+3],first.xmat[i])+(clip.foot===7 ? .94 : Math.PI-.94);
   }
-  speed=peak ? .25 : .5;
-  $('speed').value=peak?'.25':'.5';
+  speed=peak ? .25 : gesture ? 1 : .5;
+  $('speed').value=peak?'.25':gesture?'1':'.5';
   canvas.focus({preventScroll:true});
   run();refresh();
  }
@@ -540,6 +551,7 @@ function refresh(){
  let detail=trial&&f.t<onset?'Traction dans '+dec(onset-f.t,1)+' s':f.t>0||mode==='r28'?phase:'';
  if(rec.walk&&f.t<2-1e-8)detail='Poussée dans '+dec(2-f.t,1)+' s';
  if(drive.active&&!physics.push)detail=(drive.turn?'Freinage':'Mise en appui')+' · 0 N';
+ if(review&&f.measurement?.waiting)detail='Reprise d’appui · 0 N';
  if(game)detail=detail.replace(' · appui ',' · appui visé ');
  else if((!f.t&&mode==='r28')||detail.includes(' · appui '))detail+=' · consigne';
  if(f.force>.01)detail+=' · '+dec(f.force,1)+' N';
@@ -591,13 +603,15 @@ function refresh(){
  $('options').disabled=!allowed();
  holdPush.hidden=action!=='push'||displayed!=='omni';
  holdPush.disabled=!allowed()&&(!physics.push?.held||physics.push.pad===true);
- $('push-pad').hidden=mode!=='omni'||review||!!rec.walk||!!trial||!!getup||!!game||finished||failed;
+ const gesture=review&&clip?.gesture;
+ $('push-pad').hidden=!gesture&&(mode!=='omni'||review||!!rec.walk||!!trial||!!getup||!!game||finished||failed);
  $('pad').disabled=!allowed()&&!drive.active||!!dragging();
- assist.parentElement.hidden=$('push-pad').hidden;
+ assist.parentElement.hidden=$('push-pad').hidden||review;
  assist.disabled=pad.active();
  put('assist-note',assist.checked?'Au départ et après un virage brusque, le disque attend que le corps se recentre sur ses deux appuis.':'Le disque applique immédiatement la force demandée. Un geste brusque peut provoquer une chute.');
  assist.parentElement.title=$('assist-note').textContent;
- pad.display(physics.push?.pad?physics.push:null);
+ const intent=gesture&&f.measurement?.start===clip.measurement.start?f.measurement.intent:null;
+ pad.display(gesture?f.forceVector:physics.push?.pad?physics.push.force:null,gesture?{intent}:null);
  for(const button of all('[data-action]'))button.disabled=!allowed();
  $('locked').hidden=!!allowed()||drive.active||!!physics.push?.held||!!dragging();
  if(!allowed())put('locked',review?'Revenez au direct pour manipuler le mannequin.':finished?'Réinitialisez pour préparer un autre essai.':trial||getup?'Les sollicitations libres sont suspendues pendant ce scénario.':paused?'Reprenez la simulation pour terminer l’effort.':'Effort en cours.');

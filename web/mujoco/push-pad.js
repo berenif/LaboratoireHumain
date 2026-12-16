@@ -84,23 +84,44 @@ export class PadDrive {
 export function attachPad(element,{ready,change,yaw}){
  const button=element.querySelector('button'),label=element.querySelector('span');
  const keys=new Set();
- let owner=null;
+ let owner=null,requested=null,playing=false;
  const active=()=>owner!==null;
- function move(x,y){
-  const force=pushVector(x,y,yaw());
-  const scale=force?Math.min(.33/Math.hypot(x,y),.33/radius):0;
-  button.style.setProperty('--dx',100*scale*x+'%');
-  button.style.setProperty('--dy',-100*scale*y+'%');
+ // Le bouton suit la consigne. Le repère sur la couronne suit la poussée
+ // réellement appliquée. Tous deux se lisent dans la vue courante.
+ function position(force){
+  const n=force?Math.hypot(...force):0;
+  const a=n?Math.atan2(force[1],force[0])-yaw():0;
+  const r=n?33*(dead+(radius-dead)*n/limit)/radius:0;
+  button.style.setProperty('--dx',r*Math.cos(a)+'%');
+  button.style.setProperty('--dy',-r*Math.sin(a)+'%');
   button.setAttribute('aria-pressed',String(!!force));
-  if(!force)button.removeAttribute('data-waiting');
-  if(!force)label.textContent=active()?'0 N':'Pousser';
-  change(force);
+  if(!force){
+   button.removeAttribute('data-waiting');
+   button.removeAttribute('data-pushing');
+   label.textContent=playing?'Lâché':active()?'0 N':'Pousser';
+  }
  }
- function display(push){
-  if(!active())return;
-  const waiting=!push&&button.getAttribute('aria-pressed')==='true';
-  button.toggleAttribute('data-waiting',waiting);
-  const text=push?Math.round(Math.hypot(...push.force))+' N':waiting?'Appuis…':'0 N';
+ function move(x,y){
+  requested=pushVector(x,y,yaw());
+  position(requested);
+  change(requested);
+ }
+ function display(force,recording){
+  if(playing!==!!recording){
+   playing=!!recording;
+   button.toggleAttribute('data-replay',playing);
+   button.setAttribute('aria-label',playing?'Disque enregistré':'Pousser le torse');
+   if(!playing)position(null);
+  }
+  if(!playing&&!active())return;
+  const goal=playing?recording.intent:requested;
+  if(playing)position(goal);
+  if(!goal)return;
+  const n=force?Math.hypot(...force):0;
+  button.toggleAttribute('data-waiting',!n);
+  button.toggleAttribute('data-pushing',!!n);
+  if(n)button.style.setProperty('--bearing',(yaw()-Math.atan2(force[1],force[0]))+'rad');
+  const text=n?Math.round(n)+' N':'Appuis…';
   if(label.textContent!==text)label.textContent=text;
  }
  function cancel(){

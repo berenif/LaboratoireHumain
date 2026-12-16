@@ -18,6 +18,10 @@ const fields = {
   ]},
   force: {title:'Force extérieure résultante', unit:'N', decimals:1, minSpan:1,
     series:[['Résultante', 'Force', f=>f.force]]},
+  pad: {title:'Demande du disque et force extérieure', unit:'N', decimals:1, minSpan:1, series:[
+    ['Demande', 'Disque', f=>f.measurement?.intent?Math.hypot(...f.measurement.intent):null],
+    ['Résultante', 'Force', f=>f.force]
+  ]},
   velocity: {title:'Vitesse du centre de masse', unit:'m/s', decimals:3, minSpan:.01,
     series:[['Vitesse du centre de masse', 'Vitesse', f=>f.velocity && Math.hypot(...f.velocity)]]},
   tilt: {title:'Inclinaison du tronc', unit:'°', decimals:2, minSpan:1,
@@ -113,7 +117,9 @@ export function drawPlot(canvas,{frames=[],reference,field='loads',t,hover,range
   const ctx=canvas.getContext('2d');
   const w=canvas.clientWidth, h=canvas.clientHeight;
   const ratio=window.devicePixelRatio || 1;
-  const spec=fields[field];
+  const hasIntent=f=>f.measurement?.intent;
+  const pad=field==='force'&&(frames.some(hasIntent)||reference?.some(hasIntent));
+  const spec=pad?fields.pad:fields[field];
   const first=frames[0]?.t??0, last=frames.at(-1)?.t??first;
   const start=clamp(range?.[0]??first,first,last);
   const end=clamp(range?.[1]??last,start,last);

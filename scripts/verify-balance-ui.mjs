@@ -86,6 +86,7 @@ async function guided(page,touch,state,wait){
   await press('[data-tab=setup]');
  }
  await press('#balance-result');
+ assert(!await page.isVisible('#review-gesture'));
  assert.match(await page.textContent('#measures'),/Pic de glissement/);
  await press('#criteria summary');
  assert.equal(await page.locator('#criteria li').count(),13);
@@ -157,6 +158,8 @@ async function guided(page,touch,state,wait){
  near(+await scrub.getAttribute('min'),release-.5);
  near(+await scrub.getAttribute('max'),release+2.25);
  await scrub.press('Home');
+ await page.waitForSelector('#pause[data-label=Lire]');
+ near((await state()).shownTime,release-.5,.04);
  if(touch)await press('#interval');
  else await page.keyboard.press('Escape');
  await page.waitForSelector('#interval',{state:'hidden'});
@@ -304,6 +307,31 @@ try{
   near(settled.measurement.start,first,.15);
   assert.equal(Math.hypot(...settled.recovery.force),0);
   assert(!settled.failed&&settled.paused);
+  await page.click('#balance-result');
+  await page.click('#review-gesture');
+  await page.waitForSelector('#pad[data-replay][data-pushing]');
+  assert(await pad.isDisabled());
+  assert.equal(await page.inputValue('#speed'),'1');
+  const scrub=page.locator('#scrub');
+  near(+await scrub.getAttribute('min'),settled.measurement.start);
+  near(+await scrub.getAttribute('max'),settled.measurement.release+2.25);
+  await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.intent?.[1]>15);
+  assert.match(await page.textContent('#balance-score'),/Demande · 45 N/);
+  assert.deepEqual((await state()).measurement.intent,turned.measurement.intent);
+  await scrub.press('End');
+  await page.waitForSelector('#pad[data-replay][aria-pressed=false]');
+  assert.equal(await page.textContent('#push-pad>span'),'Lâché');
+  await page.click('#live');
+  await page.waitForSelector('#pad:enabled');
+  assert.equal(await page.textContent('#push-pad>span'),'Pousser');
+  assert.equal((await state()).steps,settled.steps);
+  assert.deepEqual((await state()).qpos,settled.qpos);
+  if(!touch){
+   await page.click('[data-tab=analysis]');
+   await page.selectOption('#field','force');
+   await page.waitForFunction(()=>document.querySelector('#plot').getAttribute('aria-label')?.includes('Demande du disque'));
+   await page.click('[data-tab=setup]');
+  }
   if(touch){
    await finger('touchStart',.8,.2);
    await wait(settled.time+.15);

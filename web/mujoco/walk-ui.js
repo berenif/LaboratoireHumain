@@ -81,7 +81,7 @@ export function setupWalk({open,start,release,report,review}){
  };
  $('release-walk').onclick=release;
  $('balance-result').onclick=report;
- for(const [id,key] of [['review-release','release'],['review-slide','peakTime']]){
+ for(const [id,key] of [['review-release','release'],['review-slide','peakTime'],['review-gesture','start']]){
   $(id).onclick=()=>{$('balance-report').close();review(key)};
  }
  for(const [id,foot] of [['review-left',10],['review-right',7]]){
@@ -107,7 +107,7 @@ export function showResult(current,clip,replay){
  const button=$('balance-result');
  button.hidden=!m;
  if(!m)return;
- const title=clip?clip.foot?'Pic · pied '+footName(clip.foot):'Lâcher au ralenti':headline(m);
+ const title=clip?.gesture?'Geste du disque':clip?clip.foot?'Pic · pied '+footName(clip.foot):'Lâcher au ralenti':headline(m);
  const peak=clip?.foot?m.feet[clip.foot].peak:m.peak;
  put('balance-state',title);
  if(clip?.foot){
@@ -116,6 +116,9 @@ export function showResult(current,clip,replay){
   // la distance exacte des 400 intervalles, même entre deux images.
   const partial=replay>=clip.end ? peak : Math.max(0,Math.min(peak,total-m.feet[clip.foot].peakBase));
   put('balance-score',dec(partial,1)+' / '+dec(peak,1)+' mm');
+ }else if(clip?.gesture){
+  const frame=current?.start===m.start?current:null;
+  put('balance-score',!frame?'Début de la poussée':frame.intent?'Demande · '+dec(Math.hypot(...frame.intent),0)+' N':'Lâché · '+frame.steps+' pas');
  }else put('balance-score',m.steps+' pas'+(peak==null?'':' · pic '+dec(peak,1)+' mm'));
  button.setAttribute('aria-label','Bilan de l’effort. '+title+'. '+m.steps+' pas'+
   (peak==null?'':'. Pic de glissement de '+dec(peak,2)+' mm'));
@@ -234,6 +237,8 @@ export function showReport(m,firstTime){
   $(id).disabled=t==null||t<firstTime-1e-8;
  }
  $('review-release').disabled=m.release==null||m.release<firstTime-1e-8;
+ $('review-gesture').hidden=m.assist==null||m.release==null;
+ $('review-gesture').disabled=m.start<firstTime-1e-8;
  $('review-slide').disabled=m.peakTime==null||m.peakTime<firstTime-1e-8;
  $('repeat-walk').hidden=!m.trialId;
  if(m.trialId){

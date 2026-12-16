@@ -18,6 +18,7 @@ En mode 360°, le [compteur](../../web/mujoco/balance-meter.js) lit les deux sem
 |---|---|
 | `effort_debut_s`, `effort_fin_s` | Premier effort effectif et lâcher dans le temps de la simulation. Le dernier bilan reste affiché jusqu’à l’effort suivant. |
 | `assistance_disque`, `pause_disque_s` | Disque assisté (1), direct (0) ou autre entrée (vide). La pause cumule le temps sans poussée entre le premier effort et le lâcher du disque. La soustraire pour retrouver la durée effective de la poussée. |
+| `disque_x_N`, `disque_y_N` | Poussée demandée dans le repère du monde, du premier effort au lâcher. Comparer à `force_ext_x_N` et `force_ext_y_N` pour voir le retard en virage ou une interruption de l’effort. Échantillonnage à la cadence des images enregistrées. |
 | `essai_marche` | Identifiant du [geste guidé](atelier.md#marche-et-arrêt) après le lâcher effectif, au format `direction/orientation/force/intervalles`. |
 | `gauche_…`, `droit_…` | Par pied au-dessus de 30 N, `cumul_mm` additionne les distances des contacts. `net_mm` donne la norme de leur somme vectorielle. `charge_s`, `vitesse_mm_s` et `impulsion_Ns` donnent la durée en charge, la vitesse moyenne et l’intégrale de la charge normale. `pic_mm` et `debut_pic_s` localisent la demi-seconde la plus glissante de ce pied. |
 | `gauche_pression_x_mm`, `droit_pression_x_mm` | Abscisse locale du centre de pression de chaque semelle, positive vers les orteils. Vide hors mesure et sous 30 N ou à ce seuil. Les colonnes `cop_x_m` et `cop_y_m` situent le centre de pression global sur le sol. |
