@@ -60,6 +60,8 @@ Pour essayer les deux réglages du disque, ouvrir **Refaire le geste** dans le d
 
 Après deux reprises complètes du même geste avec les deux réglages, choisir **Comparer avec et sans aide**. La colonne de la reprise affichée est marquée en bleu. Lire la poussée reçue et l’attente avant de comparer les pas et le glissement. La poussée reçue additionne les intensités à 800 Hz en N·s, y compris quand la direction change. L’attente inclut le départ et toutes les pauses sans effort. Un lâcher anticipé commence une nouvelle comparaison avec le geste raccourci.
 
+Pour retrouver ce même geste plus tard, choisir **Exporter → Dernier geste du disque · JSON** avant de réinitialiser ou de fermer l’atelier. Dans **Marche et arrêt → Réglages précis**, choisir **Ouvrir un geste du disque · JSON**. Vérifier la durée et la force maximale puis choisir le réglage. La [lecture du fichier](enregistrement.md#conserver-un-geste-du-disque) laisse la simulation en pause jusqu’à ce choix.
+
 Dans **Analyse**, choisir **Force extérieure**. Si la prise contient un geste du disque, le tracé bleu donne l’intensité demandée et le vert l’intensité appliquée. Les deux courbes se recouvrent quand les intensités coïncident.
 
 Dans le bilan, **Comparer les appuis** montre les deux pieds côte à côte. Revoir le pic du pied gauche ou droit avec **G** ou **D**. Un pic faible peut s’accompagner d’un grand cumul sur plusieurs pas. Examiner aussi la durée en charge et l’impulsion pour repérer un transfert du poids vers l’autre jambe.

@@ -21,13 +21,53 @@ async function readCSV(page,press){
  return {head,rows};
 }
 
+async function gestureFile(page,state,ticks){
+ await page.click('#export');
+ const [file]=await Promise.all([page.waitForEvent('download'),page.click('#export-gesture')]);
+ assert(file.suggestedFilename().endsWith('.geste.json'));
+ let text='';
+ const stream=await file.createReadStream();
+ stream.setEncoding('utf8');
+ for await(const part of stream)text+=part;
+ const data=JSON.parse(text);
+ assert.equal(data.hz,800);
+ assert.equal(data.ticks,ticks);
+ assert(data.commands.length>=2);
+ // L’essai repart du fichier seul, y compris après rechargement de la page.
+ await page.reload();
+ await page.waitForSelector('#pad:enabled');
+ const initial=await state();
+ await page.click('#walk');
+ await page.click('#walk-extra summary');
+ const choose=async payload=>{
+  const [picker]=await Promise.all([page.waitForEvent('filechooser'),page.click('#open-gesture')]);
+  await picker.setFiles({name:file.suggestedFilename(),mimeType:'application/json',buffer:Buffer.from(payload)});
+ };
+ await choose('{"test":1}');
+ await page.waitForSelector('#load-gesture-note:not(:empty)');
+ assert(!await page.isVisible('#loaded-gesture'));
+ await choose(text);
+ await page.waitForSelector('#loaded-gesture:visible');
+ assert.equal(await page.textContent('#gesture-name'),file.suggestedFilename());
+ assert.equal((await state()).steps,initial.steps);
+ await page.click('#unload-gesture');
+ assert(await page.isVisible('#walk-form'));
+ await choose(text);
+ await page.waitForSelector('#loaded-gesture:visible');
+ assert(!await page.isVisible('#walk-form'));
+ assert.equal((await state()).resets,initial.resets);
+}
+
 async function retryGesture(page,state,previous){
  const ticks=Math.round((previous.release-previous.start)*800);
+ await gestureFile(page,state,ticks);
  let direct,helped;
  for(const assisted of [false,true,false]){
   const initial=await state();
-  await page.click('#balance-result');
-  assert.equal(await page.isVisible('#gesture-report'),!!helped);
+  if(direct){
+   await page.click('#balance-result');
+   assert.equal(await page.isVisible('#gesture-report'),!!helped);
+  }
   if(helped){
    await page.click('#gesture-report summary');
    const read=async(row,col)=>page.locator('#gesture-measures tr').nth(row).locator('td').nth(col).textContent();
@@ -47,10 +87,13 @@ async function retryGesture(page,state,previous){
     assert(await page.locator('#balance-report').evaluate(el=>el.scrollWidth===el.clientWidth));
    }
   }
-  await page.click('#retry-gesture summary');
-  const duration=await page.textContent('#gesture-time');
-  near(Number(duration.replace(',','.').split(' ')[0]),ticks/800);
-  await page.click(assisted?'#try-assisted':'#try-direct');
+  if(!direct)await page.click('#load-direct');
+  else{
+   await page.click('#retry-gesture summary');
+   const duration=await page.textContent('#gesture-time');
+   near(Number(duration.replace(',','.').split(' ')[0]),ticks/800);
+   await page.click(assisted?'#try-assisted':'#try-direct');
+  }
   await page.waitForSelector('#pad[data-replay][data-pushing]');
   assert(await page.isDisabled('#pad'));
   assert(await page.isVisible('#release-walk'));
@@ -80,7 +123,7 @@ async function retryGesture(page,state,previous){
  assert.equal(await page.textContent('#gesture-report th[aria-current=true]'),'Sans aide');
  await page.keyboard.press('Escape');
  assert(await page.isChecked('#pad-assist'));
- console.log('Même geste de',ticks,'intervalles. Deux simulations directes identiques, une avec assistance.');
+ console.log('Geste de',ticks,'intervalles rouvert depuis le JSON. Deux simulations directes identiques, une avec assistance.');
 }
 
 async function guided(page,touch,state,wait){

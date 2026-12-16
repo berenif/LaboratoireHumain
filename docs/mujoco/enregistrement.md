@@ -6,6 +6,20 @@ Une prise libre contient au plus **2 400 images**. L’historique retient des im
 
 Les repères temporels signalent la première **image observée** après un changement. Une séparation exige une garde positive et une charge inférieure à 1 N sur le même pied. « Charge » signale le passage à 3 N ou plus. Les transitions entre deux images peuvent échapper à la prise. Pour mesurer la durée d’un vol, certifier une réception ou étudier une saturation brève, utiliser les [journaux par intervalle](mesures.md) et les [lecteurs de référence](../reproduction.md).
 
+## Conserver un geste du disque
+
+Après le lâcher, **Exporter → Dernier geste du disque · JSON** conserve les commandes du dernier geste de la prise, y compris pendant les attentes. Le fichier reste sur l’ordinateur. Le [lecteur](../../web/mujoco/walk-trial.js) utilise seulement la durée et les consignes du disque. Il ne charge ni pose, ni commande moteur, ni résultat. Le modèle, le contrôleur et le réglage de l’aide au moment de la nouvelle simulation déterminent la réponse.
+
+Dans **Marche et arrêt → Réglages précis**, choisir **Ouvrir un geste du disque · JSON**. La lecture locale accepte les fichiers jusqu’à 16 Mio. Vérifier la durée et l’intensité maximale. Choisir **Avec aide** ou **Sans aide** relance la simulation après réinitialisation. **Retour aux réglages** laisse la prise en place. Un fichier illisible ou une force hors limites ne lance aucun essai.
+
+Le format `laboratoire-humain/disque-v1` fixe `hz` à 800. `ticks` est le nombre total d’intervalles entre la première demande et le lâcher. Chaque élément de `commands` contient l’indice d’intervalle et les composantes X et Y de la force demandée au torse, en newtons dans le monde. Les indices partent de zéro et croissent strictement. La force reste constante jusqu’à l’indice suivant. Sa norme est positive et ne dépasse pas 45 N. Le lâcher coupe la force à l’indice `ticks`.
+
+Par exemple, le geste suivant demande 35 N vers l’avant, puis 35 N vers la gauche au bout d’une seconde. Le lâcher intervient après trois secondes. L’aide peut interrompre la poussée au changement de direction.
+
+```json
+{"format":"laboratoire-humain/disque-v1","hz":800,"ticks":2400,"commands":[[0,35,0],[800,0,35]]}
+```
+
 ## Suivre une chute en mode 360°
 
 Dans le CSV de l’atelier, le mode `omni` désigne **Équilibre 360° · GetUp**. Repérer le premier passage de `chute_signalee` à 1, puis lire `phase`, `gauche_N` et `droite_N` jusqu’à la fin. Le signal peut revenir à 0 après le relevage. La dernière ligne seule peut donc masquer une chute. Pour une marche longue, vérifier que le début de l’effort figure encore dans la fenêtre enregistrée.

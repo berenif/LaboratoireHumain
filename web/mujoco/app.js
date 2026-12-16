@@ -791,9 +791,14 @@ function exportSummary(){
  if(!physics)return;
  put('extent',rec.title+' · '+rec.frames.length+' images de '+dec(rec.frames[0].t,3)+' à '+dec(rec.frames.at(-1).t,3)+' s.'+(rec.truncated?' Début sorti de la fenêtre.':''));
  $('csv').disabled=rec.frames.length<2;
+ $('export-gesture').hidden=$('export-gesture-note').hidden=!rec.gesture?.input.ticks||drive.active;
 }
 $('export').addEventListener('click',exportSummary);
 $('csv').onclick=()=>{save(new Blob([rec.csv()],{type:'text/csv;charset=utf-8'}),'csv');$('exports').close()};
+$('export-gesture').onclick=()=>{
+ save(new Blob([rec.gesture.input.serialize()],{type:'application/json'}),'geste.json');
+ $('exports').close();
+};
 $('capture').onclick=$('png').onclick=()=>{
  if(!physics)return;
  const image=document.createElement('canvas'),c=image.getContext('2d');

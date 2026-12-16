@@ -1,6 +1,7 @@
 // Le calendrier appartient à l'interface. La commande physique ne reçoit
 // que la force courante, exactement comme lors d'une poussée au disque.
 const hz=800,settle=2*hz;
+const padFormat='laboratoire-humain/disque-v1';
 
 export function walkId({degrees,yaw=0,newtons,seconds}){
  return [degrees,yaw,newtons,Math.round(seconds*hz)].join('/');
@@ -81,6 +82,34 @@ export class PadGesture {
     const next=other.changes[i];
     return tick===next.tick&&force[0]===next.force[0]&&force[1]===next.force[1];
    });
+ }
+ // Le fichier ne contient que la demande de l’utilisateur, en newtons
+ // dans le plan du sol. La posture, les moteurs et les bilans sont recalculés.
+ serialize(){
+  const commands=this.changes.map(({tick,force})=>[tick,force[0],force[1]]);
+  return JSON.stringify({format:padFormat,hz,ticks:this.ticks,commands})+'\n';
+ }
+ static parse(text){
+  let data;
+  try{data=JSON.parse(text)}catch{return null}
+  if(data?.format!==padFormat||data.hz!==hz)return null;
+  const {ticks,commands}=data;
+  if(!Number.isSafeInteger(ticks)||ticks<=0||!Number.isSafeInteger(ticks+settle+4*hz)||
+   !Array.isArray(commands)||!commands.length||commands.length>ticks)return null;
+  const gesture=new PadGesture();
+  let last=-1;
+  for(const item of commands){
+   if(!Array.isArray(item)||item.length!==3)return null;
+   const [tick,x,y]=item;
+   if(!Number.isSafeInteger(tick)||tick<=last||tick>=ticks||last<0&&tick!==0||
+    !Number.isFinite(x)||!Number.isFinite(y))return null;
+   const force=Math.hypot(x,y);
+   if(!force||force>45+1e-10)return null;
+   gesture.changes.push({tick,force:[x,y,0]});
+   last=tick;
+  }
+  gesture.ticks=ticks;
+  return gesture;
  }
 }
 

@@ -175,6 +175,31 @@ test('Refaire un geste conserve la demande à chaque intervalle, même pendant u
  assert.deepEqual(repeat(false),direct);
 });
 
+test('Le fichier du disque garde exactement les forces, les intervalles et aucun état physique',()=>{
+ const gesture=new PadGesture();
+ const a=[Math.PI,12.78901,0],b=[-45,0,0];
+ gesture.sample(a,null);
+ gesture.sample(a,[0,25,0]);
+ gesture.sample(b);
+ gesture.runs={direct:{measurement:{stop:false}}};
+ const text=gesture.serialize(),job=JSON.parse(text);
+ assert.deepEqual(job,{format:'laboratoire-humain/disque-v1',hz:800,ticks:3,commands:[
+  [0,...a.slice(0,2)],[2,-45,0],
+ ]});
+ const copy=PadGesture.parse(text);
+ assert(copy.matches(gesture));
+ assert.deepEqual(copy.runs,{});
+ for(const bad of ['null','','{}','[]','{','"geste"'])assert.equal(PadGesture.parse(bad),null);
+ for(const change of [{format:'inconnu'},{hz:60},{ticks:0},{ticks:2.5},{ticks:'3'},
+  {ticks:Number.MAX_SAFE_INTEGER},...[null,[],[null],[[0,1]],[[0,10,0,2]],
+   [[0,0,0]],[[0,45,1]],[[0,-46,0]],[[0,'1',2]],[[0,NaN,0]],[[1,8,0]],
+   [[0,5,0],[0,-5,0]],[[0,5,0],[3,-5,0]],[[0,5,0],[2,-5,0],[1,0,1]],
+   [[0,5,0],[1.5,0,1]],
+  ].map(commands=>({commands}))]){
+  assert.equal(PadGesture.parse(JSON.stringify({...job,...change})),null);
+ }
+});
+
 test('Comparer seulement deux reprises complètes des mêmes commandes à 800 Hz',()=>{
  function sample({assist=false,ticks=800,flip=400}={}){
   const r=new PadGesture();

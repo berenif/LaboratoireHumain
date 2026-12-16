@@ -240,10 +240,23 @@
     <input id="walk-id" type="text" spellcheck="false" autocomplete="off" maxlength="28" aria-describedby="id-tip">
    </label>
    <small id="id-tip">Collez un identifiant du banc avec la direction, l’orientation, la force en N et la durée en pas de 1,25 ms.</small>
+   <button type="button" id="open-gesture" class="outline"><i data-i="move"></i>Ouvrir un geste du disque · JSON</button>
+   <small id="load-gesture-note" role="status"></small>
   </details>
   <p id="walk-duration"></p>
   <button class="primary" type="submit" id="walk-start"><i data-i="play"></i><span id="walk-start-text">Lancer l’essai</span></button>
  </form>
+ <input hidden type="file" id="gesture-file" accept=".json,application/json">
+ <div id="loaded-gesture" hidden>
+  <strong id="gesture-name"></strong>
+  <p id="loaded-summary"></p>
+  <p>Le mannequin repart de face. Après 2 s au repos, le disque reprend les commandes enregistrées. Sans aide, un changement brusque peut provoquer une chute.</p>
+  <div class="report-tools">
+   <button class="primary" id="load-assisted">Avec aide</button>
+   <button class="outline" id="load-direct">Sans aide</button>
+  </div>
+  <button id="unload-gesture">Retour aux réglages</button>
+ </div>
 </dialog>
 <dialog id="balance-report">
  <h1>Bilan de l’effort</h1>
@@ -342,7 +355,9 @@
 <dialog id="exports"><h1>Exporter l’essai</h1><p id="extent"></p>
  <button class="outline" id="png"><i data-i="camera"></i>Vue actuelle · PNG</button>
  <button class="primary" id="csv"><i data-i="table-2"></i>Mesures et poses · CSV</button>
- <p>L’export contient les images échantillonnées de la simulation courante. Une relecture ne relance aucun calcul physique.</p>
+ <button class="outline" id="export-gesture" hidden><i data-i="move"></i>Dernier geste du disque · JSON</button>
+ <p id="export-gesture-note" hidden>Le JSON conserve la demande du disque à 800 Hz. Rouvrez-le dans <b>Marche et arrêt</b>, sous <b>Réglages précis</b>.</p>
+ <p>Le CSV contient les images échantillonnées de la simulation courante. Une relecture ne relance aucun calcul physique.</p>
 </dialog>
 <dialog id="guide"><h1>Prendre en main le laboratoire</h1>
  <p>Glissez le disque bleu pour pousser le torse. Changez de direction sans le lâcher. Relâchez pour freiner. Au clavier, sélectionnez le disque avec Tab puis maintenez les flèches.</p>
