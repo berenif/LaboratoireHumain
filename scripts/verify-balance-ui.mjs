@@ -438,7 +438,7 @@ try{
   const state=()=>page.evaluate(()=>window.__lhMujoco.state);
   const wait=async t=>page.waitForFunction(t=>window.__lhMujoco.state.time>=t,t);
   const start=async()=>{
-   await page.goto(url+(touch?'':'#marche=15/0/500/800'));
+   await page.goto(url+(touch?'#geste=%7B':'#marche=15/0/500/800'));
    await page.waitForSelector('#pad:enabled');
    assert(await page.isHidden('#walk-setup'));
    if(!touch){
@@ -629,6 +629,20 @@ try{
   }
   console.log(touch?'Tactile':'Souris et clavier',turned.recovery.stepsTaken,'pas en marche, arrêt debout');
   await guided(page,touch,state,wait);
+  if(!touch){
+   const gesture={format:'laboratoire-humain/disque-v1',hz:800,ticks:2400,commands:[[0,35,0],[800,0,35]]};
+   await page.goto('about:blank');
+   await page.goto(url+'#geste='+encodeURIComponent(JSON.stringify(gesture)));
+   await page.waitForSelector('#loaded-gesture:visible');
+   assert.equal(await page.getAttribute('#gesture-timepoint','max'),'2400');
+   await page.press('#gesture-timepoint','ArrowRight');
+   assert.equal(await page.textContent('#gesture-demand'),'35,0 N · 90,0°');
+   assert.equal((await state()).steps,0);
+   await page.click('#unload-gesture');
+   assert(await page.isVisible('#gesture-choices'));
+   await page.keyboard.press('Escape');
+   assert((await state()).paused);
+  }
   await page.close();
  }
  assert.deepEqual(errors,[]);

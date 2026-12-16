@@ -836,7 +836,7 @@ $('capture').onclick=$('png').onclick=()=>{
 try{
  physics=await Physics.create();
  setMode();resetStats();paintFrame();$('loading').hidden=true;
- offerWalk(new URLSearchParams(location.hash.slice(1)).get('marche'));
+ offerWalk(new URLSearchParams(location.hash.slice(1)));
  document.fonts.ready.then(invalidate);
  requestAnimationFrame(tick);
 }catch(e){fail(e)}

@@ -7,7 +7,7 @@ const headings=['Avant','Avant gauche','Gauche','Arrière gauche','Arrière','Ar
 const decimal=n=>String(n).replace('.',',');
 
 export function setupWalk({open,start,release,report,review,retry}){
- setupGestures(start);
+ const offerGesture=setupGestures(start);
  const form=$('walk-form'),field=$('walk-angle'),compass=$('compass');
  const time=$('walk-time'),yaw=$('walk-yaw'),id=$('walk-id'),extra=$('walk-extra');
  const read=()=>({degrees:field.valueAsNumber,newtons:+form.elements.newtons.value,
@@ -94,9 +94,11 @@ export function setupWalk({open,start,release,report,review,retry}){
  }
  // Un lien peut préremplir le formulaire. Seule sa validation par
  // l'utilisateur réinitialise la simulation et applique l'effort.
- return value=>{
+ return params=>{
+  const value=params.get('marche');
   const job=value&&parseWalkId(value);
   if(job)configure(job);
+  else offerGesture(params.get('geste'),configure);
  };
 }
 

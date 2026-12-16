@@ -71,6 +71,8 @@ Dans **Marche et arrêt → Geste du disque**, deux exemples partent du même re
 
 Pour retrouver son propre geste plus tard, choisir **Exporter → Dernier geste du disque · JSON** avant de réinitialiser ou de fermer l’atelier. Dans **Marche et arrêt → Geste du disque**, choisir **Ouvrir un geste du disque · JSON**. Vérifier la durée et la force maximale puis choisir le réglage. La [lecture du fichier](enregistrement.md#conserver-un-geste-du-disque) laisse la simulation en pause jusqu’à ce choix.
 
+Un lien peut aussi préparer un geste. Le fragment `#geste=` reçoit le texte du même JSON encodé avec `encodeURIComponent`. Il ne charge aucune adresse externe. L’atelier ouvre l’aperçu après validation et attend le choix **Avec aide** ou **Sans aide**. Pour les gestes longs, préférer le fichier aux liens dont la taille est limitée par le navigateur.
+
 Dans **Analyse**, choisir **Force extérieure**. Si la prise contient un geste du disque, le tracé bleu donne l’intensité demandée et le vert l’intensité appliquée. Les deux courbes se recouvrent quand les intensités coïncident.
 
 Dans le bilan, **Comparer les appuis** montre les deux pieds côte à côte. Revoir le pic du pied gauche ou droit avec **G** ou **D**. Un pic faible peut s’accompagner d’un grand cumul sur plusieurs pas. Examiner aussi la durée en charge et l’impulsion pour repérer un transfert du poids vers l’autre jambe.

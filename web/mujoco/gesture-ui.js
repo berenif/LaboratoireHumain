@@ -77,17 +77,8 @@ export function setupGestures(start){
  disk.onclick=()=>switchTo(false);
  dialog.addEventListener('close',()=>switchTo(true));
  $('unload-gesture').onclick=()=>{switchTo(false);last.focus()};
- async function load(source,name,read){
-  const request=++version;
-  put('load-gesture-note','Lecture du geste…');
-  let text;
-  try{text=await read()}catch{text=''}
-  if(request!==version||!dialog.open)return;
-  input=PadGesture.parse(text);
-  if(!input){
-   put('load-gesture-note',source===button?'Geste invalide. Choisissez un fichier JSON exporté depuis le disque.':'Cet exemple est indisponible.');
-   return;
-  }
+ function show(source,name,gesture){
+  input=gesture;
   last=source;
   put('gesture-name',name);
   preview(input);
@@ -95,6 +86,19 @@ export function setupGestures(start){
   $('loaded-gesture').hidden=false;
   dialog.scrollTop=0;
   $('load-assisted').focus({preventScroll:true});
+ }
+ async function load(source,name,read){
+  const request=++version;
+  put('load-gesture-note','Lecture du geste…');
+  let text;
+  try{text=await read()}catch{text=''}
+  if(request!==version||!dialog.open)return;
+  const gesture=PadGesture.parse(text);
+  if(!gesture){
+   put('load-gesture-note',source===button?'Geste invalide. Choisissez un fichier JSON exporté depuis le disque.':'Cet exemple est indisponible.');
+   return;
+  }
+  show(source,name,gesture);
  }
  for(const sample of all('[data-gesture]')){
   sample.onclick=()=>load(sample,sample.querySelector('strong').textContent,async()=>{
@@ -122,4 +126,13 @@ export function setupGestures(start){
    start(null,gesture,assist);
   };
  }
+ // Un fragment transporte une consigne du disque, sans URL à télécharger.
+ // Comme pour un fichier, l’utilisateur garde la main sur le lancement.
+ return (text,configure)=>{
+  const gesture=text&&PadGesture.parse(text);
+  if(!gesture)return;
+  configure();
+  switchTo(false);
+  show(button,'Geste du lien',gesture);
+ };
 }
