@@ -56,6 +56,10 @@ Pour une marche de face, comparer les différences `x₁₀ − x₇` et `(x₁�
 
 Pour le changement de direction, partir deux fois du même état. Comparer les positions du pied au dernier intervalle commun, avant de changer la force, puis à la première reprise de charge de chaque essai. Les deux réceptions peuvent se produire à des instants différents. La mesure donne l’écart latéral entre les poses, sans inclure le mouvement du pied suivant.
 
+Sous une poussée maintenue, [la commande de marche](../../web/mujoco/balance.js) estime la vitesse de rotation et la montée en force à partir des deux dernières demandes réellement appliquées. Le filtrage utilise une constante de temps de 70 ms. La rotation déplace la cible de pression dans la direction tangentielle sur un horizon de 160 ms, avec un angle limité à 0,4 rad. La hausse de force est extrapolée sur 240 ms dans la limite de 6 cm de déplacement de pression. Si le point de capture risque de dépasser le prochain appui, le pied libre peut prolonger sa course de 9 cm au plus, jusqu’au début du freinage de la semelle. Ces horizons décrivent des estimations locales. La commande ignore les prochaines positions du pointeur et l’instant du lâcher.
+
+Les [gestes du disque](../../scripts/pad-cases.mjs) séparent l’effet de cette anticipation de celui de l’interface. En direct, les forces correspondent aux positions du pointeur. Avec assistance, le geste peut provoquer une montée progressive ou une reprise d’appui. Les essais guidés et le banc d’arrêt maintiennent leur propre effort exact.
+
 ### Dérive du pied et mouvement au contact
 
 `stop.maxDrift` prend le maximum sur chaque appui continu. Pour `stop.postDrift`, le banc reprend une origine au lâcher si le pied est déjà chargé. À 168° sous 35 N pendant 20 s, l’essai initial `b9745a2` donne 62,44 mm sur l’appui entier et 46,91 mm avec cette seconde origine. Le premier dépassement suffit à refuser l’arrêt. À l’étape `2942724`, les deux maxima passent à 16,75 et 4,27 mm.

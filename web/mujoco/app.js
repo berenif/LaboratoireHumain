@@ -608,7 +608,7 @@ function refresh(){
  $('pad').disabled=!allowed()&&!drive.active||!!dragging();
  assist.parentElement.hidden=$('push-pad').hidden||review;
  assist.disabled=pad.active();
- put('assist-note',assist.checked?'Au départ et après un virage brusque, le disque attend que le corps se recentre sur ses deux appuis.':'Le disque applique immédiatement la force demandée. Un geste brusque peut provoquer une chute.');
+ put('assist-note',assist.checked?'Le disque accompagne la montée en force et les virages. Un geste brusque attend la reprise des appuis.':'Le disque applique immédiatement la force demandée. Un geste brusque peut provoquer une chute.');
  assist.parentElement.title=$('assist-note').textContent;
  const intent=gesture&&f.measurement?.start===clip.measurement.start?f.measurement.intent:null;
  pad.display(gesture?f.forceVector:physics.push?.pad?physics.push.force:null,gesture?{intent}:null);

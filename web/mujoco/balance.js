@@ -160,7 +160,9 @@ function steer(ref,s,t,support){
   const remaining=Math.max(0,s.duration-t);
   s.heading??=ref.heading;
   if(!s.clear||remaining>.065){
-    const u=add(xi,beta,.8),delta=diff(u,support);
+    let u=add(xi,beta,.8);
+    if(ref.growth)u=add(u,ref.heading,ref.growth);
+    const delta=diff(u,support);
     const pressure=add(support,axis,clamp(dot(delta,axis),-.043,.045));
     const forecast=add(pressure,diff(u,pressure),Math.exp(remaining*omega));
     if(!s.clear||!s.expected){
@@ -172,8 +174,21 @@ function steer(ref,s,t,support){
     // l’écartement minimal des pieds et la portée latérale de la hanche.
     const change=diff(ref.heading,s.heading);
     const turn=clamp((sign*dot(change,left)-.025)/.22,0,1);
-    const x=clamp(.30*dot(shift,axis),-.025,.025)+.024*dot(change,axis);
-    const y=clamp(.30*dot(shift,left),-.025,.025)+sign*.088*turn;
+    let x=clamp(.30*dot(shift,axis),-.025,.025)+.024*dot(change,axis);
+    let y=clamp(.30*dot(shift,left),-.025,.025)+sign*.088*turn;
+    if(ref.growth){
+      // Sous un effort croissant, le point de capture peut sortir du
+      // prochain appui pendant le vol. Ne prolonger que dans le sens
+      // de cette croissance, dans la limite de 9 cm et de la hanche.
+      const ahead=diff(forecast,add(s.start,s.delta));
+      const facing=dot(ref.heading,axis),outward=sign*dot(ref.heading,left);
+      const reach=amount=>clamp(3.2*amount*ref.growth,0,.09);
+      const direction=Math.sign(facing);
+      const forward=clamp(direction*dot(ahead,axis),0,reach(Math.abs(facing)));
+      const lateral=clamp(sign*dot(ahead,left)+ref.growth,0,reach(outward));
+      if(forward>0)x=direction*Math.max(direction*x,.7*forward);
+      if(lateral>0)y=sign*Math.max(sign*y,lateral);
+    }
     const gap=dot(diff(add(s.start,s.delta),support),left)*sign;
     s.correction=world(x,sign*clamp(sign*y,Math.min(0,.15-gap),Math.max(0,.39-gap)));
   }
@@ -360,6 +375,31 @@ function stopWalk(a,time){
   if(a.swing?.phase==='Marche'){a.swing.stop=true;a.swing.approach=null}
 }
 
+// Estimer la variation du déplacement de pression dès que l’effort
+// commence à tourner ou à grandir. Le filtrage se fait à 800 Hz même
+// quand le pointeur n’émet que quelques positions par seconde.
+function anticipate(motion,ref,force,dt,u){
+  const {heading,beta}=ref;
+  const previous=motion.heading??heading;
+  const angle=Math.atan2(previous[0]*heading[1]-previous[1]*heading[0],dot(previous,heading));
+  const delta=force-(motion.level??force);
+  motion.heading=heading;
+  motion.level=force;
+  // Une rupture franche n’indique pas que la rotation va se poursuivre.
+  const smooth=(last=0,change)=>last+(change/dt-last)*(dt/.07);
+  motion.spin=Math.abs(angle)<.12?smooth(motion.spin,angle):0;
+  motion.rise=Math.abs(delta)<6?smooth(motion.rise,delta):0;
+  if(Math.abs(motion.spin)>.01){
+    const turn=clamp(.16*motion.spin,-.4,.4);
+    u=add(u,[-beta[1],beta[0]],turn);
+  }
+  if(motion.rise>1){
+    ref.growth=Math.min(.060,.24*motion.rise*length(beta)/force);
+    u=add(u,heading,ref.growth);
+  }
+  return u;
+}
+
 // Lors d'un effort continu, alterner les appuis autour de la ligne du déplacement.
 function walk(p,a,ref){
   const {time,age,axis,left,world,xi,beta,effort,feet}=ref;
@@ -414,7 +454,8 @@ function walk(p,a,ref){
   ref.heading=unit(dir[0],dir[1]);
   const x=dot(forward,axis),y=dot(forward,left);
   const gamma=grip ? .8 : 1;
-  const u=add(xi,beta,gamma);
+  let u=add(xi,beta,gamma);
+  if(!grip&&p.push.held)u=anticipate(motion,ref,force,p.dt,u);
   // Au départ presque axial, libérer la jambe déjà allégée. Une vraie
   // composante latérale prime pour pouvoir élargir le polygone d’appui.
   const body=a.body;

@@ -186,6 +186,40 @@ test('Un virage progressif garde la même poussée, y compris au passage de ±π
  assert.deepEqual(initial.force,f(-3));
 });
 
+test('La montée reste progressive, la baisse et le lâcher sont immédiats',()=>{
+ const {drive,p,advance}=simulation();
+ drive.set([35,0,0]);
+ const initial=advance(80);
+ drive.set([45,0,0]);
+ near(advance(1).force[0],35+65*p.dt);
+ assert.equal(advance(124),initial);
+ near(initial.force[0],45);
+ drive.set([5,0,0]);
+ near(advance(1).force[0],5);
+ drive.set(null);
+ assert.equal(advance(1),null);
+});
+
+test('Une hausse brusque attend la fin du rapprochement et une intensité stable',()=>{
+ const {drive,p,advance}=simulation();
+ drive.set([10,0,0]);
+ const initial=advance(80);
+ drive.set([35,0,0]);
+ assert.equal(advance(1),null);
+ const x=p.data.xpos;
+ x[22]=-.16;x[31]=.16;
+ assert.equal(advance(120),null);
+ x[22]=-.1;x[31]=.1;
+ p.data.subtree_linvel[3]=.022;
+ assert.equal(advance(120),null);
+ p.data.subtree_linvel[3]=0;
+ drive.set([40,0,0]);
+ assert.equal(advance(90),null);
+ drive.set([41,0,0]);
+ assert.equal(advance(10),initial);
+ assert.deepEqual(initial.force,[41,0,0]);
+});
+
 test('Un demi-tour coupe la force jusqu’au retour des appuis et à une direction stable',()=>{
  const {drive,loads,advance}=simulation();
  drive.set([35,0,0]);

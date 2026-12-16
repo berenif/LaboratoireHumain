@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {balanceLab,simulate} from '../scripts/check-balance.mjs';
 import {SlipMeter} from '../scripts/balance-slip.mjs';
+import {measureGesture} from '../scripts/check-pad.mjs';
+import {padCases} from '../scripts/pad-cases.mjs';
 import {Physics} from '../web/dist/engine.js';
 import {origin,sole} from '../web/dist/recovery.js';
 
@@ -154,6 +156,28 @@ for(const [gesture,event] of [
     assert(r.stop.timeToQuiet<=3&&r.quietTail>=1);
     assert(motion.final.com>=.20&&motion.final.left>=.10&&motion.final.right>=.10);
     if(event.speed)assert(Math.abs(motion.release.com-event.speed*event.seconds)<.20);
+  });
+}
+
+for(const [series,index,name,assisted] of [
+  ['curves',24,'demi-tour sans interrompre la poussée',false],
+  ['ramps',8,'poussée latérale de 6 à 45 N en 700 ms',false],
+  ['ramps',10,'hausse de 20 N en 60 ms',true],
+  ['mirrors',52,'changement de cap pendant le transfert',true],
+  ['launch',1,'glissement du centre au bord à 30 Hz',true],
+  ['bend',10,'lâcher en virage à 60 Hz',true],
+]){
+  test('Disque · '+name,()=>{
+    const job=padCases(series)[index],result=measureGesture(lab,job,assisted);
+    assert(result.ok,JSON.stringify({job,result}));
+    assert(result.measurement.steps>=3);
+    if(!assisted||series==='bend'){
+      assert.equal(result.applied,Math.round(job.duration*800));
+      assert(Math.abs(result.deliveredNs-result.requestedNs)<1e-8);
+    }else{
+      assert(result.measurement.waitingTime>0);
+      assert(result.deliveredNs<result.requestedNs);
+    }
   });
 }
 

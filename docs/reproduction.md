@@ -234,7 +234,11 @@ node scripts/check-pad.mjs --series=basic --direct > disque-direct.jsonl
 node scripts/check-pad.mjs --series=turns --direct > virages-directs.jsonl
 ```
 
-Au départ, l’assistance attend 80 ms de station avec plus de 30 N par pied, la tête à plus de 1,40 m, une vitesse du centre de masse inférieure à 3 cm/s et sa projection à moins de 25 mm du milieu des pieds. Elle limite les changements de cap à 1,4 rad/s. Au-delà de 0,55 rad d’écart, elle coupe la force. Pour reprendre, il faut à nouveau 80 ms de station et un cap demandé stable à 0,08 rad près pendant 120 ms. Ces deux attentes peuvent se chevaucher. Une annulation supprime l’effort dès l’intervalle suivant.
+Les [séries supplémentaires](../scripts/pad-cases.mjs) comprennent 72 virages en miroir (`mirrors`), 32 demi-tours progressifs (`curves`), 32 changements d’intensité (`ramps`) et 32 poussées légères (`fine`). Les entrées du disque sont mises à jour à chaque intervalle. Les trois séries de 16 gestes `launch`, `bend` et `mixed` reproduisent les positions successives d’un pointeur à 30 ou 60 Hz. Dans `bend`, le lâcher intervient en plein virage. Au lieu d’un maintien final, le contrôle exige un effort sans coupure et moins de 0,1 rad d’écart sur le dernier cap. `--list` donne les gestes avant exécution. `requestedNs` et `deliveredNs` intègrent les intensités demandées et reçues en N·s. `limited` compte les intervalles avec une intensité réduite mais non nulle.
+
+Au départ, l’assistance attend 80 ms avec plus de 30 N par pied, moins de 26 cm entre les chevilles, la tête à plus de 1,40 m, une vitesse du centre de masse inférieure à 2 cm/s et sa projection à moins de 25 mm du milieu des pieds. Après la première commande, elle limite les changements de cap à 1,4 rad/s et la hausse de l’intensité à 65 N/s. La réduction et le lâcher restent immédiats.
+
+L’effort se coupe si le geste s’écarte de plus de 0,55 rad ou si la demande dépasse l’intensité possible de plus de 6 N en dessous de 25 N et de plus de 12 N au-delà. Pour reprendre, il faut à nouveau 80 ms sur les appuis et une demande stable à 0,08 rad et 2 N près pendant 120 ms. Ces attentes peuvent se chevaucher.
 
 Le banc de performances ouvre un essai à pas demandé sous Chromium à 1 440 × 900. Régler la variable BENCH_DIST sur une autre construction pour mesurer le même parcours antérieur. Les temps de dessin synchrones excluent la présentation GPU.
 

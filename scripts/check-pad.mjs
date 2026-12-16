@@ -3,48 +3,39 @@
 // Les deux modes peuvent appliquer des forces différentes. Ce banc ne mesure
 // pas le gain du contrôleur sur les séries de marche à effort fixé.
 import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {balanceLab} from './check-balance.mjs';
 import {SlipMeter} from './balance-slip.mjs';
 import {Physics} from '../web/dist/engine.js';
 import {BalanceMeter} from '../web/dist/balance-meter.js';
 import {PadDrive,pushVector} from '../web/dist/push-pad.js';
+import {padCases} from './pad-cases.mjs';
 
-const {values}=parseArgs({options:{direct:{type:'boolean'},series:{type:'string',default:'basic'}}});
-const assist=!values.direct;
-const cardinal=[0,90,180,270];
-const basic=[
- ...cardinal.flatMap(from=>[35,45].map(force=>({start:0,yaw:.94,from,force}))),
- ...[45,-45,90,-90,180].map(to=>({from:0,to,force:45,delay:.105})),
- ...[90,-90,180,-180].map(to=>({from:0,to,force:45,delay:1,turn:1.2,duration:4})),
- ...[90,-90,180,-180].map(to=>({from:0,to,force:35,delay:1,turn:.3,duration:3.5})),
- ...cardinal.map(from=>({from,force:15,duration:.15})),
-];
-const turns=[
- ...[.25,.6,1.05,2.3].flatMap(delay=>[25,-25,90,-90,180].map(to=>({from:0,to,force:45,delay,duration:delay+3}))),
- ...[.105,.65].flatMap(delay=>[25,-25,90,-90,180].map(a=>({from:90,to:90+a,force:35,delay,duration:delay+3}))),
- ...[90,180,270].flatMap(from=>[30,-30,180].map(a=>({from,to:from+a,force:45,delay:1,duration:4}))),
-];
-const gestures={basic,turns};
-assert(Object.hasOwn(gestures,values.series),'--series=basic|turns');
-const lab=await balanceLab();
 const tick=t=>Math.round(t*800);
 
-function run({start,force,from,to,delay,turn,duration,yaw}){
+export function measureGesture(lab,job,assist){
+ const {start,force,from,to,delay,turn,duration,yaw,initial=force,rate}=job;
  const p=new Physics(lab.mj,lab.xml);
  p.setMode('balance');
  const c=new lab.Controller(p,{assets:lab.assets}),q=new p.mj.DoubleBuffer(p.model.nq);
  const drive=new PadDrive(),d=p.data;
  const end=tick(duration),targetAt=tick(delay)+tick(turn);
- const radius=.13+.69*force/45;
+ const midTurn=targetAt===end;
  let live,slip,applied=0,onTarget=0,first=null;
+ let limited=0,requestedNs=0,deliveredNs=0,angleError=0;
  const changes=[];
  try{
   for(let i=0;i<tick(start);i++){drive.step(p);c.step()}
   for(let i=0;i<end+3200;i++){
-   const fraction=i<tick(delay)?0:turn?Math.min(1,(i-tick(delay))/tick(turn)):1;
+   // Ne livrer à la physique que la dernière position connue du geste.
+   const at=rate?Math.round(Math.floor(i*rate/800)*800/rate):i;
+   const fraction=at<tick(delay)?0:turn?Math.min(1,(at-tick(delay))/tick(turn)):1;
+   const ask=initial+(force-initial)*fraction;
+   const radius=.13+.69*ask/45;
    const a=(from+(to-from)*fraction)*Math.PI/180;
    const target=i<end?pushVector(radius*Math.cos(a),radius*Math.sin(a),yaw):null;
+   if(target)requestedNs+=ask*p.dt;
    drive.set(target,assist);
    const previous=p.push;
    p.push=drive.step(p);
@@ -59,7 +50,12 @@ function run({start,force,from,to,delay,turn,duration,yaw}){
     applied++;
     const gap=Math.hypot(...p.push.force.map((x,k)=>x-target[k]));
     assert(assist||gap===0);
-    assert(Math.abs(Math.hypot(...p.push.force)-force)<1e-10);
+    const [x,y]=p.push.force,n=Math.hypot(x,y);
+    assert(n<=ask+1e-10,'Intensité supérieure à la demande');
+    if(initial===force||!assist)assert(Math.abs(n-ask)<1e-10);
+    if(ask-n>1e-8)limited++;
+    deliveredNs+=n*p.dt;
+    angleError=Math.abs(Math.atan2(x*target[1]-y*target[0],x*target[0]+y*target[1]));
     if(i>=targetAt&&gap<1e-10)onTarget++;
    }
    const expected=p.push?.force??[0,0,0],n=p.steps,t=d.time;
@@ -85,19 +81,32 @@ function run({start,force,from,to,delay,turn,duration,yaw}){
   assert(Math.abs(m.release-(start+duration))<1e-8);
   // Exiger la direction finale pendant au moins 100 ms. Rester immobile
   // sans jamais répondre au geste ne constitue pas un succès.
-  const ok=m.stop&&onTarget>=tick(.1)&&!c.falls&&!c.rises&&!s.solver.unavailable;
-  return {ok,applied,onTarget,changes,measurement:m,solver:s.solver,falls:c.falls,rises:c.rises};
+  // Quand le lâcher intervient en plein virage, exiger la poussée sans
+  // interruption et moins de 0,1 rad d’écart sur la dernière direction.
+  const reached=midTurn?applied===end&&angleError<.1:onTarget>=tick(.1);
+  const ok=m.stop&&reached&&!c.falls&&!c.rises&&!s.solver.unavailable;
+  return {ok,applied,onTarget,limited,requestedNs,deliveredNs,angleError,changes,measurement:m,
+   solver:s.solver,falls:c.falls,rises:c.rises};
  }finally{q.delete();c.dispose();p.dispose()}
 }
 
-const trials=gestures[values.series];
-let passed=0,falls=0;
-for(const sample of trials){
- const job={start:2,yaw:0,delay:0,turn:0,duration:3,to:sample.from,...sample};
- const result=run(job);
- if(result.ok)passed++;
- if(result.measurement.fall)falls++;
- console.log(JSON.stringify({assist,job,...result}));
+if(fileURLToPath(import.meta.url)===process.argv[1]){
+ const {values}=parseArgs({options:{
+  direct:{type:'boolean'},series:{type:'string',default:'basic'},list:{type:'boolean'}
+ }});
+ const assist=!values.direct,trials=padCases(values.series);
+ if(values.list){
+  for(const job of trials)console.log(JSON.stringify(job));
+ }else{
+  const lab=await balanceLab();
+  let passed=0,falls=0;
+  for(const job of trials){
+   const result=measureGesture(lab,job,assist);
+   if(result.ok)passed++;
+   if(result.measurement.fall)falls++;
+   console.log(JSON.stringify({assist,job,...result}));
+  }
+  console.error(JSON.stringify({assist,series:values.series,trials:trials.length,passed,falls}));
+  if(passed!==trials.length)process.exitCode=1;
+ }
 }
-console.error(JSON.stringify({assist,series:values.series,trials:trials.length,passed,falls}));
-if(passed!==trials.length)process.exitCode=1;

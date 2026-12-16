@@ -21,7 +21,9 @@ function centered(d){
  const c=d.subtree_com,x=d.xpos;
  const dx=c[3]-(x[3*7]+x[3*10])*.5;
  const dy=c[4]-(x[3*7+1]+x[3*10+1])*.5;
- return Math.hypot(dx,dy)<.025;
+ // Au milieu d’un grand écart, la jambe suivante ne peut pas toujours
+ // s’ouvrir davantage. Laisser le rapprochement se terminer.
+ return Math.hypot(dx,dy)<.025&&Math.hypot(x[30]-x[21],x[31]-x[22])<.26;
 }
 
 export class PadDrive {
@@ -44,29 +46,35 @@ export class PadDrive {
   if(!this.active||this.assist&&this.heading==null){
    const loads=p.reactions.normalLoads;
    const planted=!p.push&&!p.grab&&!p.fallen&&loads[7]>30&&loads[10]>30&&d.xpos[8]>1.4
-    &&Math.hypot(...d.subtree_linvel.subarray(3,6))<.03&&centered(d);
+    &&Math.hypot(...d.subtree_linvel.subarray(3,6))<.02&&centered(d);
    this.stable=planted?this.stable+dt:0;
    if(!this.active)return null;
   }
   let force=this.target;
   if(this.assist){
-   const goal=Math.atan2(force[1],force[0]);
+   const goal=Math.atan2(force[1],force[0]),level=Math.hypot(...force);
    if(this.heading==null){
     // Tolérer le tremblement d'un doigt qui s'immobilise.
     if(this.turn){
-     if(Math.abs(angle(goal,this.turn.goal))>.08)this.turn={goal,time:0};
+     if(Math.abs(angle(goal,this.turn.goal))>.08||Math.abs(level-this.turn.level)>2)
+      this.turn={goal,level,time:0};
      this.turn.time+=dt;
     }
     if(this.stable<.08||this.turn&&this.turn.time<.12)return null;
     this.turn=null;
     this.heading=goal;
+    this.level=level;
    }
    const change=angle(goal,this.heading),step=1.4*dt;
-   if(Math.abs(change)>.55){
+   // Un petit pas déjà engagé laisse peu de marge pour augmenter la
+   // poussée. Limiter la montée seule, jamais la réduction ni le lâcher.
+   this.level=Math.min(level,this.level+65*dt);
+   if(Math.abs(change)>.55||level-this.level>(this.level<25?6:12)){
     this.heading=null;
-    this.turn={goal,time:0};
+    this.turn={goal,level,time:0};
     return null;
    }
+   if(level>this.level)force=force.map(x=>x*this.level/level);
    if(Math.abs(change)>step){
     this.heading+=Math.sign(change)*step;
     const n=Math.hypot(...force);
