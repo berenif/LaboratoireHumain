@@ -48,6 +48,12 @@ Le [banc](../../scripts/check-balance.mjs) suit les pieds à 800 Hz dès le déb
 
 **Exemple à 24°.** Sous 45 N pendant 20 s, le mannequin marche puis retrouve le calme. Avec `b9745a2`, le dernier décollage intervient 2,029 s après la coupure. La ligne donne donc `walking.continuous=true`, `steady=true` et `stop.ok=false`. Avec le [freinage intermédiaire `2942724`](../status.md#contrôle-du-freinage), le dernier décollage intervient à 0,933 s et les trois champs sont vrais. Dans le [test à deux angles](../reproduction.md#vérifier-le-freinage-à-deux-angles), lire `stop.lastLift` en secondes par rapport à la coupure. Une valeur négative situe le dernier décollage avant celle-ci. La valeur `null` indique qu’aucun pas n’a été mesuré.
 
+### Course sous traction libre
+
+En course, les deux semelles peuvent quitter le sol ensemble. Pour une traction libre continue, le [compteur de l’atelier](../../web/mujoco/balance-meter.js) accepte aussi un appui opposé au-dessus de 30 N pendant au moins 50 ms consécutives au cours de la séparation. Les critères de garde, de déplacement et de reprise de charge restent les mêmes. Les essais guidés et le disque gardent la règle d’appui continu.
+
+Le bilan indique la vitesse horizontale maximale du centre de masse et le nombre de suspensions pendant la prise. Après le premier appui, il faut que les deux semelles soient dégagées et les deux charges sous 1 N pendant au moins 20 ms. La mention **Course** décrit la phase demandée par la commande. Le [test de course](../../tests/pull-gait.test.mjs) mesure aussi la vitesse moyenne dans la direction du geste et vérifie l’alternance des pieds.
+
 ### Mouvement du corps au repos et en marche
 
 Pour la [station et la marche coordonnées](../status.md#station-et-marche-coordonnées), mesurer le transfert latéral avec `cᵧ − (y₇ + y₁₀)/2` et les normales de chaque pied, après la première réception. Un transfert peut changer la jambe la plus chargée sans qu’aucun pied ne décolle.

@@ -31,7 +31,11 @@ const files=[
 ];
 
 export function fingerprints(root){
-  return Object.fromEntries(files.map(f=>[f,sha(read(join(root,f)))]));
+  // Les constructions antérieures à la course ne chargent pas ce module
+  // du contrôleur. Vérifier le manifeste propre à chaque construction.
+  const balance=read(join(root,'web/dist/balance.js'),'utf8');
+  const sources=balance.includes('./pull-gait.js')?[...files,'web/dist/pull-gait.js']:files;
+  return Object.fromEntries(sources.map(f=>[f,sha(read(join(root,f)))]));
 }
 
 function pinned(root,build){
@@ -42,7 +46,7 @@ function pinned(root,build){
     assert(digest&&file,'Ligne SHA-256 illisible');
     return [file,digest];
   });
-  assert.equal(entries.length,files.length);
+  assert.equal(entries.length,Object.keys(hashes).length);
   assert.deepEqual(hashes,Object.fromEntries(entries),'Construction différente du relevé de '+root);
   return hashes;
 }

@@ -9,6 +9,42 @@ import {SlipMeter} from './balance-slip.mjs';
 
 const near=(x,y,tolerance=1e-8)=>assert(Math.abs(x-y)<tolerance,x+' au lieu de '+y);
 
+async function checkPull(page,cdp,state,wait){
+ await page.click('#stance');
+ await page.waitForFunction(()=>window.__lhMujoco.state.paused&&window.__lhMujoco.state.time>1);
+ const initial=await state();
+ const box=await page.locator('#simulation').boundingBox();
+ const hand=initial.screen.find(g=>g.body===13);
+ const x=box.x+hand.x,y=box.y+hand.y;
+ assert(x+hand.scale*.53<box.x+box.width);
+ const touch=(type,px)=>cdp.send('Input.dispatchTouchEvent',{
+  type,touchPoints:type==='touchEnd'?[]:[{x:px,y,id:2}],
+ });
+ const move=distance=>cdp?touch('touchMove',x+hand.scale*distance):page.mouse.move(x+hand.scale*distance,y);
+ if(cdp)await touch('touchStart',x);
+ else{await move(0);await page.mouse.down()}
+ await move(.14);
+ await wait(initial.time+3);
+ const walk=await state();
+ assert.equal(walk.grab?.body,13);
+ assert.equal(walk.recovery.phase,'Marche');
+ assert.equal(walk.measurement.pull.flights,0);
+ await move(.53);
+ await wait(walk.time+3);
+ const run=await state();
+ assert.equal(run.recovery.phase,'Course');
+ assert(run.measurement.pull.flights>=3&&run.measurement.steps>walk.measurement.steps);
+ assert(Math.hypot(...run.recovery.velocity.slice(0,2))>1);
+ assert.match(await page.textContent('#progress'),/Course.*m\/s/);
+ if(cdp)await touch('touchEnd');
+ else await page.mouse.up();
+ await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.complete);
+ const rest=await state();
+ assert(!rest.grab&&!rest.failed&&rest.recovery.falls===0&&rest.measurement.calm>=1);
+ assert.equal(rest.resets,initial.resets);
+ await page.click('#reset');
+}
+
 // Le sol et le mannequin traversent l'arrière-plan pendant une rotation.
 // Pour ces libellés sombres, vérifier le cas d'un fond entièrement noir.
 async function checkSceneContrast(page){
@@ -649,7 +685,6 @@ try{
    await wait(settled.time+.15);
    await finger('touchCancel');
    assert.equal(await pad.getAttribute('aria-pressed'),'false');
-   await cdp.detach();
   }else{
    const before=await state();
    await pad.focus();
@@ -706,6 +741,8 @@ try{
    await page.focus('#simulation');
   }
   console.log(touch?'Tactile':'Souris et clavier',turned.recovery.stepsTaken,'pas en marche, arrêt debout');
+  await checkPull(page,cdp,state,wait);
+  if(cdp)await cdp.detach();
   await guided(page,touch,state,wait);
   if(!touch){
    const gesture={format:'laboratoire-humain/disque-v1',hz:800,ticks:2400,commands:[[0,35,0],[800,0,35]]};

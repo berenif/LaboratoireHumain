@@ -38,6 +38,10 @@ main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) var(--inspect
 body.immersive main{grid-template-columns:minmax(0,1fr) 0}
 body.immersive aside{display:none}
 #scene{grid-area:scene;min-width:0;position:relative;overflow:hidden;isolation:isolate;background:#edf1f6;container-type:size}
+/* Pendant la prise, dégager la trajectoire de la main et des pieds. */
+@container (max-width:599px){
+ #scene.pulling :is(#tools,#zoom,#push-pad){visibility:hidden}
+}
 #simulation,#overlay,#loading{position:absolute;inset:0;width:100%;height:100%;display:block}
 #simulation{touch-action:none;outline-offset:-4px;cursor:grab}
 #overlay,#pick-label,#hint,#loads,#corner{pointer-events:none}

@@ -127,6 +127,8 @@ Pour contrôler un rapport existant, remplacer la redirection par `--check="$dat
 
 Dans la campagne sur Linux, les deux constructions partagent les mêmes dépendances installées. Les 26 fichiers comparés comprennent le verrou npm, le banc, le modèle, les ressources et le moteur. Seules les empreintes de `web/dist/balance.js` et `web/dist/balance-dynamics.js` changent. Le lecteur vérifie aussi l’identité des 24 entrées de développement avec les lignes homologues de chaque grille.
 
+Les constructions qui importent la commande de course incluent aussi `web/dist/pull-gait.js` dans le relevé des empreintes. Les rapports historiques gardent leurs 26 fichiers.
+
 Pour **contrôler les enregistrements livrés** sans refaire les simulations, extraire [l’archive de mesures](evidence/README.md#campagne-de-marche-sous-linux) à côté du projet. Préparer les deux constructions comme ci-dessus. Les commandes suivantes partent du dépôt et utilisent le dossier extrait sans y écrire.
 
 ```sh

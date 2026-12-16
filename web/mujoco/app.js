@@ -4,6 +4,7 @@ import {Recovery} from './recovery.js';
 import {AdaptiveRecovery} from './r28.js';
 import {Decision} from './r29.js';
 import {Balance} from './balance.js';
+import {PullDrive} from './pull-gait.js';
 import {BalanceMeter} from './balance-meter.js';
 import {WalkTrial,PadGesture,GestureTrial,orientStart} from './walk-trial.js';
 import {setupWalk,showResult,showReport} from './walk-ui.js';
@@ -55,7 +56,7 @@ const pointer=attachPointer(canvas,stage,{
  grab(id,local){
   const p=physics.worldPoint(id,local);
   physics.beginGrab(id,p);
-  heldDrag=mode==='omni'?{origin:p,point:p,target:p,height:physics.data.subtree_com[5],drop:0}:null;
+  heldDrag=mode==='omni'?new PullDrive(physics,p):null;
   return p;
  },
  move(p,moved){
@@ -66,27 +67,6 @@ const pointer=attachPointer(canvas,stage,{
  },
  release(){heldDrag=null;if(physics&&!trial&&!pull)physics.release()}
 });
-
-// Limiter la vitesse horizontale de la cible du ressort. Une fois la prise
-// tirée de 8 cm, le vecteur du geste pilote sa course au-delà de l'écran.
-function continueDrag(){
- const drag=heldDrag;
- if(!drag||!physics.grab||physics.fallen)return;
- const [x,y,z]=drag.point.map((v,k)=>v-drag.origin[k]);
- const distance=Math.hypot(x,y);
- const step=.18*physics.dt;
- if(distance>=.08&&distance>=Math.abs(z)){
-  drag.continuous=true;
-  drag.target=add(drag.target,mul([x,y,0],step/distance));
- }else if(!drag.continuous){
-  const dx=drag.point[0]-drag.target[0],dy=drag.point[1]-drag.target[1];
-  drag.target=add(drag.target,mul([dx,dy,0],step/Math.max(step,Math.hypot(dx,dy))));
- }
- // Le modèle démarre au-dessus du sol. Une traction horizontale commencée
- // en vol accompagne cette descente sans suspendre la main à sa hauteur initiale.
- if(physics.data.time<.45)drag.drop=physics.data.subtree_com[5]-drag.height;
- physics.moveGrab([drag.target[0],drag.target[1],drag.point[2]+drag.drop]);
-}
 
 function resetStats(){
  stats={frames:0,wall:0,steps:0,cost:0,sim:0};last=performance.now();acc=0;
@@ -554,7 +534,7 @@ async function advanceGetup(){
  }finally{busy=false}
 }
 const notes={
- omni:'Glissez le disque bleu ou tirez une main. Relâchez pour freiner.',
+ omni:'Glissez le disque bleu ou tirez une main. Tirez plus loin pour courir. Relâchez pour freiner.',
  r29:'Le mannequin tente de garder l’équilibre et peut décider de faire un pas.',
  'r29-step':'Le contrôleur prépare un pas sous traction. Le pied reste libre de prendre ou de perdre appui.',
  r30:'Expérimental. La posture s’adapte à la traction de la main. Le pied peut finir son pas après le lâcher.',
@@ -570,6 +550,7 @@ function refresh(){
  document.body.classList.toggle('running',active);
  document.body.classList.toggle('replay',review);
  $('scene').classList.toggle('feet',stage.feet);
+ $('scene').classList.toggle('pulling',!!(dragging()&&f.measurement?.pull));
  const status=failed?'Arrêt sur erreur':busy?'Chargement…':review?'Relecture':finished?'Essai terminé':paused?'En pause':'En cours';
  put('status',status);
  put('session',getup||trial||rec.walk||finished?rec.title:mode==='omni'?'Équilibre 360°':'Manipulation libre');
@@ -588,6 +569,8 @@ function refresh(){
  if(review&&f.measurement?.waiting)detail='Reprise d’appui · 0 N';
  if(game)detail=detail.replace(' · appui ',' · appui visé ');
  else if((!f.t&&mode==='r28')||detail.includes(' · appui '))detail+=' · consigne';
+ if(f.measurement?.pull&&!f.measurement.complete&&!f.fallen)
+  detail+=' · '+dec(Math.hypot(f.velocity[0],f.velocity[1]),2)+' m/s';
  if(f.force>.01)detail+=' · '+dec(f.force,1)+' N';
  if(f.forecast!=null&&(!game||!mobile()))detail+=' · Marge à +100 ms estimée à '+dec(1000*f.forecast)+' mm';
  if(mobile()&&!review&&getup?.done&&getup.summary().observedHold&&!getup.continuation)detail='Suite SLOW dans Simulation';
@@ -657,7 +640,7 @@ function refresh(){
   put('left-load',load(f.left));put('right-load',load(f.right));put('support',f.support);
   $('balance-bar').parentElement.style.visibility=f.left+f.right>0?'visible':'hidden';
   $('balance-bar').style.width=100*f.left/(f.left+f.right||1)+'%';
- }else put('hint-text',review?'Relecture de la pose initiale':dragging()&&paused?'Cible du ressort · aucune intégration':mode==='omni'?'Glissez le disque bleu ou tirez une main':mobile()?'Démarrez pour poser les pieds':'Glissez un membre ou démarrez pour poser les pieds');
+ }else put('hint-text',review?'Relecture de la pose initiale':dragging()&&paused?'Cible du ressort · aucune intégration':mode==='omni'?'Tirez une main plus loin pour courir':mobile()?'Démarrez pour poser les pieds':'Glissez un membre ou démarrez pour poser les pieds');
  const id=pointer.hover||pointer.selected;
  $('pick-label').hidden=!id;
  if(id)put('pick-label',bodies[id]+(dragging()?' · '+dec(physics.lastForce,1)+' N':''));
@@ -727,7 +710,7 @@ async function tick(now){
      if(game)game.prepare(physics);
      if(trial)driveSpring(trial);
      if(pull)driveSpring(pull);
-     if(heldDrag)continueDrag();
+     heldDrag?.step(physics);
      const final=rec.walk?rec.walk.prepare(physics,drive):trial&&physics.steps-trial.start===(game?game.stop:12800)-1;
      if(mode==='omni'){
       const push=drive.step(physics);
