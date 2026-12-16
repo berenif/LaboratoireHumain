@@ -23,6 +23,7 @@ async function readCSV(page,press){
 
 async function gestureFile(page,state,ticks){
  await page.click('#export');
+ assert.match(await page.textContent('#export-gesture-note'),/Marche et arrêt → Geste du disque/);
  const [file]=await Promise.all([page.waitForEvent('download'),page.click('#export-gesture')]);
  assert(file.suggestedFilename().endsWith('.geste.json'));
  let text='';
@@ -79,6 +80,46 @@ async function gestureFile(page,state,ticks){
  assert.equal((await state()).resets,initial.resets);
 }
 
+async function checkReleaseLayout(page,state){
+ const original=page.viewportSize();
+ await page.click('#pause');
+ const paused=await state();
+ assert(paused.paused);
+ for(const [width,height] of [[320,320],[320,568],[390,844],[667,375],[480,300],[768,551],[1280,800]]){
+  await page.setViewportSize({width,height});
+  await page.waitForFunction(()=>{
+   const c=document.querySelector('#simulation');
+   return c.width===c.clientWidth&&c.height===c.clientHeight;
+  });
+  const problems=await page.evaluate(()=>{
+   const issues=[];
+   const boxes=[...document.querySelectorAll('#push-pad,#release-walk,#loads,#zoom,#tools')].
+    filter(el=>el.getClientRects().length).map(el=>[el.id,el.getBoundingClientRect()]);
+   for(const [i,[id,a]] of boxes.entries()){
+    for(const [other,b] of boxes.slice(i+1)){
+     if(a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)issues.push(id+' / '+other);
+    }
+   }
+   const button=document.querySelector('#release-walk');
+   const r=button.getBoundingClientRect();
+   if(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')!==button)issues.push('Lâcher');
+   if(innerHeight>=551){
+    const {screen,geometries}=window.__lhMujoco.state;
+    const limit=document.querySelector('#loads').getBoundingClientRect().top-
+     document.querySelector('#simulation').getBoundingClientRect().top;
+    for(const [i,p] of screen.entries()){
+     if((p.body===7||p.body===10)&&p.y+p.scale*geometries[i].radius>limit)issues.push('Pied '+p.body);
+    }
+   }
+   return issues;
+  });
+  assert.deepEqual(problems,[],width+' × '+height+' · '+problems.join(', '));
+ }
+ await page.setViewportSize(original);
+ assert.equal((await state()).steps,paused.steps);
+ await page.click('#pause');
+}
+
 async function retryGesture(page,state,previous){
  const ticks=Math.round((previous.release-previous.start)*800);
  await gestureFile(page,state,ticks);
@@ -119,6 +160,7 @@ async function retryGesture(page,state,previous){
   assert(await page.isDisabled('#pad'));
   assert(await page.isVisible('#release-walk'));
   assert(!await page.isVisible('#pad-assist'));
+  if(!direct)await checkReleaseLayout(page,state);
   await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.complete);
   const end=await state(),m=end.measurement;
   assert(end.paused&&!end.replay&&!end.failed);
@@ -223,11 +265,15 @@ async function guided(page,touch,state,wait){
   await page.waitForFunction(()=>document.querySelector('#plot').getAttribute('aria-label')?.includes('Du talon à la pointe'));
   await press('[data-tab=setup]');
  }
- await press('#balance-result');
+ assert.match(await page.textContent('#balance-announcement'),/Appuyez sur B/);
+ if(touch)await press('#balance-result');
+ else await page.keyboard.press('b');
+ await page.waitForSelector('#balance-report:visible');
  assert(!await page.isVisible('#review-gesture'));
  assert(!await page.isVisible('#retry-gesture'));
  assert.match(await page.textContent('#measures'),/Pic de glissement/);
  await press('#criteria summary');
+ assert.equal(await page.locator('#criteria-list h2').count(),2);
  assert.equal(await page.locator('#criteria li').count(),13);
  assert.equal(!!await page.locator('#criteria li[data-failed]').count(),!m.walk);
  assert.match(await page.textContent('#solver-note'),/800 Hz/);
@@ -273,7 +319,8 @@ async function guided(page,touch,state,wait){
  await scrub.press('End');
  await page.waitForSelector('#step:disabled');
  await checkCloseUp(await state(),m.peakFoot);
- await press('#balance-result');
+ if(touch)await press('#balance-result');
+ else await scrub.press('b');
  await press('#feet-report summary');
  assert.equal(await page.locator('#foot-measures tr').count(),6);
  const foot=17-m.peakFoot;
@@ -394,6 +441,17 @@ try{
    await page.goto(url+(touch?'':'#marche=15/0/500/800'));
    await page.waitForSelector('#pad:enabled');
    assert(await page.isHidden('#walk-setup'));
+   if(!touch){
+    const azerty=(key,code)=>page.evaluate(([key,code])=>document.body.dispatchEvent(
+     new KeyboardEvent('keydown',{key,code,bubbles:true,cancelable:true})),[key,code]);
+    await azerty(',','KeyM');
+    assert(await page.isHidden('#walk-setup'));
+    await azerty('m','Semicolon');
+    assert(await page.isVisible('#walk-setup'));
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('b');
+    assert(await page.isHidden('#balance-report'));
+   }
    await page.selectOption('#view','side');
    const origin=await state();
    if(touch)await page.tap('#stance');

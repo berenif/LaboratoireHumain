@@ -255,8 +255,8 @@ function drawRig(rig,stage,frame,{raw,hover,selected}){
   if(target.width!==bw||target.height!==bh)renderer.setSize(bw,bh,false);
   camera.position.fromArray(eye);
   camera.lookAt(...center);
-  camera.fov=Math.atan(h/(2*focal))*360/Math.PI;
-  camera.setViewOffset(w,h,minX,minY,bw/scale,bh/scale);
+  camera.fov=Math.atan(stage.viewHeight/(2*focal))*360/Math.PI;
+  camera.setViewOffset(w,stage.viewHeight,minX,minY,bw/scale,bh/scale);
   for(let i=1;i<=16;i++){
     const m=segments[i-1],k=9*i,t=3*i;
     m.geometry=raw?(m.userData.raw??=collision(frame,i)):m.userData.shell;
@@ -336,7 +336,7 @@ function backdrop(stage,grid){
   }
   ctx.globalAlpha=1;
   // Haze at grazing angles makes the horizon disappear into the wall.
-  const horizon=h*.5-stage.focal*Math.tan(stage.pitch);
+  const horizon=stage.viewHeight*.5-stage.focal*Math.tan(stage.pitch);
   if(horizon+h*.65>0){
     const haze=ctx.createLinearGradient(0,horizon,0,horizon+h*.65);
     haze.addColorStop(0,'#f1f5fa');
@@ -467,7 +467,7 @@ export class Stage {
     const depth=5-(this.back[0]*x+this.back[1]*y+this.back[2]*z);
     const scale=this.focal/Math.max(.2,depth);
     return {x:this.w*.5+scale*(this.u[0]*x+this.u[1]*y),
-      y:this.h*.5-scale*(this.v[0]*x+this.v[1]*y+this.v[2]*z),depth,scale};
+      y:this.viewHeight*.5-scale*(this.v[0]*x+this.v[1]*y+this.v[2]*z),depth,scale};
   }
   render(frame,options={}){
     const {canvas,ctx}=this;
@@ -491,12 +491,19 @@ export class Stage {
     const follow=drift>.25?1-.25/drift:0;
     const feet=this.feet&&(options.framing??footFraming([frame]));
     const center=feet?feet.center:[.055+follow*cx,follow*cy,.837-.67*Math.max(0,.68-cz)];
-    let focal=feet?5*Math.min(h/.58,w/.80):5*Math.min(h/2.245,w/1.26);
+    // Fit the lower edge of the body above the load display. Reuse the
+    // natural margin on tall screens and keep one projection for picking,
+    // the floor, the contact markers and both body renderers.
+    const halfHeight=feet ? .32 : .435;
+    const viewHeight=clamp((h-(options.bottomSpace||0))/(.5+halfHeight),h*.8,h);
+    if(viewHeight!==this.viewHeight)this.background=null;
+    this.viewHeight=viewHeight;
+    let focal=feet?5*Math.min(viewHeight/.58,w/.80):5*Math.min(viewHeight/2.245,w/1.26);
     const du=dot(center,this.u),dv=dot(center,this.v),depth=5+dot(center,this.back);
     for(const g of feet?feet.soles:frame.geometries)for(const p of [g.a,g.b]){
       const d=depth-dot(p,this.back);
       focal=Math.min(focal,(feet ? .37 : .425)*w*d/(Math.abs(dot(p,this.u)-du)+g.radius),
-        (feet ? .32 : .435)*h*d/(Math.abs(dot(p,this.v)-dv)+g.radius));
+        halfHeight*viewHeight*d/(Math.abs(dot(p,this.v)-dv)+g.radius));
     }
     this.center=center.map((v,i)=>v+this.shift[i]);
     this.eye=this.center.map((v,i)=>v+5*this.back[i]);

@@ -117,6 +117,10 @@ export function showResult(current,clip,replay){
  const m=clip?.measurement??current;
  const button=$('balance-result');
  button.hidden=!m;
+ // Annoncer le verdict une fois, sans lire à voix haute chaque pas ni
+ // modifier le focus pendant une manipulation ou une relecture.
+ put('balance-announcement',m?.complete&&replay===null?
+  headline(m)+'. '+m.steps+' pas. Pic de glissement de '+dec(m.peak,2)+' mm. Appuyez sur B pour le bilan.':'');
  if(!m)return;
  const title=clip?.gesture?'Geste du disque':clip?clip.foot?'Pic · pied '+footName(clip.foot):'Lâcher au ralenti':headline(m);
  const peak=clip?.foot?m.feet[clip.foot].peak:m.peak;
@@ -145,7 +149,7 @@ function showCriteria(m){
  const {walk,stop}=balanceCriteria(m);
  let missed=0;
  const group=(name,rows)=>{
-  const title=document.createElement('h3'),ul=document.createElement('ul');
+  const title=document.createElement('h2'),ul=document.createElement('ul');
   title.textContent=name;
   list.append(title,ul);
   for(const [ok,label,value] of rows){

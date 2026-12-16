@@ -11,7 +11,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><img src="mark.svg" width="36" height="36" alt=""><span>Laboratoire Humain</span></div>
+  <h1 class="brand"><img src="mark.svg" width="36" height="36" alt=""><span>Laboratoire Humain</span></h1>
   <nav aria-label="Outils du laboratoire">
     <button id="walk" aria-label="Marche et arrêt" aria-keyshortcuts="M" title="Marche et arrêt (M)" disabled><i data-i="footprints"></i><span>Marche et arrêt</span></button>
     <button id="scenarios" data-open="library" aria-label="Scénarios" title="Bibliothèque de scénarios (S)"><i data-i="blocks"></i><span>Scénarios</span></button>
@@ -40,7 +40,7 @@
    <button id="stance" hidden title="Laisser le mannequin prendre appui puis faire une pause à 2 s" aria-label="Poser les pieds et mettre en pause à deux secondes">
     <i data-i="footprints"></i>Poser les pieds<small>2 s</small>
    </button>
-   <button id="balance-result" hidden aria-haspopup="dialog" title="Voir le bilan de l’effort">
+   <button id="balance-result" hidden aria-haspopup="dialog" aria-keyshortcuts="B" title="Voir le bilan de l’effort (B)">
     <i data-i="footprints"></i><span><strong id="balance-state"></strong><small id="balance-score"></small></span><i data-i="chevron-right"></i>
    </button>
  </div>
@@ -79,9 +79,11 @@
  <div id="loads" hidden><span>G <strong id="left-load"></strong></span><div><b id="balance-bar"></b></div><span>D <strong id="right-load"></strong></span><span id="support"></span></div>
  <div id="pick-label" hidden></div>
  <div id="loading" role="status"><img src="mark.svg" alt="" width="42" height="42">Initialisation de MuJoCo…</div>
+ <div id="balance-announcement" role="status" aria-atomic="true"></div>
  <div id="error" role="alert" hidden></div>
 </section>
 <aside aria-label="Inspecteur">
+ <h1 id="panel-title">Simulation et analyse</h1>
  <div class="tabs">
   <button aria-pressed="true" data-tab="setup"><i data-i="sliders-horizontal"></i>Simulation</button>
   <button aria-pressed="false" data-tab="analysis"><i data-i="chart-no-axes-combined"></i>Analyse</button>
@@ -388,16 +390,17 @@
  <button class="outline" id="png"><i data-i="camera"></i>Vue actuelle · PNG</button>
  <button class="primary" id="csv"><i data-i="table-2"></i>Mesures et poses · CSV</button>
  <button class="outline" id="export-gesture" hidden><i data-i="move"></i>Dernier geste du disque · JSON</button>
- <p id="export-gesture-note" hidden>Le JSON conserve la demande du disque à 800 Hz. Rouvrez-le dans <b>Marche et arrêt</b>, sous <b>Réglages précis</b>.</p>
+ <p id="export-gesture-note" hidden>Le JSON conserve la demande du disque à 800 Hz. Rouvrez-le dans <b>Marche et arrêt → Geste du disque</b>.</p>
  <p>Le CSV contient les images échantillonnées de la simulation courante. Une relecture ne relance aucun calcul physique.</p>
 </dialog>
 <dialog id="guide"><h1>Prendre en main le laboratoire</h1>
- <p>Glissez le disque bleu pour pousser le torse. Changez de direction sans le lâcher. Relâchez pour freiner. Au clavier, sélectionnez le disque avec Tab puis maintenez les flèches.</p>
- <p>Le mannequin part au-dessus du sol. Démarrez pour observer la première prise de charge. Glisser un membre lance la traction. À l’arrêt, maintenez Ctrl pendant le geste pour examiner la cible sans démarrer. Pour interrompre la prise, relâchez-le ou appuyez sur Échap.</p>
+ <p>Choisissez <b>Poser les pieds</b> pour partir au repos. Glissez le disque bleu pour pousser le torse. Tournez doucement pour changer de cap. Relâchez pour freiner. Au clavier, sélectionnez le disque avec Tab puis maintenez les flèches.</p>
+ <p>Le disque peut suspendre la poussée pendant un virage brusque. Dans <b>Marche et arrêt → Geste du disque</b>, essayez <b>Quart de tour</b> avec aide. Ouvrez le bilan puis <b>Refaire le geste</b> pour essayer sans aide et comparer la poussée reçue.</p>
+ <p>Glissez un membre pour le tirer. En pause, maintenez Ctrl pendant le geste pour examiner la cible sans démarrer. Relâchez le membre ou appuyez sur Échap pour interrompre la prise.</p>
  <p>Glissez le fond pour tourner, utilisez Maj et glissez pour déplacer la vue, ou pincez à deux doigts pour zoomer et déplacer.</p>
- <p>Dans <b>Marche et arrêt</b> (M), choisissez la direction, la force et la durée. Après le lâcher (Échap), le bilan suit le retour au calme pendant 4 s. Touchez le compteur de pas pour lire les mesures ou revoir au ralenti le lâcher et le pic de glissement. Le pied concerné passe en orange pendant la demi-seconde mesurée.</p>
- <p>Pour comparer deux stratégies, lancez un scénario R29, réinitialisez et lancez l’autre. Dans Analyse, choisissez « Comparer deux essais ». Les courbes se superposent en secondes simulées. En relecture, le contour rose montre la prise précédente.</p>
- <dl><dt>Marche et arrêt</dt><dd>M</dd><dt>Défi ou lâcher en jeu</dt><dd>D</dd><dt>Lecture ou pause</dt><dd>Espace</dd><dt>Image suivante</dt><dd>.</dd><dt>Réinitialiser</dt><dd>R</dd><dt>Scénarios</dt><dd>S</dd><dt>Analyse</dt><dd>A</dd><dt>Couches</dt><dd>L</dd><dt>Capsules physiques</dt><dd>G</dd><dt>Masquer l’inspecteur</dt><dd>F</dd><dt>Déplacer le cadre</dt><dd>Maj + flèches</dd><dt>Tourner</dt><dd>Flèches</dd><dt>Zoom</dt><dd>+ / −</dd><dt>Recentrer</dt><dd>0</dd></dl>
+ <p>Dans <b>Marche et arrêt</b> (M), choisissez la direction, la force et la durée. Après le lâcher (Échap), l’atelier suit le retour au calme pendant 4 s. Touchez le compteur de pas ou appuyez sur <b>B</b> pour lire le bilan et revoir le lâcher ou le pic de glissement. Le pied concerné passe en orange pendant la demi-seconde mesurée.</p>
+ <p>Pour comparer deux stratégies, lancez un scénario R29, réinitialisez et lancez l’autre. Dans Analyse, choisissez « Comparer à l’essai précédent ». Les courbes se superposent en secondes simulées. En relecture, le contour rose montre la prise précédente.</p>
+ <dl><dt>Marche et arrêt</dt><dd>M</dd><dt>Bilan de l’effort</dt><dd>B</dd><dt>Défi ou lâcher en jeu</dt><dd>D</dd><dt>Lecture ou pause</dt><dd>Espace</dd><dt>Image suivante</dt><dd>.</dd><dt>Réinitialiser</dt><dd>R</dd><dt>Scénarios</dt><dd>S</dd><dt>Analyse</dt><dd>A</dd><dt>Couches</dt><dd>L</dd><dt>Capsules physiques</dt><dd>G</dd><dt>Masquer l’inspecteur</dt><dd>F</dd><dt>Déplacer le cadre</dt><dd>Maj + flèches</dd><dt>Tourner</dt><dd>Flèches</dd><dt>Zoom</dt><dd>+ / −</dd><dt>Recentrer</dt><dd>0</dd></dl>
  <p>Les charges résolues d’au moins 3 N déterminent l’étiquette d’appui. La phase décrit la commande. Les prévisions R29 à 100 ms et la DCM restent des estimations.</p>
  <p><a href="credits.txt" target="_blank" rel="noopener">Sources et licences</a></p>
 </dialog>

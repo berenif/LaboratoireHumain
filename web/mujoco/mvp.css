@@ -8,6 +8,8 @@ header,footer{padding:0 var(--edge);gap:18px}
 header{border-bottom:1px solid var(--line);justify-content:space-between}
 .brand{font-size:18px;letter-spacing:-.7px;font-weight:690;gap:12px}
 .brand img{width:34px;height:34px}
+#balance-announcement,#panel-title{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+body:not(.panel) #panel-title{display:none}
 nav{gap:7px}
 .separator{width:1px;height:21px;background:var(--line);margin:0 5px}
 button,input,select{font:inherit;color:inherit;min-width:0;cursor:pointer;margin:0;touch-action:manipulation}
@@ -516,7 +518,7 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 #balance-report summary{color:#2356c1;padding:13px 0}
 #criteria-summary,#gesture-time{font-size:12px;color:var(--muted);float:right;font-weight:520}
 #criteria-list{font-size:12px;line-height:1.45}
-#criteria-list h3{font-size:13px;margin:0 0 6px}
+#criteria-list h2{font-size:13px;font-weight:700;line-height:normal;letter-spacing:normal;margin:0 0 6px}
 #criteria-list ul{margin:0 0 12px;padding:0;list-style:none}
 #criteria-list li{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:7px;padding:4px 0;color:var(--muted)}
 #criteria-list b{font-weight:680;color:var(--green)}
@@ -646,4 +648,50 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  .replay #history #scrub{top:3px}
  .replay #ruler span{display:none}
  .replay #live{min-height:28px}
+}
+
+/* Pendant la reprise d'un geste, le disque affiche la demande.
+   Laisser le bouton de lâcher libre, même pendant une pause d'appui. */
+@media(min-height:551px){
+ #release-walk:not([hidden])+#push-pad{bottom:calc(var(--edge) + 54px)}
+ @container (max-height:465px){
+  #release-walk:not([hidden])+#push-pad{--size:72px}
+ }
+ @container (max-height:370px){
+  #release-walk:not([hidden])+#push-pad{--size:58px}
+ }
+ @container (max-height:406px){
+  #release-walk:not([hidden])+#push-pad>span{display:none}
+ }
+}
+@media(min-height:551px) and (max-width:650px){
+ #release-walk:has(+#push-pad:not([hidden])){bottom:var(--edge)}
+ #release-walk:not([hidden])+#push-pad:not([hidden])~#loads{left:calc(50% - 52px)}
+ @container(max-width:416px){
+  #release-walk:not([hidden])+#push-pad:not([hidden])~#loads #support{display:none}
+ }
+}
+@media(max-height:550px){
+ #release-walk:has(+#push-pad:not([hidden])){right:102px}
+}
+/* En petite fenêtre, laisser un couloir libre pour les appuis. */
+@media(max-height:550px) and (max-width:550px){
+ #scene:has(#balance-result:not([hidden])) #loads,
+ #scene:has(#push-pad:not([hidden])):has(#balance-result:not([hidden])) #loads{
+  left:var(--edge);right:auto;bottom:60px;padding-block:5px;
+ }
+ #scene:has(#release-walk:not([hidden])) #zoom{display:none}
+ #release-walk:has(+#push-pad:not([hidden])){right:var(--edge);bottom:94px;top:auto}
+ @container(max-height:198px){
+  #corner:has(#balance-result:not([hidden])) .state{display:none}
+  #release-walk:has(+#push-pad:not([hidden])){bottom:auto;top:51px}
+  #release-walk:not([hidden])+#push-pad{--size:min(70px,calc(100cqh - 102px));bottom:3px}
+  #pad[data-replay]{min-width:0;min-height:0}
+  .views{top:4px}
+  #corner{top:5px}
+ }
+ @container(max-height:143px){
+  #balance-result #balance-score{display:none}
+  #balance-result{min-height:30px;padding-block:4px}
+ }
 }

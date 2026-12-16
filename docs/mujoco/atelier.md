@@ -41,7 +41,7 @@ Une fin debout peut cacher un dernier pas tardif ou une chute suivie d’un rele
 1. Sélectionner les empreintes **Marche et arrêt** ou appuyer sur M. L’ouverture met la simulation en pause. Lancer l’essai réinitialise le mannequin. La prise précédente reste disponible pour la comparaison.
 2. Glisser sur la boussole ou saisir un angle. Ici, 0° pointe vers l’avant du mannequin au départ, 90° vers sa gauche et 180° vers l’arrière, quelle que soit la caméra. Choisir 35, 40 ou 45 N et une des durées proposées, 5 ou 20 s.
 3. Essayer **152°, 45 N, 5 s**. Les pieds prennent appui pendant 2 s. La poussée au torse s’arrête à 7 s. On peut la couper plus tôt avec **Lâcher** ou Échap. La pause suspend le temps simulé, y compris le délai restant. Le mannequin dispose ensuite de 4 s pour retrouver son équilibre.
-4. Toucher le compteur de pas puis ouvrir **Critères de l’essai**. Le bilan indique les valeurs et les seuils de marche et d’arrêt séparément. Un lâcher précoce peut donner un arrêt stable après trop peu de pas pour valider la marche. Une chute reste un échec même si le mannequin se relève.
+4. Toucher le compteur de pas ou appuyer sur B, puis ouvrir **Critères de l’essai**. Le bilan indique les valeurs et les seuils de marche et d’arrêt séparément. Un lâcher précoce peut donner un arrêt stable après trop peu de pas pour valider la marche. Une chute reste un échec même si le mannequin se relève.
 5. **Voir le pic** relit à 0,25× la demi-seconde où la semelle a le plus glissé. Le pied concerné passe en orange. Le compteur montre la distance déjà parcourue sous charge et le total des 400 intervalles. La caméra reste fixe par rapport au sol pendant le passage. **Revoir le lâcher** rétablit la vue précédente, commence 0,5 s avant la coupure et suit le freinage à 0,5×.
 6. La bande orange agrandit le passage choisi. **Lire** le rejoue. Glisser le curseur pour s’arrêter à un instant précis. Avec le curseur sélectionné, les flèches gauche et droite parcourent les images enregistrées. Le bouton **Avancer d’une image** fonctionne aussi en pause.
 7. La croix à droite du curseur ou Échap rétablit la prise entière à cet instant. **Au direct** revient à la simulation en pause. Ces actions rétablissent la caméra d’avant le gros plan.
@@ -90,6 +90,7 @@ Les deux scénarios préparent le mannequin pendant 10 s, puis tirent la main ga
 | Intention | Souris, clavier ou tactile |
 |---|---|
 | [Marche et arrêt](#marche-et-arrêt) | M pour choisir la marche, Échap pour couper la poussée |
+| Bilan de l’effort | B ou compteur de pas, y compris pendant le ralenti |
 | [Défi de réception](jeu.md) | Scénarios ou D pour ouvrir puis D pour lâcher la main |
 | Pousser et diriger | Glisser le disque bleu, ou maintenir les flèches sur le disque |
 | Tourner | Glisser sur le fond, flèches hors du disque ou menu des vues |

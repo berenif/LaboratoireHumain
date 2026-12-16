@@ -73,7 +73,9 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference)
   c.restore();
  }
  if(l.axes&&h>320){
-  const origin={x:w<560?38:61,y:h-(w<560?70:56)},radius=w<560?18:26;
+  // En hauteur réduite, les outils occupent déjà le bord gauche.
+  const compact=w<560||h<550,radius=compact?18:26;
+  const origin={x:h<550?100:compact?38:61,y:h-(compact?84:56)};
   c.textAlign='center';c.font='620 10px Inter,Arial';
   for(let i=0;i<3;i++){
    const k=[stage.right[i],-stage.up[i]],color=['#b94b44','#08775f','#2257c2'][i];

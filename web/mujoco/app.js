@@ -19,6 +19,7 @@ import {attachPointer,projected,bodies} from './pointer.js';
 import {$,all,put,dec,icon,setup,toast,events,analyze,timeline,tab,closePanel,pressed,mobile} from './inspector.js';
 
 const canvas=$('simulation'),stage=new Stage(canvas),getupAssets={assetBase:new URL('./getup-assets/',import.meta.url)};
+const centeredLoads=matchMedia('(min-height:551px)');
 const checkpoint=['127.0.0.1','localhost','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('continue')==='checkpoint';
 let physics,recovery,getup,trial,pull,game=null,failed=false,busy=false,paused=true,finished=false;
 let rec=new Recorder(),previous=null,compare=false,replay=null,playing=false,mode='omni';
@@ -663,7 +664,9 @@ function paintFrame(){
  const f=shown();if(!f)return;
  const grab=dragging()?{point:physics.worldPoint(physics.grab.body,physics.grab.local),target:physics.grab.target}:replay!==null||trial||pull?f.grab:null;
  const selected=grab?physics.grab?.body||f.grab?.body:pointer.selected;
- stage.render(f,{...layers,hover:pointer.hover,selected:clip?.foot??selected,framing:clip?.framing});
+ // Réserver la bande des charges dès le départ, sans recadrer au premier contact.
+ const bottomSpace=centeredLoads.matches?(innerWidth<=650?52:64):0;
+ stage.render(f,{...layers,hover:pointer.hover,selected:clip?.foot??selected,framing:clip?.framing,bottomSpace});
  const ref=compare&&replay!==null&&f.t>=previous.frames[0].t&&f.t<=previous.frames.at(-1).t+1e-9?previous.at(f.t):null;
  paintOverlay($('overlay'),stage,f,layers,rec.frames,grab,allowed()&&!layers.raw&&(!f.t||!!pointer.hover),ref);
  refresh();dirty=false;
@@ -769,8 +772,11 @@ new ResizeObserver(invalidate).observe(canvas);
 window.addEventListener('blur',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else invalidate()});
 window.addEventListener('keydown',e=>{
- if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey)return;
- if(e.code==='KeyD'&&!e.repeat&&!e.target.matches('input,select,summary')&&!document.body.classList.contains('panel')){
+ if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+ // Suivre la lettre inscrite sur la touche. Sur AZERTY, M a le code
+ // physique Semicolon et la virgule a le code KeyM.
+ const key=e.key.toLowerCase();
+ if(key==='d'&&!e.repeat&&!e.target.matches('input,select,summary')&&!document.body.classList.contains('panel')){
   e.preventDefault();if(game)releaseGame();else $('challenge').click();return;
  }
  if(e.key==='Escape'){
@@ -781,21 +787,23 @@ window.addEventListener('keydown',e=>{
   if(pull){physics.release();pull=null;toast('Traction interrompue')}
   return;
  }
- if(document.body.classList.contains('panel')&&e.code!=='KeyA')return;
- if(e.target.matches('input,select,summary')||e.target.matches('button')&&e.code==='Space'||e.repeat&&e.key==='r')return;
+ if(document.body.classList.contains('panel')&&key!=='a')return;
+ if(e.target.matches('input,select,summary')&&!(e.target===$('scrub')&&(key==='b'||key==='m')))return;
+ if(e.target.matches('button')&&e.code==='Space'||e.repeat&&key==='r')return;
  if(e.key.startsWith('Arrow')){
   const dx=e.key==='ArrowRight'?18:e.key==='ArrowLeft'?-18:0,dy=e.key==='ArrowUp'?-18:e.key==='ArrowDown'?18:0;
   e.preventDefault();if(e.shiftKey)stage.pan(dx,dy);else stage.orbit(dx,dy);
   $('view').value='free';invalidate();return;
  }
- const keys={Space:'pause',KeyR:'reset',Period:'step',KeyM:'walk',KeyS:'scenarios',KeyL:'raw',KeyG:'raw',KeyP:'apply',Digit0:'camera-reset',Equal:'zoom-in',Minus:'zoom-out',NumpadAdd:'zoom-in',NumpadSubtract:'zoom-out'};
- const tools={KeyH:'pan',KeyV:'pick',KeyO:'orbit'};
+ const keys={' ':'pause',r:'reset','.':'step',m:'walk',s:'scenarios',g:'raw',p:'apply','0':'camera-reset','+':'zoom-in','=':'zoom-in','-':'zoom-out'};
+ const tools={h:'pan',v:'pick',o:'orbit'};
  if(e.key==='?')$('help').click();
- else if(e.code==='KeyF'&&!mobile())$('expand').click();
- else if(e.code==='KeyL')$('layers').showModal();
- else if(e.code==='KeyA'){tab('analysis');invalidate()}
- else if(tools[e.code])document.querySelector('[data-tool="'+tools[e.code]+'"]').click();
- else if(keys[e.code]){e.preventDefault();$(keys[e.code]).click()}
+ else if(key==='b'&&!$('balance-result').hidden)$('balance-result').click();
+ else if(key==='f'&&!mobile())$('expand').click();
+ else if(key==='l')$('layers').showModal();
+ else if(key==='a'){tab('analysis');invalidate()}
+ else if(Object.hasOwn(tools,key))document.querySelector('[data-tool="'+tools[key]+'"]').click();
+ else if(Object.hasOwn(keys,key)){e.preventDefault();$(keys[key]).click()}
 });
 
 function save(blob,ext){
