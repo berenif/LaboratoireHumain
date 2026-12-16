@@ -18,6 +18,7 @@
     "test": "npm run build && npm run test:mujoco",
     "test:balance": "node --test tests/balance.test.mjs tests/balance-getup.test.mjs tests/balance-slip.test.mjs tests/push-pad.test.mjs tests/pull-gait.test.mjs tests/balance-meter.test.mjs tests/balance-evidence.test.mjs",
     "test:movement": "npm run build && node --test tests/motion-reference.test.mjs tests/movement-observer.test.mjs tests/movement-physics.test.mjs",
+    "test:adaptive": "npm run build && node --test tests/turn-recovery.test.mjs tests/turn-physics.test.mjs tests/movement-campaign.test.mjs",
     "test:rust": "node scripts/run-rust-checks.mjs test",
     "lint:rust": "node scripts/run-rust-checks.mjs lint",
     "verify:rust": "node scripts/run-rust-gates.mjs",

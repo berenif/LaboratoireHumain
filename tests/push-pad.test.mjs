@@ -272,9 +272,18 @@ test('Comparer seulement deux reprises complètes des mêmes commandes à 800 Hz
  near(helped.runs.direct.waiting,0);
  near(helped.runs.assisted.impulse,26.25);
  near(helped.runs.assisted.waiting,.25);
+ const again=sample();
+ new GestureTrial(p,helped,false).finish(again,{assist:false,complete:true},{adaptiveRecovery:true});
+ assert(!again.runs.assisted);
+ assert.equal(again.controller,'adaptive');
+ assert.equal(again.controllers.original.direct,direct.runs.direct);
+ assert.equal(again.controllers.adaptive.direct,again.runs.direct);
+ assert(!again.withStart(0).controllers);
+ assert.equal(again.serialize(),free.serialize());
  for(const changed of [sample({flip:401}),sample({ticks:730})]){
-  two.finish(changed,{assist:true,complete:true});
+  new GestureTrial(p,again,true).finish(changed,{assist:true,complete:true});
   assert(changed.runs.assisted&&!changed.runs.direct);
+  assert(!changed.controllers.adaptive);
  }
 });
 

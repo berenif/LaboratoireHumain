@@ -208,7 +208,7 @@ function run(p,c,q,{degrees,newtons,seconds,meters,speed,observer,body=meters||s
 
 // Plusieurs perturbations d'une série partagent le même état, même après chute.
 // La rotation initiale n'intervient qu'avant le premier pas de simulation.
-export function simulate({mj,xml,Controller,assets},events,yaw=0){
+export function simulate({mj,xml,Controller,assets},events,yaw=0,{adaptiveRecovery=false}={}){
   const p=new Physics(mj,xml);
   p.setMode('balance');
   if(yaw){
@@ -216,7 +216,7 @@ export function simulate({mj,xml,Controller,assets},events,yaw=0){
     p.data.qpos.set([Math.cos(half),0,0,Math.sin(half)],3);
     p.forward();
   }
-  const c=new Controller(p,{assets}),q=new mj.DoubleBuffer(p.model.nq);
+  const c=new Controller(p,{assets,adaptiveRecovery}),q=new mj.DoubleBuffer(p.model.nq);
   try{
     assert.equal(p.dt,1/hz);
     const control=p.control;

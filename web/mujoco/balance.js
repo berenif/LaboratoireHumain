@@ -3,6 +3,8 @@ import {Recovery,vec,origin,sole,tilt} from './recovery.js';
 import {Dynamics,external,outerEdge,pressureHalfWidth} from './balance-dynamics.js';
 import {BalanceGetUp} from './balance-getup.js';
 import {followPull} from './pull-gait.js';
+import {abruptAngle,capturePoint,landingGuard} from './movement-state.js';
+import {clearTurn,connector,coordinateTurn,lateralStep,observeTurn,planCorrection,redirectSwing,sampleCurve,transferStep} from './turn-recovery.js';
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const add=(a,b,k=1)=>[a[0]+k*b[0],a[1]+k*b[1]];
@@ -26,9 +28,7 @@ function foreAft(along,across,width,stagger){
 function measure(p,axis,c,v,feet,mid){
   const left=[-axis[1],axis[0]];
   const world=(x,y)=>add([axis[0]*x,axis[1]*x],left,y);
-  const h=vec(p.data.subtree_angmom,3),mass=p.model.body_subtreemass[1];
-  const height=Math.max(.35,c[2]),omega=Math.sqrt(9.81/height);
-  const xi=add(c,add(v,[h[1],-h[0]],1/(mass*height)),1/omega);
+  const {xi,omega}=capturePoint(p,c,v),mass=p.model.body_subtreemass[1];
   const effort=external(p);
   const {force:f,point:pt}=effort;
   const beta=[0,1].map(k=>(pt[2]*f[k]-(pt[k]-c[k])*f[2])/(9.81*mass));
@@ -160,7 +160,7 @@ function steer(ref,s,t,support){
   const {axis,left,xi,beta,omega,world}=ref;
   const remaining=Math.max(0,s.duration-t);
   s.heading??=ref.heading;
-  if(!s.clear||remaining>.065){
+  if(!s.clear||remaining>landingGuard){
     let u=add(xi,beta,.8);
     if(ref.growth)u=add(u,ref.heading,ref.growth);
     const delta=diff(u,support);
@@ -220,13 +220,6 @@ function rolling(p,id,foot){
   return [wy*z-wz*y,wz*x-wx*z];
 }
 
-// Raccord quintique en temps normalisé. Les trois consignes proviennent
-// du même polynôme. L’accélération finale est nulle.
-function connector(x,v,a,target,endSpeed,h){
-  const b=v*h,c=.5*a*h*h,d=target-x,m=endSpeed*h;
-  return [x,b,c,10*d-6*b-3*c-4*m,-15*d+8*b+3*c+7*m,6*d-3*b-c-3*m];
-}
-
 function approach(p,s,ref,t){
   const left=s.duration-t;
   if(!s.clear||!s.approach&&left<.060)return;
@@ -253,12 +246,9 @@ function approach(p,s,ref,t){
     const h=near?lead:a.h;
     const u=clamp((t-a.t-(near?a.h:0))/h,0,1);
     for(let k=0;k<2;k++){
-      const [x,b,c,d,e,f]=near?a.settle[k]:a.path[k];
-      ref.desired[k]=x+u*(b+u*(c+u*(d+u*(e+u*f))));
-      ref.speed[k]=(b+u*(2*c+u*(3*d+u*(4*e+u*5*f))))/h;
-      ref.acc[k]=(2*c+u*(6*d+u*(12*e+u*20*f)))/(h*h);
+      [ref.desired[k],ref.speed[k],ref.acc[k]]=sampleCurve(near?a.settle[k]:a.path[k],u,h);
     }
-    if(left<=.065){
+    if(left<=landingGuard){
       // Le but est fixé. Si la pointe ou le talon arrive en avance,
       // amortir le mouvement réel au ras du sol sans décaler le but.
       if(left>0){
@@ -303,6 +293,7 @@ function trackLanding(p,a,ref){
     a.pending=s.clear&&length(diff(ref.feet[s.id],s.start))>.03;
     a.reloaded=0;
     a.phase='Réception';
+    if(a.adaptive&&transferStep(p,a,ref,load))trackLanding(p,a,ref);
     return;
   }
   a.phase=s.phase;
@@ -315,11 +306,13 @@ function trackLanding(p,a,ref){
     ref.unload=clamp(1-(loads[a.support]??0)/200,0,1);
   }
   if(!ref.walking||s.stop||load>0)s.approach=null;
-  if(ref.walking&&!s.stop){
-    steer(ref,s,t,support);
-    if(!load&&s.phase==='Marche')approach(p,s,ref,t);
-  }
   ref.cop=add(support,ref.axis,clamp(dot(diff(ref.walking?add(ref.xi,ref.beta):ref.xi,support),ref.axis),-.043,.045));
+  if(ref.walking&&!s.stop){
+    if(a.adaptive)redirectSwing(p,ref,s,t);
+    else steer(ref,s,t,support);
+    if(!load&&s.phase==='Marche')approach(p,s,ref,t);
+    if(a.adaptive)lateralStep(p,a.adaptive,ref,s,t);
+  }
 }
 
 // Transférer le poids vers le pied avancé avant de rapprocher le second.
@@ -402,7 +395,7 @@ function anticipate(motion,ref,force,dt,u){
   motion.level=force;
   // Une rupture franche n’indique pas que la rotation va se poursuivre.
   const smooth=(last=0,change)=>last+(change/dt-last)*(dt/.07);
-  motion.spin=Math.abs(angle)<.12?smooth(motion.spin,angle):0;
+  motion.spin=Math.abs(angle)<abruptAngle?smooth(motion.spin,angle):0;
   motion.rise=Math.abs(delta)<6?smooth(motion.rise,delta):0;
   if(Math.abs(motion.spin)>.01){
     const turn=clamp(.16*motion.spin,-.4,.4);
@@ -471,6 +464,15 @@ function walk(p,a,ref){
   const gamma=grip ? .8 : 1;
   let u=add(xi,beta,gamma);
   if(!grip&&p.push.held)u=anticipate(motion,ref,force,p.dt,u);
+  const correction=planCorrection(p,a,ref);
+  if(correction?.ready){
+    const {id,delta,duration}=correction;
+    begin(a,ref,id,delta,duration,'Marche');
+    a.swing.stride=true;
+    if(a.adaptive.lateral)a.swing.delta[2]=.033;
+    motion.next=17-id;
+    motion.since=time;
+  }
   // Au départ presque axial, libérer la jambe déjà allégée. Une vraie
   // composante latérale prime pour pouvoir élargir le polygone d’appui.
   const body=a.body;
@@ -507,7 +509,7 @@ function walk(p,a,ref){
   const gate=age>.10&&p.reactions.normalLoads[stance]>45;
   const ready=Math.abs(ey)<.016&&(Math.abs(ex)<(x>=0 ? .022 : .038)||x*ex>0);
   const urgent=x<-.1&&ex<-.025&&Math.abs(ey)<.10||x>.1&&ex>.016&&Math.abs(ey)<.026;
-  if(!a.swing&&(first||gate&&(ready||urgent||elapsed>.58))){
+  if(!a.swing&&!correction&&(first||gate&&(ready||urgent||elapsed>.58))){
     const launch=p.push?.held&&motion.start<.60;
     // Au-delà de 35 N, raccourcir progressivement le temps en appui simple
     // au départ et en marche arrière. Une prise suit la vitesse de sa cible.
@@ -553,6 +555,10 @@ function walk(p,a,ref){
   ref.room=clamp((.37-Math.max(span,ref.width))/.04,0,1);
   ref.target=add(goal,beta,-gamma);
   ref.cop=add(u,error,1.8);
+  if(a.adaptive){
+    ref.target=xi;
+    ref.cop=diff(u,a.adaptive.residual);
+  }
   // Le pied posé peut rouler de la pointe au talon avant la pleine
   // charge. Freiner une séparation imminente pendant le double appui.
   if(!a.swing&&a.last&&age<.10)supportRise(p,ref,motion,a.last,.00006);
@@ -633,10 +639,11 @@ export class Balance extends Recovery{
   constructor(p,options={}){
     super(p);
     this.options=options;
+    this.generation=p.resets;
     this.drive=new Dynamics(this);
     this.stepsTaken=this.falls=this.rises=0;
   }
-  dispose(){this.drive.dispose();super.dispose()}
+  dispose(){clearTurn(this.memory);this.drive.dispose();super.dispose()}
   refresh(points){
     super.refresh(points);
     this.state.stepsTaken=this.stepsTaken??0;
@@ -675,7 +682,7 @@ export class Balance extends Recovery{
     a.phase=options.loading ? 'GetUp · chargement' : options.assets ? 'Chute' : 'Chute · GetUp indisponible';
     // Une trajectoire en vol appartient au pas en cours. GetUp repart
     // de l’état physique à la chute, sans cible de marche à reprendre.
-    a.support=a.swing=a.motion=a.gait=null;
+    a.support=a.swing=a.motion=a.gait=a.adaptive=null;
     p.command=[];
     p.balance={com:c,velocity:v,support:mid,tilt:tilt(p),saturated:[]};
     if(options.assets){
@@ -686,6 +693,13 @@ export class Balance extends Recovery{
   }
   control(){
     const {p}=this,{data:d,reactions:{normalLoads:loads,supportedBodies}}=p;
+    // L’atelier recrée le contrôleur à chaque remise à zéro. Couvrir aussi
+    // le cas d’un appel direct à Physics.reset() entre deux commandes.
+    if(this.generation!==p.resets){
+      this.generation=p.resets;
+      if(this.options.adaptiveRecovery===true)this.memory={phase:'Station',support:null,force:[0,0,0],loss:0};
+    }
+    if(this.memory.adaptive&&!p.push)clearTurn(this.memory);
     const weight=(loads[7]??0)+(loads[10]??0);
     if(d.time<.38){
       this.memory.touched ||= weight>20;
@@ -715,7 +729,14 @@ export class Balance extends Recovery{
     ref.preload=ref.airborne&&p.push?.held&&length(ref.effort.force)<=60+1e-8;
     ref.time=d.time;
     ref.age=d.time-(a.landing??-1);
-    a.force=ref.effort.force;
+    if(this.options.adaptiveRecovery===true){
+      // L’essai de sensibilité peut fermer la fenêtre plus tôt. Conserver
+      // le seuil historique comme protection minimale dans tous les cas.
+      const guard=this.options.recoveryGuardS;
+      ref.guardS=Number.isFinite(guard)?Math.max(landingGuard,guard):landingGuard;
+      observeTurn(p,a,ref);
+    }else if(a.adaptive)clearTurn(a);
+    a.force=this.options.adaptiveRecovery===true?ref.effort.force.slice():ref.effort.force;
     if(a.pending){
       a.reloaded=loads[a.last]>30?a.reloaded+p.dt:0;
       if(a.reloaded>=.05){this.stepsTaken++;a.pending=false}
@@ -755,6 +776,7 @@ export class Balance extends Recovery{
       a.brake=undefined;
     }
     posture(p,a,ref);
+    if(a.adaptive)coordinateTurn(p,a,ref);
     if(!walking){
       const loaded=p.grab||p.push&&length(a.force)<=60+1e-8;
       ref.cop=add(add(ref.xi,diff(ref.xi,ref.target),1.3),ref.beta,loaded ? 1 : 0);

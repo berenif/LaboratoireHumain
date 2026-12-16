@@ -14,7 +14,7 @@ Dans **Marche et arrêt → Geste du disque**, choisir **Ouvrir un geste du disq
 
 Les deux formats fixent `hz` à 800. `ticks` est le nombre total d’intervalles entre la première demande et le lâcher. Chaque élément de `commands` contient l’indice d’intervalle et les composantes X et Y de la force demandée au torse, en newtons dans le monde. Les indices partent de zéro et croissent strictement. La force reste constante jusqu’à l’indice suivant. Sa norme est positive et ne dépasse pas 45 N. Le lâcher coupe la force à l’indice `ticks` du geste.
 
-- `laboratoire-humain/disque-v1` commence après 1 600 intervalles, soit 2 s. Il ne contient pas de champ `startTick`. C’est le format des gestes libres, des deux exemples et des reprises à 2 s.
+- `laboratoire-humain/disque-v1` commence après 1 600 intervalles, soit 2 s. Il ne contient pas de champ `startTick`. C’est le format des gestes libres, des exemples et des reprises à 2 s.
 - `laboratoire-humain/disque-v2` exige un champ `startTick`. Cet entier de 0 à 24 000 inclus donne le nombre d’intervalles simulés avant la première demande. Le choix **Départ du geste** reprend sa valeur exacte, même entre deux durées du menu. Un changement de délai écarte les anciens bilans de la comparaison.
 
 Par exemple, le geste suivant demande 35 N vers l’avant, puis 35 N vers la gauche au bout d’une seconde. Le lâcher intervient après trois secondes. L’aide peut interrompre la poussée au changement de direction.

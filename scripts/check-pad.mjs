@@ -12,17 +12,43 @@ import {SlipMeter} from './balance-slip.mjs';
 import {Physics} from '../web/dist/engine.js';
 import {BalanceMeter} from '../web/dist/balance-meter.js';
 import {MovementObserver} from '../web/dist/movement-observer.js';
+import {footName} from '../web/dist/movement-state.js';
 import {MotionReference} from '../web/dist/motion-reference.js';
 import {PadDrive,pushVector} from '../web/dist/push-pad.js';
 import {gestureJobs,groupTurns,landingTiming,provenance,sha} from './movement-report.mjs';
 
 const tick=t=>Math.round(t*800);
 
-export function measureGesture(lab,job,assist,{diagnostics=false,reference=null,trajectory=false}={}){
+// Journal des décisions pour l’enquête sur les régressions. Garder les
+// consignes distinctes des poses mesurées par MovementObserver. Les charges
+// sont celles disponibles avant la commande, même si le contact vient de changer.
+class TurnTrace {
+ rows=[];
+ record(tick,a,change,loads,previousNext){
+  const r=a.adaptive,s=a.swing;
+  if(!r&&!this.state&&!change)return;
+  const key=r?[r.steps,s?.begin,r.pending?.id,r.relay?.id,s?.redirect?.start].join('/'):'';
+  if(!change&&r===this.state&&this.key===key)return;
+  this.key=key;
+  this.state=r;
+  const target=s?s.start.slice(0,2).map((x,k)=>x+s.delta[k]+(s.correction?.[k]??0)):null;
+  this.rows.push({
+   tick,turn:!!change,active:!!r,phase:r?.phase??null,steps:r?.steps??0,
+   lateral:r?.lateral??false,onStance:r?.onStance??false,
+   direction:r?.direction.slice()??null,residualM:r?.residual.slice()??null,
+   loadsN:{right:loads[7]??0,left:loads[10]??0},
+   previousNext:footName(previousNext),next:footName(a.motion?.next),pending:footName(r?.pending?.id),
+   swingFoot:footName(s?.id),targetM:target,redirectM:s?.redirect?.change.slice()??null,
+   relay:footName(r?.relay?.id),
+  });
+ }
+}
+
+export function measureGesture(lab,job,assist,{diagnostics=false,reference=null,trajectory=false,adaptiveRecovery=false}={}){
  const {start,force,from,to,delay,turn,duration,yaw,initial=force,rate}=job;
  const p=new Physics(lab.mj,lab.xml);
  p.setMode('balance');
- const c=new lab.Controller(p,{assets:lab.assets}),q=new p.mj.DoubleBuffer(p.model.nq);
+ const c=new lab.Controller(p,{assets:lab.assets,adaptiveRecovery}),q=new p.mj.DoubleBuffer(p.model.nq);
  const drive=new PadDrive(),d=p.data;
  const end=tick(duration),targetAt=tick(delay)+tick(turn);
  const midTurn=targetAt===end;
@@ -36,6 +62,7 @@ export function measureGesture(lab,job,assist,{diagnostics=false,reference=null,
  try{
   for(let i=0;i<tick(start);i++){drive.step(p);c.step();if(hash)trace()}
   const movement=diagnostics||reference?new MovementObserver(p,{reference}):null;
+  const decisions=adaptiveRecovery&&movement?new TurnTrace():null;
   for(let i=0;i<end+3200;i++){
    // Ne livrer à la physique que la dernière position connue du geste.
    const at=rate?Math.round(Math.floor(i*rate/800)*800/rate):i;
@@ -73,7 +100,9 @@ export function measureGesture(lab,job,assist,{diagnostics=false,reference=null,
    live?.before(p,!!drive.source);
    slip?.before(p);
    movement?.before(p,c,target);
+   const loads=p.reactions.normalLoads,next=c.memory.motion?.next;
    c.step(live||movement?()=>{live?.inspect(p);slip?.inspect();movement?.inspect(p)}:null);
+   decisions?.record(i,c.memory,movement.change,loads,next);
    live?.after(p,c);
    slip?.after(p,c);
    movement?.after(p,c);
@@ -103,6 +132,7 @@ export function measureGesture(lab,job,assist,{diagnostics=false,reference=null,
   if(movement){
    assert(movement.complete);
    result.movement=movement.snapshot();
+   if(decisions)result.movement.decisions=decisions.rows;
    if(!assist)assert(result.movement.behaviour.force.continuous);
   }
   if(hash)result.trajectorySHA256=hash.digest('hex');
@@ -113,7 +143,8 @@ export function measureGesture(lab,job,assist,{diagnostics=false,reference=null,
 if(fileURLToPath(import.meta.url)===process.argv[1]){
  const {values}=parseArgs({options:{
   direct:{type:'boolean'},series:{type:'string',default:'basic'},list:{type:'boolean'},
-  diagnostics:{type:'boolean'},reference:{type:'string'},trajectory:{type:'boolean'},out:{type:'string'}
+  diagnostics:{type:'boolean'},reference:{type:'string'},trajectory:{type:'boolean'},out:{type:'string'},
+  adaptive:{type:'boolean'}
  }});
  const assist=!values.direct,trials=gestureJobs(values.series);
  if(values.list){
@@ -122,11 +153,11 @@ if(fileURLToPath(import.meta.url)===process.argv[1]){
   const lab=await balanceLab();
   const bytes=values.reference?readFileSync(values.reference):null;
   const reference=bytes?new MotionReference(JSON.parse(bytes)):null;
-  const diagnostics=!!(values.diagnostics||reference||values.out);
+  const diagnostics=!!(values.diagnostics||reference||values.out),adaptiveRecovery=!!values.adaptive;
   const rows=[];
   let passed=0,falls=0;
   for(const {job,id} of trials){
-   const result=measureGesture(lab,job,assist,{diagnostics,reference,trajectory:values.trajectory});
+   const result=measureGesture(lab,job,assist,{diagnostics,reference,trajectory:values.trajectory,adaptiveRecovery});
    if(result.ok)passed++;
    if(result.measurement.fall)falls++;
    if(values.out)rows.push({id,assist,job,...result});
@@ -135,7 +166,7 @@ if(fileURLToPath(import.meta.url)===process.argv[1]){
   const summary={assist,series:values.series,trials:trials.length,passed,falls};
   if(values.out){
    const report={...provenance(lab,trials.map(t=>t.job)),referenceSHA256:bytes?sha(bytes):null,
-    summary,groups:groupTurns(rows),landing:landingTiming(rows),results:rows};
+    adaptiveRecovery,summary,groups:groupTurns(rows),landing:landingTiming(rows),results:rows};
    writeFileSync(values.out,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
   }
   console.error(JSON.stringify(summary));

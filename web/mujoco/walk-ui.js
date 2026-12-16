@@ -225,32 +225,52 @@ function tableRows(body,columns,rows){
  }
 }
 
-function showGestures(m,gesture){
- const panel=$('gesture-report');
- const {direct,assisted}=gesture?.runs??{};
+function showPair(name,columns,current,extra=[]){
+ const panel=$(name+'-report');
  panel.open=false;
- panel.hidden=!m.complete||!direct||!assisted;
- if(panel.hidden)return;
+ panel.hidden=columns.some(r=>!r);
+ if(panel.hidden)return false;
  const result=({measurement:f})=>f.fall?'Chute':f.other?'Contact':f.solver.unavailable?'À vérifier':f.stop?'Stable':'Hors limites';
- const columns=[assisted,direct];
- const body=$('gesture-measures');
+ const body=$(name+'-measures');
  tableRows(body,columns,[
   ['Arrêt',result],
-  ['Poussée reçue (N·s)',r=>dec(r.impulse,1)],
+  ['Poussée reçue (N·s)',r=>dec(r.impulse,name==='recovery'?2:1)],
   ['Attente (s)',r=>dec(r.waiting,2)],
   ['Pas confirmés',r=>r.measurement.steps],
   ['Pic sur 0,5 s (mm)',r=>dec(r.measurement.peak,2)],
   ['Cumul des pieds (mm)',({measurement:f})=>dec(f.feet[7].total+f.feet[10].total,1)],
   ['Excursion (cm)',r=>dec(r.measurement.excursion*100,1)],
   ['Retour au calme (s)',r=>dec(r.measurement.quiet,2)],
+  ...extra,
  ]);
  columns.forEach(({measurement:f},i)=>{
   const th=panel.querySelector('thead tr').cells[i+1];
-  th.classList.toggle('current',f.assist===m.assist);
-  th.setAttribute('aria-current',String(f.assist===m.assist));
+  th.classList.toggle('current',i===current);
+  th.setAttribute('aria-current',String(i===current));
   body.rows[0].cells[i+1].toggleAttribute('data-failed',!f.stop||f.solver.unavailable>0);
  });
- put('gesture-note','Même départ à '+decimal(gesture.startTick/800)+' s. Demande de '+dec(gesture.requested,1)+' N·s. Les intensités s’additionnent même quand la direction change. L’attente inclut le départ et les pauses de la poussée.');
+ return true;
+}
+
+function showGestures(m,gesture){
+ const {runs,controller,controllers}=m.complete&&gesture||{};
+ const mode=m.assist?'assisted':'direct';
+ const active=controller==='adaptive';
+ if(showPair('gesture',[runs?.assisted,runs?.direct],m.assist?0:1)){
+  put('gesture-note','Rattrapage '+(active?'adaptatif':'initial')+'. Même départ à '+decimal(gesture.startTick/800)+' s. Demande de '+dec(gesture.requested,1)+' N·s. Les intensités s’additionnent même quand la direction change. L’attente inclut le départ et les pauses de la poussée.');
+ }
+ if(showPair('recovery',[controllers?.original?.[mode],controllers?.adaptive?.[mode]],active?1:0,[
+  ['Intervalles poussés',r=>r.movement?.behaviour.force.appliedTicks??'—'],
+  ['Écart maximal (N)',r=>dec(r.movement?.behaviour.force.maxErrorN,2)],
+  ['Appui stable (s)',r=>dec(r.movement?.turns.at(-1)?.stableSupportS,3)],
+  ['Saturation (%)',r=>dec(100*r.movement?.physical.saturationFraction,1)],
+  ['Bras et jambes (r)',r=>dec(r.movement?.quality.armLegCorrelation,2)],
+ ])){
+  const n=controllers.original[mode].movement?.behaviour.force.requestedTicks;
+  const demand=n?' Demande sur '+n+' intervalles à 800 Hz. L’écart maximal compare les vecteurs demandé et reçu.':'';
+  put('recovery-note',(m.assist?'Avec aide':'Sans aide')+' dans les deux essais.'+demand+
+   ' Le délai d’appui part du dernier virage brusque. La saturation compte les intervalles où un moteur au moins atteint sa limite. La corrélation s’arrête à la chute ou au lâcher. Le tiret indique une mesure indisponible.');
+ }
 }
 
 export function showReport(m,firstTime,gesture=null){

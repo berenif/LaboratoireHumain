@@ -16,23 +16,24 @@ if(!isMainThread){
   const lab=await balanceLab();
   for(const {index,degrees,yaw,newtons,seconds} of workerData.batch){
     const observer=workerData.slip?new SlipMeter(Math.round(800*seconds)):null;
-    const [result]=simulate(lab,[{degrees,newtons,seconds,sustained:true,observer}],yaw);
+    const [result]=simulate(lab,[{degrees,newtons,seconds,sustained:true,observer}],yaw,
+      {adaptiveRecovery:workerData.adaptive});
     parentPort.postMessage({index,result,slip:observer?.result()});
   }
 }else{
   const {values}=parseArgs({options:{
     series:{type:'string',default:'anchors'},workers:{type:'string',default:'4'},
-    'slip-out':{type:'string'},round:{type:'string',default:'0'},list:{type:'boolean'},
+    'slip-out':{type:'string'},round:{type:'string',default:'0'},list:{type:'boolean'},adaptive:{type:'boolean'},
   }});
   const jobs=cases(values.series,Number(values.round)),requested=Number(values.workers);
   assert(Number.isSafeInteger(requested)&&requested>0,'--workers doit être un entier positif');
   if(values.list){
     for(const job of jobs)console.log(JSON.stringify(job));
     process.exitCode=0;
-  }else await run(jobs,requested,values['slip-out']);
+  }else await run(jobs,requested,values['slip-out'],!!values.adaptive);
 }
 
-async function run(jobs,requested,path){
+async function run(jobs,requested,path,adaptive){
   const n=Math.min(availableParallelism(),requested,jobs.length);
   const workers=[],results=[],totals=new Map();
   const fd=path===undefined?null:openSync(path,'wx');
@@ -64,7 +65,7 @@ async function run(jobs,requested,path){
     const batches=Array.from({length:n},()=>[]);
     jobs.forEach((job,index)=>batches[index%n].push({...job,index}));
     await Promise.all(batches.map(async batch=>{
-      const worker=new Worker(new URL(import.meta.url),{workerData:{batch,slip:fd!==null}});
+      const worker=new Worker(new URL(import.meta.url),{workerData:{batch,slip:fd!==null,adaptive}});
       workers.push(worker);
       worker.on('message',record);
       const [code]=await once(worker,'exit');

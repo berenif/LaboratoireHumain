@@ -34,6 +34,20 @@ export function verifyCampaign({report,rows}){
   const reached=mid?r.applied===end&&r.angleError<.1:r.onTarget>=80;
   assert.equal(r.ok,b.stop&&reached&&!r.falls&&!r.rises&&!r.solver.unavailable);
   assert.equal(m.turnCount,m.turns.length);
+  if(report.adaptiveRecovery){
+   const events=m.decisions;
+   assert.deepEqual(events.filter(d=>d.turn).map(d=>d.tick),m.turns.map(e=>e.tick));
+   let previous=-1;
+   for(const d of events){
+    assert(d.tick>previous&&d.tick<=end);
+    previous=d.tick;
+    if(!d.active){assert(!d.pending&&!d.relay);continue}
+    assert(d.tick<end&&d.steps>=0&&d.steps<=4);
+    assert(Math.abs(Math.hypot(...d.direction)-1)<1e-10&&Math.hypot(...d.residualM)<=.30000001);
+    if(d.redirectM)assert(Math.hypot(...d.redirectM)<=.16500001);
+   }
+   assert(!events.at(-1)?.active);
+  }
   for(const e of m.turns){
    assert(e.tick>0&&e.tick<end&&e.placements.length===2);
    if(!assist)assert.deepEqual(e.requestedN,e.deliveredN);

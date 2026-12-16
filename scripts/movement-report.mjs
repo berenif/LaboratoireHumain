@@ -16,6 +16,16 @@ export const fingerprint=jobs=>sha(jsonLines(jobs));
 export function gestureJobs(series){
  if(series==='all')return padSeries.flatMap(name=>gestureJobs(name));
  if(series==='highlights')return gestureJobs('turns').filter(({job:j})=>j.force===45&&j.from===0&&Math.abs(j.to)===90);
+ if(series==='validation'){
+  // Grille réservée. Même départ et même maintien de trois secondes que
+  // les huit quarts de tour. Conserver et signaler les huit recoupements.
+  const jobs=[];
+  for(const force of [35,40,45])for(let ms=100;ms<=2500;ms+=25)for(const to of [90,-90]){
+   const delay=ms/1000;
+   jobs.push({id:'validation/'+jobs.length,job:{start:2,yaw:0,delay,turn:0,duration:delay+3,to,from:0,force}});
+  }
+  return jobs;
+ }
  return padCases(series).map((job,index)=>({id:series+'/'+index,job}));
 }
 
@@ -29,7 +39,7 @@ export function revision(cwd=fileURLToPath(root)){
 export function provenance(lab,rows,extraFiles=[]){
  const files=['package-lock.json','scripts/check-balance.mjs','scripts/check-pad.mjs','scripts/balance-slip.mjs',
   'scripts/pad-cases.mjs','scripts/movement-report.mjs','scripts/r30-observer.mjs','scripts/reprise-numeric.mjs',
-  ...['balance','balance-dynamics','balance-getup','pull-gait','engine','recovery','r28','r29','r28-inverse','push-pad',
+  ...['balance','balance-dynamics','balance-getup','pull-gait','turn-recovery','engine','recovery','r28','r29','r28-inverse','push-pad',
    'balance-meter','plantar-motion','motion-reference','movement-observer','movement-state','local-getup/slow']
    .map(f=>'web/dist/'+f+'.js'),
   ...['vendor/mujoco.js','vendor/mujoco.wasm','humanoid.xml','getup-assets/student.bin','getup-assets/reference.json',

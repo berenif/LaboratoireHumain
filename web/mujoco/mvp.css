@@ -543,8 +543,8 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 #balance-report th,#balance-report td{text-align:right;font-weight:550;padding:6px 3px}
 #balance-report th:first-child{text-align:left;color:var(--muted);font-weight:480}
 #balance-report thead{background:#f4f7fc}
-#gesture-report .current{background:#edf3ff;color:#2356c1}
-#gesture-measures [data-failed]{color:#aa4309}
+#balance-report th.current{background:#edf3ff;color:#2356c1}
+#balance-report td[data-failed]{color:#aa4309}
 #feet-report thead th:nth-child(2){color:var(--blue)}
 #feet-report thead th:nth-child(3){color:#08775f}
 #feet-report button{margin:0 0 0 auto;width:100%;min-width:55px;min-height:37px;padding:0 6px}
@@ -604,12 +604,12 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 @media(max-height:510px) and (min-width:500px){
  #walk-setup{width:min(680px,94vw)}
  #gesture-choices,#loaded-gesture{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
- #gesture-choices :is(p,#open-gesture,small[role]){grid-column:1/-1}
+ #gesture-choices :is(p,[data-gesture="virage-45"],#open-gesture,small[role]){grid-column:1/-1}
  #gesture-choices .outline,#gesture-choices p{margin:0}
  #gesture-choices [data-gesture]{padding:10px;gap:8px}
  #gesture-choices [data-gesture] svg:last-child{display:none}
  #gesture-choices [data-gesture] b,#gesture-choices [data-gesture] strong{font-size:12px}
- #gesture-preview{grid-row:1/7;grid-column:1;gap:8px;padding:12px}
+ #gesture-preview{grid-row:1/8;grid-column:1;gap:8px;padding:12px}
  #gesture-demand{font-size:14px}
  #gesture-preview small{font-size:11px}
  #gesture-timing{margin:0;gap:4px}

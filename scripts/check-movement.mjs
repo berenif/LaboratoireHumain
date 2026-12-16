@@ -12,11 +12,12 @@ import {gestureJobs,provenance,sha,summarizeGestures,summary,writeReport} from '
 
 if(!isMainThread){
  const lab=await balanceLab();
+ const {adaptiveRecovery}=workerData;
  for(const {index,id,assist,job} of workerData.batch){
-  const {movement,...result}=measureGesture(lab,job,assist,{trajectory:true,diagnostics:true});
+  const {movement,...result}=measureGesture(lab,job,assist,{trajectory:true,diagnostics:true,adaptiveRecovery});
   let observerOffSHA256;
   if(workerData.check){
-   const plain=measureGesture(lab,job,assist,{trajectory:true});
+   const plain=measureGesture(lab,job,assist,{trajectory:true,adaptiveRecovery});
    assert.deepEqual(result,plain,'Observation intrusive · '+id);
    observerOffSHA256=sha(JSON.stringify(plain));
   }
@@ -25,9 +26,9 @@ if(!isMainThread){
 }else{
  const {values}=parseArgs({options:{
   series:{type:'string',default:'all'},workers:{type:'string',default:'4'},out:{type:'string'},
-  direct:{type:'boolean'},'check-observer':{type:'boolean'},
+  direct:{type:'boolean'},'check-observer':{type:'boolean'},adaptive:{type:'boolean'},
  }});
- const {series,out}=values,check=!!values['check-observer'];
+ const {series,out}=values,check=!!values['check-observer'],adaptiveRecovery=!!values.adaptive;
  assert(out&&!existsSync(out+'.json')&&!existsSync(out+'.jsonl.gz'),'Préfixe de sortie --out absent ou déjà utilisé');
  const jobs=gestureJobs(series);
  const trials=(values.direct?[false]:[false,true]).flatMap(assist=>jobs.map(t=>({...t,assist})));
@@ -40,7 +41,7 @@ if(!isMainThread){
  let count=0;
  try{
   await Promise.all(batches.map(async batch=>{
-   const w=new Worker(new URL(import.meta.url),{workerData:{batch,check}});
+   const w=new Worker(new URL(import.meta.url),{workerData:{batch,check,adaptiveRecovery}});
    workers.push(w);
    w.on('message',({index,row})=>{
     assert(!rows[index]&&row.id===trials[index].id&&row.assist===trials[index].assist);
@@ -53,6 +54,6 @@ if(!isMainThread){
  }finally{await Promise.all(workers.map(w=>w.terminate()))}
  assert.equal(count,trials.length);
  const results=summarizeGestures(rows);
- writeReport(out,{...manifest,series,directOnly:!!values.direct,observerPairs:check?count:0,results},rows);
+ writeReport(out,{...manifest,series,directOnly:!!values.direct,adaptiveRecovery,observerPairs:check?count:0,results},rows);
  console.log(JSON.stringify({series,...summary(rows),observerPairs:check?count:0}));
 }

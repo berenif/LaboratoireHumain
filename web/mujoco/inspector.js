@@ -103,14 +103,17 @@ function showMovement(m){
  if(!m){rows('movement-values',[]);return}
  const {quality:q,physical:p,behaviour:b}=m,f=b.force;
  rows('movement-values',[
+  ['Rattrapage adaptatif',m.adaptiveRecovery?'Activé':'Désactivé'],
   ['Durée moyenne du pas',ms(q.meanStepS)],['Double appui moyen',ms(q.meanDoubleSupportS)],
   ['Asymétrie des foulées · temps',pct(q.strideTimeAsymmetry)],['Asymétrie · distance',pct(q.strideLengthAsymmetry)],
   ['Glissement max. sur 0,5 s',val(p.peakSlipMm,1,' mm')],['Temps en saturation',pct(p.saturationFraction)],
-  ['Poussée conforme',f.continuous==null?'—':f.continuous?'Oui':f.mismatchTicks+' écarts'],
+  ['Poussée conforme',f.continuous==null?'—':f.continuous?'Oui':f.mismatchTicks+(f.mismatchTicks===1?' écart':' écarts')],
   ['Chutes',b.falls],['Retour au calme',ms(b.quietAfterS)]
  ]);
  if($('movement-details').open)rows('movement-physical',[
   ['Marge articulaire min.',val(p.minMarginRad,180/Math.PI,'°')],['Axe limitant',p.limitingJoint??'—'],
+  ['Glissement droit cumulé',val(p.loadedSlipMm.right,1,' mm')],['Glissement gauche cumulé',val(p.loadedSlipMm.left,1,' mm')],
+  ['Écart de force max.',f.requestedTicks?val(f.maxErrorN,1,' N',2):'—'],
   ['Sol hors pieds',ms(p.nonFootTicks/800)],['Contacts entre segments',ms(p.selfContactTicks/800)],
   ['Rotation du tronc',val(q.torsoYawRangeRad,180/Math.PI,'°')],
   ['Corrélation bras et jambes',val(q.armLegCorrelation,1,'',2)],
@@ -120,6 +123,7 @@ function showMovement(m){
   ['Changement de cap',val(e.angleDeg,1,'°',0)],['Appui',footLabel[e.support]],['Pied du pas',footLabel[e.swingFoot]??'—'],
   ['En vol mesuré',e.inFlight.map(side=>footLabel[side]).join(' / ')||'Aucun'],
   ['Avancement du pas',pct(e.swingProgress)],['Contact prévu',ms(e.estimatedLandingS)],['Contact observé',ms(e.measuredLandingS)],
+  ['Écart à la prévision',ms(e.landingErrorS)],
   ['Erreur de capture XY · mm',vector(e.captureErrorM,1000)],['Vitesse XYZ · m/s',vector(e.velocityMS)],
   ['Demande XYZ · N',vector(e.requestedN)],['Poussée XYZ · N',vector(e.deliveredN)],
   ...e.placements.map((step,i)=>['Pose '+(i+1)+' · XY en mm',step?footLabel[step.foot]+' '+vector(step.positionM.slice(0,2),1000):'—']),

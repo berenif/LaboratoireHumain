@@ -26,11 +26,12 @@ const centeredLoads=matchMedia('(min-height:551px)');
 const checkpoint=['127.0.0.1','localhost','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('continue')==='checkpoint';
 let physics,recovery,getup,trial,pull,game=null,failed=false,busy=false,paused=true,finished=false;
 let rec=new Recorder(),previous=null,compare=false,replay=null,playing=false,mode='omni';
-const liveBalance={assets:null,loading:false,error:null};
+const liveBalance={assets:null,loading:false,error:null,adaptiveRecovery:false};
 let last=0,acc=0,speed=1,dirty=true,action='push',pendingFrame=false,auditStarted=false,auditContinued=false;
 let perf=null,stats=null,meter=null,source=null,clip=null;
 let drive=new PadDrive(),recording=null;
-let movement=null,movementSource=null,motionReference=null;
+let movement=null,movementSource=null,motionReference=null,movementAdaptive=false;
+const movementReport=detail=>({...movement.snapshot(detail),adaptiveRecovery:movementAdaptive});
 let pauseAtRest=null;
 const invalidate=()=>{dirty=true};
 const layers=setup(invalidate);
@@ -39,7 +40,6 @@ const allowed=()=>physics&&!trial&&!rec.walk&&!pull&&!drive.active&&!physics.pus
 function take(){
  const m=meter?.snapshot();
  if(m?.release!=null&&rec.walk?.id)m.trialId=rec.walk.id;
- if(m?.complete&&rec.walk?.gesture)rec.walk.finish(recording,m);
  if(m?.assist!=null&&drive.source)m.intent=drive.target.slice(0,2);
  // Conserver le dernier bilan sans prolonger les courbes après les quatre
  // secondes d'observation, même si la prise libre continue.
@@ -47,7 +47,8 @@ function take(){
   m.leftSlip=m.rightSlip=m.feet[7].copX=m.feet[10].copX=null;
  }
  const frame=rec.capture(physics,getup?(getup.continuation?'SLOW':'GetUp'):mode,recovery,getup,m);
- if(movement)frame.movement=movement.snapshot(false);
+ if(movement)frame.movement=movementReport(false);
+ if(m?.complete&&rec.walk?.gesture)rec.walk.finish(recording,m,frame.movement);
 }
 const title=(key=mode)=>[...$('mode').options].find(o=>o.value===key)?.textContent||key;
 const zoom=n=>{stage.magnify(n);invalidate()};
@@ -422,6 +423,18 @@ $('intensity').oninput=$('duration').oninput=ranges;edit('push');
 const holdPush=$('hold-push');
 const assist=$('pad-assist');
 assist.onchange=invalidate;
+const adaptive=$('adaptive-recovery');
+// Un seul réglage pour le direct et les répétitions. La demande exportée
+// reste indépendante du contrôleur choisi pour la rejouer.
+const switches=[adaptive,$('load-adaptive'),$('try-adaptive')];
+for(const input of switches){
+ input.checked=liveBalance.adaptiveRecovery;
+ input.onchange=()=>{
+  liveBalance.adaptiveRecovery=input.checked;
+  for(const other of switches)other.checked=input.checked;
+  invalidate();
+ };
+}
 const pad=attachPad($('push-pad'),{
  yaw:()=>stage.yaw,
  ready:()=>allowed()&&!dragging()&&mode==='omni',
@@ -633,6 +646,10 @@ function refresh(){
  assist.disabled=pad.active();
  put('assist-note',assist.checked?'Le disque accompagne la montée en force et les virages. Un geste brusque attend la reprise des appuis.':'Le disque applique immédiatement la force demandée. Un geste brusque peut provoquer une chute.');
  assist.parentElement.title=$('assist-note').textContent;
+ adaptive.parentElement.hidden=displayed!=='omni'||review||!!game||!!getup||!!trial;
+ adaptive.disabled=busy||failed||!finished&&!allowed();
+ adaptive.parentElement.title=$('adaptive-note').textContent;
+ $('adaptive-note').hidden=adaptive.parentElement.hidden||!adaptive.checked;
  const intent=scheduled?drive.target:gesture&&f.measurement?.start===clip.measurement.start?f.measurement.intent:null;
  pad.display(gesture?f.forceVector:physics.push?.pad?physics.push.force:null,gesture||scheduled?{intent}:null);
  for(const button of all('[data-action]'))button.disabled=!allowed();
@@ -673,7 +690,10 @@ function paintFrame(){
 function stepBalance(inspect){
  // Inclure l’attente initiale du disque, même avant le premier effort livré.
  const intent=drive.request??physics.grab??physics.push;
- if(intent&&intent!==movementSource)movement=new MovementObserver(physics,{reference:motionReference});
+ if(intent&&intent!==movementSource){
+  movement=new MovementObserver(physics,{reference:motionReference});
+  movementAdaptive=liveBalance.adaptiveRecovery;
+ }
  movementSource=intent;
  const observing=movement&&!movement.complete;
  if(observing)movement.before(physics,recovery,drive.active?drive.target:physics.push?.force);
@@ -825,7 +845,7 @@ function exportSummary(){
 }
 $('export').addEventListener('click',exportSummary);
 $('export-movement').onclick=()=>{
- save(new Blob([JSON.stringify(movement.snapshot(),null,2)+'\n'],{type:'application/json'}),'mouvement.json');
+ save(new Blob([JSON.stringify(movementReport(true),null,2)+'\n'],{type:'application/json'}),'mouvement.json');
  $('exports').close();
 };
 $('choose-motion').onclick=()=>$('motion-file').click();

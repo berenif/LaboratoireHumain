@@ -34,7 +34,9 @@ export function fingerprints(root){
   // Les constructions antérieures à la course ne chargent pas ce module
   // du contrôleur. Vérifier le manifeste propre à chaque construction.
   const balance=read(join(root,'web/dist/balance.js'),'utf8');
-  const sources=balance.includes('./pull-gait.js')?[...files,'web/dist/pull-gait.js']:files;
+  const sources=[...files];
+  for(const name of ['pull-gait','movement-state','turn-recovery'])
+    if(balance.includes('./'+name+'.js'))sources.push('web/dist/'+name+'.js');
   return Object.fromEntries(sources.map(f=>[f,sha(read(join(root,f)))]));
 }
 

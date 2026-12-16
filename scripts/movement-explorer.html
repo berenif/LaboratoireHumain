@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virages sous effort · Laboratoire Humain</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--text:#142f3e;--muted:#4e6770;--grid:#d7e1df;--green:#006456;--red:#a33c23}
+body{margin:0;color:var(--text);background:#f4f6f3;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;padding:36px 32px 60px;margin:auto}
+h1,h2,p{margin:0}h1{font-size:clamp(29px,4vw,47px);letter-spacing:-.04em;line-height:1.08;margin:14px 0}
+h2{font-size:21px;letter-spacing:-.025em}
+header b,small{font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+header p,.note{color:var(--muted);max-width:76ch}
+#numbers{display:grid;grid-template-columns:repeat(4,1fr);margin:26px 0;border-block:1px solid var(--grid)}
+#numbers div{padding:14px 0;color:var(--muted)}
+strong{display:block;color:var(--text);font-size:27px;font-weight:620;letter-spacing:-.04em}
+section{background:white;border:1px solid var(--grid);border-radius:16px;margin-top:18px;padding:24px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+select,button{font:inherit;color:inherit;cursor:pointer}
+select,.nav button{background:white;border:1px solid #9db1b5;border-radius:8px;padding:7px 10px}
+.nav{display:flex;flex-wrap:wrap;gap:6px}.nav button{min-width:42px}
+button:focus-visible,select:focus-visible{outline:3px solid #0a557d;outline-offset:3px}
+#scroll{position:relative;overflow-x:auto;padding-block:12px}
+#grid{display:grid;grid-template-columns:94px repeat(97,minmax(7px,1fr));min-width:810px;row-gap:5px;font-size:12px}
+.label{padding:4px 8px 4px 0;font-weight:580;z-index:2;position:sticky;left:0;background:white}
+.tick{color:var(--muted);justify-self:center;white-space:nowrap;min-width:max-content}
+.cell{height:27px;border:none;padding:0;border-right:1px solid white;position:relative;font-size:10px;font-weight:bold}
+.cell.known:after{content:'';position:absolute;bottom:2px;left:20%;width:60%;height:4px;background:var(--text);border:1px solid white}
+.cell[aria-pressed=true],.cell:hover,.cell:focus-visible{z-index:1;outline:2px solid #122133;outline-offset:1px}
+#legend{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:13px;margin:6px 0 12px}
+i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.note,details{font-size:13px}
+#chosen{display:grid;grid-template-columns:1fr 1.65fr;gap:28px}
+#chosen h2{margin:4px 0 10px;font-size:25px}#choice{margin:14px 0}
+#support{color:var(--muted);margin:16px 0;font-size:14px}
+table{width:100%;border-spacing:0;font-size:14px}
+th,td{text-align:right;font-weight:450;padding:6px 5px;border-bottom:1px solid #e8efed}
+th:first-child{text-align:left;color:var(--muted)}
+thead th{font-weight:650}td:last-child{font-weight:620}#result td{font-weight:650}
+#decisions{padding-left:18px;margin:8px 0}#decisions li{margin-top:4px}
+.good{color:var(--green)}.bad{color:var(--red)}
+details{margin-top:24px;overflow-wrap:anywhere;line-height:1.75;color:var(--muted)}
+summary{font-size:15px;color:var(--text);font-weight:600;cursor:pointer}code{font-size:12px}
+@media(max-width:780px){
+ main{padding:21px 12px}section{padding:16px}#numbers{grid-template-columns:1fr 1fr}#chosen{grid-template-columns:1fr;gap:8px}
+ table{font-size:12px}th,td{padding:6px 2px}select{font-size:14px}#numbers div{font-size:13px}strong{font-size:22px}
+}
+@media print{body{background:white}main{padding:0}button,div,section{-webkit-print-color-adjust:exact;print-color-adjust:exact}.nav{display:none}#grid{min-width:0}#chosen{break-inside:avoid}}
+</style>
+<main>
+<header>
+ <b>Laboratoire Humain · MuJoCo à 800 Hz</b>
+ <h1>Virages sous effort continu</h1>
+ <p>Un quart de tour sans assistance, après 100 à 2 500 ms de poussée. Le torse reçoit la nouvelle force pendant trois secondes. Le bilan inclut les quatre secondes après le lâcher.</p>
+</header>
+<div id="numbers"></div>
+<section>
+ <div class="line"><h2>Moment du virage</h2>
+  <select id="metric" aria-label="Grandeur à comparer">
+   <option value="fall">Chutes</option><option value="ok">Réussite complète</option>
+   <option value="slip">Pic de glissement</option><option value="saturation">Temps en saturation</option>
+   <option value="stable">Retour à l’appui</option><option value="coordination">Corrélation bras et jambes</option>
+  </select>
+ </div>
+ <div id="scroll"><div id="grid" role="group" aria-label="Poussée et sens par délai en millisecondes"></div></div>
+ <div id="legend"></div>
+ <p class="note" id="reading"></p>
+ <p class="note">Une case par pas de 25 ms. Un trait noir signale un des huit essais déjà connus. Sélectionnez une case ou utilisez les flèches du clavier pour lire les deux mesures.</p>
+</section>
+<section id="chosen">
+ <div>
+  <small id="case"></small>
+  <h2 id="title" aria-live="polite"></h2>
+  <div class="nav"><button id="prev" aria-label="Cas précédent">←</button><button id="next" aria-label="Cas suivant">→</button><button id="download">Télécharger le geste</button><button id="loss" hidden>Prochaine réussite perdue</button></div>
+  <p id="support"></p>
+  <p class="note" id="choice"></p>
+  <p class="note">Pour reproduire ce cas dans l’atelier, choisissez le réglage de rattrapage, chargez le JSON dans <b>Marche et arrêt → Geste du disque</b> et lancez sans aide.</p><br>
+  <p class="note">Le tiret indique une valeur indisponible. Une référence humaine compatible reste nécessaire pour juger de la ressemblance du mouvement.</p>
+  <details>
+   <summary>Appuis et décisions du contrôleur</summary>
+   <p id="pressure"></p>
+   <p id="placements"></p>
+   <p>Les temps ci-dessous partent du virage. Le résidu mesure l’écart à la zone de pression utilisable. Les consignes peuvent différer des poses observées.</p>
+   <ul id="decisions"></ul>
+  </details>
+ </div>
+ <table aria-label="Mesures appariées"><thead><tr><th>Mesure</th><th>Initial</th><th>Adaptatif</th></tr></thead><tbody id="values"></tbody></table>
+</section>
+<details open>
+ <summary>Protocole et identification</summary>
+ <p id="novel"></p>
+ <p>Une réussite exige le maintien de la direction finale, un arrêt conforme, aucun relevage et un appui calculable à chaque intervalle. Le glissement suit le même point de la semelle au-dessus de 30 N. La saturation compte les intervalles où au moins un moteur atteint sa borne. La corrélation mesure l’alternance des épaules et des hanches avant la chute. Les moyennes de récupération excluent les données manquantes.</p>
+ <p>Révision <code id="revision"></code></p><p>SHA-256 des entrées <code id="hash"></code></p><p id="physics"></p>
+</details>
+</main>
+<script type="application/json" id="data"><!--data--></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {report,rows}=JSON.parse($('data').textContent);
+const {a,b,lost,gained}=report.all;
+const put=(id,t)=>$(id).textContent=t;
+const fmt=(x,n=1,m=1)=>x==null?'—':(x*m).toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
+const ms=x=>fmt(x,0,1000);
+const names={left:'gauche',right:'droit',double:'double',flight:'aucun'};
+const phases={early:'début du pas',late:'fin du pas',double:'deux pieds chargés',unplanned:'hors pas prévu'};
+const title=r=>r.force+' N · '+(r.to>0?'+':'−')+'90° · '+ms(r.delay)+' ms';
+function make(parent,tag,text,cls){
+ const node=document.createElement(tag);
+ if(cls)node.className=cls;
+ if(text!=null)node.textContent=text;
+ parent.append(node);return node;
+}
+for(const [label,value] of [
+ ['Chutes sur 582 essais',a.falls+' → '+b.falls],['Réussites sur 582 essais',a.passed+' → '+b.passed],
+ ['Réussites gagnées / perdues',gained+' / '+lost],['Intervalles de force conformes',fmt(b.requestedTicks-b.mismatchTicks,0)]
+]){
+ const div=make($('numbers'),'div');
+ make(div,'strong',value);make(div,'span',label);
+}
+const novel=report.unseen;
+put('novel','Sur les '+novel.a.trials+' essais inédits, les chutes passent de '+novel.a.falls+' à '+novel.b.falls+
+ ' et les réussites de '+novel.a.passed+' à '+novel.b.passed+'.');
+put('revision',report.revision);put('hash',report.inputsSHA256);
+const p=report.physics;
+put('physics',p.engine+' '+p.version+' · '+p.hz+' Hz · gravité ['+p.gravity.join(', ')+'] m/s² · solveur '+p.solver+
+ ' · intégrateur '+p.integrator+' · '+p.iterations+' itérations · tolérance '+p.tolerance);
+const grid=$('grid'),buttons=[];
+make(grid,'div','Délai · ms','label');
+for(let t=100;t<=2500;t+=200){
+ const tick=make(grid,'div',t,'tick');
+ tick.style.gridColumn=2+(t-100)/25;
+ if(t===100||t===2500)tick.style.justifySelf=t===100?'start':'end';
+}
+for(const force of [35,40,45])for(const to of [90,-90]){
+ const label=make(grid,'div',force+' N   '+(to>0?'+':'−')+'90°','label');
+ label.style.gridColumn='1';
+ for(const item of rows.filter(r=>r.to===to&&r.force===force)){
+  const index=buttons.length;
+  const btn=make(grid,'button','','cell'+(item.known?' known':''));
+  buttons.push({btn,item});
+  btn.onclick=()=>select(index);
+  btn.onkeydown=e=>{
+   const dx={ArrowLeft:-1,ArrowRight:1,ArrowDown:97,ArrowUp:-97}[e.key];
+   if(dx){e.preventDefault();select(index+dx,true)}
+  };
+ }
+}
+const colors=['#dce8e7','#007b6b','#d05632','#475e70','#e9d8bd'];
+function ordinal(r,key){
+ const x=r.before[key],y=r.after[key];
+ if(key==='fall')return x?y?3:1:y?2:0;
+ if(key==='ok')return x?y?0:2:y?1:3;
+ if(!r.before.ok||!r.after.ok||x==null||y==null)return 4;
+ return Math.abs(x-y)<1e-10?0:y<x?1:2;
+}
+function paint(){
+ const key=$('metric').value,qualitative=key==='fall'||key==='ok';
+ const labels=key==='fall'?['Aucune chute','Chute évitée','Nouvelle chute','Deux chutes']:
+  key==='ok'?['Deux réussites','Gain','Perte','Deux échecs']:
+  ['Identique','Baisse','Hausse','','Paire incomplète'];
+ const counts=labels.map(()=>0);
+ for(const {item,btn} of buttons){
+  const k=ordinal(item,key);
+  counts[k]++;
+  btn.style.background=colors[k];
+  btn.title=title(item)+' · '+labels[k];
+  btn.setAttribute('aria-label',btn.title);
+ }
+ $('legend').replaceChildren();
+ labels.forEach((value,k)=>{
+  if(!value)return;
+  const span=make($('legend'),'span');
+  make(span,'i').style.background=colors[k];
+  span.append(value+' · '+counts[k]);
+ });
+ put('reading',qualitative?'Les couleurs montrent le passage du contrôleur initial au contrôleur adaptatif.':
+ 'Les écarts ne portent que sur les deux réussites avec valeur disponible. Une hausse de corrélation ne prouve pas une meilleure coordination humaine.');
+}
+let selected;
+function select(i,focus=false){
+ if(!buttons[i])return;
+ if(selected!=null)buttons[selected].btn.setAttribute('aria-pressed','false');
+ selected=i;
+ const {btn,item:r}=buttons[i];
+ btn.setAttribute('aria-pressed','true');
+ for(const {btn:other} of buttons)other.tabIndex=other===btn?0:-1;
+ if(focus)btn.focus({preventScroll:true});
+ const view=$('scroll');
+ if(btn.offsetLeft-view.scrollLeft>view.clientWidth-15||btn.offsetLeft-view.scrollLeft<96)
+  view.scrollLeft=btn.offsetLeft-view.clientWidth/2;
+ put('case',r.id+' · '+(r.known?'Déjà connu':'Inédit'));
+ put('title',title(r));
+ put('support','Appui '+names[r.support]+' · '+phases[r.phase]+(r.swingFoot?' · pas '+names[r.swingFoot]:'')+
+  (r.estimatedLandingS==null?'':' · contact prévu à '+ms(r.estimatedLandingS)+' ms'));
+ const values=$('values');values.replaceChildren();
+ const outcome=x=>x.ok?'Réussite':x.fall?'Chute':'Échec sans chute';
+ const foot=step=>step?(step.foot==='left'?'G':'D')+' · '+ms(step.time-r.delay):'—';
+ for(const [label,format] of [
+  ['Verdict',outcome],['Pic sur 0,5 s · mm',x=>fmt(x.slip,2)],['Glissement total · mm',x=>fmt(x.total,2)],
+  ['Saturation · %',x=>fmt(x.saturation,3)],['Marge minimale · °',x=>fmt(x.margin,2)],
+  ['Contact mesuré · ms',x=>ms(x.contact)],['Première pose · ms',x=>foot(x.first)],['Deuxième pose · ms',x=>foot(x.second)],
+  ['Appui stable · ms',x=>ms(x.stable)],['Calme après lâcher · ms',x=>ms(x.quiet)],
+  ['Corrélation bras et jambes',x=>fmt(x.coordination,3)],['À-coup RMS · rad/s³',x=>fmt(x.jerk,0)],
+  ['Intervalles de force en écart',x=>x.force.mismatchTicks]
+ ]){
+  const tr=make(values,'tr');make(tr,'th',label).scope='row';
+  for(const x of [r.before,r.after])make(tr,'td',format(x),format===outcome?x.ok?'good':'bad':'');
+ }
+ put('choice','Les poses sont datées après le virage. G indique le pied gauche et D le pied droit. La poussée dure '+ms(r.delay+3)+' ms, soit '+r.after.force.requestedTicks+' intervalles.');
+ const xy=v=>v?v.slice(0,2).map(x=>fmt(x,0,1000)).join(' / '):'—';
+ const poses=x=>[x.first,x.second].map(p=>p?xy(p.positionM):'—').join(' puis ');
+ put('pressure',r.loadsN?'Charge G / D de '+fmt(r.loadsN.left,0)+' / '+fmt(r.loadsN.right,0)+' N. Vitesse XY du centre de masse de '+
+  xy(r.velocityMS)+' mm/s. Erreur de capture XY de '+xy(r.captureErrorM)+' mm.':'');
+ put('placements','Poses XY en mm avec le contrôleur initial ('+poses(r.before)+') et adaptatif ('+poses(r.after)+').');
+ $('decisions').replaceChildren();
+ for(const d of r.actions??[]){
+  const label=[ms(d.time)+' ms'];
+  if(!d.active)label.push(d.time===0?'marche courante':'fin du rattrapage',d.next?'pied suivant '+names[d.next]:'');
+  else{
+   label.push(d.lateral?'pas chassé':'correction',d.foot?'pied '+names[d.foot]:'transfert', 'résidu '+fmt(d.error,0,1000)+' mm');
+   if(d.shift!=null)label.push('cible décalée de '+fmt(d.shift,0,1000)+' mm');
+   if(d.relay)label.push('relais '+names[d.relay]);
+   else if(d.pending)label.push('pas '+names[d.pending]+' envisagé');
+  }
+  make($('decisions'),'li',label.filter(Boolean).join(' · '));
+ }
+}
+$('metric').onchange=paint;
+$('loss').hidden=!lost;
+$('loss').onclick=()=>{
+ for(let j=1;j<=buttons.length;j++){
+  const i=(selected+j)%buttons.length,{item}=buttons[i];
+  if(item.before.ok&&!item.after.ok){select(i);return}
+ }
+};
+$('download').onclick=()=>{
+ const item=buttons[selected].item;
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(item.replay)+'\n'],{type:'application/json'}));
+ a.download=item.id.replace('/','-')+'.geste.json';
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+$('prev').onclick=()=>select((selected+buttons.length-1)%buttons.length);
+$('next').onclick=()=>select((selected+1)%buttons.length);
+paint();select(buttons.findIndex(o=>o.item.known));
+</script>
+</html>

@@ -173,11 +173,16 @@ export class GestureTrial {
   this.cut=p.steps-this.start;
  }
  // Un lâcher anticipé crée un geste plus court avec son propre bilan.
- finish(recording,m){
+ finish(recording,m,movement=null){
   if(!m.complete||m.assist!==this.assist)return;
-  const prior=recording.matches(this.gesture)?this.gesture.runs:{};
-  recording.runs={...prior,[this.assist?'assisted':'direct']:{
-   impulse:recording.impulse,waiting:recording.waiting/hz,measurement:m,
-  }};
+  // Ne faire varier qu’une option par colonne. Conserver au plus les
+  // quatre bilans du même départ et de la même séquence de consignes.
+  const prior=recording.matches(this.gesture)?this.gesture.controllers:{};
+  const controller=movement?.adaptiveRecovery?'adaptive':'original';
+  const mode=this.assist?'assisted':'direct';
+  const run={impulse:recording.impulse,waiting:recording.waiting/hz,measurement:m,movement};
+  recording.runs={...prior?.[controller],[mode]:run};
+  recording.controllers={...prior,[controller]:recording.runs};
+  recording.controller=controller;
  }
 }

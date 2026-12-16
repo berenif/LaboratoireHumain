@@ -219,12 +219,16 @@ export class Dynamics {
     }
     mj.mj_jacBody(m,d,P,R,1);
     const torso=orientation(1);
+    const lateral=gait&&ref.lateral;
     for(let k=0;k<3;k++){
       const desired=air ? (k===2?0:.075*left[k]) :
         k===2 ? posture.twist : posture.lean*left[k]-posture.roll*axis[k];
       const speed=spatial(R.GetView(),k,qd);
+      // Relever la priorité du tronc pendant le pas chassé, sans modifier
+      // les contraintes de pression, de couple ou de base flottante.
       const acc=(air?300:gait?230:144)*(desired-torso[k])-(air?36:gait?30:24)*speed;
-      t.row(R.GetView(),k,acc,ref.preload ? 7 : air ? 2.5 : k===2 ? (gait?6:4) : 8);
+      const weight=lateral?12:8;
+      t.row(R.GetView(),k,acc,ref.preload ? 7 : air ? 2.5 : k===2 ? (gait?6:4) : weight);
     }
     const ranges=m.jnt_range;
     for(const j of p.joints){
@@ -243,7 +247,7 @@ export class Dynamics {
       if(j.a>=15){
         target=air ? (name.endsWith('elbow')?-.22:0) : posture.arms[j.a-15];
         weight=ref.preload ? .025 : air ? .09 : gait ? 2.5 : 1;
-        kp=air?70:gait?480:125;
+        kp=air?70:lateral?175:gait?480:125;
       }
       t.joint(j.v,kp*(target-pos)-2*Math.sqrt(kp)*vel,weight);
       const lo=ranges[j.j*2]+.025,hi=ranges[j.j*2+1]-(name.includes('knee')?(air||gait ? .06 : .18):.025);

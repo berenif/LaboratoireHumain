@@ -74,12 +74,15 @@ Avec **Immédiat**, le mannequin est encore en l’air. En direct, la force s’
 
 Après deux reprises complètes du même geste avec les deux réglages, choisir **Comparer avec et sans aide**. La colonne de la reprise affichée est marquée en bleu. Lire la poussée reçue et l’attente avant de comparer les pas et le glissement. La poussée reçue additionne les intensités à 800 Hz en N·s, y compris quand la direction change. L’attente inclut le départ et toutes les pauses sans effort. Un lâcher anticipé commence une nouvelle comparaison avec le geste raccourci.
 
-Dans **Marche et arrêt → Geste du disque**, le curseur parcourt les demandes avant la simulation. L’avant du mannequin est en haut du cadran, la gauche à 90°. Les points marquent les directions et intensités demandées, avec un échantillonnage sur les longs gestes. Les flèches gauche et droite passent d’une consigne à l’autre. La touche Fin montre le lâcher. Changer la position du curseur ne découpe pas le geste. Pour retrouver les résultats des deux exemples, garder **Après 2 s**.
+Dans **Marche et arrêt → Geste du disque**, le curseur parcourt les demandes avant la simulation. L’avant du mannequin est en haut du cadran, la gauche à 90°. Les points marquent les directions et intensités demandées, avec un échantillonnage sur les longs gestes. Les flèches gauche et droite passent d’une consigne à l’autre. La touche Fin montre le lâcher. Changer la position du curseur ne découpe pas le geste. Pour retrouver les résultats des exemples, garder **Après 2 s** et le contrôleur initial au premier essai.
 
 | Geste | Ce que l’on peut vérifier sur sol plat |
 |---|---|
 | [Virage progressif](../../web/mujoco/courbe.geste.json) | Enregistrement de 3,92 s à la souris. Une poussée de 35 N tourne de 70° en 1,68 s. L’aide reste active sans interrompre l’effort. Avec ou sans aide, la marche compte 14 pas et le pic vaut 13,12 mm. |
 | [Quart de tour](../../web/mujoco/quart-de-tour.geste.json) | 35 N vers l’avant pendant une seconde puis vers la gauche pendant deux secondes. En direct, le mannequin chute. L’aide interrompt l’effort pendant 1,3375 s, puis l’arrêt passe les critères. Les poussées reçues diffèrent, 58,2 N·s avec aide et 105 N·s sans aide. |
+| [Virage sous 45 N](../../web/mujoco/virage-45.geste.json) | 45 N vers l’avant pendant 250 ms, puis vers la gauche pendant trois secondes. Choisir **Sans aide**. Dans le bilan, refaire le geste avec le rattrapage adaptatif, toujours sans aide. Comparer les appuis et les 2 600 intervalles de poussée directe. |
+
+Le [guide du mouvement](mouvement.md) détaille les comparaisons entre contrôleurs, les indicateurs physiques et l’import facultatif d’une référence de marche.
 
 Pour retrouver son propre geste plus tard, choisir **Exporter → Dernier geste du disque · JSON** avant de réinitialiser ou de fermer l’atelier. Dans **Marche et arrêt → Geste du disque**, choisir **Ouvrir un geste du disque · JSON**. Vérifier la durée et la force maximale puis choisir le réglage. La [lecture du fichier](enregistrement.md#conserver-un-geste-du-disque) laisse la simulation en pause jusqu’à ce choix.
 

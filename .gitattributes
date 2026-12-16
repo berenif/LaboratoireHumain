@@ -16,8 +16,11 @@ web/mujoco/*.txt text eol=lf
 web/mujoco/*.geste.json text eol=lf
 scripts/*balance*.mjs text eol=lf
 scripts/check-pad.mjs text eol=lf
+scripts/check-landing-guard.mjs text eol=lf
 scripts/*movement*.mjs text eol=lf
 tests/movement*.test.mjs text eol=lf
+tests/motion-reference.test.mjs text eol=lf
+tests/turn-*.test.mjs text eol=lf
 docs/evidence/mouvement/*.json text eol=lf
 docs/evidence/mouvement/*.jsonl.gz -text
 scripts/pad-cases.mjs text eol=lf
