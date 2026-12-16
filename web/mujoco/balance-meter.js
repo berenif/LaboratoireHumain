@@ -1,8 +1,9 @@
 // Lecture en ligne pour l'atelier. Aucune commande, aucun accès au calendrier
 // de la poussée. Le banc Node reste une vérification indépendante des valeurs.
-import {origin,sole,tilt,vec} from './recovery.js';
+import {origin,tilt,vec} from './recovery.js';
+import {LoadedFoot,readContacts} from './plantar-motion.js';
 
-const hz=800,windowSize=hz/2;
+const hz=800;
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const along=(a,b,axis)=>(a[0]-b[0])*axis[0]+(a[1]-b[1])*axis[1];
 const center=p=>vec(p.data.subtree_com,3);
@@ -23,67 +24,11 @@ export function balanceCriteria(m){
  };
 }
 
-class Foot {
- contacts=[];
- ring=new Float64Array(windowSize);
- sum=0;
- peak=null;
- total=0;
- netX=0;
- netY=0;
- impulse=0;
- loaded=0;
- copX=null;
+class Foot extends LoadedFoot {
  drift=0;
  postDrift=0;
-
- constructor(p,id){
-  this.id=id;
-  this.start=origin(p,id);
- }
- before(p){
-  this.from=origin(p,this.id);
-  this.rotation=p.data.xmat.slice(9*this.id,9*this.id+9);
-  this.z=sole(p,this.id);
-  this.contacts.length=0;
- }
- // Déplacement du même point matériel entre les deux poses, raméné à sa
- // part de la charge normale. Le changement de centre de pression ne glisse pas.
- travel(to,m,load){
-  const u=this.rotation,i=9*this.id;
-  let mm=0,sx=0,sy=0,cop=0;
-  for(const {point,weight} of this.contacts){
-   const x=point[0]-this.from[0],y=point[1]-this.from[1],z=point[2]-this.from[2];
-   const a=u[0]*x+u[3]*y+u[6]*z,b=u[1]*x+u[4]*y+u[7]*z,c=u[2]*x+u[5]*y+u[8]*z;
-   const dx=to[0]+m[i]*a+m[i+1]*b+m[i+2]*c-point[0];
-   const dy=to[1]+m[i+3]*a+m[i+4]*b+m[i+5]*c-point[1];
-   mm+=weight*Math.hypot(dx,dy);
-   sx+=weight*dx;
-   sy+=weight*dy;
-   cop+=weight*a;
-  }
-  const scale=1000/load;
-  this.copX=cop*scale;
-  this.netX+=sx*scale;
-  this.netY+=sy*scale;
-  this.total+=mm*scale;
-  this.loaded++;
-  this.impulse+=load/hz;
-  return mm*scale;
- }
  after(p,trial){
-  const loads=p.reactions.normalLoads,load=loads[this.id]??0;
-  const to=origin(p,this.id),i=trial.ticks,slot=i%windowSize;
-  this.copX=null;
-  const mm=load>30?this.travel(to,p.data.xmat,load):0;
-  this.sum-=this.ring[slot];
-  this.ring[slot]=mm;
-  this.sum+=mm;
-  if(i+1>=windowSize&&this.sum>(this.peak??-1)){
-   this.peak=this.sum;
-   this.peakBase=this.total-this.sum;
-   this.peakTime=trial.start+(i+1-windowSize)/hz;
-  }
+  const {to,load,i,loads}=this.updateSlip(p,trial);
   if(load>30){
    this.anchor??=this.from;
    this.drift=Math.max(this.drift,distance(to,this.anchor));
@@ -122,11 +67,6 @@ class Foot {
     }
    }
   }
- }
- snapshot(){
-  const {peak,total,copX,impulse}=this;
-  return {peak,peakTime:this.peakTime??null,peakBase:this.peakBase??null,copX,total,impulse,loaded:this.loaded/hz,
-   net:Math.hypot(this.netX,this.netY),speed:this.loaded?total*hz/this.loaded:null};
  }
 }
 
@@ -172,23 +112,7 @@ export class BalanceMeter {
  }
  // Recovery.step appelle ce lecteur après résolution et avant la mise à jour
  // des positions. Ne conserver aucune vue du tas WASM dans une image.
- inspect({mj,model:m,data:d,contactBuffer}){
-  const contacts=d.contact;
-  try{
-   for(let j=0;j<d.ncon;j++){
-    const c=contacts.get(j);
-    try{
-     const a=m.geom_bodyid[c.geom1],b=m.geom_bodyid[c.geom2];
-     if(a&&b)continue;
-     const foot=this.feet.find(f=>f.id===(a||b));
-     if(!foot)continue;
-     mj.mj_contactForce(m,d,j,contactBuffer);
-     const weight=contactBuffer.GetView()[0];
-     if(weight>0)foot.contacts.push({point:c.pos.slice(),weight});
-    }finally{c.delete()}
-   }
-  }finally{contacts.delete()}
- }
+ inspect(p){readContacts(p,this.feet)}
  step(id,{from,to,lift}){
   this.steps++;
   this.lastLift=lift;

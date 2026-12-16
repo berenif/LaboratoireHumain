@@ -304,6 +304,16 @@ async function retryGesture(page,state,previous){
 async function guided(page,touch,state,wait){
  const press=selector=>touch?page.tap(selector):page.click(selector);
  const initial=await state();
+ if(!touch){
+  await press('[data-tab=analysis]');
+  assert.match(await page.textContent('#motion-status'),/humaine indisponible/);
+  const reference={metadata:{id:'Essai synthétique',source:'simulation',timeUnit:'s',angleUnit:'rad',skeleton:'getup-humanoid'},
+   samples:[0,.5,1].map(time=>({time,angles:{right_knee:-.4}})),
+   contacts:[{time:0,foot:'right'},{time:.5,foot:'left'},{time:1,foot:'right'}]};
+  await page.setInputFiles('#motion-file',{name:'cycle.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(reference))});
+  await page.waitForFunction(()=>document.querySelector('#motion-next').textContent.includes('synthétique'));
+  await press('[data-tab=setup]');
+ }
  if(touch)await press('#walk');
  else await page.keyboard.press('m');
  await page.waitForSelector('#walk-setup[open]');
@@ -351,6 +361,9 @@ async function guided(page,touch,state,wait){
  assert(end.paused&&!end.failed&&!m.other&&!m.fall);
  assert.equal(m.stop,true);
  assert.equal(typeof m.walk,'boolean');
+ assert(end.movement.complete&&end.movement.behaviour.force.continuous);
+ assert.equal(end.movement.ticks,Math.round((release-2)*800)+3200);
+ near(end.movement.physical.peakSlipMm,m.peak);
  if(!touch){
   assert.equal(m.walk,true);
   const observer=new SlipMeter(4000);
@@ -373,6 +386,22 @@ async function guided(page,touch,state,wait){
    near(live.peak,ref.score,1e-4);
   }
   await press('[data-tab=analysis]');
+  await page.waitForFunction(()=>document.querySelector('#motion-status').textContent.includes('Référence simulée'));
+  assert(!end.movement.reference.humanAvailable&&end.movement.reference.available);
+  assert.match(await page.textContent('#movement-values'),/Glissement max/);
+  await press('#movement-details summary');
+  await page.waitForFunction(()=>document.querySelector('#movement-physical').textContent.includes('Marge articulaire'));
+  await press('#movement-quality details:last-of-type summary');
+  await press('#remove-motion');
+  await press('#export');
+  const [file]=await Promise.all([page.waitForEvent('download'),press('#export-movement')]);
+  const stream=await file.createReadStream();
+  let json='';
+  stream.setEncoding('utf8');
+  for await(const chunk of stream)json+=chunk;
+  const movement=JSON.parse(json);
+  assert.equal(Object.keys(movement.physical.joints).length,21);
+  assert.deepEqual(movement.reference,end.movement.reference);
   await page.selectOption('#field','pressure');
   await page.waitForFunction(()=>document.querySelector('#plot').getAttribute('aria-label')?.includes('Du talon à la pointe'));
   await press('[data-tab=setup]');
@@ -660,6 +689,9 @@ try{
   assert.deepEqual((await state()).qpos,settled.qpos);
   if(!touch){
    await page.click('[data-tab=analysis]');
+   await page.click('#movement-change summary');
+   await page.waitForFunction(()=>document.querySelector('#movement-turn').textContent.includes('Changement de cap'));
+   assert(settled.movement.turnCount>0);
    await page.selectOption('#field','force');
    await page.waitForFunction(()=>document.querySelector('#plot').getAttribute('aria-label')?.includes('Demande du disque'));
    await page.click('[data-tab=setup]');

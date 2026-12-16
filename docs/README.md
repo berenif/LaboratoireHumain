@@ -5,6 +5,7 @@
 [Installer et lancer](../README.md#essayer-en-local) · [Gestes et raccourcis](mujoco/atelier.md) · [Mesures, historique et export CSV](mujoco/enregistrement.md)
 
 - **Équilibre 360° · GetUp** · [Faire un pas, marcher et se relever](mujoco/atelier.md#rattrapage-dans-toutes-les-directions) dans le mode qui s’ouvre au démarrage. [Lire les résultats par direction](status.md#équilibre-à-360-et-relevage).
+- **Qualité du mouvement** · [Observer un virage, comparer des cycles et reproduire les mesures](mujoco/mouvement.md).
 - **Défi** · [Lâcher après réception](mujoco/jeu.md) avec R29.
 - **Scénarios** · [Comparer deux lâchers précoces](mujoco/atelier.md#comparer-deux-lâchers-précoces) au même instant.
 - **GetUp · Départ connu** · [Restaurer une entrée enregistrée](../web/mujoco/local-getup/README.md) puis poursuivre avec SLOW. En manipulation libre, le relevage part de la chute qui vient de se produire.

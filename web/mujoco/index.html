@@ -161,6 +161,29 @@
    <button class="tint" id="compare"><i data-i="git-compare-arrows"></i><span>Comparer deux essais</span></button>
    <div id="reference" hidden></div>
   </section>
+  <section id="movement-quality">
+   <h2>Qualité du mouvement</h2>
+   <p id="movement-status">Lancez un effort en Équilibre 360° pour mesurer le mouvement à 800 Hz.</p>
+   <dl id="movement-values"></dl>
+   <details id="movement-details" hidden>
+    <summary>Contacts, limites et coordination</summary>
+    <dl id="movement-physical"></dl>
+   </details>
+   <details id="movement-change" hidden>
+    <summary>Dernier changement brusque de cap</summary>
+    <dl id="movement-turn"></dl>
+   </details>
+   <p id="motion-status">Comparaison humaine indisponible.</p>
+   <dl id="motion-errors"></dl>
+   <details>
+    <summary>Référence de marche</summary>
+    <p>Les angles doivent suivre les axes du mannequin. Chaque cycle va d’un contact du pied au suivant du même pied. La symétrie et la fluidité seules ne prouvent pas la fidélité aux gestes humains.</p>
+    <input type="file" id="motion-file" accept=".json,application/json" hidden>
+    <button class="outline" id="choose-motion">Charger une référence JSON</button>
+    <p id="motion-next" role="status">Aucune référence sélectionnée.</p>
+    <button class="text-btn" id="remove-motion" hidden>Retirer la référence</button>
+   </details>
+  </section>
   <section>
    <h2>Appuis et mouvement</h2>
    <canvas id="map" role="img" aria-label="Contacts plantaires et centre de masse en vue de dessus"></canvas>
@@ -394,6 +417,7 @@
 <dialog id="exports"><h1>Exporter l’essai</h1><p id="extent"></p>
  <button class="outline" id="png"><i data-i="camera"></i>Vue actuelle · PNG</button>
  <button class="primary" id="csv"><i data-i="table-2"></i>Mesures et poses · CSV</button>
+ <button class="outline" id="export-movement" hidden><i data-i="activity"></i>Qualité du dernier effort · JSON</button>
  <button class="outline" id="export-gesture" hidden><i data-i="move"></i>Dernier geste du disque · JSON</button>
  <p id="export-gesture-note" hidden>Le JSON conserve la demande du disque à 800 Hz. Rouvrez-le dans <b>Marche et arrêt → Geste du disque</b>.</p>
  <p>Le CSV contient les images échantillonnées de la simulation courante. Une relecture ne relance aucun calcul physique.</p>

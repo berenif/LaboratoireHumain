@@ -6,6 +6,8 @@ import {Decision} from './r29.js';
 import {Balance} from './balance.js';
 import {PullDrive} from './pull-gait.js';
 import {BalanceMeter} from './balance-meter.js';
+import {MovementObserver} from './movement-observer.js';
+import {MotionReference} from './motion-reference.js';
 import {WalkTrial,PadGesture,GestureTrial,orientStart} from './walk-trial.js';
 import {setupWalk,showResult,showReport} from './walk-ui.js';
 import {loadLiveAssets} from './balance-getup.js';
@@ -28,6 +30,7 @@ const liveBalance={assets:null,loading:false,error:null};
 let last=0,acc=0,speed=1,dirty=true,action='push',pendingFrame=false,auditStarted=false,auditContinued=false;
 let perf=null,stats=null,meter=null,source=null,clip=null;
 let drive=new PadDrive(),recording=null;
+let movement=null,movementSource=null,motionReference=null;
 let pauseAtRest=null;
 const invalidate=()=>{dirty=true};
 const layers=setup(invalidate);
@@ -43,7 +46,8 @@ function take(){
  if(m?.complete&&physics.data.time>m.release+4+1e-8){
   m.leftSlip=m.rightSlip=m.feet[7].copX=m.feet[10].copX=null;
  }
- rec.capture(physics,getup?(getup.continuation?'SLOW':'GetUp'):mode,recovery,getup,m);
+ const frame=rec.capture(physics,getup?(getup.continuation?'SLOW':'GetUp'):mode,recovery,getup,m);
+ if(movement)frame.movement=movement.snapshot(false);
 }
 const title=(key=mode)=>[...$('mode').options].find(o=>o.value===key)?.textContent||key;
 const zoom=n=>{stage.magnify(n);invalidate()};
@@ -118,6 +122,7 @@ function setMode(reset=false,yaw=0){
  drive=new PadDrive();
  recording=null;
  meter=source=null;
+ movement=movementSource=null;
  recovery?.dispose();recovery=null;mode=$('mode').value;
  const Controller=mode==='omni'?Balance:mode==='r30'?AdaptedStep:mode.startsWith('r29')?Decision:mode==='r28'?AdaptiveRecovery:mode==='recovery'?Recovery:null;
  physics.setMode(Controller?'balance':mode);
@@ -510,7 +515,7 @@ async function startGetup(continuation){
    cycle=new module.GetUpCycle(next,assets);auditStarted=true;
   }
   if(next!==physics){physics.dispose();physics=next;rec=new Recorder();compare=false}
-  meter=source=null;
+  meter=source=movement=movementSource=null;
   getup?.dispose();getup=cycle;
   rec.title=continuation?'GetUp · Suite SLOW':'GetUp · Départ connu';
   await window.__lhGetupAudit?.({kind:'start',row:cycle.last,summary:cycle.summary(),identities:identity,initialState:cycle.initialState});
@@ -666,6 +671,12 @@ function paintFrame(){
 // Les images dépendent de l'écran. Chaque contact et chaque fenêtre du bilan
 // sont mesurés à 800 Hz, même pendant une image lente ou un pas manuel.
 function stepBalance(inspect){
+ // Inclure l’attente initiale du disque, même avant le premier effort livré.
+ const intent=drive.request??physics.grab??physics.push;
+ if(intent&&intent!==movementSource)movement=new MovementObserver(physics,{reference:motionReference});
+ movementSource=intent;
+ const observing=movement&&!movement.complete;
+ if(observing)movement.before(physics,recovery,drive.active?drive.target:physics.push?.force);
  // Une pause d'appui au milieu d'un virage appartient au même geste.
  // Démarrer le bilan au premier effort réel et le terminer au lâcher.
  const input=drive.source??physics.grab??physics.push;
@@ -676,11 +687,13 @@ function stepBalance(inspect){
  source=input;
  const measuring=meter&&!meter.complete;
  if(measuring)meter.before(physics,!!input);
- recovery.step(measuring||inspect?()=>{
+ recovery.step(measuring||observing||inspect?()=>{
   if(measuring)meter.inspect(physics);
+  if(observing)movement.inspect(physics);
   if(inspect)rec.inspect(physics);
  }:null);
  if(measuring)meter.after(physics,recovery);
+ if(observing)movement.after(physics,recovery);
 }
 
 async function tick(now){
@@ -807,9 +820,30 @@ function exportSummary(){
  if(!physics)return;
  put('extent',rec.title+' · '+rec.frames.length+' images de '+dec(rec.frames[0].t,3)+' à '+dec(rec.frames.at(-1).t,3)+' s.'+(rec.truncated?' Début sorti de la fenêtre.':''));
  $('csv').disabled=rec.frames.length<2;
+ $('export-movement').hidden=!movement;
  $('export-gesture').hidden=$('export-gesture-note').hidden=!rec.gesture?.input.ticks||drive.active;
 }
 $('export').addEventListener('click',exportSummary);
+$('export-movement').onclick=()=>{
+ save(new Blob([JSON.stringify(movement.snapshot(),null,2)+'\n'],{type:'application/json'}),'mouvement.json');
+ $('exports').close();
+};
+$('choose-motion').onclick=()=>$('motion-file').click();
+$('motion-file').onchange=async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ e.target.value='';
+ try{
+  motionReference=new MotionReference(JSON.parse(await file.text()));
+  put('motion-next','Prochain effort · '+motionReference.metadata.id);
+  $('remove-motion').hidden=false;
+ }catch(error){toast('Référence refusée. '+error.message)}
+};
+$('remove-motion').onclick=()=>{
+ motionReference=null;
+ $('remove-motion').hidden=true;
+ put('motion-next','Aucune référence sélectionnée.');
+};
 $('csv').onclick=()=>{save(new Blob([rec.csv()],{type:'text/csv;charset=utf-8'}),'csv');$('exports').close()};
 $('export-gesture').onclick=()=>{
  save(new Blob([rec.gesture.input.serialize()],{type:'application/json'}),'geste.json');
@@ -836,5 +870,5 @@ window.__lhMujoco={get state(){
  if(!physics||!shown())return null;
  return {...physics.state(),paused,failed,camera:stage.camera,geometries:physics.geometries(),getup:getup?.summary()||null,
  recovery:recovery?.state??null,perf:perf&&{...perf},renderer:stage.backend,replay:replay!==null,shownTime:shown().t,
- measurement:shown().measurement??null,game:game?.snapshot()??null,screen:projected(stage,shown()).map(({body,name,scale,x,y})=>({body,name,scale,x,y}))};
+ measurement:shown().measurement??null,movement:shown().movement??null,game:game?.snapshot()??null,screen:projected(stage,shown()).map(({body,name,scale,x,y})=>({body,name,scale,x,y}))};
 }};
