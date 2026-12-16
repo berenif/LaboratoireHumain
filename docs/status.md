@@ -60,6 +60,33 @@ Les deux versions réussissent les 24 marches et arrêts. Les trois répétition
 | `168/0/35/16000` | 14,68 → 13,95 mm | 11,17 → 11,82 mm | 9,29 → 16,61 cm | 1,070 → 1,349 s |
 | `192/0/35/16000` | 13,05 → 12,20 mm | 10,78 → 11,87 mm | 9,59 → 15,66 cm | 0,998 → 1,325 s |
 
+#### Quatre paires à revoir sur la grille
+
+Le [lecteur de traces](reproduction.md#revoir-les-contacts-à-800-hz) retrouve les deux versions à chaque intervalle. Les identifiants ci-dessous s’ouvrent aussi dans l’atelier avec **M → Réglages précis**. La seconde valeur de chaque comparaison correspond à la nouvelle commande.
+
+| Entrée | Ce que montre le contact |
+|---|---|
+| `155/0/45/4000` | Le plus grand pic de la référence passe de 36,81 à 26,53 mm sur le pied gauche. Il touche au même instant (196,25 ms), à 817 au lieu de 917 mm/s. Pendant les 100 premières ms de charge, le trajet passe de 9,10 à 7,83 mm. La suite de cet appui passe de 27,71 à 18,70 mm. |
+| `118/0/45/4000` | Le plus grand pic révisé vaut 31,00 mm contre 33,00 mm. La vitesse au toucher (955 mm/s) et les 100 premières ms sous charge (13,75 mm) restent identiques. La différence apparaît plus tard sur l’appui gauche. |
+| `327/0/45/4000` | La plus forte hausse vaut 1,70 mm (+8,81 %). Elle concerne le pied gauche dans la première demi-seconde. Le droit touche pendant ce transfert. Son trajet sur les 100 premières ms chargées double, de 3,01 à 6,08 mm. Les deux cumuls augmentent. La poussée de 20 s donne le même pic. |
+| `236/0/35/16000` | Le pic baisse de 13,61 à 12,03 mm mais le cumul des deux pieds augmente de 489,17 à 498,35 mm. Entre 250 ms avant le lâcher et 750 ms après, le trajet passe de 9,30 à 23,72 mm. À la coupure, la charge est passée de deux pieds au seul pied droit. Le temps de retour au calme passe de 1,11 à 1,36 s. |
+
+Sur les 720 couples de poussées de 5 et 20 s, les deux durées donnent les mêmes pas confirmés, les mêmes débuts de charge et les mêmes appuis terminés avant la première coupure. Ce contrôle couvre 10 855 pas confirmés sur la version révisée. Le choix du freinage reste lié à la disparition effective de la force.
+
+#### Cinq paires à revoir sur la réserve courte
+
+Les 360 poussées durent de 4 à 5 s. Les deux versions valident 360 marches et 360 arrêts stricts. Le pic baisse dans 283 paires et augmente dans 77. Dans cinq des 283, le cumul monte malgré la baisse du pic. Le temps total de charge est plus court dans 150 des 283 et le pied portant le pic change dans 13. Ces groupes peuvent se recouvrir.
+
+| Entrée | Ce que montre le contact |
+|---|---|
+| `155.5/180/45/3635` | Le plus grand pic de la référence passe de 37,82 à 27,22 mm. Au premier toucher, la vitesse de la semelle gauche baisse de 900 à 796 mm/s. Elle glisse de 7,71 mm pendant les 100 premières ms chargées puis de 19,51 mm sur la suite de cet appui. La dérive maximale de l’essai baisse de 41,20 à 31,09 mm. |
+| `116.5/0/45/3892` | Le plus grand pic révisé vaut 30,29 mm contre 31,76 mm. Sur le premier appui gauche, les deux versions donnent un toucher à 906 mm/s et 13,10 mm de glissement sur les 100 premières ms. Le trajet sur la suite de l’appui baisse de 19,03 à 17,56 mm. |
+| `160.5/0/40/3520` | La plus forte hausse vaut 2,71 mm (+17,00 %). Le pire intervalle de la référence commence à 0,48 s sur le pied droit. Le pic révisé commence 1,25 ms après le lâcher sur le gauche. La dérive après lâcher passe de 4,52 à 17,46 mm. Un pas supplémentaire porte le total à 19. Le retour au calme passe de 1,50 à 1,93 s. |
+| `11.5/180/45/3907` | Le pic baisse de seulement 0,011 mm. Le cumul augmente de 90,08 à 93,34 mm et l’excursion après lâcher de 2,36 à 12,07 cm. |
+| `162.5/90/35/3794` | La révision donne son décollage le plus tardif à 1,219 s contre 0,945 s sur la même entrée. Le retour au calme avance de 1,713 à 1,631 s. Le trajet autour du lâcher baisse de 44,00 à 40,91 mm. |
+
+À 160,5°, la première réception gauche s’améliore. La vitesse baisse de 407 à 376 mm/s et le glissement initial de 6,32 à 5,10 mm. Le cumul des deux pieds sur tout l’essai baisse aussi, de 200,30 à 198,90 mm. Le problème apparaît plus tard. De 250 ms avant le lâcher à 750 ms après, les deux pieds parcourent 42,59 mm contre 25,95 mm. Le gauche repasse au-dessus de 30 N après 279 ms. La charge retombe sous le seuil pendant deux intervalles puis remonte après 404 ms. La même fenêtre de 0,5 s inclut ces deux reprises.
+
 #### Première révision de la réception
 
 La [commande e08a206](https://github.com/berenif/LaboratoireHumain/commit/e08a206b63f75dcbb77cae4efa4c19b9df0e1811) adapte le premier pas au décalage du centre de masse quand la pression nécessaire dépasse le milieu du pied extérieur. En vol, un raccord quintique donne ensemble position, vitesse et accélération horizontales. La vitesse finale tient compte de la rotation de la semelle. La correction cesse au contact ou au lâcher. Le solveur peut reprendre la consigne initiale avant l’unique intégration du pas de temps.
