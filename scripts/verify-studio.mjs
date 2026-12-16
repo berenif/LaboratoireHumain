@@ -212,6 +212,26 @@ async function exercise(page,url,run) {
   await click(mobile?'#mobile-nav [data-open=layers]':'#tools [data-open=layers]');
   await page.waitForSelector('#layers[open]');
   await check('couches');
+  const expression=page.locator('#all-layers [data-layer=expressive]');
+  assert.equal(await expression.isChecked(),run.reducedMotion!=='reduce');
+  if(detailed){
+    // Comparer la même image en pause, sans figer de pixels propres au GPU.
+    const image=()=>page.locator('#simulation').evaluate(async canvas=>{
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      return canvas.toDataURL();
+    });
+    const raw=page.locator('#all-layers [data-layer=raw]');
+    const face=await image();
+    await expression.uncheck();
+    assert((await image())!==face,'Les expressions changent la coque');
+    await raw.check();
+    const capsules=await image();
+    await expression.check();
+    assert((await image())===capsules,'Les expressions ne changent pas les capsules');
+    await raw.uncheck();
+    assert((await image())===face,'Retrouver la même expression en pause');
+    assert.deepEqual((await state()).qpos,initial.qpos);
+  }
   const layer=page.locator('#all-layers input[type=checkbox]').first();
   const checked=await layer.isChecked();
   await layer.click();

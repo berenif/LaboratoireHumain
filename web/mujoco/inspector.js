@@ -31,6 +31,7 @@ export function setup(redraw){
   redraw();
  }
  layers.forEach(([key,name,color,shape,on=false],i)=>{
+  if(key==='expressive'&&matchMedia('(prefers-reduced-motion: reduce)').matches)on=false;
   options[key]=on;
   for(const panel of i<3?['all-layers','quick-layers']:['all-layers']){
    const label=document.createElement('label');

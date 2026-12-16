@@ -14,6 +14,10 @@ Commencer par [agir sur le mannequin](#rattrapage-dans-toutes-les-directions) ou
 
 Une nouvelle réinitialisation remplace la référence précédente. Exporter le CSV avant de perdre la prise souhaitée. Un clic sur la courbe ne change aucun état physique.
 
+Dans **Couches** (L), **Expressions du mannequin** anime le regard, le casque et les épaules. Le mannequin tourne la tête dans le sens du déplacement, accompagne le pas d’un léger rebond et baisse le menton au repos. La pause fige aussi son expression. Pour retrouver les coques rigides, désactiver cette couche. Elle est désactivée au démarrage si le système demande de réduire les animations.
+
+La tête reste solidaire du torse dans MuJoCo. La touche **G** montre les volumes de collision sans ces mouvements visuels. Les prises, les charges et le CSV utilisent toujours les données physiques.
+
 ## Rattrapage dans toutes les directions
 
 En **Équilibre 360° · GetUp**, faire glisser le disque bleu **Pousser** pour appliquer une force horizontale au torse. Le haut du disque pointe vers le fond de la vue. Plus le geste s’éloigne du centre, plus la force augmente, jusqu’à 45 N. Garder la prise et tourner pour changer de cap. Revenir au centre ou relâcher pour couper l’effort. Le disque reste disponible sur téléphone sans ouvrir le volet **Simulation**.
@@ -140,7 +144,7 @@ Les valeurs communes sont définies à la racine de [mvp.css](../../web/mujoco/m
 | Commandes | Action principale pleine, choix actif teinté, icônes de 18 px et contour clavier de 3 px. Les libellés et les formes complètent la couleur. |
 | Temps | Direct et relecture portent des libellés distincts. Marqueurs de charge et séparation échantillonnés. La référence de comparaison est rose. |
 | Mesures | Traits continus pour les forces, pointillés pour les estimations. La phase du contrôleur exprime son intention. L’étiquette d’appui dépend de la charge mesurée à partir de 3 N. |
-| Mouvement | Transitions courtes des commandes, réduction avec la préférence système. Les poses proviennent des corps simulés. Aucune interpolation esthétique des articulations. |
+| Mouvement | Les poses proviennent des corps simulés. La couche d’expression suit le temps de simulation et les appuis enregistrés, y compris en relecture. |
 
 Le rendu Three.js WebGL 2 associe les éléments de surface à chaque corps et conserve un sol fixe. Une projection Canvas de secours simplifie le volume si WebGL est indisponible. Le calcul du ressort, les contacts et les contrôleurs restent indépendants de ce choix. Le rendu peut ralentir sur un appareil peu puissant. Observer les fréquences réelles avant de confondre une cadence visuelle faible avec un déplacement ralenti.
 

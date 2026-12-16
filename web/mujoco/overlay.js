@@ -10,6 +10,7 @@ export const layers=[
  ['trace','Trajectoire du centre de masse',amber,'line'],
  ['points','Contacts plantaires','#1d6476','circle'],
  ['grid','Grille et graduations',slate,'square',true],
+ ['expressive','Expressions du mannequin',blue,'circle',true],
  ['raw','Géométries physiques',slate,'dash'],
  ['axes','Axes du monde',slate,'line',true],
 ];

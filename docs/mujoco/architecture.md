@@ -4,6 +4,8 @@ L’[interface](../../web/mujoco/app.js) coordonne le temps mural, les sessions 
 
 Les modules de l’[atelier](atelier.md) séparent le rendu et la projection (`stage.js`), la capture du pointeur (`pointer.js`), les calques (`overlay.js`), les observations bornées (`recorder.js`), l’inspecteur et ses courbes (`inspector.js`, `plot.js`). La [lecture de la mémoire](enregistrement.md) ne restaure aucun état dans le moteur. Pendant GetUp, chaque décision échue est intégrée et observée dans l’ordre, même lorsque plusieurs intervalles de commande tombent dans la même image.
 
+L’[expression du mannequin](../../web/mujoco/expression.js) est calculée à chaque capture, à partir de la vitesse du centre de masse, de l’effort appliqué et des appuis. La relecture retrouve ainsi le même regard et le même rebond, même en remontant le temps. Seules les coques affichées se déplacent. La sélection, les mesures et la vue des géométries physiques utilisent les poses d’origine.
+
 ## Données et construction
 
 Le [constructeur](../../scripts/build-mujoco-mvp.mjs) copie le moteur officiel épinglé par [npm](../../package-lock.json) et les modules dans `web/dist`. Il enlève du [MJCF GetUp](../../rust/crates/model/data/getup-humanoid.xml) les inclusions visuelles et attributs de matériau. Le modèle dynamique conserve la racine libre, 21 pivots, 16 corps massifs et les contacts. Les longueurs et masses sont en mètres et kilogrammes. Les angles des plages XML sont en degrés, les états moteurs en radians. La construction ne compile aucun crate Rust.

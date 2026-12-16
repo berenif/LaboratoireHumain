@@ -1,6 +1,7 @@
 // Observateur de la scène. Les images ne conservent aucune vue du tas WASM.
 // Les contacts doivent être lus entre mj_step et le rafraîchissement du modèle.
 import {sole, tilt, vec} from './recovery.js';
+import {sampleExpression} from './expression.js';
 
 const RIGHT = 7, LEFT = 10;
 const GETUP_PHASES = {'passive-fall':'Chute passive','SLOW-moving':'Relevage SLOW',
@@ -205,6 +206,7 @@ export class Recorder {
       frames.pop();
       while (this.markers.at(-1)?.t===last.t) this.markers.pop();
     }
+    frame.expression=sampleExpression(frame,frames.at(-1));
     mark(this.markers,frames.at(-1),frame);
     frames.push(frame);
     if (frames.length>this.#limit) {

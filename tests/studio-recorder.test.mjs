@@ -4,6 +4,9 @@ import {readFileSync as read} from 'node:fs';
 import {createHash} from 'node:crypto';
 import load from '../web/dist/vendor/mujoco.js';
 import {Physics} from '../web/dist/engine.js';
+import {Balance} from '../web/dist/balance.js';
+import {sampleExpression} from '../web/dist/expression.js';
+import {orientStart} from '../web/dist/walk-trial.js';
 import {Decision} from '../web/mujoco/r29.js';
 import {GetUpCycle} from '../web/mujoco/local-getup/cycle.js';
 import {DenseActor,target} from '../web/mujoco/local-getup/slow.js';
@@ -59,6 +62,85 @@ test('Le plan des appuis englobe les deux semelles sur tout le passage, sans sui
   assert.equal(soles.length,4);
   assert.deepEqual(frames,copy);
   assert.deepEqual(footFraming(frames.toReversed()).center,center);
+});
+
+test('Le regard suit le déplacement local sans sauter d’une épaule à l’autre en reculant',()=>{
+  const p=new Physics(mj,xml);
+  try {
+    const start=new Recorder().capture(p,'passive');
+    let previous=start;
+    function advance(x,y,dt=.02){
+      const frame={...start,t:previous.t+dt,velocity:[x,y,0]};
+      const e=sampleExpression(frame,previous);
+      assert(Math.abs(e.turn-previous.expression.turn)<=5*dt+1e-10);
+      assert(Math.abs(e.turn)<Math.PI/2);
+      previous={...frame,expression:e};
+      return e;
+    }
+    for(let i=0;i<35;i++)advance(0,.3);
+    assert(previous.expression.turn>1);
+    for(let i=0;i<40;i++)assert(advance(-.3,.02*Math.sin(i)).turn>0);
+    for(let i=0;i<25;i++)advance(0,-.3,.04);
+    assert(previous.expression.turn < -1);
+    for(let i=0;i<80;i++)advance(.001,-.002);
+    assert(Math.abs(previous.expression.turn)<.01);
+    assert.equal(previous.expression.step,0,'Aucun rebond de marche en vol');
+  } finally { p.dispose(); }
+});
+
+test('Le regard anticipe la poussée et suit la main saisie au repos',()=>{
+  const p=new Physics(mj,xml);
+  try {
+    const start=new Recorder().capture(p,'passive');
+    const pose=(t,changes)=>sampleExpression({...start,t,...changes},start);
+    const first=pose(.06,{forceVector:[0,35,0]});
+    assert(first.gaze>.4 && first.turn>0 && first.turn<.25);
+    const left=pose(.45,{grab:{body:16}}),right=pose(.45,{grab:{body:13}});
+    assert(left.turn>.5 && right.turn<-.5);
+    near(left.turn,-right.turn);
+    assert(left.nod>pose(.45).nod);
+    const flinch=pose(.18,{velocity:[0,0,-1.7]});
+    assert(flinch.open<.2 && flinch.nod>pose(.18).nod);
+    const held=pose(.8,{grab:{body:2},velocity:[0,.3,0]});
+    assert(Math.abs(held.turn)<.01 && Math.abs(held.chest)<.0001);
+    const floor=pose(.8,{fallen:true,xpos:[0,0,0,0,0,.4]});
+    near(floor.nod,0);
+    near(floor.rise,0);
+  } finally { p.dispose(); }
+});
+
+test('Marche de côté, casque et épaules suivent les appuis sans modifier la pose enregistrée',()=>{
+  const p=new Physics(mj,xml),rec=new Recorder();
+  p.setMode('balance');
+  orientStart(p,90);
+  const controller=new Balance(p);
+  try {
+    rec.capture(p,'omni',controller);
+    let peak;
+    for(let i=0;i<4000;i++){
+      // Le mannequin regarde vers +Y. Sa gauche est donc -X.
+      if(i===1600)p.push={body:1,held:true,remaining:1,force:[-35,0,0]};
+      if((i+1)%16){controller.step();continue;}
+      controller.step(()=>rec.inspect(p));
+      const frame=rec.capture(p,'omni',controller);
+      assert.deepEqual(frame.xpos,p.data.xpos);
+      assert.deepEqual(frame.xmat,p.data.xmat);
+      assert(Object.values(frame.expression).every(Number.isFinite));
+      if(!peak && frame.t>2.3 && Math.max(frame.leftClear,frame.rightClear)>.02)
+        peak={t:frame.t,expression:structuredClone(frame.expression)};
+    }
+    const walk=rec.frames.filter(f=>f.t>2.3&&f.t<3);
+    assert(walk.every(f=>f.expression.turn>.8));
+    assert(peak?.expression.chest>.003);
+    assert(walk.some(f=>f.expression.rise>0));
+    assert(Math.abs(rec.at(5).expression.turn)<.03);
+    assert.deepEqual(rec.at(peak.t).expression,peak.expression);
+    near(rec.at(1.32).expression.open,0);
+    assert(rec.at(1.6).expression.open>.95);
+    const last=rec.frames.at(-1),count=rec.frames.length;
+    assert.deepEqual(rec.capture(p,'omni',controller).expression,last.expression);
+    assert.equal(rec.frames.length,count);
+  } finally { controller.dispose();p.dispose(); }
 });
 
 test('La prise garde la pose exacte, remplace un instant identique et borne son historique',()=>{

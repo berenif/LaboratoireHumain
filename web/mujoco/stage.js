@@ -1,5 +1,5 @@
-// Studio Z-up. The renderer is a read-only consumer of sampled world transforms.
-// Each rigid segment is a single indexed mesh. No interpolated pose or IK.
+// Studio Z-up. Expressions offset the display shells only. All projections,
+// picking and collision meshes use the original sampled world transforms.
 import * as THREE from './vendor/three.module.min.js';
 
 const TAU=2*Math.PI;
@@ -73,7 +73,7 @@ class Shell {
 
 // Cosmetic shell dimensions are local to the corresponding MJCF rigid frame.
 // Side-specific axes follow the two elbow, knee and ankle joint orientations.
-function shell(id){
+function shell(id,expressive=false){
   const m=new Shell(),s=id<=7||id===11||id===12||id===13?-1:1;
   const side=[0,s,0];
   switch(id){
@@ -94,8 +94,18 @@ function shell(id){
     case 2:
       m.loft(blue,[[-104,0],[-101,37,39,19,.58],[-83,58,56,12],[-40,81,81,4],
         [6,91,88],[40,85,81,-2],[67,66,64,-4],[83,45,43,-5],[92,21,21,-4],[93,0]],ZERO,Z,32,.90);
-      m.loft(black,[[-39,20,47,42],[-24,47,78,43],[0,52,80,42],[13,50,72,41],[15,26,54,32]],ZERO,Z,32,.68);
-      m.loft(ice,[[13,47,68,43],[18,46,68,43]],ZERO,Z,32,.7);
+      if(expressive){
+        // The visor is a rounded rectangle lofted forwards along X.
+        const centre=[0,0,-6],front=[1,0,0];
+        m.loft(steel,[[14,72,29],[22,86,36],[28,88,39],[32,84,36]],centre,front,48,.62);
+        const start=m.positions.length/3;
+        m.loft(black,[[22,78,32],[29,86,38],[38,87,41],[52,84,43],[69,78,43],
+          [84,66,42],[94,53,40],[100,39,36],[103,22,25],[104,0,0]],centre,front,48,.58);
+        m.visor=[start,m.positions.length/3];
+      }else{
+        m.loft(black,[[-39,20,47,42],[-24,47,78,43],[0,52,80,42],[13,50,72,41],[15,26,54,32]],ZERO,Z,32,.68);
+        m.loft(ice,[[13,47,68,43],[18,46,68,43]],ZERO,Z,32,.7);
+      }
       for(const j of [-1,1]){
         m.band(steel,[0,0,-12],[0,j,0],27,74,89);
         m.band(navy,[0,0,-12],[0,j,0],20,88,92);
@@ -137,8 +147,11 @@ function shell(id){
     case 11: case 14: {
       const arm=[1,s,-1];
       m.hinge(ZERO,side,56);
+      // The sleeve rises with the shoulder. Keep a short pin inside the
+      // stationary elbow ball through the full range of that travel.
+      m.band(black,ZERO,arm,21,255,296);
       m.loft(blue,[[29,0],[39,39,39,0,.55],[69,49],[116,48],[214,38],[258,34],[269,28,28,0,.61],[274,0]],ZERO,arm,24,.87);
-      m.band(ice,ZERO,arm,38,227,235);
+      m.loft(ice,[[227,38],[235,37]],ZERO,arm,24,.87);
       break;
     }
     case 12: case 15: {
@@ -155,7 +168,15 @@ function shell(id){
       m.band(ice,ZERO,side,12,39,42);
       break;
   }
-  return m.bake();
+  const geometry=m.bake();
+  if(m.visor){
+    // Map a 200 mm square over the glass. Leave (0,0) for the opaque shell.
+    const p=geometry.getAttribute('position');
+    const uv=new THREE.BufferAttribute(new Float32Array(2*p.count),2);
+    for(let i=m.visor[0];i<m.visor[1];i++)uv.setXY(i,.5+p.getY(i)/.2,.5+p.getZ(i)/.2);
+    geometry.setAttribute('uv',uv);
+  }
+  return geometry;
 }
 
 
@@ -179,11 +200,17 @@ const vertexShader=`
   varying vec3 n;
   varying vec3 c;
   varying vec3 eye;
+  #ifdef HELMET
+    varying vec2 visor;
+  #endif
   void main(){
     vec4 p=modelViewMatrix*vec4(position,1.0);
     eye=-p.xyz;
     n=normalMatrix*normal;
     c=tint;
+    #ifdef HELMET
+      visor=uv;
+    #endif
     gl_Position=projectionMatrix*p;
   }
 `;
@@ -192,6 +219,34 @@ const fragmentShader=`
   varying vec3 n;
   varying vec3 c;
   varying vec3 eye;
+  #ifdef HELMET
+    varying vec2 visor;
+    uniform vec3 expression;
+    float ink(float distanceToEdge){
+      float aa=max(.02,.55*fwidth(distanceToEdge));
+      return 1.-smoothstep(-aa,aa,distanceToEdge);
+    }
+    vec3 face(vec3 glass){
+      float gaze=expression.x,open=expression.y,worry=expression.z;
+      vec2 p=(visor-.5)*200.-vec2(6.*gaze,-12.);
+      vec2 q=vec2(abs(p.x)-31.,p.y);
+      // Raised inner brows, liquid blue eyes and a pinprick of light.
+      float brow=q.y-27.-3.*worry+(.28+.23*worry)*q.x+.01*q.x*q.x;
+      float arch=length(vec2(max(0.,abs(q.x)-13.),brow))-2.8;
+      float h=mix(2.,16.,open);
+      vec2 lid=vec2(q.x,q.y+(1.-open)*(.02*q.x*q.x+2.));
+      float outline=length(lid/vec2(14.5,h))-1.;
+      vec2 pupil=vec2(p.x-sign(p.x)*31.-3.5*gaze,q.y-1.5);
+      vec3 iris=mix(vec3(.36,.86,1.),vec3(.94,1.,1.),smoothstep(-15.,10.,q.y));
+      vec3 core=mix(vec3(.015,.07,.17),vec3(.09,.42,.71),smoothstep(0.,9.,-pupil.y));
+      core=mix(core,vec3(1.),ink(length(pupil-vec2(-3.,4.))-4.));
+      core=mix(core,vec3(.9,1.,1.),ink(length(pupil-vec2(3.5,-5.))-1.8));
+      iris=mix(iris,core,ink(length(pupil/vec2(9.5,11.6))-1.)*smoothstep(.2,.8,open));
+      vec3 screen=glass*.56+vec3(.01,.12,.17)*exp(-1.6*max(0.,outline));
+      screen=mix(screen,iris,ink(outline));
+      return mix(screen,vec3(.65,.94,1.),ink(arch));
+    }
+  #endif
   void main(){
     vec3 N=normalize(n),V=normalize(eye);
     vec3 R=reflect(-V,N);
@@ -208,6 +263,9 @@ const fragmentShader=`
     color+=vec3(.46,.51,.58)*(broad*.8+strip*.77+sheen+edge*.55);
     color+=vec3(.27,.40,.56)*pow(rim,2.0);
     color+=vec3(.08,.10,.13)*max(0.,-N.y);
+    #ifdef HELMET
+      if(expression.y>=0. && visor.x>0.)color=face(color);
+    #endif
     gl_FragColor=vec4(color,1.);
   }
 `;
@@ -221,10 +279,12 @@ function rig(){
   const scene=new THREE.Scene();
   const segments=Array.from({length:16},(_,i)=>{
     const mesh=new THREE.Mesh(shell(i+1),new THREE.ShaderMaterial({
-      vertexShader,fragmentShader,uniforms:{focus:{value:0}}
+      defines:i===1?{HELMET:1}:{},
+      vertexShader,fragmentShader,uniforms:{focus:{value:0},expression:{value:V()}}
     }));
     mesh.matrixAutoUpdate=false;
     mesh.userData.shell=mesh.geometry;
+    if(i===1)mesh.userData.helmet=shell(2,true);
     scene.add(mesh);
     return mesh;
   });
@@ -235,10 +295,32 @@ function rig(){
   return {renderer,scene,segments,camera,target,gl};
 }
 
-function drawRig(rig,stage,frame,{raw,hover,selected}){
+function bodyMatrix(matrix,frame,id){
+  const {xmat:r,xpos:p}=frame,k=9*id,t=3*id;
+  return matrix.set(r[k],r[k+1],r[k+2],p[t],r[k+3],r[k+4],r[k+5],p[t+1],
+    r[k+6],r[k+7],r[k+8],p[t+2],0,0,0,1);
+}
+
+// Raise the breastplate and shoulder caps together. Keep the elbow, hands
+// and all load-bearing segments on their measured transforms. The helmet
+// pivots at the top of the neck, 55 mm below the head's centre.
+function upperBody(frame,e){
+  const r=frame.xmat;
+  const shoulder=V(r[10],r[13],r[16]).multiplyScalar(e.sway)
+    .addScaledVector(V(r[11],r[14],r[17]),e.chest);
+  const head=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(e.tilt,e.nod,e.turn,'ZYX'));
+  const pivot=V(0,0,.055).applyMatrix4(head);
+  pivot.y+=e.sway;
+  pivot.z+=e.chest+e.rise-.055;
+  head.setPosition(pivot).premultiply(bodyMatrix(new THREE.Matrix4(),frame,2));
+  return {shoulder,head};
+}
+
+const onShoulders=id=>id===1||id===11||id===14;
+
+function drawRig(rig,stage,frame,{raw,hover,selected},pose){
   const {target,camera,renderer,scene,segments}=rig;
   const {w,h,eye,center,ctx,focal}=stage;
-  const r=frame.xmat,p=frame.xpos;
   let minX=w,minY=h,maxX=0,maxY=0;
   for(const g of frame.geometries)for(const xyz of [g.a,g.b]){
     const {x,y,scale}=stage.project(xyz),rad=(g.radius+.055)*scale*1.14;
@@ -258,23 +340,87 @@ function drawRig(rig,stage,frame,{raw,hover,selected}){
   camera.fov=Math.atan(stage.viewHeight/(2*focal))*360/Math.PI;
   camera.setViewOffset(w,stage.viewHeight,minX,minY,bw/scale,bh/scale);
   for(let i=1;i<=16;i++){
-    const m=segments[i-1],k=9*i,t=3*i;
+    const m=segments[i-1];
     m.geometry=raw?(m.userData.raw??=collision(frame,i)):m.userData.shell;
     m.material.uniforms.focus.value=selected===i?2:hover===i?1:0;
-    m.matrix.set(r[k],r[k+1],r[k+2],p[t],r[k+3],r[k+4],r[k+5],p[t+1],
-      r[k+6],r[k+7],r[k+8],p[t+2],0,0,0,1);
+    bodyMatrix(m.matrix,frame,i);
+    if(i===2){
+      const eyes=m.material.uniforms.expression.value;
+      if(pose){
+        const {gaze,open,worry}=frame.expression;
+        m.geometry=m.userData.helmet;
+        m.matrix.copy(pose.head);
+        eyes.set(gaze,open,worry);
+      }else eyes.set(0,-1,0);
+    }
+    if(pose&&onShoulders(i))m.matrix.setPosition(V().fromArray(frame.xpos,3*i).add(pose.shoulder));
     m.matrixWorldNeedsUpdate=true;
   }
   renderer.render(scene,camera);
   ctx.drawImage(target,minX,minY,bw/scale,bh/scale);
 }
 
-// Same camera and actual capsules on devices without WebGL2, including
-// context loss. Painter order is an approximation in this fallback only.
-function drawCapsules(stage,frame,{hover,selected}){
+// Canvas fallback. Project a strip around the sphere and stop at its visible
+// horizon, so the far eye disappears when the player looks over a shoulder.
+function drawVisor(stage,head,{gaze,open,worry}){
+  const {ctx}=stage,eye=V(...stage.eye).applyMatrix4(head.clone().invert());
+  const azimuth=Math.atan2(eye.y,eye.x);
+  const lo=Math.max(-1.32,azimuth-Math.PI/2),hi=Math.min(1.32,azimuth+Math.PI/2);
+  if(lo>=hi)return;
+  const project=(angle,z)=>{
+    const radius=Math.sqrt(.09**2-z*z);
+    return stage.project(V(radius*Math.cos(angle),radius*Math.sin(angle),z).applyMatrix4(head).toArray());
+  };
+  ctx.save();
+  ctx.beginPath();
+  for(const sign of [1,-1])for(let i=0;i<=16;i++){
+    const a=lo+(hi-lo)*(sign>0?i:16-i)/16;
+    const p=project(a,sign*(.04-.012*(a/1.32)**8)-.006);
+    ctx.lineTo(p.x,p.y);
+  }
+  ctx.fillStyle='#101e32';ctx.fill();ctx.clip();
+  for(const sign of [-1,1]){
+    const a=sign*.35+.07*gaze;
+    if(a<=lo||a>=hi)continue;
+    const o=project(a,-.012),u=project(a+.15,-.012),v=project(a,.004);
+    ctx.save();
+    ctx.transform(u.x-o.x,u.y-o.y,v.x-o.x,v.y-o.y,o.x,o.y);
+    ctx.strokeStyle=ctx.fillStyle='#a5efff';ctx.lineWidth=.34;
+    ctx.beginPath();ctx.moveTo(-sign,1.9+.3*worry);ctx.lineTo(sign,1.4-.1*worry);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(0,0,1,.14+.86*open,0,0,TAU);ctx.fill();
+    if(open>.45){
+      ctx.fillStyle='#122952';ctx.beginPath();ctx.ellipse(.24*gaze,.06,.65,.72*open,0,0,TAU);ctx.fill();
+      ctx.fillStyle='white';ctx.beginPath();ctx.arc(.24*gaze-.2,.28,.27,0,TAU);ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// Painter order is an approximation in this fallback only.
+function drawCapsules(stage,frame,{hover,selected},pose){
   const {ctx}=stage;
+  const centre=pose&&stage.project(V().setFromMatrixPosition(pose.head).toArray());
+  const project=(id,p)=>{
+    if(pose&&id===2)return centre;
+    if(pose&&onShoulders(id))return stage.project(V(...p).add(pose.shoulder).toArray());
+    return stage.project(p);
+  };
+  if(pose){
+    // Keep the neck, spine and shoulder joints connected behind the
+    // capsules, including at the highest point of a step.
+    ctx.strokeStyle='#253654';
+    for(const [width,...ids] of [[.078,2,1,3,4],[.055,11,1,14]]){
+      ctx.beginPath();
+      for(const id of ids){
+        const p=project(id,frame.xpos.slice(3*id,3*id+3));
+        ctx.lineTo(p.x,p.y);
+      }
+      ctx.lineWidth=width*centre.scale;ctx.stroke();
+    }
+  }
   const parts=frame.geometries.map(g=>{
-    const a=stage.project(g.a),b=stage.project(g.b);
+    const a=project(g.body,g.a),b=project(g.body,g.b);
     return {a,b,id:g.body,r:g.radius*(a.scale+b.scale)*.5,d:a.depth+b.depth};
   }).sort((a,b)=>b.d-a.d);
   ctx.lineCap='round';
@@ -289,6 +435,7 @@ function drawCapsules(stage,frame,{hover,selected}){
     for(const [t,i] of [[0,0],[.4,1],[.78,2],[1,1]])g.addColorStop(t,colors[i]);
     ctx.strokeStyle=g;ctx.lineWidth=r*2;ctx.beginPath();
     ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+.001,b.y);ctx.stroke();
+    if(pose&&id===2)drawVisor(stage,pose.head,frame.expression);
   }
 }
 
@@ -517,7 +664,8 @@ export class Stage {
     this.grid=grid;
     ctx.drawImage(this.background,0,0,w,h);
     shadows(this,frame);
-    if(this.backend==='WebGL2')drawRig(this.rig,this,frame,options);
-    else drawCapsules(this,frame,options);
+    const pose=!options.raw&&options.expressive!==false&&frame.expression&&upperBody(frame,frame.expression);
+    if(this.backend==='WebGL2')drawRig(this.rig,this,frame,options,pose);
+    else drawCapsules(this,frame,options,pose);
   }
 }
