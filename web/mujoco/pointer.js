@@ -3,9 +3,9 @@ import {add,sub,mul,inverseRotate} from './engine.js';
 export const bodies=['','Torse','Tête','Taille','Bassin','Cuisse droite','Jambe droite','Pied droit','Cuisse gauche','Jambe gauche','Pied gauche','Bras droit','Avant-bras droit','Main droite','Bras gauche','Avant-bras gauche','Main gauche'];
 
 export function projected(stage,frame){
- return frame.geometries.map(g=>{
+ return (stage.pose?.geometries??frame.geometries).map((g,i)=>{
   const a=stage.project(g.a),b=stage.project(g.b);
-  return {...g,pa:a,pb:b,x:(a.x+b.x)/2,y:(a.y+b.y)/2,scale:(a.scale+b.scale)/2,depth:(a.depth+b.depth)/2};
+  return {...g,physical:frame.geometries[i],pa:a,pb:b,x:(a.x+b.x)/2,y:(a.y+b.y)/2,scale:(a.scale+b.scale)/2,depth:(a.depth+b.depth)/2};
  });
 }
 export function attachPointer(canvas,stage,hooks){
@@ -21,8 +21,10 @@ export function attachPointer(canvas,stage,hooks){
    const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));
    const dist=Math.hypot(x-a.x-t*dx,y-a.y-t*dy),r=g.radius*g.scale;
    if(dist>Math.max(touch?21:10,r+(touch?9:5)))continue;
-   const point=add(g.a,mul(sub(g.b,g.a),t)),isHand=g.body===13||g.body===16;
-   hits.push({body:g.body,point:isHand?point:add(point,mul(stage.back,g.radius)),
+   // Pick the visible sleeve, apply the spring at the same fraction of
+   // the original capsule. A hand is always grabbed through its centre.
+   const physical=g.physical,point=add(physical.a,mul(sub(physical.b,physical.a),t)),isHand=g.body===13||g.body===16;
+   hits.push({body:g.body,point:isHand?point:add(point,mul(stage.back,physical.radius)),
      score:(isHand&&dist<=r+4?-100:0)+Math.max(dist-r,0)+g.depth,scale:g.scale});
   }
   return hits.sort((a,b)=>a.score-b.score)[0];

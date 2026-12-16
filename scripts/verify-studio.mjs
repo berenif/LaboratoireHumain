@@ -226,6 +226,12 @@ async function exercise(page,url,run) {
     assert((await image())!==face,'Les expressions changent la coque');
     await raw.check();
     const capsules=await image();
+    // Corriger le recadrage avec l'échelle projetée du pied.
+    const stature=({screen})=>{
+      const foot=screen.find(p=>p.body===7),head=screen.find(p=>p.body===2);
+      return (foot.y-head.y)/foot.scale;
+    };
+    assert(stature(initial)<.8*stature(await state()),'La silhouette est plus courte à échelle égale');
     await expression.check();
     assert((await image())===capsules,'Les expressions ne changent pas les capsules');
     await raw.uncheck();

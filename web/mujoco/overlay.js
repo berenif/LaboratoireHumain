@@ -1,3 +1,5 @@
+import {mannequin,displayCom} from './mannequin.js';
+
 const blue='#2356de',green='#008775',amber='#da570c',purple='#8246bc',slate='#566981';
 export const layers=[
  ['com','Centre de masse',amber,'circle',true],
@@ -63,9 +65,12 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference)
  // Une trace de comparaison est une projection, sans profondeur ni interpolation.
  if(reference&&reference.t>f.t+1e-8)reference=null;
  const c=context(canvas),proj=p=>stage.project(p),w=canvas.clientWidth,h=canvas.clientHeight;
+ const {pose}=stage,com=pose?.com??f.com;
+ const anchor=({body,point})=>pose?pose.point(body,point):point;
  if(reference){
   c.save();c.lineWidth=1.5;c.strokeStyle='#b72965';c.setLineDash([4,3]);
-  for(const g of reference.geometries){
+  const other=pose?mannequin(reference,{expressive:l.expressive,eye:stage.eye}):reference;
+  for(const g of other.geometries){
    const a=proj(g.a),b=proj(g.b),r=g.radius*(a.scale+b.scale)*.5;
    const theta=Math.atan2(b.y-a.y,b.x-a.x);
    c.beginPath();c.arc(a.x,a.y,r,theta+Math.PI/2,theta+Math.PI*1.5);
@@ -90,7 +95,7 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference)
  }
  if(l.trace){
   c.beginPath();
-  for(const a of frames)if(a.t<=f.t&&a.t>=f.t-4){const p=proj(a.com);c.lineTo(p.x,p.y)}
+  for(const a of frames)if(a.t<=f.t&&a.t>=f.t-4){const p=proj(pose?displayCom(a):a.com);c.lineTo(p.x,p.y)}
   c.strokeStyle=amber;c.lineWidth=2;c.stroke();
  }
  plantar(c,proj,f,l);
@@ -101,7 +106,7 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference)
   dot(c,p,2.5,color,color,.5);
  }
  if(l.com){
-  const a=proj(f.com),b=proj([f.com[0],f.com[1],0]);
+  const a=proj(com),b=proj([com[0],com[1],0]);
   line(c,a,b,'#ffffffaa',3,[4,5]);line(c,a,b,amber,1.5,[4,5]);
   dot(c,b,5,'#fff8',amber);dot(c,a,6,amber,'white',2);dot(c,a,1.5,'white','white',.5);
   if(!stage.feet&&w>650&&h>430&&f.t===0&&!drag){
@@ -110,14 +115,15 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference)
    tag(c,{x:end.x-65,y:end.y},'Centre de masse','#913906');
   }
  }
- if(l.velocity)vector(c,proj,f.com,f.velocity,.22,'#1c779b','m/s');
+ if(l.velocity)vector(c,proj,com,f.velocity,.22,'#1c779b','m/s');
  if(l.reaction)for(const r of f.reactions)vector(c,proj,r.point,r.force,.0016,green,'N');
- if(l.force)for(const r of f.external)vector(c,proj,r.point,r.force,.007,blue,'N');
+ if(l.force)for(const r of f.external)vector(c,proj,anchor(r),r.force,.007,blue,'N');
  if(drag){
-  const a=proj(drag.point),b=proj(drag.target);
+  const start=anchor(drag);
+  const a=proj(start),b=proj(pose?start.map((x,i)=>x+(drag.target[i]-drag.point[i])):drag.target);
   line(c,a,b,'#223b64',1.5,[3,4]);dot(c,b,5,'#ffffff8a','#223b64',1.6);dot(c,a,4,blue);
  }else if(showHandles&&!stage.feet){
-  for(const g of f.geometries)if(g.body===13||g.body===16){
+  for(const g of pose?.geometries??f.geometries)if(g.body===13||g.body===16){
    const a=proj(g.a);dot(c,a,g.radius*a.scale+3,'#ffffff10','#ffffffdb',1.4);
    dot(c,a,4,'#fff',blue,1.5);
    if(g.body===16&&f.t===0&&w>690&&h>440){
