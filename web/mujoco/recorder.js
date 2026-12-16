@@ -228,6 +228,10 @@ export class Recorder {
     const xyz=(name,unit)=>['x','y','z'].map(axis=>name+'_'+axis+'_'+unit);
     const empty=[null,null,null];
     const foot=(f,id)=>f.reactions.find(r=>r.body===id)?.force??empty;
+    const plantar=(f,id)=>{
+      const m=f.measurement?.feet[id];
+      return [m?.total,m?.net,m?.loaded,m?.speed,m?.impulse,m?.copX,m?.peak,m?.peakTime];
+    };
     const headers=['temps_s','reaction_s','mode','appui','gauche_N','droite_N',
       'garde_gauche_m','garde_droite_m','contacts','force_ext_N','inclinaison_rad',
       ...xyz('cdm','m'),...xyz('v','m_s'),...xyz('moment_cinetique','kg_m2_s'),
@@ -243,7 +247,9 @@ export class Recorder {
       'effort_debut_s','effort_fin_s','pas_confirmes','pic_glissement_mm','pied_pic','debut_pic_s',
       'derive_m','derive_apres_m','excursion_m','calme_s','arret_strict','marche_continue',
       'glissement_gauche_500ms_mm','glissement_droit_500ms_mm','progression_lacher_m',
-      'dernier_lever_relatif_s','retour_calme_s','assistance_disque','pause_disque_s','essai_marche'];
+      'dernier_lever_relatif_s','retour_calme_s','assistance_disque','pause_disque_s','essai_marche',
+      ...['gauche','droit'].flatMap(side=>['cumul_mm','net_mm','charge_s','vitesse_mm_s','impulsion_Ns',
+       'pression_x_mm','pic_mm','debut_pic_s'].map(k=>side+'_'+k))];
     const encode=x=>{
       if (x==null) return '';
       if (typeof x==='number') return String(x).replace('.',',');
@@ -269,7 +275,8 @@ export class Recorder {
       f.measurement?.leftSlip,f.measurement?.rightSlip,f.measurement?.progress,
       f.measurement?.lastLift,f.measurement?.quiet,
       f.measurement?.assist==null?null:+f.measurement.assist,
-      f.measurement?.assist==null?null:f.measurement.waitingTime,f.measurement?.trialId
+      f.measurement?.assist==null?null:f.measurement.waitingTime,f.measurement?.trialId,
+      ...plantar(f,10),...plantar(f,7)
     ].map(encode).join(';'));
     return '\ufeff'+rows.join('\r\n')+'\r\n';
   }

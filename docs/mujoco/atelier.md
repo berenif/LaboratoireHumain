@@ -48,7 +48,9 @@ Une fin debout peut cacher un dernier pas tardif ou une chute suivie d’un rele
 
 En manipulation libre, le compteur mesure aussi les poussées et les tractions. Changer de direction sans lâcher le disque garde le même bilan. Un nouvel effort en ouvre un autre. Le bilan de l’effort précédent reste lisible dans les images conservées. Seul l’essai guidé donne le verdict de marche continue, qui demande un axe de progression fixe.
 
-Dans **Analyse**, choisir **Glissement sur 0,5 s** puis **Charges plantaires** pour situer le mouvement par rapport à la prise de charge. Le [CSV](enregistrement.md#mesures-de-léquilibre) conserve les deux courbes échantillonnées, les valeurs maximales et les verdicts. Les [critères du banc](mesures.md#lire-une-marche-en-mode-360) décrivent les seuils et leurs limites.
+Dans le bilan, **Comparer les appuis** montre les deux pieds côte à côte. Revoir le pic du pied gauche ou droit avec **G** ou **D**. Un pic faible peut s’accompagner d’un grand cumul sur plusieurs pas. Examiner aussi la durée en charge et l’impulsion pour repérer un transfert du poids vers l’autre jambe.
+
+Dans **Analyse**, choisir **Glissement sur 0,5 s** puis **Charges plantaires** pour situer le mouvement par rapport à la prise de charge. **Du talon à la pointe** suit le déplacement du centre de pression dans le repère de chaque pied. La valeur monte quand la charge se rapproche des orteils. Un pied peut ainsi se dérouler sans glisser. Le [CSV](enregistrement.md#mesures-de-léquilibre) conserve les courbes échantillonnées, les valeurs maximales et les verdicts. Les [critères du banc](mesures.md#lire-une-marche-en-mode-360) décrivent les seuils et leurs limites.
 
 ## Comparer deux lâchers précoces
 

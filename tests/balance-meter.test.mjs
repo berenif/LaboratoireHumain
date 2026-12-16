@@ -79,6 +79,11 @@ for(const [degrees,newtons,seconds] of [[152,45,5],[168,35,20],[24,45,5],[225,12
    after(p,c){
     slip.after(p,c);
     live.after(p,c);
+    for(const foot of live.feet){
+     const f=slip.feet[foot.id];
+     if(p.reactions.normalLoads[foot.id]>30)near(foot.copX,f.stances.at(-1).lastX);
+     else assert.equal(foot.copX,null);
+    }
     assert.equal(live.complete,slip.complete);
     if(live.ticks===399){
      const f=live.snapshot();
@@ -106,6 +111,16 @@ for(const [degrees,newtons,seconds] of [[152,45,5],[168,35,20],[24,45,5],[225,12
   near(m.leftSlip,slip.feet[10].sum);
   near(m.rightSlip,slip.feet[7].sum);
   assert.equal(m.peakFoot,s.foot);
+  for(const id of [7,10]){
+   const f=m.feet[id],ref=s.feet[id];
+   near(f.peak,ref.score);
+   near(f.peakTime,2+ref.start/800);
+   near(f.total,ref.mm);
+   near(f.net,Math.hypot(...ref.net));
+   near(f.loaded,ref.loadedTicks/800);
+   near(f.speed,ref.meanMMs);
+   near(f.impulse,ref.impulseNs);
+  }
   assert.equal(m.fall,r.fall||r.getup);
   assert.equal(m.other,r.nonfoot);
   assert.equal(m.walk,r.walking.continuous);

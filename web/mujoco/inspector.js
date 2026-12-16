@@ -101,7 +101,10 @@ export function analyze(frame,rec,reference,previous,joints,force=false){
  if(windowed&&t<end-6){windowed=false;pressed($('window'),false)}
  plot=drawPlot($('plot'),{frames,reference:reference?.frames??null,field,t,hover:over,
    range:windowed&&end>frames[0].t+6?[end-6,end]:undefined});
- put('plot-note',(field==='margin'?'DCM à hauteur constante et prévision R29 à +100 ms sous traction. ':'')+
+ const note=field==='margin'?'DCM à hauteur constante et prévision R29 à +100 ms sous traction. ':
+  field==='pressure'?'Centre de pression du pied au-dessus de 30 N. La valeur augmente vers la pointe. ':
+  field==='slip'?'Distance des contacts chargés sur les 0,5 s précédentes. ':'';
+ put('plot-note',note+
  (frames.length<2?'Démarrez pour tracer les mesures.':'Sélectionnez un instant pour le revoir.')+(rec.truncated?' Début sorti de la fenêtre.':''));
  $('reference').hidden=!reference;
  if(reference){

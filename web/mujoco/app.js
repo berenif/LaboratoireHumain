@@ -35,7 +35,9 @@ function take(){
  if(m?.release!=null&&rec.walk)m.trialId=rec.walk.id;
  // Conserver le dernier bilan sans prolonger les courbes après les quatre
  // secondes d'observation, même si la prise libre continue.
- if(m?.complete&&physics.data.time>m.release+4+1e-8)m.leftSlip=m.rightSlip=null;
+ if(m?.complete&&physics.data.time>m.release+4+1e-8){
+  m.leftSlip=m.rightSlip=m.feet[7].copX=m.feet[10].copX=null;
+ }
  rec.capture(physics,getup?(getup.continuation?'SLOW':'GetUp'):mode,recovery,getup,m);
 }
 const title=(key=mode)=>[...$('mode').options].find(o=>o.value===key)?.textContent||key;
@@ -292,13 +294,13 @@ setupWalk({
   stop();
   showReport(clip?.measurement??shown().measurement,rec.frames[0].t);
  },
- review(key){
+ review(key,foot=null){
   const measurement=clip?.measurement??shown().measurement;
-  const t=measurement?.[key];
+  const t=foot?measurement?.feet[foot].peakTime:measurement?.[key];
   if(t==null)return;
   const peak=key==='peakTime';
   seek(peak?t:t-.5);
-  clip={measurement,originalSpeed:speed,foot:peak?measurement.peakFoot:null,
+  clip={measurement,originalSpeed:speed,foot:peak?foot??measurement.peakFoot:null,
    start:replay,end:Math.min(rec.frames.at(-1).t,t+(peak ? .5 : 2.25))};
   speed=peak ? .25 : .5;
   $('speed').value=peak?'.25':'.5';

@@ -68,6 +68,18 @@ async function guided(page,touch,state,wait){
   near(m.quiet,reference.stop.timeToQuiet);
   near(m.drift,reference.stop.maxDrift,1e-5);
   near(m.postDrift,reference.stop.postDrift,1e-5);
+  for(const foot of [7,10]){
+   const live=m.feet[foot],ref=score.feet[foot];
+   near(live.net,Math.hypot(...ref.net),1e-4);
+   near(live.total,ref.mm,1e-4);
+   near(live.loaded,ref.loadedTicks/800);
+   near(live.peakTime,2+ref.start/800);
+   near(live.peak,ref.score,1e-4);
+  }
+  await press('[data-tab=analysis]');
+  await page.selectOption('#field','pressure');
+  await page.waitForFunction(()=>document.querySelector('#plot').getAttribute('aria-label')?.includes('Du talon à la pointe'));
+  await press('[data-tab=setup]');
  }
  await press('#balance-result');
  assert.match(await page.textContent('#measures'),/Pic de glissement/);
@@ -79,6 +91,20 @@ async function guided(page,touch,state,wait){
  assert(peak.replay);
  near(peak.shownTime,m.peakTime+.5,.04);
  assert.deepEqual(peak.qpos,end.qpos);
+ await press('#balance-result');
+ await press('#feet-report summary');
+ assert.equal(await page.locator('#foot-measures tr').count(),6);
+ const foot=17-m.peakFoot;
+ await press(foot===7?'#review-right':'#review-left');
+ // Le bouton peut encore porter « Lire » pendant l'image de départ.
+ // Attendre la légende du nouveau pied et la fin de sa propre fenêtre.
+ await page.waitForFunction(label=>document.getElementById('balance-state').textContent.includes(label)
+  &&document.getElementById('pause').dataset.label==='Lire',foot===7?'pied droit':'pied gauche');
+ const other=await state();
+ assert(other.replay);
+ near(other.shownTime,m.feet[foot].peakTime+.5,.04);
+ assert.match(await page.textContent('#balance-state'),foot===7?/pied droit/:/pied gauche/);
+ assert.deepEqual(other.qpos,end.qpos);
  await press('#balance-result');
  await press('#review-release');
  await page.waitForSelector('#interval:visible');
@@ -104,6 +130,12 @@ async function guided(page,touch,state,wait){
  assert.equal(read('arret_strict'),1);
  assert.equal(read('marche_continue'),+m.walk);
  assert.equal(last[head.indexOf('essai_marche')],'"'+id+'"');
+ for(const [side,foot] of [['gauche',10],['droit',7]]){
+  near(read(side+'_pic_mm'),m.feet[foot].peak);
+  near(read(side+'_cumul_mm'),m.feet[foot].total);
+  near(read(side+'_impulsion_Ns'),m.feet[foot].impulse);
+  near(read(side+'_pression_x_mm'),m.feet[foot].copX);
+ }
  await press('#balance-result');
  await press('#repeat-walk');
  assert.equal(await page.inputValue('#walk-id'),id);

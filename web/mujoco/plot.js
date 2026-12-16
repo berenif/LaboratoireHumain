@@ -7,6 +7,9 @@ const fields = {
   slip: {title:'Glissement sur 0,5 s', unit:'mm', decimals:2, minSpan:1, series:[
     ['Gauche', 'G', f=>f.measurement?.leftSlip], ['Droite', 'D', f=>f.measurement?.rightSlip]
   ]},
+  pressure: {title:'Du talon à la pointe', unit:'mm', decimals:1, minSpan:10, series:[
+    ['Gauche', 'G', f=>f.measurement?.feet[10].copX], ['Droite', 'D', f=>f.measurement?.feet[7].copX]
+  ]},
   clear: {title:'Garde au sol', unit:'mm', decimals:2, minSpan:1, series:[
     ['Gauche', 'G', f=>mm(f.leftClear)], ['Droite', 'D', f=>mm(f.rightClear)]
   ]},

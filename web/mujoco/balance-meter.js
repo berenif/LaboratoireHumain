@@ -11,6 +11,13 @@ class Foot {
  contacts=[];
  ring=new Float64Array(windowSize);
  sum=0;
+ peak=null;
+ total=0;
+ netX=0;
+ netY=0;
+ impulse=0;
+ loaded=0;
+ copX=null;
  drift=0;
  postDrift=0;
 
@@ -28,27 +35,37 @@ class Foot {
  // part de la charge normale. Le changement de centre de pression ne glisse pas.
  travel(to,m,load){
   const u=this.rotation,i=9*this.id;
-  let mm=0;
+  let mm=0,sx=0,sy=0,cop=0;
   for(const {point,weight} of this.contacts){
    const x=point[0]-this.from[0],y=point[1]-this.from[1],z=point[2]-this.from[2];
    const a=u[0]*x+u[3]*y+u[6]*z,b=u[1]*x+u[4]*y+u[7]*z,c=u[2]*x+u[5]*y+u[8]*z;
    const dx=to[0]+m[i]*a+m[i+1]*b+m[i+2]*c-point[0];
    const dy=to[1]+m[i+3]*a+m[i+4]*b+m[i+5]*c-point[1];
    mm+=weight*Math.hypot(dx,dy);
+   sx+=weight*dx;
+   sy+=weight*dy;
+   cop+=weight*a;
   }
-  return mm*(1000/load);
+  const scale=1000/load;
+  this.copX=cop*scale;
+  this.netX+=sx*scale;
+  this.netY+=sy*scale;
+  this.total+=mm*scale;
+  this.loaded++;
+  this.impulse+=load/hz;
+  return mm*scale;
  }
  after(p,trial){
   const loads=p.reactions.normalLoads,load=loads[this.id]??0;
   const to=origin(p,this.id),i=trial.ticks,slot=i%windowSize;
+  this.copX=null;
   const mm=load>30?this.travel(to,p.data.xmat,load):0;
   this.sum-=this.ring[slot];
   this.ring[slot]=mm;
   this.sum+=mm;
-  if(i+1>=windowSize&&this.sum>(trial.peak??-1)){
-   trial.peak=this.sum;
-   trial.peakFoot=this.id;
-   trial.peakStart=i+1-windowSize;
+  if(i+1>=windowSize&&this.sum>(this.peak??-1)){
+   this.peak=this.sum;
+   this.peakTime=trial.start+(i+1-windowSize)/hz;
   }
   if(load>30){
    this.anchor??=this.from;
@@ -85,6 +102,11 @@ class Foot {
    }
   }
  }
+ snapshot(){
+  const {peak,total,copX,impulse}=this;
+  return {peak,peakTime:this.peakTime??null,copX,total,impulse,loaded:this.loaded/hz,
+   net:Math.hypot(this.netX,this.netY),speed:this.loaded?total*hz/this.loaded:null};
+ }
 }
 
 export class BalanceMeter {
@@ -95,7 +117,6 @@ export class BalanceMeter {
  released=null;
  fall=false;
  other=false;
- peak=null;
  lastLift=null;
  advancing=0;
  previousLift=0;
@@ -171,7 +192,10 @@ export class BalanceMeter {
   this.ticks++;
  }
  snapshot(){
-  const {start,steps,peak,peakFoot,peakStart,fall,other,excursion,complete}=this;
+  const {start,steps,fall,other,excursion,complete}=this;
+  const feet={7:this.feet[0].snapshot(),10:this.feet[1].snapshot()};
+  const id=feet[7].peak>=feet[10].peak?7:10;
+  const {peak,peakTime}=feet[id];
   const drift=Math.max(...this.feet.map(f=>f.drift));
   const postDrift=Math.max(...this.feet.map(f=>f.postDrift));
   const end=this.released,steady=this.calm>=hz;
@@ -181,7 +205,7 @@ export class BalanceMeter {
   const walk=complete&&this.axis?!this.interrupted&&this.advancing>=4&&this.alternate
    &&Math.max(this.maxGap,end-this.previousLift)<=1.5*hz
    &&this.progress>=.20&&this.footAdvance.every(x=>x>=.10):null;
-  return {start,steps,peak,peakFoot,peakTime:peak==null?null:start+peakStart/hz,
+  return {start,steps,feet,peak,peakFoot:peak==null?null:id,peakTime,
    assist:this.assist,waiting:this.waiting,waitingTime:this.waitingTicks/hz,
    rightSlip:peak==null?null:this.feet[0].sum,leftSlip:peak==null?null:this.feet[1].sum,
    release:end==null?null:start+end/hz,calm:this.calm/hz,quiet:steady?(this.ticks-end-this.calm)/hz:null,

@@ -150,7 +150,7 @@
  <div id="analysis" hidden>
   <section>
    <h2>Courbes <button id="window" class="text-btn" aria-pressed="false">Dernières 6 s</button></h2>
-   <select id="field" aria-label="Mesure graphique"><option value="loads">Charges plantaires · N</option><option value="slip">Glissement sur 0,5 s · mm</option><option value="force">Force extérieure · N</option><option value="clear">Garde au sol · mm</option><option value="margin">Marges estimées · mm</option><option value="velocity">Vitesse du CdM · m/s</option><option value="tilt">Inclinaison du tronc · °</option></select>
+   <select id="field" aria-label="Mesure graphique"><option value="loads">Charges plantaires · N</option><option value="slip">Glissement sur 0,5 s · mm</option><option value="pressure">Du talon à la pointe · mm</option><option value="force">Force extérieure · N</option><option value="clear">Garde au sol · mm</option><option value="margin">Marges estimées · mm</option><option value="velocity">Vitesse du CdM · m/s</option><option value="tilt">Inclinaison du tronc · °</option></select>
    <canvas id="plot" role="img"></canvas>
    <p id="plot-note"></p>
    <button class="tint" id="compare"><i data-i="git-compare-arrows"></i><span>Comparer deux essais</span></button>
@@ -246,6 +246,19 @@
  <h1>Bilan de l’effort</h1>
  <div id="verdict"><i data-i="footprints"></i><div><strong id="verdict-title"></strong><small id="verdict-note"></small></div></div>
  <dl id="measures"></dl>
+ <details id="feet-report">
+  <summary>Comparer les appuis</summary>
+  <table>
+   <thead><tr><th scope="col">Sous charge</th><th scope="col">Gauche</th><th scope="col">Droit</th></tr></thead>
+   <tbody id="foot-measures"></tbody>
+   <tfoot><tr>
+    <th scope="row">Revoir le pic</th>
+    <td><button class="tint" id="review-left" aria-label="Revoir le pic du pied gauche"><i data-i="play"></i>G</button></td>
+    <td><button class="tint" id="review-right" aria-label="Revoir le pic du pied droit"><i data-i="play"></i>D</button></td>
+   </tr></tfoot>
+  </table>
+  <small>Chaque pied compte au-dessus de 30 N. Le cumul additionne les allers et retours. Le déplacement net tient compte du sens.</small>
+ </details>
  <p>Le pic cumule le glissement des contacts chargés sur 0,5 s. La dérive suit le repère du pied, qui peut aussi pivoter. Retrouvez les deux semelles dans Analyse.</p>
  <div class="report-tools">
   <button class="outline" id="review-slide"><i data-i="scan"></i>Voir le pic</button>

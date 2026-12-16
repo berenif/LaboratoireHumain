@@ -458,6 +458,18 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 #verdict small{font-size:12px;color:var(--muted);margin-top:4px}
 #measures{margin-block:18px 12px;gap:12px 8px;font-size:13px}
 #measures dd{font-weight:610}
+#feet-report{border-top:1px solid var(--line);margin:0}
+#feet-report summary{color:#2356c1;padding:13px 0}
+#feet-report table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+#feet-report th,#feet-report td{text-align:right;font-weight:550;padding:6px 3px}
+#feet-report th:first-child{text-align:left;color:var(--muted);font-weight:480}
+#feet-report thead{background:#f4f7fc}
+#feet-report thead th:nth-child(2){color:var(--blue)}
+#feet-report thead th:nth-child(3){color:#08775f}
+#feet-report button{margin:0 0 0 auto;width:100%;min-width:55px;min-height:37px;padding:0 6px}
+#feet-report button svg{width:14px}
+#feet-report small{display:block;color:var(--muted);line-height:1.55;font-size:12px;margin:6px 0 14px}
+#balance-report>p{margin-top:0}
 #repeat-walk{min-height:42px;flex-wrap:wrap;padding:9px}
 #repeat-id{font-size:12px;color:var(--muted);user-select:text}
 #balance-report p{padding:10px 0 0;border-top:1px solid var(--line);font-size:12px}

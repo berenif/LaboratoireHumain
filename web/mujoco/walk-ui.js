@@ -78,6 +78,9 @@ export function setupWalk({open,start,release,report,review}){
  for(const [id,key] of [['review-release','release'],['review-slide','peakTime']]){
   $(id).onclick=()=>{$('balance-report').close();review(key)};
  }
+ for(const [id,foot] of [['review-left',10],['review-right',7]]){
+  $(id).onclick=()=>{$('balance-report').close();review('peakTime',foot)};
+ }
 }
 
 function headline(m){
@@ -97,10 +100,11 @@ export function showResult(m,clip){
  button.hidden=!m;
  if(!m)return;
  const title=clip?clip.foot?'Pic · pied '+footName(clip.foot):'Lâcher au ralenti':headline(m);
+ const peak=clip?.foot?m.feet[clip.foot].peak:m.peak;
  put('balance-state',title);
- put('balance-score',m.steps+' pas'+(m.peak==null?'':' · pic '+dec(m.peak,1)+' mm'));
+ put('balance-score',m.steps+' pas'+(peak==null?'':' · pic '+dec(peak,1)+' mm'));
  button.setAttribute('aria-label','Bilan de l’effort. '+title+'. '+m.steps+' pas'+
-  (m.peak==null?'':'. Pic de glissement de '+dec(m.peak,2)+' mm'));
+  (peak==null?'':'. Pic de glissement de '+dec(peak,2)+' mm'));
  button.dataset.state=m.fall||m.other||m.walk===false||m.stop===false?'warn':m.complete?'ok':'pending';
 }
 
@@ -138,6 +142,28 @@ export function showReport(m,firstTime){
   row('Dernier pas après lâcher',m.lastLift==null||m.lastLift<0?'Aucun':dec(m.lastLift,3)+' s');
   row('Retour au calme',m.quiet==null?'—':dec(m.quiet,2)+' s');
   row('Calme continu',dec(m.calm,2)+' s');
+ }
+ $('feet-report').open=false;
+ const table=$('foot-measures');
+ table.replaceChildren();
+ for(const [name,key,digits] of [
+  ['Pic sur 0,5 s (mm)','peak',2],['Cumul (mm)','total',2],['Déplacement net (mm)','net',2],
+  ['Durée (s)','loaded',2],['Vitesse moyenne (mm/s)','speed',2],['Impulsion (N·s)','impulse',1]
+ ]){
+  const tr=document.createElement('tr'),th=document.createElement('th');
+  th.scope='row';
+  th.textContent=name;
+  tr.append(th);
+  for(const id of [10,7]){
+   const cell=document.createElement('td');
+   cell.textContent=dec(m.feet[id][key],digits);
+   tr.append(cell);
+  }
+  table.append(tr);
+ }
+ for(const [id,foot] of [['review-left',10],['review-right',7]]){
+  const t=m.feet[foot].peakTime;
+  $(id).disabled=t==null||t<firstTime-1e-8;
  }
  $('review-release').disabled=m.release==null||m.release<firstTime-1e-8;
  $('review-slide').disabled=m.peakTime==null||m.peakTime<firstTime-1e-8;
