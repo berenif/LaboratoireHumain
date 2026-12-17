@@ -1,5 +1,7 @@
 // Seule cette boucle avance le monde. L'inspecteur et la scène lisent des échantillons.
 import {Physics,add,mul} from './engine.js';
+import {flat,terrainXML,observeTerrain} from './terrain.js';
+import {setupTerrain} from './terrain-ui.js';
 import {Recovery} from './recovery.js';
 import {AdaptiveRecovery} from './r28.js';
 import {Decision} from './r29.js';
@@ -24,14 +26,21 @@ import {$,all,put,dec,icon,setup,toast,events,analyze,timeline,tab,closePanel,pr
 const canvas=$('simulation'),stage=new Stage(canvas),getupAssets={assetBase:new URL('./getup-assets/',import.meta.url)};
 const centeredLoads=matchMedia('(min-height:551px)');
 const checkpoint=['127.0.0.1','localhost','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('continue')==='checkpoint';
-let physics,recovery,getup,trial,pull,game=null,failed=false,busy=false,paused=true,finished=false;
+let physics,modelXML,recovery,getup,trial,pull,game=null,failed=false,busy=false,paused=true,finished=false;
 let rec=new Recorder(),previous=null,compare=false,replay=null,playing=false,mode='omni';
 const liveBalance={assets:null,loading:false,error:null,adaptiveRecovery:adaptiveRecoveryDefault};
 let last=0,acc=0,speed=1,dirty=true,action='push',pendingFrame=false,auditStarted=false,auditContinued=false;
 let perf=null,stats=null,meter=null,source=null,clip=null;
 let drive=new PadDrive(),recording=null;
 let movement=null,movementSource=null,motionReference=null,movementAdaptive=false;
-const movementReport=detail=>({...movement.snapshot(detail),adaptiveRecovery:movementAdaptive});
+function movementReport(detail){
+ const report={...movement.snapshot(detail),adaptiveRecovery:movementAdaptive};
+ if(physics.terrain){
+  const {id,value,surface}=physics.terrain;
+  report.terrain={id,value,surface};
+ }
+ return report;
+}
 let pauseAtRest=null;
 const invalidate=()=>{dirty=true};
 const layers=setup(invalidate);
@@ -136,8 +145,16 @@ function setMode(reset=false,yaw=0){
  else{rec.title='Commandes multiples';toast('Commande sélectionnée pour la reprise. La pose est conservée.')}
  invalidate();
 }
-function reset(capacity,yaw=0){
+function reset(capacity,yaw=0,terrain=physics?.terrain){
  if(!physics||busy)return;
+ // Compiler avant de libérer l’ancien monde. Une erreur laisse la prise intacte.
+ let next;
+ if(terrain!==physics.terrain){
+  try{
+   next=new Physics(physics.mj,terrainXML(modelXML,terrain));
+   if(terrain.blocks.length||terrain.surface!=='normal')next.terrain=terrain;
+  }catch(error){toast('Terrain indisponible. '+error.message);return}
+ }
  liveBalance.error=null;
  endGame();
  stop();pointer.deselect();$('mode').value=mode;
@@ -148,9 +165,32 @@ function reset(capacity,yaw=0){
   getup.dispose();getup=null;physics.model.opt.timestep=.00125;
   if(!window.__lhGetupAudit&&!checkpoint)auditStarted=auditContinued=false;
  }
+ if(next){
+  recovery?.dispose();recovery=null;
+  next.steps=physics.steps;next.resets=physics.resets;
+  physics.dispose();physics=next;
+  if(['iso','course'].includes($('view').value))view(defaultView());
+ }
  physics.release();perf=null;failed=false;$('error').hidden=true;
  try{setMode(true,yaw);resetStats();refresh()}catch(e){fail(e)}
+ return !failed;
 }
+const updateTerrain=setupTerrain({
+ open(){stop();return physics.terrain},
+ async apply(terrain){
+  // Ne charger la source du relief qu'au premier changement de terrain.
+  if(!modelXML){
+   busy=true;refresh();
+   try{
+    const response=await fetch('./humanoid.xml');
+    if(!response.ok)throw Error('Modèle indisponible');
+    modelXML=await response.text();
+   }catch(error){toast(error.message);return}
+   finally{busy=false;invalidate()}
+  }
+  reset(undefined,0,terrain);
+ }
+});
 function seek(t,inTrack=false){
  if(!Number.isFinite(t)||busy||!physics||rec.frames.length<2)return;
  if(clip&&!inTrack)restorePlayback();
@@ -245,7 +285,8 @@ function startGame(side){
  if(!physics||busy)return;
  $('challenge-intro').close();
  closePanel();
- if(!paused||physics.data.time!==0||game||getup||trial||rec.walk||pull||failed||finished||physics.push)reset();
+ if(physics.terrain){if(!reset(undefined,0,flat))return}
+ else if(!paused||physics.data.time!==0||game||getup||trial||rec.walk||pull||failed||finished||physics.push)reset();
  if(failed)return;
  if(!mobile())tab('setup');
  pointer.deselect();$('mode').value='r29-step';setMode();
@@ -259,7 +300,7 @@ $('challenge').onclick=()=>{
  if(!physics||busy||game)return;
  $('library').close();
  if(!paused||playing)stop();
- put('game-start-note',physics.data.time||trial||getup||pull||failed||finished||physics.push?
+ put('game-start-note',physics.terrain?'Choisir une main rétablit le sol plat et lance la manche.':physics.data.time||trial||getup||pull||failed||finished||physics.push?
    'Choisir une main réinitialise la simulation et lance la manche.':'Choisir une main lance la manche.');
  $('challenge-intro').showModal();
 };
@@ -372,6 +413,7 @@ const tests={
 };
 for(const [id,[value,distance,release,name]] of Object.entries(tests))$(id).onclick=()=>{
  if(!allowed()||physics.data.time!==0||!paused)return;
+ if(physics.terrain&&!reset(undefined,0,flat))return;
  $('library').close();pointer.deselect();$('mode').value=value;setMode();
  rec.title=name;
  showSchedule([[0,'Station','Entrée debout, sans saisie'],[10,'Traction','Main gauche · cible à '+Math.round(distance*100)+' cm'],[10+release/800,'Lâcher','Observation de la récupération'],[16,'Fin de l’essai','Arrêt de l’intégration']]);
@@ -602,6 +644,8 @@ function refresh(){
  pause.disabled=failed||busy;
  $('step').disabled=active||busy||failed||(review?replay>=(clip?.end??rec.frames.at(-1).t)-1e-8:finished);
  $('reset').disabled=busy;
+ $('terrain').disabled=busy||!!game;
+ updateTerrain(physics.terrain);
  $('mode').disabled=!allowed();
  const displayed=review&&!getup?f.mode:mode;
  if($('mode').value!==displayed)$('mode').value=displayed;
@@ -691,7 +735,7 @@ function stepBalance(inspect){
  // Inclure l’attente initiale du disque, même avant le premier effort livré.
  const intent=drive.request??physics.grab??physics.push;
  if(intent&&intent!==movementSource){
-  movement=new MovementObserver(physics,{reference:motionReference});
+  movement=observeTerrain(physics,new MovementObserver(physics,{reference:motionReference}));
   movementAdaptive=liveBalance.adaptiveRecovery;
  }
  movementSource=intent;
@@ -701,7 +745,7 @@ function stepBalance(inspect){
  // Démarrer le bilan au premier effort réel et le terminer au lâcher.
  const input=drive.source??physics.grab??physics.push;
  if(input&&input!==source){
-  meter=new BalanceMeter(physics,rec.walk?.axis,drive.active?drive.assist:null);
+  meter=observeTerrain(physics,new BalanceMeter(physics,rec.walk?.axis,drive.active?drive.assist:null));
   if(drive.active)rec.gesture={start:meter.start,input:recording};
  }
  source=input;
@@ -778,9 +822,13 @@ async function tick(now){
  finally{requestAnimationFrame(tick)}
 }
 
+function defaultView(){
+ const t=physics.terrain;
+ return t?.blocks.length&&t.id!=='slope'?'course':'iso';
+}
 function view(name){stage.reset(name);$('view').value=name;invalidate()}
 $('view').onchange=e=>view(e.target.value);
-$('camera-reset').onclick=()=>view('iso');
+$('camera-reset').onclick=()=>view(defaultView());
 $('zoom-in').onclick=()=>zoom(1.15);$('zoom-out').onclick=()=>zoom(1/1.15);
 $('expand').onclick=()=>{
  const full=document.body.classList.toggle('immersive');
@@ -820,7 +868,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(e.shiftKey)stage.pan(dx,dy);else stage.orbit(dx,dy);
   $('view').value='free';invalidate();return;
  }
- const keys={' ':'pause',r:'reset','.':'step',m:'walk',s:'scenarios',g:'raw',p:'apply','0':'camera-reset','+':'zoom-in','=':'zoom-in','-':'zoom-out'};
+ const keys={' ':'pause',r:'reset','.':'step',t:'terrain',m:'walk',s:'scenarios',g:'raw',p:'apply','0':'camera-reset','+':'zoom-in','=':'zoom-in','-':'zoom-out'};
  const tools={h:'pan',v:'pick',o:'orbit'};
  if(e.key==='?')$('help').click();
  else if(key==='b'&&!$('balance-result').hidden)$('balance-result').click();
@@ -838,7 +886,7 @@ function save(blob,ext){
 }
 function exportSummary(){
  if(!physics)return;
- put('extent',rec.title+' · '+rec.frames.length+' images de '+dec(rec.frames[0].t,3)+' à '+dec(rec.frames.at(-1).t,3)+' s.'+(rec.truncated?' Début sorti de la fenêtre.':''));
+ put('extent',rec.title+(physics.terrain?' · '+physics.terrain.label:'')+' · '+rec.frames.length+' images de '+dec(rec.frames[0].t,3)+' à '+dec(rec.frames.at(-1).t,3)+' s.'+(rec.truncated?' Début sorti de la fenêtre.':''));
  $('csv').disabled=rec.frames.length<2;
  $('export-movement').hidden=!movement;
  $('export-gesture').hidden=$('export-gesture-note').hidden=!rec.gesture?.input.ticks||drive.active;
@@ -875,7 +923,7 @@ $('capture').onclick=$('png').onclick=()=>{
  image.width=canvas.width;image.height=canvas.height;
  c.drawImage(canvas,0,0);c.drawImage($('overlay'),0,0,image.width,image.height);
  c.scale(image.width/canvas.clientWidth,image.height/canvas.clientHeight);c.fillStyle='#24344c';c.font='600 12px Inter, Arial';
- c.fillText((replay===null?'Simulation':'Relecture')+' · '+(rec.title==='Commandes multiples'?title(shown().mode):rec.title)+' · '+dec(shown().t,3)+' s',12,22,canvas.clientWidth-24);
+ c.fillText((replay===null?'Simulation':'Relecture')+' · '+(rec.title==='Commandes multiples'?title(shown().mode):rec.title)+(physics.terrain?' · '+physics.terrain.label:'')+' · '+dec(shown().t,3)+' s',12,22,canvas.clientWidth-24);
  image.toBlob(b=>{if(b)save(b,'png')});
  $('exports').close();
 };
@@ -888,7 +936,7 @@ try{
 }catch(e){fail(e)}
 window.__lhMujoco={get state(){
  if(!physics||!shown())return null;
- return {...physics.state(),paused,failed,camera:stage.camera,geometries:physics.geometries(),getup:getup?.summary()||null,
+ return {...physics.state(),terrain:structuredClone(physics.terrain??flat),paused,failed,camera:stage.camera,geometries:physics.geometries(),getup:getup?.summary()||null,
  recovery:recovery?.state??null,perf:perf&&{...perf},renderer:stage.backend,replay:replay!==null,shownTime:shown().t,
  measurement:shown().measurement??null,movement:shown().movement??null,game:game?.snapshot()??null,screen:projected(stage,shown()).map(({body,name,scale,x,y})=>({body,name,scale,x,y}))};
 }};

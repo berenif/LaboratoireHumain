@@ -1,6 +1,8 @@
 // Studio Z-up. The compact rig and the measured collision view share a camera.
 import * as THREE from './vendor/three.module.min.js';
 import {bodyMatrix,displayCom,mannequin} from './mannequin.js';
+import {blockCenter,heightAt} from './terrain.js';
+import {drawTerrain} from './terrain-view.js';
 
 const TAU=2*Math.PI;
 const V=(...xyz)=>new THREE.Vector3(...xyz);
@@ -298,7 +300,12 @@ function rig(){
   camera.up.set(0,0,1);
   // Crop the WebGL framebuffer to the moving subject, keeping the expensive
   // antialiasing local to it even on a large display or a software GPU.
-  return {renderer,scene,segments,camera,target,gl};
+  // Le dessin du sol est déjà dans le fond 2D. Dans le cadre WebGL du
+  // mannequin, masquer aussi les membres qui passent derrière un obstacle.
+  const masks=new THREE.Group();
+  scene.add(masks);
+  return {renderer,scene,segments,camera,target,gl,masks,box:new THREE.BoxGeometry(),
+    depth:new THREE.MeshBasicMaterial({colorWrite:false})};
 }
 
 function drawRig(rig,stage,frame,{raw,hover,selected}){
@@ -322,6 +329,18 @@ function drawRig(rig,stage,frame,{raw,hover,selected}){
   camera.lookAt(...center);
   camera.fov=Math.atan(stage.viewHeight/(2*focal))*360/Math.PI;
   camera.setViewOffset(w,stage.viewHeight,minX,minY,bw/scale,bh/scale);
+  if(rig.terrain!==frame.terrain){
+    rig.terrain=frame.terrain;
+    rig.masks.clear();
+    for(const b of frame.terrain?.blocks??[]){
+      const mesh=new THREE.Mesh(rig.box,rig.depth);
+      mesh.scale.set(b.length,b.width,b.height);
+      mesh.position.fromArray(blockCenter(b));
+      mesh.rotation.y=-b.angle;
+      mesh.renderOrder=-1;
+      rig.masks.add(mesh);
+    }
+  }
   for(let i=1;i<=16;i++){
     const m=segments[i-1];
     m.geometry=raw?(m.userData.raw??=collision(frame,i)):m.userData.shell;
@@ -418,9 +437,10 @@ function drawCapsules(stage,geometries,{hover,selected}){
 
 
 // Project straight grid lines onto a static offscreen layer. The scale of the
-// minor grid is 25 cm. The two circular rules are printed on z=0, not geometry.
+// minor grid is 25 cm. The two circular rules are printed on the flat floor.
 function backdrop(stage,grid){
-  const {w,h,canvas}=stage;
+  const {w,h,canvas,terrain}=stage;
+  const base=terrain?.base??0;
   const layer=stage.floor;
   if(layer.width!==canvas.width||layer.height!==canvas.height){
     layer.width=canvas.width;layer.height=canvas.height;
@@ -431,17 +451,21 @@ function backdrop(stage,grid){
   const grad=ctx.createLinearGradient(0,0,0,h);
   grad.addColorStop(0,'#e6ecf4');
   grad.addColorStop(.38,'#f1f5fa');
-  grad.addColorStop(1,'#dbe4f0');
+  grad.addColorStop(1,terrain?.surface==='ice'?'#abd8f3':terrain?.surface==='slick'?'#c5dee9':'#dbe4f0');
   ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
   const sky=ctx.createRadialGradient(w*.5,h*.47,0,w*.5,h*.47,h*.8);
   sky.addColorStop(0,'rgba(255,255,255,.62)');
   sky.addColorStop(1,'rgba(255,255,255,0)');
   ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-  if(!grid)return layer;
+  const finish=()=>{
+    drawTerrain(ctx,terrain,p=>stage.project(p),stage.eye,grid);
+    return layer;
+  };
+  if(!grid)return finish();
   // Follow long runs with a window of world-space grid lines. Only the
   // visible range and the fade move with the camera, never the markings.
   const [cx,cy]=stage.center;
-  const ground=stage.project([cx,cy,0]);
+  const ground=stage.project([cx,cy,base]);
   const fog=ctx.createRadialGradient(ground.x,ground.y,0,ground.x,ground.y,Math.max(h*.7,w*.52));
   fog.addColorStop(0,'rgba(79,106,142,.31)');
   fog.addColorStop(.82,'rgba(79,106,142,.12)');
@@ -451,7 +475,7 @@ function backdrop(stage,grid){
   for(let j=-40;j<=40;j++)for(let axis=0;axis<2;axis++){
     const center=stage.center[1-axis];
     const i=Math.round(center*4)+j,u=i*.25;
-    const start=axis?[u,cy-35,0]:[cx-35,u,0],end=axis?[u,cy+35,0]:[cx+35,u,0];
+    const start=axis?[u,cy-35,base]:[cx-35,u,base],end=axis?[u,cy+35,base]:[cx+35,u,base];
     const d0=dot(eye,back)-dot(start,back),d1=dot(eye,back)-dot(end,back);
     if(Math.max(d0,d1)<.25)continue;
     if(d0<.25)start[axis]=end[axis]-70*(d1-.25)/(d1-d0);
@@ -473,7 +497,7 @@ function backdrop(stage,grid){
     ctx.fillStyle=haze;ctx.fillRect(0,0,w,h);
   }
   // The starting circle stays at the world origin, even after a turn.
-  if(dot(eye,back)<.9)return layer;
+  if(terrain?.blocks.length||dot(eye,back)<.9)return finish();
   const polar=(r,a)=>stage.project([r*Math.cos(a),r*Math.sin(a),0]);
   for(const radius of [.71,.81]){
     ctx.beginPath();
@@ -509,13 +533,15 @@ function shadows(stage,geometries){
   for(const {a,b,radius} of geometries){
     for(let i=0;i<3;i++){
       const t=i*.5,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
-      const z=Math.max(0,a[2]+(b[2]-a[2])*t-radius);
+      const ground=heightAt(stage.terrain,x,y);
+      const z=Math.max(0,a[2]+(b[2]-a[2])*t-radius-ground);
       for(const directional of [true,false]){
         if(!directional&&z>.45)continue;
         if(directional&&i!==1)continue;
-        const p=stage.project([x+(directional ? .39*z:0),y+(directional ? .34*z:0),0]);
+        const px=x+(directional ? .39*z:0),py=y+(directional ? .34*z:0);
+        const p=stage.project([px,py,heightAt(stage.terrain,px,py)]);
         const rx=p.scale*(directional ? .21+.3*z:2.9*radius+.35*z);
-        const ry=rx*Math.min(1,Math.max(.06,stage.eye[2]/p.depth));
+        const ry=rx*Math.min(1,Math.max(.06,(stage.eye[2]-ground)/p.depth));
         ctx.globalAlpha=directional ? .165/(1+2*z):.55/(1+65*z);
         ctx.drawImage(stamp,p.x-rx,p.y-ry,2*rx,2*ry);
       }
@@ -572,6 +598,11 @@ export class Stage {
   get backend(){return this.rig&&!this.rig.gl.isContextLost()?'WebGL2':'Canvas 2D';}
   reset(view='iso'){
     this.feet=view==='feet';
+    if(view==='course'){
+      this.yaw=-.48;this.pitch=.31;this.zoom=.84;
+      this.shift=[.28,0,-.06];this.background=null;
+      return;
+    }
     this.yaw=view==='front'?Math.PI/2:view==='iso'||this.feet ? .94 : view==='left' ? Math.PI : 0;
     this.pitch=view==='top'?Math.PI/2-.0001:this.feet ? .44:view==='iso' ? .185:.045;
     this.zoom=1;
@@ -626,7 +657,11 @@ export class Stage {
     const follow=drift>margin?1-margin/drift:0;
     const offset=close ? .055*(1-follow) : .055;
     const feet=this.feet&&(options.framing??footFraming([frame]));
-    const centerZ=options.raw ? .837-.67*Math.max(0,.68-cz) : .67-.67*Math.max(0,.48-cz);
+    // Keep the framing continuous as the body crosses a gap or a riser.
+    // Ignore small contact deflections so a stationary figure can reuse the floor.
+    const base=frame.terrain?.blocks.length?
+      clamp(Math.min(frame.xpos[23],frame.xpos[32])-.027+.005,frame.terrain.base,0):0;
+    const centerZ=base+(options.raw ? .837-.67*Math.max(0,.68-cz+base) : .67-.67*Math.max(0,.48-cz+base));
     const center=feet?feet.center:[offset+follow*cx,follow*cy,centerZ];
     this.center=center.map((v,i)=>v+this.shift[i]);
     this.eye=this.center.map((v,i)=>v+5*this.back[i]);
@@ -652,6 +687,7 @@ export class Stage {
       this.lastFocal=this.focal;
       this.lastCenter=this.center;
     }
+    if(this.terrain!==frame.terrain){this.terrain=frame.terrain;this.background=null}
     if(!this.background||grid!==this.grid)this.background=backdrop(this,grid);
     this.grid=grid;
     ctx.drawImage(this.background,0,0,w,h);

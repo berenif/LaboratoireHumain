@@ -3,7 +3,8 @@ import {copyFile,readFile,writeFile} from 'node:fs/promises';
 export const studio=['stage.js','challenge.js','game-ui.js','recorder.js','plot.js','overlay.js','pointer.js','push-pad.js','inspector.js','r30.js','mark.svg','credits.txt',
  'balance.js','balance-meter.js','plantar-motion.js','movement-state.js','movement-observer.js','motion-reference.js',
  'walk-trial.js','walk-ui.js','balance-dynamics.js','balance-getup.js','pull-gait.js','turn-recovery.js','r28-inverse.js',
- 'gesture-ui.js','courbe.geste.json','quart-de-tour.geste.json','virage-45.geste.json','expression.js','mannequin.js'];
+ 'gesture-ui.js','courbe.geste.json','quart-de-tour.geste.json','virage-45.geste.json','expression.js','mannequin.js',
+ 'terrain.js','terrain-view.js','terrain-ui.js'];
 export const resources={
  'vendor/three.module.min.js':'three/build/three.module.min.js',
  'vendor/three.core.min.js':'three/build/three.core.min.js',
@@ -17,7 +18,7 @@ export async function buildStudio(out) {
  for(const f of studio)await copyFile('web/mujoco/'+f,out+'/'+f);
  for(const [f,source] of Object.entries(resources))await copyFile('node_modules/'+source,out+'/'+f);
  const svg=[];
- for(const name of ('circle-help trophy history cpu blocks camera download box maximize minimize mouse-pointer-2 orbit hand layers scan plus minus focus mouse sliders-horizontal chart-no-axes-combined activity info move-right move-left zap settings-2 git-compare-arrows rotate-ccw play pause step-forward footprints route timer person-standing table-2 x move chevron-right flip-horizontal-2').split(' ')){
+ for(const name of ('mountain circle-help trophy history cpu blocks camera download box maximize minimize mouse-pointer-2 orbit hand layers scan plus minus focus mouse sliders-horizontal chart-no-axes-combined activity info move-right move-left zap settings-2 git-compare-arrows rotate-ccw play pause step-forward footprints route timer person-standing table-2 x move chevron-right flip-horizontal-2').split(' ')){
    const raw=await readFile('node_modules/lucide-static/icons/'+name+'.svg','utf8');
    svg.push('<symbol id="'+name+'" viewBox="0 0 24 24">'+raw.match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1]+'</symbol>');
  }

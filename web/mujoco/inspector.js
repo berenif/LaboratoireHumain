@@ -162,7 +162,8 @@ export function analyze(frame,rec,reference,previous,joints,force=false){
  if(reference){
   const valid=t>=reference.frames[0].t&&t<=reference.frames.at(-1).t+1e-9;
   const r=reference.at(t);
-  put('reference','Référence en rose · '+reference.title+'\n'+(valid?'À '+dec(r.t,3)+' s · '+r.phase+'\nG '+dec(r.left)+' N / D '+dec(r.right)+' N · '+tilt(r)+'°':'Hors durée enregistrée'));
+  const ground=reference.frames[0].terrain?.label??'Sol plat';
+  put('reference','Référence en rose · '+reference.title+' · '+ground+'\n'+(valid?'À '+dec(r.t,3)+' s · '+r.phase+'\nG '+dec(r.left)+' N / D '+dec(r.right)+' N · '+tilt(r)+'°':'Hors durée enregistrée'));
  }
  const span=$('compare').querySelector('span');
  span.textContent=reference?'Masquer la référence':previous?'Comparer à l’essai précédent':'Comparer deux essais';

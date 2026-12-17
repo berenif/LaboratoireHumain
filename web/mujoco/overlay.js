@@ -1,4 +1,5 @@
 import {mannequin,displayCom} from './mannequin.js';
+import {heightAt} from './terrain.js';
 
 const blue='#2356de',green='#008775',amber='#da570c',purple='#8246bc',slate='#566981';
 export const layers=[
@@ -106,7 +107,7 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference)
   dot(c,p,2.5,color,color,.5);
  }
  if(l.com){
-  const a=proj(com),b=proj([com[0],com[1],0]);
+  const a=proj(com),b=proj([com[0],com[1],heightAt(f.terrain,com[0],com[1])]);
   line(c,a,b,'#ffffffaa',3,[4,5]);line(c,a,b,amber,1.5,[4,5]);
   dot(c,b,5,'#fff8',amber);dot(c,a,6,amber,'white',2);dot(c,a,1.5,'white','white',.5);
   if(!stage.feet&&w>650&&h>430&&f.t===0&&!drag){

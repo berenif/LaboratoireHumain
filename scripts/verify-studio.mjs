@@ -180,6 +180,12 @@ async function exercise(page,url,run) {
   assert.equal(await page.isVisible('#mobile-nav'),mobile);
   await photo('accueil');
   await check('accueil');
+  await click('#terrain');
+  await click('[name=terrain][value=slope]');
+  await check('terrain');
+  if(detailed)await photo('terrain');
+  await escape('#terrain-setup');
+  assert.equal((await state()).terrain.id,'flat');
   if (mobile) {
     await open('setup');
     await check('simulation');

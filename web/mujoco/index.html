@@ -45,7 +45,8 @@
    </button>
  </div>
  <div class="views">
-   <label class="toolbox"><i data-i="box"></i><select id="view" aria-label="Vue de la caméra"><option value="iso">Perspective</option><option value="feet">Appuis</option><option value="front">Face</option><option value="side">Profil droit</option><option value="left">Profil gauche</option><option value="top">Dessus</option><option value="free" disabled>Vue libre</option></select></label>
+   <button id="terrain" class="toolbox" disabled aria-label="Environnement" aria-haspopup="dialog" aria-keyshortcuts="T"><i data-i="mountain"></i><span id="terrain-name">Terrain</span></button>
+   <label class="toolbox"><i data-i="box"></i><select id="view" aria-label="Vue de la caméra"><option value="iso">Perspective</option><option value="course">Parcours</option><option value="feet">Appuis</option><option value="front">Face</option><option value="side">Profil droit</option><option value="left">Profil gauche</option><option value="top">Dessus</option><option value="free" disabled>Vue libre</option></select></label>
    <button id="expand" class="toolbox" title="Masquer l’inspecteur (F)" aria-label="Masquer l’inspecteur"><i data-i="maximize"></i></button>
  </div>
  <div id="tools" class="toolbox" role="group" aria-label="Outils de manipulation">
@@ -222,8 +223,23 @@
  <button data-mobile="analysis"><i data-i="chart-no-axes-combined"></i>Analyse</button>
  <button data-open="layers"><i data-i="layers"></i>Couches</button>
 </div>
+<dialog id="terrain-setup">
+ <h1>Environnement</h1>
+ <form id="terrain-form">
+  <fieldset id="terrain-choices" aria-label="Terrain"></fieldset>
+  <div id="terrain-param" hidden>
+   <div class="range-line"><label id="terrain-control" for="terrain-value"></label><output id="terrain-setting" for="terrain-value"></output></div>
+   <input id="terrain-value" type="range" step="1">
+  </div>
+  <label class="line" for="surface">Adhérence<select id="surface"></select></label>
+  <p id="terrain-hint"></p>
+  <p>Changer de terrain replace le mannequin au départ, en pause. Le contrôleur reste réglé pour le sol plat.</p>
+  <button class="primary" id="terrain-apply" type="submit"><i data-i="rotate-ccw"></i>Appliquer et réinitialiser</button>
+ </form>
+</dialog>
 <dialog id="walk-setup">
  <h1>Marche et arrêt</h1>
+ <p id="walk-terrain" hidden></p>
  <div id="walk-source" class="seg" role="group" aria-label="Type de poussée">
   <button id="choose-fixed" aria-pressed="true">Poussée fixe</button>
   <button id="choose-gesture" aria-pressed="false">Geste du disque</button>
@@ -327,6 +343,7 @@
 </dialog>
 <dialog id="balance-report">
  <h1>Bilan de l’effort</h1>
+ <p id="report-terrain" hidden></p>
  <div id="verdict"><i data-i="footprints"></i><div><strong id="verdict-title"></strong><small id="verdict-note"></small></div></div>
  <dl id="measures"></dl>
  <details id="criteria">
@@ -405,6 +422,7 @@
 </dialog>
 <dialog id="library">
  <h1>Scénarios</h1>
+ <p id="scenario-terrain" hidden>Les scénarios de référence et le défi rétablissent le sol plat et son adhérence normale. Seule l’impulsion au torse conserve le terrain choisi.</p>
  <p id="restart-tip">Les essais démarrent dès la sélection. La traction intervient après 10 s de station, puis le ressort est relâché après 3,8 s, sauf lâcher précoce.</p>
  <div id="choices">
   <button id="decide"><i data-i="footprints"></i><span>R29 · Automatique<small>Main gauche · cible à 33 cm</small></span><em>16 s</em></button>
@@ -439,6 +457,7 @@
  <p>Le CSV contient les images échantillonnées de la simulation courante. Une relecture ne relance aucun calcul physique.</p>
 </dialog>
 <dialog id="guide"><h1>Prendre en main le laboratoire</h1>
+ <p>Ouvrez <b>Terrain</b> (T) à côté de la caméra pour choisir la pente, les obstacles et l’adhérence. Réinitialiser conserve ce choix. Les essais de référence se déroulent sur sol plat.</p>
  <p>Choisissez <b>Poser les pieds</b> pour partir au repos. Glissez le disque bleu pour pousser le torse. Tournez doucement pour changer de cap. Relâchez pour freiner. Au clavier, sélectionnez le disque avec Tab puis maintenez les flèches.</p>
  <p>Le disque peut suspendre la poussée pendant un virage brusque. Dans <b>Marche et arrêt → Geste du disque</b>, essayez <b>Quart de tour</b> avec aide. Ouvrez le bilan puis <b>Refaire le geste</b> pour essayer sans aide et comparer la poussée reçue.</p>
  <p>Glissez un membre pour le tirer. En pause, maintenez Ctrl pendant le geste pour examiner la cible sans démarrer. Relâchez le membre ou appuyez sur Échap pour interrompre la prise.</p>
