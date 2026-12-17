@@ -2,6 +2,7 @@
 // Les contacts doivent être lus entre mj_step et le rafraîchissement du modèle.
 import {sole, tilt, vec} from './recovery.js';
 import {sampleExpression} from './expression.js';
+import {flat,heightAt,terrainClearance} from './terrain.js';
 
 const RIGHT = 7, LEFT = 10;
 const GETUP_PHASES = {'passive-fall':'Chute passive','SLOW-moving':'Relevage SLOW',
@@ -40,16 +41,19 @@ export function signedMargin(hull, point) {
   return inside || !distance ? distance : -distance;
 }
 
-function divergent(com,velocity) {
-  if (!(com[2] > 0)) return null;
-  const tau = Math.sqrt(com[2]/9.81);
-  return [com[0]+tau*velocity[0], com[1]+tau*velocity[1], 0];
+function divergent(com,velocity,terrain) {
+  const h=com[2]-heightAt(terrain,com[0],com[1]);
+  if (!(h > 0)) return null;
+  const tau = Math.sqrt(h/9.81);
+  const x=com[0]+tau*velocity[0],y=com[1]+tau*velocity[1];
+  return [x,y,heightAt(terrain,x,y)];
 }
 
-function ground({mj, model, data, contactBuffer}) {
+function ground({mj, model, data, contactBuffer, terrain}) {
   const contacts = data.contact, ids = model.geom_bodyid;
   const points = [], reactions = [];
-  let x=0, y=0, load=0;
+  const relief=terrain?.blocks.length;
+  let x=0, y=0, z=0, load=0;
   try {
     for (let i=0; i<data.ncon; ++i) {
       const c = contacts.get(i);
@@ -62,24 +66,28 @@ function ground({mj, model, data, contactBuffer}) {
         const position=c.pos, frame=c.frame, sign=a===0 ? 1 : -1;
         let foot = reactions.find(r => r.body === body);
         if (!foot) {
-          foot = {body,point:[0,0,0],force:[0,0,0]};
+          foot = {body,point:[0,0,0],force:[0,0,0],weight:0};
           reactions.push(foot);
         }
         // Rotation de la base du contact vers le monde, signe côté mannequin.
-        // Plan horizontal et contacts de dimension 3 du MJCF de référence.
         const component = k => sign*(frame[k]*f[0]+frame[k+3]*f[1]+frame[k+6]*f[2]);
         const fx=component(0), fy=component(1), fz=component(2);
         foot.force[0]+=fx; foot.force[1]+=fy; foot.force[2]+=fz;
-        for (let k=0; k<3; ++k) foot.point[k] += position[k]*fz;
-        x += position[0]*fz-position[2]*fx;
-        y += position[1]*fz-position[2]*fy;
-        load += fz;
-        if (f[0] > .1) points.push([position[0],position[1],0]);
+        // Sur des faces non coplanaires, représenter le barycentre des
+        // charges normales. Un choc contre une contremarche peut avoir Fz=0.
+        const weight=relief?f[0]:fz;
+        foot.weight+=weight;
+        for (let k=0; k<3; ++k) foot.point[k] += position[k]*weight;
+        x += position[0]*weight-(relief?0:position[2]*fx);
+        y += position[1]*weight-(relief?0:position[2]*fy);
+        if(relief)z+=position[2]*weight;
+        load += weight;
+        if (f[0] > .1) points.push([position[0],position[1],relief?position[2]:0]);
       } finally { c.delete(); }
     }
   } finally { contacts.delete(); }
-  for (const r of reactions) for (let k=0; k<3; ++k) r.point[k] /= r.force[2];
-  return {points,reactions,cop:load>0 ? [x/load,y/load,0] : null};
+  for (const r of reactions) for (let k=0; k<3; ++k) r.point[k] /= r.weight;
+  return {points,reactions,cop:load>0 ? [x/load,y/load,z/load] : null};
 }
 
 function appliedForces(p,getup) {
@@ -119,7 +127,7 @@ function sample(p,mode,recovery,getup,solved) {
   const measured=(!!getup || p.reactions.atTime>0 || !!solved) && Object.values(loads).every(n=>Number.isFinite(n)&&n>=0);
   const left=measured ? loads[LEFT]??0 : null, right=measured ? loads[RIGHT]??0 : null;
   const geometries=p.geometries(), points=solved?.points??[], hull=supportHull(points);
-  const dcm=solved ? solved.dcm : divergent(com,velocity);
+  const dcm=solved ? solved.dcm : divergent(com,velocity,p.terrain);
   const external=solved?.external??appliedForces(p,getup);
   const net=[0,0,0];
   for (const e of external) for (let k=0; k<3; ++k) net[k]+=e.force[k];
@@ -132,10 +140,11 @@ function sample(p,mode,recovery,getup,solved) {
   }
   const g=p.grab;
   const forecastValid=g && !p.fallen && !recovery?.memory.abort && p.command.length;
-  const leftClear=clearance(geometries,LEFT), rightClear=clearance(geometries,RIGHT);
+  const gap=id=>p.terrain?.blocks.length?terrainClearance(p,id):clearance(geometries,id);
+  const leftClear=gap(LEFT), rightClear=gap(RIGHT);
   return {
     t:d.time, steps:p.steps, reactionTime:solved?.reactionTime??(getup?.ticks ? d.time-p.dt : null),
-    mode, geometries, xpos:d.xpos.slice(), xmat:d.xmat.slice(),
+    mode, terrain:p.terrain, geometries, xpos:d.xpos.slice(), xmat:d.xmat.slice(),
     qpos:d.qpos.slice(), qvel:d.qvel.slice(),
     com, velocity, momentum:vec(d.subtree_angmom,3), tilt:tilt(p),
     left, right, leftClear, rightClear, support:footSupport(loads,left,right),
@@ -186,10 +195,11 @@ export class Recorder {
   inspect(p) {
     const d=p.data;
     p.mj.mj_subtreeVel(p.model,d);
+    const gap=id=>p.terrain?.blocks.length?terrainClearance(p,id):sole(p,id);
     this.#solved={
       t:d.time, reactionTime:d.time-p.dt, contacts:d.ncon, ...ground(p),
-      leftClear:sole(p,LEFT), rightClear:sole(p,RIGHT), external:appliedForces(p),
-      dcm:divergent(vec(d.subtree_com,3),vec(d.subtree_linvel,3))
+      leftClear:gap(LEFT), rightClear:gap(RIGHT), external:appliedForces(p),
+      dcm:divergent(vec(d.subtree_com,3),vec(d.subtree_linvel,3),p.terrain)
     };
   }
 
@@ -253,7 +263,8 @@ export class Recorder {
       ...['gauche','droit'].flatMap(side=>['cumul_mm','net_mm','charge_s','vitesse_mm_s','impulsion_Ns',
        'pression_x_mm','pic_mm','debut_pic_s'].map(k=>side+'_'+k)),
       'pas_progressifs','alternance','intervalle_max_s','avance_gauche_m','avance_droit_m','marche_interrompue',
-      'appui_indisponible','nouvelles_resolutions','pas_satures','disque_x_N','disque_y_N'];
+      'appui_indisponible','nouvelles_resolutions','pas_satures','disque_x_N','disque_y_N',
+      'terrain','reglage_terrain','adherence'];
     const encode=x=>{
       if (x==null) return '';
       if (typeof x==='number') return String(x).replace('.',',');
@@ -285,7 +296,8 @@ export class Recorder {
       f.measurement?.walking?.maxGap,f.measurement?.walking?.left,f.measurement?.walking?.right,
       f.measurement?.walking?+f.measurement.walking.interrupted:null,
       f.measurement?.solver.unavailable,f.measurement?.solver.retries,f.measurement?.solver.saturated,
-      f.measurement?.intent?.[0],f.measurement?.intent?.[1]
+      f.measurement?.intent?.[0],f.measurement?.intent?.[1],
+      f.terrain?.id??flat.id,f.terrain?.setting,f.terrain?.surface??flat.surface
     ].map(encode).join(';'));
     return '\ufeff'+rows.join('\r\n')+'\r\n';
   }

@@ -95,7 +95,39 @@ try{
  if(engine===chromium){
   await page.click('#reset');
   await checkRecoveryPair(page,state);
+  await page.keyboard.press('Escape');
  }
+ // Le modèle du relief doit pouvoir être recompilé sans aucune requête.
+ await page.click('#reset');
+ await page.keyboard.press('t');
+ await page.click('[name=terrain][value=slope]');
+ await page.press('#terrain-value','ArrowLeft');
+ await page.selectOption('#surface','slick');
+ await page.click('#terrain-apply');
+ await page.waitForFunction(()=>window.__lhMujoco.state.terrain.id==='slope');
+ const slope=await state();
+ assert(slope.paused&&slope.time===0&&slope.terrain.value===3&&slope.terrain.surface==='slick');
+ await page.click('#stance');
+ await page.waitForFunction(()=>window.__lhMujoco.state.paused&&window.__lhMujoco.state.time>1);
+ const landing=await state();
+ assert(!landing.failed&&landing.reactions.normalLoads[7]>0&&landing.reactions.normalLoads[10]>0);
+ await page.click('#scenarios');
+ await page.click('#push');
+ await page.waitForFunction(()=>window.__lhMujoco.state.movement||window.__lhMujoco.state.failed);
+ await page.click('#terrain');
+ await page.keyboard.press('Escape');
+ const pushed=await state();
+ assert(pushed.paused&&!pushed.failed&&pushed.time>landing.time);
+ assert.deepEqual(pushed.movement.terrain,{id:'slope',value:3,surface:'slick'});
+ await page.press('#scrub','Home');
+ const replay=await state();
+ assert(replay.replay&&replay.shownTime===0);
+ assert.deepEqual(replay.qpos,pushed.qpos);
+ await page.click('#reset');
+ assert.deepEqual((await state()).terrain,slope.terrain);
+ await page.click('#scenarios');
+ await page.click('#decide');
+ assert.deepEqual((await state()).terrain,initial.terrain);
  assert.deepEqual(errors,[]);
  assert.deepEqual(requests,[documentURL]);
  console.log(JSON.stringify({browser:name,version:browser.version(),renderer:initial.renderer,externalRequests:requests.length-1,

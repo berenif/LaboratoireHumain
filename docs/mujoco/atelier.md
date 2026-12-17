@@ -22,6 +22,25 @@ La pause fige le déroulement de l’expression. Au départ, le regard suit la c
 
 Le mannequin a des membres courts et épais. Ses semelles suivent exactement les pieds du modèle physique. Pour tirer une main, saisir la main visible. La touche **G** montre les volumes de collision aux dimensions du modèle, avec la tête solidaire du torse. Les mesures et le CSV utilisent toujours les données de MuJoCo.
 
+## Changer de terrain
+
+Ouvrir **Terrain** (T) à côté de la caméra, ou toucher la montagne sur téléphone. L’atelier se met en pause. Choisir le relief et l’adhérence, puis **Appliquer et réinitialiser**. **Échap** ferme le menu en conservant la prise. **R** replace le mannequin au départ sur le terrain choisi.
+
+Pour comparer montée et descente, choisir **Pente** à **+4°**, passer en **Profil droit** et cliquer sur **Poser les pieds**. Appliquer une poussée vers **Avant (+X)**. Refaire la même manipulation à **−4°**. Les flèches blanches indiquent toujours la montée. La vue **Parcours** montre les obstacles devant le mannequin.
+
+| Terrain | Réglage | Disposition |
+|---|---|---|
+| Sol plat | Adhérence seule | Plan horizontal continu |
+| Pente | De −12° à +12° | Rampe de 3,20 m sur 1,40 m, départ au milieu |
+| Escalier | Marches de 1 à 12 cm de haut | Cinq marches de 32 cm de profondeur, la première à 32 cm du départ |
+| Poutre | Largeur de 16 à 60 cm | Poutre de 4 m, à 16 cm du sol |
+| Dalles | Écart de 2 à 25 cm | Huit dalles décalées, à 12 cm du sol |
+| Haies | Hauteur de 2 à 24 cm | Trois barres fixes espacées de 72 cm |
+
+MuJoCo calcule les contacts avec les faces et les arêtes. Un plancher sous les reliefs reçoit les chutes. Le réglage **Adhérence** s’applique à toutes les surfaces du terrain. Le coefficient de frottement vaut 1 en adhérence normale, 0,25 en adhérence réduite et 0,05 sur le verglas.
+
+Les commandes libres et **Marche et arrêt** utilisent le terrain en cours. Les contrôleurs de marche et de relevage restent réglés pour le sol plat. Le mannequin peut glisser, buter contre une marche ou tomber. Les [mesures sur un relief](enregistrement.md#mesures-sur-un-relief) sont expérimentales. Les scénarios R26 à R30, **GetUp · Départ connu** et le défi rétablissent le sol plat à adhérence normale.
+
 ## Rattrapage dans toutes les directions
 
 En **Équilibre 360° · GetUp**, faire glisser le disque bleu **Pousser** pour appliquer une force horizontale au torse. Le haut du disque pointe vers le fond de la vue. Plus le geste s’éloigne du centre, plus la force augmente, jusqu’à 45 N. Garder la prise et tourner pour changer de cap. Revenir au centre ou relâcher pour couper l’effort. Le disque reste disponible sur téléphone sans ouvrir le volet **Simulation**.

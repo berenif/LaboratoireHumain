@@ -6,6 +6,14 @@ Une prise libre contient au plus **2 400 images**. L’historique retient des im
 
 Les repères temporels signalent la première **image observée** après un changement. Une séparation exige une garde positive et une charge inférieure à 1 N sur le même pied. « Charge » signale le passage à 3 N ou plus. Les transitions entre deux images peuvent échapper à la prise. Pour mesurer la durée d’un vol, certifier une réception ou étudier une saturation brève, utiliser les [journaux par intervalle](mesures.md) et les [lecteurs de référence](../reproduction.md).
 
+## Mesures sur un relief
+
+Les trois dernières colonnes du CSV indiquent le terrain (`terrain`), son réglage avec unité (`reglage_terrain`) et l’adhérence (`adherence`). Le bilan du mouvement en JSON ajoute `terrain` dès que l’on quitte le sol plat normal. Sa valeur numérique `value` est en degrés pour la pente et en centimètres pour les obstacles. Pour reproduire un essai à partir d’un geste du disque ou d’un identifiant de marche, [régler le terrain](atelier.md#changer-de-terrain) séparément.
+
+Sur un relief, la garde est la distance signée entre les capsules de la semelle et le solide le plus proche. Elle tient compte du flanc des obstacles. Les points d’appui conservent leur altitude. Les flèches de réaction et le repère du centre de pression utilisent le barycentre des contacts pondérés par leur force normale. Sur des surfaces de hauteurs différentes, ce repère peut se trouver entre les appuis, dans le vide.
+
+La marge DCM utilise la hauteur du centre de masse au-dessus du terrain à sa verticale. La marge et la glisse restent mesurées dans le plan horizontal. Les critères de marche et d’arrêt ont été validés sur le sol plat de référence uniquement.
+
 ## Conserver un geste du disque
 
 Après le lâcher, **Exporter → Dernier geste du disque · JSON** conserve les commandes du dernier geste de la prise, y compris pendant les attentes. Le fichier reste sur l’ordinateur. Le [lecteur](../../web/mujoco/walk-trial.js) utilise le délai de départ, la durée et les consignes du disque. Il ne charge ni pose, ni commande moteur, ni résultat. Le modèle, le contrôleur et le réglage de l’aide au moment de la nouvelle simulation déterminent la réponse.
