@@ -1,6 +1,25 @@
 # Qualité du mouvement
 
+[Résultats et limites](../evidence/mouvement/README.md) · [V1 et référence facultative](#v1--observer-un-effort) · [V2 et essai interactif](#v2--rattrapage-adaptatif) · [Reproduction complète](#reproduire-les-campagnes)
+
+Pour vérifier les [journaux publiés](../evidence/mouvement/README.md) après `npm ci`, lancer `npm run verify:movement`. Ce contrôle reconstruit le paquet et relit les mesures, sans intégration physique. Pour générer les trois pages autonomes, lancer `npm run reports:movement`. Une seconde exécution vérifie les fichiers existants sans les écraser.
+
+- **`outputs/rattrapages.html`** montre côte à côte les huit quarts de tour sous 45 N. La construction réintègre les seize trajectoires, compare leurs empreintes à 800 Hz et leurs bilans avant d’enregistrer les poses à 100 Hz. Choisir le délai et le sens du virage, puis **Rejouer**. Les boutons **Pose** rejoignent la première et la deuxième reprises d’appui détectées chez le mannequin adaptatif. **Pieds** et **Collisions** montrent les semelles du modèle physique.
+- **`outputs/pertes.html`** rejoue les trois réussites perdues en validation. Le sélecteur propose le numéro du cas, la poussée, le sens du virage et son délai. Les boutons bleus visent les quatre commandes de correction et le bouton orange la première chute. Les poses vertes correspondent aux véritables reprises de charge. L’affichage à 200 Hz place les virages au bon instant, y compris pour les délais de 25 ms non multiples de 10 ms.
+- **`outputs/virages.html`** permet de parcourir les 582 paires par force, angle et délai, puis de télécharger la consigne pour l’atelier. La construction utilise les journaux sans refaire la simulation.
+- **`outputs/exemples/`** contient quatre gestes importables et une référence de simulation. À +90° sous 45 N, `debut.geste.json` vise le début du pas gauche à 105 ms, `double.geste.json` le double appui à 250 ms et `fin.geste.json` la fin du pas à 2 300 ms. Le geste à 105 ms dure trois secondes au total. Les deux autres gardent la poussée trois secondes après le virage.
+
+Après génération, `npm run test:movement-pages` contrôle les trois pages avec Chromium hors ligne. Si nécessaire, définir `CHROMIUM_PATH` comme pour les [autres essais dans le navigateur](../reproduction.md#navigateur).
+
+Pour un navigateur qui interdit l’ouverture de fichiers locaux, exécuter `node scripts/serve-rust-preview.mjs outputs 5185` depuis la racine du dépôt après génération. Ouvrir `http://127.0.0.1:5185/virages.html`, `http://127.0.0.1:5185/rattrapages.html` ou `http://127.0.0.1:5185/pertes.html`. Arrêter le serveur local avec Ctrl+C.
+
+**Pour une simulation complète avec GetUp**, le navigateur doit permettre de vérifier les trois ressources de relevage avec Web Crypto. Un aperçu intégré à une page vide peut ne pas donner accès à cette fonction. Si l’atelier signale que le relevage est indisponible, les mesures prises après une chute peuvent changer. Lancer `npm run build:offline` et ouvrir le fichier HTML produit via le même serveur local à `http://127.0.0.1:5185/` en précisant son nom. Le test Chromium `npm run test:offline` compare les deux exécutions du virage de 45 N aux journaux, y compris la saturation des moteurs après la chute.
+
+La [synthèse en anglais](../../scripts/assessment-movement.mjs) utilise les mesures et des vues de `rattrapages.html` et `pertes.html`. Après `npm run reports:movement`, lancer `node scripts/assessment-movement.mjs` avec Chromium pour écrire `outputs/Recovery.pdf`. Pour une nouvelle sortie, indiquer comme premier argument un autre nom de fichier dans le même dossier. La synthèse est propre aux journaux publiés. Le script vérifie leurs empreintes avant de reprendre les commentaires sur les écarts.
+
 ## V1 · Observer un effort
+
+Le jalon autonome `codex/movement-observer` comprend les [résultats initiaux groupés](../evidence/mouvement/observateur.md) et les 560 gestes mesurés. Après `npm ci`, la commande `npm run verify:observer` contrôle ce journal de V1 dans les deux versions. Les tests physiques se lancent avec `npm run test:movement`.
 
 Dans **Équilibre 360° · GetUp**, choisir un geste dans **Marche et arrêt** ou manipuler le mannequin. **Analyse → Qualité du mouvement** suit l’effort à 800 Hz. La relecture montre le bilan accumulé à l’instant affiché. **Exporter → Qualité du dernier effort · JSON** conserve le bilan du dernier effort en direct, même si le curseur de relecture est ailleurs. Le CSV et le JSON du geste gardent leurs formats.
 
@@ -67,6 +86,12 @@ La source déclarée peut être `human` ou `simulation`. La comparaison requiert
 
 Aucun enregistrement humain n’est livré. Sans référence humaine compatible, `humanAvailable` vaut `false`. La provenance, la licence et la correspondance anatomique de données externes restent à vérifier. Ni la régularité des foulées ni la fluidité simulée n’établissent une ressemblance humaine.
 
+### Vérifier la comparaison avec deux cycles simulés
+
+Après la construction, `node scripts/example-movement.mjs` [recrée les exemples](../../scripts/example-movement.mjs). Dans **Analyse → Qualité du mouvement**, charger `outputs/exemples/simulation.reference.json`. Ouvrir `outputs/exemples/reference.geste.json` dans **Marche et arrêt → Geste du disque**, choisir **Sans aide** avec le rattrapage désactivé et attendre l’arrêt.
+
+La référence contient 1 051 poses et quatre contacts alternés de `turns/3`, soit un cycle complet de chaque pied. Le banc Node vérifie que les 21 axes, les dates et les corrélations retrouvent une erreur nulle sur l’essai source et que la trajectoire physique est inchangée. Des arrondis peuvent distinguer les calculs du navigateur et de Node. Ce test vérifie la chaîne de mesure sur elle-même. La référence humaine reste indisponible.
+
 ## Reproduire V1
 
 Après `npm ci`, lancer les tests, puis les huit quarts de tour sans aide. La commande historique renvoie 1 si un geste échoue, même quand son rapport est complet.
@@ -125,13 +150,39 @@ node scripts/check-pad.mjs --series=highlights --direct --trajectory --out=huit-
 node scripts/check-pad.mjs --series=highlights --direct --adaptive --trajectory --out=huit-apres.json
 ```
 
+## Reproduire les campagnes
+
+Utiliser une même version de Node pour toutes les constructions. Les empreintes publiées ont été obtenues avec Node 24.22.3 sous Linux x64. Commencer dans le dépôt qui contient ces instructions, après `npm ci`. Les commandes suivantes supposent Bash et des chemins de sortie libres. Les deux versions se testent indépendamment avec `npm run test:movement` pour V1 et `npm run test:adaptive` pour V2.
+
+Pour une relecture des résultats ou pour les tests, les seules sources de V2 suffisent. Pour une nouvelle campagne avec les révisions historiques, utiliser un dépôt Git contenant les révisions ci-dessous. Les instantanés sans historique permettent de vérifier les journaux fournis. Seul un dépôt Git permet de dater de nouveaux essais par l’identifiant de leur révision.
+
+### Retrouver le point de départ
+
+Construire la révision de départ, lancer les tests d’équilibre et reproduire les huit virages avant les campagnes complètes. Le [lecteur des essais initiaux](../../scripts/check-movement-origin.mjs) utilise les modules de cette révision pour les huit simulations. La seconde commande de lecture vérifie leur répétition parmi les 39 virages, puis les empreintes des 18 groupes du disque et des trois journaux de marche. Les échecs attendus du disque direct renvoient 1.
+
+```sh
+npm run build
+git worktree add --detach ../origine 636b5ca
+(cd ../origine && npm ci && npm run build && npm run test:balance)
+mkdir -p mesures/origine mesures/adaptatif
+node scripts/check-movement-origin.mjs --reference=../origine --highlights > mesures/origine/first-eight.out
+for serie in basic turns mirrors curves ramps fine launch bend mixed
+do
+  (cd ../origine && node scripts/check-pad.mjs --series="$serie" --direct) > "mesures/origine/$serie-direct.out" || test "$?" = 1
+  (cd ../origine && node scripts/check-pad.mjs --series="$serie") > "mesures/origine/$serie-assist.out"
+done
+for serie in grid reserve long
+do
+  (cd ../origine && node scripts/check-balance-stops.mjs --series="$serie" --workers=4) > "mesures/origine/stops-$serie.out"
+done
+node scripts/check-movement-origin.mjs --reference=../origine --runs=mesures/origine --out=mesures/origine.json
+```
+
 ### Comparer deux campagnes
 
 Le paramètre `--adaptive` ne change que le contrôleur. `--direct` choisit l’absence d’assistance. Sans `--direct`, `check-movement` mesure les deux modes. Les deux exécutions doivent utiliser les mêmes versions de Node, du moteur et du modèle. Chaque préfixe désigne de nouveaux fichiers. Les exécutions physiques sont nettement plus longues que la relecture.
 
 ```sh
-npm run build
-mkdir -p mesures
 git worktree add --detach ../observation b6e90c4
 (cd ../observation && npm ci && npm run build && npm run test:movement)
 mesures="$PWD/mesures"
@@ -162,24 +213,34 @@ Fixer les paramètres avant d’exécuter cette grille. Pour chaque intensité e
 node scripts/check-movement.mjs --series=validation --direct --workers=4 --check-observer --out=mesures/validation-avant
 node scripts/check-movement.mjs --series=validation --direct --workers=4 --check-observer --adaptive --out=mesures/validation-apres
 node scripts/compare-movement.mjs --before=mesures/validation-avant --after=mesures/validation-apres --out=mesures/validation.json
+node scripts/inspect-movement.mjs mesures 4
+node scripts/inspect-movement.mjs mesures --check
+node scripts/summarize-movement.mjs mesures
 node scripts/render-movement.mjs mesures/virages.html mesures
+node scripts/render-turns.mjs mesures/rattrapages.html mesures
+node scripts/render-turns.mjs mesures/pertes.html mesures --losses
+node scripts/verify-movement-pages.mjs mesures mesures
 ```
 
-Ouvrir `virages.html` localement. Chaque case présente une paire, les mesures physiques et les placements. **Prochaine réussite perdue** parcourt les régressions. **Appuis et décisions du contrôleur** permet de comparer les corrections aux emplacements mesurés. **Télécharger le geste** produit un JSON compatible avec l’atelier. Les deux vecteurs proviennent du journal sans conversion en degrés. Le fichier ne contient ni pose ni ordre moteur.
+Ouvrir `virages.html` localement. Chaque case présente une paire, les mesures physiques et les placements. **Prochaine réussite perdue** parcourt les régressions. **Appuis et décisions du contrôleur** permet de comparer les corrections aux emplacements mesurés. **Mesures par période** sépare les écarts avant et après le virage, puis après le lâcher. **Télécharger le geste** produit un JSON compatible avec l’atelier. Les deux vecteurs proviennent du journal sans conversion en degrés. Le fichier ne contient ni pose ni ordre moteur.
+
+Les [tableaux de consultation](../../scripts/summarize-movement.mjs) sont indépendants du CSV de l’atelier. Dans `groupes.csv`, filtrer sur une seule `dimension` avant de sommer les effectifs. Chaque événement contribue une fois à chacune des quatre dimensions et une fois à leur combinaison. `validation.csv` associe sur une ligne les mesures du contrôleur initial et du contrôleur adaptatif. Les cases vides correspondent aux valeurs manquantes. Les temps de chute et de pose partent du virage, le calme final du lâcher. Les positions XY sont en mètres. `known` repère les répétitions.
+
+`reprises.csv` associe les deux contrôleurs pour chaque changement de cap direct historique. Le couple `id` et `event` distingue les virages successifs du même geste. L’état des appuis est donné pour chaque version car les trajectoires ont pu diverger dès le premier virage. Le verdict porte sur l’ensemble du geste.
+
+Dans `reprises.csv` et `validation.csv`, `stepsDuring` compte combien des deux premières poses ont été confirmées avant le lâcher. `stableTiming` indique si les 50 ms d’appui stable sont entièrement sous poussée (`during`), à cheval sur le lâcher (`overlap`), commencent au lâcher (`atRelease`) ou plus tard (`afterRelease`). `unobserved` indique que la mesure a pris fin sans appui stable, par exemple lors d’une chute ou d’un autre virage. Les comparaisons portent sur les intervalles entiers de 1,25 ms.
+
+Les champs `correctionFeet` et `correctionMs` de `validation.csv` donnent la succession des pieds commandés et les délais depuis le virage. Le champ `onStance` désigne la surveillance d’un transfert vers la jambe porteuse. Le [diagnostic des écarts](../evidence/mouvement/ecarts.json) identifie les répétitions du même pied, les durées à la frontière des 65 ms et deux sous-groupes de réussites communes. Ces regroupements descriptifs ont été choisis après la validation. Les paramètres du contrôleur sont restés figés.
+
+Le [découpage par période](../../scripts/inspect-movement.mjs) réintègre les 582 paires sans changer les paramètres du contrôleur. Chaque calcul doit retrouver le bilan et l’empreinte de toute la trajectoire. Une seconde empreinte avant le virage vérifie l’identité des deux simulations jusqu’à l’intervalle précédant le changement. Les huit répétitions sont exclues de toutes les synthèses par période.
+
+Les bornes, en millisecondes depuis le virage, sont le début de la demande, 0, 250, 830, 3 000 et 7 000. La première période de 250 ms couvre le début du rattrapage. La deuxième se termine à l’horizon de sa mémoire. La troisième se termine au lâcher. La dernière comprend le freinage et le relevage éventuel. Ces bornes fixes servent à comparer les essais. Les décisions effectives dépendent de l’état physique et peuvent se terminer plus tôt.
+
+[`periodes.csv`](../evidence/mouvement/periodes.csv) associe cinq lignes à chaque paire de la grille. L’intervalle commence à `fromMs` inclus et finit à `toMs` exclu. Les bornes sont relatives au virage. La période 0 est entièrement commune aux deux contrôleurs. La colonne `changed` compare la trajectoire complète. Pour retrouver les six transferts examinés dans le [bilan](../evidence/mouvement/README.md#quand-le-glissement-augmente), filtrer sur `known=false`, `status=retained`, `changed=true`, `phase=double`, `forceN=45` et `angleDeg=90`. Comparer chaque période séparément. Les colonnes `saturationTicks_` suivies du nom de l’axe donnent son nombre d’intervalles à la borne.
+
+Les durées de saturation et de dépassement sont mesurées en intervalles de 1,25 ms. La saturation d’un axe et celle de l’ensemble sont comptées séparément. Deux moteurs peuvent atteindre leur limite au même instant. Les deux pieds sont dits déchargés lorsque chacun reçoit moins de 1 N. Une décharge peut correspondre à une suspension ou à une chute. Le couple maximal par période est rapporté à la limite physique du moteur, égale à sa réduction en valeur absolue pour une commande unitaire. Les corrélations ne sont calculées que pendant la demande, avant la première chute, pour deux signaux de variance non nulle.
 
 ### Marches prescrites
-
-Dans un répertoire de travail distinct, construire le contrôleur de départ et exécuter `npm run test:balance` avant tout réglage. Par exemple, depuis le dépôt qui contient V2, utiliser le bloc suivant avec un répertoire de mesures libre. La référence du banc archivé est la révision `636b5ca`.
-
-```sh
-git worktree add --detach ../origine 636b5ca
-(cd ../origine && npm ci && npm run build && npm run test:balance)
-mkdir -p mesures/origine mesures/adaptatif
-for serie in grid reserve long
-do
-  (cd ../origine && node scripts/check-balance-stops.mjs --series="$serie" --workers=4) > "mesures/origine/stops-$serie.out"
-done
-```
 
 Après fixation du contrôleur adaptatif, reprendre les mêmes entrées et le même ordre. Le [comparateur](../../scripts/compare-movement-stops.mjs) vérifie les empreintes des six groupes de 360 marches contre l’archive. Chaque ligne conserve le résultat initial et le résultat adaptatif s’il diffère, ou l’indication explicite qu’ils sont identiques.
 
@@ -196,4 +257,29 @@ node scripts/compare-movement-stops.mjs --check=mesures/marches
 node scripts/verify-movement-evidence.mjs mesures --check-build
 ```
 
-Le dernier contrôle exige les mêmes révisions et empreintes pour toutes les campagnes V2. Il recalcule les synthèses et vérifie chaque journal adaptatif de contacts et de glissement contre les empreintes historiques. Pour relire les fichiers d’une autre construction, omettre `--check-build`.
+Le dernier contrôle exige une même révision pour les campagnes V2 et des empreintes identiques pour le contrôleur, le modèle et le moteur. Les scripts de sensibilité et d’analyse par période indiquent séparément leur révision et celle du contrôleur. Le contrôle recalcule les synthèses et vérifie chaque journal adaptatif de contacts et de glissement contre les empreintes historiques. Pour relire les fichiers d’une autre construction, omettre `--check-build`.
+
+### Reproduire aussi les identifiants de révision
+
+Les commandes précédentes inscrivent la révision du répertoire courant dans les nouveaux manifestes. Pour retrouver aussi les identifiants publiés, construire trois exemplaires supplémentaires avec les mêmes dépendances.
+
+```sh
+git worktree add --detach ../controle b616c34
+git worktree add --detach ../marge 04a204c
+git worktree add --detach ../periodes d9bcc29
+for dossier in ../controle ../marge ../periodes
+do
+  (cd "$dossier" && npm ci && npm run build)
+done
+```
+
+Dans les commandes de campagne, garder les mêmes répertoires de données en utilisant leurs chemins absolus. Remplacer le préfixe `node scripts/` selon le tableau suivant. Conserver les répertoires `../origine` et `../observation` pour le point de départ et V1.
+
+| Commande | Préfixe à utiliser |
+|---|---|
+| `check-movement.mjs` pour le témoin, V2 et les deux séries de validation | `node ../controle/scripts/` |
+| `check-balance-stops.mjs` pour V2, puis `compare-movement-stops.mjs` | `node ../controle/scripts/` |
+| `check-landing-guard.mjs` | `node ../marge/scripts/` |
+| `inspect-movement.mjs` | `node ../periodes/scripts/` |
+
+Les commandes de comparaison, de vérification finale et de création des pages peuvent rester dans la version courante. Les scripts de mesure lisent la révision de leur propre dépôt. Les fichiers d’entrée et la version du contrôleur physique sont contrôlés séparément.

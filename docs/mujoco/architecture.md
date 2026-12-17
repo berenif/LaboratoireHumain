@@ -57,6 +57,12 @@ Dans le dernier centimètre et les 65 dernières millisecondes d’un raccord, l
 
 Au sol, la commande amortit le lacet et prévoit la séparation verticale de la semelle sur trois intervalles en appui simple et quatre en double appui. De 33 à 37 cm d’écartement mesuré ou prévu, elle revient progressivement au maintien d’origine pour que la jambe suivante puisse reprendre la charge. La bascule du talon à la pointe reste libre. La commande ne conserve aucune position de contact à retrouver. La coupure de l’effort désactive le raccord dès l’intervalle suivant et rend la priorité au freinage.
 
+## Mesure et rattrapage sous effort continu
+
+Le [bilan d’équilibre](../../web/mujoco/balance-meter.js) conserve le verdict de marche et d’arrêt. L’[observateur de mouvement](../../web/mujoco/movement-observer.js) lit indépendamment la pose avant la commande, les contacts juste après la résolution, puis la cinématique actualisée et l’effort reçu. Le [calcul plantaire](../../web/mujoco/plantar-motion.js) est commun, les accumulateurs sont séparés. Une [référence facultative](../../web/mujoco/motion-reference.js) sert à comparer les cycles de marche. Ces mesures et les résultats de relecture ne sont jamais des entrées de la commande.
+
+L’option `adaptiveRecovery` est désactivée au départ. Le [rattrapage](../../web/mujoco/turn-recovery.js) reçoit la poussée courante et la précédente, les charges connues, la pose et le pas engagé. Les [grandeurs instantanées](../../web/mujoco/movement-state.js) incluent le point de capture et le seuil commun de 65 ms. Le rattrapage ajuste les cibles de pas et de posture avant la résolution des couples. L’assistance du disque garde seule la possibilité d’attendre ou de suspendre un effort. La [description des décisions](mouvement.md#décisions-de-commande) précise la portée, les sorties et la remise à zéro de la mémoire.
+
 ## Deux chemins de relevage
 
 En **Équilibre 360° · GetUp**, la simulation reste à 800 Hz dans le même monde. Au premier mouvement libre, [le chargeur](../../web/mujoco/balance-getup.js) vérifie les empreintes de `student.bin`, `reference.json` et `getup-v1.json`. En cas d’échec, la station et la marche restent disponibles. La réinitialisation permet une nouvelle tentative de chargement.

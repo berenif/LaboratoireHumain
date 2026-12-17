@@ -6,6 +6,8 @@ import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {readReport,gestureJobs} from './movement-report.mjs';
 import {metrics} from './render-turns.mjs';
+import {correctiveSequence} from './summarize-movement.mjs';
+import {compareCampaigns} from './compare-movement.mjs';
 import {replay} from './render-movement.mjs';
 import {evidenceDir} from './verify-movement-evidence.mjs';
 
@@ -80,6 +82,51 @@ async function player(){
  console.log('Huit paires, deux caméras, horloge commune, changements de direction, poses et lâchers');
 }
 
+async function losses(){
+ const before=report('validation-avant'),after=report('validation-apres');
+ const ids=compareCampaigns(before,after).unseen.lost;
+ const page=await open('pertes');
+ await page.waitForSelector('#play:enabled');
+ assert.equal(await page.locator('#lostCase option').count(),ids.length);
+ const pairs=await page.evaluate(()=>{
+  const {cases,rate}=JSON.parse(document.getElementById('data').textContent);
+  return {rate,items:cases.map(({id,corrections,fallAt,runs})=>({id,corrections,fallAt,
+   runs:runs.map(({frames,...measures})=>measures)}))};
+ });
+ const {rate}=pairs;
+ assert.equal(rate,200);
+ const tick=()=>page.locator('#seek').evaluate(el=>el.valueAsNumber);
+ for(const [i,id] of ids.entries()){
+  const [a,b]=[before,after].map(batch=>batch.rows.find(row=>row.id===id));
+  const {force,to,delay}=b.job;
+  const commands=correctiveSequence(b),fall=b.movement.behaviour.firstFallS;
+  assert.deepEqual(pairs.items[i],{id,corrections:commands,fallAt:fall,runs:[a,b].map(metrics)});
+  await page.selectOption('#lostCase',String(i));
+  await page.waitForFunction(id=>document.querySelector('#identity code').textContent===id&&!document.getElementById('play').disabled,id);
+  assert.deepEqual(await page.locator('.verdict').allTextContents(),['Réussite',b.measurement.fall?'Chute':'Échec']);
+  await page.click('#turn');
+  assert.equal(await tick(),Math.round(rate*delay));
+  const label=force+' N · '+(to>0?'+Y':'−Y');
+  assert.deepEqual(await page.locator('.force').allTextContents(),[label,label]);
+  const buttons=page.locator('#orders button:not(.fall)');
+  assert.equal(await buttons.count(),commands.length);
+  for(const [k,d] of commands.entries()){
+   await buttons.nth(k).click();
+   assert.equal(await tick(),Math.round(rate*d.tick/800));
+  }
+  if(fall!=null){
+   await page.click('#orders .fall');
+   assert.equal(await tick(),Math.round(rate*fall));
+  }
+  await page.click('#release');
+  assert.equal(await tick(),Math.round(rate*(delay+3)));
+  assert.deepEqual(await page.locator('.force').allTextContents(),['0 N · relâché','0 N · relâché']);
+ }
+ await responsive(page);
+ await page.close();
+ console.log(ids.length+' régressions · consignes, chutes, forces et empreintes des deux contrôleurs');
+}
+
 async function explorer(){
  const page=await open('virages');
  const before=report('validation-avant'),after=report('validation-apres');
@@ -120,6 +167,7 @@ async function explorer(){
 
 try{
  await player();
+ await losses();
  await explorer();
  assert.deepEqual(failures,[]);
 }finally{await browser.close()}

@@ -20,7 +20,7 @@ Après le lâcher, cliquer sur le compteur de pas puis **Revoir le geste du disq
 
 Pour essayer un geste enregistré, choisir **Marche et arrêt → Geste du disque**. **Virage progressif** conserve la poussée dans la courbe. Sur **Quart de tour**, comparer l’arrêt avec aide à la chute sans aide avec le contrôleur initial. Faire glisser le curseur avant de lancer l’essai pour voir comment la direction change. La touche **B** ouvre le bilan. Les [essais du disque](docs/status.md#pousser-le-torse-avec-le-disque) montrent les effets de l’aide sur le temps de réponse et la force reçue.
 
-Pour tester le [rattrapage adaptatif](docs/mujoco/mouvement.md#v2--rattrapage-adaptatif), choisir **Virage sous 45 N → Sans aide**. Dans le bilan, ouvrir **Refaire le geste**, activer le rattrapage et choisir encore **Sans aide**. Le tableau **Comparer les rattrapages** montre les deux réponses à la même poussée. Le réglage expérimental est désactivé par défaut. **Analyse → Qualité du mouvement** donne les mesures et **Exporter** permet de les enregistrer en JSON.
+Pour tester le [rattrapage adaptatif](docs/mujoco/mouvement.md#v2--rattrapage-adaptatif), choisir **Virage sous 45 N → Sans aide**. Dans le bilan, ouvrir **Refaire le geste**, activer le rattrapage et choisir encore **Sans aide**. Le tableau **Comparer les rattrapages** montre les deux réponses à la même poussée. Le réglage expérimental est désactivé par défaut. [Consulter les résultats et les régressions](docs/evidence/mouvement/README.md).
 
 Pour conserver son propre mouvement, choisir **Exporter → Dernier geste du disque · JSON**. [Rouvrir le fichier](docs/mujoco/enregistrement.md#conserver-un-geste-du-disque) dans **Marche et arrêt → Geste du disque**. **Départ du geste** permet aussi de pousser dès le départ en l’air ou de laisser au mannequin le temps de prendre appui. Les exemples commencent après 2 s.
 
@@ -30,7 +30,7 @@ Pour imposer un effort précis, choisir **Avant (+X)** et **25 N** dans **Simula
 
 **Pour reproduire une marche**, ouvrir [Marche et arrêt](docs/mujoco/atelier.md#marche-et-arrêt) avec la touche M. Essayer 152°, 45 N et 5 s. Appuyer sur **Lâcher** à tout moment ou attendre la coupure. Le compteur de pas ouvre le bilan. **Voir le pic** montre au ralenti le pied qui a le plus glissé sur une demi-seconde. **Revoir le lâcher** permet de suivre le freinage.
 
-**Comment juger l’arrêt ?** Sur sol plat, les deux versions réussissent les [2 160 marches et arrêts stricts](docs/status.md#réception-et-arrêt) à force imposée. Sur la grille de 1 440 essais, le glissement médian sur une demi-seconde baisse de 15,32 à 14,84 mm. La moyenne des 72 plus grands pics baisse de 30,75 à 28,22 mm. Ces deux mesures baissent aussi sur chacune des deux séries réservées. Le pic augmente dans certaines directions. Pour en voir un exemple, saisir `327/0/45/4000` dans **Réglages précis**.
+**Comment juger l’arrêt ?** Sur sol plat, les deux versions de la [campagne de réception](docs/status.md#réception-et-arrêt) réussissent les 2 160 marches et arrêts stricts à force imposée. Sur la grille de 1 440 essais, le glissement médian sur une demi-seconde baisse de 15,32 à 14,84 mm. La moyenne des 72 plus grands pics baisse de 30,75 à 28,22 mm. Ces deux mesures baissent aussi sur chacune des deux séries réservées. Le pic augmente dans certaines directions. Pour en voir un exemple, saisir `327/0/45/4000` dans **Réglages précis**. L’effet du rattrapage adaptatif est mesuré dans une [campagne distincte](docs/evidence/mouvement/README.md).
 
 ## Comparer deux lâchers
 

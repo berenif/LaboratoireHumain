@@ -1,11 +1,12 @@
 // Sorties de consultation. Les journaux JSONL restent la source complète
 // des mesures. Ne jamais mélanger ces tableaux à l'export CSV de l’atelier.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {compareCampaigns,response} from './compare-movement.mjs';
-import {gestureJobs,readReport} from './movement-report.mjs';
+import {compareCampaigns,pairedMetrics,response} from './compare-movement.mjs';
+import {gestureJobs,landingTiming,readReport} from './movement-report.mjs';
+import {verifyPeriods} from './inspect-movement.mjs';
 import {writeArtifact} from './write-movement-file.mjs';
 
 function csv(records){
@@ -33,26 +34,42 @@ export function groupSheet(before,after){
  return csv(records);
 }
 
+// Un appui stable daté avant le lâcher peut n'être confirmé qu'après.
+// Utiliser les 40 intervalles de confirmation, 8 pour une pose. Les
+// instants de pose sont absolus, celui de l'appui est relatif au virage.
+export function timing(t,releaseTick){
+ const start=t.stableSupportS==null?null:t.tick+Math.round(t.stableSupportS*800);
+ const stableTiming=start==null?'unobserved':start+40<=releaseTick?'during':
+  start<releaseTick?'overlap':start===releaseTick?'atRelease':'afterRelease';
+ const stepsDuring=t.placements.filter(step=>step&&Math.round(step.time*800)+8<=releaseTick).length;
+ return {stableTiming,stepsDuring};
+}
+
+function placements(t,releaseTick){
+ const values={landingS:t.measuredLandingS,stableSupportS:t.stableSupportS,...timing(t,releaseTick)};
+ for(const [i,step] of t.placements.entries()){
+  const key='step'+(i+1);
+  values[key+'Foot']=step?.foot;
+  values[key+'S']=step?(Math.round(step.time*800)-t.tick)/800:null;
+  values[key+'X']=step?.positionM[0];
+  values[key+'Y']=step?.positionM[1];
+ }
+ return values;
+}
+
+const prefix=(label,values)=>Object.fromEntries(Object.entries(values).map(([k,v])=>[label+'_'+k,v]));
 function side(row,label){
  const {behaviour:b,quality:q,physical:p,turns:[t]}=row.movement;
- const values={
+ return prefix(label,{
   passed:row.ok,fall:row.measurement.fall,firstFallS:b.firstFallS==null?null:b.firstFallS-row.job.delay,
   appliedTicks:b.force.appliedTicks,maxForceErrorN:b.force.maxErrorN,
   peakSlipMm:p.peakSlipMm,loadedSlipMm:p.loadedSlipMm.left+p.loadedSlipMm.right,
   saturationFraction:p.saturationFraction,minMarginRad:p.minMarginRad,limitTicks:p.limitTicks,
   nonFootTicks:p.nonFootTicks,selfContactTicks:p.selfContactTicks,
-  landingS:t.measuredLandingS,stableSupportS:t.stableSupportS,quietAfterReleaseS:b.quietAfterS,
+  ...placements(t,b.force.requestedTicks),quietAfterReleaseS:b.quietAfterS,
   armLegCorrelation:q.armLegCorrelation,rmsJerkRadS3:q.rmsJerkRadS3,
   driftM:row.measurement.drift,postDriftM:row.measurement.postDrift,
- };
- for(const [i,step] of t.placements.entries()){
-  const key='step'+(i+1);
-  values[key+'Foot']=step?.foot;
-  values[key+'S']=step?step.time-row.job.delay:null;
-  values[key+'X']=step?.positionM[0];
-  values[key+'Y']=step?.positionM[1];
- }
- return Object.fromEntries(Object.entries(values).map(([k,v])=>[label+'_'+k,v]));
+ });
 }
 
 function pairs(before,after){
@@ -66,16 +83,126 @@ function pairs(before,after){
  });
 }
 
+// Donner le pied commandé une fois par incrément du compteur correctif.
+// Plusieurs lignes de décision peuvent se rapporter au même pas. Un pas
+// compté ici peut se terminer sans reprise de charge détectable.
+export function correctiveSequence(row){
+ const log=row.movement.decisions??[];
+ return log.filter((d,i)=>d.active&&d.steps>(log[i-1]?.steps??0)).map(d=>({
+  tick:d.tick,foot:d.swingFoot,loadN:d.loadsN[d.swingFoot]??null,
+  residualMm:1000*Math.hypot(...d.residualM),
+ }));
+}
+
 export function trialSheet(before,after){
  return csv(pairs(before,after).map(({a,b,known,status})=>{
   const {job,id}=a,[e]=a.movement.turns;
+  const commands=correctiveSequence(b);
   return {id,known,forceN:job.force,delayMs:Math.round(job.delay*1000),angleDeg:job.to,
    requestedTicks:a.movement.behaviour.force.requestedTicks,support:e.support,swingFoot:e.swingFoot,
    phase:e.phase,swingProgress:e.swingProgress,estimatedLandingS:e.estimatedLandingS,
    leftN:e.loadsN.left,rightN:e.loadsN.right,vxMS:e.velocityMS[0],vyMS:e.velocityMS[1],
    captureErrorXM:e.captureErrorM[0],captureErrorYM:e.captureErrorM[1],
-   response:response({a,b}),status,...side(a,'initial'),...side(b,'adaptive')};
+   response:response({a,b}),status,onStance:b.movement.decisions.some(d=>d.onStance),
+   correctionFeet:commands.map(d=>d.foot??'?').join('/'),
+   correctionMs:commands.map(d=>(d.tick-e.tick)*1.25).join('/'),
+   ...side(a,'initial'),...side(b,'adaptive')};
  }));
+}
+
+// Même découpage temporel pour les deux versions. Les compteurs par
+// axe se recouvrent. Une période sans coordination n'a pas de valeur.
+export function periodSheet(before,after,periods){
+ const axes=Object.keys(before.rows[0].movement.physical.joints);
+ const fields=(label,window)=>{
+  const {fromTick,toTick,motors,...metrics}=window;
+  const perMotor=Object.fromEntries(axes.map(k=>[k,motors[k]??0]));
+  return prefix(label,{...metrics,saturationFraction:window.saturationTicks/(toTick-fromTick),
+   ...prefix('saturationTicks',perMotor)});
+ };
+ return csv(pairs(before,after).flatMap(({a,b,known,status},i)=>{
+  const pair=periods.rows[i],[event]=a.movement.turns;
+  assert.equal(pair.id,a.id);
+  return pair.before.windows.map((w,j)=>{
+   const v=pair.after.windows[j];
+   assert.equal(w.fromTick,v.fromTick);assert.equal(w.toTick,v.toTick);
+   return {id:a.id,known,status,changed:a.trajectorySHA256!==b.trajectorySHA256,
+    forceN:a.job.force,angleDeg:a.job.to,delayMs:Math.round(a.job.delay*1000),
+    support:event.support,phase:event.phase,period:j,
+    fromMs:w.fromTick*1.25,toMs:w.toTick*1.25,ticks:w.toTick-w.fromTick,
+    ...fields('initial',w),...fields('adaptive',v)};
+  });
+ }));
+}
+
+// Tous les changements de cap directs du disque historique, même ceux
+// d'un geste à plusieurs virages. Les appuis au deuxième virage peuvent
+// déjà différer entre les deux versions. Le verdict concerne le geste entier.
+export function turnSheet(before,after){
+ const event=(row,label,i)=>{
+  const {turns,behaviour:b}=row.movement,t=turns[i];
+  assert(b.force.continuous&&!row.assist);
+  assert.equal(b.force.requestedTicks,Math.round(800*b.releaseS));
+  return prefix(label,{
+   passed:row.ok,fall:row.measurement.fall,support:t.support,swingFoot:t.swingFoot,phase:t.phase,
+   swingProgress:t.swingProgress,estimatedLandingS:t.estimatedLandingS,
+   leftN:t.loadsN.left,rightN:t.loadsN.right,vxMS:t.velocityMS[0],vyMS:t.velocityMS[1],
+   captureErrorXM:t.captureErrorM[0],captureErrorYM:t.captureErrorM[1],
+   deliveredXN:t.deliveredN[0],deliveredYN:t.deliveredN[1],...placements(t,b.force.requestedTicks),
+  });
+ };
+ return csv(pairs(before,after).filter(({a})=>!a.assist).flatMap(({a,b,status})=>
+  a.movement.turns.map((t,i)=>({
+   id:a.id,event:i,tick:t.tick,status,angleDeg:t.angleDeg,
+   requestedXN:t.requestedN[0],requestedYN:t.requestedN[1],forceN:Math.hypot(...t.requestedN),
+   releaseAfterTurnS:(a.movement.behaviour.force.requestedTicks-t.tick)/800,
+   ...event(a,'initial',i),...event(b,'adaptive',i),
+  }))));
+}
+
+// Analyse descriptive après validation. Ces sous-groupes ont été repérés
+// en lisant les écarts. Ils ne font partie ni de la commande ni des critères
+// historiques, et ne constituent pas une nouvelle validation indépendante.
+export function investigate(before,after){
+ const held=pairs(before,after).filter(t=>!t.known);
+ const changed=held.filter(t=>t.status==='retained'&&t.a.trajectorySHA256!==t.b.trajectorySHA256);
+ const double45=({a})=>a.job.force===45&&a.job.to===90&&a.movement.turns[0].phase==='double';
+ const summarize=batch=>({ids:batch.map(t=>t.a.id),metrics:pairedMetrics(batch)});
+ const readings=rows=>{
+  const counts={during:0,overlap:0,atRelease:0,afterRelease:0,unobserved:0};
+  let bothStepsDuring=0;
+  for(const {movement:m} of rows){
+   const t=timing(m.turns[0],m.behaviour.force.requestedTicks);
+   counts[t.stableTiming]++;
+   if(t.stepsDuring===2)bothStepsDuring++;
+  }
+  return {trials:rows.length,stableTiming:counts,bothStepsDuring};
+ };
+ const byOutcome={};
+ for(const group of ['all','gained','lost','retained','failed']){
+  const batch=held.filter(t=>group==='all'||t.status===group);
+  byOutcome[group]={before:readings(batch.map(t=>t.a)),after:readings(batch.map(t=>t.b))};
+ }
+ const repeatedFoot=[],guardTies=[];
+ for(const {a,b,status} of held){
+  const [e]=b.movement.turns;
+  const commands=correctiveSequence(b);
+  const item={id:b.id,status,phase:e.phase,estimatedLandingS:e.estimatedLandingS,
+   measuredLandingS:e.measuredLandingS,beforeFall:a.measurement.fall,afterFall:b.measurement.fall};
+  if(e.estimatedLandingS!=null&&Math.abs(e.estimatedLandingS-.065)<1e-12)guardTies.push(item);
+  if(e.swingFoot&&commands.length===4&&commands.every(t=>t.foot===e.swingFoot)){
+   const fall=b.movement.behaviour.firstFallS;
+   repeatedFoot.push({...item,turnTick:e.tick,swingFoot:e.swingFoot,commands,
+    onStance:b.movement.decisions.some(t=>t.onStance),fallAfterTurnS:fall==null?null:(Math.round(fall*800)-e.tick)/800});
+  }
+ }
+ return {analysis:'post-validation',revision:after.report.revision,inputsSHA256:after.report.inputsSHA256,
+  beforeSHA256:before.report.records.sha256,afterSHA256:after.report.records.sha256,
+  byOutcome,landingBefore:landingTiming(held.map(t=>t.a)),landingAfter:landingTiming(held.map(t=>t.b)),
+  guardTies,repeatedFoot,changedBothPassed:{
+   doubleSupport45NPlus90:summarize(changed.filter(double45)),
+   remaining:summarize(changed.filter(t=>!double45(t))),
+  }};
 }
 
 export function matrix(before,after){
@@ -133,8 +260,11 @@ export function matrix(before,after){
  return shapes.join('\n')+'\n';
 }
 
-export function artifacts(before,after,initial,adaptive){
- return {'groupes.csv':groupSheet(before,after),'validation.csv':trialSheet(initial,adaptive),'delais.svg':matrix(initial,adaptive)};
+export function artifacts(before,after,initial,adaptive,periods){
+ return {'groupes.csv':groupSheet(before,after),'reprises.csv':turnSheet(before,after),
+  'validation.csv':trialSheet(initial,adaptive),'delais.svg':matrix(initial,adaptive),
+  ...(periods?{'periodes.csv':periodSheet(initial,adaptive,periods)}:{}),
+  'ecarts.json':JSON.stringify(investigate(initial,adaptive),null,2)+'\n'};
 }
 
 export function verifyArtifacts(dir,files){
@@ -148,7 +278,9 @@ if(fileURLToPath(import.meta.url)===process.argv[1]){
  const [a,b,c,d]=['avant','apres','validation-avant','validation-apres'].map(name=>readReport(join(dir,name)));
  assert.equal(compareCampaigns(a,b).series,'all');
  assert.equal(compareCampaigns(c,d).series,'validation');
- const files=artifacts(a,b,c,d);
+ const periods=existsSync(join(dir,'periodes.json'))?readReport(join(dir,'periodes')):null;
+ if(periods)verifyPeriods(c,d,periods);
+ const files=artifacts(a,b,c,d,periods);
  if(!process.argv.includes('--check'))
   for(const [name,contents] of Object.entries(files))writeArtifact(join(dir,name),contents);
  verifyArtifacts(dir,files);

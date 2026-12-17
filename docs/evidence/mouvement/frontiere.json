@@ -1,0 +1,5091 @@
+{
+  "revision": "04a204cb206b67445b986f7f7fd9849177e74433",
+  "node": "v24.22.3",
+  "platform": "linux",
+  "arch": "x64",
+  "inputsSHA256": "ffca95463e8e0eed6867ac3f5d0a25b40d07b6b3b2ffa9aff776c058b661f9e9",
+  "sourcesSHA256": "eb2602eaaa944e5cc6fd1bdd53af8a8ced6677f1755b4cc990a5dae809f80a91",
+  "sources": {
+    "package-lock.json": "fd960ba45f8006c5dfa817d1dcd6282b37d8e4a08a244b5e45e5ddb6f4af14f0",
+    "scripts/check-balance.mjs": "e1779834c01d57f2d31611753d09befec3fa4da33783c5eba358e1b8bae56870",
+    "scripts/check-pad.mjs": "cd87885b5afbe0e9a37f56c77820f5b3c0685681d7b4e80acfb563027f2ffb56",
+    "scripts/balance-slip.mjs": "5dd4ab8c1924bcda30a746a62fd4e3ed1f5141553f67c7971f52a324787e1066",
+    "scripts/pad-cases.mjs": "c9f261278ec9875dd427e184d762f1265ffd44d9bde26678111b7fd03c2af82b",
+    "scripts/movement-report.mjs": "80f5673998b6b58daa60dc71fab14981f5100a043263b1c2718416c7af494c0c",
+    "scripts/r30-observer.mjs": "16cf8ab85bd59e7c7263b1f63e47c9b4e06c5f1d069ab86f6cdfa57e92b8575b",
+    "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+    "web/dist/balance.js": "ef0dc7059c564c07db4ee6393bb27bc4f7b6002d20c74a2fa140721155091fe1",
+    "web/dist/balance-dynamics.js": "666961b9a2ddd0c212a809831b8477a4e7f0d120b98ce1468a9fcf79459c83ff",
+    "web/dist/balance-getup.js": "d0d83af370f10771b58b60ad32afe61f9584953c905434208df3075b04bd89e5",
+    "web/dist/pull-gait.js": "8bfd39acc9d135042100c73cc7d06feebadb2d28d85bfde8d7cdfdbe5d045768",
+    "web/dist/turn-recovery.js": "d3b63985e9059d4e63a0813033da401e996dd10da38a7da2867e691cfcbacb71",
+    "web/dist/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+    "web/dist/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+    "web/dist/r28.js": "102bbdb6f3d6c03253e0a4f9c80f32294ea9eb8644b1b77a157384f3eae14d7a",
+    "web/dist/r29.js": "d4a22584eedf4ce57823b86e328542e40a2cf24f8601451dbcb374b9217d3f77",
+    "web/dist/r28-inverse.js": "7914e169db0b64131e8364010f5499540900cbea9799c705d62e049b64004602",
+    "web/dist/push-pad.js": "6ab2d02d05a42b6a6e1da55bca902642fb7f0586c3f1fe83db028ee73586457b",
+    "web/dist/balance-meter.js": "2ac87707c756ed2e948faba5b53e8c4ae45745d04a365f40e94cd9c54c467d33",
+    "web/dist/plantar-motion.js": "01b296fd218b18d90e41c588658287b089ff8fe42aedbd61974b6712559537c1",
+    "web/dist/motion-reference.js": "7f92fe79756b10e7cbf85384f756cbe6bf42958a31feb649c9d01c69d82bd87b",
+    "web/dist/movement-observer.js": "aa37fa43e1191a4f53ba019bee193fbf337c98202e178d62ffb83a01c5556c97",
+    "web/dist/movement-state.js": "9047eb9841a12b27ee6f53bbb63bf0f188f12fbe64ecfcb9c0f173acd6579baf",
+    "web/dist/local-getup/slow.js": "069f5cf1222e93f2ce7c06a8133b4764ec98c2ec142cbe2a24ff4f418e2bde81",
+    "web/dist/vendor/mujoco.js": "b4012b5ca6a8910bc4118321d57a335c04d9ae05b7bec2c08db2ee0fa1c83186",
+    "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+    "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+    "web/dist/getup-assets/student.bin": "c489faed55bdab1669c51dab71a102db91ff2a55143789f682e45cd8169d6dbb",
+    "web/dist/getup-assets/reference.json": "ef1aaae307153c55afd9f8da37d63999e65ee06f51e1e694e12e7badbc436dee",
+    "web/dist/getup-assets/getup-v1.json": "1611ec8c988c1006b0a819ab21e2b7c410adaaf512080be425d6d6e235a8926a",
+    "scripts/check-landing-guard.mjs": "cf4ceaa02d5af7f035ce26687ac3c6f58fc1d3c218173bfd36a3ce89e36de57d"
+  },
+  "physics": {
+    "engine": "MuJoCo WASM",
+    "version": "3.17.0",
+    "hz": 800,
+    "timestep": 0.00125,
+    "gravity": [
+      0,
+      0,
+      -9.81
+    ],
+    "tolerance": 1e-14,
+    "iterations": 100,
+    "integrator": 0,
+    "solver": 2
+  },
+  "controllerRevision": "b616c34af73be313c9e2ff414af367633675ded7",
+  "guardS": 0.065,
+  "alternativeS": 0.085,
+  "standardSHA256": "9ada2a369f598011748b4d2ae6b8717b944f2e2f9b7dc5abc2a28586bac5e3b5",
+  "results": [
+    {
+      "id": "mirrors/6",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 0.62125,
+        "turn": 0,
+        "duration": 3.62125,
+        "to": -94.75,
+        "from": -4.75,
+        "force": 35
+      },
+      "assist": false,
+      "ok": true,
+      "applied": 2897,
+      "onTarget": 2400,
+      "limited": 0,
+      "requestedNs": 126.74375000000579,
+      "deliveredNs": 126.74375000000579,
+      "angleError": 0,
+      "changes": [
+        {
+          "tick": 0,
+          "on": true
+        },
+        {
+          "tick": 2897,
+          "on": false
+        }
+      ],
+      "measurement": {
+        "start": 1.999999999999963,
+        "steps": 12,
+        "feet": {
+          "7": {
+            "peak": 46.86096676860667,
+            "peakTime": 2.404999999999963,
+            "peakBase": 1.3299740721791409,
+            "copX": 6.862113990997382,
+            "total": 74.59441344978522,
+            "impulse": 1671.4200250079703,
+            "loaded": 6.42875,
+            "net": 49.57918705268927,
+            "speed": 11.603253112935676
+          },
+          "10": {
+            "peak": 17.558094699688183,
+            "peakTime": 2.708749999999963,
+            "peakBase": 6.7307304581319265,
+            "copX": 5.62007102749308,
+            "total": 61.02121889124006,
+            "impulse": 1380.9947490793022,
+            "loaded": 6.3375,
+            "net": 19.92511894615439,
+            "speed": 9.628594696842613
+          }
+        },
+        "peak": 46.86096676860667,
+        "peakFoot": 7,
+        "peakTime": 2.404999999999963,
+        "assist": false,
+        "waiting": false,
+        "waitingTime": 0,
+        "rightSlip": 0.011908493087693792,
+        "leftSlip": 0.009098997499751212,
+        "release": 5.6212499999999626,
+        "calm": 2.82125,
+        "quiet": 1.17875,
+        "fall": false,
+        "other": false,
+        "drift": 0.04862602641950612,
+        "postDrift": 0.0017794058817733114,
+        "excursion": 0.14950467997309894,
+        "lastLift": 0.85375,
+        "walking": null,
+        "stop": true,
+        "walk": null,
+        "complete": true,
+        "solver": {
+          "unavailable": 0,
+          "retries": 0,
+          "saturated": 1505
+        }
+      },
+      "solver": {
+        "unavailable": 0,
+        "retries": 0,
+        "saturated": 1505
+      },
+      "falls": 0,
+      "rises": 0,
+      "trajectorySHA256": "09cb167734ec4584f41de25bcebe3a9e836aa78c9f599a4b6b90c254e3515c59",
+      "movement": {
+        "hz": 800,
+        "startS": 1.999999999999963,
+        "ticks": 6097,
+        "complete": true,
+        "physical": {
+          "loadedSlipMm": {
+            "right": 74.59441344978522,
+            "left": 61.02121889124006
+          },
+          "peakSlipMm": 46.86096676860667,
+          "minMarginRad": -0.017532814486932335,
+          "limitingJoint": "right_hip_x",
+          "limitTicks": 643,
+          "saturationTicks": 1505,
+          "saturationFraction": 0.2468427095292767,
+          "nonFootTicks": 0,
+          "selfContactTicks": 14,
+          "peakContactN": {
+            "5-13": 133.3755593494178
+          },
+          "joints": {
+            "abdomen_y": {
+              "minMarginRad": 0.21115867111616754,
+              "saturationTicks": 38
+            },
+            "abdomen_z": {
+              "minMarginRad": 0.3807839370356425,
+              "saturationTicks": 7
+            },
+            "abdomen_x": {
+              "minMarginRad": 0.4960505413972232,
+              "saturationTicks": 85
+            },
+            "right_hip_x": {
+              "minMarginRad": -0.017532814486932335,
+              "saturationTicks": 346
+            },
+            "right_hip_z": {
+              "minMarginRad": 0.06489015605182347,
+              "saturationTicks": 0
+            },
+            "right_hip_y": {
+              "minMarginRad": 0.045930441813466616,
+              "saturationTicks": 0
+            },
+            "right_knee": {
+              "minMarginRad": 0.26497274783180175,
+              "saturationTicks": 18
+            },
+            "right_ankle_x": {
+              "minMarginRad": 0.5897918070630338,
+              "saturationTicks": 2
+            },
+            "right_ankle_y": {
+              "minMarginRad": -0.013808386277426754,
+              "saturationTicks": 288
+            },
+            "left_hip_x": {
+              "minMarginRad": -0.01267390102984535,
+              "saturationTicks": 921
+            },
+            "left_hip_z": {
+              "minMarginRad": 0.11512571960362017,
+              "saturationTicks": 0
+            },
+            "left_hip_y": {
+              "minMarginRad": 0.044697292315531656,
+              "saturationTicks": 13
+            },
+            "left_knee": {
+              "minMarginRad": 0.3731500281609792,
+              "saturationTicks": 15
+            },
+            "left_ankle_x": {
+              "minMarginRad": 0.694327243384652,
+              "saturationTicks": 0
+            },
+            "left_ankle_y": {
+              "minMarginRad": -0.008603807625155668,
+              "saturationTicks": 125
+            },
+            "right_shoulder1": {
+              "minMarginRad": 0.19996623228144572,
+              "saturationTicks": 66
+            },
+            "right_shoulder2": {
+              "minMarginRad": 0.6862593039927483,
+              "saturationTicks": 73
+            },
+            "right_elbow": {
+              "minMarginRad": 0.2678763789916765,
+              "saturationTicks": 0
+            },
+            "left_shoulder1": {
+              "minMarginRad": 0.407382960446909,
+              "saturationTicks": 58
+            },
+            "left_shoulder2": {
+              "minMarginRad": 0.2987386040913671,
+              "saturationTicks": 108
+            },
+            "left_elbow": {
+              "minMarginRad": 0.2704662509482034,
+              "saturationTicks": 0
+            }
+          }
+        },
+        "behaviour": {
+          "falls": 0,
+          "firstFallS": null,
+          "releaseS": 3.62125,
+          "calmS": 2.82125,
+          "quietAfterS": 1.17875,
+          "stableStop": true,
+          "excursionM": 0.14950467997309894,
+          "force": {
+            "requestedTicks": 2897,
+            "appliedTicks": 2897,
+            "missingTicks": 0,
+            "mismatchTicks": 0,
+            "unexpectedTicks": 0,
+            "maxErrorN": 0,
+            "requestedNs": 126.74375000000579,
+            "deliveredNs": 126.74375000000579,
+            "continuous": true
+          }
+        },
+        "quality": {
+          "uprightActiveTicks": 2897,
+          "stepIntervals": 9,
+          "meanStepS": 0.3481944444444445,
+          "strides": {
+            "right": {
+              "count": 4,
+              "durationS": 0.70625,
+              "lengthM": 0.1147701328029926
+            },
+            "left": {
+              "count": 4,
+              "durationS": 0.6659375000000001,
+              "lengthM": 0.10050114560128502
+            }
+          },
+          "strideTimeAsymmetry": 0.05875654748348891,
+          "strideLengthAsymmetry": 0.13256749630027784,
+          "doubleSupportS": 1.4325,
+          "meanDoubleSupportS": 0.09875,
+          "torsoYawRangeRad": 0.08310734789196814,
+          "armLegCorrelation": 0.6278912454015368,
+          "rmsJerkRadS3": 14842.901643400004
+        },
+        "reference": {
+          "available": false,
+          "humanAvailable": false,
+          "reason": "no-reference",
+          "metadata": null
+        },
+        "turnCount": 1,
+        "turns": [
+          {
+            "tick": 497,
+            "angleDeg": -90,
+            "support": "right",
+            "swingFoot": "left",
+            "inFlight": [
+              "left"
+            ],
+            "loadsN": {
+              "right": 279.4325623539098,
+              "left": 0
+            },
+            "phase": "early",
+            "swingProgress": 0.6777777777778837,
+            "estimatedLandingS": 0.07249999999997617,
+            "measuredLandingS": 0.0875,
+            "landingErrorS": 0.015000000000023828,
+            "velocityMS": [
+              0.2884259672914153,
+              0.019934112826596413,
+              -0.10790308457794232
+            ],
+            "capturePointM": [
+              0.15645096559657465,
+              -0.02084270049477994
+            ],
+            "captureErrorM": [
+              -0.046334078794475646,
+              0.010388815951016216
+            ],
+            "previousN": [
+              34.87979258742165,
+              -2.8982872629271514,
+              0
+            ],
+            "requestedN": [
+              -2.898287262927148,
+              -34.87979258742165,
+              0
+            ],
+            "deliveredN": [
+              -2.898287262927148,
+              -34.87979258742165,
+              0
+            ],
+            "placements": [
+              {
+                "foot": "left",
+                "time": 0.70875,
+                "touchS": 0.70875,
+                "positionM": [
+                  0.20704438206967596,
+                  0.035376040630193804,
+                  0.02752638928449177
+                ]
+              },
+              {
+                "foot": "right",
+                "time": 1.11,
+                "touchS": 1.10875,
+                "positionM": [
+                  0.15131710474927554,
+                  -0.29264816578543174,
+                  0.02764763696176757
+                ]
+              }
+            ],
+            "stableSupportS": 0.0875
+          }
+        ],
+        "decisions": [
+          {
+            "tick": 497,
+            "turn": true,
+            "active": false,
+            "phase": null,
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": null,
+            "residualM": null,
+            "loadsN": {
+              "right": 279.4325623539098,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": null,
+            "swingFoot": "left",
+            "targetM": [
+              0.2040603399195365,
+              0.035638221601815616
+            ],
+            "redirectM": null,
+            "relay": null
+          }
+        ]
+      },
+      "observerOffSHA256": "c290f6ffc953fa569df8f0d58f500a93b9ef091ddba9e52d772abb318fecf775"
+    },
+    {
+      "id": "mirrors/7",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 0.62125,
+        "turn": 0,
+        "duration": 3.62125,
+        "to": 94.75,
+        "from": 4.75,
+        "force": 35
+      },
+      "assist": false,
+      "ok": false,
+      "applied": 2897,
+      "onTarget": 2400,
+      "limited": 0,
+      "requestedNs": 126.74375000000579,
+      "deliveredNs": 126.74375000000579,
+      "angleError": 0,
+      "changes": [
+        {
+          "tick": 0,
+          "on": true
+        },
+        {
+          "tick": 2897,
+          "on": false
+        }
+      ],
+      "measurement": {
+        "start": 1.999999999999963,
+        "steps": 11,
+        "feet": {
+          "7": {
+            "peak": 11.391947666527145,
+            "peakTime": 2.684999999999963,
+            "peakBase": 5.897944377917117,
+            "copX": 6.817823628209864,
+            "total": 53.64480547902561,
+            "impulse": 1325.8727927180619,
+            "loaded": 6.39375,
+            "net": 9.883365357289543,
+            "speed": 8.390194405321699
+          },
+          "10": {
+            "peak": 42.512099923885,
+            "peakTime": 2.487499999999963,
+            "peakBase": 1.9275534033708368,
+            "copX": 5.666772611911405,
+            "total": 65.78318805900295,
+            "impulse": 1721.8693232708533,
+            "loaded": 6.295,
+            "net": 46.72915535434437,
+            "speed": 10.450069588403963
+          }
+        },
+        "peak": 42.512099923885,
+        "peakFoot": 10,
+        "peakTime": 2.487499999999963,
+        "assist": false,
+        "waiting": false,
+        "waitingTime": 0,
+        "rightSlip": 0.030210904053985237,
+        "leftSlip": 0.01648175267112233,
+        "release": 5.6212499999999626,
+        "calm": 3.15,
+        "quiet": 0.85,
+        "fall": false,
+        "other": false,
+        "drift": 0.05119436591322513,
+        "postDrift": 0.0013539817844304722,
+        "excursion": 0.05103973703364622,
+        "lastLift": 0.435,
+        "walking": null,
+        "stop": false,
+        "walk": null,
+        "complete": true,
+        "solver": {
+          "unavailable": 0,
+          "retries": 0,
+          "saturated": 1456
+        }
+      },
+      "solver": {
+        "unavailable": 0,
+        "retries": 0,
+        "saturated": 1456
+      },
+      "falls": 0,
+      "rises": 0,
+      "trajectorySHA256": "58da3c7c663b3a505dca36d9b1cdf51a5846073138b6d58447d31ca85c6ebdb3",
+      "movement": {
+        "hz": 800,
+        "startS": 1.999999999999963,
+        "ticks": 6097,
+        "complete": true,
+        "physical": {
+          "loadedSlipMm": {
+            "right": 53.64480547902561,
+            "left": 65.78318805900295
+          },
+          "peakSlipMm": 42.512099923885,
+          "minMarginRad": -0.009380416070461514,
+          "limitingJoint": "right_hip_x",
+          "limitTicks": 597,
+          "saturationTicks": 1456,
+          "saturationFraction": 0.23880597014925373,
+          "nonFootTicks": 0,
+          "selfContactTicks": 0,
+          "peakContactN": {},
+          "joints": {
+            "abdomen_y": {
+              "minMarginRad": 0.21141798326410943,
+              "saturationTicks": 24
+            },
+            "abdomen_z": {
+              "minMarginRad": 0.42743412053739055,
+              "saturationTicks": 2
+            },
+            "abdomen_x": {
+              "minMarginRad": 0.5069089018181449,
+              "saturationTicks": 82
+            },
+            "right_hip_x": {
+              "minMarginRad": -0.009380416070461514,
+              "saturationTicks": 868
+            },
+            "right_hip_z": {
+              "minMarginRad": 0.11139970054161907,
+              "saturationTicks": 0
+            },
+            "right_hip_y": {
+              "minMarginRad": 0.047406118717608525,
+              "saturationTicks": 17
+            },
+            "right_knee": {
+              "minMarginRad": 0.23549802278313772,
+              "saturationTicks": 10
+            },
+            "right_ankle_x": {
+              "minMarginRad": 0.7697413554741126,
+              "saturationTicks": 0
+            },
+            "right_ankle_y": {
+              "minMarginRad": -0.008423267316181315,
+              "saturationTicks": 60
+            },
+            "left_hip_x": {
+              "minMarginRad": 0.005447414156504543,
+              "saturationTicks": 252
+            },
+            "left_hip_z": {
+              "minMarginRad": 0.12318954839357354,
+              "saturationTicks": 0
+            },
+            "left_hip_y": {
+              "minMarginRad": 0.1613399220032919,
+              "saturationTicks": 2
+            },
+            "left_knee": {
+              "minMarginRad": 0.27665465061542055,
+              "saturationTicks": 14
+            },
+            "left_ankle_x": {
+              "minMarginRad": 0.5901733458883122,
+              "saturationTicks": 0
+            },
+            "left_ankle_y": {
+              "minMarginRad": -0.0022114470214904536,
+              "saturationTicks": 337
+            },
+            "right_shoulder1": {
+              "minMarginRad": 0.40180932026728766,
+              "saturationTicks": 39
+            },
+            "right_shoulder2": {
+              "minMarginRad": 0.4022074163723639,
+              "saturationTicks": 52
+            },
+            "right_elbow": {
+              "minMarginRad": 0.2702663640136993,
+              "saturationTicks": 0
+            },
+            "left_shoulder1": {
+              "minMarginRad": 0.22233318723016882,
+              "saturationTicks": 24
+            },
+            "left_shoulder2": {
+              "minMarginRad": 0.6761593625340298,
+              "saturationTicks": 58
+            },
+            "left_elbow": {
+              "minMarginRad": 0.2678576347371979,
+              "saturationTicks": 0
+            }
+          }
+        },
+        "behaviour": {
+          "falls": 0,
+          "firstFallS": null,
+          "releaseS": 3.62125,
+          "calmS": 3.15,
+          "quietAfterS": 0.85,
+          "stableStop": true,
+          "excursionM": 0.05103973703364622,
+          "force": {
+            "requestedTicks": 2897,
+            "appliedTicks": 2897,
+            "missingTicks": 0,
+            "mismatchTicks": 0,
+            "unexpectedTicks": 0,
+            "maxErrorN": 0,
+            "requestedNs": 126.74375000000579,
+            "deliveredNs": 126.74375000000579,
+            "continuous": true
+          }
+        },
+        "quality": {
+          "uprightActiveTicks": 2897,
+          "stepIntervals": 9,
+          "meanStepS": 0.3698611111111111,
+          "strides": {
+            "right": {
+              "count": 4,
+              "durationS": 0.7203125,
+              "lengthM": 0.09957482583254057
+            },
+            "left": {
+              "count": 4,
+              "durationS": 0.7549999999999999,
+              "lengthM": 0.1161901684892262
+            }
+          },
+          "strideTimeAsymmetry": 0.047023935606862785,
+          "strideLengthAsymmetry": 0.15401333018744867,
+          "doubleSupportS": 1.38125,
+          "meanDoubleSupportS": 0.0750735294117647,
+          "torsoYawRangeRad": 0.07089776521144386,
+          "armLegCorrelation": 0.5560791462570454,
+          "rmsJerkRadS3": 12987.01253444915
+        },
+        "reference": {
+          "available": false,
+          "humanAvailable": false,
+          "reason": "no-reference",
+          "metadata": null
+        },
+        "turnCount": 1,
+        "turns": [
+          {
+            "tick": 497,
+            "angleDeg": 90,
+            "support": "left",
+            "swingFoot": "right",
+            "inFlight": [
+              "right"
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 217.54841226800198
+            },
+            "phase": "early",
+            "swingProgress": 0.6388888888889888,
+            "estimatedLandingS": 0.08124999999997753,
+            "measuredLandingS": 0.06375,
+            "landingErrorS": -0.017499999999977534,
+            "velocityMS": [
+              0.27808805650894847,
+              -0.014796575670559059,
+              -0.07007157926384204
+            ],
+            "capturePointM": [
+              0.15308102380321836,
+              0.03907164737298095
+            ],
+            "captureErrorM": [
+              -0.04242632387313849,
+              -0.004168395922475768
+            ],
+            "previousN": [
+              34.87979258742165,
+              2.8982872629271514,
+              0
+            ],
+            "requestedN": [
+              -2.898287262927148,
+              34.87979258742165,
+              0
+            ],
+            "deliveredN": [
+              -2.898287262927148,
+              34.87979258742165,
+              0
+            ],
+            "placements": [
+              {
+                "foot": "right",
+                "time": 0.685,
+                "touchS": 0.685,
+                "positionM": [
+                  0.20434842365101982,
+                  -0.02064039910508873,
+                  0.02855584760224282
+                ]
+              },
+              {
+                "foot": "left",
+                "time": 1.26375,
+                "touchS": 1.2625,
+                "positionM": [
+                  0.16696007011004607,
+                  0.3143206321360082,
+                  0.027117222636745132
+                ]
+              }
+            ],
+            "stableSupportS": 0.22
+          }
+        ],
+        "decisions": [
+          {
+            "tick": 497,
+            "turn": true,
+            "active": false,
+            "phase": null,
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": null,
+            "residualM": null,
+            "loadsN": {
+              "right": 0,
+              "left": 217.54841226800198
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": null,
+            "swingFoot": "right",
+            "targetM": [
+              0.20329976978018366,
+              -0.021665698623788525
+            ],
+            "redirectM": null,
+            "relay": null
+          }
+        ]
+      },
+      "observerOffSHA256": "d8a5f36a3a278885be2f0102bc08fbbd9e846a3274fb215d06754747339cce6b"
+    },
+    {
+      "id": "mirrors/24",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 0.16875,
+        "turn": 0,
+        "duration": 3.16875,
+        "to": -116.75,
+        "from": -76.75,
+        "force": 45
+      },
+      "assist": false,
+      "ok": true,
+      "applied": 2535,
+      "onTarget": 2400,
+      "limited": 0,
+      "requestedNs": 142.5937500000068,
+      "deliveredNs": 142.5937500000068,
+      "angleError": 0,
+      "changes": [
+        {
+          "tick": 0,
+          "on": true
+        },
+        {
+          "tick": 2535,
+          "on": false
+        }
+      ],
+      "measurement": {
+        "start": 1.999999999999963,
+        "steps": 14,
+        "feet": {
+          "7": {
+            "peak": 37.97395633277031,
+            "peakTime": 2.222499999999963,
+            "peakBase": 0.1879179064304637,
+            "copX": 6.737268242446275,
+            "total": 67.92758497859474,
+            "impulse": 1413.3395722257544,
+            "loaded": 5.90875,
+            "net": 38.198519629166945,
+            "speed": 11.496100694494562
+          },
+          "10": {
+            "peak": 20.01006558546393,
+            "peakTime": 2.073749999999963,
+            "peakBase": 0.3107430005331828,
+            "copX": 5.712045604005278,
+            "total": 70.66851942667193,
+            "impulse": 1456.4839411598268,
+            "loaded": 5.92125,
+            "net": 17.60463015815733,
+            "speed": 11.934729901063447
+          }
+        },
+        "peak": 37.97395633277031,
+        "peakFoot": 7,
+        "peakTime": 2.222499999999963,
+        "assist": false,
+        "waiting": false,
+        "waitingTime": 0,
+        "rightSlip": 0.0031023437715948956,
+        "leftSlip": 0.004920924783795174,
+        "release": 5.168749999999963,
+        "calm": 2.72,
+        "quiet": 1.28,
+        "fall": false,
+        "other": false,
+        "drift": 0.01915644129268711,
+        "postDrift": 0.0027309731866419626,
+        "excursion": 0.06835457547846271,
+        "lastLift": 0.91375,
+        "walking": null,
+        "stop": true,
+        "walk": null,
+        "complete": true,
+        "solver": {
+          "unavailable": 0,
+          "retries": 0,
+          "saturated": 1582
+        }
+      },
+      "solver": {
+        "unavailable": 0,
+        "retries": 0,
+        "saturated": 1582
+      },
+      "falls": 0,
+      "rises": 0,
+      "trajectorySHA256": "05d78f4745bb7ba56b1c1b2fb885057cfc186ba79c9da8fa6f70738d5dfa5be5",
+      "movement": {
+        "hz": 800,
+        "startS": 1.999999999999963,
+        "ticks": 5735,
+        "complete": true,
+        "physical": {
+          "loadedSlipMm": {
+            "right": 67.92758497859474,
+            "left": 70.66851942667193
+          },
+          "peakSlipMm": 37.97395633277031,
+          "minMarginRad": -0.026330516211047622,
+          "limitingJoint": "left_hip_x",
+          "limitTicks": 704,
+          "saturationTicks": 1582,
+          "saturationFraction": 0.27585004359197907,
+          "nonFootTicks": 0,
+          "selfContactTicks": 9,
+          "peakContactN": {
+            "3-15": 157.42505334131948
+          },
+          "joints": {
+            "abdomen_y": {
+              "minMarginRad": 0.064539678635118,
+              "saturationTicks": 2
+            },
+            "abdomen_z": {
+              "minMarginRad": 0.3766338491288611,
+              "saturationTicks": 25
+            },
+            "abdomen_x": {
+              "minMarginRad": 0.447317719380539,
+              "saturationTicks": 161
+            },
+            "right_hip_x": {
+              "minMarginRad": 0.059020191308035985,
+              "saturationTicks": 463
+            },
+            "right_hip_z": {
+              "minMarginRad": -0.0028463884473686196,
+              "saturationTicks": 70
+            },
+            "right_hip_y": {
+              "minMarginRad": 0.49955104906331943,
+              "saturationTicks": 0
+            },
+            "right_knee": {
+              "minMarginRad": 0.22092228278622822,
+              "saturationTicks": 0
+            },
+            "right_ankle_x": {
+              "minMarginRad": 0.5099993669582694,
+              "saturationTicks": 0
+            },
+            "right_ankle_y": {
+              "minMarginRad": 0.04252961110365683,
+              "saturationTicks": 108
+            },
+            "left_hip_x": {
+              "minMarginRad": -0.026330516211047622,
+              "saturationTicks": 916
+            },
+            "left_hip_z": {
+              "minMarginRad": 0.03803415652832798,
+              "saturationTicks": 62
+            },
+            "left_hip_y": {
+              "minMarginRad": 0.482558968936379,
+              "saturationTicks": 3
+            },
+            "left_knee": {
+              "minMarginRad": 0.2412091681340897,
+              "saturationTicks": 15
+            },
+            "left_ankle_x": {
+              "minMarginRad": 0.7213084740770533,
+              "saturationTicks": 3
+            },
+            "left_ankle_y": {
+              "minMarginRad": -0.007227947814217872,
+              "saturationTicks": 390
+            },
+            "right_shoulder1": {
+              "minMarginRad": 0.3549661505400804,
+              "saturationTicks": 101
+            },
+            "right_shoulder2": {
+              "minMarginRad": 0.16428295182021846,
+              "saturationTicks": 304
+            },
+            "right_elbow": {
+              "minMarginRad": 0.2082852148327683,
+              "saturationTicks": 0
+            },
+            "left_shoulder1": {
+              "minMarginRad": 0.06143519306374512,
+              "saturationTicks": 78
+            },
+            "left_shoulder2": {
+              "minMarginRad": 0.7533937932599224,
+              "saturationTicks": 206
+            },
+            "left_elbow": {
+              "minMarginRad": 0.2706705248269212,
+              "saturationTicks": 0
+            }
+          }
+        },
+        "behaviour": {
+          "falls": 0,
+          "firstFallS": null,
+          "releaseS": 3.16875,
+          "calmS": 2.72,
+          "quietAfterS": 1.28,
+          "stableStop": true,
+          "excursionM": 0.06835457547846271,
+          "force": {
+            "requestedTicks": 2535,
+            "appliedTicks": 2535,
+            "missingTicks": 0,
+            "mismatchTicks": 0,
+            "unexpectedTicks": 0,
+            "maxErrorN": 0,
+            "requestedNs": 142.5937500000068,
+            "deliveredNs": 142.5937500000068,
+            "continuous": true
+          }
+        },
+        "quality": {
+          "uprightActiveTicks": 2535,
+          "stepIntervals": 11,
+          "meanStepS": 0.26454545454545453,
+          "strides": {
+            "right": {
+              "count": 5,
+              "durationS": 0.522,
+              "lengthM": 0.128176477112781
+            },
+            "left": {
+              "count": 5,
+              "durationS": 0.53325,
+              "lengthM": 0.09771464122081677
+            }
+          },
+          "strideTimeAsymmetry": 0.021321961620469048,
+          "strideLengthAsymmetry": 0.2697037060746934,
+          "doubleSupportS": 1.15875,
+          "meanDoubleSupportS": 0.08634615384615385,
+          "torsoYawRangeRad": 0.11209820680438255,
+          "armLegCorrelation": 0.41684463555273754,
+          "rmsJerkRadS3": 20605.15349008903
+        },
+        "reference": {
+          "available": false,
+          "humanAvailable": false,
+          "reason": "no-reference",
+          "metadata": null
+        },
+        "turnCount": 1,
+        "turns": [
+          {
+            "tick": 135,
+            "angleDeg": -39.999999999999986,
+            "support": "left",
+            "swingFoot": "right",
+            "inFlight": [
+              "right"
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 312.5982699410505
+            },
+            "phase": "early",
+            "swingProgress": 0.6341335963004535,
+            "estimatedLandingS": 0.06851337903053295,
+            "measuredLandingS": 0.05375,
+            "landingErrorS": -0.014763379030532951,
+            "velocityMS": [
+              -0.015384119149424133,
+              -0.3262346839048557,
+              -0.21433835556100947
+            ],
+            "capturePointM": [
+              -0.0007624082554835206,
+              -0.10401198847531021
+            ],
+            "captureErrorM": [
+              -0.015828387214783086,
+              -0.0335971341005159
+            ],
+            "previousN": [
+              10.314017591508641,
+              -43.80206663072017,
+              0
+            ],
+            "requestedN": [
+              -20.254429846684562,
+              -40.184052453501174,
+              0
+            ],
+            "deliveredN": [
+              -20.254429846684562,
+              -40.184052453501174,
+              0
+            ],
+            "placements": [
+              {
+                "foot": "right",
+                "time": 0.2225,
+                "touchS": 0.2225,
+                "positionM": [
+                  0.04558506857077497,
+                  -0.2856898088584971,
+                  0.028286859883730656
+                ]
+              },
+              {
+                "foot": "left",
+                "time": 0.46625,
+                "touchS": 0.455,
+                "positionM": [
+                  -0.19152882859526063,
+                  -0.05982318753076707,
+                  0.026811186095738092
+                ]
+              }
+            ],
+            "stableSupportS": 0.45125
+          }
+        ],
+        "decisions": [
+          {
+            "tick": 135,
+            "turn": true,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              0.11753739745783705
+            ],
+            "residualM": [
+              -0.06373729348441601,
+              -1.6954325256603092e-18
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 312.5982699410505
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "left",
+            "swingFoot": "right",
+            "targetM": [
+              0.047392993365275964,
+              -0.2911386735158289
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 179,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              0.11753739745783705
+            ],
+            "residualM": [
+              -0.0703251977364434,
+              -1.870672899611143e-18
+            ],
+            "loadsN": {
+              "right": 48.023206521944545,
+              "left": 679.2055451237258
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "left",
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 243,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              0.11753739745783705
+            ],
+            "residualM": [
+              -0.10185301803598902,
+              -2.709323069344072e-18
+            ],
+            "loadsN": {
+              "right": 356.5358228049455,
+              "left": 50.1517354802763
+            },
+            "previousNext": "left",
+            "next": "right",
+            "pending": null,
+            "swingFoot": "left",
+            "targetM": [
+              -0.18917881140228685,
+              -0.05180442603427576
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 244,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              0.11753739745783705
+            ],
+            "residualM": [
+              -0.1453614771748417,
+              -3.866662089134885e-18
+            ],
+            "loadsN": {
+              "right": 394.1907814593987,
+              "left": 30.133119321510485
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "right",
+            "swingFoot": "left",
+            "targetM": [
+              -0.18917881140228685,
+              -0.05180442603427576
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 270,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              0.11753739745783705
+            ],
+            "residualM": [
+              -0.14612710154922576,
+              -3.887027943971291e-18
+            ],
+            "loadsN": {
+              "right": 550.9449748475091,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "right",
+            "swingFoot": "left",
+            "targetM": [
+              -0.19239664050833422,
+              -0.05866035264172151
+            ],
+            "redirectM": [
+              -0.0032178291060473707,
+              -0.006855926607445745
+            ],
+            "relay": null
+          },
+          {
+            "tick": 365,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              0.11753739745783705
+            ],
+            "residualM": [
+              -0.1738666607575577,
+              -4.6249091491213815e-18
+            ],
+            "loadsN": {
+              "right": 314.7671585651974,
+              "left": 45.826410493819466
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "right",
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 375,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              0.11753739745783705
+            ],
+            "residualM": [
+              -0.17829049163713984,
+              -4.742584474684082e-18
+            ],
+            "loadsN": {
+              "right": 309.43315057973604,
+              "left": 236.67110120539627
+            },
+            "previousNext": "right",
+            "next": "left",
+            "pending": null,
+            "swingFoot": "right",
+            "targetM": [
+              -0.21986225009004842,
+              -0.45015971256015874
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 404,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              0.11753739745783705
+            ],
+            "residualM": [
+              0,
+              0
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 433.5932917057789
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": null,
+            "swingFoot": "right",
+            "targetM": [
+              -0.21697624375541447,
+              -0.45058349946450554
+            ],
+            "redirectM": [
+              0.002886006334633956,
+              -0.0004237869043468012
+            ],
+            "relay": null
+          },
+          {
+            "tick": 497,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              0.11753739745783705
+            ],
+            "residualM": [
+              0,
+              0
+            ],
+            "loadsN": {
+              "right": 49.82212502014875,
+              "left": 628.9284067406456
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": null,
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 498,
+            "turn": false,
+            "active": false,
+            "phase": null,
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": null,
+            "residualM": null,
+            "loadsN": {
+              "right": 168.58968491212337,
+              "left": 161.75991492043914
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": null,
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          }
+        ]
+      },
+      "observerOffSHA256": "63402f066efcea3db4b34bbd8400f7e40457a355b633ddeb5df33578779e4b95"
+    },
+    {
+      "id": "mirrors/25",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 0.16875,
+        "turn": 0,
+        "duration": 3.16875,
+        "to": 116.75,
+        "from": 76.75,
+        "force": 45
+      },
+      "assist": false,
+      "ok": true,
+      "applied": 2535,
+      "onTarget": 2400,
+      "limited": 0,
+      "requestedNs": 142.5937500000068,
+      "deliveredNs": 142.5937500000068,
+      "angleError": 0,
+      "changes": [
+        {
+          "tick": 0,
+          "on": true
+        },
+        {
+          "tick": 2535,
+          "on": false
+        }
+      ],
+      "measurement": {
+        "start": 1.999999999999963,
+        "steps": 12,
+        "feet": {
+          "7": {
+            "peak": 18.637077098311696,
+            "peakTime": 2.0599999999999627,
+            "peakBase": 0.09948152895140083,
+            "copX": 6.80303214035138,
+            "total": 69.86445687201439,
+            "impulse": 1308.9965441527245,
+            "loaded": 5.9675,
+            "net": 20.800060021473936,
+            "speed": 11.707491725515608
+          },
+          "10": {
+            "peak": 36.317191008420444,
+            "peakTime": 2.221249999999963,
+            "peakBase": 0.1767951014805007,
+            "copX": 5.721802541179412,
+            "total": 65.86668724698154,
+            "impulse": 1558.4987634577712,
+            "loaded": 5.98625,
+            "net": 38.778145812224444,
+            "speed": 11.002996407931768
+          }
+        },
+        "peak": 36.317191008420444,
+        "peakFoot": 10,
+        "peakTime": 2.221249999999963,
+        "assist": false,
+        "waiting": false,
+        "waitingTime": 0,
+        "rightSlip": 0.07482366979079585,
+        "leftSlip": 0.03628846667830658,
+        "release": 5.168749999999963,
+        "calm": 2.89125,
+        "quiet": 1.10875,
+        "fall": false,
+        "other": false,
+        "drift": 0.02146082473061761,
+        "postDrift": 0.002189529806385152,
+        "excursion": 0.06244654570710303,
+        "lastLift": 0.7725,
+        "walking": null,
+        "stop": true,
+        "walk": null,
+        "complete": true,
+        "solver": {
+          "unavailable": 0,
+          "retries": 0,
+          "saturated": 1287
+        }
+      },
+      "solver": {
+        "unavailable": 0,
+        "retries": 0,
+        "saturated": 1287
+      },
+      "falls": 0,
+      "rises": 0,
+      "trajectorySHA256": "e516f2defe20143bf95dca34026c09360218297d6ef3d1db7aeb44880c4f8d9c",
+      "movement": {
+        "hz": 800,
+        "startS": 1.999999999999963,
+        "ticks": 5735,
+        "complete": true,
+        "physical": {
+          "loadedSlipMm": {
+            "right": 69.86445687201439,
+            "left": 65.86668724698154
+          },
+          "peakSlipMm": 36.317191008420444,
+          "minMarginRad": -0.02645438340795392,
+          "limitingJoint": "right_hip_x",
+          "limitTicks": 648,
+          "saturationTicks": 1287,
+          "saturationFraction": 0.22441150828247602,
+          "nonFootTicks": 0,
+          "selfContactTicks": 10,
+          "peakContactN": {
+            "3-12": 157.3465501339363
+          },
+          "joints": {
+            "abdomen_y": {
+              "minMarginRad": 0.06715939967175161,
+              "saturationTicks": 6
+            },
+            "abdomen_z": {
+              "minMarginRad": 0.45307243774345307,
+              "saturationTicks": 21
+            },
+            "abdomen_x": {
+              "minMarginRad": 0.4381100506824652,
+              "saturationTicks": 139
+            },
+            "right_hip_x": {
+              "minMarginRad": -0.02645438340795392,
+              "saturationTicks": 824
+            },
+            "right_hip_z": {
+              "minMarginRad": 0.03622069785792076,
+              "saturationTicks": 42
+            },
+            "right_hip_y": {
+              "minMarginRad": 0.4994451179954891,
+              "saturationTicks": 1
+            },
+            "right_knee": {
+              "minMarginRad": 0.24134399357447783,
+              "saturationTicks": 33
+            },
+            "right_ankle_x": {
+              "minMarginRad": 0.722799700081554,
+              "saturationTicks": 0
+            },
+            "right_ankle_y": {
+              "minMarginRad": -0.00910700287055577,
+              "saturationTicks": 173
+            },
+            "left_hip_x": {
+              "minMarginRad": 0.0666653762957965,
+              "saturationTicks": 353
+            },
+            "left_hip_z": {
+              "minMarginRad": 0.007410053790776527,
+              "saturationTicks": 50
+            },
+            "left_hip_y": {
+              "minMarginRad": 0.48243674072717224,
+              "saturationTicks": 11
+            },
+            "left_knee": {
+              "minMarginRad": 0.23286005711553517,
+              "saturationTicks": 0
+            },
+            "left_ankle_x": {
+              "minMarginRad": 0.5444974065782757,
+              "saturationTicks": 0
+            },
+            "left_ankle_y": {
+              "minMarginRad": 0.0130280583562844,
+              "saturationTicks": 124
+            },
+            "right_shoulder1": {
+              "minMarginRad": 0.06359216341639129,
+              "saturationTicks": 59
+            },
+            "right_shoulder2": {
+              "minMarginRad": 0.7395296537539785,
+              "saturationTicks": 203
+            },
+            "right_elbow": {
+              "minMarginRad": 0.27076540299502194,
+              "saturationTicks": 0
+            },
+            "left_shoulder1": {
+              "minMarginRad": 0.33364856394354936,
+              "saturationTicks": 101
+            },
+            "left_shoulder2": {
+              "minMarginRad": 0.21013481463546846,
+              "saturationTicks": 275
+            },
+            "left_elbow": {
+              "minMarginRad": 0.21047140288483313,
+              "saturationTicks": 0
+            }
+          }
+        },
+        "behaviour": {
+          "falls": 0,
+          "firstFallS": null,
+          "releaseS": 3.16875,
+          "calmS": 2.89125,
+          "quietAfterS": 1.10875,
+          "stableStop": true,
+          "excursionM": 0.06244654570710303,
+          "force": {
+            "requestedTicks": 2535,
+            "appliedTicks": 2535,
+            "missingTicks": 0,
+            "mismatchTicks": 0,
+            "unexpectedTicks": 0,
+            "maxErrorN": 0,
+            "requestedNs": 142.5937500000068,
+            "deliveredNs": 142.5937500000068,
+            "continuous": true
+          }
+        },
+        "quality": {
+          "uprightActiveTicks": 2535,
+          "stepIntervals": 10,
+          "meanStepS": 0.27874999999999994,
+          "strides": {
+            "right": {
+              "count": 4,
+              "durationS": 0.56875,
+              "lengthM": 0.10374325989141885
+            },
+            "left": {
+              "count": 5,
+              "durationS": 0.5575,
+              "lengthM": 0.13126051512804493
+            }
+          },
+          "strideTimeAsymmetry": 0.01997780244173138,
+          "strideLengthAsymmetry": 0.23418564433143266,
+          "doubleSupportS": 1.1275,
+          "meanDoubleSupportS": 0.07046875,
+          "torsoYawRangeRad": 0.10830238795427906,
+          "armLegCorrelation": 0.40484892976723175,
+          "rmsJerkRadS3": 21124.707734889103
+        },
+        "reference": {
+          "available": false,
+          "humanAvailable": false,
+          "reason": "no-reference",
+          "metadata": null
+        },
+        "turnCount": 1,
+        "turns": [
+          {
+            "tick": 135,
+            "angleDeg": 39.999999999999986,
+            "support": "right",
+            "swingFoot": "left",
+            "inFlight": [
+              "left"
+            ],
+            "loadsN": {
+              "right": 317.15194929024256,
+              "left": 0
+            },
+            "phase": "early",
+            "swingProgress": 0.634119410881637,
+            "estimatedLandingS": 0.06851756816181476,
+            "measuredLandingS": 0.0525,
+            "landingErrorS": -0.01601756816181476,
+            "velocityMS": [
+              -0.019305366763981452,
+              0.34700684598688264,
+              -0.20758814942588322
+            ],
+            "capturePointM": [
+              0.0001203372465815606,
+              0.11778665785102686
+            ],
+            "captureErrorM": [
+              -0.015139039008495208,
+              0.04741026440152815
+            ],
+            "previousN": [
+              10.314017591508641,
+              43.80206663072017,
+              0
+            ],
+            "requestedN": [
+              -20.254429846684562,
+              40.184052453501174,
+              0
+            ],
+            "deliveredN": [
+              -20.254429846684562,
+              40.184052453501174,
+              0
+            ],
+            "placements": [
+              {
+                "foot": "left",
+                "time": 0.22125,
+                "touchS": 0.22125,
+                "positionM": [
+                  0.045626088527080284,
+                  0.2851919973552066,
+                  0.02840163821661302
+                ]
+              },
+              {
+                "foot": "right",
+                "time": 0.46625,
+                "touchS": 0.45375,
+                "positionM": [
+                  -0.18938619735904083,
+                  0.07575086957703532,
+                  0.02684081597599329
+                ]
+              }
+            ],
+            "stableSupportS": 0.7625
+          }
+        ],
+        "decisions": [
+          {
+            "tick": 135,
+            "turn": true,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              -0.11753739745783705
+            ],
+            "residualM": [
+              -0.06348294316224723,
+              0.0009305770121322814
+            ],
+            "loadsN": {
+              "right": 317.15194929024256,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "right",
+            "swingFoot": "left",
+            "targetM": [
+              0.04760932579033832,
+              0.2911384193409531
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 178,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              -0.11753739745783705
+            ],
+            "residualM": [
+              -0.0686859971858905,
+              0.0013055662702459152
+            ],
+            "loadsN": {
+              "right": 641.5394602034804,
+              "left": 50.73992311501186
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "right",
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 242,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              -0.11753739745783705
+            ],
+            "residualM": [
+              -0.1035286619093539,
+              -2.753895735816345e-18
+            ],
+            "loadsN": {
+              "right": 39.10218845831862,
+              "left": 371.90413121728733
+            },
+            "previousNext": "right",
+            "next": "left",
+            "pending": null,
+            "swingFoot": "right",
+            "targetM": [
+              -0.1873772260160883,
+              0.0662681934812037
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 243,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              -0.11753739745783705
+            ],
+            "residualM": [
+              -0.1724550373817414,
+              -4.587359512880135e-18
+            ],
+            "loadsN": {
+              "right": 35.39323650104543,
+              "left": 392.08853654773566
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "left",
+            "swingFoot": "right",
+            "targetM": [
+              -0.1873772260160883,
+              0.0662681934812037
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 269,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              -0.11753739745783705
+            ],
+            "residualM": [
+              -0.1737831608770843,
+              -4.622688025419636e-18
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 555.5451610758944
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "left",
+            "swingFoot": "right",
+            "targetM": [
+              -0.1905054763084566,
+              0.07387993232813043
+            ],
+            "redirectM": [
+              -0.0031282502923682953,
+              0.00761173884692673
+            ],
+            "relay": null
+          },
+          {
+            "tick": 364,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              -0.11753739745783705
+            ],
+            "residualM": [
+              -0.20442039237620896,
+              -5.437648246353725e-18
+            ],
+            "loadsN": {
+              "right": 36.499777231663025,
+              "left": 356.5928021875535
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "left",
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 374,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              -0.11753739745783705
+            ],
+            "residualM": [
+              -0.20659628186873252,
+              -5.49552760733991e-18
+            ],
+            "loadsN": {
+              "right": 740.9509015687573,
+              "left": 160.80429391535364
+            },
+            "previousNext": "left",
+            "next": "right",
+            "pending": null,
+            "swingFoot": "left",
+            "targetM": [
+              -0.21411117321511156,
+              0.465898242582329
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 404,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              -0.11753739745783705
+            ],
+            "residualM": [
+              -1.8684736604893235e-20,
+              0.0007024252057458158
+            ],
+            "loadsN": {
+              "right": 472.38553004504837,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": null,
+            "swingFoot": "left",
+            "targetM": [
+              -0.2099916587878738,
+              0.46612983042029404
+            ],
+            "redirectM": [
+              0.004119514427237764,
+              0.00023158783796506377
+            ],
+            "relay": null
+          },
+          {
+            "tick": 459,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              -0.11753739745783705
+            ],
+            "residualM": [
+              -1.0805468544694102e-19,
+              0.0040621570569525645
+            ],
+            "loadsN": {
+              "right": 411.54169985285176,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "right",
+            "swingFoot": "left",
+            "targetM": [
+              -0.2099916587878738,
+              0.46612983042029404
+            ],
+            "redirectM": [
+              0.004119514427237764,
+              0.00023158783796506377
+            ],
+            "relay": null
+          },
+          {
+            "tick": 466,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              -0.11753739745783705
+            ],
+            "residualM": [
+              -9.903308040223251e-20,
+              0.0037230030772262834
+            ],
+            "loadsN": {
+              "right": 114.50289374355853,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": null,
+            "swingFoot": "left",
+            "targetM": [
+              -0.2099916587878738,
+              0.46612983042029404
+            ],
+            "redirectM": [
+              0.004119514427237764,
+              0.00023158783796506377
+            ],
+            "relay": null
+          },
+          {
+            "tick": 496,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.9930684569549264,
+              -0.11753739745783705
+            ],
+            "residualM": [
+              0,
+              0
+            ],
+            "loadsN": {
+              "right": 612.4244824642316,
+              "left": 50.10237088485985
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": null,
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 497,
+            "turn": false,
+            "active": false,
+            "phase": null,
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": null,
+            "residualM": null,
+            "loadsN": {
+              "right": 63.45173060580607,
+              "left": 180.0166744647933
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": null,
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          }
+        ]
+      },
+      "observerOffSHA256": "69bce619d09ecd11099887a01592337aacbd7a6c9232ebcf830dd631587c1a74"
+    },
+    {
+      "id": "mirrors/50",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 0.41125,
+        "turn": 0,
+        "duration": 3.41125,
+        "to": -189.75,
+        "from": -134.75,
+        "force": 45
+      },
+      "assist": false,
+      "ok": true,
+      "applied": 2729,
+      "onTarget": 2400,
+      "limited": 0,
+      "requestedNs": 153.5062500000079,
+      "deliveredNs": 153.5062500000079,
+      "angleError": 0,
+      "changes": [
+        {
+          "tick": 0,
+          "on": true
+        },
+        {
+          "tick": 2729,
+          "on": false
+        }
+      ],
+      "measurement": {
+        "start": 1.999999999999963,
+        "steps": 15,
+        "feet": {
+          "7": {
+            "peak": 37.00738721096624,
+            "peakTime": 2.307499999999963,
+            "peakBase": 8.898811679136813,
+            "copX": 6.791850739953563,
+            "total": 96.46276094173352,
+            "impulse": 1441.660748130388,
+            "loaded": 6.08375,
+            "net": 43.40673653424524,
+            "speed": 15.855806195477053
+          },
+          "10": {
+            "peak": 36.817552077950495,
+            "peakTime": 2.554999999999963,
+            "peakBase": 29.157728654284696,
+            "copX": 5.745842185727933,
+            "total": 109.0219416275664,
+            "impulse": 1526.5370174457776,
+            "loaded": 6.30875,
+            "net": 51.76552237882717,
+            "speed": 17.281068615425625
+          }
+        },
+        "peak": 37.00738721096624,
+        "peakFoot": 7,
+        "peakTime": 2.307499999999963,
+        "assist": false,
+        "waiting": false,
+        "waitingTime": 0,
+        "rightSlip": 0.024062585283967746,
+        "leftSlip": 0.043540110118454226,
+        "release": 5.411249999999963,
+        "calm": 2.73875,
+        "quiet": 1.26125,
+        "fall": false,
+        "other": false,
+        "drift": 0.02488916731250957,
+        "postDrift": 0.0010057328207280455,
+        "excursion": 0.14235186663955837,
+        "lastLift": 0.89125,
+        "walking": null,
+        "stop": true,
+        "walk": null,
+        "complete": true,
+        "solver": {
+          "unavailable": 0,
+          "retries": 0,
+          "saturated": 1141
+        }
+      },
+      "solver": {
+        "unavailable": 0,
+        "retries": 0,
+        "saturated": 1141
+      },
+      "falls": 0,
+      "rises": 0,
+      "trajectorySHA256": "c6f4223a41018c48beeaae71d03d317b6b0ead2235855fa5371a531ed00c3cf1",
+      "movement": {
+        "hz": 800,
+        "startS": 1.999999999999963,
+        "ticks": 5929,
+        "complete": true,
+        "physical": {
+          "loadedSlipMm": {
+            "right": 96.46276094173352,
+            "left": 109.0219416275664
+          },
+          "peakSlipMm": 37.00738721096624,
+          "minMarginRad": -0.03650047154188801,
+          "limitingJoint": "right_ankle_y",
+          "limitTicks": 382,
+          "saturationTicks": 1141,
+          "saturationFraction": 0.19244391971664698,
+          "nonFootTicks": 0,
+          "selfContactTicks": 19,
+          "peakContactN": {
+            "8-16": 195.16324781204358,
+            "4-15": 150.29179772381684
+          },
+          "joints": {
+            "abdomen_y": {
+              "minMarginRad": 0.1770989579762926,
+              "saturationTicks": 18
+            },
+            "abdomen_z": {
+              "minMarginRad": 0.3577538525744484,
+              "saturationTicks": 2
+            },
+            "abdomen_x": {
+              "minMarginRad": 0.45122364178582264,
+              "saturationTicks": 133
+            },
+            "right_hip_x": {
+              "minMarginRad": -0.01837148992841474,
+              "saturationTicks": 639
+            },
+            "right_hip_z": {
+              "minMarginRad": -0.011394166021622465,
+              "saturationTicks": 0
+            },
+            "right_hip_y": {
+              "minMarginRad": 0.06768324907091139,
+              "saturationTicks": 0
+            },
+            "right_knee": {
+              "minMarginRad": 0.15450092870635057,
+              "saturationTicks": 9
+            },
+            "right_ankle_x": {
+              "minMarginRad": 0.5705800180876683,
+              "saturationTicks": 0
+            },
+            "right_ankle_y": {
+              "minMarginRad": -0.03650047154188801,
+              "saturationTicks": 232
+            },
+            "left_hip_x": {
+              "minMarginRad": -0.020711974339814934,
+              "saturationTicks": 490
+            },
+            "left_hip_z": {
+              "minMarginRad": 0.004997958689739124,
+              "saturationTicks": 0
+            },
+            "left_hip_y": {
+              "minMarginRad": 0.2696413075843332,
+              "saturationTicks": 1
+            },
+            "left_knee": {
+              "minMarginRad": 0.21668720925421225,
+              "saturationTicks": 51
+            },
+            "left_ankle_x": {
+              "minMarginRad": 0.6725008472488762,
+              "saturationTicks": 0
+            },
+            "left_ankle_y": {
+              "minMarginRad": -0.023140866517241065,
+              "saturationTicks": 231
+            },
+            "right_shoulder1": {
+              "minMarginRad": 0.23394457745478725,
+              "saturationTicks": 157
+            },
+            "right_shoulder2": {
+              "minMarginRad": 0.7260128302051091,
+              "saturationTicks": 125
+            },
+            "right_elbow": {
+              "minMarginRad": 0.236724792876432,
+              "saturationTicks": 0
+            },
+            "left_shoulder1": {
+              "minMarginRad": 0.18909197756134588,
+              "saturationTicks": 107
+            },
+            "left_shoulder2": {
+              "minMarginRad": 0.5919035921678781,
+              "saturationTicks": 106
+            },
+            "left_elbow": {
+              "minMarginRad": 0.2711088306445686,
+              "saturationTicks": 0
+            }
+          }
+        },
+        "behaviour": {
+          "falls": 0,
+          "firstFallS": null,
+          "releaseS": 3.41125,
+          "calmS": 2.73875,
+          "quietAfterS": 1.26125,
+          "stableStop": true,
+          "excursionM": 0.14235186663955837,
+          "force": {
+            "requestedTicks": 2729,
+            "appliedTicks": 2729,
+            "missingTicks": 0,
+            "mismatchTicks": 0,
+            "unexpectedTicks": 0,
+            "maxErrorN": 0,
+            "requestedNs": 153.5062500000079,
+            "deliveredNs": 153.5062500000079,
+            "continuous": true
+          }
+        },
+        "quality": {
+          "uprightActiveTicks": 2729,
+          "stepIntervals": 13,
+          "meanStepS": 0.24432692307692308,
+          "strides": {
+            "right": {
+              "count": 6,
+              "durationS": 0.485625,
+              "lengthM": 0.11027060436285552
+            },
+            "left": {
+              "count": 6,
+              "durationS": 0.4860416666666667,
+              "lengthM": 0.11437044992826727
+            }
+          },
+          "strideTimeAsymmetry": 0.0008576329331047653,
+          "strideLengthAsymmetry": 0.03650130274138198,
+          "doubleSupportS": 1.1925,
+          "meanDoubleSupportS": 0.0825,
+          "torsoYawRangeRad": 0.06554690569581416,
+          "armLegCorrelation": 0.24288787426389297,
+          "rmsJerkRadS3": 28230.423479036028
+        },
+        "reference": {
+          "available": false,
+          "humanAvailable": false,
+          "reason": "no-reference",
+          "metadata": null
+        },
+        "turnCount": 1,
+        "turns": [
+          {
+            "tick": 329,
+            "angleDeg": -54.999999999999986,
+            "support": "right",
+            "swingFoot": "left",
+            "inFlight": [
+              "left"
+            ],
+            "loadsN": {
+              "right": 319.98868409031894,
+              "left": 0
+            },
+            "phase": "early",
+            "swingProgress": 0.5601092896175739,
+            "estimatedLandingS": 0.08049999999998397,
+            "measuredLandingS": 0.05625,
+            "landingErrorS": -0.024249999999983972,
+            "velocityMS": [
+              -0.26274829431859203,
+              -0.18132472763598503,
+              0.025697323915496492
+            ],
+            "capturePointM": [
+              -0.1065390553471667,
+              -0.08106438199313801
+            ],
+            "captureErrorM": [
+              0.04677732809530081,
+              0.044528968952943754
+            ],
+            "previousN": [
+              -31.680662600518584,
+              -31.958341903047835,
+              0
+            ],
+            "requestedN": [
+              -44.3500226576135,
+              7.620727673206105,
+              0
+            ],
+            "deliveredN": [
+              -44.3500226576135,
+              7.620727673206105,
+              0
+            ],
+            "placements": [
+              {
+                "foot": "left",
+                "time": 0.4675,
+                "touchS": 0.4675,
+                "positionM": [
+                  -0.18446764496075585,
+                  -0.029393182626910472,
+                  0.032314407302385356
+                ]
+              },
+              {
+                "foot": "right",
+                "time": 0.63375,
+                "touchS": 0.63375,
+                "positionM": [
+                  -0.27777867440831727,
+                  -0.18631102157005103,
+                  0.029739712708528494
+                ]
+              }
+            ],
+            "stableSupportS": 0.87625
+          }
+        ],
+        "decisions": [
+          {
+            "tick": 329,
+            "turn": true,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              0.9523957996432785
+            ],
+            "residualM": [
+              -0.010950541377579712,
+              0.013926656975040974
+            ],
+            "loadsN": {
+              "right": 319.98868409031894,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "right",
+            "swingFoot": "left",
+            "targetM": [
+              -0.18576098087738283,
+              -0.02993073242914922
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 375,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              0.9523957996432785
+            ],
+            "residualM": [
+              -0.028721148533551358,
+              -7.639917972044092e-19
+            ],
+            "loadsN": {
+              "right": 347.04445558217157,
+              "left": 37.7502949675122
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "right",
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 379,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              0.9523957996432785
+            ],
+            "residualM": [
+              -0.03165135769735784,
+              -8.419363042851828e-19
+            ],
+            "loadsN": {
+              "right": 36.424851599885116,
+              "left": 44.53488185979192
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "left",
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 384,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              0.9523957996432785
+            ],
+            "residualM": [
+              -0.033725485285656484,
+              -8.971087658587308e-19
+            ],
+            "loadsN": {
+              "right": 64.2128076569497,
+              "left": 1040.310052859008
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "right",
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 385,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              0.9523957996432785
+            ],
+            "residualM": [
+              -0.0328476305688362,
+              -8.737575477831575e-19
+            ],
+            "loadsN": {
+              "right": 60.67851258529235,
+              "left": 1035.91751192637
+            },
+            "previousNext": "right",
+            "next": "left",
+            "pending": null,
+            "swingFoot": "right",
+            "targetM": [
+              -0.2976617281485124,
+              -0.18332970019068456
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 386,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              0.9523957996432785
+            ],
+            "residualM": [
+              -0.05203965261789818,
+              -1.384271512784281e-18
+            ],
+            "loadsN": {
+              "right": 11.158602919287631,
+              "left": 1026.8146871211054
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "left",
+            "swingFoot": "right",
+            "targetM": [
+              -0.2976617281485124,
+              -0.18332970019068456
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 413,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              0.9523957996432785
+            ],
+            "residualM": [
+              -0.03480716336803212,
+              -9.258817510750222e-19
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 583.7208018603152
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "left",
+            "swingFoot": "right",
+            "targetM": [
+              -0.2780138679839922,
+              -0.1868374957861197
+            ],
+            "redirectM": [
+              0.019647860164520192,
+              -0.003507795595435126
+            ],
+            "relay": null
+          },
+          {
+            "tick": 508,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              0.9523957996432785
+            ],
+            "residualM": [
+              -0.06361312470421686,
+              0.008979635812134372
+            ],
+            "loadsN": {
+              "right": 49.231196196909146,
+              "left": 493.426194667717
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "left",
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 518,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              0.9523957996432785
+            ],
+            "residualM": [
+              -0.06353119285945268,
+              0.01086331833584686
+            ],
+            "loadsN": {
+              "right": 394.87744844180236,
+              "left": 454.2124652047671
+            },
+            "previousNext": "left",
+            "next": "right",
+            "pending": null,
+            "swingFoot": "left",
+            "targetM": [
+              -0.3078935554119997,
+              0.1543361943064309
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 545,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              0.9523957996432785
+            ],
+            "residualM": [
+              0,
+              0
+            ],
+            "loadsN": {
+              "right": 380.0652823735596,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": null,
+            "swingFoot": "left",
+            "targetM": [
+              -0.2995816690470639,
+              0.16178952357615645
+            ],
+            "redirectM": [
+              0.008311886364935794,
+              0.007453329269725556
+            ],
+            "relay": null
+          },
+          {
+            "tick": 609,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              0.9523957996432785
+            ],
+            "residualM": [
+              0,
+              0
+            ],
+            "loadsN": {
+              "right": 442.0801499504605,
+              "left": 880.3214466199775
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": null,
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 610,
+            "turn": false,
+            "active": false,
+            "phase": null,
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": null,
+            "residualM": null,
+            "loadsN": {
+              "right": 247.83486769027854,
+              "left": 943.1363964983427
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": null,
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          }
+        ]
+      },
+      "observerOffSHA256": "5016203dc2a7792d5123ce5f8011e4b6eb3c878570afb3901c2294e7b8d7ff68"
+    },
+    {
+      "id": "mirrors/51",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 0.41125,
+        "turn": 0,
+        "duration": 3.41125,
+        "to": 189.75,
+        "from": 134.75,
+        "force": 45
+      },
+      "assist": false,
+      "ok": true,
+      "applied": 2729,
+      "onTarget": 2400,
+      "limited": 0,
+      "requestedNs": 153.5062500000079,
+      "deliveredNs": 153.5062500000079,
+      "angleError": 0,
+      "changes": [
+        {
+          "tick": 0,
+          "on": true
+        },
+        {
+          "tick": 2729,
+          "on": false
+        }
+      ],
+      "measurement": {
+        "start": 1.999999999999963,
+        "steps": 15,
+        "feet": {
+          "7": {
+            "peak": 40.919860796454124,
+            "peakTime": 2.5624999999999627,
+            "peakBase": 26.077994389419764,
+            "copX": 6.8139078554466375,
+            "total": 107.64538885936989,
+            "impulse": 1518.9674457276892,
+            "loaded": 6.3075,
+            "net": 54.218167569625514,
+            "speed": 17.066252692726103
+          },
+          "10": {
+            "peak": 40.93596871881737,
+            "peakTime": 2.3099999999999627,
+            "peakBase": 9.889459658348784,
+            "copX": 5.715597232859466,
+            "total": 104.30513194089676,
+            "impulse": 1449.1609929965996,
+            "loaded": 6.0825,
+            "net": 44.65202288529746,
+            "speed": 17.148398181816155
+          }
+        },
+        "peak": 40.93596871881737,
+        "peakFoot": 10,
+        "peakTime": 2.3099999999999627,
+        "assist": false,
+        "waiting": false,
+        "waitingTime": 0,
+        "rightSlip": 0.0386782739993292,
+        "leftSlip": 0.018851068177226163,
+        "release": 5.411249999999963,
+        "calm": 2.74,
+        "quiet": 1.26,
+        "fall": false,
+        "other": false,
+        "drift": 0.028065072962490993,
+        "postDrift": 0.0011466904698597302,
+        "excursion": 0.13684754822557313,
+        "lastLift": 0.8875,
+        "walking": null,
+        "stop": true,
+        "walk": null,
+        "complete": true,
+        "solver": {
+          "unavailable": 0,
+          "retries": 0,
+          "saturated": 1137
+        }
+      },
+      "solver": {
+        "unavailable": 0,
+        "retries": 0,
+        "saturated": 1137
+      },
+      "falls": 0,
+      "rises": 0,
+      "trajectorySHA256": "941e8e5d66b02364e516ffc7946b0fa65f8cce6ed5ee7880ef6903f2f5c47e66",
+      "movement": {
+        "hz": 800,
+        "startS": 1.999999999999963,
+        "ticks": 5929,
+        "complete": true,
+        "physical": {
+          "loadedSlipMm": {
+            "right": 107.64538885936989,
+            "left": 104.30513194089676
+          },
+          "peakSlipMm": 40.93596871881737,
+          "minMarginRad": -0.03499113597082437,
+          "limitingJoint": "left_ankle_y",
+          "limitTicks": 398,
+          "saturationTicks": 1137,
+          "saturationFraction": 0.1917692696913476,
+          "nonFootTicks": 0,
+          "selfContactTicks": 35,
+          "peakContactN": {
+            "4-12": 253.30259654756483,
+            "4-15": 207.28682312459694
+          },
+          "joints": {
+            "abdomen_y": {
+              "minMarginRad": 0.1673146884459868,
+              "saturationTicks": 16
+            },
+            "abdomen_z": {
+              "minMarginRad": 0.3883683694280407,
+              "saturationTicks": 10
+            },
+            "abdomen_x": {
+              "minMarginRad": 0.4333306637224792,
+              "saturationTicks": 154
+            },
+            "right_hip_x": {
+              "minMarginRad": -0.021283054913508306,
+              "saturationTicks": 514
+            },
+            "right_hip_z": {
+              "minMarginRad": -0.03161917524457092,
+              "saturationTicks": 0
+            },
+            "right_hip_y": {
+              "minMarginRad": 0.23257522787487467,
+              "saturationTicks": 5
+            },
+            "right_knee": {
+              "minMarginRad": 0.21221838478358718,
+              "saturationTicks": 48
+            },
+            "right_ankle_x": {
+              "minMarginRad": 0.6766714857340876,
+              "saturationTicks": 0
+            },
+            "right_ankle_y": {
+              "minMarginRad": -0.02884239271677852,
+              "saturationTicks": 232
+            },
+            "left_hip_x": {
+              "minMarginRad": -0.025133262481244853,
+              "saturationTicks": 564
+            },
+            "left_hip_z": {
+              "minMarginRad": -0.001290233406117891,
+              "saturationTicks": 0
+            },
+            "left_hip_y": {
+              "minMarginRad": 0.035797056412821826,
+              "saturationTicks": 0
+            },
+            "left_knee": {
+              "minMarginRad": 0.1589950828601108,
+              "saturationTicks": 28
+            },
+            "left_ankle_x": {
+              "minMarginRad": 0.5525454324248307,
+              "saturationTicks": 0
+            },
+            "left_ankle_y": {
+              "minMarginRad": -0.03499113597082437,
+              "saturationTicks": 250
+            },
+            "right_shoulder1": {
+              "minMarginRad": 0.17545897792595866,
+              "saturationTicks": 138
+            },
+            "right_shoulder2": {
+              "minMarginRad": 0.6080516734019001,
+              "saturationTicks": 141
+            },
+            "right_elbow": {
+              "minMarginRad": 0.2710028288470794,
+              "saturationTicks": 0
+            },
+            "left_shoulder1": {
+              "minMarginRad": 0.18048570655156482,
+              "saturationTicks": 181
+            },
+            "left_shoulder2": {
+              "minMarginRad": 0.7263073969699899,
+              "saturationTicks": 104
+            },
+            "left_elbow": {
+              "minMarginRad": 0.24231070722364545,
+              "saturationTicks": 0
+            }
+          }
+        },
+        "behaviour": {
+          "falls": 0,
+          "firstFallS": null,
+          "releaseS": 3.41125,
+          "calmS": 2.74,
+          "quietAfterS": 1.26,
+          "stableStop": true,
+          "excursionM": 0.13684754822557313,
+          "force": {
+            "requestedTicks": 2729,
+            "appliedTicks": 2729,
+            "missingTicks": 0,
+            "mismatchTicks": 0,
+            "unexpectedTicks": 0,
+            "maxErrorN": 0,
+            "requestedNs": 153.5062500000079,
+            "deliveredNs": 153.5062500000079,
+            "continuous": true
+          }
+        },
+        "quality": {
+          "uprightActiveTicks": 2729,
+          "stepIntervals": 13,
+          "meanStepS": 0.2444230769230769,
+          "strides": {
+            "right": {
+              "count": 6,
+              "durationS": 0.48604166666666665,
+              "lengthM": 0.11173458809974211
+            },
+            "left": {
+              "count": 6,
+              "durationS": 0.48583333333333334,
+              "lengthM": 0.10674245482373675
+            }
+          },
+          "strideTimeAsymmetry": 0.00042872454448012425,
+          "strideLengthAsymmetry": 0.04569938524620046,
+          "doubleSupportS": 1.19125,
+          "meanDoubleSupportS": 0.08258928571428571,
+          "torsoYawRangeRad": 0.05399980177593594,
+          "armLegCorrelation": 0.2891404795459188,
+          "rmsJerkRadS3": 28349.877939197224
+        },
+        "reference": {
+          "available": false,
+          "humanAvailable": false,
+          "reason": "no-reference",
+          "metadata": null
+        },
+        "turnCount": 1,
+        "turns": [
+          {
+            "tick": 329,
+            "angleDeg": 54.999999999999986,
+            "support": "left",
+            "swingFoot": "right",
+            "inFlight": [
+              "right"
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 319.8134854090946
+            },
+            "phase": "early",
+            "swingProgress": 0.5601092896175739,
+            "estimatedLandingS": 0.08049999999998397,
+            "measuredLandingS": 0.0575,
+            "landingErrorS": -0.02299999999998397,
+            "velocityMS": [
+              -0.27276193464405835,
+              0.20623603265912355,
+              0.027778583588542512
+            ],
+            "capturePointM": [
+              -0.10374601938961006,
+              0.09220352931850631
+            ],
+            "captureErrorM": [
+              0.04747180548950506,
+              -0.04263590009426205
+            ],
+            "previousN": [
+              -31.680662600518584,
+              31.958341903047835,
+              0
+            ],
+            "requestedN": [
+              -44.3500226576135,
+              -7.620727673206105,
+              0
+            ],
+            "deliveredN": [
+              -44.3500226576135,
+              -7.620727673206105,
+              0
+            ],
+            "placements": [
+              {
+                "foot": "right",
+                "time": 0.46875,
+                "touchS": 0.46875,
+                "positionM": [
+                  -0.18141395459649406,
+                  0.041237522862964636,
+                  0.030838777535113764
+                ]
+              },
+              {
+                "foot": "left",
+                "time": 0.635,
+                "touchS": 0.635,
+                "positionM": [
+                  -0.2777490434229248,
+                  0.19623014503106148,
+                  0.030054393075705323
+                ]
+              }
+            ],
+            "stableSupportS": 0.9175
+          }
+        ],
+        "decisions": [
+          {
+            "tick": 329,
+            "turn": true,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              -0.9523957996432785
+            ],
+            "residualM": [
+              -0.010652815297007526,
+              -0.014275334115014544
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 319.8134854090946
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "left",
+            "swingFoot": "right",
+            "targetM": [
+              -0.18240337036974494,
+              0.041770028411276146
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 376,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              -0.9523957996432785
+            ],
+            "residualM": [
+              -0.02958849650840413,
+              -7.870635325612069e-19
+            ],
+            "loadsN": {
+              "right": 46.77897743905796,
+              "left": 355.60710087165234
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "left",
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 380,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              -0.9523957996432785
+            ],
+            "residualM": [
+              -0.03250460095995063,
+              -8.646328497551286e-19
+            ],
+            "loadsN": {
+              "right": 37.327927491655146,
+              "left": 36.8019773967112
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "right",
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 383,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              -0.9523957996432785
+            ],
+            "residualM": [
+              -0.033413339895060803,
+              -8.888055979797832e-19
+            ],
+            "loadsN": {
+              "right": 808.7056441583944,
+              "left": 53.97515553497283
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "left",
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 386,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              -0.9523957996432785
+            ],
+            "residualM": [
+              -0.03152044194363614,
+              -8.384539030904195e-19
+            ],
+            "loadsN": {
+              "right": 826.675368752159,
+              "left": 45.18959602192443
+            },
+            "previousNext": "left",
+            "next": "right",
+            "pending": null,
+            "swingFoot": "left",
+            "targetM": [
+              -0.2923718367947547,
+              0.19452554957558435
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 387,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              -0.9523957996432785
+            ],
+            "residualM": [
+              -0.05024812264024507,
+              -1.3366162386306769e-18
+            ],
+            "loadsN": {
+              "right": 825.3285749494474,
+              "left": 8.173839817226307
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "right",
+            "swingFoot": "left",
+            "targetM": [
+              -0.2923718367947547,
+              0.19452554957558435
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 414,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              -0.9523957996432785
+            ],
+            "residualM": [
+              -0.037160170652918115,
+              -9.884725023576567e-19
+            ],
+            "loadsN": {
+              "right": 561.6237783895515,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "right",
+            "swingFoot": "left",
+            "targetM": [
+              -0.2779753705642095,
+              0.19685823818066098
+            ],
+            "redirectM": [
+              0.01439646623054519,
+              0.002332688605076627
+            ],
+            "relay": null
+          },
+          {
+            "tick": 509,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              -0.9523957996432785
+            ],
+            "residualM": [
+              -0.06523422041824418,
+              -0.008271983904302645
+            ],
+            "loadsN": {
+              "right": 493.550677271209,
+              "left": 48.14875920795974
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "right",
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 519,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              -0.9523957996432785
+            ],
+            "residualM": [
+              -0.06546892328281269,
+              -0.011024517043483692
+            ],
+            "loadsN": {
+              "right": 308.06472478803346,
+              "left": 91.89195108878494
+            },
+            "previousNext": "right",
+            "next": "left",
+            "pending": null,
+            "swingFoot": "right",
+            "targetM": [
+              -0.3081951013225471,
+              -0.142626709094645
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 549,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              -0.9523957996432785
+            ],
+            "residualM": [
+              0,
+              0
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 463.868069681934
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": null,
+            "swingFoot": "right",
+            "targetM": [
+              -0.29706121177009287,
+              -0.14972349348318964
+            ],
+            "redirectM": [
+              0.011133889552454257,
+              -0.007096784388544636
+            ],
+            "relay": null
+          },
+          {
+            "tick": 609,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              -0.30486429902801077,
+              -0.9523957996432785
+            ],
+            "residualM": [
+              0,
+              0
+            ],
+            "loadsN": {
+              "right": 1009.4754131453365,
+              "left": 181.24771525209496
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": null,
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 610,
+            "turn": false,
+            "active": false,
+            "phase": null,
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": null,
+            "residualM": null,
+            "loadsN": {
+              "right": 680.6686216384725,
+              "left": 232.6128038102982
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": null,
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          }
+        ]
+      },
+      "observerOffSHA256": "0b298b8d6c703560f36d2d3de4768007f4a2ca530d8ec20e8493ae04ae3db856"
+    },
+    {
+      "id": "mirrors/53",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 0.585,
+        "turn": 0,
+        "duration": 3.585,
+        "to": 215.75,
+        "from": 145.75,
+        "force": 35
+      },
+      "assist": false,
+      "ok": true,
+      "applied": 2868,
+      "onTarget": 2400,
+      "limited": 0,
+      "requestedNs": 125.4750000000057,
+      "deliveredNs": 125.4750000000057,
+      "angleError": 0,
+      "changes": [
+        {
+          "tick": 0,
+          "on": true
+        },
+        {
+          "tick": 2868,
+          "on": false
+        }
+      ],
+      "measurement": {
+        "start": 1.999999999999963,
+        "steps": 10,
+        "feet": {
+          "7": {
+            "peak": 15.290295639157607,
+            "peakTime": 1.999999999999963,
+            "peakBase": 0,
+            "copX": 6.994859286412742,
+            "total": 56.415723192598186,
+            "impulse": 1664.168290914086,
+            "loaded": 6.5375,
+            "net": 28.433402166344866,
+            "speed": 8.629556128886913
+          },
+          "10": {
+            "peak": 11.159369173638451,
+            "peakTime": 4.176249999999963,
+            "peakBase": 20.109371510331684,
+            "copX": 5.557649944677365,
+            "total": 44.71425518365951,
+            "impulse": 1362.2306645138087,
+            "loaded": 5.71875,
+            "net": 23.918799854081552,
+            "speed": 7.818886152333903
+          }
+        },
+        "peak": 15.290295639157607,
+        "peakFoot": 7,
+        "peakTime": 1.999999999999963,
+        "assist": false,
+        "waiting": false,
+        "waitingTime": 0,
+        "rightSlip": 0.01521813343294683,
+        "leftSlip": 0.009857783428411253,
+        "release": 5.584999999999963,
+        "calm": 2.88375,
+        "quiet": 1.11625,
+        "fall": false,
+        "other": false,
+        "drift": 0.015614678256274378,
+        "postDrift": 0.0016091924814647927,
+        "excursion": 0.10157038583526816,
+        "lastLift": 0.795,
+        "walking": null,
+        "stop": true,
+        "walk": null,
+        "complete": true,
+        "solver": {
+          "unavailable": 0,
+          "retries": 0,
+          "saturated": 1102
+        }
+      },
+      "solver": {
+        "unavailable": 0,
+        "retries": 0,
+        "saturated": 1102
+      },
+      "falls": 0,
+      "rises": 0,
+      "trajectorySHA256": "622a478e46d95e59f40f887e60bd4eb681e86747fe6c53e1cc0adee05addd431",
+      "movement": {
+        "hz": 800,
+        "startS": 1.999999999999963,
+        "ticks": 6068,
+        "complete": true,
+        "physical": {
+          "loadedSlipMm": {
+            "right": 56.415723192598186,
+            "left": 44.71425518365951
+          },
+          "peakSlipMm": 15.290295639157607,
+          "minMarginRad": -0.018477030025013497,
+          "limitingJoint": "left_ankle_y",
+          "limitTicks": 297,
+          "saturationTicks": 1102,
+          "saturationFraction": 0.1816084377059987,
+          "nonFootTicks": 0,
+          "selfContactTicks": 0,
+          "peakContactN": {},
+          "joints": {
+            "abdomen_y": {
+              "minMarginRad": 0.134970184087427,
+              "saturationTicks": 0
+            },
+            "abdomen_z": {
+              "minMarginRad": 0.35329635012598254,
+              "saturationTicks": 0
+            },
+            "abdomen_x": {
+              "minMarginRad": 0.5142334695718461,
+              "saturationTicks": 28
+            },
+            "right_hip_x": {
+              "minMarginRad": -0.010839857446518775,
+              "saturationTicks": 321
+            },
+            "right_hip_z": {
+              "minMarginRad": 0.036851783103774405,
+              "saturationTicks": 0
+            },
+            "right_hip_y": {
+              "minMarginRad": 0.4989515911375442,
+              "saturationTicks": 0
+            },
+            "right_knee": {
+              "minMarginRad": 0.2665841710180747,
+              "saturationTicks": 78
+            },
+            "right_ankle_x": {
+              "minMarginRad": 0.6922565797710845,
+              "saturationTicks": 0
+            },
+            "right_ankle_y": {
+              "minMarginRad": -0.01171331264309966,
+              "saturationTicks": 277
+            },
+            "left_hip_x": {
+              "minMarginRad": -0.00896851394036731,
+              "saturationTicks": 512
+            },
+            "left_hip_z": {
+              "minMarginRad": 0.03173445047588336,
+              "saturationTicks": 0
+            },
+            "left_hip_y": {
+              "minMarginRad": 0.5071407905684235,
+              "saturationTicks": 0
+            },
+            "left_knee": {
+              "minMarginRad": 0.2692358314299509,
+              "saturationTicks": 68
+            },
+            "left_ankle_x": {
+              "minMarginRad": 0.6876826053996136,
+              "saturationTicks": 0
+            },
+            "left_ankle_y": {
+              "minMarginRad": -0.018477030025013497,
+              "saturationTicks": 288
+            },
+            "right_shoulder1": {
+              "minMarginRad": 0.33800970146387577,
+              "saturationTicks": 0
+            },
+            "right_shoulder2": {
+              "minMarginRad": 0.5155310696360753,
+              "saturationTicks": 122
+            },
+            "right_elbow": {
+              "minMarginRad": 0.2705528684875078,
+              "saturationTicks": 0
+            },
+            "left_shoulder1": {
+              "minMarginRad": 0.24022971595541598,
+              "saturationTicks": 36
+            },
+            "left_shoulder2": {
+              "minMarginRad": 0.5545633615610452,
+              "saturationTicks": 82
+            },
+            "left_elbow": {
+              "minMarginRad": 0.26991039863977906,
+              "saturationTicks": 0
+            }
+          }
+        },
+        "behaviour": {
+          "falls": 0,
+          "firstFallS": null,
+          "releaseS": 3.585,
+          "calmS": 2.88375,
+          "quietAfterS": 1.11625,
+          "stableStop": true,
+          "excursionM": 0.10157038583526816,
+          "force": {
+            "requestedTicks": 2868,
+            "appliedTicks": 2868,
+            "missingTicks": 0,
+            "mismatchTicks": 0,
+            "unexpectedTicks": 0,
+            "maxErrorN": 0,
+            "requestedNs": 125.4750000000057,
+            "deliveredNs": 125.4750000000057,
+            "continuous": true
+          }
+        },
+        "quality": {
+          "uprightActiveTicks": 2868,
+          "stepIntervals": 8,
+          "meanStepS": 0.39921875,
+          "strides": {
+            "right": {
+              "count": 3,
+              "durationS": 0.8329166666666667,
+              "lengthM": 0.14721285657265207
+            },
+            "left": {
+              "count": 4,
+              "durationS": 0.7984375,
+              "lengthM": 0.13380299638225238
+            }
+          },
+          "strideTimeAsymmetry": 0.042270608517974664,
+          "strideLengthAsymmetry": 0.09543846049533453,
+          "doubleSupportS": 0.9625,
+          "meanDoubleSupportS": 0.04802631578947368,
+          "torsoYawRangeRad": 0.051544925425179536,
+          "armLegCorrelation": 0.4875005821106771,
+          "rmsJerkRadS3": 15270.176897624257
+        },
+        "reference": {
+          "available": false,
+          "humanAvailable": false,
+          "reason": "no-reference",
+          "metadata": null
+        },
+        "turnCount": 1,
+        "turns": [
+          {
+            "tick": 468,
+            "angleDeg": 70,
+            "support": "left",
+            "swingFoot": "right",
+            "inFlight": [
+              "right"
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 354.51587902707416
+            },
+            "phase": "early",
+            "swingProgress": 0.5875000000000918,
+            "estimatedLandingS": 0.08249999999998164,
+            "measuredLandingS": 0.05875,
+            "landingErrorS": -0.023749999999981647,
+            "velocityMS": [
+              -0.2527390984093511,
+              0.07395024365883773,
+              0.050235003255533164
+            ],
+            "capturePointM": [
+              -0.13647711973340654,
+              0.10063420683050002
+            ],
+            "captureErrorM": [
+              0.025513179404440957,
+              -0.0006752624311849033
+            ],
+            "previousN": [
+              -28.930641219451598,
+              19.698172469327403,
+              0
+            ],
+            "requestedN": [
+              -28.405089368775432,
+              -20.448738297310197,
+              0
+            ],
+            "deliveredN": [
+              -28.405089368775432,
+              -20.448738297310197,
+              0
+            ],
+            "placements": [
+              {
+                "foot": "right",
+                "time": 0.64375,
+                "touchS": 0.64375,
+                "positionM": [
+                  -0.2193007461434684,
+                  0.008435059252086905,
+                  0.030166983665049482
+                ]
+              },
+              {
+                "foot": "left",
+                "time": 1.22625,
+                "touchS": 1.22375,
+                "positionM": [
+                  -0.2780398463159185,
+                  0.22608131463509304,
+                  0.029078680370212245
+                ]
+              }
+            ],
+            "stableSupportS": 0.80125
+          }
+        ],
+        "decisions": [
+          {
+            "tick": 468,
+            "turn": true,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              0.01308959557134428,
+              -0.9999143275740071
+            ],
+            "residualM": [
+              1.553102263373648e-19,
+              -0.005838659650191844
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 354.51587902707416
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "left",
+            "swingFoot": "right",
+            "targetM": [
+              -0.2200283380520908,
+              0.00853112170892375
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 479,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              0.01308959557134428,
+              -0.9999143275740071
+            ],
+            "residualM": [
+              1.0547964183365405e-19,
+              -0.00396535207767371
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 355.3228612415247
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": null,
+            "swingFoot": "right",
+            "targetM": [
+              -0.2200283380520908,
+              0.00853112170892375
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 516,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              0.01308959557134428,
+              -0.9999143275740071
+            ],
+            "residualM": [
+              1.3620446580977428e-20,
+              -0.000512040666898533
+            ],
+            "loadsN": {
+              "right": 45.29174596513627,
+              "left": 429.94960004416237
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": null,
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 517,
+            "turn": false,
+            "active": false,
+            "phase": null,
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": null,
+            "residualM": null,
+            "loadsN": {
+              "right": 105.47771064232127,
+              "left": 46.197284780091
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": null,
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          }
+        ]
+      },
+      "observerOffSHA256": "a73a8a79333590f5e01cd6527d7450d1578c8aca49dbe61ad31b4c3354250baf"
+    },
+    {
+      "id": "mirrors/56",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 0.9325,
+        "turn": 0,
+        "duration": 3.9325,
+        "to": -258.75,
+        "from": -138.75,
+        "force": 45
+      },
+      "assist": false,
+      "ok": false,
+      "applied": 3146,
+      "onTarget": 2400,
+      "limited": 0,
+      "requestedNs": 176.96250000001027,
+      "deliveredNs": 176.96250000001027,
+      "angleError": 0,
+      "changes": [
+        {
+          "tick": 0,
+          "on": true
+        },
+        {
+          "tick": 3146,
+          "on": false
+        }
+      ],
+      "measurement": {
+        "start": 1.999999999999963,
+        "steps": 3,
+        "feet": {
+          "7": {
+            "peak": 47.918650350405365,
+            "peakTime": 3.0374999999999632,
+            "peakBase": 35.20186299084239,
+            "copX": 6.898920602502803,
+            "total": 193.29908752006142,
+            "impulse": 895.1080903854082,
+            "loaded": 3.31125,
+            "net": 61.490737018337256,
+            "speed": 58.37647037223447
+          },
+          "10": {
+            "peak": 94.60157406899144,
+            "peakTime": 6.038749999999963,
+            "peakBase": 153.86405293620544,
+            "copX": 13.811918145284459,
+            "total": 371.8468830838374,
+            "impulse": 932.0430046766734,
+            "loaded": 4.15875,
+            "net": 49.2947575271928,
+            "speed": 89.41313690023141
+          }
+        },
+        "peak": 94.60157406899144,
+        "peakFoot": 10,
+        "peakTime": 6.038749999999963,
+        "assist": false,
+        "waiting": false,
+        "waitingTime": 0,
+        "rightSlip": 2.3874432056671404,
+        "leftSlip": 2.5935237592455906,
+        "release": 5.932499999999963,
+        "calm": 0,
+        "quiet": null,
+        "fall": true,
+        "other": true,
+        "drift": 0.07110278879931979,
+        "postDrift": 0.07110278879931979,
+        "excursion": 0.2558364160832943,
+        "lastLift": -3.36,
+        "walking": null,
+        "stop": false,
+        "walk": null,
+        "complete": true,
+        "solver": {
+          "unavailable": 0,
+          "retries": 0,
+          "saturated": 2125
+        }
+      },
+      "solver": {
+        "unavailable": 0,
+        "retries": 0,
+        "saturated": 2125
+      },
+      "falls": 1,
+      "rises": 1,
+      "trajectorySHA256": "946659ce192117b115ee2336cc966c8daead094847c869dba4b6c174e1c90ded",
+      "movement": {
+        "hz": 800,
+        "startS": 1.999999999999963,
+        "ticks": 6346,
+        "complete": true,
+        "physical": {
+          "loadedSlipMm": {
+            "right": 193.29908752006142,
+            "left": 371.8468830838374
+          },
+          "peakSlipMm": 94.60157406899144,
+          "minMarginRad": -0.0924491953081919,
+          "limitingJoint": "right_hip_z",
+          "limitTicks": 4950,
+          "saturationTicks": 2125,
+          "saturationFraction": 0.33485660258430505,
+          "nonFootTicks": 2485,
+          "selfContactTicks": 1996,
+          "peakContactN": {
+            "8-16": 183.19962924399644,
+            "4-15": 79.65339008367796,
+            "4-12": 328.83412421784607,
+            "6-9": 269.17631566866254,
+            "0-8": 9480.01876965033,
+            "6-10": 579.7198352215659,
+            "0-13": 791.0547969124596,
+            "0-16": 1248.8644860900208,
+            "7-10": 593.8910099053296,
+            "3-11": 75.89164890330731,
+            "0-14": 4709.744338456517,
+            "0-9": 941.7053817617092,
+            "3-12": 154.97758507107466,
+            "0-6": 407.07192501029294,
+            "5-8": 677.5563729517571,
+            "0-2": 998.9781572987706,
+            "4-16": 377.1038249813113,
+            "3-16": 378.86504939015,
+            "2-13": 330.0399969753297,
+            "1-15": 648.3384851771539,
+            "0-4": 862.6951246702101,
+            "1-16": 981.4608616732437,
+            "0-5": 1167.315228496999,
+            "5-7": 293.1481189434839
+          },
+          "joints": {
+            "abdomen_y": {
+              "minMarginRad": -0.057559688371081386,
+              "saturationTicks": 167
+            },
+            "abdomen_z": {
+              "minMarginRad": -0.03845036899403809,
+              "saturationTicks": 132
+            },
+            "abdomen_x": {
+              "minMarginRad": -0.05504370513240786,
+              "saturationTicks": 344
+            },
+            "right_hip_x": {
+              "minMarginRad": -0.04640300288778022,
+              "saturationTicks": 632
+            },
+            "right_hip_z": {
+              "minMarginRad": -0.0924491953081919,
+              "saturationTicks": 27
+            },
+            "right_hip_y": {
+              "minMarginRad": -0.06577030930739025,
+              "saturationTicks": 105
+            },
+            "right_knee": {
+              "minMarginRad": -0.0796997465115111,
+              "saturationTicks": 75
+            },
+            "right_ankle_x": {
+              "minMarginRad": -0.06301612356143038,
+              "saturationTicks": 105
+            },
+            "right_ankle_y": {
+              "minMarginRad": -0.07673978596728442,
+              "saturationTicks": 360
+            },
+            "left_hip_x": {
+              "minMarginRad": -0.04781390706472344,
+              "saturationTicks": 755
+            },
+            "left_hip_z": {
+              "minMarginRad": -0.036184760053666776,
+              "saturationTicks": 99
+            },
+            "left_hip_y": {
+              "minMarginRad": -0.048055891408092855,
+              "saturationTicks": 173
+            },
+            "left_knee": {
+              "minMarginRad": -0.0610554342915246,
+              "saturationTicks": 259
+            },
+            "left_ankle_x": {
+              "minMarginRad": -0.06529579863628121,
+              "saturationTicks": 114
+            },
+            "left_ankle_y": {
+              "minMarginRad": -0.06165619032336067,
+              "saturationTicks": 311
+            },
+            "right_shoulder1": {
+              "minMarginRad": -0.03558661229754967,
+              "saturationTicks": 381
+            },
+            "right_shoulder2": {
+              "minMarginRad": -0.0302359394650078,
+              "saturationTicks": 310
+            },
+            "right_elbow": {
+              "minMarginRad": -0.07880571164328964,
+              "saturationTicks": 155
+            },
+            "left_shoulder1": {
+              "minMarginRad": -0.07819959852420522,
+              "saturationTicks": 220
+            },
+            "left_shoulder2": {
+              "minMarginRad": -0.05713716556615278,
+              "saturationTicks": 445
+            },
+            "left_elbow": {
+              "minMarginRad": -0.08773755346393486,
+              "saturationTicks": 244
+            }
+          }
+        },
+        "behaviour": {
+          "falls": 1,
+          "firstFallS": 1.89375,
+          "releaseS": 3.9325,
+          "calmS": 0,
+          "quietAfterS": null,
+          "stableStop": false,
+          "excursionM": 0.2558364160832943,
+          "force": {
+            "requestedTicks": 3146,
+            "appliedTicks": 3146,
+            "missingTicks": 0,
+            "mismatchTicks": 0,
+            "unexpectedTicks": 0,
+            "maxErrorN": 0,
+            "requestedNs": 176.96250000001027,
+            "deliveredNs": 176.96250000001027,
+            "continuous": true
+          }
+        },
+        "quality": {
+          "uprightActiveTicks": 1515,
+          "stepIntervals": 4,
+          "meanStepS": 0.23500000000000004,
+          "strides": {
+            "right": {
+              "count": 2,
+              "durationS": 0.6475,
+              "lengthM": 0.1902092132349955
+            },
+            "left": {
+              "count": 3,
+              "durationS": 0.2954166666666666,
+              "lengthM": 0.11159388445410652
+            }
+          },
+          "strideTimeAsymmetry": 0.7467962881131243,
+          "strideLengthAsymmetry": 0.5209709865991727,
+          "doubleSupportS": 0.42125,
+          "meanDoubleSupportS": 0.026696428571428572,
+          "torsoYawRangeRad": 0.2385865725973833,
+          "armLegCorrelation": 0.23717580308077932,
+          "rmsJerkRadS3": 34783.897343198754
+        },
+        "reference": {
+          "available": false,
+          "humanAvailable": false,
+          "reason": "no-reference",
+          "metadata": null
+        },
+        "turnCount": 1,
+        "turns": [
+          {
+            "tick": 746,
+            "angleDeg": -119.99999999999997,
+            "support": "right",
+            "swingFoot": "left",
+            "inFlight": [
+              "left"
+            ],
+            "loadsN": {
+              "right": 362.23419765577296,
+              "left": 0
+            },
+            "phase": "early",
+            "swingProgress": 0.5601092896175739,
+            "estimatedLandingS": 0.08049999999998397,
+            "measuredLandingS": 0.06,
+            "landingErrorS": -0.020499999999983975,
+            "velocityMS": [
+              -0.13424882096791943,
+              -0.11088107206561304,
+              -0.005282908737393074
+            ],
+            "capturePointM": [
+              -0.1738515628425632,
+              -0.1286176857302201
+            ],
+            "captureErrorM": [
+              0.05783790665477632,
+              0.06012365333574782
+            ],
+            "previousN": [
+              -33.83279133655399,
+              -29.670561679503088,
+              0
+            ],
+            "requestedN": [
+              -8.77906449072579,
+              44.135337618145364,
+              0
+            ],
+            "deliveredN": [
+              -8.77906449072579,
+              44.135337618145364,
+              0
+            ],
+            "placements": [
+              {
+                "foot": "left",
+                "time": 0.9925,
+                "touchS": 0.9925,
+                "positionM": [
+                  -0.25374201321804046,
+                  -0.08295440496590199,
+                  0.028606255598075947
+                ]
+              },
+              {
+                "foot": "left",
+                "time": 1.12,
+                "touchS": 1.12,
+                "positionM": [
+                  -0.24164889788781693,
+                  0.03566755310451639,
+                  0.04678243707932592
+                ]
+              }
+            ],
+            "stableSupportS": null
+          }
+        ],
+        "decisions": [
+          {
+            "tick": 746,
+            "turn": true,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -4.15734329738297e-18,
+              0.156289209892071
+            ],
+            "loadsN": {
+              "right": 362.23419765577296,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "left",
+            "swingFoot": "left",
+            "targetM": [
+              -0.2539432817275023,
+              -0.08282199305008452
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 795,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -4.0513592111990545e-18,
+              0.15230489397059194
+            ],
+            "loadsN": {
+              "right": 486.17667608251367,
+              "left": 37.18873326951698
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "left",
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 803,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": true,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -4.098011101871518e-18,
+              0.1540587032212642
+            ],
+            "loadsN": {
+              "right": 59.52353025896107,
+              "left": 727.6707275085167
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": null,
+            "swingFoot": "left",
+            "targetM": [
+              -0.24234514034060203,
+              0.07387524793035923
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 804,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": true,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -7.386738510375763e-18,
+              0.27769357565267555
+            ],
+            "loadsN": {
+              "right": 332.0909618981266,
+              "left": 75.815568565681
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "left",
+            "swingFoot": "left",
+            "targetM": [
+              -0.24234514034060203,
+              0.07387524793035923
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 833,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": true,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -6.991879400419278e-18,
+              0.26284942786419896
+            ],
+            "loadsN": {
+              "right": 155.73183410527216,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "left",
+            "swingFoot": "left",
+            "targetM": [
+              -0.24234398110785124,
+              0.06718958880658261
+            ],
+            "redirectM": [
+              0.000001159232750791439,
+              -0.0066856591237766105
+            ],
+            "relay": null
+          },
+          {
+            "tick": 874,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 1,
+            "lateral": true,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -6.684015293591497e-18,
+              0.25127572933405096
+            ],
+            "loadsN": {
+              "right": 270.15663377591915,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "left",
+            "swingFoot": "left",
+            "targetM": [
+              -0.24234398110785124,
+              0.06718958880658261
+            ],
+            "redirectM": [
+              0.000001159232750791439,
+              -0.0066856591237766105
+            ],
+            "relay": "right"
+          },
+          {
+            "tick": 897,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": true,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -5.69834235580376e-18,
+              0.21422080419572626
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 692.9541928712799
+            },
+            "previousNext": "right",
+            "next": "left",
+            "pending": null,
+            "swingFoot": "right",
+            "targetM": [
+              -0.24234398110785124,
+              -0.13981041119341736
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 898,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": true,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -7.334597415118354e-18,
+              0.27573340782486655
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 1334.9676833581727
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "left",
+            "swingFoot": "right",
+            "targetM": [
+              -0.24234398110785124,
+              -0.13981041119341736
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 974,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 2,
+            "lateral": true,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -7.434367216044082e-18,
+              0.27948410682718056
+            ],
+            "loadsN": {
+              "right": 123.51090078392843,
+              "left": 445.32141339911846
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": "left",
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 982,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 3,
+            "lateral": true,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -6.819886664282151e-18,
+              0.25638361378168906
+            ],
+            "loadsN": {
+              "right": 400.1346981277914,
+              "left": 294.39689074200203
+            },
+            "previousNext": "left",
+            "next": "right",
+            "pending": null,
+            "swingFoot": "left",
+            "targetM": [
+              -0.30101862022445813,
+              0.20316478883008232
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 983,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 3,
+            "lateral": true,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -7.980096579131565e-18,
+              0.3
+            ],
+            "loadsN": {
+              "right": 334.2166243916875,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "left",
+            "swingFoot": "left",
+            "targetM": [
+              -0.30101862022445813,
+              0.20316478883008232
+            ],
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 1011,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 3,
+            "lateral": true,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -7.980096579131564e-18,
+              0.3
+            ],
+            "loadsN": {
+              "right": 251.90910703873135,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "left",
+            "swingFoot": "left",
+            "targetM": [
+              -0.32023469483530176,
+              0.1966316651241746
+            ],
+            "redirectM": [
+              -0.019216074610843625,
+              -0.006533123705907723
+            ],
+            "relay": null
+          },
+          {
+            "tick": 1053,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 3,
+            "lateral": true,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -7.980096579131564e-18,
+              0.3
+            ],
+            "loadsN": {
+              "right": 294.6547807806555,
+              "left": 0
+            },
+            "previousNext": "right",
+            "next": "right",
+            "pending": "left",
+            "swingFoot": "left",
+            "targetM": [
+              -0.32023469483530176,
+              0.1966316651241746
+            ],
+            "redirectM": [
+              -0.019216074610843625,
+              -0.006533123705907723
+            ],
+            "relay": "right"
+          },
+          {
+            "tick": 1079,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 4,
+            "lateral": true,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -7.980096579131565e-18,
+              0.3
+            ],
+            "loadsN": {
+              "right": 0,
+              "left": 189.23552800630318
+            },
+            "previousNext": "right",
+            "next": "left",
+            "pending": null,
+            "swingFoot": "right",
+            "targetM": [
+              -0.3665766693046195,
+              0.0038330523211327072
+            ],
+            "redirectM": [
+              -0.04634197446931776,
+              0.014201387196958098
+            ],
+            "relay": null
+          },
+          {
+            "tick": 1200,
+            "turn": false,
+            "active": true,
+            "phase": "late",
+            "steps": 4,
+            "lateral": true,
+            "onStance": false,
+            "direction": [
+              0.3214394653031615,
+              0.9469301294951056
+            ],
+            "residualM": [
+              -0.06182506216301571,
+              0.29356032035774043
+            ],
+            "loadsN": {
+              "right": 96.89111530491986,
+              "left": 198.08470548839676
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": null,
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          },
+          {
+            "tick": 1201,
+            "turn": false,
+            "active": false,
+            "phase": null,
+            "steps": 0,
+            "lateral": false,
+            "onStance": false,
+            "direction": null,
+            "residualM": null,
+            "loadsN": {
+              "right": 211.7421775738649,
+              "left": 167.05231203921826
+            },
+            "previousNext": "left",
+            "next": "left",
+            "pending": null,
+            "swingFoot": null,
+            "targetM": null,
+            "redirectM": null,
+            "relay": null
+          }
+        ]
+      },
+      "observerOffSHA256": "fbb7678cd7ba53c198666a9cfdf82680b2f8fcbe21679599fd657745b6c9bba5"
+    }
+  ],
+  "resultsSHA256": "af8e3efddae7e56244eeec9d769b45acd2bab32a9af04dbe0a72313894ceb3b6",
+  "comparison": {
+    "initialTiming": {
+      "planned": 73,
+      "matched": 66,
+      "meanErrorS": -0.0185341389305142,
+      "meanAbsErrorS": 0.019579593475970193,
+      "thresholds": [
+        {
+          "guardS": 0.045,
+          "early": 60,
+          "earlyButWithin65ms": 17,
+          "lateButBeyond65ms": 0
+        },
+        {
+          "guardS": 0.055,
+          "early": 50,
+          "earlyButWithin65ms": 7,
+          "lateButBeyond65ms": 0
+        },
+        {
+          "guardS": 0.065,
+          "early": 50,
+          "earlyButWithin65ms": 7,
+          "lateButBeyond65ms": 0
+        },
+        {
+          "guardS": 0.075,
+          "early": 47,
+          "earlyButWithin65ms": 5,
+          "lateButBeyond65ms": 1
+        },
+        {
+          "guardS": 0.085,
+          "early": 42,
+          "earlyButWithin65ms": 1,
+          "lateButBeyond65ms": 2
+        }
+      ]
+    },
+    "standard": {
+      "trials": 8,
+      "passed": 8,
+      "falls": 0,
+      "requestedTicks": 22336,
+      "appliedTicks": 22336,
+      "missingTicks": 0,
+      "mismatchTicks": 0,
+      "maxErrorN": 0,
+      "landing": {
+        "planned": 8,
+        "matched": 8,
+        "meanErrorS": -0.021691368399029375,
+        "meanAbsErrorS": 0.021691368399029375,
+        "thresholds": [
+          {
+            "guardS": 0.045,
+            "early": 8,
+            "earlyButWithin65ms": 7,
+            "lateButBeyond65ms": 0
+          },
+          {
+            "guardS": 0.055,
+            "early": 8,
+            "earlyButWithin65ms": 7,
+            "lateButBeyond65ms": 0
+          },
+          {
+            "guardS": 0.065,
+            "early": 8,
+            "earlyButWithin65ms": 7,
+            "lateButBeyond65ms": 0
+          },
+          {
+            "guardS": 0.075,
+            "early": 5,
+            "earlyButWithin65ms": 4,
+            "lateButBeyond65ms": 0
+          },
+          {
+            "guardS": 0.085,
+            "early": 0,
+            "earlyButWithin65ms": 0,
+            "lateButBeyond65ms": 1
+          }
+        ]
+      }
+    },
+    "buffered": {
+      "trials": 8,
+      "passed": 6,
+      "falls": 1,
+      "requestedTicks": 22336,
+      "appliedTicks": 22336,
+      "missingTicks": 0,
+      "mismatchTicks": 0,
+      "maxErrorN": 0,
+      "landing": {
+        "planned": 8,
+        "matched": 8,
+        "meanErrorS": -0.015597618399029373,
+        "meanAbsErrorS": 0.01934761839903533,
+        "thresholds": [
+          {
+            "guardS": 0.045,
+            "early": 8,
+            "earlyButWithin65ms": 7,
+            "lateButBeyond65ms": 0
+          },
+          {
+            "guardS": 0.055,
+            "early": 8,
+            "earlyButWithin65ms": 7,
+            "lateButBeyond65ms": 0
+          },
+          {
+            "guardS": 0.065,
+            "early": 8,
+            "earlyButWithin65ms": 7,
+            "lateButBeyond65ms": 0
+          },
+          {
+            "guardS": 0.075,
+            "early": 5,
+            "earlyButWithin65ms": 5,
+            "lateButBeyond65ms": 1
+          },
+          {
+            "guardS": 0.085,
+            "early": 0,
+            "earlyButWithin65ms": 0,
+            "lateButBeyond65ms": 1
+          }
+        ]
+      }
+    },
+    "metrics": {
+      "trials": 8,
+      "peakSlipMm": {
+        "availableBefore": 8,
+        "availableAfter": 8,
+        "pairs": 8,
+        "meanBefore": 28.428595799535458,
+        "meanAfter": 43.93742995895189,
+        "meanDelta": 15.508834159416425,
+        "medianDelta": 8.667297680623474,
+        "increased": 6,
+        "decreased": 2,
+        "largestIncrease": {
+          "id": "mirrors/56",
+          "before": 37.22235816739554,
+          "after": 94.60157406899144,
+          "delta": 57.3792159015959
+        },
+        "largestDecrease": {
+          "id": "mirrors/53",
+          "before": 18.996718328420684,
+          "after": 15.290295639157607,
+          "delta": -3.7064226892630767
+        }
+      },
+      "loadedSlipMm": {
+        "availableBefore": 8,
+        "availableAfter": 8,
+        "pairs": 8,
+        "meanBefore": 145.99500660701574,
+        "meanAfter": 201.63525584412994,
+        "meanDelta": 55.64024923711423,
+        "medianDelta": 11.416961135679003,
+        "increased": 6,
+        "decreased": 2,
+        "largestIncrease": {
+          "id": "mirrors/56",
+          "before": 160.13910915715013,
+          "after": 565.1459706038988,
+          "delta": 405.0068614467487
+        },
+        "largestDecrease": {
+          "id": "mirrors/53",
+          "before": 133.69841766773612,
+          "after": 101.1299783762577,
+          "delta": -32.56843929147843
+        }
+      },
+      "saturationFraction": {
+        "availableBefore": 8,
+        "availableAfter": 8,
+        "pairs": 8,
+        "meanBefore": 0.22794441890049597,
+        "meanAfter": 0.2358235576564105,
+        "meanDelta": 0.007879138755914516,
+        "medianDelta": 0.004272013949433315,
+        "increased": 4,
+        "decreased": 4,
+        "largestIncrease": {
+          "id": "mirrors/56",
+          "before": 0.2254963756697132,
+          "after": 0.33485660258430505,
+          "delta": 0.10936022691459185
+        },
+        "largestDecrease": {
+          "id": "mirrors/51",
+          "before": 0.2462472592342722,
+          "after": 0.1917692696913476,
+          "delta": -0.0544779895429246
+        }
+      },
+      "minMarginRad": {
+        "availableBefore": 8,
+        "availableAfter": 8,
+        "pairs": 8,
+        "meanBefore": -0.028805044434288045,
+        "meanAfter": -0.032764495377789145,
+        "meanDelta": -0.0039594509435011,
+        "medianDelta": 0,
+        "increased": 1,
+        "decreased": 3,
+        "largestIncrease": {
+          "id": "mirrors/53",
+          "before": -0.037449168252132306,
+          "after": -0.018477030025013497,
+          "delta": 0.01897213822711881
+        },
+        "largestDecrease": {
+          "id": "mirrors/56",
+          "before": -0.050073210486011835,
+          "after": -0.0924491953081919,
+          "delta": -0.042375984822180066
+        }
+      },
+      "limitTicks": {
+        "availableBefore": 8,
+        "availableAfter": 8,
+        "pairs": 8,
+        "meanBefore": 667.375,
+        "meanAfter": 1077.375,
+        "meanDelta": 410,
+        "medianDelta": -25.5,
+        "increased": 3,
+        "decreased": 5,
+        "largestIncrease": {
+          "id": "mirrors/56",
+          "before": 1132,
+          "after": 4950,
+          "delta": 3818
+        },
+        "largestDecrease": {
+          "id": "mirrors/53",
+          "before": 696,
+          "after": 297,
+          "delta": -399
+        }
+      },
+      "armLegCorrelation": {
+        "availableBefore": 8,
+        "availableAfter": 8,
+        "pairs": 8,
+        "meanBefore": 0.43341619479375576,
+        "meanAfter": 0.4077960869974775,
+        "meanDelta": -0.02562010779627829,
+        "medianDelta": 0.05546018216943871,
+        "increased": 5,
+        "decreased": 3,
+        "largestIncrease": {
+          "id": "mirrors/56",
+          "before": -0.0484950434951777,
+          "after": 0.23717580308077932,
+          "delta": 0.28567084657595704
+        },
+        "largestDecrease": {
+          "id": "mirrors/51",
+          "before": 0.7455525060579383,
+          "after": 0.2891404795459188,
+          "delta": -0.4564120265120195
+        }
+      },
+      "rmsJerkRadS3": {
+        "availableBefore": 8,
+        "availableAfter": 8,
+        "pairs": 8,
+        "meanBefore": 18209.67619212205,
+        "meanAfter": 22024.268882735443,
+        "meanDelta": 3814.5926906133946,
+        "medianDelta": 2816.620119664287,
+        "increased": 7,
+        "decreased": 1,
+        "largestIncrease": {
+          "id": "mirrors/56",
+          "before": 21332.982288547835,
+          "after": 34783.897343198754,
+          "delta": 13450.915054650919
+        },
+        "largestDecrease": {
+          "id": "mirrors/53",
+          "before": 16507.32689708896,
+          "after": 15270.176897624257,
+          "delta": -1237.149999464702
+        }
+      },
+      "quietAfterS": {
+        "availableBefore": 8,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 1.3728571428571428,
+        "meanAfter": 1.1507142857142856,
+        "meanDelta": -0.22214285714285717,
+        "medianDelta": -0.11375000000000002,
+        "increased": 2,
+        "decreased": 5,
+        "largestIncrease": {
+          "id": "mirrors/51",
+          "before": 1.2325,
+          "after": 1.26,
+          "delta": 0.02750000000000008
+        },
+        "largestDecrease": {
+          "id": "mirrors/24",
+          "before": 1.99875,
+          "after": 1.28,
+          "delta": -0.71875
+        }
+      },
+      "stableSupportS": {
+        "availableBefore": 8,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 0.585,
+        "meanAfter": 0.5880357142857143,
+        "meanDelta": 0.0030357142857142527,
+        "medianDelta": -0.07125000000000004,
+        "increased": 1,
+        "decreased": 6,
+        "largestIncrease": {
+          "id": "mirrors/53",
+          "tick": 468,
+          "before": 0.0575,
+          "after": 0.80125,
+          "delta": 0.74375
+        },
+        "largestDecrease": {
+          "id": "mirrors/7",
+          "tick": 497,
+          "before": 0.54875,
+          "after": 0.22,
+          "delta": -0.32875
+        }
+      }
+    },
+    "changed": [
+      "mirrors/6",
+      "mirrors/7",
+      "mirrors/24",
+      "mirrors/25",
+      "mirrors/50",
+      "mirrors/51",
+      "mirrors/53",
+      "mirrors/56"
+    ],
+    "gained": [],
+    "lost": [
+      "mirrors/7",
+      "mirrors/56"
+    ]
+  }
+}

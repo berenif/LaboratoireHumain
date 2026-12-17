@@ -198,6 +198,12 @@ Les deux modes atteignent le cap demandé 280 fois. Avec aide, aucun essai ne to
 
 **Ce que change l’aide.** Elle diffère le départ 16 fois et interrompt puis reprend la force sur 125 gestes. L’attente atteint 2,066 s dans `mirrors-41`. La médiane du rapport entre impulsion reçue et demandée vaut 93,41 %. Le plus petit rapport vaut 40,32 % (`mirrors-25`). Les transferts réussis peuvent donc correspondre à une poussée bien moindre. Le pic de glissement peut aussi augmenter. Pour `mixed-1`, les deux essais réussissent avec environ 163 N·s. L’aide fait passer le nombre de pas de 11 à 12 et le pic de 10,33 à 13,52 mm.
 
+### Rattraper un virage sous poussée continue
+
+La [campagne de mouvement](evidence/mouvement/README.md) reproduit les résultats ci-dessus avec le contrôleur initial. Le [premier jalon](evidence/mouvement/observateur.md) mesure l’appui, le glissement, les articulations et les gestes à 800 Hz. Le [deuxième](mujoco/mouvement.md#v2--rattrapage-adaptatif) réoriente le pied en vol ou prépare le pas suivant et coordonne le tronc et les bras. Le rattrapage est désactivé par défaut.
+
+Sur les 280 gestes sans aide, il conserve les 198 réussites et en gagne 63. Les chutes sur les virages et miroirs passent de 62 à 7, sous la totalité de l’effort demandé. Les 280 gestes assistés et les 2 160 marches avec arrêt conservent toutes leurs réussites. Parmi les [574 quarts de tour nouveaux](evidence/mouvement/README.md#validation-après-le-gel-du-contrôleur), 504 réussissent contre 179. Trois réussites initiales deviennent des chutes. Dans certains gestes réussis, le glissement et la saturation augmentent. Les chiffres de marche et du disque historique gardent leur réglage d’origine.
+
 ### Résultats en manipulation libre
 
 Référence `b9745a2` sur sol plat à 800 Hz, après deux secondes de station. Les angles partent de l’avant du corps. Les [commandes et critères](reproduction.md#équilibre-à-360) permettent de répéter chaque balayage. Le contrôle de l’arrêt vérifie aussi la dérive du pied chargé et le délai du dernier pas.

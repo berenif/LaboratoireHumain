@@ -7,7 +7,48 @@ import {pairedMetrics,response} from '../scripts/compare-movement.mjs';
 import {fixedDynamics,pairedStops} from '../scripts/compare-movement-stops.mjs';
 import {guardRecord,verifyGuardRecord} from '../scripts/check-landing-guard.mjs';
 import {replay} from '../scripts/render-movement.mjs';
+import {timing,correctiveSequence,periodSheet} from '../scripts/summarize-movement.mjs';
 import {PadGesture} from '../web/dist/walk-trial.js';
+
+test('Une pose et un appui stable doivent être confirmés avant la coupure',()=>{
+ const tick=200,release=2600;
+ const event={tick,placements:[{time:2592/800},{time:2593/800}]};
+ assert.deepEqual(timing(event,release),{stableTiming:'unobserved',stepsDuring:1});
+ for(const [t,stableTiming] of [[2560,'during'],[2561,'overlap'],[2599,'overlap'],[2600,'atRelease'],[2601,'afterRelease']]){
+  const turn={...event,stableSupportS:(t-tick)/800};
+  assert.deepEqual(timing(turn,release),{stableTiming,stepsDuring:1});
+ }
+ assert.deepEqual(timing({tick,stableSupportS:0,placements:[null,null]},release),{stableTiming:'during',stepsDuring:0});
+});
+
+test('Les changements de cible d’un pas ne multiplient pas les commandes comptées',()=>{
+ const base={active:true,swingFoot:'left',loadsN:{left:10,right:300},residualM:[.003,.004]};
+ const decisions=[[0,0],[1,10],[1,20],[2,30],[2,40]].map(([steps,tick])=>({...base,steps,tick}));
+ decisions.push({active:false,steps:0,tick:50});
+ const row={movement:{decisions}};
+ assert.deepEqual(correctiveSequence(row),[10,30].map(tick=>({tick,foot:'left',loadN:10,residualMm:5})));
+ assert.deepEqual(correctiveSequence({movement:{}}),[]);
+});
+
+test('Les colonnes par période distinguent axe sans saturation et mesure absente',()=>{
+ const a={id:'validation/0',ok:true,job:gestureJobs('validation')[0].job,trajectorySHA256:'a',
+  movement:{physical:{joints:{left_knee:{},right_knee:{}}},turns:[{support:'left',phase:'early'}]}};
+ const b={...a,ok:false,trajectorySHA256:'b'};
+ const window={fromTick:-80,toTick:0,saturationTicks:20,motors:{left_knee:20},armLegCorrelation:null};
+ const second={...window,fromTick:0,toTick:200,armLegCorrelation:0};
+ const side={windows:[window,second]};
+ const periods={rows:[{id:a.id,before:side,after:{windows:[window,{...second,motors:{right_knee:20}}]}}]};
+ const print=()=>periodSheet({rows:[a]},{rows:[b]},periods);
+ const [headers,...records]=print().trimEnd().split('\n').map(line=>line.split(','));
+ const [first,next]=records.map(values=>Object.fromEntries(headers.map((k,i)=>[k,values[i]])));
+ assert.deepEqual([first.status,first.fromMs,first.toMs,first.ticks],['lost','-100','0','80']);
+ assert.deepEqual([first.initial_saturationFraction,next.initial_saturationFraction],['0.25','0.1']);
+ assert.deepEqual([first.initial_armLegCorrelation,next.initial_armLegCorrelation],['','0']);
+ assert.deepEqual([next.initial_saturationTicks_left_knee,next.adaptive_saturationTicks_left_knee],['20','0']);
+ assert.equal(next.adaptive_saturationTicks_right_knee,'20');
+ periods.rows[0].after.windows[1].toTick++;
+ assert.throws(print);
+});
 
 test('La comparaison des marges conserve l’entrée et signe la sortie sans observateur après relecture',()=>{
  const trial={...gestureJobs('highlights')[0],assist:false};

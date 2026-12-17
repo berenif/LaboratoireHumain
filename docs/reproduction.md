@@ -266,6 +266,8 @@ Sous WebKit 26.0 en mode hors ligne simulé, la lecture d’un `Blob` en mémoir
 
 #### Essais du disque
 
+Pour les mesures de mouvement, les [relectures V1 et V2](mujoco/mouvement.md) utilisent les journaux du dépôt. Après `npm ci`, lancer `npm run verify:movement` pour vérifier les deux campagnes, les marches et les comparaisons, puis `npm run reports:movement` pour produire les trois pages hors ligne. Les [résultats appariés](evidence/mouvement/README.md) distinguent les gestes de développement des virages à délai réservé.
+
 Les [fichiers importables](mujoco/enregistrement.md#conserver-un-geste-du-disque) conservent le premier intervalle de la demande. Dans la page de résultats, ouvrir **Gestes du disque**, puis **Essayer dans l’atelier** pour réutiliser le même délai. **Écart à l’écran** sélectionne les gestes dont le bilan ou la dérive diffère à la précision affichée entre Node et Chromium. Les résultats numériques avant arrondi restent dans l’archive.
 
 Pour examiner le premier intervalle où les deux calculs diffèrent, ouvrir `atelier/precision.json` dans les mesures. Le script `atelier/tests/precision.mjs` fournit les mêmes commandes aux mêmes modules sous Node et Chromium. Il vérifie d’abord la mesure Node contre celle de la campagne. Il compare ensuite les empreintes des commandes motrices, positions, vitesses, accélérations et forces extérieures de chaque intervalle. Une deuxième intégration indépendante jusqu’à la première différence conserve les premiers nombres qui divergent et les appels mathématiques correspondants. L’essai `basic-4/direct` illustre cette [précaution de lecture](mujoco/mesures.md#comparer-un-bilan-du-navigateur-au-banc).

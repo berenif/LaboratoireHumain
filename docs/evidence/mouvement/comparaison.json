@@ -1,0 +1,4479 @@
+{
+  "series": "all",
+  "inputsSHA256": "169c77e25ab0879a2956326f40c73a31bfa554b9a924b6476c2ab0be4fb910dc",
+  "physics": {
+    "engine": "MuJoCo WASM",
+    "version": "3.17.0",
+    "hz": 800,
+    "timestep": 0.00125,
+    "gravity": [
+      0,
+      0,
+      -9.81
+    ],
+    "tolerance": 1e-14,
+    "iterations": 100,
+    "integrator": 0,
+    "solver": 2
+  },
+  "before": {
+    "revision": "b6e90c48191b03abb734cb2633b3008c4a7adde3",
+    "sourcesSHA256": "b42f644271ba6543f3d838240fe0d0fa9ae524638f9a46942b5efd4e7d790e86",
+    "records": {
+      "file": "avant.jsonl.gz",
+      "count": 560,
+      "sha256": "4f2b5933274535ead1dcb4d16c40a065f20534377194fc7802966b7083ef740d"
+    },
+    "observerPairs": 560,
+    "adaptiveRecovery": false
+  },
+  "after": {
+    "revision": "b616c34af73be313c9e2ff414af367633675ded7",
+    "sourcesSHA256": "b949e5299be09f2c25eea6f2df8e5239a4d5d466a1da2ccf385fca47cca4096f",
+    "records": {
+      "file": "apres.jsonl.gz",
+      "count": 560,
+      "sha256": "9ada2a369f598011748b4d2ae6b8717b944f2e2f9b7dc5abc2a28586bac5e3b5"
+    },
+    "observerPairs": 560,
+    "adaptiveRecovery": true
+  },
+  "direct": {
+    "before": {
+      "trials": 280,
+      "passed": 198,
+      "falls": 78,
+      "requestedTicks": 850318,
+      "appliedTicks": 850318,
+      "missingTicks": 0,
+      "mismatchTicks": 0,
+      "maxErrorN": 0
+    },
+    "after": {
+      "trials": 280,
+      "passed": 261,
+      "falls": 19,
+      "requestedTicks": 850318,
+      "appliedTicks": 850318,
+      "missingTicks": 0,
+      "mismatchTicks": 0,
+      "maxErrorN": 0
+    },
+    "differentTrajectories": 77,
+    "gained": [
+      "basic/8",
+      "basic/9",
+      "basic/10",
+      "basic/11",
+      "basic/12",
+      "turns/2",
+      "turns/4",
+      "turns/8",
+      "turns/9",
+      "turns/12",
+      "turns/14",
+      "turns/17",
+      "turns/18",
+      "turns/19",
+      "turns/22",
+      "turns/23",
+      "turns/29",
+      "turns/35",
+      "turns/38",
+      "mirrors/2",
+      "mirrors/3",
+      "mirrors/4",
+      "mirrors/5",
+      "mirrors/7",
+      "mirrors/10",
+      "mirrors/11",
+      "mirrors/16",
+      "mirrors/17",
+      "mirrors/20",
+      "mirrors/21",
+      "mirrors/23",
+      "mirrors/24",
+      "mirrors/25",
+      "mirrors/28",
+      "mirrors/29",
+      "mirrors/30",
+      "mirrors/31",
+      "mirrors/32",
+      "mirrors/33",
+      "mirrors/34",
+      "mirrors/35",
+      "mirrors/37",
+      "mirrors/38",
+      "mirrors/39",
+      "mirrors/40",
+      "mirrors/41",
+      "mirrors/42",
+      "mirrors/43",
+      "mirrors/44",
+      "mirrors/45",
+      "mirrors/46",
+      "mirrors/50",
+      "mirrors/51",
+      "mirrors/56",
+      "mirrors/57",
+      "mirrors/64",
+      "mirrors/65",
+      "mirrors/66",
+      "mirrors/67",
+      "mirrors/68",
+      "mirrors/69",
+      "mirrors/70",
+      "mirrors/71"
+    ],
+    "lost": [],
+    "avoidedFalls": [
+      "basic/9",
+      "basic/10",
+      "basic/11",
+      "basic/12",
+      "turns/2",
+      "turns/4",
+      "turns/8",
+      "turns/9",
+      "turns/12",
+      "turns/14",
+      "turns/17",
+      "turns/18",
+      "turns/19",
+      "turns/22",
+      "turns/29",
+      "turns/35",
+      "turns/38",
+      "mirrors/2",
+      "mirrors/3",
+      "mirrors/4",
+      "mirrors/5",
+      "mirrors/10",
+      "mirrors/11",
+      "mirrors/16",
+      "mirrors/17",
+      "mirrors/20",
+      "mirrors/21",
+      "mirrors/23",
+      "mirrors/24",
+      "mirrors/25",
+      "mirrors/28",
+      "mirrors/29",
+      "mirrors/30",
+      "mirrors/31",
+      "mirrors/32",
+      "mirrors/33",
+      "mirrors/34",
+      "mirrors/35",
+      "mirrors/38",
+      "mirrors/39",
+      "mirrors/40",
+      "mirrors/41",
+      "mirrors/42",
+      "mirrors/43",
+      "mirrors/44",
+      "mirrors/45",
+      "mirrors/46",
+      "mirrors/50",
+      "mirrors/51",
+      "mirrors/56",
+      "mirrors/57",
+      "mirrors/64",
+      "mirrors/65",
+      "mirrors/66",
+      "mirrors/67",
+      "mirrors/68",
+      "mirrors/69",
+      "mirrors/70",
+      "mirrors/71"
+    ],
+    "newFalls": [],
+    "all": {
+      "trials": 280,
+      "peakSlipMm": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 41.591919864134034,
+        "meanAfter": 25.49254822300244,
+        "meanDelta": -16.099371641131622,
+        "medianDelta": 0,
+        "increased": 6,
+        "decreased": 69,
+        "largestIncrease": {
+          "id": "mirrors/54",
+          "before": 88.47815898173691,
+          "after": 141.77271223135494,
+          "delta": 53.29455324961803
+        },
+        "largestDecrease": {
+          "id": "turns/14",
+          "before": 279.65251615904356,
+          "after": 21.11117262550346,
+          "delta": -258.5413435335401
+        }
+      },
+      "loadedSlipMm": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 234.75697140224725,
+        "meanAfter": 149.3731252065783,
+        "meanDelta": -85.383846195669,
+        "medianDelta": 0,
+        "increased": 7,
+        "decreased": 70,
+        "largestIncrease": {
+          "id": "mirrors/55",
+          "before": 636.000063826511,
+          "after": 939.3096809190388,
+          "delta": 303.3096170925278
+        },
+        "largestDecrease": {
+          "id": "turns/14",
+          "before": 1113.9075515597146,
+          "after": 165.5011233357605,
+          "delta": -948.4064282239542
+        }
+      },
+      "saturationFraction": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 0.24524505972756933,
+        "meanAfter": 0.22457540432650802,
+        "meanDelta": -0.020669655401061457,
+        "medianDelta": 0,
+        "increased": 12,
+        "decreased": 65,
+        "largestIncrease": {
+          "id": "mirrors/55",
+          "before": 0.31673916545835346,
+          "after": 0.4022877396487836,
+          "delta": 0.08554857419043016
+        },
+        "largestDecrease": {
+          "id": "turns/14",
+          "before": 0.5069875776397516,
+          "after": 0.18881987577639753,
+          "delta": -0.318167701863354
+        }
+      },
+      "minMarginRad": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": -0.04247447242470904,
+        "meanAfter": -0.025097914665906773,
+        "meanDelta": 0.017376557758802254,
+        "medianDelta": 0,
+        "increased": 67,
+        "decreased": 7,
+        "largestIncrease": {
+          "id": "mirrors/45",
+          "before": -0.24427157317511372,
+          "after": -0.03449807708576745,
+          "delta": 0.20977349608934626
+        },
+        "largestDecrease": {
+          "id": "mirrors/54",
+          "before": -0.08678973325150752,
+          "after": -0.21492891244478463,
+          "delta": -0.1281391791932771
+        }
+      },
+      "limitTicks": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 1685.9285714285713,
+        "meanAfter": 850.4964285714286,
+        "meanDelta": -835.4321428571428,
+        "medianDelta": 0,
+        "increased": 9,
+        "decreased": 68,
+        "largestIncrease": {
+          "id": "mirrors/62",
+          "before": 4318,
+          "after": 5598,
+          "delta": 1280
+        },
+        "largestDecrease": {
+          "id": "turns/14",
+          "before": 5235,
+          "after": 186,
+          "delta": -5049
+        }
+      },
+      "armLegCorrelation": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 0.18671231040637756,
+        "meanAfter": 0.17931365830764,
+        "meanDelta": -0.007398652098737677,
+        "medianDelta": 0,
+        "increased": 34,
+        "decreased": 43,
+        "largestIncrease": {
+          "id": "turns/32",
+          "before": -0.7291636522200655,
+          "after": 0.2905512782711948,
+          "delta": 1.0197149304912603
+        },
+        "largestDecrease": {
+          "id": "basic/9",
+          "before": 0.8454299632337218,
+          "after": -0.5200421971681939,
+          "delta": -1.3654721604019158
+        }
+      },
+      "rmsJerkRadS3": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 16092.61225975687,
+        "meanAfter": 14560.115550051598,
+        "meanDelta": -1532.4967097052688,
+        "medianDelta": 0,
+        "increased": 18,
+        "decreased": 59,
+        "largestIncrease": {
+          "id": "mirrors/22",
+          "before": 21418.22111351578,
+          "after": 51289.57214684122,
+          "delta": 29871.35103332544
+        },
+        "largestDecrease": {
+          "id": "turns/2",
+          "before": 49298.91860291033,
+          "after": 14384.814574469217,
+          "delta": -34914.104028441114
+        }
+      },
+      "quietAfterS": {
+        "availableBefore": 202,
+        "availableAfter": 261,
+        "pairs": 202,
+        "meanBefore": 1.2109529702970299,
+        "meanAfter": 1.2107673267326735,
+        "meanDelta": -0.000185643564356435,
+        "medianDelta": 0,
+        "increased": 6,
+        "decreased": 5,
+        "largestIncrease": {
+          "id": "mirrors/9",
+          "before": 1.04125,
+          "after": 1.3975,
+          "delta": 0.35624999999999996
+        },
+        "largestDecrease": {
+          "id": "mirrors/60",
+          "before": 1.93875,
+          "after": 1.16875,
+          "delta": -0.77
+        }
+      },
+      "stableSupportS": {
+        "availableBefore": 70,
+        "availableAfter": 117,
+        "pairs": 70,
+        "meanBefore": 0.6477321428571428,
+        "meanAfter": 0.7327321428571428,
+        "meanDelta": 0.085,
+        "medianDelta": 0,
+        "increased": 17,
+        "decreased": 6,
+        "largestIncrease": {
+          "id": "basic/9",
+          "tick": 84,
+          "before": 0.1075,
+          "after": 2.60125,
+          "delta": 2.49375
+        },
+        "largestDecrease": {
+          "id": "basic/8",
+          "tick": 84,
+          "before": 2.0475,
+          "after": 0.97875,
+          "delta": -1.0687499999999999
+        }
+      }
+    },
+    "bothPassed": {
+      "trials": 198,
+      "peakSlipMm": {
+        "availableBefore": 198,
+        "availableAfter": 198,
+        "pairs": 198,
+        "meanBefore": 15.090590743795053,
+        "meanAfter": 14.846429308585595,
+        "meanDelta": -0.24416143520946018,
+        "medianDelta": 0,
+        "increased": 1,
+        "decreased": 4,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 24.109818902810332,
+          "after": 27.836878456539537,
+          "delta": 3.7270595537292053
+        },
+        "largestDecrease": {
+          "id": "mirrors/6",
+          "before": 46.86096676860667,
+          "after": 19.631852487298996,
+          "delta": -27.229114281307677
+        }
+      },
+      "loadedSlipMm": {
+        "availableBefore": 198,
+        "availableAfter": 198,
+        "pairs": 198,
+        "meanBefore": 103.32387646802898,
+        "meanAfter": 102.77468215126964,
+        "meanDelta": -0.5491943167593095,
+        "medianDelta": 0,
+        "increased": 1,
+        "decreased": 6,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 87.07390027157228,
+          "after": 88.20898810138613,
+          "delta": 1.1350878298138412
+        },
+        "largestDecrease": {
+          "id": "mirrors/6",
+          "before": 135.61563234102528,
+          "after": 101.15120568382123,
+          "delta": -34.464426657204044
+        }
+      },
+      "saturationFraction": {
+        "availableBefore": 198,
+        "availableAfter": 198,
+        "pairs": 198,
+        "meanBefore": 0.20906875774388348,
+        "meanAfter": 0.20835668502303317,
+        "meanDelta": -0.0007120727208503113,
+        "medianDelta": 0,
+        "increased": 1,
+        "decreased": 6,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 0.2079225352112676,
+          "after": 0.22816901408450704,
+          "delta": 0.020246478873239437
+        },
+        "largestDecrease": {
+          "id": "mirrors/8",
+          "before": 0.26475304682488776,
+          "after": 0.20525978191148173,
+          "delta": -0.059493264913406035
+        }
+      },
+      "minMarginRad": {
+        "availableBefore": 198,
+        "availableAfter": 198,
+        "pairs": 198,
+        "meanBefore": -0.015972365494742274,
+        "meanAfter": -0.01582173725406517,
+        "meanDelta": 0.0001506282406771032,
+        "medianDelta": 0,
+        "increased": 4,
+        "decreased": 1,
+        "largestIncrease": {
+          "id": "mirrors/9",
+          "before": -0.029510121653522348,
+          "after": -0.018576706421724487,
+          "delta": 0.01093341523179786
+        },
+        "largestDecrease": {
+          "id": "mirrors/1",
+          "before": -0.029160263075026532,
+          "after": -0.030943576693523905,
+          "delta": -0.001783313618497373
+        }
+      },
+      "limitTicks": {
+        "availableBefore": 198,
+        "availableAfter": 198,
+        "pairs": 198,
+        "meanBefore": 543.9090909090909,
+        "meanAfter": 543.2929292929293,
+        "meanDelta": -0.6161616161616161,
+        "medianDelta": 0,
+        "increased": 4,
+        "decreased": 3,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 528,
+          "after": 635,
+          "delta": 107
+        },
+        "largestDecrease": {
+          "id": "mirrors/8",
+          "before": 1091,
+          "after": 713,
+          "delta": -378
+        }
+      },
+      "armLegCorrelation": {
+        "availableBefore": 198,
+        "availableAfter": 198,
+        "pairs": 198,
+        "meanBefore": 0.14977565597264375,
+        "meanAfter": 0.14759816067459658,
+        "meanDelta": -0.0021774952980471744,
+        "medianDelta": 0,
+        "increased": 3,
+        "decreased": 4,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": -0.5754549002003576,
+          "after": -0.5412513125824538,
+          "delta": 0.03420358761790376
+        },
+        "largestDecrease": {
+          "id": "mirrors/8",
+          "before": 0.6707631907929006,
+          "after": 0.39490929649918144,
+          "delta": -0.27585389429371915
+        }
+      },
+      "rmsJerkRadS3": {
+        "availableBefore": 198,
+        "availableAfter": 198,
+        "pairs": 198,
+        "meanBefore": 12854.91085290775,
+        "meanAfter": 12704.917707304223,
+        "meanDelta": -149.99314560352985,
+        "medianDelta": 0,
+        "increased": 2,
+        "decreased": 5,
+        "largestIncrease": {
+          "id": "mirrors/61",
+          "before": 16612.751713120837,
+          "after": 17331.40235199151,
+          "delta": 718.650638870673
+        },
+        "largestDecrease": {
+          "id": "mirrors/53",
+          "before": 24050.942119744173,
+          "after": 16507.32689708896,
+          "delta": -7543.615222655215
+        }
+      },
+      "quietAfterS": {
+        "availableBefore": 198,
+        "availableAfter": 198,
+        "pairs": 198,
+        "meanBefore": 1.2115845959595961,
+        "meanAfter": 1.2110164141414144,
+        "meanDelta": -0.0005681818181818184,
+        "medianDelta": 0,
+        "increased": 4,
+        "decreased": 3,
+        "largestIncrease": {
+          "id": "mirrors/9",
+          "before": 1.04125,
+          "after": 1.3975,
+          "delta": 0.35624999999999996
+        },
+        "largestDecrease": {
+          "id": "mirrors/60",
+          "before": 1.93875,
+          "after": 1.16875,
+          "delta": -0.77
+        }
+      },
+      "stableSupportS": {
+        "availableBefore": 54,
+        "availableAfter": 54,
+        "pairs": 54,
+        "meanBefore": 0.7597222222222221,
+        "meanAfter": 0.740810185185185,
+        "meanDelta": -0.01891203703703704,
+        "medianDelta": 0,
+        "increased": 3,
+        "decreased": 4,
+        "largestIncrease": {
+          "id": "mirrors/61",
+          "tick": 1024,
+          "before": 0.69125,
+          "after": 1.105,
+          "delta": 0.41374999999999995
+        },
+        "largestDecrease": {
+          "id": "mirrors/9",
+          "tick": 636,
+          "before": 1.47875,
+          "after": 0.5275,
+          "delta": -0.95125
+        }
+      }
+    },
+    "changedBothPassed": {
+      "trials": 7,
+      "peakSlipMm": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 28.106762451135015,
+        "meanAfter": 21.20048185521029,
+        "meanDelta": -6.9062805959247315,
+        "medianDelta": -2.6320572754648204,
+        "increased": 1,
+        "decreased": 4,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 24.109818902810332,
+          "after": 27.836878456539537,
+          "delta": 3.7270595537292053
+        },
+        "largestDecrease": {
+          "id": "mirrors/6",
+          "before": 46.86096676860667,
+          "after": 19.631852487298996,
+          "delta": -27.229114281307677
+        }
+      },
+      "loadedSlipMm": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 143.59148347002318,
+        "meanAfter": 128.05712993883125,
+        "meanDelta": -15.534353531191899,
+        "medianDelta": -21.098022540199906,
+        "increased": 1,
+        "decreased": 6,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 87.07390027157228,
+          "after": 88.20898810138613,
+          "delta": 1.1350878298138412
+        },
+        "largestDecrease": {
+          "id": "mirrors/6",
+          "before": 135.61563234102528,
+          "after": 101.15120568382123,
+          "delta": -34.464426657204044
+        }
+      },
+      "saturationFraction": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 0.23906442967449987,
+        "meanAfter": 0.21892294414187674,
+        "meanDelta": -0.020141485532623092,
+        "medianDelta": -0.020501886173527967,
+        "increased": 1,
+        "decreased": 6,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 0.2079225352112676,
+          "after": 0.22816901408450704,
+          "delta": 0.020246478873239437
+        },
+        "largestDecrease": {
+          "id": "mirrors/8",
+          "before": 0.26475304682488776,
+          "after": 0.20525978191148173,
+          "delta": -0.059493264913406035
+        }
+      },
+      "minMarginRad": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": -0.032576183054066774,
+        "meanAfter": -0.028315555674914422,
+        "meanDelta": 0.004260627379152347,
+        "medianDelta": 0.006162624285252827,
+        "increased": 4,
+        "decreased": 1,
+        "largestIncrease": {
+          "id": "mirrors/9",
+          "before": -0.029510121653522348,
+          "after": -0.018576706421724487,
+          "delta": 0.01093341523179786
+        },
+        "largestDecrease": {
+          "id": "mirrors/1",
+          "before": -0.029160263075026532,
+          "after": -0.030943576693523905,
+          "delta": -0.001783313618497373
+        }
+      },
+      "limitTicks": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 743.8571428571429,
+        "meanAfter": 726.4285714285714,
+        "meanDelta": -17.428571428571427,
+        "medianDelta": 13,
+        "increased": 4,
+        "decreased": 3,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 528,
+          "after": 635,
+          "delta": 107
+        },
+        "largestDecrease": {
+          "id": "mirrors/8",
+          "before": 1091,
+          "after": 713,
+          "delta": -378
+        }
+      },
+      "armLegCorrelation": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 0.39654999868849733,
+        "meanAfter": 0.33495798882944866,
+        "meanDelta": -0.061592009859048655,
+        "medianDelta": -0.03096204797091945,
+        "increased": 3,
+        "decreased": 4,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": -0.5754549002003576,
+          "after": -0.5412513125824538,
+          "delta": 0.03420358761790376
+        },
+        "largestDecrease": {
+          "id": "mirrors/8",
+          "before": 0.6707631907929006,
+          "after": 0.39490929649918144,
+          "delta": -0.27585389429371915
+        }
+      },
+      "rmsJerkRadS3": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 18038.30431130322,
+        "meanAfter": 13795.641049946234,
+        "meanDelta": -4242.663261356987,
+        "medianDelta": -5752.206199895905,
+        "increased": 2,
+        "decreased": 5,
+        "largestIncrease": {
+          "id": "mirrors/61",
+          "before": 16612.751713120837,
+          "after": 17331.40235199151,
+          "delta": 718.650638870673
+        },
+        "largestDecrease": {
+          "id": "mirrors/53",
+          "before": 24050.942119744173,
+          "after": 16507.32689708896,
+          "delta": -7543.615222655215
+        }
+      },
+      "quietAfterS": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 1.295,
+        "meanAfter": 1.2789285714285714,
+        "meanDelta": -0.016071428571428577,
+        "medianDelta": 0.00374999999999992,
+        "increased": 4,
+        "decreased": 3,
+        "largestIncrease": {
+          "id": "mirrors/9",
+          "before": 1.04125,
+          "after": 1.3975,
+          "delta": 0.35624999999999996
+        },
+        "largestDecrease": {
+          "id": "mirrors/60",
+          "before": 1.93875,
+          "after": 1.16875,
+          "delta": -0.77
+        }
+      },
+      "stableSupportS": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 0.7044642857142858,
+        "meanAfter": 0.5585714285714286,
+        "meanDelta": -0.14589285714285719,
+        "medianDelta": -0.10750000000000004,
+        "increased": 3,
+        "decreased": 4,
+        "largestIncrease": {
+          "id": "mirrors/61",
+          "tick": 1024,
+          "before": 0.69125,
+          "after": 1.105,
+          "delta": 0.41374999999999995
+        },
+        "largestDecrease": {
+          "id": "mirrors/9",
+          "tick": 636,
+          "before": 1.47875,
+          "after": 0.5275,
+          "delta": -0.95125
+        }
+      }
+    }
+  },
+  "assisted": {
+    "before": {
+      "trials": 280,
+      "passed": 280,
+      "falls": 0,
+      "requestedTicks": 850318,
+      "appliedTicks": 699968,
+      "missingTicks": 150350,
+      "mismatchTicks": 175995,
+      "maxErrorN": 45.000000000000014
+    },
+    "after": {
+      "trials": 280,
+      "passed": 280,
+      "falls": 0,
+      "requestedTicks": 850318,
+      "appliedTicks": 699968,
+      "missingTicks": 150350,
+      "mismatchTicks": 175995,
+      "maxErrorN": 45.000000000000014
+    },
+    "differentTrajectories": 0,
+    "gained": [],
+    "lost": [],
+    "avoidedFalls": [],
+    "newFalls": [],
+    "all": {
+      "trials": 280,
+      "peakSlipMm": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 16.208744348600266,
+        "meanAfter": 16.208744348600266,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "loadedSlipMm": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 101.53874020043239,
+        "meanAfter": 101.53874020043239,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "saturationFraction": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 0.1942980805316023,
+        "meanAfter": 0.1942980805316023,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "minMarginRad": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": -0.01861036234153541,
+        "meanAfter": -0.01861036234153541,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "limitTicks": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 471.89285714285717,
+        "meanAfter": 471.89285714285717,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "armLegCorrelation": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 0.2676284221512659,
+        "meanAfter": 0.2676284221512659,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "rmsJerkRadS3": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 12888.338727268807,
+        "meanAfter": 12888.338727268807,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "quietAfterS": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 1.234767857142857,
+        "meanAfter": 1.234767857142857,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "stableSupportS": {
+        "availableBefore": 124,
+        "availableAfter": 124,
+        "pairs": 124,
+        "meanBefore": 0.31264112903225805,
+        "meanAfter": 0.31264112903225805,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      }
+    },
+    "bothPassed": {
+      "trials": 280,
+      "peakSlipMm": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 16.208744348600266,
+        "meanAfter": 16.208744348600266,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "loadedSlipMm": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 101.53874020043239,
+        "meanAfter": 101.53874020043239,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "saturationFraction": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 0.1942980805316023,
+        "meanAfter": 0.1942980805316023,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "minMarginRad": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": -0.01861036234153541,
+        "meanAfter": -0.01861036234153541,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "limitTicks": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 471.89285714285717,
+        "meanAfter": 471.89285714285717,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "armLegCorrelation": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 0.2676284221512659,
+        "meanAfter": 0.2676284221512659,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "rmsJerkRadS3": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 12888.338727268807,
+        "meanAfter": 12888.338727268807,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "quietAfterS": {
+        "availableBefore": 280,
+        "availableAfter": 280,
+        "pairs": 280,
+        "meanBefore": 1.234767857142857,
+        "meanAfter": 1.234767857142857,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "stableSupportS": {
+        "availableBefore": 124,
+        "availableAfter": 124,
+        "pairs": 124,
+        "meanBefore": 0.31264112903225805,
+        "meanAfter": 0.31264112903225805,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      }
+    },
+    "changedBothPassed": {
+      "trials": 0,
+      "peakSlipMm": {
+        "availableBefore": 0,
+        "availableAfter": 0,
+        "pairs": 0,
+        "meanBefore": null,
+        "meanAfter": null,
+        "meanDelta": null,
+        "medianDelta": null,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "loadedSlipMm": {
+        "availableBefore": 0,
+        "availableAfter": 0,
+        "pairs": 0,
+        "meanBefore": null,
+        "meanAfter": null,
+        "meanDelta": null,
+        "medianDelta": null,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "saturationFraction": {
+        "availableBefore": 0,
+        "availableAfter": 0,
+        "pairs": 0,
+        "meanBefore": null,
+        "meanAfter": null,
+        "meanDelta": null,
+        "medianDelta": null,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "minMarginRad": {
+        "availableBefore": 0,
+        "availableAfter": 0,
+        "pairs": 0,
+        "meanBefore": null,
+        "meanAfter": null,
+        "meanDelta": null,
+        "medianDelta": null,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "limitTicks": {
+        "availableBefore": 0,
+        "availableAfter": 0,
+        "pairs": 0,
+        "meanBefore": null,
+        "meanAfter": null,
+        "meanDelta": null,
+        "medianDelta": null,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "armLegCorrelation": {
+        "availableBefore": 0,
+        "availableAfter": 0,
+        "pairs": 0,
+        "meanBefore": null,
+        "meanAfter": null,
+        "meanDelta": null,
+        "medianDelta": null,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "rmsJerkRadS3": {
+        "availableBefore": 0,
+        "availableAfter": 0,
+        "pairs": 0,
+        "meanBefore": null,
+        "meanAfter": null,
+        "meanDelta": null,
+        "medianDelta": null,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "quietAfterS": {
+        "availableBefore": 0,
+        "availableAfter": 0,
+        "pairs": 0,
+        "meanBefore": null,
+        "meanAfter": null,
+        "meanDelta": null,
+        "medianDelta": null,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      },
+      "stableSupportS": {
+        "availableBefore": 0,
+        "availableAfter": 0,
+        "pairs": 0,
+        "meanBefore": null,
+        "meanAfter": null,
+        "meanDelta": null,
+        "medianDelta": null,
+        "increased": 0,
+        "decreased": 0,
+        "largestIncrease": null,
+        "largestDecrease": null
+      }
+    }
+  },
+  "byForce": {
+    "35": {
+      "before": {
+        "trials": 34,
+        "passed": 17,
+        "falls": 14,
+        "requestedTicks": 106208,
+        "appliedTicks": 106208,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 34,
+        "passed": 31,
+        "falls": 3,
+        "requestedTicks": 106208,
+        "appliedTicks": 106208,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 20,
+      "gained": [
+        "turns/22",
+        "turns/23",
+        "turns/29",
+        "mirrors/7",
+        "mirrors/16",
+        "mirrors/17",
+        "mirrors/23",
+        "mirrors/32",
+        "mirrors/33",
+        "mirrors/37",
+        "mirrors/42",
+        "mirrors/43",
+        "mirrors/68",
+        "mirrors/69"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "turns/22",
+        "turns/29",
+        "mirrors/16",
+        "mirrors/17",
+        "mirrors/23",
+        "mirrors/32",
+        "mirrors/33",
+        "mirrors/42",
+        "mirrors/43",
+        "mirrors/68",
+        "mirrors/69"
+      ],
+      "newFalls": []
+    },
+    "40": {
+      "before": {
+        "trials": 24,
+        "passed": 8,
+        "falls": 16,
+        "requestedTicks": 75962,
+        "appliedTicks": 75962,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 24,
+        "passed": 22,
+        "falls": 2,
+        "requestedTicks": 75962,
+        "appliedTicks": 75962,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 18,
+      "gained": [
+        "mirrors/2",
+        "mirrors/3",
+        "mirrors/28",
+        "mirrors/29",
+        "mirrors/34",
+        "mirrors/35",
+        "mirrors/38",
+        "mirrors/39",
+        "mirrors/44",
+        "mirrors/45",
+        "mirrors/64",
+        "mirrors/65",
+        "mirrors/70",
+        "mirrors/71"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "mirrors/2",
+        "mirrors/3",
+        "mirrors/28",
+        "mirrors/29",
+        "mirrors/34",
+        "mirrors/35",
+        "mirrors/38",
+        "mirrors/39",
+        "mirrors/44",
+        "mirrors/45",
+        "mirrors/64",
+        "mirrors/65",
+        "mirrors/70",
+        "mirrors/71"
+      ],
+      "newFalls": []
+    },
+    "45": {
+      "before": {
+        "trials": 66,
+        "passed": 29,
+        "falls": 36,
+        "requestedTicks": 208788,
+        "appliedTicks": 208788,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 66,
+        "passed": 64,
+        "falls": 2,
+        "requestedTicks": 208788,
+        "appliedTicks": 208788,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 39,
+      "gained": [
+        "basic/8",
+        "basic/9",
+        "basic/10",
+        "basic/11",
+        "basic/12",
+        "turns/2",
+        "turns/4",
+        "turns/8",
+        "turns/9",
+        "turns/12",
+        "turns/14",
+        "turns/17",
+        "turns/18",
+        "turns/19",
+        "turns/35",
+        "turns/38",
+        "mirrors/4",
+        "mirrors/5",
+        "mirrors/10",
+        "mirrors/11",
+        "mirrors/20",
+        "mirrors/21",
+        "mirrors/24",
+        "mirrors/25",
+        "mirrors/30",
+        "mirrors/31",
+        "mirrors/40",
+        "mirrors/41",
+        "mirrors/46",
+        "mirrors/50",
+        "mirrors/51",
+        "mirrors/56",
+        "mirrors/57",
+        "mirrors/66",
+        "mirrors/67"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "basic/9",
+        "basic/10",
+        "basic/11",
+        "basic/12",
+        "turns/2",
+        "turns/4",
+        "turns/8",
+        "turns/9",
+        "turns/12",
+        "turns/14",
+        "turns/17",
+        "turns/18",
+        "turns/19",
+        "turns/35",
+        "turns/38",
+        "mirrors/4",
+        "mirrors/5",
+        "mirrors/10",
+        "mirrors/11",
+        "mirrors/20",
+        "mirrors/21",
+        "mirrors/24",
+        "mirrors/25",
+        "mirrors/30",
+        "mirrors/31",
+        "mirrors/40",
+        "mirrors/41",
+        "mirrors/46",
+        "mirrors/50",
+        "mirrors/51",
+        "mirrors/56",
+        "mirrors/57",
+        "mirrors/66",
+        "mirrors/67"
+      ],
+      "newFalls": []
+    }
+  },
+  "byPhase": {
+    "early": {
+      "before": {
+        "trials": 52,
+        "passed": 14,
+        "falls": 34,
+        "requestedTicks": 159055,
+        "appliedTicks": 159055,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 52,
+        "passed": 48,
+        "falls": 4,
+        "requestedTicks": 159055,
+        "appliedTicks": 159055,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 41,
+      "gained": [
+        "basic/8",
+        "basic/9",
+        "basic/10",
+        "basic/11",
+        "basic/12",
+        "turns/22",
+        "turns/23",
+        "turns/38",
+        "mirrors/4",
+        "mirrors/5",
+        "mirrors/7",
+        "mirrors/20",
+        "mirrors/23",
+        "mirrors/24",
+        "mirrors/25",
+        "mirrors/28",
+        "mirrors/29",
+        "mirrors/32",
+        "mirrors/37",
+        "mirrors/38",
+        "mirrors/41",
+        "mirrors/42",
+        "mirrors/43",
+        "mirrors/44",
+        "mirrors/50",
+        "mirrors/51",
+        "mirrors/56",
+        "mirrors/57",
+        "mirrors/64",
+        "mirrors/65",
+        "mirrors/68",
+        "mirrors/69",
+        "mirrors/70",
+        "mirrors/71"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "basic/9",
+        "basic/10",
+        "basic/11",
+        "basic/12",
+        "turns/22",
+        "turns/38",
+        "mirrors/4",
+        "mirrors/5",
+        "mirrors/20",
+        "mirrors/23",
+        "mirrors/24",
+        "mirrors/25",
+        "mirrors/28",
+        "mirrors/29",
+        "mirrors/32",
+        "mirrors/38",
+        "mirrors/41",
+        "mirrors/42",
+        "mirrors/43",
+        "mirrors/44",
+        "mirrors/50",
+        "mirrors/51",
+        "mirrors/56",
+        "mirrors/57",
+        "mirrors/64",
+        "mirrors/65",
+        "mirrors/68",
+        "mirrors/69",
+        "mirrors/70",
+        "mirrors/71"
+      ],
+      "newFalls": []
+    },
+    "double": {
+      "before": {
+        "trials": 41,
+        "passed": 22,
+        "falls": 19,
+        "requestedTicks": 128476,
+        "appliedTicks": 128476,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 41,
+        "passed": 40,
+        "falls": 1,
+        "requestedTicks": 128476,
+        "appliedTicks": 128476,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 23,
+      "gained": [
+        "turns/2",
+        "turns/4",
+        "turns/8",
+        "turns/9",
+        "turns/12",
+        "turns/14",
+        "turns/35",
+        "mirrors/2",
+        "mirrors/3",
+        "mirrors/16",
+        "mirrors/17",
+        "mirrors/21",
+        "mirrors/33",
+        "mirrors/34",
+        "mirrors/40",
+        "mirrors/46",
+        "mirrors/66",
+        "mirrors/67"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "turns/2",
+        "turns/4",
+        "turns/8",
+        "turns/9",
+        "turns/12",
+        "turns/14",
+        "turns/35",
+        "mirrors/2",
+        "mirrors/3",
+        "mirrors/16",
+        "mirrors/17",
+        "mirrors/21",
+        "mirrors/33",
+        "mirrors/34",
+        "mirrors/40",
+        "mirrors/46",
+        "mirrors/66",
+        "mirrors/67"
+      ],
+      "newFalls": []
+    },
+    "late": {
+      "before": {
+        "trials": 17,
+        "passed": 8,
+        "falls": 9,
+        "requestedTicks": 61446,
+        "appliedTicks": 61446,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 17,
+        "passed": 15,
+        "falls": 2,
+        "requestedTicks": 61446,
+        "appliedTicks": 61446,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 9,
+      "gained": [
+        "turns/17",
+        "turns/18",
+        "turns/19",
+        "mirrors/31",
+        "mirrors/35",
+        "mirrors/39",
+        "mirrors/45"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "turns/17",
+        "turns/18",
+        "turns/19",
+        "mirrors/31",
+        "mirrors/35",
+        "mirrors/39",
+        "mirrors/45"
+      ],
+      "newFalls": []
+    },
+    "unplanned": {
+      "before": {
+        "trials": 14,
+        "passed": 10,
+        "falls": 4,
+        "requestedTicks": 41981,
+        "appliedTicks": 41981,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 14,
+        "passed": 14,
+        "falls": 0,
+        "requestedTicks": 41981,
+        "appliedTicks": 41981,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 4,
+      "gained": [
+        "turns/29",
+        "mirrors/10",
+        "mirrors/11",
+        "mirrors/30"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "turns/29",
+        "mirrors/10",
+        "mirrors/11",
+        "mirrors/30"
+      ],
+      "newFalls": []
+    }
+  },
+  "bySupport": {
+    "right": {
+      "before": {
+        "trials": 44,
+        "passed": 16,
+        "falls": 26,
+        "requestedTicks": 138358,
+        "appliedTicks": 138358,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 44,
+        "passed": 40,
+        "falls": 4,
+        "requestedTicks": 138358,
+        "appliedTicks": 138358,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 30,
+      "gained": [
+        "basic/8",
+        "basic/9",
+        "basic/10",
+        "basic/11",
+        "basic/12",
+        "turns/17",
+        "turns/18",
+        "turns/19",
+        "turns/22",
+        "turns/23",
+        "mirrors/4",
+        "mirrors/10",
+        "mirrors/20",
+        "mirrors/25",
+        "mirrors/28",
+        "mirrors/30",
+        "mirrors/35",
+        "mirrors/41",
+        "mirrors/42",
+        "mirrors/50",
+        "mirrors/56",
+        "mirrors/64",
+        "mirrors/69",
+        "mirrors/71"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "basic/9",
+        "basic/10",
+        "basic/11",
+        "basic/12",
+        "turns/17",
+        "turns/18",
+        "turns/19",
+        "turns/22",
+        "mirrors/4",
+        "mirrors/10",
+        "mirrors/20",
+        "mirrors/25",
+        "mirrors/28",
+        "mirrors/30",
+        "mirrors/35",
+        "mirrors/41",
+        "mirrors/42",
+        "mirrors/50",
+        "mirrors/56",
+        "mirrors/64",
+        "mirrors/69",
+        "mirrors/71"
+      ],
+      "newFalls": []
+    },
+    "double": {
+      "before": {
+        "trials": 42,
+        "passed": 23,
+        "falls": 19,
+        "requestedTicks": 132207,
+        "appliedTicks": 132207,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 42,
+        "passed": 41,
+        "falls": 1,
+        "requestedTicks": 132207,
+        "appliedTicks": 132207,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 23,
+      "gained": [
+        "turns/2",
+        "turns/4",
+        "turns/8",
+        "turns/9",
+        "turns/12",
+        "turns/14",
+        "turns/35",
+        "mirrors/2",
+        "mirrors/3",
+        "mirrors/16",
+        "mirrors/17",
+        "mirrors/21",
+        "mirrors/33",
+        "mirrors/34",
+        "mirrors/40",
+        "mirrors/46",
+        "mirrors/66",
+        "mirrors/67"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "turns/2",
+        "turns/4",
+        "turns/8",
+        "turns/9",
+        "turns/12",
+        "turns/14",
+        "turns/35",
+        "mirrors/2",
+        "mirrors/3",
+        "mirrors/16",
+        "mirrors/17",
+        "mirrors/21",
+        "mirrors/33",
+        "mirrors/34",
+        "mirrors/40",
+        "mirrors/46",
+        "mirrors/66",
+        "mirrors/67"
+      ],
+      "newFalls": []
+    },
+    "left": {
+      "before": {
+        "trials": 38,
+        "passed": 15,
+        "falls": 21,
+        "requestedTicks": 120393,
+        "appliedTicks": 120393,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 38,
+        "passed": 36,
+        "falls": 2,
+        "requestedTicks": 120393,
+        "appliedTicks": 120393,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 24,
+      "gained": [
+        "turns/29",
+        "turns/38",
+        "mirrors/5",
+        "mirrors/7",
+        "mirrors/11",
+        "mirrors/23",
+        "mirrors/24",
+        "mirrors/29",
+        "mirrors/31",
+        "mirrors/32",
+        "mirrors/37",
+        "mirrors/38",
+        "mirrors/39",
+        "mirrors/43",
+        "mirrors/44",
+        "mirrors/45",
+        "mirrors/51",
+        "mirrors/57",
+        "mirrors/65",
+        "mirrors/68",
+        "mirrors/70"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "turns/29",
+        "turns/38",
+        "mirrors/5",
+        "mirrors/11",
+        "mirrors/23",
+        "mirrors/24",
+        "mirrors/29",
+        "mirrors/31",
+        "mirrors/32",
+        "mirrors/38",
+        "mirrors/39",
+        "mirrors/43",
+        "mirrors/44",
+        "mirrors/45",
+        "mirrors/51",
+        "mirrors/57",
+        "mirrors/65",
+        "mirrors/68",
+        "mirrors/70"
+      ],
+      "newFalls": []
+    }
+  },
+  "byDirection": {
+    "10": {
+      "before": {
+        "trials": 1,
+        "passed": 1,
+        "falls": 0,
+        "requestedTicks": 3000,
+        "appliedTicks": 3000,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 1,
+        "passed": 1,
+        "falls": 0,
+        "requestedTicks": 3000,
+        "appliedTicks": 3000,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 0,
+      "gained": [],
+      "lost": [],
+      "avoidedFalls": [],
+      "newFalls": []
+    },
+    "11": {
+      "before": {
+        "trials": 3,
+        "passed": 3,
+        "falls": 0,
+        "requestedTicks": 9000,
+        "appliedTicks": 9000,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 3,
+        "passed": 3,
+        "falls": 0,
+        "requestedTicks": 9000,
+        "appliedTicks": 9000,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 0,
+      "gained": [],
+      "lost": [],
+      "avoidedFalls": [],
+      "newFalls": []
+    },
+    "25": {
+      "before": {
+        "trials": 6,
+        "passed": 6,
+        "falls": 0,
+        "requestedTicks": 18364,
+        "appliedTicks": 18364,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 6,
+        "passed": 6,
+        "falls": 0,
+        "requestedTicks": 18364,
+        "appliedTicks": 18364,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 0,
+      "gained": [],
+      "lost": [],
+      "avoidedFalls": [],
+      "newFalls": []
+    },
+    "30": {
+      "before": {
+        "trials": 3,
+        "passed": 3,
+        "falls": 0,
+        "requestedTicks": 9600,
+        "appliedTicks": 9600,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 3,
+        "passed": 3,
+        "falls": 0,
+        "requestedTicks": 9600,
+        "appliedTicks": 9600,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 0,
+      "gained": [],
+      "lost": [],
+      "avoidedFalls": [],
+      "newFalls": []
+    },
+    "40": {
+      "before": {
+        "trials": 6,
+        "passed": 5,
+        "falls": 1,
+        "requestedTicks": 17712,
+        "appliedTicks": 17712,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 6,
+        "passed": 6,
+        "falls": 0,
+        "requestedTicks": 17712,
+        "appliedTicks": 17712,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 3,
+      "gained": [
+        "mirrors/25"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "mirrors/25"
+      ],
+      "newFalls": []
+    },
+    "45": {
+      "before": {
+        "trials": 1,
+        "passed": 0,
+        "falls": 0,
+        "requestedTicks": 2400,
+        "appliedTicks": 2400,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 1,
+        "passed": 1,
+        "falls": 0,
+        "requestedTicks": 2400,
+        "appliedTicks": 2400,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 1,
+      "gained": [
+        "basic/8"
+      ],
+      "lost": [],
+      "avoidedFalls": [],
+      "newFalls": []
+    },
+    "55": {
+      "before": {
+        "trials": 6,
+        "passed": 2,
+        "falls": 4,
+        "requestedTicks": 18546,
+        "appliedTicks": 18546,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 6,
+        "passed": 5,
+        "falls": 1,
+        "requestedTicks": 18546,
+        "appliedTicks": 18546,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 4,
+      "gained": [
+        "mirrors/3",
+        "mirrors/38",
+        "mirrors/51"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "mirrors/3",
+        "mirrors/38",
+        "mirrors/51"
+      ],
+      "newFalls": []
+    },
+    "70": {
+      "before": {
+        "trials": 6,
+        "passed": 1,
+        "falls": 5,
+        "requestedTicks": 19380,
+        "appliedTicks": 19380,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 6,
+        "passed": 6,
+        "falls": 0,
+        "requestedTicks": 19380,
+        "appliedTicks": 19380,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 6,
+      "gained": [
+        "mirrors/5",
+        "mirrors/16",
+        "mirrors/29",
+        "mirrors/40",
+        "mirrors/64"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "mirrors/5",
+        "mirrors/16",
+        "mirrors/29",
+        "mirrors/40",
+        "mirrors/64"
+      ],
+      "newFalls": []
+    },
+    "90": {
+      "before": {
+        "trials": 13,
+        "passed": 3,
+        "falls": 9,
+        "requestedTicks": 40978,
+        "appliedTicks": 40978,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 13,
+        "passed": 12,
+        "falls": 1,
+        "requestedTicks": 40978,
+        "appliedTicks": 40978,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 10,
+      "gained": [
+        "basic/10",
+        "turns/2",
+        "turns/12",
+        "turns/17",
+        "turns/22",
+        "mirrors/7",
+        "mirrors/31",
+        "mirrors/42",
+        "mirrors/66"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "basic/10",
+        "turns/2",
+        "turns/12",
+        "turns/17",
+        "turns/22",
+        "mirrors/31",
+        "mirrors/42",
+        "mirrors/66"
+      ],
+      "newFalls": []
+    },
+    "120": {
+      "before": {
+        "trials": 6,
+        "passed": 1,
+        "falls": 5,
+        "requestedTicks": 21048,
+        "appliedTicks": 21048,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 6,
+        "passed": 6,
+        "falls": 0,
+        "requestedTicks": 21048,
+        "appliedTicks": 21048,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 6,
+      "gained": [
+        "mirrors/20",
+        "mirrors/33",
+        "mirrors/44",
+        "mirrors/57",
+        "mirrors/68"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "mirrors/20",
+        "mirrors/33",
+        "mirrors/44",
+        "mirrors/57",
+        "mirrors/68"
+      ],
+      "newFalls": []
+    },
+    "160": {
+      "before": {
+        "trials": 6,
+        "passed": 1,
+        "falls": 5,
+        "requestedTicks": 20269,
+        "appliedTicks": 20269,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 6,
+        "passed": 5,
+        "falls": 1,
+        "requestedTicks": 20269,
+        "appliedTicks": 20269,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 5,
+      "gained": [
+        "mirrors/11",
+        "mirrors/35",
+        "mirrors/46",
+        "mirrors/70"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "mirrors/11",
+        "mirrors/35",
+        "mirrors/46",
+        "mirrors/70"
+      ],
+      "newFalls": []
+    },
+    "180": {
+      "before": {
+        "trials": 10,
+        "passed": 1,
+        "falls": 9,
+        "requestedTicks": 30364,
+        "appliedTicks": 30364,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 10,
+        "passed": 9,
+        "falls": 1,
+        "requestedTicks": 30364,
+        "appliedTicks": 30364,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 9,
+      "gained": [
+        "basic/12",
+        "turns/4",
+        "turns/9",
+        "turns/14",
+        "turns/19",
+        "turns/29",
+        "turns/35",
+        "turns/38"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "basic/12",
+        "turns/4",
+        "turns/9",
+        "turns/14",
+        "turns/19",
+        "turns/29",
+        "turns/35",
+        "turns/38"
+      ],
+      "newFalls": []
+    },
+    "-45": {
+      "before": {
+        "trials": 1,
+        "passed": 0,
+        "falls": 1,
+        "requestedTicks": 2400,
+        "appliedTicks": 2400,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 1,
+        "passed": 1,
+        "falls": 0,
+        "requestedTicks": 2400,
+        "appliedTicks": 2400,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 1,
+      "gained": [
+        "basic/9"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "basic/9"
+      ],
+      "newFalls": []
+    },
+    "-90": {
+      "before": {
+        "trials": 13,
+        "passed": 5,
+        "falls": 7,
+        "requestedTicks": 40978,
+        "appliedTicks": 40978,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 13,
+        "passed": 12,
+        "falls": 1,
+        "requestedTicks": 40978,
+        "appliedTicks": 40978,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 9,
+      "gained": [
+        "basic/11",
+        "turns/8",
+        "turns/18",
+        "turns/23",
+        "mirrors/30",
+        "mirrors/43",
+        "mirrors/67"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "basic/11",
+        "turns/8",
+        "turns/18",
+        "mirrors/30",
+        "mirrors/43",
+        "mirrors/67"
+      ],
+      "newFalls": []
+    },
+    "-25": {
+      "before": {
+        "trials": 6,
+        "passed": 6,
+        "falls": 0,
+        "requestedTicks": 18364,
+        "appliedTicks": 18364,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 6,
+        "passed": 6,
+        "falls": 0,
+        "requestedTicks": 18364,
+        "appliedTicks": 18364,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 0,
+      "gained": [],
+      "lost": [],
+      "avoidedFalls": [],
+      "newFalls": []
+    },
+    "-30": {
+      "before": {
+        "trials": 3,
+        "passed": 3,
+        "falls": 0,
+        "requestedTicks": 9600,
+        "appliedTicks": 9600,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 3,
+        "passed": 3,
+        "falls": 0,
+        "requestedTicks": 9600,
+        "appliedTicks": 9600,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 0,
+      "gained": [],
+      "lost": [],
+      "avoidedFalls": [],
+      "newFalls": []
+    },
+    "-40": {
+      "before": {
+        "trials": 6,
+        "passed": 4,
+        "falls": 1,
+        "requestedTicks": 17712,
+        "appliedTicks": 17712,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 6,
+        "passed": 6,
+        "falls": 0,
+        "requestedTicks": 17712,
+        "appliedTicks": 17712,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 3,
+      "gained": [
+        "mirrors/24",
+        "mirrors/37"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "mirrors/24"
+      ],
+      "newFalls": []
+    },
+    "-55": {
+      "before": {
+        "trials": 6,
+        "passed": 2,
+        "falls": 4,
+        "requestedTicks": 18546,
+        "appliedTicks": 18546,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 6,
+        "passed": 5,
+        "falls": 1,
+        "requestedTicks": 18546,
+        "appliedTicks": 18546,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 4,
+      "gained": [
+        "mirrors/2",
+        "mirrors/39",
+        "mirrors/50"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "mirrors/2",
+        "mirrors/39",
+        "mirrors/50"
+      ],
+      "newFalls": []
+    },
+    "-70": {
+      "before": {
+        "trials": 6,
+        "passed": 1,
+        "falls": 5,
+        "requestedTicks": 19380,
+        "appliedTicks": 19380,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 6,
+        "passed": 6,
+        "falls": 0,
+        "requestedTicks": 19380,
+        "appliedTicks": 19380,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 5,
+      "gained": [
+        "mirrors/4",
+        "mirrors/17",
+        "mirrors/28",
+        "mirrors/41",
+        "mirrors/65"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "mirrors/4",
+        "mirrors/17",
+        "mirrors/28",
+        "mirrors/41",
+        "mirrors/65"
+      ],
+      "newFalls": []
+    },
+    "-120": {
+      "before": {
+        "trials": 6,
+        "passed": 1,
+        "falls": 5,
+        "requestedTicks": 21048,
+        "appliedTicks": 21048,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 6,
+        "passed": 6,
+        "falls": 0,
+        "requestedTicks": 21048,
+        "appliedTicks": 21048,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 6,
+      "gained": [
+        "mirrors/21",
+        "mirrors/32",
+        "mirrors/45",
+        "mirrors/56",
+        "mirrors/69"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "mirrors/21",
+        "mirrors/32",
+        "mirrors/45",
+        "mirrors/56",
+        "mirrors/69"
+      ],
+      "newFalls": []
+    },
+    "-160": {
+      "before": {
+        "trials": 6,
+        "passed": 1,
+        "falls": 5,
+        "requestedTicks": 20269,
+        "appliedTicks": 20269,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 6,
+        "passed": 5,
+        "falls": 1,
+        "requestedTicks": 20269,
+        "appliedTicks": 20269,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 5,
+      "gained": [
+        "mirrors/10",
+        "mirrors/23",
+        "mirrors/34",
+        "mirrors/71"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "mirrors/10",
+        "mirrors/23",
+        "mirrors/34",
+        "mirrors/71"
+      ],
+      "newFalls": []
+    },
+    "-10": {
+      "before": {
+        "trials": 3,
+        "passed": 3,
+        "falls": 0,
+        "requestedTicks": 9000,
+        "appliedTicks": 9000,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 3,
+        "passed": 3,
+        "falls": 0,
+        "requestedTicks": 9000,
+        "appliedTicks": 9000,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 0,
+      "gained": [],
+      "lost": [],
+      "avoidedFalls": [],
+      "newFalls": []
+    },
+    "-11": {
+      "before": {
+        "trials": 1,
+        "passed": 1,
+        "falls": 0,
+        "requestedTicks": 3000,
+        "appliedTicks": 3000,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 1,
+        "passed": 1,
+        "falls": 0,
+        "requestedTicks": 3000,
+        "appliedTicks": 3000,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 0,
+      "gained": [],
+      "lost": [],
+      "avoidedFalls": [],
+      "newFalls": []
+    }
+  },
+  "byResponse": {
+    "lateral": {
+      "before": {
+        "trials": 22,
+        "passed": 0,
+        "falls": 21,
+        "requestedTicks": 68936,
+        "appliedTicks": 68936,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 22,
+        "passed": 18,
+        "falls": 4,
+        "requestedTicks": 68936,
+        "appliedTicks": 68936,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 22,
+      "gained": [
+        "basic/8",
+        "basic/10",
+        "basic/11",
+        "turns/2",
+        "turns/8",
+        "turns/12",
+        "turns/17",
+        "turns/29",
+        "mirrors/2",
+        "mirrors/3",
+        "mirrors/4",
+        "mirrors/5",
+        "mirrors/20",
+        "mirrors/45",
+        "mirrors/56",
+        "mirrors/57",
+        "mirrors/66",
+        "mirrors/67"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "basic/10",
+        "basic/11",
+        "turns/2",
+        "turns/8",
+        "turns/12",
+        "turns/17",
+        "turns/29",
+        "mirrors/2",
+        "mirrors/3",
+        "mirrors/4",
+        "mirrors/5",
+        "mirrors/20",
+        "mirrors/45",
+        "mirrors/56",
+        "mirrors/57",
+        "mirrors/66",
+        "mirrors/67"
+      ],
+      "newFalls": [],
+      "bothPassed": {
+        "trials": 0,
+        "peakSlipMm": {
+          "availableBefore": 0,
+          "availableAfter": 0,
+          "pairs": 0,
+          "meanBefore": null,
+          "meanAfter": null,
+          "meanDelta": null,
+          "medianDelta": null,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "loadedSlipMm": {
+          "availableBefore": 0,
+          "availableAfter": 0,
+          "pairs": 0,
+          "meanBefore": null,
+          "meanAfter": null,
+          "meanDelta": null,
+          "medianDelta": null,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "saturationFraction": {
+          "availableBefore": 0,
+          "availableAfter": 0,
+          "pairs": 0,
+          "meanBefore": null,
+          "meanAfter": null,
+          "meanDelta": null,
+          "medianDelta": null,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "minMarginRad": {
+          "availableBefore": 0,
+          "availableAfter": 0,
+          "pairs": 0,
+          "meanBefore": null,
+          "meanAfter": null,
+          "meanDelta": null,
+          "medianDelta": null,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "limitTicks": {
+          "availableBefore": 0,
+          "availableAfter": 0,
+          "pairs": 0,
+          "meanBefore": null,
+          "meanAfter": null,
+          "meanDelta": null,
+          "medianDelta": null,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "armLegCorrelation": {
+          "availableBefore": 0,
+          "availableAfter": 0,
+          "pairs": 0,
+          "meanBefore": null,
+          "meanAfter": null,
+          "meanDelta": null,
+          "medianDelta": null,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "rmsJerkRadS3": {
+          "availableBefore": 0,
+          "availableAfter": 0,
+          "pairs": 0,
+          "meanBefore": null,
+          "meanAfter": null,
+          "meanDelta": null,
+          "medianDelta": null,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "quietAfterS": {
+          "availableBefore": 0,
+          "availableAfter": 0,
+          "pairs": 0,
+          "meanBefore": null,
+          "meanAfter": null,
+          "meanDelta": null,
+          "medianDelta": null,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "stableSupportS": {
+          "availableBefore": 0,
+          "availableAfter": 0,
+          "pairs": 0,
+          "meanBefore": null,
+          "meanAfter": null,
+          "meanDelta": null,
+          "medianDelta": null,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        }
+      }
+    },
+    "correctiveStep": {
+      "before": {
+        "trials": 46,
+        "passed": 3,
+        "falls": 41,
+        "requestedTicks": 148997,
+        "appliedTicks": 148997,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 46,
+        "passed": 43,
+        "falls": 3,
+        "requestedTicks": 148997,
+        "appliedTicks": 148997,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 46,
+      "gained": [
+        "basic/9",
+        "basic/12",
+        "turns/4",
+        "turns/9",
+        "turns/14",
+        "turns/18",
+        "turns/19",
+        "turns/22",
+        "turns/35",
+        "turns/38",
+        "mirrors/7",
+        "mirrors/10",
+        "mirrors/11",
+        "mirrors/23",
+        "mirrors/24",
+        "mirrors/25",
+        "mirrors/28",
+        "mirrors/29",
+        "mirrors/30",
+        "mirrors/31",
+        "mirrors/32",
+        "mirrors/33",
+        "mirrors/34",
+        "mirrors/35",
+        "mirrors/37",
+        "mirrors/39",
+        "mirrors/40",
+        "mirrors/41",
+        "mirrors/42",
+        "mirrors/43",
+        "mirrors/44",
+        "mirrors/46",
+        "mirrors/50",
+        "mirrors/51",
+        "mirrors/64",
+        "mirrors/65",
+        "mirrors/68",
+        "mirrors/69",
+        "mirrors/70",
+        "mirrors/71"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "basic/9",
+        "basic/12",
+        "turns/4",
+        "turns/9",
+        "turns/14",
+        "turns/18",
+        "turns/19",
+        "turns/22",
+        "turns/35",
+        "turns/38",
+        "mirrors/10",
+        "mirrors/11",
+        "mirrors/23",
+        "mirrors/24",
+        "mirrors/25",
+        "mirrors/28",
+        "mirrors/29",
+        "mirrors/30",
+        "mirrors/31",
+        "mirrors/32",
+        "mirrors/33",
+        "mirrors/34",
+        "mirrors/35",
+        "mirrors/39",
+        "mirrors/40",
+        "mirrors/41",
+        "mirrors/42",
+        "mirrors/43",
+        "mirrors/44",
+        "mirrors/46",
+        "mirrors/50",
+        "mirrors/51",
+        "mirrors/64",
+        "mirrors/65",
+        "mirrors/68",
+        "mirrors/69",
+        "mirrors/70",
+        "mirrors/71"
+      ],
+      "newFalls": [],
+      "bothPassed": {
+        "trials": 3,
+        "peakSlipMm": {
+          "availableBefore": 3,
+          "availableAfter": 3,
+          "pairs": 3,
+          "meanBefore": 32.73209227341366,
+          "meanAfter": 20.59200467194073,
+          "meanDelta": -12.140087601472928,
+          "medianDelta": -6.559091247646286,
+          "increased": 0,
+          "decreased": 3,
+          "largestIncrease": null,
+          "largestDecrease": {
+            "id": "mirrors/6",
+            "before": 46.86096676860667,
+            "after": 19.631852487298996,
+            "delta": -27.229114281307677
+          }
+        },
+        "loadedSlipMm": {
+          "availableBefore": 3,
+          "availableAfter": 3,
+          "pairs": 3,
+          "meanBefore": 149.42349586902702,
+          "meanAfter": 128.36015185659457,
+          "meanDelta": -21.063344012432438,
+          "medianDelta": -21.817068227287166,
+          "increased": 0,
+          "decreased": 3,
+          "largestIncrease": null,
+          "largestDecrease": {
+            "id": "mirrors/6",
+            "before": 135.61563234102528,
+            "after": 101.15120568382123,
+            "delta": -34.464426657204044
+          }
+        },
+        "saturationFraction": {
+          "availableBefore": 3,
+          "availableAfter": 3,
+          "pairs": 3,
+          "meanBefore": 0.26712161303317133,
+          "meanAfter": 0.23019357357528591,
+          "meanDelta": -0.03692803945788542,
+          "medianDelta": -0.030788967286722257,
+          "increased": 0,
+          "decreased": 3,
+          "largestIncrease": null,
+          "largestDecrease": {
+            "id": "mirrors/8",
+            "before": 0.26475304682488776,
+            "after": 0.20525978191148173,
+            "delta": -0.059493264913406035
+          }
+        },
+        "minMarginRad": {
+          "availableBefore": 3,
+          "availableAfter": 3,
+          "pairs": 3,
+          "meanBefore": -0.025550960535977663,
+          "meanAfter": -0.017224827278237296,
+          "meanDelta": 0.008326133257740365,
+          "medianDelta": 0.00788236025617041,
+          "increased": 3,
+          "decreased": 0,
+          "largestIncrease": {
+            "id": "mirrors/9",
+            "before": -0.029510121653522348,
+            "after": -0.018576706421724487,
+            "delta": 0.01093341523179786
+          },
+          "largestDecrease": null
+        },
+        "limitTicks": {
+          "availableBefore": 3,
+          "availableAfter": 3,
+          "pairs": 3,
+          "meanBefore": 840.6666666666666,
+          "meanAfter": 690.6666666666666,
+          "meanDelta": -150,
+          "medianDelta": -58,
+          "increased": 0,
+          "decreased": 3,
+          "largestIncrease": null,
+          "largestDecrease": {
+            "id": "mirrors/8",
+            "before": 1091,
+            "after": 713,
+            "delta": -378
+          }
+        },
+        "armLegCorrelation": {
+          "availableBefore": 3,
+          "availableAfter": 3,
+          "pairs": 3,
+          "meanBefore": 0.6806389969579848,
+          "meanAfter": 0.5261991948830446,
+          "meanDelta": -0.1544398020749402,
+          "medianDelta": -0.12583594111702856,
+          "increased": 0,
+          "decreased": 3,
+          "largestIncrease": null,
+          "largestDecrease": {
+            "id": "mirrors/8",
+            "before": 0.6707631907929006,
+            "after": 0.39490929649918144,
+            "delta": -0.27585389429371915
+          }
+        },
+        "rmsJerkRadS3": {
+          "availableBefore": 3,
+          "availableAfter": 3,
+          "pairs": 3,
+          "meanBefore": 18295.441902747596,
+          "meanAfter": 12027.91789167952,
+          "meanDelta": -6267.524011068074,
+          "medianDelta": -5855.960935470026,
+          "increased": 0,
+          "decreased": 3,
+          "largestIncrease": null,
+          "largestDecrease": {
+            "id": "mirrors/8",
+            "before": 20957.292661050782,
+            "after": 13762.887763212491,
+            "delta": -7194.404897838291
+          }
+        },
+        "quietAfterS": {
+          "availableBefore": 3,
+          "availableAfter": 3,
+          "pairs": 3,
+          "meanBefore": 1.1491666666666667,
+          "meanAfter": 1.2608333333333333,
+          "meanDelta": 0.11166666666666665,
+          "medianDelta": 0.00374999999999992,
+          "increased": 2,
+          "decreased": 1,
+          "largestIncrease": {
+            "id": "mirrors/9",
+            "before": 1.04125,
+            "after": 1.3975,
+            "delta": 0.35624999999999996
+          },
+          "largestDecrease": {
+            "id": "mirrors/6",
+            "before": 1.17875,
+            "after": 1.15375,
+            "delta": -0.02499999999999991
+          }
+        },
+        "stableSupportS": {
+          "availableBefore": 3,
+          "availableAfter": 3,
+          "pairs": 3,
+          "meanBefore": 0.8370833333333333,
+          "meanAfter": 0.35874999999999996,
+          "meanDelta": -0.47833333333333333,
+          "medianDelta": -0.6224999999999999,
+          "increased": 1,
+          "decreased": 2,
+          "largestIncrease": {
+            "id": "mirrors/6",
+            "tick": 497,
+            "before": 0.0875,
+            "after": 0.22625,
+            "delta": 0.13875
+          },
+          "largestDecrease": {
+            "id": "mirrors/9",
+            "tick": 636,
+            "before": 1.47875,
+            "after": 0.5275,
+            "delta": -0.95125
+          }
+        }
+      }
+    },
+    "unchanged": {
+      "before": {
+        "trials": 47,
+        "passed": 47,
+        "falls": 0,
+        "requestedTicks": 143783,
+        "appliedTicks": 143783,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 47,
+        "passed": 47,
+        "falls": 0,
+        "requestedTicks": 143783,
+        "appliedTicks": 143783,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 0,
+      "gained": [],
+      "lost": [],
+      "avoidedFalls": [],
+      "newFalls": [],
+      "bothPassed": {
+        "trials": 47,
+        "peakSlipMm": {
+          "availableBefore": 47,
+          "availableAfter": 47,
+          "pairs": 47,
+          "meanBefore": 15.96840727013012,
+          "meanAfter": 15.96840727013012,
+          "meanDelta": 0,
+          "medianDelta": 0,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "loadedSlipMm": {
+          "availableBefore": 47,
+          "availableAfter": 47,
+          "pairs": 47,
+          "meanBefore": 102.99140888372891,
+          "meanAfter": 102.99140888372891,
+          "meanDelta": 0,
+          "medianDelta": 0,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "saturationFraction": {
+          "availableBefore": 47,
+          "availableAfter": 47,
+          "pairs": 47,
+          "meanBefore": 0.21630452473424175,
+          "meanAfter": 0.21630452473424175,
+          "meanDelta": 0,
+          "medianDelta": 0,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "minMarginRad": {
+          "availableBefore": 47,
+          "availableAfter": 47,
+          "pairs": 47,
+          "meanBefore": -0.017856680993955314,
+          "meanAfter": -0.017856680993955314,
+          "meanDelta": 0,
+          "medianDelta": 0,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "limitTicks": {
+          "availableBefore": 47,
+          "availableAfter": 47,
+          "pairs": 47,
+          "meanBefore": 577.2765957446809,
+          "meanAfter": 577.2765957446809,
+          "meanDelta": 0,
+          "medianDelta": 0,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "armLegCorrelation": {
+          "availableBefore": 47,
+          "availableAfter": 47,
+          "pairs": 47,
+          "meanBefore": 0.09239619102900817,
+          "meanAfter": 0.09239619102900817,
+          "meanDelta": 0,
+          "medianDelta": 0,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "rmsJerkRadS3": {
+          "availableBefore": 47,
+          "availableAfter": 47,
+          "pairs": 47,
+          "meanBefore": 13532.376243376653,
+          "meanAfter": 13532.376243376653,
+          "meanDelta": 0,
+          "medianDelta": 0,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "quietAfterS": {
+          "availableBefore": 47,
+          "availableAfter": 47,
+          "pairs": 47,
+          "meanBefore": 1.2827659574468089,
+          "meanAfter": 1.2827659574468089,
+          "meanDelta": 0,
+          "medianDelta": 0,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "stableSupportS": {
+          "availableBefore": 47,
+          "availableAfter": 47,
+          "pairs": 47,
+          "meanBefore": 0.7679521276595743,
+          "meanAfter": 0.7679521276595743,
+          "meanDelta": 0,
+          "medianDelta": 0,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        }
+      }
+    },
+    "redirect": {
+      "before": {
+        "trials": 4,
+        "passed": 2,
+        "falls": 1,
+        "requestedTicks": 11340,
+        "appliedTicks": 11340,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 4,
+        "passed": 4,
+        "falls": 0,
+        "requestedTicks": 11340,
+        "appliedTicks": 11340,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 4,
+      "gained": [
+        "turns/23",
+        "mirrors/38"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "mirrors/38"
+      ],
+      "newFalls": [],
+      "bothPassed": {
+        "trials": 2,
+        "peakSlipMm": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 29.378649076007278,
+          "meanAfter": 23.41679839248011,
+          "meanDelta": -5.961850683527167,
+          "medianDelta": -5.961850683527167,
+          "increased": 1,
+          "decreased": 1,
+          "largestIncrease": {
+            "id": "mirrors/1",
+            "before": 24.109818902810332,
+            "after": 27.836878456539537,
+            "delta": 3.7270595537292053
+          },
+          "largestDecrease": {
+            "id": "mirrors/53",
+            "before": 34.647479249204224,
+            "after": 18.996718328420684,
+            "delta": -15.65076092078354
+          }
+        },
+        "loadedSlipMm": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 120.93517023975416,
+          "meanAfter": 110.95370288456112,
+          "meanDelta": -9.981467355193033,
+          "medianDelta": -9.981467355193033,
+          "increased": 1,
+          "decreased": 1,
+          "largestIncrease": {
+            "id": "mirrors/1",
+            "before": 87.07390027157228,
+            "after": 88.20898810138613,
+            "delta": 1.1350878298138412
+          },
+          "largestDecrease": {
+            "id": "mirrors/53",
+            "before": 154.79644020793603,
+            "after": 133.69841766773612,
+            "delta": -21.098022540199906
+          }
+        },
+        "saturationFraction": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 0.2041590263399779,
+          "meanAfter": 0.21230467843315662,
+          "meanDelta": 0.008145652093178718,
+          "medianDelta": 0.008145652093178718,
+          "increased": 1,
+          "decreased": 1,
+          "largestIncrease": {
+            "id": "mirrors/1",
+            "before": 0.2079225352112676,
+            "after": 0.22816901408450704,
+            "delta": 0.020246478873239437
+          },
+          "largestDecrease": {
+            "id": "mirrors/53",
+            "before": 0.2003955174686882,
+            "after": 0.1964403427818062,
+            "delta": -0.0039551746868820015
+          }
+        },
+        "minMarginRad": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": -0.03661936841325077,
+          "meanAfter": -0.034196372472828106,
+          "meanDelta": 0.0024229959404226675,
+          "medianDelta": 0.0024229959404226675,
+          "increased": 1,
+          "decreased": 1,
+          "largestIncrease": {
+            "id": "mirrors/53",
+            "before": -0.044078473751475014,
+            "after": -0.037449168252132306,
+            "delta": 0.006629305499342708
+          },
+          "largestDecrease": {
+            "id": "mirrors/1",
+            "before": -0.029160263075026532,
+            "after": -0.030943576693523905,
+            "delta": -0.001783313618497373
+          }
+        },
+        "limitTicks": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 560,
+          "meanAfter": 665.5,
+          "meanDelta": 105.5,
+          "medianDelta": 105.5,
+          "increased": 2,
+          "decreased": 0,
+          "largestIncrease": {
+            "id": "mirrors/1",
+            "before": 528,
+            "after": 635,
+            "delta": 107
+          },
+          "largestDecrease": null
+        },
+        "armLegCorrelation": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": -0.0818359770600765,
+          "meanAfter": -0.08021520723658435,
+          "meanDelta": 0.0016207698234921575,
+          "medianDelta": 0.0016207698234921575,
+          "increased": 1,
+          "decreased": 1,
+          "largestIncrease": {
+            "id": "mirrors/1",
+            "before": -0.5754549002003576,
+            "after": -0.5412513125824538,
+            "delta": 0.03420358761790376
+          },
+          "largestDecrease": {
+            "id": "mirrors/53",
+            "before": 0.4117829460802046,
+            "after": 0.38082089810928516,
+            "delta": -0.03096204797091945
+          }
+        },
+        "rmsJerkRadS3": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 19793.470352409306,
+          "meanAfter": 13736.045444347801,
+          "meanDelta": -6057.424908061502,
+          "medianDelta": -6057.424908061502,
+          "increased": 0,
+          "decreased": 2,
+          "largestIncrease": null,
+          "largestDecrease": {
+            "id": "mirrors/53",
+            "before": 24050.942119744173,
+            "after": 16507.32689708896,
+            "delta": -7543.615222655215
+          }
+        },
+        "quietAfterS": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 1.213125,
+          "meanAfter": 1.26125,
+          "meanDelta": 0.04812499999999997,
+          "medianDelta": 0.04812499999999997,
+          "increased": 1,
+          "decreased": 1,
+          "largestIncrease": {
+            "id": "mirrors/1",
+            "before": 1.16625,
+            "after": 1.2925,
+            "delta": 0.12624999999999997
+          },
+          "largestDecrease": {
+            "id": "mirrors/53",
+            "before": 1.26,
+            "after": 1.23,
+            "delta": -0.030000000000000027
+          }
+        },
+        "stableSupportS": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 0.453125,
+          "meanAfter": 0.26375,
+          "meanDelta": -0.18937500000000002,
+          "medianDelta": -0.18937500000000002,
+          "increased": 0,
+          "decreased": 2,
+          "largestIncrease": null,
+          "largestDecrease": {
+            "id": "mirrors/53",
+            "tick": 468,
+            "before": 0.32875,
+            "after": 0.0575,
+            "delta": -0.27125
+          }
+        }
+      }
+    },
+    "ordinaryWalk": {
+      "before": {
+        "trials": 5,
+        "passed": 2,
+        "falls": 3,
+        "requestedTicks": 17902,
+        "appliedTicks": 17902,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "after": {
+        "trials": 5,
+        "passed": 5,
+        "falls": 0,
+        "requestedTicks": 17902,
+        "appliedTicks": 17902,
+        "missingTicks": 0,
+        "mismatchTicks": 0,
+        "maxErrorN": 0
+      },
+      "differentTrajectories": 5,
+      "gained": [
+        "mirrors/16",
+        "mirrors/17",
+        "mirrors/21"
+      ],
+      "lost": [],
+      "avoidedFalls": [
+        "mirrors/16",
+        "mirrors/17",
+        "mirrors/21"
+      ],
+      "newFalls": [],
+      "bothPassed": {
+        "trials": 2,
+        "peakSlipMm": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 19.896881092844794,
+          "meanAfter": 19.896881092844794,
+          "meanDelta": 0,
+          "medianDelta": 0,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "loadedSlipMm": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 157.4997781017864,
+          "meanAfter": 144.70602411645643,
+          "meanDelta": -12.793753985329957,
+          "medianDelta": -12.793753985329957,
+          "increased": 0,
+          "decreased": 2,
+          "largestIncrease": null,
+          "largestDecrease": {
+            "id": "mirrors/60",
+            "before": 162.2768145588961,
+            "after": 138.43033573105103,
+            "delta": -23.84647882784506
+          }
+        },
+        "saturationFraction": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 0.2318840579710145,
+          "meanAfter": 0.20863526570048307,
+          "meanDelta": -0.023248792270531407,
+          "medianDelta": -0.023248792270531407,
+          "increased": 0,
+          "decreased": 2,
+          "largestIncrease": null,
+          "largestDecrease": {
+            "id": "mirrors/60",
+            "before": 0.24033816425120774,
+            "after": 0.20939009661835747,
+            "delta": -0.030948067632850268
+          }
+        },
+        "minMarginRad": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": -0.039070831472016426,
+          "meanAfter": -0.039070831472016426,
+          "meanDelta": 0,
+          "medianDelta": 0,
+          "increased": 0,
+          "decreased": 0,
+          "largestIncrease": null,
+          "largestDecrease": null
+        },
+        "limitTicks": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 782.5,
+          "meanAfter": 841,
+          "meanDelta": 58.5,
+          "medianDelta": 58.5,
+          "increased": 2,
+          "decreased": 0,
+          "largestIncrease": {
+            "id": "mirrors/60",
+            "before": 736,
+            "after": 840,
+            "delta": 104
+          },
+          "largestDecrease": null
+        },
+        "armLegCorrelation": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 0.44880247703283993,
+          "meanAfter": 0.46326937581508776,
+          "meanDelta": 0.014466898782247883,
+          "medianDelta": 0.014466898782247883,
+          "increased": 2,
+          "decreased": 0,
+          "largestIncrease": {
+            "id": "mirrors/61",
+            "before": 0.41073187784704274,
+            "after": 0.43249563664250396,
+            "delta": 0.02176375879546122
+          },
+          "largestDecrease": null
+        },
+        "rmsJerkRadS3": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 15897.431883030582,
+          "meanAfter": 16506.82139294474,
+          "meanDelta": 609.3895099141591,
+          "medianDelta": 609.3895099141591,
+          "increased": 2,
+          "decreased": 0,
+          "largestIncrease": {
+            "id": "mirrors/61",
+            "before": 16612.751713120837,
+            "after": 17331.40235199151,
+            "delta": 718.650638870673
+          },
+          "largestDecrease": null
+        },
+        "quietAfterS": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 1.595625,
+          "meanAfter": 1.32375,
+          "meanDelta": -0.271875,
+          "medianDelta": -0.271875,
+          "increased": 1,
+          "decreased": 1,
+          "largestIncrease": {
+            "id": "mirrors/61",
+            "before": 1.2525,
+            "after": 1.47875,
+            "delta": 0.22625000000000006
+          },
+          "largestDecrease": {
+            "id": "mirrors/60",
+            "before": 1.93875,
+            "after": 1.16875,
+            "delta": -0.77
+          }
+        },
+        "stableSupportS": {
+          "availableBefore": 2,
+          "availableAfter": 2,
+          "pairs": 2,
+          "meanBefore": 0.756875,
+          "meanAfter": 1.153125,
+          "meanDelta": 0.39624999999999994,
+          "medianDelta": 0.39624999999999994,
+          "increased": 2,
+          "decreased": 0,
+          "largestIncrease": {
+            "id": "mirrors/61",
+            "tick": 1024,
+            "before": 0.69125,
+            "after": 1.105,
+            "delta": 0.41374999999999995
+          },
+          "largestDecrease": null
+        }
+      }
+    }
+  },
+  "lostCases": [],
+  "turnsAndMirrors": {
+    "before": {
+      "trials": 111,
+      "passed": 46,
+      "falls": 62,
+      "requestedTicks": 354958,
+      "appliedTicks": 354958,
+      "missingTicks": 0,
+      "mismatchTicks": 0,
+      "maxErrorN": 0
+    },
+    "after": {
+      "trials": 111,
+      "passed": 104,
+      "falls": 7,
+      "requestedTicks": 354958,
+      "appliedTicks": 354958,
+      "missingTicks": 0,
+      "mismatchTicks": 0,
+      "maxErrorN": 0
+    },
+    "differentTrajectories": 72,
+    "gained": [
+      "turns/2",
+      "turns/4",
+      "turns/8",
+      "turns/9",
+      "turns/12",
+      "turns/14",
+      "turns/17",
+      "turns/18",
+      "turns/19",
+      "turns/22",
+      "turns/23",
+      "turns/29",
+      "turns/35",
+      "turns/38",
+      "mirrors/2",
+      "mirrors/3",
+      "mirrors/4",
+      "mirrors/5",
+      "mirrors/7",
+      "mirrors/10",
+      "mirrors/11",
+      "mirrors/16",
+      "mirrors/17",
+      "mirrors/20",
+      "mirrors/21",
+      "mirrors/23",
+      "mirrors/24",
+      "mirrors/25",
+      "mirrors/28",
+      "mirrors/29",
+      "mirrors/30",
+      "mirrors/31",
+      "mirrors/32",
+      "mirrors/33",
+      "mirrors/34",
+      "mirrors/35",
+      "mirrors/37",
+      "mirrors/38",
+      "mirrors/39",
+      "mirrors/40",
+      "mirrors/41",
+      "mirrors/42",
+      "mirrors/43",
+      "mirrors/44",
+      "mirrors/45",
+      "mirrors/46",
+      "mirrors/50",
+      "mirrors/51",
+      "mirrors/56",
+      "mirrors/57",
+      "mirrors/64",
+      "mirrors/65",
+      "mirrors/66",
+      "mirrors/67",
+      "mirrors/68",
+      "mirrors/69",
+      "mirrors/70",
+      "mirrors/71"
+    ],
+    "lost": [],
+    "avoidedFalls": [
+      "turns/2",
+      "turns/4",
+      "turns/8",
+      "turns/9",
+      "turns/12",
+      "turns/14",
+      "turns/17",
+      "turns/18",
+      "turns/19",
+      "turns/22",
+      "turns/29",
+      "turns/35",
+      "turns/38",
+      "mirrors/2",
+      "mirrors/3",
+      "mirrors/4",
+      "mirrors/5",
+      "mirrors/10",
+      "mirrors/11",
+      "mirrors/16",
+      "mirrors/17",
+      "mirrors/20",
+      "mirrors/21",
+      "mirrors/23",
+      "mirrors/24",
+      "mirrors/25",
+      "mirrors/28",
+      "mirrors/29",
+      "mirrors/30",
+      "mirrors/31",
+      "mirrors/32",
+      "mirrors/33",
+      "mirrors/34",
+      "mirrors/35",
+      "mirrors/38",
+      "mirrors/39",
+      "mirrors/40",
+      "mirrors/41",
+      "mirrors/42",
+      "mirrors/43",
+      "mirrors/44",
+      "mirrors/45",
+      "mirrors/46",
+      "mirrors/50",
+      "mirrors/51",
+      "mirrors/56",
+      "mirrors/57",
+      "mirrors/64",
+      "mirrors/65",
+      "mirrors/66",
+      "mirrors/67",
+      "mirrors/68",
+      "mirrors/69",
+      "mirrors/70",
+      "mirrors/71"
+    ],
+    "newFalls": [],
+    "all": {
+      "trials": 111,
+      "peakSlipMm": {
+        "availableBefore": 111,
+        "availableAfter": 111,
+        "pairs": 111,
+        "meanBefore": 67.69752571524366,
+        "meanAfter": 30.264746698931216,
+        "meanDelta": -37.43277901631244,
+        "medianDelta": -19.545059707969962,
+        "increased": 6,
+        "decreased": 64,
+        "largestIncrease": {
+          "id": "mirrors/54",
+          "before": 88.47815898173691,
+          "after": 141.77271223135494,
+          "delta": 53.29455324961803
+        },
+        "largestDecrease": {
+          "id": "turns/14",
+          "before": 279.65251615904356,
+          "after": 21.11117262550346,
+          "delta": -258.5413435335401
+        }
+      },
+      "loadedSlipMm": {
+        "availableBefore": 111,
+        "availableAfter": 111,
+        "pairs": 111,
+        "meanBefore": 362.72940822448794,
+        "meanAfter": 164.96688038675703,
+        "meanDelta": -197.76252783773083,
+        "medianDelta": -80.00444097077161,
+        "increased": 7,
+        "decreased": 65,
+        "largestIncrease": {
+          "id": "mirrors/55",
+          "before": 636.000063826511,
+          "after": 939.3096809190388,
+          "delta": 303.3096170925278
+        },
+        "largestDecrease": {
+          "id": "turns/14",
+          "before": 1113.9075515597146,
+          "after": 165.5011233357605,
+          "delta": -948.4064282239542
+        }
+      },
+      "saturationFraction": {
+        "availableBefore": 111,
+        "availableAfter": 111,
+        "pairs": 111,
+        "meanBefore": 0.28442599915660227,
+        "meanAfter": 0.23741824550656312,
+        "meanDelta": -0.04700775365003919,
+        "medianDelta": -0.015549516908212546,
+        "increased": 12,
+        "decreased": 60,
+        "largestIncrease": {
+          "id": "mirrors/55",
+          "before": 0.31673916545835346,
+          "after": 0.4022877396487836,
+          "delta": 0.08554857419043016
+        },
+        "largestDecrease": {
+          "id": "turns/14",
+          "before": 0.5069875776397516,
+          "after": 0.18881987577639753,
+          "delta": -0.318167701863354
+        }
+      },
+      "minMarginRad": {
+        "availableBefore": 111,
+        "availableAfter": 111,
+        "pairs": 111,
+        "meanBefore": -0.07096434992038424,
+        "meanAfter": -0.030614828155380556,
+        "meanDelta": 0.04034952176500368,
+        "medianDelta": 0.012957673465804787,
+        "increased": 62,
+        "decreased": 7,
+        "largestIncrease": {
+          "id": "mirrors/45",
+          "before": -0.24427157317511372,
+          "after": -0.03449807708576745,
+          "delta": 0.20977349608934626
+        },
+        "largestDecrease": {
+          "id": "mirrors/54",
+          "before": -0.08678973325150752,
+          "after": -0.21492891244478463,
+          "delta": -0.1281391791932771
+        }
+      },
+      "limitTicks": {
+        "availableBefore": 111,
+        "availableAfter": 111,
+        "pairs": 111,
+        "meanBefore": 2866.7567567567567,
+        "meanAfter": 894.8558558558559,
+        "meanDelta": -1971.900900900901,
+        "medianDelta": -886,
+        "increased": 9,
+        "decreased": 63,
+        "largestIncrease": {
+          "id": "mirrors/62",
+          "before": 4318,
+          "after": 5598,
+          "delta": 1280
+        },
+        "largestDecrease": {
+          "id": "turns/14",
+          "before": 5235,
+          "after": 186,
+          "delta": -5049
+        }
+      },
+      "armLegCorrelation": {
+        "availableBefore": 111,
+        "availableAfter": 111,
+        "pairs": 111,
+        "meanBefore": 0.23483870225535192,
+        "meanAfter": 0.2244744786564308,
+        "meanDelta": -0.010364223598921193,
+        "medianDelta": 0,
+        "increased": 31,
+        "decreased": 41,
+        "largestIncrease": {
+          "id": "turns/32",
+          "before": -0.7291636522200655,
+          "after": 0.2905512782711948,
+          "delta": 1.0197149304912603
+        },
+        "largestDecrease": {
+          "id": "turns/8",
+          "before": 0.8523093088666888,
+          "after": -0.0777068990285864,
+          "delta": -0.9300162078952752
+        }
+      },
+      "rmsJerkRadS3": {
+        "availableBefore": 111,
+        "availableAfter": 111,
+        "pairs": 111,
+        "meanBefore": 19912.533785321477,
+        "meanAfter": 16592.64087768019,
+        "meanDelta": -3319.892907641288,
+        "medianDelta": 0,
+        "increased": 18,
+        "decreased": 54,
+        "largestIncrease": {
+          "id": "mirrors/22",
+          "before": 21418.22111351578,
+          "after": 51289.57214684122,
+          "delta": 29871.35103332544
+        },
+        "largestDecrease": {
+          "id": "turns/2",
+          "before": 49298.91860291033,
+          "after": 14384.814574469217,
+          "delta": -34914.104028441114
+        }
+      },
+      "quietAfterS": {
+        "availableBefore": 49,
+        "availableAfter": 104,
+        "pairs": 49,
+        "meanBefore": 1.2653571428571428,
+        "meanAfter": 1.2598469387755102,
+        "meanDelta": -0.005510204081632653,
+        "medianDelta": 0,
+        "increased": 5,
+        "decreased": 5,
+        "largestIncrease": {
+          "id": "mirrors/9",
+          "before": 1.04125,
+          "after": 1.3975,
+          "delta": 0.35624999999999996
+        },
+        "largestDecrease": {
+          "id": "mirrors/60",
+          "before": 1.93875,
+          "after": 1.16875,
+          "delta": -0.77
+        }
+      },
+      "stableSupportS": {
+        "availableBefore": 60,
+        "availableAfter": 104,
+        "pairs": 60,
+        "meanBefore": 0.5836041666666666,
+        "meanAfter": 0.6590208333333334,
+        "meanDelta": 0.07541666666666667,
+        "medianDelta": 0,
+        "increased": 16,
+        "decreased": 5,
+        "largestIncrease": {
+          "id": "mirrors/64",
+          "tick": 1302,
+          "before": 0.0675,
+          "after": 1.11125,
+          "delta": 1.0437500000000002
+        },
+        "largestDecrease": {
+          "id": "mirrors/9",
+          "tick": 636,
+          "before": 1.47875,
+          "after": 0.5275,
+          "delta": -0.95125
+        }
+      }
+    },
+    "bothPassed": {
+      "trials": 46,
+      "peakSlipMm": {
+        "availableBefore": 46,
+        "availableAfter": 46,
+        "pairs": 46,
+        "meanBefore": 18.109516360277677,
+        "meanAfter": 17.058560617419563,
+        "meanDelta": -1.0509557428581113,
+        "medianDelta": 0,
+        "increased": 1,
+        "decreased": 4,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 24.109818902810332,
+          "after": 27.836878456539537,
+          "delta": 3.7270595537292053
+        },
+        "largestDecrease": {
+          "id": "mirrors/6",
+          "before": 46.86096676860667,
+          "after": 19.631852487298996,
+          "delta": -27.229114281307677
+        }
+      },
+      "loadedSlipMm": {
+        "availableBefore": 46,
+        "availableAfter": 46,
+        "pairs": 46,
+        "meanBefore": 108.14462416697376,
+        "meanAfter": 105.78070080353153,
+        "meanDelta": -2.3639233634422454,
+        "medianDelta": 0,
+        "increased": 1,
+        "decreased": 6,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 87.07390027157228,
+          "after": 88.20898810138613,
+          "delta": 1.1350878298138412
+        },
+        "largestDecrease": {
+          "id": "mirrors/6",
+          "before": 135.61563234102528,
+          "after": 101.15120568382123,
+          "delta": -34.464426657204044
+        }
+      },
+      "saturationFraction": {
+        "availableBefore": 46,
+        "availableAfter": 46,
+        "pairs": 46,
+        "meanBefore": 0.21820313729113366,
+        "meanAfter": 0.21513812862312576,
+        "meanDelta": -0.003065008668007862,
+        "medianDelta": 0,
+        "increased": 1,
+        "decreased": 6,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 0.2079225352112676,
+          "after": 0.22816901408450704,
+          "delta": 0.020246478873239437
+        },
+        "largestDecrease": {
+          "id": "mirrors/8",
+          "before": 0.26475304682488776,
+          "after": 0.20525978191148173,
+          "delta": -0.059493264913406035
+        }
+      },
+      "minMarginRad": {
+        "availableBefore": 46,
+        "availableAfter": 46,
+        "pairs": 46,
+        "meanBefore": -0.020198095102854335,
+        "meanAfter": -0.019549738762548546,
+        "meanDelta": 0.000648356340305792,
+        "medianDelta": 0,
+        "increased": 4,
+        "decreased": 1,
+        "largestIncrease": {
+          "id": "mirrors/9",
+          "before": -0.029510121653522348,
+          "after": -0.018576706421724487,
+          "delta": 0.01093341523179786
+        },
+        "largestDecrease": {
+          "id": "mirrors/1",
+          "before": -0.029160263075026532,
+          "after": -0.030943576693523905,
+          "delta": -0.001783313618497373
+        }
+      },
+      "limitTicks": {
+        "availableBefore": 46,
+        "availableAfter": 46,
+        "pairs": 46,
+        "meanBefore": 572.7173913043479,
+        "meanAfter": 570.0652173913044,
+        "meanDelta": -2.652173913043478,
+        "medianDelta": 0,
+        "increased": 4,
+        "decreased": 3,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 528,
+          "after": 635,
+          "delta": 107
+        },
+        "largestDecrease": {
+          "id": "mirrors/8",
+          "before": 1091,
+          "after": 713,
+          "delta": -378
+        }
+      },
+      "armLegCorrelation": {
+        "availableBefore": 46,
+        "availableAfter": 46,
+        "pairs": 46,
+        "meanBefore": 0.1305886678405456,
+        "meanAfter": 0.12121597068808167,
+        "meanDelta": -0.009372697152463926,
+        "medianDelta": 0,
+        "increased": 3,
+        "decreased": 4,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": -0.5754549002003576,
+          "after": -0.5412513125824538,
+          "delta": 0.03420358761790376
+        },
+        "largestDecrease": {
+          "id": "mirrors/8",
+          "before": 0.6707631907929006,
+          "after": 0.39490929649918144,
+          "delta": -0.27585389429371915
+        }
+      },
+      "rmsJerkRadS3": {
+        "availableBefore": 46,
+        "availableAfter": 46,
+        "pairs": 46,
+        "meanBefore": 13892.109985652547,
+        "meanAfter": 13246.487315446046,
+        "meanDelta": -645.622670206498,
+        "medianDelta": 0,
+        "increased": 2,
+        "decreased": 5,
+        "largestIncrease": {
+          "id": "mirrors/61",
+          "before": 16612.751713120837,
+          "after": 17331.40235199151,
+          "delta": 718.650638870673
+        },
+        "largestDecrease": {
+          "id": "mirrors/53",
+          "before": 24050.942119744173,
+          "after": 16507.32689708896,
+          "delta": -7543.615222655215
+        }
+      },
+      "quietAfterS": {
+        "availableBefore": 46,
+        "availableAfter": 46,
+        "pairs": 46,
+        "meanBefore": 1.2682608695652173,
+        "meanAfter": 1.2658152173913044,
+        "meanDelta": -0.0024456521739130445,
+        "medianDelta": 0,
+        "increased": 4,
+        "decreased": 3,
+        "largestIncrease": {
+          "id": "mirrors/9",
+          "before": 1.04125,
+          "after": 1.3975,
+          "delta": 0.35624999999999996
+        },
+        "largestDecrease": {
+          "id": "mirrors/60",
+          "before": 1.93875,
+          "after": 1.16875,
+          "delta": -0.77
+        }
+      },
+      "stableSupportS": {
+        "availableBefore": 46,
+        "availableAfter": 46,
+        "pairs": 46,
+        "meanBefore": 0.7142391304347825,
+        "meanAfter": 0.6920380434782608,
+        "meanDelta": -0.022201086956521742,
+        "medianDelta": 0,
+        "increased": 3,
+        "decreased": 4,
+        "largestIncrease": {
+          "id": "mirrors/61",
+          "tick": 1024,
+          "before": 0.69125,
+          "after": 1.105,
+          "delta": 0.41374999999999995
+        },
+        "largestDecrease": {
+          "id": "mirrors/9",
+          "tick": 636,
+          "before": 1.47875,
+          "after": 0.5275,
+          "delta": -0.95125
+        }
+      }
+    },
+    "changedBothPassed": {
+      "trials": 7,
+      "peakSlipMm": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 28.106762451135015,
+        "meanAfter": 21.20048185521029,
+        "meanDelta": -6.9062805959247315,
+        "medianDelta": -2.6320572754648204,
+        "increased": 1,
+        "decreased": 4,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 24.109818902810332,
+          "after": 27.836878456539537,
+          "delta": 3.7270595537292053
+        },
+        "largestDecrease": {
+          "id": "mirrors/6",
+          "before": 46.86096676860667,
+          "after": 19.631852487298996,
+          "delta": -27.229114281307677
+        }
+      },
+      "loadedSlipMm": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 143.59148347002318,
+        "meanAfter": 128.05712993883125,
+        "meanDelta": -15.534353531191899,
+        "medianDelta": -21.098022540199906,
+        "increased": 1,
+        "decreased": 6,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 87.07390027157228,
+          "after": 88.20898810138613,
+          "delta": 1.1350878298138412
+        },
+        "largestDecrease": {
+          "id": "mirrors/6",
+          "before": 135.61563234102528,
+          "after": 101.15120568382123,
+          "delta": -34.464426657204044
+        }
+      },
+      "saturationFraction": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 0.23906442967449987,
+        "meanAfter": 0.21892294414187674,
+        "meanDelta": -0.020141485532623092,
+        "medianDelta": -0.020501886173527967,
+        "increased": 1,
+        "decreased": 6,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 0.2079225352112676,
+          "after": 0.22816901408450704,
+          "delta": 0.020246478873239437
+        },
+        "largestDecrease": {
+          "id": "mirrors/8",
+          "before": 0.26475304682488776,
+          "after": 0.20525978191148173,
+          "delta": -0.059493264913406035
+        }
+      },
+      "minMarginRad": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": -0.032576183054066774,
+        "meanAfter": -0.028315555674914422,
+        "meanDelta": 0.004260627379152347,
+        "medianDelta": 0.006162624285252827,
+        "increased": 4,
+        "decreased": 1,
+        "largestIncrease": {
+          "id": "mirrors/9",
+          "before": -0.029510121653522348,
+          "after": -0.018576706421724487,
+          "delta": 0.01093341523179786
+        },
+        "largestDecrease": {
+          "id": "mirrors/1",
+          "before": -0.029160263075026532,
+          "after": -0.030943576693523905,
+          "delta": -0.001783313618497373
+        }
+      },
+      "limitTicks": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 743.8571428571429,
+        "meanAfter": 726.4285714285714,
+        "meanDelta": -17.428571428571427,
+        "medianDelta": 13,
+        "increased": 4,
+        "decreased": 3,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": 528,
+          "after": 635,
+          "delta": 107
+        },
+        "largestDecrease": {
+          "id": "mirrors/8",
+          "before": 1091,
+          "after": 713,
+          "delta": -378
+        }
+      },
+      "armLegCorrelation": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 0.39654999868849733,
+        "meanAfter": 0.33495798882944866,
+        "meanDelta": -0.061592009859048655,
+        "medianDelta": -0.03096204797091945,
+        "increased": 3,
+        "decreased": 4,
+        "largestIncrease": {
+          "id": "mirrors/1",
+          "before": -0.5754549002003576,
+          "after": -0.5412513125824538,
+          "delta": 0.03420358761790376
+        },
+        "largestDecrease": {
+          "id": "mirrors/8",
+          "before": 0.6707631907929006,
+          "after": 0.39490929649918144,
+          "delta": -0.27585389429371915
+        }
+      },
+      "rmsJerkRadS3": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 18038.30431130322,
+        "meanAfter": 13795.641049946234,
+        "meanDelta": -4242.663261356987,
+        "medianDelta": -5752.206199895905,
+        "increased": 2,
+        "decreased": 5,
+        "largestIncrease": {
+          "id": "mirrors/61",
+          "before": 16612.751713120837,
+          "after": 17331.40235199151,
+          "delta": 718.650638870673
+        },
+        "largestDecrease": {
+          "id": "mirrors/53",
+          "before": 24050.942119744173,
+          "after": 16507.32689708896,
+          "delta": -7543.615222655215
+        }
+      },
+      "quietAfterS": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 1.295,
+        "meanAfter": 1.2789285714285714,
+        "meanDelta": -0.016071428571428577,
+        "medianDelta": 0.00374999999999992,
+        "increased": 4,
+        "decreased": 3,
+        "largestIncrease": {
+          "id": "mirrors/9",
+          "before": 1.04125,
+          "after": 1.3975,
+          "delta": 0.35624999999999996
+        },
+        "largestDecrease": {
+          "id": "mirrors/60",
+          "before": 1.93875,
+          "after": 1.16875,
+          "delta": -0.77
+        }
+      },
+      "stableSupportS": {
+        "availableBefore": 7,
+        "availableAfter": 7,
+        "pairs": 7,
+        "meanBefore": 0.7044642857142858,
+        "meanAfter": 0.5585714285714286,
+        "meanDelta": -0.14589285714285719,
+        "medianDelta": -0.10750000000000004,
+        "increased": 3,
+        "decreased": 4,
+        "largestIncrease": {
+          "id": "mirrors/61",
+          "tick": 1024,
+          "before": 0.69125,
+          "after": 1.105,
+          "delta": 0.41374999999999995
+        },
+        "largestDecrease": {
+          "id": "mirrors/9",
+          "tick": 636,
+          "before": 1.47875,
+          "after": 0.5275,
+          "delta": -0.95125
+        }
+      }
+    }
+  },
+  "criteria": {
+    "archive": true,
+    "assistedPreserved": true,
+    "directImproved": true,
+    "turnsAndMirrors": true,
+    "directForce": true,
+    "observerPairs": true
+  }
+}

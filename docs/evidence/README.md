@@ -1,5 +1,9 @@
 # Registre des preuves
 
+## Mouvement et rattrapage adaptatif
+
+Le [dossier des mesures V1 et V2](mouvement/README.md) contient les conditions initiales, les empreintes par construction, les journaux par essai et les comparaisons à force égale. Les archives de marche et du disque ci-dessous restent celles des expériences antérieures. La [procédure de reproduction](../mujoco/mouvement.md) permet de contrôler les nouveaux résultats sans aucune archive privée.
+
 ## Campagne de marche sous Linux
 
 L’archive `LaboratoireHumain-Mesures.zip` accompagne cette révision. Les chemins ci-dessous partent de son dossier `mesures`. Son fichier `SHA256SUMS` permet de contrôler les fichiers après extraction. Les mesures de la [marche à force imposée](../status.md#réception-et-arrêt) et les [gestes du disque](../status.md#pousser-le-torse-avec-le-disque) sont conservés séparément.

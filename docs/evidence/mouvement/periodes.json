@@ -1,0 +1,3246 @@
+{
+  "revision": "d9bcc296c501321c4919f0a5448de54dd4fd417c",
+  "node": "v24.22.3",
+  "platform": "linux",
+  "arch": "x64",
+  "inputsSHA256": "e72448d1031f0cf6d9c81ce770a258fba9e073cd51700d589083246af922d42c",
+  "sourcesSHA256": "e8f3f5474af174ce005f428bebb5cdc389938f2d6c1cb03674518b01ac99e5e3",
+  "sources": {
+    "package-lock.json": "fd960ba45f8006c5dfa817d1dcd6282b37d8e4a08a244b5e45e5ddb6f4af14f0",
+    "scripts/check-balance.mjs": "e1779834c01d57f2d31611753d09befec3fa4da33783c5eba358e1b8bae56870",
+    "scripts/check-pad.mjs": "cd87885b5afbe0e9a37f56c77820f5b3c0685681d7b4e80acfb563027f2ffb56",
+    "scripts/balance-slip.mjs": "5dd4ab8c1924bcda30a746a62fd4e3ed1f5141553f67c7971f52a324787e1066",
+    "scripts/pad-cases.mjs": "c9f261278ec9875dd427e184d762f1265ffd44d9bde26678111b7fd03c2af82b",
+    "scripts/movement-report.mjs": "80f5673998b6b58daa60dc71fab14981f5100a043263b1c2718416c7af494c0c",
+    "scripts/r30-observer.mjs": "16cf8ab85bd59e7c7263b1f63e47c9b4e06c5f1d069ab86f6cdfa57e92b8575b",
+    "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+    "web/dist/balance.js": "ef0dc7059c564c07db4ee6393bb27bc4f7b6002d20c74a2fa140721155091fe1",
+    "web/dist/balance-dynamics.js": "666961b9a2ddd0c212a809831b8477a4e7f0d120b98ce1468a9fcf79459c83ff",
+    "web/dist/balance-getup.js": "d0d83af370f10771b58b60ad32afe61f9584953c905434208df3075b04bd89e5",
+    "web/dist/pull-gait.js": "8bfd39acc9d135042100c73cc7d06feebadb2d28d85bfde8d7cdfdbe5d045768",
+    "web/dist/turn-recovery.js": "d3b63985e9059d4e63a0813033da401e996dd10da38a7da2867e691cfcbacb71",
+    "web/dist/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+    "web/dist/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+    "web/dist/r28.js": "102bbdb6f3d6c03253e0a4f9c80f32294ea9eb8644b1b77a157384f3eae14d7a",
+    "web/dist/r29.js": "d4a22584eedf4ce57823b86e328542e40a2cf24f8601451dbcb374b9217d3f77",
+    "web/dist/r28-inverse.js": "7914e169db0b64131e8364010f5499540900cbea9799c705d62e049b64004602",
+    "web/dist/push-pad.js": "6ab2d02d05a42b6a6e1da55bca902642fb7f0586c3f1fe83db028ee73586457b",
+    "web/dist/balance-meter.js": "2ac87707c756ed2e948faba5b53e8c4ae45745d04a365f40e94cd9c54c467d33",
+    "web/dist/plantar-motion.js": "01b296fd218b18d90e41c588658287b089ff8fe42aedbd61974b6712559537c1",
+    "web/dist/motion-reference.js": "7f92fe79756b10e7cbf85384f756cbe6bf42958a31feb649c9d01c69d82bd87b",
+    "web/dist/movement-observer.js": "aa37fa43e1191a4f53ba019bee193fbf337c98202e178d62ffb83a01c5556c97",
+    "web/dist/movement-state.js": "9047eb9841a12b27ee6f53bbb63bf0f188f12fbe64ecfcb9c0f173acd6579baf",
+    "web/dist/local-getup/slow.js": "069f5cf1222e93f2ce7c06a8133b4764ec98c2ec142cbe2a24ff4f418e2bde81",
+    "web/dist/vendor/mujoco.js": "b4012b5ca6a8910bc4118321d57a335c04d9ae05b7bec2c08db2ee0fa1c83186",
+    "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+    "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+    "web/dist/getup-assets/student.bin": "c489faed55bdab1669c51dab71a102db91ff2a55143789f682e45cd8169d6dbb",
+    "web/dist/getup-assets/reference.json": "ef1aaae307153c55afd9f8da37d63999e65ee06f51e1e694e12e7badbc436dee",
+    "web/dist/getup-assets/getup-v1.json": "1611ec8c988c1006b0a819ab21e2b7c410adaaf512080be425d6d6e235a8926a",
+    "scripts/inspect-movement.mjs": "248eba67197b0c269d213ce2eac8fce68950a1c3ed76ec158bb3443dc07f4c8c"
+  },
+  "physics": {
+    "engine": "MuJoCo WASM",
+    "version": "3.17.0",
+    "hz": 800,
+    "timestep": 0.00125,
+    "gravity": [
+      0,
+      0,
+      -9.81
+    ],
+    "tolerance": 1e-14,
+    "iterations": 100,
+    "integrator": 0,
+    "solver": 2
+  },
+  "controllerRevision": "b616c34af73be313c9e2ff414af367633675ded7",
+  "beforeSHA256": "3b0b5f9579f83fdd3834094e248cd4cc216e6f9fbc61877da7bc247100e24e1f",
+  "afterSHA256": "d681cd94df8e011e1cf96e31ee8df082b215debc971b072bc5862e51426ebcc5",
+  "results": {
+    "repeats": 8,
+    "byOutcome": {
+      "unseen": {
+        "trials": 574,
+        "windows": [
+          {
+            "fromTick": null,
+            "toTick": 0,
+            "axes": {
+              "before": {
+                "right_ankle_y": 81980,
+                "left_ankle_y": 72934,
+                "right_hip_x": 64236,
+                "left_hip_x": 34842,
+                "left_shoulder2": 15900,
+                "right_shoulder2": 13326,
+                "right_knee": 3956,
+                "left_hip_y": 2790,
+                "abdomen_y": 2352
+              },
+              "after": {
+                "right_ankle_y": 81980,
+                "left_ankle_y": 72934,
+                "right_hip_x": 64236,
+                "left_hip_x": 34842,
+                "left_shoulder2": 15900,
+                "right_shoulder2": 13326,
+                "right_knee": 3956,
+                "left_hip_y": 2790,
+                "abdomen_y": 2352
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 574,
+              "before": 32.09626756203745,
+              "after": 32.09626756203745,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "saturationFraction": {
+              "pairs": 574,
+              "before": 0.37556067006919336,
+              "after": 0.37556067006919336,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "limitTicks": {
+              "pairs": 574,
+              "before": 27.65156794425087,
+              "after": 27.65156794425087,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "nonFootTicks": {
+              "pairs": 574,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 574,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 574,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 574,
+              "before": 0.07960324630820637,
+              "after": 0.07960324630820637,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "armLegCorrelation": {
+              "pairs": 574,
+              "before": 0.3941597329416453,
+              "after": 0.3941597329416453,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            }
+          },
+          {
+            "fromTick": 0,
+            "toTick": 200,
+            "axes": {
+              "before": {
+                "right_ankle_y": 27181,
+                "left_ankle_y": 25549,
+                "left_hip_x": 14586,
+                "right_hip_x": 12326,
+                "right_shoulder1": 8809,
+                "right_shoulder2": 8147,
+                "left_shoulder1": 7829,
+                "left_shoulder2": 7486,
+                "abdomen_x": 6570,
+                "abdomen_y": 1791,
+                "left_knee": 826,
+                "abdomen_z": 816,
+                "right_knee": 662,
+                "left_hip_y": 500,
+                "right_hip_y": 399,
+                "left_ankle_x": 130,
+                "right_elbow": 47,
+                "left_elbow": 35,
+                "left_hip_z": 32,
+                "right_hip_z": 12,
+                "right_ankle_x": 1
+              },
+              "after": {
+                "left_hip_x": 47595,
+                "right_hip_x": 46453,
+                "left_ankle_y": 27805,
+                "right_ankle_y": 25346,
+                "abdomen_x": 18458,
+                "right_shoulder1": 13447,
+                "left_shoulder1": 12826,
+                "left_shoulder2": 12099,
+                "right_shoulder2": 11192,
+                "left_knee": 7213,
+                "right_knee": 5757,
+                "abdomen_y": 2520,
+                "left_hip_z": 2137,
+                "right_hip_z": 2131,
+                "left_ankle_x": 748,
+                "right_ankle_x": 567,
+                "right_hip_y": 450,
+                "left_hip_y": 370,
+                "abdomen_z": 237,
+                "left_elbow": 1
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 574,
+              "before": 12.862423614779026,
+              "after": 18.56681636873013,
+              "delta": 5.704392753951106,
+              "higher": 276,
+              "lower": 145
+            },
+            "saturationFraction": {
+              "pairs": 574,
+              "before": 0.5906097560975614,
+              "after": 0.8103484320557492,
+              "delta": 0.2197386759581882,
+              "higher": 382,
+              "lower": 36
+            },
+            "limitTicks": {
+              "pairs": 574,
+              "before": 48.57839721254356,
+              "after": 88.47909407665506,
+              "delta": 39.900696864111495,
+              "higher": 338,
+              "lower": 57
+            },
+            "nonFootTicks": {
+              "pairs": 574,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 574,
+              "before": 0.033101045296167246,
+              "after": 15.222996515679442,
+              "delta": 15.189895470383275,
+              "higher": 298,
+              "lower": 4
+            },
+            "longestUnloadedTicks": {
+              "pairs": 574,
+              "before": 0.033101045296167246,
+              "after": 15.170731707317072,
+              "delta": 15.137630662020905,
+              "higher": 298,
+              "lower": 4
+            },
+            "peakTiltRad": {
+              "pairs": 574,
+              "before": 0.11859281174348323,
+              "after": 0.18307076792810445,
+              "delta": 0.0644779561846212,
+              "higher": 352,
+              "lower": 69
+            },
+            "armLegCorrelation": {
+              "pairs": 574,
+              "before": 0.0832184447812938,
+              "after": 0.5106096578308843,
+              "delta": 0.42739121304959066,
+              "higher": 300,
+              "lower": 121
+            }
+          },
+          {
+            "fromTick": 200,
+            "toTick": 664,
+            "axes": {
+              "before": {
+                "left_hip_x": 29453,
+                "right_shoulder2": 28163,
+                "right_ankle_y": 26348,
+                "left_shoulder2": 26152,
+                "left_ankle_y": 24925,
+                "right_hip_x": 24280,
+                "left_knee": 19513,
+                "right_knee": 19087,
+                "abdomen_y": 14608,
+                "abdomen_x": 11722,
+                "right_shoulder1": 11537,
+                "left_shoulder1": 10071,
+                "left_hip_z": 9898,
+                "right_hip_z": 9556,
+                "right_hip_y": 5163,
+                "left_hip_y": 4319,
+                "abdomen_z": 3510,
+                "left_ankle_x": 3028,
+                "right_ankle_x": 1737,
+                "right_elbow": 73,
+                "left_elbow": 37
+              },
+              "after": {
+                "right_hip_x": 48949,
+                "left_hip_x": 47211,
+                "abdomen_x": 39286,
+                "left_ankle_y": 20028,
+                "right_ankle_y": 18376,
+                "right_shoulder2": 15311,
+                "left_shoulder2": 15260,
+                "left_hip_z": 11121,
+                "left_shoulder1": 10214,
+                "right_shoulder1": 10144,
+                "right_hip_z": 9431,
+                "abdomen_y": 4394,
+                "right_knee": 4146,
+                "left_knee": 3990,
+                "left_hip_y": 2233,
+                "abdomen_z": 2097,
+                "right_hip_y": 1396,
+                "left_ankle_x": 685,
+                "right_ankle_x": 462,
+                "left_elbow": 37,
+                "right_elbow": 2
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 574,
+              "before": 35.08367539676649,
+              "after": 27.372628396824155,
+              "delta": -7.711046999942321,
+              "higher": 131,
+              "lower": 290
+            },
+            "saturationFraction": {
+              "pairs": 574,
+              "before": 0.4694558752853539,
+              "after": 0.5224303135888505,
+              "delta": 0.052974438303496345,
+              "higher": 240,
+              "lower": 178
+            },
+            "limitTicks": {
+              "pairs": 574,
+              "before": 302.7560975609756,
+              "after": 193.71254355400697,
+              "delta": -109.04355400696865,
+              "higher": 80,
+              "lower": 339
+            },
+            "nonFootTicks": {
+              "pairs": 574,
+              "before": 17.822299651567945,
+              "after": 0,
+              "delta": -17.822299651567945,
+              "higher": 0,
+              "lower": 139
+            },
+            "unloadedTicks": {
+              "pairs": 574,
+              "before": 13.059233449477352,
+              "after": 8.158536585365853,
+              "delta": -4.900696864111498,
+              "higher": 129,
+              "lower": 201
+            },
+            "longestUnloadedTicks": {
+              "pairs": 574,
+              "before": 5.315331010452962,
+              "after": 7.386759581881533,
+              "delta": 2.0714285714285716,
+              "higher": 147,
+              "lower": 182
+            },
+            "peakTiltRad": {
+              "pairs": 574,
+              "before": 0.3485958645885373,
+              "after": 0.23211416061605436,
+              "delta": -0.11648170397248286,
+              "higher": 208,
+              "lower": 213
+            },
+            "armLegCorrelation": {
+              "pairs": 574,
+              "before": -0.07250837846035148,
+              "after": 0.033852224706203415,
+              "delta": 0.10636060316655492,
+              "higher": 227,
+              "lower": 194
+            }
+          },
+          {
+            "fromTick": 664,
+            "toTick": 2400,
+            "axes": {
+              "before": {
+                "left_hip_x": 67672,
+                "right_hip_x": 54745,
+                "abdomen_x": 16344,
+                "left_shoulder2": 5596,
+                "left_ankle_y": 5428,
+                "right_shoulder2": 5177,
+                "left_shoulder1": 3656,
+                "right_shoulder1": 2891,
+                "right_ankle_y": 2078,
+                "left_hip_z": 1995,
+                "left_knee": 1520,
+                "right_knee": 1472,
+                "right_hip_z": 1464,
+                "abdomen_y": 1169,
+                "abdomen_z": 866,
+                "left_hip_y": 440,
+                "right_hip_y": 320,
+                "right_ankle_x": 73,
+                "left_ankle_x": 33,
+                "right_elbow": 2
+              },
+              "after": {
+                "left_hip_x": 168115,
+                "right_hip_x": 163930,
+                "abdomen_x": 43396,
+                "right_hip_z": 6005,
+                "left_hip_z": 4789,
+                "right_ankle_y": 4477,
+                "left_shoulder2": 4083,
+                "right_shoulder2": 3756,
+                "left_ankle_y": 3590,
+                "left_shoulder1": 2862,
+                "right_shoulder1": 2845,
+                "right_knee": 2065,
+                "abdomen_y": 1136,
+                "left_knee": 984,
+                "right_hip_y": 726,
+                "abdomen_z": 661,
+                "left_hip_y": 415,
+                "right_ankle_x": 89,
+                "right_elbow": 48,
+                "left_ankle_x": 48,
+                "left_elbow": 32
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 574,
+              "before": 71.86962228120198,
+              "after": 55.761421497959944,
+              "delta": -16.10820078324194,
+              "higher": 148,
+              "lower": 273
+            },
+            "saturationFraction": {
+              "pairs": 574,
+              "before": 0.1500325149729446,
+              "after": 0.38291398384688297,
+              "delta": 0.2328814688739385,
+              "higher": 392,
+              "lower": 20
+            },
+            "limitTicks": {
+              "pairs": 574,
+              "before": 1324.0034843205574,
+              "after": 608.4111498257839,
+              "delta": -715.5923344947735,
+              "higher": 32,
+              "lower": 386
+            },
+            "nonFootTicks": {
+              "pairs": 574,
+              "before": 1093.925087108014,
+              "after": 138.06794425087108,
+              "delta": -955.8571428571429,
+              "higher": 5,
+              "lower": 390
+            },
+            "unloadedTicks": {
+              "pairs": 574,
+              "before": 90.78397212543554,
+              "after": 10.874564459930314,
+              "delta": -79.90940766550523,
+              "higher": 44,
+              "lower": 351
+            },
+            "longestUnloadedTicks": {
+              "pairs": 574,
+              "before": 38.930313588850176,
+              "after": 5.073170731707317,
+              "delta": -33.857142857142854,
+              "higher": 45,
+              "lower": 350
+            },
+            "peakTiltRad": {
+              "pairs": 574,
+              "before": 1.203194726126525,
+              "after": 0.29699172719455813,
+              "delta": -0.9062029989319682,
+              "higher": 34,
+              "lower": 387
+            },
+            "armLegCorrelation": {
+              "pairs": 366,
+              "before": -0.45832448195356434,
+              "after": -0.626245563377402,
+              "delta": -0.1679210814238382,
+              "higher": 118,
+              "lower": 95
+            }
+          },
+          {
+            "fromTick": 2400,
+            "toTick": 5600,
+            "axes": {
+              "before": {
+                "left_ankle_y": 90503,
+                "right_shoulder1": 87601,
+                "left_shoulder1": 85324,
+                "right_ankle_y": 83891,
+                "left_hip_x": 79578,
+                "right_hip_x": 75861,
+                "abdomen_y": 68647,
+                "abdomen_x": 64722,
+                "left_shoulder2": 62411,
+                "right_shoulder2": 55317,
+                "right_elbow": 53000,
+                "left_elbow": 51356,
+                "left_knee": 50736,
+                "right_knee": 47554,
+                "left_hip_y": 46043,
+                "right_hip_y": 42198,
+                "abdomen_z": 39865,
+                "right_hip_z": 33257,
+                "right_ankle_x": 32086,
+                "left_hip_z": 31269,
+                "left_ankle_x": 30950
+              },
+              "after": {
+                "left_hip_x": 41756,
+                "right_hip_x": 40461,
+                "left_shoulder1": 18435,
+                "right_shoulder1": 17955,
+                "left_ankle_y": 16326,
+                "right_ankle_y": 14717,
+                "abdomen_y": 14531,
+                "abdomen_x": 14140,
+                "right_shoulder2": 13654,
+                "left_shoulder2": 13647,
+                "right_elbow": 10036,
+                "left_elbow": 9925,
+                "left_knee": 9664,
+                "left_hip_y": 9261,
+                "right_knee": 8972,
+                "right_hip_y": 7448,
+                "right_hip_z": 7357,
+                "abdomen_z": 7341,
+                "left_hip_z": 6666,
+                "right_ankle_x": 6613,
+                "left_ankle_x": 5437
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 574,
+              "before": 277.61561334362057,
+              "after": 59.09141457314052,
+              "delta": -218.52419877048018,
+              "higher": 58,
+              "lower": 363
+            },
+            "saturationFraction": {
+              "pairs": 574,
+              "before": 0.297838087979094,
+              "after": 0.08379682055749124,
+              "delta": -0.21404126742160287,
+              "higher": 49,
+              "lower": 372
+            },
+            "limitTicks": {
+              "pairs": 574,
+              "before": 1722.9024390243903,
+              "after": 305.2177700348432,
+              "delta": -1417.684668989547,
+              "higher": 44,
+              "lower": 361
+            },
+            "nonFootTicks": {
+              "pairs": 574,
+              "before": 783.3432055749129,
+              "after": 157.06445993031357,
+              "delta": -626.2787456445993,
+              "higher": 42,
+              "lower": 352
+            },
+            "unloadedTicks": {
+              "pairs": 574,
+              "before": 647.2020905923345,
+              "after": 121.55923344947735,
+              "delta": -525.6428571428571,
+              "higher": 46,
+              "lower": 349
+            },
+            "longestUnloadedTicks": {
+              "pairs": 574,
+              "before": 225.39895470383274,
+              "after": 37.555749128919864,
+              "delta": -187.8432055749129,
+              "higher": 35,
+              "lower": 359
+            },
+            "peakTiltRad": {
+              "pairs": 574,
+              "before": 1.2353873853510422,
+              "after": 0.2827941409481139,
+              "delta": -0.952593244402929,
+              "higher": 54,
+              "lower": 367
+            },
+            "armLegCorrelation": {
+              "pairs": 0,
+              "before": null,
+              "after": null,
+              "delta": null,
+              "higher": 0,
+              "lower": 0
+            }
+          }
+        ]
+      },
+      "bothPassed": {
+        "trials": 176,
+        "windows": [
+          {
+            "fromTick": null,
+            "toTick": 0,
+            "axes": {
+              "before": {
+                "right_ankle_y": 24279,
+                "left_ankle_y": 20988,
+                "right_hip_x": 19984,
+                "left_hip_x": 10846,
+                "left_shoulder2": 4327,
+                "right_shoulder2": 3866,
+                "right_knee": 1021,
+                "left_hip_y": 630,
+                "abdomen_y": 539
+              },
+              "after": {
+                "right_ankle_y": 24279,
+                "left_ankle_y": 20988,
+                "right_hip_x": 19984,
+                "left_hip_x": 10846,
+                "left_shoulder2": 4327,
+                "right_shoulder2": 3866,
+                "right_knee": 1021,
+                "left_hip_y": 630,
+                "abdomen_y": 539
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 176,
+              "before": 30.92513128800068,
+              "after": 30.92513128800068,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "saturationFraction": {
+              "pairs": 176,
+              "before": 0.37915307147232813,
+              "after": 0.37915307147232813,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "limitTicks": {
+              "pairs": 176,
+              "before": 29.289772727272727,
+              "after": 29.289772727272727,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "nonFootTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 176,
+              "before": 0.07857805057387457,
+              "after": 0.07857805057387457,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "armLegCorrelation": {
+              "pairs": 176,
+              "before": 0.4207413485904171,
+              "after": 0.4207413485904171,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            }
+          },
+          {
+            "fromTick": 0,
+            "toTick": 200,
+            "axes": {
+              "before": {
+                "right_ankle_y": 8850,
+                "left_ankle_y": 7336,
+                "left_hip_x": 2005,
+                "right_hip_x": 1064,
+                "right_shoulder1": 838,
+                "right_shoulder2": 662,
+                "left_shoulder1": 419,
+                "abdomen_x": 392,
+                "left_shoulder2": 262,
+                "abdomen_y": 196,
+                "left_hip_y": 131,
+                "left_knee": 87,
+                "right_hip_y": 59,
+                "right_knee": 57
+              },
+              "after": {
+                "right_ankle_y": 7614,
+                "left_ankle_y": 6596,
+                "left_hip_x": 2701,
+                "right_hip_x": 2096,
+                "right_shoulder2": 1168,
+                "abdomen_x": 1066,
+                "right_shoulder1": 1059,
+                "left_shoulder1": 1037,
+                "left_shoulder2": 836,
+                "left_hip_y": 83,
+                "right_hip_y": 78,
+                "abdomen_y": 58,
+                "right_knee": 46,
+                "left_ankle_x": 44,
+                "right_ankle_x": 42,
+                "left_knee": 20,
+                "left_hip_z": 6
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 176,
+              "before": 5.060211240821644,
+              "after": 6.120223656356663,
+              "delta": 1.0600124155350186,
+              "higher": 11,
+              "lower": 14
+            },
+            "saturationFraction": {
+              "pairs": 176,
+              "before": 0.5157386363636366,
+              "after": 0.4943465909090911,
+              "delta": -0.02139204545454544,
+              "higher": 9,
+              "lower": 15
+            },
+            "limitTicks": {
+              "pairs": 176,
+              "before": 7.176136363636363,
+              "after": 11.625,
+              "delta": 4.448863636363637,
+              "higher": 9,
+              "lower": 4
+            },
+            "nonFootTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0.13068181818181818,
+              "delta": 0.13068181818181818,
+              "higher": 2,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0.13068181818181818,
+              "delta": 0.13068181818181818,
+              "higher": 2,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 176,
+              "before": 0.08643810056293307,
+              "after": 0.09881667691027304,
+              "delta": 0.01237857634733998,
+              "higher": 25,
+              "lower": 0
+            },
+            "armLegCorrelation": {
+              "pairs": 176,
+              "before": 0.34691660852592343,
+              "after": 0.46192455726843207,
+              "delta": 0.11500794874250847,
+              "higher": 24,
+              "lower": 1
+            }
+          },
+          {
+            "fromTick": 200,
+            "toTick": 664,
+            "axes": {
+              "before": {
+                "left_hip_x": 15520,
+                "right_hip_x": 13473,
+                "abdomen_x": 5942,
+                "right_ankle_y": 5222,
+                "left_ankle_y": 4264,
+                "right_shoulder1": 2125,
+                "left_shoulder1": 1708,
+                "right_shoulder2": 1331,
+                "left_shoulder2": 243,
+                "left_hip_z": 48,
+                "left_knee": 25
+              },
+              "after": {
+                "left_hip_x": 15997,
+                "right_hip_x": 14379,
+                "abdomen_x": 6391,
+                "right_ankle_y": 4382,
+                "left_ankle_y": 4134,
+                "right_shoulder1": 1983,
+                "left_shoulder1": 1850,
+                "right_shoulder2": 1215,
+                "left_shoulder2": 280,
+                "left_hip_z": 142,
+                "right_hip_z": 47,
+                "left_knee": 25,
+                "abdomen_z": 3,
+                "left_hip_y": 3,
+                "abdomen_y": 2
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 176,
+              "before": 13.398441352980495,
+              "after": 13.557252421984765,
+              "delta": 0.15881106900426908,
+              "higher": 9,
+              "lower": 16
+            },
+            "saturationFraction": {
+              "pairs": 176,
+              "before": 0.42782621473354276,
+              "after": 0.43702243338558017,
+              "delta": 0.00919621865203762,
+              "higher": 13,
+              "lower": 12
+            },
+            "limitTicks": {
+              "pairs": 176,
+              "before": 147.60795454545453,
+              "after": 142.71022727272728,
+              "delta": -4.8977272727272725,
+              "higher": 12,
+              "lower": 13
+            },
+            "nonFootTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 176,
+              "before": 0.1408105396238726,
+              "after": 0.14960141962976295,
+              "delta": 0.00879088000589034,
+              "higher": 18,
+              "lower": 7
+            },
+            "armLegCorrelation": {
+              "pairs": 176,
+              "before": -0.2502419901205938,
+              "after": -0.20645599949125312,
+              "delta": 0.04378599062934066,
+              "higher": 13,
+              "lower": 12
+            }
+          },
+          {
+            "fromTick": 664,
+            "toTick": 2400,
+            "axes": {
+              "before": {
+                "left_hip_x": 65004,
+                "right_hip_x": 51052,
+                "abdomen_x": 15010,
+                "left_ankle_y": 3420,
+                "right_ankle_y": 691,
+                "left_hip_z": 513,
+                "right_hip_z": 380,
+                "right_shoulder1": 239,
+                "left_shoulder1": 233,
+                "right_shoulder2": 42,
+                "left_shoulder2": 34,
+                "left_knee": 9,
+                "abdomen_y": 8
+              },
+              "after": {
+                "left_hip_x": 65808,
+                "right_hip_x": 52348,
+                "abdomen_x": 15348,
+                "left_ankle_y": 1125,
+                "left_hip_z": 737,
+                "right_ankle_y": 616,
+                "right_hip_z": 480,
+                "right_shoulder1": 235,
+                "left_shoulder1": 176,
+                "left_shoulder2": 86,
+                "right_shoulder2": 44,
+                "left_knee": 9,
+                "abdomen_y": 8
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 176,
+              "before": 43.020299979293924,
+              "after": 44.34566217221133,
+              "delta": 1.3253621929174046,
+              "higher": 24,
+              "lower": 1
+            },
+            "saturationFraction": {
+              "pairs": 176,
+              "before": 0.43924120234604147,
+              "after": 0.43887463343108557,
+              "delta": -0.00036656891495601206,
+              "higher": 9,
+              "lower": 16
+            },
+            "limitTicks": {
+              "pairs": 176,
+              "before": 496.92045454545456,
+              "after": 507.0625,
+              "delta": 10.142045454545455,
+              "higher": 17,
+              "lower": 7
+            },
+            "nonFootTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 176,
+              "before": 0.1342957648062262,
+              "after": 0.13576460255001502,
+              "delta": 0.0014688377437888824,
+              "higher": 12,
+              "lower": 13
+            },
+            "armLegCorrelation": {
+              "pairs": 176,
+              "before": -0.5627301467373816,
+              "after": -0.5907956586573855,
+              "delta": -0.028065511920003783,
+              "higher": 5,
+              "lower": 20
+            }
+          },
+          {
+            "fromTick": 2400,
+            "toTick": 5600,
+            "axes": {
+              "before": {
+                "left_hip_x": 11267,
+                "right_hip_x": 9992,
+                "left_shoulder1": 676,
+                "right_shoulder1": 651,
+                "abdomen_x": 201,
+                "abdomen_y": 87,
+                "left_shoulder2": 37,
+                "right_shoulder2": 29,
+                "right_hip_z": 3
+              },
+              "after": {
+                "left_hip_x": 11047,
+                "right_hip_x": 9402,
+                "left_shoulder1": 708,
+                "right_shoulder1": 677,
+                "abdomen_x": 186,
+                "abdomen_y": 85,
+                "left_shoulder2": 50,
+                "right_shoulder2": 35,
+                "right_hip_z": 2
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 176,
+              "before": 8.060566600270011,
+              "after": 8.30924764348656,
+              "delta": 0.24868104321655107,
+              "higher": 17,
+              "lower": 8
+            },
+            "saturationFraction": {
+              "pairs": 176,
+              "before": 0.03694247159090912,
+              "after": 0.03543146306818184,
+              "delta": -0.0015110085227272726,
+              "higher": 9,
+              "lower": 16
+            },
+            "limitTicks": {
+              "pairs": 176,
+              "before": 6.392045454545454,
+              "after": 6.494318181818182,
+              "delta": 0.10227272727272728,
+              "higher": 5,
+              "lower": 4
+            },
+            "nonFootTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 176,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 176,
+              "before": 0.09338718422744013,
+              "after": 0.09316843705785381,
+              "delta": -0.00021874716958635802,
+              "higher": 14,
+              "lower": 11
+            },
+            "armLegCorrelation": {
+              "pairs": 0,
+              "before": null,
+              "after": null,
+              "delta": null,
+              "higher": 0,
+              "lower": 0
+            }
+          }
+        ]
+      },
+      "changedBothPassed": {
+        "trials": 25,
+        "windows": [
+          {
+            "fromTick": null,
+            "toTick": 0,
+            "axes": {
+              "before": {
+                "right_ankle_y": 3250,
+                "left_ankle_y": 2715,
+                "right_hip_x": 2544,
+                "left_hip_x": 1208,
+                "left_shoulder2": 572,
+                "right_shoulder2": 482,
+                "right_knee": 140,
+                "left_hip_y": 135,
+                "abdomen_y": 110
+              },
+              "after": {
+                "right_ankle_y": 3250,
+                "left_ankle_y": 2715,
+                "right_hip_x": 2544,
+                "left_hip_x": 1208,
+                "left_shoulder2": 572,
+                "right_shoulder2": 482,
+                "right_knee": 140,
+                "left_hip_y": 135,
+                "abdomen_y": 110
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 25,
+              "before": 27.138523793481134,
+              "after": 27.138523793481134,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "saturationFraction": {
+              "pairs": 25,
+              "before": 0.4138905009540399,
+              "after": 0.4138905009540399,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "limitTicks": {
+              "pairs": 25,
+              "before": 19.96,
+              "after": 19.96,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "nonFootTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 25,
+              "before": 0.07682323365842547,
+              "after": 0.07682323365842547,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "armLegCorrelation": {
+              "pairs": 25,
+              "before": 0.464136060589256,
+              "after": 0.464136060589256,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            }
+          },
+          {
+            "fromTick": 0,
+            "toTick": 200,
+            "axes": {
+              "before": {
+                "right_ankle_y": 1880,
+                "left_ankle_y": 1414,
+                "left_hip_x": 589,
+                "right_hip_x": 442,
+                "right_shoulder2": 346,
+                "right_shoulder1": 327,
+                "left_shoulder1": 264,
+                "left_shoulder2": 221,
+                "abdomen_y": 169,
+                "left_hip_y": 116,
+                "abdomen_x": 112,
+                "left_knee": 78,
+                "right_hip_y": 59,
+                "right_knee": 47
+              },
+              "after": {
+                "right_hip_x": 1474,
+                "left_hip_x": 1285,
+                "left_shoulder1": 882,
+                "right_shoulder2": 852,
+                "left_shoulder2": 795,
+                "abdomen_x": 786,
+                "left_ankle_y": 674,
+                "right_ankle_y": 644,
+                "right_shoulder1": 548,
+                "right_hip_y": 78,
+                "left_hip_y": 68,
+                "left_ankle_x": 44,
+                "right_ankle_x": 42,
+                "right_knee": 36,
+                "abdomen_y": 31,
+                "left_knee": 11,
+                "left_hip_z": 6
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 25,
+              "before": 10.979484843830418,
+              "after": 18.44197224919695,
+              "delta": 7.46248740536653,
+              "higher": 11,
+              "lower": 14
+            },
+            "saturationFraction": {
+              "pairs": 25,
+              "before": 0.7662000000000002,
+              "after": 0.6156,
+              "delta": -0.15059999999999993,
+              "higher": 9,
+              "lower": 15
+            },
+            "limitTicks": {
+              "pairs": 25,
+              "before": 17.48,
+              "after": 48.8,
+              "delta": 31.32,
+              "higher": 9,
+              "lower": 4
+            },
+            "nonFootTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0.92,
+              "delta": 0.92,
+              "higher": 2,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0.92,
+              "delta": 0.92,
+              "higher": 2,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 25,
+              "before": 0.08724363776524655,
+              "after": 0.17438881525052005,
+              "delta": 0.08714517748527345,
+              "higher": 25,
+              "lower": 0
+            },
+            "armLegCorrelation": {
+              "pairs": 25,
+              "before": -0.4865459468549052,
+              "after": 0.3231100122923544,
+              "delta": 0.8096559591472596,
+              "higher": 24,
+              "lower": 1
+            }
+          },
+          {
+            "fromTick": 200,
+            "toTick": 664,
+            "axes": {
+              "before": {
+                "left_hip_x": 2065,
+                "right_ankle_y": 1272,
+                "right_hip_x": 1051,
+                "abdomen_x": 579,
+                "left_ankle_y": 331,
+                "right_shoulder2": 275,
+                "right_shoulder1": 265,
+                "left_shoulder2": 84,
+                "left_shoulder1": 41,
+                "left_knee": 14
+              },
+              "after": {
+                "left_hip_x": 2542,
+                "right_hip_x": 1957,
+                "abdomen_x": 1028,
+                "right_ankle_y": 432,
+                "left_ankle_y": 201,
+                "left_shoulder1": 183,
+                "right_shoulder2": 159,
+                "right_shoulder1": 123,
+                "left_shoulder2": 121,
+                "left_hip_z": 94,
+                "right_hip_z": 47,
+                "left_knee": 14,
+                "abdomen_z": 3,
+                "left_hip_y": 3,
+                "abdomen_y": 2
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 25,
+              "before": 12.751257626934596,
+              "after": 13.869287552724652,
+              "delta": 1.1180299257900543,
+              "higher": 9,
+              "lower": 16
+            },
+            "saturationFraction": {
+              "pairs": 25,
+              "before": 0.3842241379310345,
+              "after": 0.44896551724137934,
+              "delta": 0.06474137931034483,
+              "higher": 13,
+              "lower": 12
+            },
+            "limitTicks": {
+              "pairs": 25,
+              "before": 190.88,
+              "after": 156.4,
+              "delta": -34.48,
+              "higher": 12,
+              "lower": 13
+            },
+            "nonFootTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 25,
+              "before": 0.12922822991117702,
+              "after": 0.19111602515264497,
+              "delta": 0.061887795241467994,
+              "higher": 18,
+              "lower": 7
+            },
+            "armLegCorrelation": {
+              "pairs": 25,
+              "before": 0.04046222780171048,
+              "after": 0.34871560183226874,
+              "delta": 0.30825337403055825,
+              "higher": 13,
+              "lower": 12
+            }
+          },
+          {
+            "fromTick": 664,
+            "toTick": 2400,
+            "axes": {
+              "before": {
+                "left_hip_x": 8520,
+                "right_hip_x": 6183,
+                "left_ankle_y": 2299,
+                "abdomen_x": 1805,
+                "right_hip_z": 144,
+                "right_ankle_y": 75,
+                "left_shoulder1": 62,
+                "left_hip_z": 50,
+                "right_shoulder2": 16,
+                "right_shoulder1": 13
+              },
+              "after": {
+                "left_hip_x": 9324,
+                "right_hip_x": 7479,
+                "abdomen_x": 2143,
+                "left_hip_z": 274,
+                "right_hip_z": 244,
+                "left_shoulder2": 52,
+                "right_shoulder2": 18,
+                "right_shoulder1": 9,
+                "left_shoulder1": 5,
+                "left_ankle_y": 4
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 25,
+              "before": 40.91581762121386,
+              "after": 50.2463674593524,
+              "delta": 9.330549838138529,
+              "higher": 24,
+              "lower": 1
+            },
+            "saturationFraction": {
+              "pairs": 25,
+              "before": 0.4304377880184333,
+              "after": 0.427857142857143,
+              "delta": -0.0025806451612903247,
+              "higher": 9,
+              "lower": 16
+            },
+            "limitTicks": {
+              "pairs": 25,
+              "before": 441.36,
+              "after": 512.76,
+              "delta": 71.4,
+              "higher": 17,
+              "lower": 7
+            },
+            "nonFootTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 25,
+              "before": 0.13587449757504932,
+              "after": 0.146215115291323,
+              "delta": 0.010340617716273733,
+              "higher": 12,
+              "lower": 13
+            },
+            "armLegCorrelation": {
+              "pairs": 25,
+              "before": -0.37392253033628287,
+              "after": -0.5715037342531094,
+              "delta": -0.19758120391682663,
+              "higher": 5,
+              "lower": 20
+            }
+          },
+          {
+            "fromTick": 2400,
+            "toTick": 5600,
+            "axes": {
+              "before": {
+                "right_hip_x": 1544,
+                "left_hip_x": 1501,
+                "abdomen_x": 33,
+                "right_shoulder1": 27,
+                "left_shoulder1": 24,
+                "left_shoulder2": 6,
+                "right_shoulder2": 5,
+                "abdomen_y": 4,
+                "right_hip_z": 1
+              },
+              "after": {
+                "left_hip_x": 1281,
+                "right_hip_x": 954,
+                "left_shoulder1": 56,
+                "right_shoulder1": 53,
+                "left_shoulder2": 19,
+                "abdomen_x": 18,
+                "right_shoulder2": 11,
+                "abdomen_y": 2
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 25,
+              "before": 7.9608256306985865,
+              "after": 9.711540174943107,
+              "delta": 1.7507145442445196,
+              "higher": 17,
+              "lower": 8
+            },
+            "saturationFraction": {
+              "pairs": 25,
+              "before": 0.038024999999999996,
+              "after": 0.027387499999999995,
+              "delta": -0.0106375,
+              "higher": 9,
+              "lower": 16
+            },
+            "limitTicks": {
+              "pairs": 25,
+              "before": 5.48,
+              "after": 6.2,
+              "delta": 0.72,
+              "higher": 5,
+              "lower": 4
+            },
+            "nonFootTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 25,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 25,
+              "before": 0.09065181213350007,
+              "after": 0.08911183205961208,
+              "delta": -0.0015399800738879605,
+              "higher": 14,
+              "lower": 11
+            },
+            "armLegCorrelation": {
+              "pairs": 0,
+              "before": null,
+              "after": null,
+              "delta": null,
+              "higher": 0,
+              "lower": 0
+            }
+          }
+        ]
+      },
+      "gained": {
+        "trials": 328,
+        "windows": [
+          {
+            "fromTick": null,
+            "toTick": 0,
+            "axes": {
+              "before": {
+                "right_ankle_y": 47716,
+                "left_ankle_y": 43721,
+                "right_hip_x": 37317,
+                "left_hip_x": 20965,
+                "left_shoulder2": 9129,
+                "right_shoulder2": 7939,
+                "right_knee": 2297,
+                "left_hip_y": 1620,
+                "abdomen_y": 1358
+              },
+              "after": {
+                "right_ankle_y": 47716,
+                "left_ankle_y": 43721,
+                "right_hip_x": 37317,
+                "left_hip_x": 20965,
+                "left_shoulder2": 9129,
+                "right_shoulder2": 7939,
+                "right_knee": 2297,
+                "left_hip_y": 1620,
+                "abdomen_y": 1358
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 328,
+              "before": 33.50031829587854,
+              "after": 33.50031829587854,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "saturationFraction": {
+              "pairs": 328,
+              "before": 0.3578491916944262,
+              "after": 0.3578491916944262,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "limitTicks": {
+              "pairs": 328,
+              "before": 29.134146341463413,
+              "after": 29.134146341463413,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "nonFootTicks": {
+              "pairs": 328,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 328,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 328,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 328,
+              "before": 0.08084129707514127,
+              "after": 0.08084129707514127,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "armLegCorrelation": {
+              "pairs": 328,
+              "before": 0.376916970620882,
+              "after": 0.376916970620882,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            }
+          },
+          {
+            "fromTick": 0,
+            "toTick": 200,
+            "axes": {
+              "before": {
+                "right_ankle_y": 15971,
+                "left_ankle_y": 15420,
+                "left_hip_x": 8449,
+                "right_hip_x": 7114,
+                "right_shoulder1": 5195,
+                "right_shoulder2": 4924,
+                "left_shoulder2": 4886,
+                "left_shoulder1": 4794,
+                "abdomen_x": 4174,
+                "abdomen_y": 1162,
+                "left_knee": 624,
+                "abdomen_z": 528,
+                "right_knee": 477,
+                "left_hip_y": 280,
+                "right_hip_y": 243,
+                "left_ankle_x": 46,
+                "right_elbow": 37,
+                "left_elbow": 33,
+                "left_hip_z": 27,
+                "right_hip_z": 12
+              },
+              "after": {
+                "left_hip_x": 37680,
+                "right_hip_x": 36628,
+                "left_ankle_y": 17196,
+                "right_ankle_y": 14796,
+                "abdomen_x": 14130,
+                "right_shoulder1": 10904,
+                "left_shoulder1": 10640,
+                "left_shoulder2": 9132,
+                "right_shoulder2": 8203,
+                "left_knee": 5162,
+                "right_knee": 4219,
+                "left_hip_z": 1907,
+                "right_hip_z": 1841,
+                "abdomen_y": 1331,
+                "left_ankle_x": 601,
+                "right_ankle_x": 493,
+                "right_hip_y": 310,
+                "left_hip_y": 260,
+                "abdomen_z": 141
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 328,
+              "before": 14.65396488696129,
+              "after": 24.897960824759096,
+              "delta": 10.243995937797779,
+              "higher": 242,
+              "lower": 86
+            },
+            "saturationFraction": {
+              "pairs": 328,
+              "before": 0.6139786585365853,
+              "after": 0.957057926829268,
+              "delta": 0.3430792682926829,
+              "higher": 314,
+              "lower": 12
+            },
+            "limitTicks": {
+              "pairs": 328,
+              "before": 59.734756097560975,
+              "after": 123.28353658536585,
+              "delta": 63.548780487804876,
+              "higher": 294,
+              "lower": 24
+            },
+            "nonFootTicks": {
+              "pairs": 328,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 328,
+              "before": 0.006097560975609756,
+              "after": 21.23170731707317,
+              "delta": 21.225609756097562,
+              "higher": 249,
+              "lower": 1
+            },
+            "longestUnloadedTicks": {
+              "pairs": 328,
+              "before": 0.006097560975609756,
+              "after": 21.1859756097561,
+              "delta": 21.179878048780488,
+              "higher": 249,
+              "lower": 1
+            },
+            "peakTiltRad": {
+              "pairs": 328,
+              "before": 0.12693548841103924,
+              "after": 0.22807185550145617,
+              "delta": 0.10113636709041676,
+              "higher": 290,
+              "lower": 38
+            },
+            "armLegCorrelation": {
+              "pairs": 328,
+              "before": -0.060585297203991244,
+              "after": 0.5440108572018844,
+              "delta": 0.6045961544058749,
+              "higher": 229,
+              "lower": 99
+            }
+          },
+          {
+            "fromTick": 200,
+            "toTick": 664,
+            "axes": {
+              "before": {
+                "right_shoulder2": 23036,
+                "left_shoulder2": 22345,
+                "right_ankle_y": 18326,
+                "left_ankle_y": 17049,
+                "right_knee": 16510,
+                "left_knee": 16301,
+                "abdomen_y": 12232,
+                "left_hip_x": 10804,
+                "right_hip_x": 8834,
+                "right_hip_z": 8543,
+                "left_hip_z": 7979,
+                "right_shoulder1": 7692,
+                "left_shoulder1": 6839,
+                "abdomen_x": 5227,
+                "right_hip_y": 4847,
+                "left_hip_y": 4008,
+                "abdomen_z": 2945,
+                "left_ankle_x": 2396,
+                "right_ankle_x": 1377,
+                "right_elbow": 49,
+                "left_elbow": 27
+              },
+              "after": {
+                "right_hip_x": 28939,
+                "abdomen_x": 28340,
+                "left_hip_x": 25801,
+                "left_ankle_y": 11170,
+                "right_ankle_y": 10159,
+                "left_hip_z": 9824,
+                "right_hip_z": 7785,
+                "left_shoulder2": 7631,
+                "right_shoulder2": 6906,
+                "left_shoulder1": 5466,
+                "right_shoulder1": 4794,
+                "abdomen_y": 2835,
+                "left_knee": 2005,
+                "right_knee": 1736,
+                "left_hip_y": 1366,
+                "right_hip_y": 933,
+                "left_ankle_x": 602,
+                "right_ankle_x": 417,
+                "abdomen_z": 231
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 328,
+              "before": 42.19098375065377,
+              "after": 25.206510951331172,
+              "delta": -16.984472799322646,
+              "higher": 77,
+              "lower": 251
+            },
+            "saturationFraction": {
+              "pairs": 328,
+              "before": 0.5051448170731705,
+              "after": 0.5567966778805719,
+              "delta": 0.05165186080740116,
+              "higher": 181,
+              "lower": 144
+            },
+            "limitTicks": {
+              "pairs": 328,
+              "before": 371.9085365853659,
+              "after": 200.08536585365854,
+              "delta": -171.8231707317073,
+              "higher": 49,
+              "lower": 279
+            },
+            "nonFootTicks": {
+              "pairs": 328,
+              "before": 19.652439024390244,
+              "after": 0,
+              "delta": -19.652439024390244,
+              "higher": 0,
+              "lower": 102
+            },
+            "unloadedTicks": {
+              "pairs": 328,
+              "before": 15.585365853658537,
+              "after": 12.603658536585366,
+              "delta": -2.981707317073171,
+              "higher": 107,
+              "lower": 162
+            },
+            "longestUnloadedTicks": {
+              "pairs": 328,
+              "before": 6.698170731707317,
+              "after": 11.554878048780488,
+              "delta": 4.8567073170731705,
+              "higher": 120,
+              "lower": 148
+            },
+            "peakTiltRad": {
+              "pairs": 328,
+              "before": 0.3970231027498439,
+              "after": 0.26519063487590355,
+              "delta": -0.13183246787394032,
+              "higher": 172,
+              "lower": 156
+            },
+            "armLegCorrelation": {
+              "pairs": 328,
+              "before": -0.02200553066998125,
+              "after": 0.09033693390102214,
+              "delta": 0.1123424645710034,
+              "higher": 175,
+              "lower": 153
+            }
+          },
+          {
+            "fromTick": 664,
+            "toTick": 2400,
+            "axes": {
+              "before": {
+                "left_shoulder2": 5194,
+                "right_shoulder2": 4768,
+                "left_shoulder1": 3100,
+                "right_shoulder1": 2445,
+                "right_hip_x": 2268,
+                "left_ankle_y": 1580,
+                "left_hip_x": 1551,
+                "left_knee": 1392,
+                "right_knee": 1336,
+                "left_hip_z": 1261,
+                "right_ankle_y": 1180,
+                "abdomen_x": 1066,
+                "abdomen_y": 1063,
+                "right_hip_z": 941,
+                "abdomen_z": 840,
+                "left_hip_y": 364,
+                "right_hip_y": 282,
+                "left_ankle_x": 33,
+                "right_ankle_x": 28,
+                "right_elbow": 2
+              },
+              "after": {
+                "right_hip_x": 105870,
+                "left_hip_x": 98674,
+                "abdomen_x": 24960,
+                "right_hip_z": 3726,
+                "left_hip_z": 2859,
+                "left_ankle_y": 247,
+                "left_shoulder2": 154,
+                "right_ankle_y": 123,
+                "right_shoulder2": 76,
+                "right_shoulder1": 14,
+                "left_shoulder1": 10,
+                "right_hip_y": 4
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 328,
+              "before": 86.00425379307063,
+              "after": 46.37527789041083,
+              "delta": -39.628975902659825,
+              "higher": 68,
+              "lower": 260
+            },
+            "saturationFraction": {
+              "pairs": 328,
+              "before": 0.02080406316735976,
+              "after": 0.402763923232551,
+              "delta": 0.3819598600651911,
+              "higher": 327,
+              "lower": 1
+            },
+            "limitTicks": {
+              "pairs": 328,
+              "before": 1699.9451219512196,
+              "after": 487.640243902439,
+              "delta": -1212.3048780487804,
+              "higher": 2,
+              "lower": 326
+            },
+            "nonFootTicks": {
+              "pairs": 328,
+              "before": 1582.1463414634147,
+              "after": 0,
+              "delta": -1582.1463414634147,
+              "higher": 0,
+              "lower": 327
+            },
+            "unloadedTicks": {
+              "pairs": 328,
+              "before": 142.3201219512195,
+              "after": 0,
+              "delta": -142.3201219512195,
+              "higher": 0,
+              "lower": 327
+            },
+            "longestUnloadedTicks": {
+              "pairs": 328,
+              "before": 61.82012195121951,
+              "after": 0,
+              "delta": -61.82012195121951,
+              "higher": 0,
+              "lower": 327
+            },
+            "peakTiltRad": {
+              "pairs": 328,
+              "before": 1.691180775871974,
+              "after": 0.12589858842181628,
+              "delta": -1.5652821874501588,
+              "higher": 0,
+              "lower": 328
+            },
+            "armLegCorrelation": {
+              "pairs": 169,
+              "before": -0.40144809121624914,
+              "after": -0.7297384247963461,
+              "delta": -0.32829033358009685,
+              "higher": 103,
+              "lower": 66
+            }
+          },
+          {
+            "fromTick": 2400,
+            "toTick": 5600,
+            "axes": {
+              "before": {
+                "left_ankle_y": 75470,
+                "right_shoulder1": 73517,
+                "left_shoulder1": 70870,
+                "right_ankle_y": 69511,
+                "abdomen_y": 57234,
+                "left_hip_x": 56699,
+                "right_hip_x": 54731,
+                "abdomen_x": 54187,
+                "left_shoulder2": 52057,
+                "right_shoulder2": 46242,
+                "right_elbow": 44996,
+                "left_knee": 42691,
+                "left_elbow": 42204,
+                "right_knee": 40270,
+                "left_hip_y": 38408,
+                "right_hip_y": 34805,
+                "abdomen_z": 33928,
+                "right_hip_z": 27669,
+                "right_ankle_x": 26689,
+                "left_hip_z": 26077,
+                "left_ankle_x": 25754
+              },
+              "after": {
+                "right_hip_x": 19445,
+                "left_hip_x": 17751,
+                "left_shoulder1": 724,
+                "right_shoulder1": 654,
+                "abdomen_x": 407,
+                "right_shoulder2": 304,
+                "left_shoulder2": 267,
+                "abdomen_y": 95,
+                "right_hip_z": 32,
+                "left_hip_z": 30,
+                "right_ankle_y": 8,
+                "left_ankle_y": 5,
+                "left_hip_y": 4,
+                "right_hip_y": 4
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 328,
+              "before": 399.10948066275205,
+              "after": 8.938239774228569,
+              "delta": -390.1712408885236,
+              "higher": 1,
+              "lower": 327
+            },
+            "saturationFraction": {
+              "pairs": 328,
+              "before": 0.4175495426829267,
+              "after": 0.03508765243902439,
+              "delta": -0.38246189024390254,
+              "higher": 0,
+              "lower": 328
+            },
+            "limitTicks": {
+              "pairs": 328,
+              "before": 2504.201219512195,
+              "after": 4.932926829268292,
+              "delta": -2499.268292682927,
+              "higher": 0,
+              "lower": 328
+            },
+            "nonFootTicks": {
+              "pairs": 328,
+              "before": 1144.4024390243903,
+              "after": 0,
+              "delta": -1144.4024390243903,
+              "higher": 0,
+              "lower": 327
+            },
+            "unloadedTicks": {
+              "pairs": 328,
+              "before": 944.1951219512196,
+              "after": 0,
+              "delta": -944.1951219512196,
+              "higher": 0,
+              "lower": 327
+            },
+            "longestUnloadedTicks": {
+              "pairs": 328,
+              "before": 326.8963414634146,
+              "after": 0,
+              "delta": -326.8963414634146,
+              "higher": 0,
+              "lower": 327
+            },
+            "peakTiltRad": {
+              "pairs": 328,
+              "before": 1.752182524803599,
+              "after": 0.09069778170658223,
+              "delta": -1.6614847430970165,
+              "higher": 0,
+              "lower": 328
+            },
+            "armLegCorrelation": {
+              "pairs": 0,
+              "before": null,
+              "after": null,
+              "delta": null,
+              "higher": 0,
+              "lower": 0
+            }
+          }
+        ]
+      },
+      "lost": {
+        "trials": 3,
+        "windows": [
+          {
+            "fromTick": null,
+            "toTick": 0,
+            "axes": {
+              "before": {
+                "right_ankle_y": 525,
+                "left_ankle_y": 498,
+                "right_hip_x": 383,
+                "left_hip_x": 263,
+                "right_shoulder2": 80,
+                "left_shoulder2": 79,
+                "right_knee": 18
+              },
+              "after": {
+                "right_ankle_y": 525,
+                "left_ankle_y": 498,
+                "right_hip_x": 383,
+                "left_hip_x": 263,
+                "right_shoulder2": 80,
+                "left_shoulder2": 79,
+                "right_knee": 18
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 3,
+              "before": 40.25717055982101,
+              "after": 40.25717055982101,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "saturationFraction": {
+              "pairs": 3,
+              "before": 0.3002113526570049,
+              "after": 0.3002113526570049,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "limitTicks": {
+              "pairs": 3,
+              "before": 49.333333333333336,
+              "after": 49.333333333333336,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "nonFootTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 3,
+              "before": 0.08363724184858116,
+              "after": 0.08363724184858116,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "armLegCorrelation": {
+              "pairs": 3,
+              "before": 0.3830837929800042,
+              "after": 0.3830837929800042,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            }
+          },
+          {
+            "fromTick": 0,
+            "toTick": 200,
+            "axes": {
+              "before": {
+                "left_ankle_y": 333,
+                "right_ankle_y": 173,
+                "left_hip_x": 101,
+                "right_shoulder1": 66,
+                "left_shoulder1": 66,
+                "abdomen_y": 57,
+                "right_hip_x": 56,
+                "right_shoulder2": 54,
+                "left_shoulder2": 53,
+                "abdomen_x": 45,
+                "right_knee": 30,
+                "left_knee": 26,
+                "left_hip_y": 15,
+                "right_hip_y": 13,
+                "abdomen_z": 3,
+                "right_ankle_x": 1
+              },
+              "after": {
+                "left_ankle_y": 144,
+                "right_ankle_y": 87,
+                "left_hip_x": 50,
+                "right_hip_x": 16,
+                "left_knee": 11,
+                "right_knee": 10,
+                "abdomen_x": 8,
+                "left_hip_y": 8,
+                "right_shoulder2": 6,
+                "right_hip_y": 6,
+                "left_shoulder2": 4
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 3,
+              "before": 20.972334380247876,
+              "after": 5.251510033959754,
+              "delta": -15.720824346288124,
+              "higher": 0,
+              "lower": 3
+            },
+            "saturationFraction": {
+              "pairs": 3,
+              "before": 0.9683333333333334,
+              "after": 0.4633333333333334,
+              "delta": -0.505,
+              "higher": 0,
+              "lower": 3
+            },
+            "limitTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "nonFootTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 3,
+              "before": 0.10200245658930161,
+              "after": 0.1229894144990038,
+              "delta": 0.020986957909702186,
+              "higher": 3,
+              "lower": 0
+            },
+            "armLegCorrelation": {
+              "pairs": 3,
+              "before": -0.967334714707873,
+              "after": 0.3907648897169241,
+              "delta": 1.3580996044247968,
+              "higher": 3,
+              "lower": 0
+            }
+          },
+          {
+            "fromTick": 200,
+            "toTick": 664,
+            "axes": {
+              "before": {
+                "right_hip_x": 208,
+                "left_ankle_y": 204,
+                "left_hip_x": 191,
+                "right_ankle_y": 105,
+                "abdomen_x": 89,
+                "left_shoulder2": 33,
+                "right_shoulder2": 30,
+                "left_shoulder1": 26,
+                "right_shoulder1": 22
+              },
+              "after": {
+                "left_ankle_y": 505,
+                "right_ankle_y": 329,
+                "left_hip_x": 18,
+                "right_hip_x": 1
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 3,
+              "before": 13.133436211656013,
+              "after": 6.446656883802173,
+              "delta": -6.686779327853841,
+              "higher": 1,
+              "lower": 2
+            },
+            "saturationFraction": {
+              "pairs": 3,
+              "before": 0.47270114942528735,
+              "after": 0.6027298850574713,
+              "delta": 0.13002873563218395,
+              "higher": 3,
+              "lower": 0
+            },
+            "limitTicks": {
+              "pairs": 3,
+              "before": 84.33333333333333,
+              "after": 0,
+              "delta": -84.33333333333333,
+              "higher": 0,
+              "lower": 2
+            },
+            "nonFootTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 3,
+              "before": 0.13202522581796583,
+              "after": 0.12596750700131343,
+              "delta": -0.0060577188166523925,
+              "higher": 1,
+              "lower": 2
+            },
+            "armLegCorrelation": {
+              "pairs": 3,
+              "before": 0.8303516448241423,
+              "after": 0.5281513854786405,
+              "delta": -0.30220025934550165,
+              "higher": 2,
+              "lower": 1
+            }
+          },
+          {
+            "fromTick": 664,
+            "toTick": 2400,
+            "axes": {
+              "before": {
+                "right_hip_x": 1130,
+                "left_hip_x": 823,
+                "abdomen_x": 246,
+                "left_shoulder1": 12,
+                "left_hip_z": 2,
+                "right_hip_z": 1
+              },
+              "after": {
+                "left_ankle_y": 957,
+                "right_ankle_y": 717,
+                "left_shoulder2": 398,
+                "right_hip_x": 378,
+                "left_hip_x": 367,
+                "right_shoulder2": 333,
+                "abdomen_x": 320,
+                "left_shoulder1": 190,
+                "left_knee": 186,
+                "right_shoulder1": 181,
+                "right_knee": 179,
+                "right_hip_z": 147,
+                "left_hip_z": 123,
+                "abdomen_z": 86,
+                "left_hip_y": 60,
+                "right_hip_y": 53,
+                "abdomen_y": 1
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 3,
+              "before": 42.75370575316132,
+              "after": 118.09280013116357,
+              "delta": 75.33909437800224,
+              "higher": 3,
+              "lower": 0
+            },
+            "saturationFraction": {
+              "pairs": 3,
+              "before": 0.4055299539170507,
+              "after": 0.45372503840245776,
+              "delta": 0.04819508448540707,
+              "higher": 2,
+              "lower": 1
+            },
+            "limitTicks": {
+              "pairs": 3,
+              "before": 465.6666666666667,
+              "after": 1204,
+              "delta": 738.3333333333334,
+              "higher": 3,
+              "lower": 0
+            },
+            "nonFootTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 539.3333333333334,
+              "delta": 539.3333333333334,
+              "higher": 3,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 107.33333333333333,
+              "delta": 107.33333333333333,
+              "higher": 3,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 37,
+              "delta": 37,
+              "higher": 3,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 3,
+              "before": 0.1413204127315244,
+              "after": 1.426732237892075,
+              "delta": 1.2854118251605506,
+              "higher": 3,
+              "lower": 0
+            },
+            "armLegCorrelation": {
+              "pairs": 3,
+              "before": -0.25192447115699906,
+              "after": -0.21770221317033447,
+              "delta": 0.034222257986664596,
+              "higher": 1,
+              "lower": 2
+            }
+          },
+          {
+            "fromTick": 2400,
+            "toTick": 5600,
+            "axes": {
+              "before": {
+                "right_hip_x": 194,
+                "left_hip_x": 185,
+                "right_shoulder1": 5,
+                "left_shoulder1": 5,
+                "right_shoulder2": 2
+              },
+              "after": {
+                "left_shoulder1": 1164,
+                "right_shoulder2": 911,
+                "abdomen_x": 896,
+                "left_shoulder2": 876,
+                "left_hip_x": 823,
+                "right_ankle_y": 696,
+                "left_ankle_y": 679,
+                "abdomen_y": 674,
+                "right_shoulder1": 645,
+                "left_elbow": 614,
+                "left_hip_z": 613,
+                "right_elbow": 532,
+                "left_hip_y": 481,
+                "left_knee": 476,
+                "right_hip_x": 468,
+                "right_hip_y": 422,
+                "right_knee": 408,
+                "abdomen_z": 384,
+                "right_ankle_x": 368,
+                "right_hip_z": 306,
+                "left_ankle_x": 221
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 3,
+              "before": 7.1183843359341425,
+              "after": 612.852147843529,
+              "delta": 605.7337635075947,
+              "higher": 3,
+              "lower": 0
+            },
+            "saturationFraction": {
+              "pairs": 3,
+              "before": 0.03854166666666667,
+              "after": 0.5246875000000001,
+              "delta": 0.48614583333333333,
+              "higher": 3,
+              "lower": 0
+            },
+            "limitTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 2982.3333333333335,
+              "delta": 2982.3333333333335,
+              "higher": 3,
+              "lower": 0
+            },
+            "nonFootTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 1841.3333333333333,
+              "delta": 1841.3333333333333,
+              "higher": 3,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 1249,
+              "delta": 1249,
+              "higher": 3,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 3,
+              "before": 0,
+              "after": 298.6666666666667,
+              "delta": 298.6666666666667,
+              "higher": 3,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 3,
+              "before": 0.08238303754016503,
+              "after": 1.7711663100118689,
+              "delta": 1.688783272471704,
+              "higher": 3,
+              "lower": 0
+            },
+            "armLegCorrelation": {
+              "pairs": 0,
+              "before": null,
+              "after": null,
+              "delta": null,
+              "higher": 0,
+              "lower": 0
+            }
+          }
+        ]
+      },
+      "neither": {
+        "trials": 67,
+        "windows": [
+          {
+            "fromTick": null,
+            "toTick": 0,
+            "axes": {
+              "before": {
+                "right_ankle_y": 9460,
+                "left_ankle_y": 7727,
+                "right_hip_x": 6552,
+                "left_hip_x": 2768,
+                "left_shoulder2": 2365,
+                "right_shoulder2": 1441,
+                "right_knee": 620,
+                "left_hip_y": 540,
+                "abdomen_y": 455
+              },
+              "after": {
+                "right_ankle_y": 9460,
+                "left_ankle_y": 7727,
+                "right_hip_x": 6552,
+                "left_hip_x": 2768,
+                "left_shoulder2": 2365,
+                "right_shoulder2": 1441,
+                "right_knee": 620,
+                "left_hip_y": 540,
+                "abdomen_y": 455
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 67,
+              "before": 27.933709868563447,
+              "after": 27.933709868563447,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "saturationFraction": {
+              "pairs": 67,
+              "before": 0.4562047030872302,
+              "after": 0.4562047030872302,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "limitTicks": {
+              "pairs": 67,
+              "before": 15.119402985074627,
+              "after": 15.119402985074627,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "nonFootTicks": {
+              "pairs": 67,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 67,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "longestUnloadedTicks": {
+              "pairs": 67,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "peakTiltRad": {
+              "pairs": 67,
+              "before": 0.07605476587635963,
+              "after": 0.07605476587635963,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "armLegCorrelation": {
+              "pairs": 67,
+              "before": 0.40924166588062566,
+              "after": 0.40924166588062566,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            }
+          },
+          {
+            "fromTick": 0,
+            "toTick": 200,
+            "axes": {
+              "before": {
+                "right_hip_x": 4092,
+                "left_hip_x": 4031,
+                "right_shoulder1": 2710,
+                "left_shoulder1": 2550,
+                "right_shoulder2": 2507,
+                "left_ankle_y": 2460,
+                "left_shoulder2": 2285,
+                "right_ankle_y": 2187,
+                "abdomen_x": 1959,
+                "abdomen_y": 376,
+                "abdomen_z": 285,
+                "right_knee": 98,
+                "left_knee": 89,
+                "right_hip_y": 84,
+                "left_ankle_x": 84,
+                "left_hip_y": 74,
+                "right_elbow": 10,
+                "left_hip_z": 5,
+                "left_elbow": 2
+              },
+              "after": {
+                "right_hip_x": 7713,
+                "left_hip_x": 7164,
+                "left_ankle_y": 3869,
+                "abdomen_x": 3254,
+                "right_ankle_y": 2849,
+                "left_shoulder2": 2127,
+                "left_knee": 2020,
+                "right_shoulder2": 1815,
+                "right_shoulder1": 1484,
+                "right_knee": 1482,
+                "left_shoulder1": 1149,
+                "abdomen_y": 1131,
+                "right_hip_z": 290,
+                "left_hip_z": 224,
+                "left_ankle_x": 103,
+                "abdomen_z": 96,
+                "right_hip_y": 56,
+                "right_ankle_x": 32,
+                "left_hip_y": 19,
+                "left_elbow": 1
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 67,
+              "before": 24.224126722902945,
+              "after": 20.864291813574035,
+              "delta": -3.35983490932891,
+              "higher": 23,
+              "lower": 42
+            },
+            "saturationFraction": {
+              "pairs": 67,
+              "before": 0.6559701492537314,
+              "after": 0.9377611940298508,
+              "delta": 0.2817910447761195,
+              "higher": 59,
+              "lower": 6
+            },
+            "limitTicks": {
+              "pairs": 67,
+              "before": 104.8955223880597,
+              "after": 123.94029850746269,
+              "delta": 19.044776119402986,
+              "higher": 35,
+              "lower": 29
+            },
+            "nonFootTicks": {
+              "pairs": 67,
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "higher": 0,
+              "lower": 0
+            },
+            "unloadedTicks": {
+              "pairs": 67,
+              "before": 0.2537313432835821,
+              "after": 26.134328358208954,
+              "delta": 25.880597014925375,
+              "higher": 47,
+              "lower": 3
+            },
+            "longestUnloadedTicks": {
+              "pairs": 67,
+              "before": 0.2537313432835821,
+              "after": 25.91044776119403,
+              "delta": 25.65671641791045,
+              "higher": 47,
+              "lower": 3
+            },
+            "peakTiltRad": {
+              "pairs": 67,
+              "before": 0.16296001004618468,
+              "after": 0.18678132547088452,
+              "delta": 0.023821315424699754,
+              "higher": 34,
+              "lower": 31
+            },
+            "armLegCorrelation": {
+              "pairs": 67,
+              "before": 0.1415529228497436,
+              "after": 0.48034874155693935,
+              "delta": 0.3387958187071958,
+              "higher": 44,
+              "lower": 21
+            }
+          },
+          {
+            "fromTick": 200,
+            "toTick": 664,
+            "axes": {
+              "before": {
+                "right_shoulder2": 3766,
+                "left_shoulder2": 3531,
+                "left_ankle_y": 3408,
+                "left_knee": 3187,
+                "left_hip_x": 2938,
+                "right_ankle_y": 2695,
+                "right_knee": 2577,
+                "abdomen_y": 2376,
+                "left_hip_z": 1871,
+                "right_hip_x": 1765,
+                "right_shoulder1": 1698,
+                "left_shoulder1": 1498,
+                "right_hip_z": 1013,
+                "left_ankle_x": 632,
+                "abdomen_z": 565,
+                "abdomen_x": 464,
+                "right_ankle_x": 360,
+                "right_hip_y": 316,
+                "left_hip_y": 311,
+                "right_elbow": 24,
+                "left_elbow": 10
+              },
+              "after": {
+                "left_shoulder2": 7349,
+                "right_shoulder2": 7190,
+                "right_hip_x": 5630,
+                "left_hip_x": 5395,
+                "abdomen_x": 4555,
+                "left_ankle_y": 4219,
+                "right_ankle_y": 3506,
+                "right_shoulder1": 3367,
+                "left_shoulder1": 2898,
+                "right_knee": 2410,
+                "left_knee": 1960,
+                "abdomen_z": 1863,
+                "right_hip_z": 1599,
+                "abdomen_y": 1557,
+                "left_hip_z": 1155,
+                "left_hip_y": 864,
+                "right_hip_y": 463,
+                "left_ankle_x": 83,
+                "right_ankle_x": 45,
+                "left_elbow": 37,
+                "right_elbow": 2
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 67,
+              "before": 58.236731653283265,
+              "after": 75.20502553462273,
+              "delta": 16.96829388133949,
+              "higher": 44,
+              "lower": 21
+            },
+            "saturationFraction": {
+              "pairs": 67,
+              "before": 0.403950077200206,
+              "after": 0.5749485331960886,
+              "delta": 0.17099845599588262,
+              "higher": 43,
+              "lower": 22
+            },
+            "limitTicks": {
+              "pairs": 67,
+              "before": 381.55223880597015,
+              "after": 305.1641791044776,
+              "delta": -76.38805970149254,
+              "higher": 19,
+              "lower": 45
+            },
+            "nonFootTicks": {
+              "pairs": 67,
+              "before": 56.47761194029851,
+              "after": 0,
+              "delta": -56.47761194029851,
+              "higher": 0,
+              "lower": 37
+            },
+            "unloadedTicks": {
+              "pairs": 67,
+              "before": 35.582089552238806,
+              "after": 8.194029850746269,
+              "delta": -27.388059701492537,
+              "higher": 22,
+              "lower": 39
+            },
+            "longestUnloadedTicks": {
+              "pairs": 67,
+              "before": 12.746268656716419,
+              "after": 6.7164179104477615,
+              "delta": -6.029850746268656,
+              "higher": 27,
+              "lower": 34
+            },
+            "peakTiltRad": {
+              "pairs": 67,
+              "before": 0.6670405659793444,
+              "after": 0.2916902623653226,
+              "delta": -0.375350303614022,
+              "higher": 17,
+              "lower": 48
+            },
+            "armLegCorrelation": {
+              "pairs": 67,
+              "before": 0.10670955448155466,
+              "after": 0.3664546927738825,
+              "delta": 0.2597451382923279,
+              "higher": 37,
+              "lower": 28
+            }
+          },
+          {
+            "fromTick": 664,
+            "toTick": 2400,
+            "axes": {
+              "before": {
+                "left_ankle_y": 428,
+                "left_shoulder2": 368,
+                "right_shoulder2": 367,
+                "left_shoulder1": 311,
+                "right_hip_x": 295,
+                "left_hip_x": 294,
+                "left_hip_z": 219,
+                "right_ankle_y": 207,
+                "right_shoulder1": 207,
+                "right_hip_z": 142,
+                "right_knee": 136,
+                "left_knee": 119,
+                "abdomen_y": 98,
+                "left_hip_y": 76,
+                "right_ankle_x": 45,
+                "right_hip_y": 38,
+                "abdomen_z": 26,
+                "abdomen_x": 22
+              },
+              "after": {
+                "right_hip_x": 5334,
+                "left_shoulder2": 3445,
+                "right_shoulder2": 3303,
+                "left_hip_x": 3266,
+                "right_ankle_y": 3021,
+                "abdomen_x": 2768,
+                "left_shoulder1": 2486,
+                "right_shoulder1": 2415,
+                "right_knee": 1886,
+                "right_hip_z": 1652,
+                "left_ankle_y": 1261,
+                "abdomen_y": 1127,
+                "left_hip_z": 1070,
+                "left_knee": 789,
+                "right_hip_y": 669,
+                "abdomen_z": 575,
+                "left_hip_y": 355,
+                "right_ankle_x": 89,
+                "right_elbow": 48,
+                "left_ankle_x": 48,
+                "left_elbow": 32
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 67,
+              "before": 79.76020942787322,
+              "after": 128.90820670256096,
+              "delta": 49.14799727468774,
+              "higher": 53,
+              "lower": 12
+            },
+            "saturationFraction": {
+              "pairs": 67,
+              "before": 0.011520737327188939,
+              "after": 0.13556640759336952,
+              "delta": 0.12404567026618062,
+              "higher": 54,
+              "lower": 2
+            },
+            "limitTicks": {
+              "pairs": 67,
+              "before": 1694.641791044776,
+              "after": 1439.2089552238806,
+              "delta": -255.43283582089552,
+              "higher": 10,
+              "lower": 53
+            },
+            "nonFootTicks": {
+              "pairs": 67,
+              "before": 1626.402985074627,
+              "after": 1158.7014925373135,
+              "delta": -467.7014925373134,
+              "higher": 2,
+              "lower": 63
+            },
+            "unloadedTicks": {
+              "pairs": 67,
+              "before": 81.02985074626865,
+              "after": 88.35820895522389,
+              "delta": 7.3283582089552235,
+              "higher": 41,
+              "lower": 24
+            },
+            "longestUnloadedTicks": {
+              "pairs": 67,
+              "before": 30.880597014925375,
+              "after": 41.80597014925373,
+              "delta": 10.925373134328359,
+              "higher": 42,
+              "lower": 23
+            },
+            "peakTiltRad": {
+              "pairs": 67,
+              "before": 1.6696486935302695,
+              "after": 1.5075186215648042,
+              "delta": -0.16213007196546517,
+              "higher": 19,
+              "lower": 46
+            },
+            "armLegCorrelation": {
+              "pairs": 18,
+              "before": -0.005875207789341752,
+              "after": -0.0692744356853287,
+              "delta": -0.06339922789598688,
+              "higher": 9,
+              "lower": 7
+            }
+          },
+          {
+            "fromTick": 2400,
+            "toTick": 5600,
+            "axes": {
+              "before": {
+                "left_ankle_y": 15033,
+                "right_ankle_y": 14380,
+                "left_shoulder1": 13773,
+                "right_shoulder1": 13428,
+                "left_hip_x": 11427,
+                "abdomen_y": 11326,
+                "right_hip_x": 10944,
+                "abdomen_x": 10334,
+                "left_shoulder2": 10317,
+                "left_elbow": 9152,
+                "right_shoulder2": 9044,
+                "left_knee": 8045,
+                "right_elbow": 8004,
+                "left_hip_y": 7635,
+                "right_hip_y": 7393,
+                "right_knee": 7284,
+                "abdomen_z": 5937,
+                "right_hip_z": 5585,
+                "right_ankle_x": 5397,
+                "left_ankle_x": 5196,
+                "left_hip_z": 5192
+              },
+              "after": {
+                "right_shoulder1": 15979,
+                "left_shoulder1": 15839,
+                "left_ankle_y": 15642,
+                "right_ankle_y": 14013,
+                "abdomen_y": 13677,
+                "abdomen_x": 12651,
+                "left_shoulder2": 12454,
+                "right_shoulder2": 12404,
+                "left_hip_x": 12135,
+                "right_hip_x": 11146,
+                "right_elbow": 9504,
+                "left_elbow": 9311,
+                "left_knee": 9188,
+                "left_hip_y": 8776,
+                "right_knee": 8564,
+                "right_hip_y": 7022,
+                "right_hip_z": 7017,
+                "abdomen_z": 6957,
+                "right_ankle_x": 6245,
+                "left_hip_z": 6023,
+                "left_ankle_x": 5216
+              }
+            },
+            "loadedSlipMm": {
+              "pairs": 67,
+              "before": 403.0363810029891,
+              "after": 413.22007895897735,
+              "delta": 10.183697955988311,
+              "higher": 37,
+              "lower": 28
+            },
+            "saturationFraction": {
+              "pairs": 67,
+              "before": 0.4087360074626865,
+              "after": 0.42956156716417904,
+              "delta": 0.020825559701492545,
+              "higher": 37,
+              "lower": 28
+            },
+            "limitTicks": {
+              "pairs": 67,
+              "before": 2484.223880597015,
+              "after": 2440.10447761194,
+              "delta": -44.11940298507463,
+              "higher": 36,
+              "lower": 29
+            },
+            "nonFootTicks": {
+              "pairs": 67,
+              "before": 1108.5820895522388,
+              "after": 1263.1492537313434,
+              "delta": 154.56716417910448,
+              "higher": 39,
+              "lower": 25
+            },
+            "unloadedTicks": {
+              "pairs": 67,
+              "before": 922.3582089552239,
+              "after": 985.4925373134329,
+              "delta": 63.134328358208954,
+              "higher": 43,
+              "lower": 22
+            },
+            "longestUnloadedTicks": {
+              "pairs": 67,
+              "before": 330.7014925373134,
+              "after": 308.3731343283582,
+              "delta": -22.328358208955223,
+              "higher": 32,
+              "lower": 32
+            },
+            "peakTiltRad": {
+              "pairs": 67,
+              "before": 1.7569133958099712,
+              "after": 1.654683890331944,
+              "delta": -0.10222950547802599,
+              "higher": 37,
+              "lower": 28
+            },
+            "armLegCorrelation": {
+              "pairs": 0,
+              "before": null,
+              "after": null,
+              "delta": null,
+              "higher": 0,
+              "lower": 0
+            }
+          }
+        ]
+      }
+    },
+    "losses": [
+      {
+        "id": "validation/176",
+        "phase": "early",
+        "support": "left",
+        "response": "correctiveStep",
+        "firstFallTick": 1747,
+        "slipDeltaMm": [
+          0,
+          -0.019486138816183995,
+          3.36978095249075,
+          79.65784403493275,
+          484.07689061320576
+        ],
+        "saturationDeltaTicks": [
+          0,
+          -94,
+          118,
+          122,
+          1258
+        ]
+      },
+      {
+        "id": "validation/267",
+        "phase": "early",
+        "support": "right",
+        "response": "correctiveStep",
+        "firstFallTick": 2113,
+        "slipDeltaMm": [
+          0,
+          -26.946097271865924,
+          -12.204490524864077,
+          102.1813133321661,
+          437.8702554500395
+        ],
+        "saturationDeltaTicks": [
+          0,
+          -105,
+          47,
+          287,
+          1164
+        ]
+      },
+      {
+        "id": "validation/360",
+        "phase": "early",
+        "support": "left",
+        "response": "correctiveStep",
+        "firstFallTick": 1462,
+        "slipDeltaMm": [
+          0,
+          -20.196889628182262,
+          -11.225628411188197,
+          44.1781257669079,
+          895.254144459539
+        ],
+        "saturationDeltaTicks": [
+          0,
+          -104,
+          16,
+          -158,
+          2245
+        ]
+      }
+    ]
+  },
+  "records": {
+    "file": "periodes.jsonl.gz",
+    "count": 582,
+    "sha256": "f109ec2f3162570d51bc449d13dced991a777beeed23c9fae9cbd9a775dc181f"
+  }
+}

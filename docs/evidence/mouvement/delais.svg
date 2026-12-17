@@ -1,0 +1,655 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 448" width="1140" height="448" role="img" aria-labelledby="title desc">
+<title id="title">Résultat des 582 virages selon le délai</title>
+<desc id="desc">Six séries de 97 quarts de tour. Les huit points noirs signalent les répétitions. La colonne de droite donne les réussites initiales puis adaptatives.</desc>
+<rect x=".5" y=".5" width="1139" height="447" rx="18" fill="white" stroke="#cedee8"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" font-size="14" fill="#17304a">
+<text x="25" y="39" font-weight="bold" font-size="25">Virages sous effort continu</text>
+<text x="25" y="67" >Résultat du geste complet à force égale, par délai avant le quart de tour. Une case représente 25 ms.</text>
+<text x="25" y="103" font-weight="bold">Force</text>
+<text x="79" y="103" font-weight="bold">Cap</text>
+<text x="1115" y="103" font-weight="bold" text-anchor="end">Réussites</text>
+<text x="136" y="103" text-anchor="middle" font-size="12">100</text>
+<rect x="136" y="110" width="1" height="222" fill="#d8e3eb"></rect>
+<text x="208" y="103" text-anchor="middle" font-size="12">300</text>
+<rect x="208" y="110" width="1" height="222" fill="#d8e3eb"></rect>
+<text x="280" y="103" text-anchor="middle" font-size="12">500</text>
+<rect x="280" y="110" width="1" height="222" fill="#d8e3eb"></rect>
+<text x="352" y="103" text-anchor="middle" font-size="12">700</text>
+<rect x="352" y="110" width="1" height="222" fill="#d8e3eb"></rect>
+<text x="424" y="103" text-anchor="middle" font-size="12">900</text>
+<rect x="424" y="110" width="1" height="222" fill="#d8e3eb"></rect>
+<text x="496" y="103" text-anchor="middle" font-size="12">1100</text>
+<rect x="496" y="110" width="1" height="222" fill="#d8e3eb"></rect>
+<text x="568" y="103" text-anchor="middle" font-size="12">1300</text>
+<rect x="568" y="110" width="1" height="222" fill="#d8e3eb"></rect>
+<text x="640" y="103" text-anchor="middle" font-size="12">1500</text>
+<rect x="640" y="110" width="1" height="222" fill="#d8e3eb"></rect>
+<text x="712" y="103" text-anchor="middle" font-size="12">1700</text>
+<rect x="712" y="110" width="1" height="222" fill="#d8e3eb"></rect>
+<text x="784" y="103" text-anchor="middle" font-size="12">1900</text>
+<rect x="784" y="110" width="1" height="222" fill="#d8e3eb"></rect>
+<text x="856" y="103" text-anchor="middle" font-size="12">2100</text>
+<rect x="856" y="110" width="1" height="222" fill="#d8e3eb"></rect>
+<text x="928" y="103" text-anchor="middle" font-size="12">2300</text>
+<rect x="928" y="110" width="1" height="222" fill="#d8e3eb"></rect>
+<text x="1000" y="103" text-anchor="middle" font-size="12">2500</text>
+<rect x="1000" y="110" width="1" height="222" fill="#d8e3eb"></rect>
+<text x="25" y="138" font-weight="bold">35 N</text>
+<text x="79" y="138" >+90°</text>
+<text x="1115" y="138" text-anchor="end" font-weight="bold">33 → 91</text>
+<rect x="132" y="119" width="8" height="28" fill="#007365"><title>validation/0 · 100 ms · Gains</title></rect>
+<rect x="141" y="119" width="8" height="28" fill="#007365"><title>validation/2 · 125 ms · Gains</title></rect>
+<rect x="150" y="119" width="8" height="28" fill="#007365"><title>validation/4 · 150 ms · Gains</title></rect>
+<rect x="159" y="119" width="8" height="28" fill="#007365"><title>validation/6 · 175 ms · Gains</title></rect>
+<rect x="168" y="119" width="8" height="28" fill="#415c72"><title>validation/8 · 200 ms · Deux échecs</title></rect>
+<rect x="177" y="119" width="8" height="28" fill="#415c72"><title>validation/10 · 225 ms · Deux échecs</title></rect>
+<rect x="186" y="119" width="8" height="28" fill="#007365"><title>validation/12 · 250 ms · Gains</title></rect>
+<rect x="195" y="119" width="8" height="28" fill="#007365"><title>validation/14 · 275 ms · Gains</title></rect>
+<rect x="204" y="119" width="8" height="28" fill="#007365"><title>validation/16 · 300 ms · Gains</title></rect>
+<rect x="213" y="119" width="8" height="28" fill="#007365"><title>validation/18 · 325 ms · Gains</title></rect>
+<rect x="222" y="119" width="8" height="28" fill="#007365"><title>validation/20 · 350 ms · Gains</title></rect>
+<rect x="231" y="119" width="8" height="28" fill="#007365"><title>validation/22 · 375 ms · Gains</title></rect>
+<rect x="240" y="119" width="8" height="28" fill="#007365"><title>validation/24 · 400 ms · Gains</title></rect>
+<rect x="249" y="119" width="8" height="28" fill="#007365"><title>validation/26 · 425 ms · Gains</title></rect>
+<rect x="258" y="119" width="8" height="28" fill="#007365"><title>validation/28 · 450 ms · Gains</title></rect>
+<rect x="267" y="119" width="8" height="28" fill="#007365"><title>validation/30 · 475 ms · Gains</title></rect>
+<rect x="276" y="119" width="8" height="28" fill="#007365"><title>validation/32 · 500 ms · Gains</title></rect>
+<rect x="285" y="119" width="8" height="28" fill="#007365"><title>validation/34 · 525 ms · Gains</title></rect>
+<rect x="294" y="119" width="8" height="28" fill="#007365"><title>validation/36 · 550 ms · Gains</title></rect>
+<rect x="303" y="119" width="8" height="28" fill="#007365"><title>validation/38 · 575 ms · Gains</title></rect>
+<rect x="312" y="119" width="8" height="28" fill="#007365"><title>validation/40 · 600 ms · Gains</title></rect>
+<rect x="321" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/42 · 625 ms · Réussites conservées</title></rect>
+<rect x="330" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/44 · 650 ms · Réussites conservées</title></rect>
+<rect x="339" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/46 · 675 ms · Réussites conservées</title></rect>
+<rect x="348" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/48 · 700 ms · Réussites conservées</title></rect>
+<rect x="357" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/50 · 725 ms · Réussites conservées</title></rect>
+<rect x="366" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/52 · 750 ms · Réussites conservées</title></rect>
+<rect x="375" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/54 · 775 ms · Réussites conservées</title></rect>
+<rect x="384" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/56 · 800 ms · Réussites conservées</title></rect>
+<rect x="393" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/58 · 825 ms · Réussites conservées</title></rect>
+<rect x="402" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/60 · 850 ms · Réussites conservées</title></rect>
+<rect x="411" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/62 · 875 ms · Réussites conservées</title></rect>
+<rect x="420" y="119" width="8" height="28" fill="#415c72"><title>validation/64 · 900 ms · Deux échecs</title></rect>
+<rect x="429" y="119" width="8" height="28" fill="#007365"><title>validation/66 · 925 ms · Gains</title></rect>
+<rect x="438" y="119" width="8" height="28" fill="#007365"><title>validation/68 · 950 ms · Gains</title></rect>
+<rect x="447" y="119" width="8" height="28" fill="#415c72"><title>validation/70 · 975 ms · Deux échecs</title></rect>
+<rect x="456" y="119" width="8" height="28" fill="#007365"><title>validation/72 · 1000 ms · Gains</title></rect>
+<rect x="465" y="119" width="8" height="28" fill="#415c72"><title>validation/74 · 1025 ms · Deux échecs</title></rect>
+<rect x="474" y="119" width="8" height="28" fill="#007365"><title>validation/76 · 1050 ms · Gains</title></rect>
+<rect x="483" y="119" width="8" height="28" fill="#007365"><title>validation/78 · 1075 ms · Gains</title></rect>
+<rect x="492" y="119" width="8" height="28" fill="#007365"><title>validation/80 · 1100 ms · Gains</title></rect>
+<rect x="501" y="119" width="8" height="28" fill="#007365"><title>validation/82 · 1125 ms · Gains</title></rect>
+<rect x="510" y="119" width="8" height="28" fill="#007365"><title>validation/84 · 1150 ms · Gains</title></rect>
+<rect x="519" y="119" width="8" height="28" fill="#007365"><title>validation/86 · 1175 ms · Gains</title></rect>
+<rect x="528" y="119" width="8" height="28" fill="#007365"><title>validation/88 · 1200 ms · Gains</title></rect>
+<rect x="537" y="119" width="8" height="28" fill="#007365"><title>validation/90 · 1225 ms · Gains</title></rect>
+<rect x="546" y="119" width="8" height="28" fill="#007365"><title>validation/92 · 1250 ms · Gains</title></rect>
+<rect x="555" y="119" width="8" height="28" fill="#007365"><title>validation/94 · 1275 ms · Gains</title></rect>
+<rect x="564" y="119" width="8" height="28" fill="#007365"><title>validation/96 · 1300 ms · Gains</title></rect>
+<rect x="573" y="119" width="8" height="28" fill="#007365"><title>validation/98 · 1325 ms · Gains</title></rect>
+<rect x="582" y="119" width="8" height="28" fill="#007365"><title>validation/100 · 1350 ms · Gains</title></rect>
+<rect x="591" y="119" width="8" height="28" fill="#007365"><title>validation/102 · 1375 ms · Gains</title></rect>
+<rect x="600" y="119" width="8" height="28" fill="#007365"><title>validation/104 · 1400 ms · Gains</title></rect>
+<rect x="609" y="119" width="8" height="28" fill="#007365"><title>validation/106 · 1425 ms · Gains</title></rect>
+<rect x="618" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/108 · 1450 ms · Réussites conservées</title></rect>
+<rect x="627" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/110 · 1475 ms · Réussites conservées</title></rect>
+<rect x="636" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/112 · 1500 ms · Réussites conservées</title></rect>
+<rect x="645" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/114 · 1525 ms · Réussites conservées</title></rect>
+<rect x="654" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/116 · 1550 ms · Réussites conservées</title></rect>
+<rect x="663" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/118 · 1575 ms · Réussites conservées</title></rect>
+<rect x="672" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/120 · 1600 ms · Réussites conservées</title></rect>
+<rect x="681" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/122 · 1625 ms · Réussites conservées</title></rect>
+<rect x="690" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/124 · 1650 ms · Réussites conservées</title></rect>
+<rect x="699" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/126 · 1675 ms · Réussites conservées</title></rect>
+<rect x="708" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/128 · 1700 ms · Réussites conservées</title></rect>
+<rect x="717" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/130 · 1725 ms · Réussites conservées</title></rect>
+<rect x="726" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/132 · 1750 ms · Réussites conservées</title></rect>
+<rect x="735" y="119" width="8" height="28" fill="#007365"><title>validation/134 · 1775 ms · Gains</title></rect>
+<rect x="744" y="119" width="8" height="28" fill="#007365"><title>validation/136 · 1800 ms · Gains</title></rect>
+<rect x="753" y="119" width="8" height="28" fill="#007365"><title>validation/138 · 1825 ms · Gains</title></rect>
+<rect x="762" y="119" width="8" height="28" fill="#007365"><title>validation/140 · 1850 ms · Gains</title></rect>
+<rect x="771" y="119" width="8" height="28" fill="#007365"><title>validation/142 · 1875 ms · Gains</title></rect>
+<rect x="780" y="119" width="8" height="28" fill="#007365"><title>validation/144 · 1900 ms · Gains</title></rect>
+<rect x="789" y="119" width="8" height="28" fill="#007365"><title>validation/146 · 1925 ms · Gains</title></rect>
+<rect x="798" y="119" width="8" height="28" fill="#007365"><title>validation/148 · 1950 ms · Gains</title></rect>
+<rect x="807" y="119" width="8" height="28" fill="#007365"><title>validation/150 · 1975 ms · Gains</title></rect>
+<rect x="816" y="119" width="8" height="28" fill="#007365"><title>validation/152 · 2000 ms · Gains</title></rect>
+<rect x="825" y="119" width="8" height="28" fill="#007365"><title>validation/154 · 2025 ms · Gains</title></rect>
+<rect x="834" y="119" width="8" height="28" fill="#007365"><title>validation/156 · 2050 ms · Gains</title></rect>
+<rect x="843" y="119" width="8" height="28" fill="#007365"><title>validation/158 · 2075 ms · Gains</title></rect>
+<rect x="852" y="119" width="8" height="28" fill="#007365"><title>validation/160 · 2100 ms · Gains</title></rect>
+<rect x="861" y="119" width="8" height="28" fill="#007365"><title>validation/162 · 2125 ms · Gains</title></rect>
+<rect x="870" y="119" width="8" height="28" fill="#007365"><title>validation/164 · 2150 ms · Gains</title></rect>
+<rect x="879" y="119" width="8" height="28" fill="#007365"><title>validation/166 · 2175 ms · Gains</title></rect>
+<rect x="888" y="119" width="8" height="28" fill="#007365"><title>validation/168 · 2200 ms · Gains</title></rect>
+<rect x="897" y="119" width="8" height="28" fill="#007365"><title>validation/170 · 2225 ms · Gains</title></rect>
+<rect x="906" y="119" width="8" height="28" fill="#007365"><title>validation/172 · 2250 ms · Gains</title></rect>
+<rect x="915" y="119" width="8" height="28" fill="#007365"><title>validation/174 · 2275 ms · Gains</title></rect>
+<rect x="924" y="119" width="8" height="28" fill="#bd431b"><title>validation/176 · 2300 ms · Pertes</title></rect>
+<rect x="933" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/178 · 2325 ms · Réussites conservées</title></rect>
+<rect x="942" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/180 · 2350 ms · Réussites conservées</title></rect>
+<rect x="951" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/182 · 2375 ms · Réussites conservées</title></rect>
+<rect x="960" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/184 · 2400 ms · Réussites conservées</title></rect>
+<rect x="969" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/186 · 2425 ms · Réussites conservées</title></rect>
+<rect x="978" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/188 · 2450 ms · Réussites conservées</title></rect>
+<rect x="987" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/190 · 2475 ms · Réussites conservées</title></rect>
+<rect x="996" y="119" width="8" height="28" fill="#d4e5ea"><title>validation/192 · 2500 ms · Réussites conservées</title></rect>
+<text x="25" y="173" font-weight="bold">35 N</text>
+<text x="79" y="173" >−90°</text>
+<text x="1115" y="173" text-anchor="end" font-weight="bold">43 → 96</text>
+<rect x="132" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/1 · 100 ms · Réussites conservées</title></rect>
+<rect x="141" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/3 · 125 ms · Réussites conservées</title></rect>
+<rect x="150" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/5 · 150 ms · Réussites conservées</title></rect>
+<rect x="159" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/7 · 175 ms · Réussites conservées</title></rect>
+<rect x="168" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/9 · 200 ms · Réussites conservées</title></rect>
+<rect x="177" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/11 · 225 ms · Réussites conservées</title></rect>
+<rect x="186" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/13 · 250 ms · Réussites conservées</title></rect>
+<rect x="195" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/15 · 275 ms · Réussites conservées</title></rect>
+<rect x="204" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/17 · 300 ms · Réussites conservées</title></rect>
+<rect x="213" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/19 · 325 ms · Réussites conservées</title></rect>
+<rect x="222" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/21 · 350 ms · Réussites conservées</title></rect>
+<rect x="231" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/23 · 375 ms · Réussites conservées</title></rect>
+<rect x="240" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/25 · 400 ms · Réussites conservées</title></rect>
+<rect x="249" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/27 · 425 ms · Réussites conservées</title></rect>
+<rect x="258" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/29 · 450 ms · Réussites conservées</title></rect>
+<rect x="267" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/31 · 475 ms · Réussites conservées</title></rect>
+<rect x="276" y="154" width="8" height="28" fill="#007365"><title>validation/33 · 500 ms · Gains</title></rect>
+<rect x="285" y="154" width="8" height="28" fill="#007365"><title>validation/35 · 525 ms · Gains</title></rect>
+<rect x="294" y="154" width="8" height="28" fill="#007365"><title>validation/37 · 550 ms · Gains</title></rect>
+<rect x="303" y="154" width="8" height="28" fill="#007365"><title>validation/39 · 575 ms · Gains</title></rect>
+<rect x="312" y="154" width="8" height="28" fill="#007365"><title>validation/41 · 600 ms · Gains</title></rect>
+<rect x="321" y="154" width="8" height="28" fill="#007365"><title>validation/43 · 625 ms · Gains</title></rect>
+<rect x="330" y="154" width="8" height="28" fill="#007365"><title>validation/45 · 650 ms · Gains</title></rect>
+<rect x="339" y="154" width="8" height="28" fill="#007365"><title>validation/47 · 675 ms · Gains</title></rect>
+<rect x="348" y="154" width="8" height="28" fill="#007365"><title>validation/49 · 700 ms · Gains</title></rect>
+<rect x="357" y="154" width="8" height="28" fill="#007365"><title>validation/51 · 725 ms · Gains</title></rect>
+<rect x="366" y="154" width="8" height="28" fill="#007365"><title>validation/53 · 750 ms · Gains</title></rect>
+<rect x="375" y="154" width="8" height="28" fill="#007365"><title>validation/55 · 775 ms · Gains</title></rect>
+<rect x="384" y="154" width="8" height="28" fill="#007365"><title>validation/57 · 800 ms · Gains</title></rect>
+<rect x="393" y="154" width="8" height="28" fill="#007365"><title>validation/59 · 825 ms · Gains</title></rect>
+<rect x="402" y="154" width="8" height="28" fill="#007365"><title>validation/61 · 850 ms · Gains</title></rect>
+<rect x="411" y="154" width="8" height="28" fill="#007365"><title>validation/63 · 875 ms · Gains</title></rect>
+<rect x="420" y="154" width="8" height="28" fill="#007365"><title>validation/65 · 900 ms · Gains</title></rect>
+<rect x="429" y="154" width="8" height="28" fill="#007365"><title>validation/67 · 925 ms · Gains</title></rect>
+<rect x="438" y="154" width="8" height="28" fill="#007365"><title>validation/69 · 950 ms · Gains</title></rect>
+<rect x="447" y="154" width="8" height="28" fill="#007365"><title>validation/71 · 975 ms · Gains</title></rect>
+<rect x="456" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/73 · 1000 ms · Réussites conservées</title></rect>
+<rect x="465" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/75 · 1025 ms · Réussites conservées</title></rect>
+<rect x="474" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/77 · 1050 ms · Réussites conservées</title></rect>
+<rect x="483" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/79 · 1075 ms · Réussites conservées</title></rect>
+<rect x="492" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/81 · 1100 ms · Réussites conservées</title></rect>
+<rect x="501" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/83 · 1125 ms · Réussites conservées</title></rect>
+<rect x="510" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/85 · 1150 ms · Réussites conservées</title></rect>
+<rect x="519" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/87 · 1175 ms · Réussites conservées</title></rect>
+<rect x="528" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/89 · 1200 ms · Réussites conservées</title></rect>
+<rect x="537" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/91 · 1225 ms · Réussites conservées</title></rect>
+<rect x="546" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/93 · 1250 ms · Réussites conservées</title></rect>
+<rect x="555" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/95 · 1275 ms · Réussites conservées</title></rect>
+<rect x="564" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/97 · 1300 ms · Réussites conservées</title></rect>
+<rect x="573" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/99 · 1325 ms · Réussites conservées</title></rect>
+<rect x="582" y="154" width="8" height="28" fill="#007365"><title>validation/101 · 1350 ms · Gains</title></rect>
+<rect x="591" y="154" width="8" height="28" fill="#007365"><title>validation/103 · 1375 ms · Gains</title></rect>
+<rect x="600" y="154" width="8" height="28" fill="#007365"><title>validation/105 · 1400 ms · Gains</title></rect>
+<rect x="609" y="154" width="8" height="28" fill="#007365"><title>validation/107 · 1425 ms · Gains</title></rect>
+<rect x="618" y="154" width="8" height="28" fill="#007365"><title>validation/109 · 1450 ms · Gains</title></rect>
+<rect x="627" y="154" width="8" height="28" fill="#007365"><title>validation/111 · 1475 ms · Gains</title></rect>
+<rect x="636" y="154" width="8" height="28" fill="#007365"><title>validation/113 · 1500 ms · Gains</title></rect>
+<rect x="645" y="154" width="8" height="28" fill="#007365"><title>validation/115 · 1525 ms · Gains</title></rect>
+<rect x="654" y="154" width="8" height="28" fill="#007365"><title>validation/117 · 1550 ms · Gains</title></rect>
+<rect x="663" y="154" width="8" height="28" fill="#007365"><title>validation/119 · 1575 ms · Gains</title></rect>
+<rect x="672" y="154" width="8" height="28" fill="#007365"><title>validation/121 · 1600 ms · Gains</title></rect>
+<rect x="681" y="154" width="8" height="28" fill="#007365"><title>validation/123 · 1625 ms · Gains</title></rect>
+<rect x="690" y="154" width="8" height="28" fill="#007365"><title>validation/125 · 1650 ms · Gains</title></rect>
+<rect x="699" y="154" width="8" height="28" fill="#007365"><title>validation/127 · 1675 ms · Gains</title></rect>
+<rect x="708" y="154" width="8" height="28" fill="#007365"><title>validation/129 · 1700 ms · Gains</title></rect>
+<rect x="717" y="154" width="8" height="28" fill="#007365"><title>validation/131 · 1725 ms · Gains</title></rect>
+<rect x="726" y="154" width="8" height="28" fill="#007365"><title>validation/133 · 1750 ms · Gains</title></rect>
+<rect x="735" y="154" width="8" height="28" fill="#007365"><title>validation/135 · 1775 ms · Gains</title></rect>
+<rect x="744" y="154" width="8" height="28" fill="#007365"><title>validation/137 · 1800 ms · Gains</title></rect>
+<rect x="753" y="154" width="8" height="28" fill="#007365"><title>validation/139 · 1825 ms · Gains</title></rect>
+<rect x="762" y="154" width="8" height="28" fill="#007365"><title>validation/141 · 1850 ms · Gains</title></rect>
+<rect x="771" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/143 · 1875 ms · Réussites conservées</title></rect>
+<rect x="780" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/145 · 1900 ms · Réussites conservées</title></rect>
+<rect x="789" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/147 · 1925 ms · Réussites conservées</title></rect>
+<rect x="798" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/149 · 1950 ms · Réussites conservées</title></rect>
+<rect x="807" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/151 · 1975 ms · Réussites conservées</title></rect>
+<rect x="816" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/153 · 2000 ms · Réussites conservées</title></rect>
+<rect x="825" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/155 · 2025 ms · Réussites conservées</title></rect>
+<rect x="834" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/157 · 2050 ms · Réussites conservées</title></rect>
+<rect x="843" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/159 · 2075 ms · Réussites conservées</title></rect>
+<rect x="852" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/161 · 2100 ms · Réussites conservées</title></rect>
+<rect x="861" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/163 · 2125 ms · Réussites conservées</title></rect>
+<rect x="870" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/165 · 2150 ms · Réussites conservées</title></rect>
+<rect x="879" y="154" width="8" height="28" fill="#d4e5ea"><title>validation/167 · 2175 ms · Réussites conservées</title></rect>
+<rect x="888" y="154" width="8" height="28" fill="#007365"><title>validation/169 · 2200 ms · Gains</title></rect>
+<rect x="897" y="154" width="8" height="28" fill="#007365"><title>validation/171 · 2225 ms · Gains</title></rect>
+<rect x="906" y="154" width="8" height="28" fill="#007365"><title>validation/173 · 2250 ms · Gains</title></rect>
+<rect x="915" y="154" width="8" height="28" fill="#415c72"><title>validation/175 · 2275 ms · Deux échecs</title></rect>
+<rect x="924" y="154" width="8" height="28" fill="#007365"><title>validation/177 · 2300 ms · Gains</title></rect>
+<rect x="933" y="154" width="8" height="28" fill="#007365"><title>validation/179 · 2325 ms · Gains</title></rect>
+<rect x="942" y="154" width="8" height="28" fill="#007365"><title>validation/181 · 2350 ms · Gains</title></rect>
+<rect x="951" y="154" width="8" height="28" fill="#007365"><title>validation/183 · 2375 ms · Gains</title></rect>
+<rect x="960" y="154" width="8" height="28" fill="#007365"><title>validation/185 · 2400 ms · Gains</title></rect>
+<rect x="969" y="154" width="8" height="28" fill="#007365"><title>validation/187 · 2425 ms · Gains</title></rect>
+<rect x="978" y="154" width="8" height="28" fill="#007365"><title>validation/189 · 2450 ms · Gains</title></rect>
+<rect x="987" y="154" width="8" height="28" fill="#007365"><title>validation/191 · 2475 ms · Gains</title></rect>
+<rect x="996" y="154" width="8" height="28" fill="#007365"><title>validation/193 · 2500 ms · Gains</title></rect>
+<text x="25" y="216" font-weight="bold">40 N</text>
+<text x="79" y="216" >+90°</text>
+<text x="1115" y="216" text-anchor="end" font-weight="bold">27 → 79</text>
+<rect x="132" y="197" width="8" height="28" fill="#415c72"><title>validation/194 · 100 ms · Deux échecs</title></rect>
+<rect x="141" y="197" width="8" height="28" fill="#007365"><title>validation/196 · 125 ms · Gains</title></rect>
+<rect x="150" y="197" width="8" height="28" fill="#007365"><title>validation/198 · 150 ms · Gains</title></rect>
+<rect x="159" y="197" width="8" height="28" fill="#415c72"><title>validation/200 · 175 ms · Deux échecs</title></rect>
+<rect x="168" y="197" width="8" height="28" fill="#415c72"><title>validation/202 · 200 ms · Deux échecs</title></rect>
+<rect x="177" y="197" width="8" height="28" fill="#007365"><title>validation/204 · 225 ms · Gains</title></rect>
+<rect x="186" y="197" width="8" height="28" fill="#007365"><title>validation/206 · 250 ms · Gains</title></rect>
+<rect x="195" y="197" width="8" height="28" fill="#007365"><title>validation/208 · 275 ms · Gains</title></rect>
+<rect x="204" y="197" width="8" height="28" fill="#007365"><title>validation/210 · 300 ms · Gains</title></rect>
+<rect x="213" y="197" width="8" height="28" fill="#007365"><title>validation/212 · 325 ms · Gains</title></rect>
+<rect x="222" y="197" width="8" height="28" fill="#007365"><title>validation/214 · 350 ms · Gains</title></rect>
+<rect x="231" y="197" width="8" height="28" fill="#415c72"><title>validation/216 · 375 ms · Deux échecs</title></rect>
+<rect x="240" y="197" width="8" height="28" fill="#415c72"><title>validation/218 · 400 ms · Deux échecs</title></rect>
+<rect x="249" y="197" width="8" height="28" fill="#415c72"><title>validation/220 · 425 ms · Deux échecs</title></rect>
+<rect x="258" y="197" width="8" height="28" fill="#415c72"><title>validation/222 · 450 ms · Deux échecs</title></rect>
+<rect x="267" y="197" width="8" height="28" fill="#007365"><title>validation/224 · 475 ms · Gains</title></rect>
+<rect x="276" y="197" width="8" height="28" fill="#007365"><title>validation/226 · 500 ms · Gains</title></rect>
+<rect x="285" y="197" width="8" height="28" fill="#007365"><title>validation/228 · 525 ms · Gains</title></rect>
+<rect x="294" y="197" width="8" height="28" fill="#007365"><title>validation/230 · 550 ms · Gains</title></rect>
+<rect x="303" y="197" width="8" height="28" fill="#007365"><title>validation/232 · 575 ms · Gains</title></rect>
+<rect x="312" y="197" width="8" height="28" fill="#007365"><title>validation/234 · 600 ms · Gains</title></rect>
+<rect x="321" y="197" width="8" height="28" fill="#415c72"><title>validation/236 · 625 ms · Deux échecs</title></rect>
+<rect x="330" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/238 · 650 ms · Réussites conservées</title></rect>
+<rect x="339" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/240 · 675 ms · Réussites conservées</title></rect>
+<rect x="348" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/242 · 700 ms · Réussites conservées</title></rect>
+<rect x="357" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/244 · 725 ms · Réussites conservées</title></rect>
+<rect x="366" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/246 · 750 ms · Réussites conservées</title></rect>
+<rect x="375" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/248 · 775 ms · Réussites conservées</title></rect>
+<rect x="384" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/250 · 800 ms · Réussites conservées</title></rect>
+<rect x="393" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/252 · 825 ms · Réussites conservées</title></rect>
+<rect x="402" y="197" width="8" height="28" fill="#415c72"><title>validation/254 · 850 ms · Deux échecs</title></rect>
+<rect x="411" y="197" width="8" height="28" fill="#415c72"><title>validation/256 · 875 ms · Deux échecs</title></rect>
+<rect x="420" y="197" width="8" height="28" fill="#415c72"><title>validation/258 · 900 ms · Deux échecs</title></rect>
+<rect x="429" y="197" width="8" height="28" fill="#007365"><title>validation/260 · 925 ms · Gains</title></rect>
+<rect x="438" y="197" width="8" height="28" fill="#007365"><title>validation/262 · 950 ms · Gains</title></rect>
+<rect x="447" y="197" width="8" height="28" fill="#415c72"><title>validation/264 · 975 ms · Deux échecs</title></rect>
+<rect x="456" y="197" width="8" height="28" fill="#007365"><title>validation/266 · 1000 ms · Gains</title></rect>
+<rect x="465" y="197" width="8" height="28" fill="#007365"><title>validation/268 · 1025 ms · Gains</title></rect>
+<rect x="474" y="197" width="8" height="28" fill="#007365"><title>validation/270 · 1050 ms · Gains</title></rect>
+<rect x="483" y="197" width="8" height="28" fill="#007365"><title>validation/272 · 1075 ms · Gains</title></rect>
+<rect x="492" y="197" width="8" height="28" fill="#007365"><title>validation/274 · 1100 ms · Gains</title></rect>
+<rect x="501" y="197" width="8" height="28" fill="#007365"><title>validation/276 · 1125 ms · Gains</title></rect>
+<rect x="510" y="197" width="8" height="28" fill="#007365"><title>validation/278 · 1150 ms · Gains</title></rect>
+<rect x="519" y="197" width="8" height="28" fill="#007365"><title>validation/280 · 1175 ms · Gains</title></rect>
+<rect x="528" y="197" width="8" height="28" fill="#007365"><title>validation/282 · 1200 ms · Gains</title></rect>
+<rect x="537" y="197" width="8" height="28" fill="#007365"><title>validation/284 · 1225 ms · Gains</title></rect>
+<rect x="546" y="197" width="8" height="28" fill="#007365"><title>validation/286 · 1250 ms · Gains</title></rect>
+<rect x="555" y="197" width="8" height="28" fill="#007365"><title>validation/288 · 1275 ms · Gains</title></rect>
+<rect x="564" y="197" width="8" height="28" fill="#007365"><title>validation/290 · 1300 ms · Gains</title></rect>
+<rect x="573" y="197" width="8" height="28" fill="#007365"><title>validation/292 · 1325 ms · Gains</title></rect>
+<rect x="582" y="197" width="8" height="28" fill="#007365"><title>validation/294 · 1350 ms · Gains</title></rect>
+<rect x="591" y="197" width="8" height="28" fill="#007365"><title>validation/296 · 1375 ms · Gains</title></rect>
+<rect x="600" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/298 · 1400 ms · Réussites conservées</title></rect>
+<rect x="609" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/300 · 1425 ms · Réussites conservées</title></rect>
+<rect x="618" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/302 · 1450 ms · Réussites conservées</title></rect>
+<rect x="627" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/304 · 1475 ms · Réussites conservées</title></rect>
+<rect x="636" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/306 · 1500 ms · Réussites conservées</title></rect>
+<rect x="645" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/308 · 1525 ms · Réussites conservées</title></rect>
+<rect x="654" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/310 · 1550 ms · Réussites conservées</title></rect>
+<rect x="663" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/312 · 1575 ms · Réussites conservées</title></rect>
+<rect x="672" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/314 · 1600 ms · Réussites conservées</title></rect>
+<rect x="681" y="197" width="8" height="28" fill="#415c72"><title>validation/316 · 1625 ms · Deux échecs</title></rect>
+<rect x="690" y="197" width="8" height="28" fill="#415c72"><title>validation/318 · 1650 ms · Deux échecs</title></rect>
+<rect x="699" y="197" width="8" height="28" fill="#415c72"><title>validation/320 · 1675 ms · Deux échecs</title></rect>
+<rect x="708" y="197" width="8" height="28" fill="#007365"><title>validation/322 · 1700 ms · Gains</title></rect>
+<rect x="717" y="197" width="8" height="28" fill="#007365"><title>validation/324 · 1725 ms · Gains</title></rect>
+<rect x="726" y="197" width="8" height="28" fill="#007365"><title>validation/326 · 1750 ms · Gains</title></rect>
+<rect x="735" y="197" width="8" height="28" fill="#007365"><title>validation/328 · 1775 ms · Gains</title></rect>
+<rect x="744" y="197" width="8" height="28" fill="#007365"><title>validation/330 · 1800 ms · Gains</title></rect>
+<rect x="753" y="197" width="8" height="28" fill="#007365"><title>validation/332 · 1825 ms · Gains</title></rect>
+<rect x="762" y="197" width="8" height="28" fill="#007365"><title>validation/334 · 1850 ms · Gains</title></rect>
+<rect x="771" y="197" width="8" height="28" fill="#007365"><title>validation/336 · 1875 ms · Gains</title></rect>
+<rect x="780" y="197" width="8" height="28" fill="#007365"><title>validation/338 · 1900 ms · Gains</title></rect>
+<rect x="789" y="197" width="8" height="28" fill="#007365"><title>validation/340 · 1925 ms · Gains</title></rect>
+<rect x="798" y="197" width="8" height="28" fill="#007365"><title>validation/342 · 1950 ms · Gains</title></rect>
+<rect x="807" y="197" width="8" height="28" fill="#007365"><title>validation/344 · 1975 ms · Gains</title></rect>
+<rect x="816" y="197" width="8" height="28" fill="#007365"><title>validation/346 · 2000 ms · Gains</title></rect>
+<rect x="825" y="197" width="8" height="28" fill="#007365"><title>validation/348 · 2025 ms · Gains</title></rect>
+<rect x="834" y="197" width="8" height="28" fill="#007365"><title>validation/350 · 2050 ms · Gains</title></rect>
+<rect x="843" y="197" width="8" height="28" fill="#007365"><title>validation/352 · 2075 ms · Gains</title></rect>
+<rect x="852" y="197" width="8" height="28" fill="#007365"><title>validation/354 · 2100 ms · Gains</title></rect>
+<rect x="861" y="197" width="8" height="28" fill="#007365"><title>validation/356 · 2125 ms · Gains</title></rect>
+<rect x="870" y="197" width="8" height="28" fill="#007365"><title>validation/358 · 2150 ms · Gains</title></rect>
+<rect x="879" y="197" width="8" height="28" fill="#bd431b"><title>validation/360 · 2175 ms · Pertes</title></rect>
+<rect x="888" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/362 · 2200 ms · Réussites conservées</title></rect>
+<rect x="897" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/364 · 2225 ms · Réussites conservées</title></rect>
+<rect x="906" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/366 · 2250 ms · Réussites conservées</title></rect>
+<rect x="915" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/368 · 2275 ms · Réussites conservées</title></rect>
+<rect x="924" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/370 · 2300 ms · Réussites conservées</title></rect>
+<rect x="933" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/372 · 2325 ms · Réussites conservées</title></rect>
+<rect x="942" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/374 · 2350 ms · Réussites conservées</title></rect>
+<rect x="951" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/376 · 2375 ms · Réussites conservées</title></rect>
+<rect x="960" y="197" width="8" height="28" fill="#d4e5ea"><title>validation/378 · 2400 ms · Réussites conservées</title></rect>
+<rect x="969" y="197" width="8" height="28" fill="#415c72"><title>validation/380 · 2425 ms · Deux échecs</title></rect>
+<rect x="978" y="197" width="8" height="28" fill="#415c72"><title>validation/382 · 2450 ms · Deux échecs</title></rect>
+<rect x="987" y="197" width="8" height="28" fill="#007365"><title>validation/384 · 2475 ms · Gains</title></rect>
+<rect x="996" y="197" width="8" height="28" fill="#007365"><title>validation/386 · 2500 ms · Gains</title></rect>
+<text x="25" y="251" font-weight="bold">40 N</text>
+<text x="79" y="251" >−90°</text>
+<text x="1115" y="251" text-anchor="end" font-weight="bold">34 → 88</text>
+<rect x="132" y="232" width="8" height="28" fill="#007365"><title>validation/195 · 100 ms · Gains</title></rect>
+<rect x="141" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/197 · 125 ms · Réussites conservées</title></rect>
+<rect x="150" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/199 · 150 ms · Réussites conservées</title></rect>
+<rect x="159" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/201 · 175 ms · Réussites conservées</title></rect>
+<rect x="168" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/203 · 200 ms · Réussites conservées</title></rect>
+<rect x="177" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/205 · 225 ms · Réussites conservées</title></rect>
+<rect x="186" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/207 · 250 ms · Réussites conservées</title></rect>
+<rect x="195" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/209 · 275 ms · Réussites conservées</title></rect>
+<rect x="204" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/211 · 300 ms · Réussites conservées</title></rect>
+<rect x="213" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/213 · 325 ms · Réussites conservées</title></rect>
+<rect x="222" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/215 · 350 ms · Réussites conservées</title></rect>
+<rect x="231" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/217 · 375 ms · Réussites conservées</title></rect>
+<rect x="240" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/219 · 400 ms · Réussites conservées</title></rect>
+<rect x="249" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/221 · 425 ms · Réussites conservées</title></rect>
+<rect x="258" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/223 · 450 ms · Réussites conservées</title></rect>
+<rect x="267" y="232" width="8" height="28" fill="#415c72"><title>validation/225 · 475 ms · Deux échecs</title></rect>
+<rect x="276" y="232" width="8" height="28" fill="#415c72"><title>validation/227 · 500 ms · Deux échecs</title></rect>
+<rect x="285" y="232" width="8" height="28" fill="#415c72"><title>validation/229 · 525 ms · Deux échecs</title></rect>
+<rect x="294" y="232" width="8" height="28" fill="#415c72"><title>validation/231 · 550 ms · Deux échecs</title></rect>
+<rect x="303" y="232" width="8" height="28" fill="#007365"><title>validation/233 · 575 ms · Gains</title></rect>
+<rect x="312" y="232" width="8" height="28" fill="#415c72"><title>validation/235 · 600 ms · Deux échecs</title></rect>
+<rect x="321" y="232" width="8" height="28" fill="#007365"><title>validation/237 · 625 ms · Gains</title></rect>
+<rect x="330" y="232" width="8" height="28" fill="#007365"><title>validation/239 · 650 ms · Gains</title></rect>
+<rect x="339" y="232" width="8" height="28" fill="#007365"><title>validation/241 · 675 ms · Gains</title></rect>
+<rect x="348" y="232" width="8" height="28" fill="#007365"><title>validation/243 · 700 ms · Gains</title></rect>
+<rect x="357" y="232" width="8" height="28" fill="#007365"><title>validation/245 · 725 ms · Gains</title></rect>
+<rect x="366" y="232" width="8" height="28" fill="#007365"><title>validation/247 · 750 ms · Gains</title></rect>
+<rect x="375" y="232" width="8" height="28" fill="#007365"><title>validation/249 · 775 ms · Gains</title></rect>
+<rect x="384" y="232" width="8" height="28" fill="#007365"><title>validation/251 · 800 ms · Gains</title></rect>
+<rect x="393" y="232" width="8" height="28" fill="#007365"><title>validation/253 · 825 ms · Gains</title></rect>
+<rect x="402" y="232" width="8" height="28" fill="#007365"><title>validation/255 · 850 ms · Gains</title></rect>
+<rect x="411" y="232" width="8" height="28" fill="#007365"><title>validation/257 · 875 ms · Gains</title></rect>
+<rect x="420" y="232" width="8" height="28" fill="#007365"><title>validation/259 · 900 ms · Gains</title></rect>
+<rect x="429" y="232" width="8" height="28" fill="#007365"><title>validation/261 · 925 ms · Gains</title></rect>
+<rect x="438" y="232" width="8" height="28" fill="#007365"><title>validation/263 · 950 ms · Gains</title></rect>
+<rect x="447" y="232" width="8" height="28" fill="#007365"><title>validation/265 · 975 ms · Gains</title></rect>
+<rect x="456" y="232" width="8" height="28" fill="#bd431b"><title>validation/267 · 1000 ms · Pertes</title></rect>
+<rect x="465" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/269 · 1025 ms · Réussites conservées</title></rect>
+<rect x="474" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/271 · 1050 ms · Réussites conservées</title></rect>
+<rect x="483" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/273 · 1075 ms · Réussites conservées</title></rect>
+<rect x="492" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/275 · 1100 ms · Réussites conservées</title></rect>
+<rect x="501" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/277 · 1125 ms · Réussites conservées</title></rect>
+<rect x="510" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/279 · 1150 ms · Réussites conservées</title></rect>
+<rect x="519" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/281 · 1175 ms · Réussites conservées</title></rect>
+<rect x="528" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/283 · 1200 ms · Réussites conservées</title></rect>
+<rect x="537" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/285 · 1225 ms · Réussites conservées</title></rect>
+<rect x="546" y="232" width="8" height="28" fill="#415c72"><title>validation/287 · 1250 ms · Deux échecs</title></rect>
+<rect x="555" y="232" width="8" height="28" fill="#007365"><title>validation/289 · 1275 ms · Gains</title></rect>
+<rect x="564" y="232" width="8" height="28" fill="#007365"><title>validation/291 · 1300 ms · Gains</title></rect>
+<rect x="573" y="232" width="8" height="28" fill="#007365"><title>validation/293 · 1325 ms · Gains</title></rect>
+<rect x="582" y="232" width="8" height="28" fill="#007365"><title>validation/295 · 1350 ms · Gains</title></rect>
+<rect x="591" y="232" width="8" height="28" fill="#007365"><title>validation/297 · 1375 ms · Gains</title></rect>
+<rect x="600" y="232" width="8" height="28" fill="#007365"><title>validation/299 · 1400 ms · Gains</title></rect>
+<rect x="609" y="232" width="8" height="28" fill="#007365"><title>validation/301 · 1425 ms · Gains</title></rect>
+<rect x="618" y="232" width="8" height="28" fill="#007365"><title>validation/303 · 1450 ms · Gains</title></rect>
+<rect x="627" y="232" width="8" height="28" fill="#007365"><title>validation/305 · 1475 ms · Gains</title></rect>
+<rect x="636" y="232" width="8" height="28" fill="#007365"><title>validation/307 · 1500 ms · Gains</title></rect>
+<rect x="645" y="232" width="8" height="28" fill="#007365"><title>validation/309 · 1525 ms · Gains</title></rect>
+<rect x="654" y="232" width="8" height="28" fill="#007365"><title>validation/311 · 1550 ms · Gains</title></rect>
+<rect x="663" y="232" width="8" height="28" fill="#007365"><title>validation/313 · 1575 ms · Gains</title></rect>
+<rect x="672" y="232" width="8" height="28" fill="#007365"><title>validation/315 · 1600 ms · Gains</title></rect>
+<rect x="681" y="232" width="8" height="28" fill="#007365"><title>validation/317 · 1625 ms · Gains</title></rect>
+<rect x="690" y="232" width="8" height="28" fill="#007365"><title>validation/319 · 1650 ms · Gains</title></rect>
+<rect x="699" y="232" width="8" height="28" fill="#007365"><title>validation/321 · 1675 ms · Gains</title></rect>
+<rect x="708" y="232" width="8" height="28" fill="#007365"><title>validation/323 · 1700 ms · Gains</title></rect>
+<rect x="717" y="232" width="8" height="28" fill="#007365"><title>validation/325 · 1725 ms · Gains</title></rect>
+<rect x="726" y="232" width="8" height="28" fill="#007365"><title>validation/327 · 1750 ms · Gains</title></rect>
+<rect x="735" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/329 · 1775 ms · Réussites conservées</title></rect>
+<rect x="744" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/331 · 1800 ms · Réussites conservées</title></rect>
+<rect x="753" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/333 · 1825 ms · Réussites conservées</title></rect>
+<rect x="762" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/335 · 1850 ms · Réussites conservées</title></rect>
+<rect x="771" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/337 · 1875 ms · Réussites conservées</title></rect>
+<rect x="780" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/339 · 1900 ms · Réussites conservées</title></rect>
+<rect x="789" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/341 · 1925 ms · Réussites conservées</title></rect>
+<rect x="798" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/343 · 1950 ms · Réussites conservées</title></rect>
+<rect x="807" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/345 · 1975 ms · Réussites conservées</title></rect>
+<rect x="816" y="232" width="8" height="28" fill="#d4e5ea"><title>validation/347 · 2000 ms · Réussites conservées</title></rect>
+<rect x="825" y="232" width="8" height="28" fill="#415c72"><title>validation/349 · 2025 ms · Deux échecs</title></rect>
+<rect x="834" y="232" width="8" height="28" fill="#007365"><title>validation/351 · 2050 ms · Gains</title></rect>
+<rect x="843" y="232" width="8" height="28" fill="#415c72"><title>validation/353 · 2075 ms · Deux échecs</title></rect>
+<rect x="852" y="232" width="8" height="28" fill="#007365"><title>validation/355 · 2100 ms · Gains</title></rect>
+<rect x="861" y="232" width="8" height="28" fill="#007365"><title>validation/357 · 2125 ms · Gains</title></rect>
+<rect x="870" y="232" width="8" height="28" fill="#007365"><title>validation/359 · 2150 ms · Gains</title></rect>
+<rect x="879" y="232" width="8" height="28" fill="#007365"><title>validation/361 · 2175 ms · Gains</title></rect>
+<rect x="888" y="232" width="8" height="28" fill="#007365"><title>validation/363 · 2200 ms · Gains</title></rect>
+<rect x="897" y="232" width="8" height="28" fill="#007365"><title>validation/365 · 2225 ms · Gains</title></rect>
+<rect x="906" y="232" width="8" height="28" fill="#007365"><title>validation/367 · 2250 ms · Gains</title></rect>
+<rect x="915" y="232" width="8" height="28" fill="#007365"><title>validation/369 · 2275 ms · Gains</title></rect>
+<rect x="924" y="232" width="8" height="28" fill="#007365"><title>validation/371 · 2300 ms · Gains</title></rect>
+<rect x="933" y="232" width="8" height="28" fill="#007365"><title>validation/373 · 2325 ms · Gains</title></rect>
+<rect x="942" y="232" width="8" height="28" fill="#007365"><title>validation/375 · 2350 ms · Gains</title></rect>
+<rect x="951" y="232" width="8" height="28" fill="#007365"><title>validation/377 · 2375 ms · Gains</title></rect>
+<rect x="960" y="232" width="8" height="28" fill="#007365"><title>validation/379 · 2400 ms · Gains</title></rect>
+<rect x="969" y="232" width="8" height="28" fill="#007365"><title>validation/381 · 2425 ms · Gains</title></rect>
+<rect x="978" y="232" width="8" height="28" fill="#007365"><title>validation/383 · 2450 ms · Gains</title></rect>
+<rect x="987" y="232" width="8" height="28" fill="#007365"><title>validation/385 · 2475 ms · Gains</title></rect>
+<rect x="996" y="232" width="8" height="28" fill="#007365"><title>validation/387 · 2500 ms · Gains</title></rect>
+<text x="25" y="294" font-weight="bold">45 N</text>
+<text x="79" y="294" >+90°</text>
+<text x="1115" y="294" text-anchor="end" font-weight="bold">17 → 82</text>
+<rect x="132" y="275" width="8" height="28" fill="#007365"><title>validation/388 · 100 ms · Gains</title></rect>
+<rect x="141" y="275" width="8" height="28" fill="#007365"><title>validation/390 · 125 ms · Gains</title></rect>
+<rect x="150" y="275" width="8" height="28" fill="#007365"><title>validation/392 · 150 ms · Gains</title></rect>
+<rect x="159" y="275" width="8" height="28" fill="#415c72"><title>validation/394 · 175 ms · Deux échecs</title></rect>
+<rect x="168" y="275" width="8" height="28" fill="#415c72"><title>validation/396 · 200 ms · Deux échecs</title></rect>
+<rect x="177" y="275" width="8" height="28" fill="#415c72"><title>validation/398 · 225 ms · Deux échecs</title></rect>
+<rect x="186" y="275" width="8" height="28" fill="#007365"><title>validation/400 · 250 ms · Gains</title></rect>
+<circle cx="190" cy="296" r="3.1" stroke="white" fill="#07152b"/>
+<rect x="195" y="275" width="8" height="28" fill="#007365"><title>validation/402 · 275 ms · Gains</title></rect>
+<rect x="204" y="275" width="8" height="28" fill="#007365"><title>validation/404 · 300 ms · Gains</title></rect>
+<rect x="213" y="275" width="8" height="28" fill="#007365"><title>validation/406 · 325 ms · Gains</title></rect>
+<rect x="222" y="275" width="8" height="28" fill="#415c72"><title>validation/408 · 350 ms · Deux échecs</title></rect>
+<rect x="231" y="275" width="8" height="28" fill="#007365"><title>validation/410 · 375 ms · Gains</title></rect>
+<rect x="240" y="275" width="8" height="28" fill="#007365"><title>validation/412 · 400 ms · Gains</title></rect>
+<rect x="249" y="275" width="8" height="28" fill="#007365"><title>validation/414 · 425 ms · Gains</title></rect>
+<rect x="258" y="275" width="8" height="28" fill="#007365"><title>validation/416 · 450 ms · Gains</title></rect>
+<rect x="267" y="275" width="8" height="28" fill="#007365"><title>validation/418 · 475 ms · Gains</title></rect>
+<rect x="276" y="275" width="8" height="28" fill="#007365"><title>validation/420 · 500 ms · Gains</title></rect>
+<rect x="285" y="275" width="8" height="28" fill="#007365"><title>validation/422 · 525 ms · Gains</title></rect>
+<rect x="294" y="275" width="8" height="28" fill="#007365"><title>validation/424 · 550 ms · Gains</title></rect>
+<rect x="303" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/426 · 575 ms · Réussites conservées</title></rect>
+<rect x="312" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/428 · 600 ms · Réussites conservées</title></rect>
+<circle cx="316" cy="296" r="3.1" stroke="white" fill="#07152b"/>
+<rect x="321" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/430 · 625 ms · Réussites conservées</title></rect>
+<rect x="330" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/432 · 650 ms · Réussites conservées</title></rect>
+<rect x="339" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/434 · 675 ms · Réussites conservées</title></rect>
+<rect x="348" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/436 · 700 ms · Réussites conservées</title></rect>
+<rect x="357" y="275" width="8" height="28" fill="#415c72"><title>validation/438 · 725 ms · Deux échecs</title></rect>
+<rect x="366" y="275" width="8" height="28" fill="#415c72"><title>validation/440 · 750 ms · Deux échecs</title></rect>
+<rect x="375" y="275" width="8" height="28" fill="#415c72"><title>validation/442 · 775 ms · Deux échecs</title></rect>
+<rect x="384" y="275" width="8" height="28" fill="#007365"><title>validation/444 · 800 ms · Gains</title></rect>
+<rect x="393" y="275" width="8" height="28" fill="#007365"><title>validation/446 · 825 ms · Gains</title></rect>
+<rect x="402" y="275" width="8" height="28" fill="#007365"><title>validation/448 · 850 ms · Gains</title></rect>
+<rect x="411" y="275" width="8" height="28" fill="#007365"><title>validation/450 · 875 ms · Gains</title></rect>
+<rect x="420" y="275" width="8" height="28" fill="#415c72"><title>validation/452 · 900 ms · Deux échecs</title></rect>
+<rect x="429" y="275" width="8" height="28" fill="#007365"><title>validation/454 · 925 ms · Gains</title></rect>
+<rect x="438" y="275" width="8" height="28" fill="#007365"><title>validation/456 · 950 ms · Gains</title></rect>
+<rect x="447" y="275" width="8" height="28" fill="#007365"><title>validation/458 · 975 ms · Gains</title></rect>
+<rect x="456" y="275" width="8" height="28" fill="#007365"><title>validation/460 · 1000 ms · Gains</title></rect>
+<rect x="465" y="275" width="8" height="28" fill="#007365"><title>validation/462 · 1025 ms · Gains</title></rect>
+<rect x="474" y="275" width="8" height="28" fill="#007365"><title>validation/464 · 1050 ms · Gains</title></rect>
+<circle cx="478" cy="296" r="3.1" stroke="white" fill="#07152b"/>
+<rect x="483" y="275" width="8" height="28" fill="#007365"><title>validation/466 · 1075 ms · Gains</title></rect>
+<rect x="492" y="275" width="8" height="28" fill="#007365"><title>validation/468 · 1100 ms · Gains</title></rect>
+<rect x="501" y="275" width="8" height="28" fill="#007365"><title>validation/470 · 1125 ms · Gains</title></rect>
+<rect x="510" y="275" width="8" height="28" fill="#007365"><title>validation/472 · 1150 ms · Gains</title></rect>
+<rect x="519" y="275" width="8" height="28" fill="#007365"><title>validation/474 · 1175 ms · Gains</title></rect>
+<rect x="528" y="275" width="8" height="28" fill="#007365"><title>validation/476 · 1200 ms · Gains</title></rect>
+<rect x="537" y="275" width="8" height="28" fill="#007365"><title>validation/478 · 1225 ms · Gains</title></rect>
+<rect x="546" y="275" width="8" height="28" fill="#007365"><title>validation/480 · 1250 ms · Gains</title></rect>
+<rect x="555" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/482 · 1275 ms · Réussites conservées</title></rect>
+<rect x="564" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/484 · 1300 ms · Réussites conservées</title></rect>
+<rect x="573" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/486 · 1325 ms · Réussites conservées</title></rect>
+<rect x="582" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/488 · 1350 ms · Réussites conservées</title></rect>
+<rect x="591" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/490 · 1375 ms · Réussites conservées</title></rect>
+<rect x="600" y="275" width="8" height="28" fill="#007365"><title>validation/492 · 1400 ms · Gains</title></rect>
+<rect x="609" y="275" width="8" height="28" fill="#415c72"><title>validation/494 · 1425 ms · Deux échecs</title></rect>
+<rect x="618" y="275" width="8" height="28" fill="#415c72"><title>validation/496 · 1450 ms · Deux échecs</title></rect>
+<rect x="627" y="275" width="8" height="28" fill="#415c72"><title>validation/498 · 1475 ms · Deux échecs</title></rect>
+<rect x="636" y="275" width="8" height="28" fill="#007365"><title>validation/500 · 1500 ms · Gains</title></rect>
+<rect x="645" y="275" width="8" height="28" fill="#007365"><title>validation/502 · 1525 ms · Gains</title></rect>
+<rect x="654" y="275" width="8" height="28" fill="#007365"><title>validation/504 · 1550 ms · Gains</title></rect>
+<rect x="663" y="275" width="8" height="28" fill="#007365"><title>validation/506 · 1575 ms · Gains</title></rect>
+<rect x="672" y="275" width="8" height="28" fill="#007365"><title>validation/508 · 1600 ms · Gains</title></rect>
+<rect x="681" y="275" width="8" height="28" fill="#007365"><title>validation/510 · 1625 ms · Gains</title></rect>
+<rect x="690" y="275" width="8" height="28" fill="#007365"><title>validation/512 · 1650 ms · Gains</title></rect>
+<rect x="699" y="275" width="8" height="28" fill="#007365"><title>validation/514 · 1675 ms · Gains</title></rect>
+<rect x="708" y="275" width="8" height="28" fill="#007365"><title>validation/516 · 1700 ms · Gains</title></rect>
+<rect x="717" y="275" width="8" height="28" fill="#007365"><title>validation/518 · 1725 ms · Gains</title></rect>
+<rect x="726" y="275" width="8" height="28" fill="#007365"><title>validation/520 · 1750 ms · Gains</title></rect>
+<rect x="735" y="275" width="8" height="28" fill="#007365"><title>validation/522 · 1775 ms · Gains</title></rect>
+<rect x="744" y="275" width="8" height="28" fill="#007365"><title>validation/524 · 1800 ms · Gains</title></rect>
+<rect x="753" y="275" width="8" height="28" fill="#007365"><title>validation/526 · 1825 ms · Gains</title></rect>
+<rect x="762" y="275" width="8" height="28" fill="#007365"><title>validation/528 · 1850 ms · Gains</title></rect>
+<rect x="771" y="275" width="8" height="28" fill="#007365"><title>validation/530 · 1875 ms · Gains</title></rect>
+<rect x="780" y="275" width="8" height="28" fill="#007365"><title>validation/532 · 1900 ms · Gains</title></rect>
+<rect x="789" y="275" width="8" height="28" fill="#007365"><title>validation/534 · 1925 ms · Gains</title></rect>
+<rect x="798" y="275" width="8" height="28" fill="#007365"><title>validation/536 · 1950 ms · Gains</title></rect>
+<rect x="807" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/538 · 1975 ms · Réussites conservées</title></rect>
+<rect x="816" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/540 · 2000 ms · Réussites conservées</title></rect>
+<rect x="825" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/542 · 2025 ms · Réussites conservées</title></rect>
+<rect x="834" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/544 · 2050 ms · Réussites conservées</title></rect>
+<rect x="843" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/546 · 2075 ms · Réussites conservées</title></rect>
+<rect x="852" y="275" width="8" height="28" fill="#d4e5ea"><title>validation/548 · 2100 ms · Réussites conservées</title></rect>
+<rect x="861" y="275" width="8" height="28" fill="#415c72"><title>validation/550 · 2125 ms · Deux échecs</title></rect>
+<rect x="870" y="275" width="8" height="28" fill="#415c72"><title>validation/552 · 2150 ms · Deux échecs</title></rect>
+<rect x="879" y="275" width="8" height="28" fill="#415c72"><title>validation/554 · 2175 ms · Deux échecs</title></rect>
+<rect x="888" y="275" width="8" height="28" fill="#007365"><title>validation/556 · 2200 ms · Gains</title></rect>
+<rect x="897" y="275" width="8" height="28" fill="#007365"><title>validation/558 · 2225 ms · Gains</title></rect>
+<rect x="906" y="275" width="8" height="28" fill="#415c72"><title>validation/560 · 2250 ms · Deux échecs</title></rect>
+<rect x="915" y="275" width="8" height="28" fill="#007365"><title>validation/562 · 2275 ms · Gains</title></rect>
+<rect x="924" y="275" width="8" height="28" fill="#007365"><title>validation/564 · 2300 ms · Gains</title></rect>
+<circle cx="928" cy="296" r="3.1" stroke="white" fill="#07152b"/>
+<rect x="933" y="275" width="8" height="28" fill="#007365"><title>validation/566 · 2325 ms · Gains</title></rect>
+<rect x="942" y="275" width="8" height="28" fill="#007365"><title>validation/568 · 2350 ms · Gains</title></rect>
+<rect x="951" y="275" width="8" height="28" fill="#007365"><title>validation/570 · 2375 ms · Gains</title></rect>
+<rect x="960" y="275" width="8" height="28" fill="#007365"><title>validation/572 · 2400 ms · Gains</title></rect>
+<rect x="969" y="275" width="8" height="28" fill="#007365"><title>validation/574 · 2425 ms · Gains</title></rect>
+<rect x="978" y="275" width="8" height="28" fill="#007365"><title>validation/576 · 2450 ms · Gains</title></rect>
+<rect x="987" y="275" width="8" height="28" fill="#007365"><title>validation/578 · 2475 ms · Gains</title></rect>
+<rect x="996" y="275" width="8" height="28" fill="#007365"><title>validation/580 · 2500 ms · Gains</title></rect>
+<text x="25" y="329" font-weight="bold">45 N</text>
+<text x="79" y="329" >−90°</text>
+<text x="1115" y="329" text-anchor="end" font-weight="bold">28 → 76</text>
+<rect x="132" y="310" width="8" height="28" fill="#007365"><title>validation/389 · 100 ms · Gains</title></rect>
+<rect x="141" y="310" width="8" height="28" fill="#415c72"><title>validation/391 · 125 ms · Deux échecs</title></rect>
+<rect x="150" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/393 · 150 ms · Réussites conservées</title></rect>
+<rect x="159" y="310" width="8" height="28" fill="#415c72"><title>validation/395 · 175 ms · Deux échecs</title></rect>
+<rect x="168" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/397 · 200 ms · Réussites conservées</title></rect>
+<rect x="177" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/399 · 225 ms · Réussites conservées</title></rect>
+<rect x="186" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/401 · 250 ms · Réussites conservées</title></rect>
+<circle cx="190" cy="331" r="3.1" stroke="white" fill="#07152b"/>
+<rect x="195" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/403 · 275 ms · Réussites conservées</title></rect>
+<rect x="204" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/405 · 300 ms · Réussites conservées</title></rect>
+<rect x="213" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/407 · 325 ms · Réussites conservées</title></rect>
+<rect x="222" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/409 · 350 ms · Réussites conservées</title></rect>
+<rect x="231" y="310" width="8" height="28" fill="#415c72"><title>validation/411 · 375 ms · Deux échecs</title></rect>
+<rect x="240" y="310" width="8" height="28" fill="#415c72"><title>validation/413 · 400 ms · Deux échecs</title></rect>
+<rect x="249" y="310" width="8" height="28" fill="#415c72"><title>validation/415 · 425 ms · Deux échecs</title></rect>
+<rect x="258" y="310" width="8" height="28" fill="#415c72"><title>validation/417 · 450 ms · Deux échecs</title></rect>
+<rect x="267" y="310" width="8" height="28" fill="#415c72"><title>validation/419 · 475 ms · Deux échecs</title></rect>
+<rect x="276" y="310" width="8" height="28" fill="#415c72"><title>validation/421 · 500 ms · Deux échecs</title></rect>
+<rect x="285" y="310" width="8" height="28" fill="#415c72"><title>validation/423 · 525 ms · Deux échecs</title></rect>
+<rect x="294" y="310" width="8" height="28" fill="#415c72"><title>validation/425 · 550 ms · Deux échecs</title></rect>
+<rect x="303" y="310" width="8" height="28" fill="#415c72"><title>validation/427 · 575 ms · Deux échecs</title></rect>
+<rect x="312" y="310" width="8" height="28" fill="#007365"><title>validation/429 · 600 ms · Gains</title></rect>
+<circle cx="316" cy="331" r="3.1" stroke="white" fill="#07152b"/>
+<rect x="321" y="310" width="8" height="28" fill="#007365"><title>validation/431 · 625 ms · Gains</title></rect>
+<rect x="330" y="310" width="8" height="28" fill="#007365"><title>validation/433 · 650 ms · Gains</title></rect>
+<rect x="339" y="310" width="8" height="28" fill="#007365"><title>validation/435 · 675 ms · Gains</title></rect>
+<rect x="348" y="310" width="8" height="28" fill="#007365"><title>validation/437 · 700 ms · Gains</title></rect>
+<rect x="357" y="310" width="8" height="28" fill="#007365"><title>validation/439 · 725 ms · Gains</title></rect>
+<rect x="366" y="310" width="8" height="28" fill="#007365"><title>validation/441 · 750 ms · Gains</title></rect>
+<rect x="375" y="310" width="8" height="28" fill="#007365"><title>validation/443 · 775 ms · Gains</title></rect>
+<rect x="384" y="310" width="8" height="28" fill="#007365"><title>validation/445 · 800 ms · Gains</title></rect>
+<rect x="393" y="310" width="8" height="28" fill="#007365"><title>validation/447 · 825 ms · Gains</title></rect>
+<rect x="402" y="310" width="8" height="28" fill="#007365"><title>validation/449 · 850 ms · Gains</title></rect>
+<rect x="411" y="310" width="8" height="28" fill="#007365"><title>validation/451 · 875 ms · Gains</title></rect>
+<rect x="420" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/453 · 900 ms · Réussites conservées</title></rect>
+<rect x="429" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/455 · 925 ms · Réussites conservées</title></rect>
+<rect x="438" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/457 · 950 ms · Réussites conservées</title></rect>
+<rect x="447" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/459 · 975 ms · Réussites conservées</title></rect>
+<rect x="456" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/461 · 1000 ms · Réussites conservées</title></rect>
+<rect x="465" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/463 · 1025 ms · Réussites conservées</title></rect>
+<rect x="474" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/465 · 1050 ms · Réussites conservées</title></rect>
+<circle cx="478" cy="331" r="3.1" stroke="white" fill="#07152b"/>
+<rect x="483" y="310" width="8" height="28" fill="#415c72"><title>validation/467 · 1075 ms · Deux échecs</title></rect>
+<rect x="492" y="310" width="8" height="28" fill="#415c72"><title>validation/469 · 1100 ms · Deux échecs</title></rect>
+<rect x="501" y="310" width="8" height="28" fill="#415c72"><title>validation/471 · 1125 ms · Deux échecs</title></rect>
+<rect x="510" y="310" width="8" height="28" fill="#007365"><title>validation/473 · 1150 ms · Gains</title></rect>
+<rect x="519" y="310" width="8" height="28" fill="#007365"><title>validation/475 · 1175 ms · Gains</title></rect>
+<rect x="528" y="310" width="8" height="28" fill="#007365"><title>validation/477 · 1200 ms · Gains</title></rect>
+<rect x="537" y="310" width="8" height="28" fill="#007365"><title>validation/479 · 1225 ms · Gains</title></rect>
+<rect x="546" y="310" width="8" height="28" fill="#007365"><title>validation/481 · 1250 ms · Gains</title></rect>
+<rect x="555" y="310" width="8" height="28" fill="#007365"><title>validation/483 · 1275 ms · Gains</title></rect>
+<rect x="564" y="310" width="8" height="28" fill="#007365"><title>validation/485 · 1300 ms · Gains</title></rect>
+<rect x="573" y="310" width="8" height="28" fill="#007365"><title>validation/487 · 1325 ms · Gains</title></rect>
+<rect x="582" y="310" width="8" height="28" fill="#007365"><title>validation/489 · 1350 ms · Gains</title></rect>
+<rect x="591" y="310" width="8" height="28" fill="#007365"><title>validation/491 · 1375 ms · Gains</title></rect>
+<rect x="600" y="310" width="8" height="28" fill="#007365"><title>validation/493 · 1400 ms · Gains</title></rect>
+<rect x="609" y="310" width="8" height="28" fill="#007365"><title>validation/495 · 1425 ms · Gains</title></rect>
+<rect x="618" y="310" width="8" height="28" fill="#007365"><title>validation/497 · 1450 ms · Gains</title></rect>
+<rect x="627" y="310" width="8" height="28" fill="#007365"><title>validation/499 · 1475 ms · Gains</title></rect>
+<rect x="636" y="310" width="8" height="28" fill="#007365"><title>validation/501 · 1500 ms · Gains</title></rect>
+<rect x="645" y="310" width="8" height="28" fill="#007365"><title>validation/503 · 1525 ms · Gains</title></rect>
+<rect x="654" y="310" width="8" height="28" fill="#007365"><title>validation/505 · 1550 ms · Gains</title></rect>
+<rect x="663" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/507 · 1575 ms · Réussites conservées</title></rect>
+<rect x="672" y="310" width="8" height="28" fill="#415c72"><title>validation/509 · 1600 ms · Deux échecs</title></rect>
+<rect x="681" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/511 · 1625 ms · Réussites conservées</title></rect>
+<rect x="690" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/513 · 1650 ms · Réussites conservées</title></rect>
+<rect x="699" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/515 · 1675 ms · Réussites conservées</title></rect>
+<rect x="708" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/517 · 1700 ms · Réussites conservées</title></rect>
+<rect x="717" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/519 · 1725 ms · Réussites conservées</title></rect>
+<rect x="726" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/521 · 1750 ms · Réussites conservées</title></rect>
+<rect x="735" y="310" width="8" height="28" fill="#415c72"><title>validation/523 · 1775 ms · Deux échecs</title></rect>
+<rect x="744" y="310" width="8" height="28" fill="#415c72"><title>validation/525 · 1800 ms · Deux échecs</title></rect>
+<rect x="753" y="310" width="8" height="28" fill="#415c72"><title>validation/527 · 1825 ms · Deux échecs</title></rect>
+<rect x="762" y="310" width="8" height="28" fill="#007365"><title>validation/529 · 1850 ms · Gains</title></rect>
+<rect x="771" y="310" width="8" height="28" fill="#007365"><title>validation/531 · 1875 ms · Gains</title></rect>
+<rect x="780" y="310" width="8" height="28" fill="#415c72"><title>validation/533 · 1900 ms · Deux échecs</title></rect>
+<rect x="789" y="310" width="8" height="28" fill="#007365"><title>validation/535 · 1925 ms · Gains</title></rect>
+<rect x="798" y="310" width="8" height="28" fill="#007365"><title>validation/537 · 1950 ms · Gains</title></rect>
+<rect x="807" y="310" width="8" height="28" fill="#007365"><title>validation/539 · 1975 ms · Gains</title></rect>
+<rect x="816" y="310" width="8" height="28" fill="#007365"><title>validation/541 · 2000 ms · Gains</title></rect>
+<rect x="825" y="310" width="8" height="28" fill="#007365"><title>validation/543 · 2025 ms · Gains</title></rect>
+<rect x="834" y="310" width="8" height="28" fill="#007365"><title>validation/545 · 2050 ms · Gains</title></rect>
+<rect x="843" y="310" width="8" height="28" fill="#007365"><title>validation/547 · 2075 ms · Gains</title></rect>
+<rect x="852" y="310" width="8" height="28" fill="#007365"><title>validation/549 · 2100 ms · Gains</title></rect>
+<rect x="861" y="310" width="8" height="28" fill="#007365"><title>validation/551 · 2125 ms · Gains</title></rect>
+<rect x="870" y="310" width="8" height="28" fill="#007365"><title>validation/553 · 2150 ms · Gains</title></rect>
+<rect x="879" y="310" width="8" height="28" fill="#007365"><title>validation/555 · 2175 ms · Gains</title></rect>
+<rect x="888" y="310" width="8" height="28" fill="#007365"><title>validation/557 · 2200 ms · Gains</title></rect>
+<rect x="897" y="310" width="8" height="28" fill="#007365"><title>validation/559 · 2225 ms · Gains</title></rect>
+<rect x="906" y="310" width="8" height="28" fill="#007365"><title>validation/561 · 2250 ms · Gains</title></rect>
+<rect x="915" y="310" width="8" height="28" fill="#007365"><title>validation/563 · 2275 ms · Gains</title></rect>
+<rect x="924" y="310" width="8" height="28" fill="#007365"><title>validation/565 · 2300 ms · Gains</title></rect>
+<circle cx="928" cy="331" r="3.1" stroke="white" fill="#07152b"/>
+<rect x="933" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/567 · 2325 ms · Réussites conservées</title></rect>
+<rect x="942" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/569 · 2350 ms · Réussites conservées</title></rect>
+<rect x="951" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/571 · 2375 ms · Réussites conservées</title></rect>
+<rect x="960" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/573 · 2400 ms · Réussites conservées</title></rect>
+<rect x="969" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/575 · 2425 ms · Réussites conservées</title></rect>
+<rect x="978" y="310" width="8" height="28" fill="#d4e5ea"><title>validation/577 · 2450 ms · Réussites conservées</title></rect>
+<rect x="987" y="310" width="8" height="28" fill="#415c72"><title>validation/579 · 2475 ms · Deux échecs</title></rect>
+<rect x="996" y="310" width="8" height="28" fill="#415c72"><title>validation/581 · 2500 ms · Deux échecs</title></rect>
+<rect x="25" y="365" width="15" height="15" fill="#d4e5ea"></rect>
+<text x="49" y="378" >Réussites conservées · 179</text>
+<rect x="345" y="365" width="15" height="15" fill="#007365"></rect>
+<text x="369" y="378" >Gains · 333</text>
+<rect x="518" y="365" width="15" height="15" fill="#bd431b"></rect>
+<text x="542" y="378" >Pertes · 3</text>
+<rect x="690" y="365" width="15" height="15" fill="#415c72"></rect>
+<text x="714" y="378" >Deux échecs · 67</text>
+<text x="25" y="416" font-size="13" fill="#465c73">Délai en ms. Les points noirs indiquent les huit gestes déjà connus. Réussites par ligne sur 97, du contrôle initial à l’adaptatif.</text>
+</g>
+</svg>

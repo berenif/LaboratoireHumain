@@ -1,0 +1,824 @@
+{
+  "analysis": "post-validation",
+  "revision": "b616c34af73be313c9e2ff414af367633675ded7",
+  "inputsSHA256": "e72448d1031f0cf6d9c81ce770a258fba9e073cd51700d589083246af922d42c",
+  "beforeSHA256": "3b0b5f9579f83fdd3834094e248cd4cc216e6f9fbc61877da7bc247100e24e1f",
+  "afterSHA256": "d681cd94df8e011e1cf96e31ee8df082b215debc971b072bc5862e51426ebcc5",
+  "byOutcome": {
+    "all": {
+      "before": {
+        "trials": 574,
+        "stableTiming": {
+          "during": 184,
+          "overlap": 0,
+          "atRelease": 1,
+          "afterRelease": 0,
+          "unobserved": 389
+        },
+        "bothStepsDuring": 315
+      },
+      "after": {
+        "trials": 574,
+        "stableTiming": {
+          "during": 510,
+          "overlap": 0,
+          "atRelease": 1,
+          "afterRelease": 0,
+          "unobserved": 63
+        },
+        "bothStepsDuring": 573
+      }
+    },
+    "gained": {
+      "before": {
+        "trials": 328,
+        "stableTiming": {
+          "during": 5,
+          "overlap": 0,
+          "atRelease": 0,
+          "afterRelease": 0,
+          "unobserved": 323
+        },
+        "bothStepsDuring": 113
+      },
+      "after": {
+        "trials": 328,
+        "stableTiming": {
+          "during": 327,
+          "overlap": 0,
+          "atRelease": 1,
+          "afterRelease": 0,
+          "unobserved": 0
+        },
+        "bothStepsDuring": 328
+      }
+    },
+    "lost": {
+      "before": {
+        "trials": 3,
+        "stableTiming": {
+          "during": 3,
+          "overlap": 0,
+          "atRelease": 0,
+          "afterRelease": 0,
+          "unobserved": 0
+        },
+        "bothStepsDuring": 3
+      },
+      "after": {
+        "trials": 3,
+        "stableTiming": {
+          "during": 1,
+          "overlap": 0,
+          "atRelease": 0,
+          "afterRelease": 0,
+          "unobserved": 2
+        },
+        "bothStepsDuring": 3
+      }
+    },
+    "retained": {
+      "before": {
+        "trials": 176,
+        "stableTiming": {
+          "during": 175,
+          "overlap": 0,
+          "atRelease": 1,
+          "afterRelease": 0,
+          "unobserved": 0
+        },
+        "bothStepsDuring": 176
+      },
+      "after": {
+        "trials": 176,
+        "stableTiming": {
+          "during": 176,
+          "overlap": 0,
+          "atRelease": 0,
+          "afterRelease": 0,
+          "unobserved": 0
+        },
+        "bothStepsDuring": 176
+      }
+    },
+    "failed": {
+      "before": {
+        "trials": 67,
+        "stableTiming": {
+          "during": 1,
+          "overlap": 0,
+          "atRelease": 0,
+          "afterRelease": 0,
+          "unobserved": 66
+        },
+        "bothStepsDuring": 23
+      },
+      "after": {
+        "trials": 67,
+        "stableTiming": {
+          "during": 6,
+          "overlap": 0,
+          "atRelease": 0,
+          "afterRelease": 0,
+          "unobserved": 61
+        },
+        "bothStepsDuring": 66
+      }
+    }
+  },
+  "landingBefore": {
+    "planned": 306,
+    "matched": 285,
+    "meanErrorS": -0.013144736842095984,
+    "meanAbsErrorS": 0.021109649122800445,
+    "thresholds": [
+      {
+        "guardS": 0.045,
+        "early": 249,
+        "earlyButWithin65ms": 40,
+        "lateButBeyond65ms": 0
+      },
+      {
+        "guardS": 0.055,
+        "early": 237,
+        "earlyButWithin65ms": 28,
+        "lateButBeyond65ms": 0
+      },
+      {
+        "guardS": 0.065,
+        "early": 223,
+        "earlyButWithin65ms": 14,
+        "lateButBeyond65ms": 0
+      },
+      {
+        "guardS": 0.075,
+        "early": 212,
+        "earlyButWithin65ms": 6,
+        "lateButBeyond65ms": 3
+      },
+      {
+        "guardS": 0.085,
+        "early": 202,
+        "earlyButWithin65ms": 2,
+        "lateButBeyond65ms": 9
+      }
+    ]
+  },
+  "landingAfter": {
+    "planned": 306,
+    "matched": 302,
+    "meanErrorS": -0.020095198675487033,
+    "meanAbsErrorS": 0.02088162251654697,
+    "thresholds": [
+      {
+        "guardS": 0.045,
+        "early": 266,
+        "earlyButWithin65ms": 58,
+        "lateButBeyond65ms": 0
+      },
+      {
+        "guardS": 0.055,
+        "early": 254,
+        "earlyButWithin65ms": 46,
+        "lateButBeyond65ms": 0
+      },
+      {
+        "guardS": 0.065,
+        "early": 240,
+        "earlyButWithin65ms": 32,
+        "lateButBeyond65ms": 0
+      },
+      {
+        "guardS": 0.075,
+        "early": 222,
+        "earlyButWithin65ms": 14,
+        "lateButBeyond65ms": 0
+      },
+      {
+        "guardS": 0.085,
+        "early": 210,
+        "earlyButWithin65ms": 4,
+        "lateButBeyond65ms": 2
+      }
+    ]
+  },
+  "guardTies": [
+    {
+      "id": "validation/200",
+      "status": "failed",
+      "phase": "late",
+      "estimatedLandingS": 0.06499999999998046,
+      "measuredLandingS": 0.05,
+      "beforeFall": true,
+      "afterFall": false
+    },
+    {
+      "id": "validation/201",
+      "status": "retained",
+      "phase": "late",
+      "estimatedLandingS": 0.06499999999998046,
+      "measuredLandingS": 0.05,
+      "beforeFall": false,
+      "afterFall": false
+    },
+    {
+      "id": "validation/360",
+      "status": "lost",
+      "phase": "early",
+      "estimatedLandingS": 0.06500000000003184,
+      "measuredLandingS": 0.04,
+      "beforeFall": false,
+      "afterFall": true
+    },
+    {
+      "id": "validation/361",
+      "status": "gained",
+      "phase": "early",
+      "estimatedLandingS": 0.06500000000003184,
+      "measuredLandingS": 0.0375,
+      "beforeFall": true,
+      "afterFall": false
+    }
+  ],
+  "repeatedFoot": [
+    {
+      "id": "validation/176",
+      "status": "lost",
+      "phase": "early",
+      "estimatedLandingS": 0.11375000000002214,
+      "measuredLandingS": 0.09,
+      "beforeFall": false,
+      "afterFall": true,
+      "turnTick": 1840,
+      "swingFoot": "right",
+      "commands": [
+        {
+          "tick": 1923,
+          "foot": "right",
+          "loadN": 29.867460236539245,
+          "residualMm": 2.157076214354819
+        },
+        {
+          "tick": 2056,
+          "foot": "right",
+          "loadN": 133.26548755904594,
+          "residualMm": 5.038143985577559
+        },
+        {
+          "tick": 2193,
+          "foot": "right",
+          "loadN": 84.29782386309964,
+          "residualMm": 5.739530919717961
+        },
+        {
+          "tick": 2329,
+          "foot": "right",
+          "loadN": 90.95080965778232,
+          "residualMm": 9.055690278815643
+        }
+      ],
+      "onStance": true,
+      "fallAfterTurnS": 2.18375
+    },
+    {
+      "id": "validation/267",
+      "status": "lost",
+      "phase": "early",
+      "estimatedLandingS": 0.06624999999997519,
+      "measuredLandingS": 0.04125,
+      "beforeFall": false,
+      "afterFall": true,
+      "turnTick": 800,
+      "swingFoot": "left",
+      "commands": [
+        {
+          "tick": 844,
+          "foot": "left",
+          "loadN": 36.58065577251162,
+          "residualMm": 0
+        },
+        {
+          "tick": 976,
+          "foot": "left",
+          "loadN": 7.805163683131936,
+          "residualMm": 0
+        },
+        {
+          "tick": 1115,
+          "foot": "left",
+          "loadN": 81.33410255306192,
+          "residualMm": 9.39140381171287
+        },
+        {
+          "tick": 1253,
+          "foot": "left",
+          "loadN": 89.33023730251632,
+          "residualMm": 20.588299145059548
+        }
+      ],
+      "onStance": true,
+      "fallAfterTurnS": 2.64125
+    },
+    {
+      "id": "validation/360",
+      "status": "lost",
+      "phase": "early",
+      "estimatedLandingS": 0.06500000000003184,
+      "measuredLandingS": 0.04,
+      "beforeFall": false,
+      "afterFall": true,
+      "turnTick": 1740,
+      "swingFoot": "right",
+      "commands": [
+        {
+          "tick": 1783,
+          "foot": "right",
+          "loadN": 27.03450218787783,
+          "residualMm": 0.005828581620237472
+        },
+        {
+          "tick": 1915,
+          "foot": "right",
+          "loadN": 8.08518374866313,
+          "residualMm": 3.365605183734466
+        },
+        {
+          "tick": 2053,
+          "foot": "right",
+          "loadN": 80.07060049476539,
+          "residualMm": 9.651018997186167
+        },
+        {
+          "tick": 2189,
+          "foot": "right",
+          "loadN": 92.407578339239,
+          "residualMm": 20.272757804788526
+        }
+      ],
+      "onStance": true,
+      "fallAfterTurnS": 1.8275
+    },
+    {
+      "id": "validation/391",
+      "status": "failed",
+      "phase": "early",
+      "estimatedLandingS": 0.09999999999998826,
+      "measuredLandingS": 0.08625,
+      "beforeFall": true,
+      "afterFall": true,
+      "turnTick": 100,
+      "swingFoot": "left",
+      "commands": [
+        {
+          "tick": 180,
+          "foot": "left",
+          "loadN": 93.10393664979664,
+          "residualMm": 1.8253338081140307
+        },
+        {
+          "tick": 310,
+          "foot": "left",
+          "loadN": 23.947965942605517,
+          "residualMm": 7.476272178339151
+        },
+        {
+          "tick": 447,
+          "foot": "left",
+          "loadN": 75.65274950432149,
+          "residualMm": 6.9880484979029065
+        },
+        {
+          "tick": 583,
+          "foot": "left",
+          "loadN": 80.56242368366061,
+          "residualMm": 11.935151433042146
+        }
+      ],
+      "onStance": true,
+      "fallAfterTurnS": 1.84125
+    }
+  ],
+  "changedBothPassed": {
+    "doubleSupport45NPlus90": {
+      "ids": [
+        "validation/486",
+        "validation/488",
+        "validation/490",
+        "validation/544",
+        "validation/546",
+        "validation/548"
+      ],
+      "metrics": {
+        "trials": 6,
+        "peakSlipMm": {
+          "availableBefore": 6,
+          "availableAfter": 6,
+          "pairs": 6,
+          "meanBefore": 14.487293964645703,
+          "meanAfter": 35.82130050968663,
+          "meanDelta": 21.33400654504092,
+          "medianDelta": 21.135581190861558,
+          "increased": 6,
+          "decreased": 0,
+          "largestIncrease": {
+            "id": "validation/544",
+            "before": 14.487293964645705,
+            "after": 38.161789925652265,
+            "delta": 23.67449596100656
+          },
+          "largestDecrease": null
+        },
+        "loadedSlipMm": {
+          "availableBefore": 6,
+          "availableAfter": 6,
+          "pairs": 6,
+          "meanBefore": 93.08771759935608,
+          "meanAfter": 179.40788354124564,
+          "meanDelta": 86.32016594188957,
+          "medianDelta": 85.34333030364658,
+          "increased": 6,
+          "decreased": 0,
+          "largestIncrease": {
+            "id": "validation/548",
+            "before": 91.89276363591814,
+            "after": 192.8486935661356,
+            "delta": 100.95592993021747
+          },
+          "largestDecrease": null
+        },
+        "saturationFraction": {
+          "availableBefore": 6,
+          "availableAfter": 6,
+          "pairs": 6,
+          "meanBefore": 0.2186340043555217,
+          "meanAfter": 0.24512208825574008,
+          "meanDelta": 0.02648808390021838,
+          "medianDelta": 0.026846445231084787,
+          "increased": 6,
+          "decreased": 0,
+          "largestIncrease": {
+            "id": "validation/548",
+            "before": 0.19505494505494506,
+            "after": 0.23777472527472526,
+            "delta": 0.04271978021978021
+          },
+          "largestDecrease": null
+        },
+        "minMarginRad": {
+          "availableBefore": 6,
+          "availableAfter": 6,
+          "pairs": 6,
+          "meanBefore": -0.008414217320336355,
+          "meanAfter": -0.028419269190352325,
+          "meanDelta": -0.02000505187001597,
+          "medianDelta": -0.019432977355475986,
+          "increased": 0,
+          "decreased": 6,
+          "largestIncrease": null,
+          "largestDecrease": {
+            "id": "validation/544",
+            "before": -0.008233473123711865,
+            "after": -0.03155235174592208,
+            "delta": -0.023318878622210215
+          }
+        },
+        "limitTicks": {
+          "availableBefore": 6,
+          "availableAfter": 6,
+          "pairs": 6,
+          "meanBefore": 780.6666666666666,
+          "meanAfter": 956.1666666666666,
+          "meanDelta": 175.5,
+          "medianDelta": 170.5,
+          "increased": 5,
+          "decreased": 1,
+          "largestIncrease": {
+            "id": "validation/548",
+            "before": 641,
+            "after": 1164,
+            "delta": 523
+          },
+          "largestDecrease": {
+            "id": "validation/486",
+            "before": 971,
+            "after": 807,
+            "delta": -164
+          }
+        },
+        "armLegCorrelation": {
+          "availableBefore": 6,
+          "availableAfter": 6,
+          "pairs": 6,
+          "meanBefore": 0.2761759630032561,
+          "meanAfter": 0.5988403129106482,
+          "meanDelta": 0.32266434990739207,
+          "medianDelta": 0.32371095371474373,
+          "increased": 6,
+          "decreased": 0,
+          "largestIncrease": {
+            "id": "validation/544",
+            "before": 0.22342945880275206,
+            "after": 0.6199579862401463,
+            "delta": 0.39652852743739425
+          },
+          "largestDecrease": null
+        },
+        "rmsJerkRadS3": {
+          "availableBefore": 6,
+          "availableAfter": 6,
+          "pairs": 6,
+          "meanBefore": 7397.124883701194,
+          "meanAfter": 17206.688824344823,
+          "meanDelta": 9809.563940643626,
+          "medianDelta": 9659.932572469352,
+          "increased": 6,
+          "decreased": 0,
+          "largestIncrease": {
+            "id": "validation/544",
+            "before": 7170.079847459322,
+            "after": 17887.808248064543,
+            "delta": 10717.728400605221
+          },
+          "largestDecrease": null
+        },
+        "quietAfterS": {
+          "availableBefore": 6,
+          "availableAfter": 6,
+          "pairs": 6,
+          "meanBefore": 1.4514583333333333,
+          "meanAfter": 1.4827083333333333,
+          "meanDelta": 0.031249999999999962,
+          "medianDelta": 0.13249999999999995,
+          "increased": 4,
+          "decreased": 2,
+          "largestIncrease": {
+            "id": "validation/548",
+            "before": 1.42875,
+            "after": 1.71125,
+            "delta": 0.2825
+          },
+          "largestDecrease": {
+            "id": "validation/544",
+            "before": 1.715,
+            "after": 1.375,
+            "delta": -0.3400000000000001
+          }
+        },
+        "stableSupportS": {
+          "availableBefore": 6,
+          "availableAfter": 6,
+          "pairs": 6,
+          "meanBefore": 2.210625,
+          "meanAfter": 0.54375,
+          "meanDelta": -1.666875,
+          "medianDelta": -1.6756249999999997,
+          "increased": 0,
+          "decreased": 6,
+          "largestIncrease": null,
+          "largestDecrease": {
+            "id": "validation/548",
+            "tick": 1680,
+            "before": 3,
+            "after": 0.55625,
+            "delta": -2.44375
+          }
+        }
+      }
+    },
+    "remaining": {
+      "ids": [
+        "validation/1",
+        "validation/42",
+        "validation/73",
+        "validation/75",
+        "validation/77",
+        "validation/108",
+        "validation/110",
+        "validation/143",
+        "validation/145",
+        "validation/178",
+        "validation/197",
+        "validation/199",
+        "validation/219",
+        "validation/221",
+        "validation/223",
+        "validation/329",
+        "validation/393",
+        "validation/409",
+        "validation/507"
+      ],
+      "metrics": {
+        "trials": 19,
+        "peakSlipMm": {
+          "availableBefore": 19,
+          "availableAfter": 19,
+          "pairs": 19,
+          "meanBefore": 18.61604490134971,
+          "meanAfter": 14.192000868135521,
+          "meanDelta": -4.424044033214188,
+          "medianDelta": -2.4600914209159175,
+          "increased": 4,
+          "decreased": 12,
+          "largestIncrease": {
+            "id": "validation/507",
+            "before": 21.478792541013473,
+            "after": 28.22136276693174,
+            "delta": 6.742570225918268
+          },
+          "largestDecrease": {
+            "id": "validation/393",
+            "before": 34.85591689691722,
+            "after": 13.253346181943549,
+            "delta": -21.602570714973673
+          }
+        },
+        "loadedSlipMm": {
+          "availableBefore": 19,
+          "availableAfter": 19,
+          "pairs": 19,
+          "meanBefore": 101.84849643725413,
+          "meanAfter": 100.46026207868327,
+          "meanDelta": -1.3882343585708703,
+          "medianDelta": -2.6217995060594035,
+          "increased": 9,
+          "decreased": 10,
+          "largestIncrease": {
+            "id": "validation/507",
+            "before": 123.41250692306328,
+            "after": 150.45802728147703,
+            "delta": 27.045520358413754
+          },
+          "largestDecrease": {
+            "id": "validation/77",
+            "before": 131.9668503499386,
+            "after": 108.87992538988308,
+            "delta": -23.086924960055512
+          }
+        },
+        "saturationFraction": {
+          "availableBefore": 19,
+          "availableAfter": 19,
+          "pairs": 19,
+          "meanBefore": 0.2301601240028112,
+          "meanAfter": 0.21458388197471576,
+          "meanDelta": -0.015576242028095412,
+          "medianDelta": -0.015319865319865317,
+          "increased": 3,
+          "decreased": 16,
+          "largestIncrease": {
+            "id": "validation/393",
+            "before": 0.1756993006993007,
+            "after": 0.2423076923076923,
+            "delta": 0.0666083916083916
+          },
+          "largestDecrease": {
+            "id": "validation/75",
+            "before": 0.2457943925233645,
+            "after": 0.20249221183800623,
+            "delta": -0.043302180685358266
+          }
+        },
+        "minMarginRad": {
+          "availableBefore": 19,
+          "availableAfter": 19,
+          "pairs": 19,
+          "meanBefore": -0.010438980928272524,
+          "meanAfter": -0.013012163172728209,
+          "meanDelta": -0.002573182244455686,
+          "medianDelta": -0.00008159673150634483,
+          "increased": 9,
+          "decreased": 10,
+          "largestIncrease": {
+            "id": "validation/197",
+            "before": -0.011174844673301487,
+            "after": -0.009021958413273329,
+            "delta": 0.0021528862600281584
+          },
+          "largestDecrease": {
+            "id": "validation/507",
+            "before": -0.008980725026345324,
+            "after": -0.03061507518617468,
+            "delta": -0.021634350159829355
+          }
+        },
+        "limitTicks": {
+          "availableBefore": 19,
+          "availableAfter": 19,
+          "pairs": 19,
+          "meanBefore": 641.8421052631579,
+          "meanAfter": 677.1578947368421,
+          "meanDelta": 35.31578947368421,
+          "medianDelta": 11,
+          "increased": 13,
+          "decreased": 6,
+          "largestIncrease": {
+            "id": "validation/393",
+            "before": 436,
+            "after": 703,
+            "delta": 267
+          },
+          "largestDecrease": {
+            "id": "validation/108",
+            "before": 630,
+            "after": 524,
+            "delta": -106
+          }
+        },
+        "armLegCorrelation": {
+          "availableBefore": 19,
+          "availableAfter": 19,
+          "pairs": 19,
+          "meanBefore": 0.3901664665556811,
+          "meanAfter": 0.20819185051345773,
+          "meanDelta": -0.1819746160422233,
+          "medianDelta": -0.05285871096839323,
+          "increased": 6,
+          "decreased": 13,
+          "largestIncrease": {
+            "id": "validation/73",
+            "before": 0.22503529636027425,
+            "after": 0.3758145478122009,
+            "delta": 0.15077925145192667
+          },
+          "largestDecrease": {
+            "id": "validation/197",
+            "before": 0.5883381521322907,
+            "after": -0.14429082268168922,
+            "delta": -0.7326289748139799
+          }
+        },
+        "rmsJerkRadS3": {
+          "availableBefore": 19,
+          "availableAfter": 19,
+          "pairs": 19,
+          "meanBefore": 8909.967002942154,
+          "meanAfter": 7697.909586022707,
+          "meanDelta": -1212.0574169194472,
+          "medianDelta": -572.0576431336622,
+          "increased": 6,
+          "decreased": 13,
+          "largestIncrease": {
+            "id": "validation/507",
+            "before": 9094.807344582921,
+            "after": 12053.334865426608,
+            "delta": 2958.527520843687
+          },
+          "largestDecrease": {
+            "id": "validation/393",
+            "before": 14817.723575349746,
+            "after": 8024.6812097698685,
+            "delta": -6793.042365579878
+          }
+        },
+        "quietAfterS": {
+          "availableBefore": 19,
+          "availableAfter": 19,
+          "pairs": 19,
+          "meanBefore": 1.1246052631578947,
+          "meanAfter": 1.1934210526315792,
+          "meanDelta": 0.06881578947368422,
+          "medianDelta": 0.012499999999999956,
+          "increased": 10,
+          "decreased": 9,
+          "largestIncrease": {
+            "id": "validation/178",
+            "before": 0.78625,
+            "after": 1.47625,
+            "delta": 0.6900000000000001
+          },
+          "largestDecrease": {
+            "id": "validation/197",
+            "before": 1.5725,
+            "after": 1.1,
+            "delta": -0.4724999999999999
+          }
+        },
+        "stableSupportS": {
+          "availableBefore": 19,
+          "availableAfter": 19,
+          "pairs": 19,
+          "meanBefore": 0.5290789473684211,
+          "meanAfter": 0.6104605263157893,
+          "meanDelta": 0.08138157894736843,
+          "medianDelta": 0.16375,
+          "increased": 12,
+          "decreased": 7,
+          "largestIncrease": {
+            "id": "validation/393",
+            "tick": 120,
+            "before": 0.06375,
+            "after": 0.78,
+            "delta": 0.71625
+          },
+          "largestDecrease": {
+            "id": "validation/507",
+            "tick": 1260,
+            "before": 1.41625,
+            "after": 0.4275,
+            "delta": -0.98875
+          }
+        }
+      }
+    }
+  }
+}

@@ -31,7 +31,7 @@ export function verifyEvidence(dir=evidenceDir,checkBuild=false){
  assert(validation.report.directOnly&&adaptive.report.directOnly);
  const periods=get('periodes');
  const inspected=verifyPeriods(validation,adaptive,periods);
- verifyArtifacts(dir,artifacts(before,after,validation,adaptive));
+ verifyArtifacts(dir,artifacts(before,after,validation,adaptive,periods));
  const stop=verifyStops(walks);
  verifyOrigin(json('origine'),before,walks);
  assert.equal(stop.passed,2160);

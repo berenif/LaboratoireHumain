@@ -1,4 +1,5 @@
-// Rejouer les huit paires sans serveur. Mesurer à nouveau les deux versions
+// Rejouer les huit paires ou les pertes de validation sans serveur.
+// Mesurer à nouveau les deux versions
 // et refuser le fichier en cas d’écart avec les journaux complets à 800 Hz.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -10,10 +11,12 @@ import {balanceLab} from './check-balance.mjs';
 import {measureGesture} from './check-pad.mjs';
 import {gestureJobs,readReport} from './movement-report.mjs';
 import {verifyCampaign} from './verify-movement.mjs';
+import {compareCampaigns} from './compare-movement.mjs';
+import {correctiveSequence} from './summarize-movement.mjs';
 import {evidenceDir} from './verify-movement-evidence.mjs';
 import {inverseRotate} from '../web/dist/engine.js';
 
-const hz=800,period=8;
+const hz=800;
 const tick=s=>Math.round(hz*s);
 const asURL=(mime,bytes)=>'data:'+mime+';base64,'+Buffer.from(bytes).toString('base64');
 
@@ -27,9 +30,10 @@ function capsules(p){
  });
 }
 
-export function record(lab,job,adaptiveRecovery){
+export function record(lab,job,adaptiveRecovery,period=8){
  const start=tick(job.start),end=tick(job.duration)+4*hz;
  assert.equal(end%period,0);
+ assert.equal(tick(job.delay)%period,0);
  let geometry,stride,frames;
  class Replay extends lab.Controller {
   constructor(p,o){
@@ -124,21 +128,39 @@ export function checkedPair(id,job,raw,journals){
 }
 
 if(fileURLToPath(import.meta.url)===process.argv[1]){
- const [target,dir=evidenceDir]=process.argv.slice(2);
+ const losses=process.argv.includes('--losses');
+ const [target,dir=evidenceDir]=process.argv.slice(2).filter(x=>x!=='--losses');
  assert(target,'Indiquer le fichier HTML de sortie');
- const journals=['avant','apres'].map(name=>readReport(join(dir,name)));
+ const journals=['avant','apres'].map(name=>readReport(join(dir,(losses?'validation-':'')+name)));
  for(const j of journals)verifyCampaign(j);
  const [initial,adaptive]=journals.map(t=>t.report);
  assert(!initial.adaptiveRecovery&&adaptive.adaptiveRecovery&&initial.inputsSHA256===adaptive.inputsSHA256);
+ // La grille de validation avance de 25 ms. Conserver la date exacte de
+ // chaque virage et de chaque lâcher avec un pas d'affichage de 5 ms.
+ const period=losses?4:8;
+ const lost=losses?new Set(compareCampaigns(...journals).unseen.lost):null;
+ const jobs=losses?journals[0].rows.filter(r=>lost.has(r.id)):gestureJobs('highlights');
+ assert(jobs.length,'Aucune paire à montrer');
  const lab=await balanceLab(),cases=[];
  let geometry;
- for(const {id,job} of gestureJobs('highlights')){
-  const raw=[false,true].map(active=>record(lab,job,active));
+ for(const {id,job} of jobs){
+  const raw=[false,true].map(active=>record(lab,job,active,period));
   geometry??=raw[0].geometry;
   for(const r of raw)assert.deepEqual(r.geometry,geometry);
-  cases.push(checkedPair(id,job,raw,journals));
+  const pair=checkedPair(id,job,raw,journals);
+  if(losses){
+   const r=raw[1].result;
+   pair.force=job.force;
+   pair.corrections=correctiveSequence(r);
+   pair.fallAt=r.movement.behaviour.firstFallS;
+   const [e]=r.movement.turns;
+   pair.predicted=e.estimatedLandingS;
+   pair.measured=e.measuredLandingS;
+  }
+  cases.push(pair);
   console.log(id,'· deux trajectoires et bilans identiques aux journaux');
  }
- const payload={geometry,cases,initial:initial.revision,revision:adaptive.revision,inputs:adaptive.inputsSHA256,physics:adaptive.physics};
+ const payload={geometry,cases,losses,rate:hz/period,initial:initial.revision,revision:adaptive.revision,
+  inputs:adaptive.inputsSHA256,physics:adaptive.physics};
  writeArtifact(target,replayPage(payload));
 }

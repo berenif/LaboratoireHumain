@@ -6,12 +6,18 @@ La [fiche d’état](../status.md) conserve les résultats et le [journal des es
 
 Le [banc de freinage](../reproduction.md#rejouer-les-arrêts) juge séparément la progression, l’arrêt et le retour au calme. Le [bilan des changements](../status.md#contrôle-du-freinage) compare les directions qui posaient problème, les mouvements au contact et la reprise de marche après GetUp.
 
-1. **Ajuster le pas en vol.** La [réception révisée](../status.md#réception-et-arrêt) atteint les objectifs de marche, d’arrêt et de glissement sur les trois séries sans mémoriser un point d’appui. Étudier maintenant la portée, la garde et le temps restant lorsque la direction change. Rejouer le même effort réellement reçu, en distinguant les changements de commande motrice des interruptions de poussée dues à l’aide du disque. Conserver les [critères de réception](../reproduction.md#comparer-le-glissement-sous-charge) et les anciens refus.
+1. **Ajuster le pas en vol.** La [réception révisée](../status.md#réception-et-arrêt) atteint les objectifs de marche, d’arrêt et de glissement sur les trois séries sans mémoriser un point d’appui. Le [rattrapage expérimental](mouvement.md) tient compte de la charge et du temps de vol restant. Conserver les [paires publiées](../evidence/mouvement/README.md), y compris les dégradations de qualité. Réserver d’autres délais et directions avant une nouvelle modification. Comparer à effort reçu identique et conserver les [critères de réception](../reproduction.md#comparer-le-glissement-sous-charge).
 2. **Vérifier la symétrie des pas.** À l’étape `2942724`, la [rotation commune](../reproduction.md#tourner-le-mannequin-et-la-poussée-ensemble) conserve les instants de décollage sur les huit essais. À 1° et 359°, le premier pied est pourtant le même. Comparer une réflexion gauche-droite complète et une translation de la scène, puis mesurer l’effet du choix du premier pied sur les sollicitations presque axiales.
 3. **Mesurer l’apport du second pas.** Les [deux annulations de R29](../experiments/r29-I.md) montrent qu’une marge instantanée peut disparaître dès la première commande. Sur le contrôleur 360°, comparer, à partir de la même première réception, arrêt et second pas. Mesurer l’écart entre normale demandée et normale résolue, les collisions, la dérive cumulée et le calme final.
 4. **Éprouver le relais après GetUp.** Les [16 reprises](../reproduction.md#repartir-et-prolonger-une-marche) attendent le retour au calme. Avancer progressivement la perturbation suivante jusqu’au premier transfert après le relevage, sans réinitialiser. Distinguer une tentative de relevage avortée, une rechute après retour du contrôle et un arrêt refusé.
 
 Après tout changement, reprendre les quatre séries de marche et vérifier les [critères inchangés](mesures.md#lire-une-marche-en-mode-360). Réserver d’autres angles et instants de coupure avant de régler la commande. Le scénario à départ connu et les dix pas natifs restent des références distinctes.
+
+## Après la validation du rattrapage
+
+- **V3**. Documenter les licences des mouvements humains, la correspondance des axes et la transformation des poses en mouvements réalisables sous les contraintes de contact. La référence simulée de V1 sert à tester les calculs.
+- **V4**. Une fois les mesures reproductibles et le contrôle adaptatif validé sur une nouvelle réserve, évaluer des corrections motrices apprises et bornées. Conserver la comparaison à force égale avec le contrôleur figé. Aucun entraînement n’a été lancé pour V1 ou V2.
+- **V5**. Séparer les intentions de résister, suivre, relâcher, récupérer, atteindre et s’accroupir des mécanismes de maintien de l’équilibre.
 
 ## Traction de la main et nécessité du pas
 

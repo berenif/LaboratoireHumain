@@ -16,6 +16,7 @@ La [fiche d’état](status.md) distingue les modes disponibles, les essais loca
 
 | Série | Question | Rapports et données |
 |---|---|---|
+| Virages sous effort | Quand le rattrapage adaptatif évite-t-il une chute ? | [Paires, pertes et limites](evidence/mouvement/README.md), [observateur, références et banc de validation](mujoco/mouvement.md) |
 | Équilibre 360° | Pourquoi certains arrêts sont-ils refusés malgré le retour au calme ? | [Quatre séries à 360 directions](status.md#contrôle-des-directions-intermédiaires), [critères de marche et d’arrêt](mujoco/mesures.md#lire-une-marche-en-mode-360), [journal des essais](status.md#journal-des-essais) |
 | R30 | Que change l’adaptation du pas avant le lâcher ? | [Bilan des trois séries](mujoco/r30.md), [protocole A et B](experiments/r30-protocole.md), [résultats](evidence/README.md#lâchers-r30), [plan C à force imposée](experiments/r30-efforts.md) |
 | R29 | Dans quelles directions le mannequin tient-il sans faire de pas ? | [Décision d’appui](mujoco/r29.md), [candidat H](experiments/r29-H.md), [carte M et validation V](experiments/r29-M.md), [registre](evidence/r29.json) |

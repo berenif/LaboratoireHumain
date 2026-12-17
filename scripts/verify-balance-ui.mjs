@@ -6,6 +6,7 @@ import {once} from 'node:events';
 import {chromium} from 'playwright';
 import {balanceLab,simulate} from './check-balance.mjs';
 import {SlipMeter} from './balance-slip.mjs';
+import {checkRecoveryPair} from './verify-turn-pair.mjs';
 
 const near=(x,y,tolerance=1e-8)=>assert(Math.abs(x-y)<tolerance,x+' au lieu de '+y);
 
@@ -135,61 +136,6 @@ async function gestureFile(page,state,ticks){
  await page.waitForSelector('#loaded-gesture:visible');
  assert(!await page.isVisible('#walk-form'));
  assert.equal((await state()).resets,initial.resets);
-}
-
-async function checkRecoveryPair(page,url,state){
- await page.goto('about:blank');
- await page.goto(url);
- await page.waitForSelector('#pad:enabled');
- await page.click('#walk');
- await page.click('#choose-gesture');
- await page.click('[data-gesture="virage-45"]');
- await page.waitForSelector('#loaded-gesture:visible');
- assert(!await page.isChecked('#load-adaptive'));
- assert.equal(await page.inputValue('#gesture-start'),'1600');
- await page.press('#gesture-timepoint','ArrowRight');
- assert.equal(await page.inputValue('#gesture-timepoint'),'200');
- assert.equal(await page.textContent('#gesture-demand'),'45,0 N · 90,0°');
- await page.click('#load-direct');
- const runs=[];
- for(const adaptive of [false,true]){
-  await page.waitForFunction(on=>{
-   const m=window.__lhMujoco.state.movement;
-   return m?.adaptiveRecovery===on&&m.complete;
-  },adaptive);
-  const {movement:m,measurement:r}=await state();
-  assert.equal(m.turnCount,1);
-  assert.equal(m.turns[0].tick,200);
-  assert.equal(r.assist,false);
-  assert.equal(r.fall,!adaptive);
-  if(adaptive)assert(r.stop);
-  assert.equal(m.behaviour.force.appliedTicks,2600);
-  assert.equal(m.behaviour.force.maxErrorN,0);
-  runs.push(m);
-  await page.click('#balance-result');
-  assert(!await page.isVisible('#gesture-report'));
-  assert.equal(await page.isVisible('#recovery-report'),adaptive);
-  if(!adaptive){
-   await page.click('#retry-gesture summary');
-   await page.check('#try-adaptive');
-   assert(await page.isChecked('#adaptive-recovery'));
-   await page.click('#try-direct');
-  }
- }
- assert.deepEqual(runs[0].turns[0].loadsN,runs[1].turns[0].loadsN);
- assert.deepEqual(runs[0].behaviour.force,runs[1].behaviour.force);
- await page.click('#recovery-report summary');
- assert.deepEqual(await page.locator('#recovery-measures tr:first-child td').allTextContents(),['Chute','Stable']);
- const row=text=>page.locator('#recovery-measures tr').filter({hasText:text}).locator('td').allTextContents();
- assert.deepEqual(await row('Intervalles poussés'),['2600','2600']);
- assert.deepEqual(await row('Écart maximal'),['0,00','0,00']);
- assert.match(await page.textContent('#recovery-note'),/2600 intervalles à 800 Hz/);
- assert.equal(await page.textContent('#recovery-report th[aria-current=true]'),'Adaptatif');
- for(const width of [320,390,1280]){
-  await page.setViewportSize({width,height:800});
-  assert(await page.locator('#balance-report').evaluate(el=>el.scrollWidth===el.clientWidth));
- }
- console.log('45 N directs pendant 2 600 intervalles, même virage et comparaison des contrôleurs');
 }
 
 async function checkGestureTiming(page,url,state){
@@ -852,7 +798,9 @@ try{
    await page.keyboard.press('Escape');
    assert((await state()).paused);
    await checkGestureTiming(page,url,state);
-   await checkRecoveryPair(page,url,state);
+   await page.goto('about:blank');
+   await page.goto(url);
+   await checkRecoveryPair(page,state);
   }
   await page.close();
  }

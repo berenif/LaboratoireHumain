@@ -6,6 +6,7 @@ import {chromium,firefox,webkit} from 'playwright';
 import {offlinePath} from './build-offline.mjs';
 import {balanceLab,simulate} from './check-balance.mjs';
 import {SlipMeter} from './balance-slip.mjs';
+import {checkRecoveryPair} from './verify-turn-pair.mjs';
 
 const {values:{browser:name}}=parseArgs({options:{browser:{type:'string',default:'chromium'}}});
 const engines={chromium,firefox,webkit};
@@ -90,6 +91,11 @@ try{
  assert.equal(run.steps-continuation.steps,7200);
  assert(disk.waitingTime>0&&disk.waitingTime<2);
  assert(Math.abs(disk.release-5)<1e-9);
+ // Relire aussi les deux bilans physiques avec le même moteur V8 que le banc.
+ if(engine===chromium){
+  await page.click('#reset');
+  await checkRecoveryPair(page,state);
+ }
  assert.deepEqual(errors,[]);
  assert.deepEqual(requests,[documentURL]);
  console.log(JSON.stringify({browser:name,version:browser.version(),renderer:initial.renderer,externalRequests:requests.length-1,
