@@ -760,7 +760,12 @@ try{
    await wait(1.7);
    assert.equal((await state()).measurement,null);
    await page.click('#reset');
+   assert(await page.isChecked('#adaptive-recovery'));
+   await page.uncheck('#adaptive-recovery');
+   await page.click('#reset');
    assert(!await page.isChecked('#adaptive-recovery'));
+   assert(!await page.isChecked('#load-adaptive'));
+   assert(!await page.isChecked('#try-adaptive'));
    await page.check('#adaptive-recovery');
    assert(await page.isChecked('#pad-assist'));
    await page.uncheck('#pad-assist');

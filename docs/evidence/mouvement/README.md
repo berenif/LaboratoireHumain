@@ -12,7 +12,7 @@ Le mannequin réussit **261 gestes directs sur 280**, contre 198 avec la command
 
 ## Gestes du disque
 
-Le rattrapage est **désactivé par défaut**. Dans l’atelier, choisir **Marche et arrêt → Geste du disque → Virage sous 45 N**, puis **Sans aide**. Refaire le geste avec le rattrapage activé et ouvrir **Comparer les rattrapages**. La poussée demandée reste entière dans les deux essais.
+Le rattrapage est **activé par défaut** dans l’atelier. Dans l’atelier, choisir **Marche et arrêt → Geste du disque → Virage sous 45 N**, puis **Sans aide**. Décocher le rattrapage dans **Refaire le geste**, choisir encore **Sans aide** et ouvrir **Comparer les rattrapages**. La poussée demandée reste entière dans les deux essais.
 
 | Critère historique | Initial | Adaptatif |
 |---|---:|---:|
@@ -228,12 +228,13 @@ L’effort aux épaules, la flexion lors de la réception et le relais du pied s
 
 ## Contrôles complémentaires
 
+- **Activation par défaut.** Le [journal d’activation](activation.json) relie le contrôleur mesuré et la version activée par défaut. Les huit virages sans option reproduisent les huit trajectoires adaptatives. Avec `adaptiveRecovery: false`, les huit trajectoires initiales sont retrouvées. Le [contrôle](../../../scripts/check-movement-default.mjs) compare aussi les bilans et les verdicts. Les bancs historiques gardent le contrôleur initial sans `--adaptive`.
 - **Observation.** Les 560 paires du disque V1, les 560 de V2 avec rattrapage, les 582 paires de chaque contrôleur en validation et les huit essais à 85 ms représentent 2 292 vérifications avec et sans lecture. Chacune conserve l’empreinte de la trajectoire et le verdict. Les 560 essais de V2 avec l’option éteinte conservent en outre les mesures et trajectoires de V1.
 - **Référence.** Le [contrôle de comparaison](../../../scripts/example-movement.mjs) enregistre 1 051 échantillons sur 21 axes et apparie deux cycles avec leur propre trace simulée. L’erreur quadratique moyenne après extraction de la racine est nulle sous Node et inférieure à 10⁻¹² rad dans l’essai Chromium. La référence est identifiée comme simulée. Les écarts à un mouvement humain restent indisponibles.
 - **Commande et relevage.** Les 133 tests de marche, d’arrêt, d’assistance, de contacts et de relevage de `npm run test:balance` passent. Les [tests adaptatifs](../../../tests/turn-physics.test.mjs) vérifient aussi le lâcher et la remise à zéro en pleine correction, les changements répétés de cap et le retour à GetUp après une chute. Le [contrôle du studio](../../../scripts/verify-studio-getup.mjs) conserve le même monde pendant 10 200 intervalles de relevage et 4 000 de suivi.
 - **Atelier.** Les essais de navigateur couvrent le chargement d’une référence, la comparaison de deux virages directs et l’export. Les pages autonomes relisent les trajectoires physiques. Leurs poses décimées servent à la consultation visuelle. Les bilans et les contrôles de force utilisent tous les intervalles à 800 Hz.
 
-Les essais portent sur un mannequin et un sol. Les charges choisies et les changements de cap horizontaux ne couvrent ni les prises à la main, ni les chocs verticaux, ni la diversité des mouvements humains. Le rattrapage reste facultatif. Aucun entraînement neuronal n’a été lancé.
+Les essais portent sur un mannequin et un sol. Les charges choisies et les changements de cap horizontaux ne couvrent ni les prises à la main, ni les chocs verticaux, ni la diversité des mouvements humains. Le rattrapage peut être désactivé avant l’effort. Aucun entraînement neuronal n’a été lancé.
 
 ## Protocole et traçabilité
 

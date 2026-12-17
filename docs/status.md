@@ -177,7 +177,7 @@ Au freinage, le pied chargé reste au sol tant que sa largeur utile suffit. Apr�
 
 ### Pousser le torse avec le disque
 
-**Pour essayer le même virage deux fois**, ouvrir [Marche et arrêt](mujoco/atelier.md#marche-et-arrêt) (M), puis **Geste du disque → Quart de tour → Avec aide**. Dans le bilan (B), ouvrir **Refaire le geste** et choisir **Sans aide**. Le premier essai coupe la poussée pendant 1,34 s, fait six pas et freine debout. Le second transmet les 35 N pendant les 3 s complètes. Le mannequin tombe après deux pas. Sur **Virage progressif**, les deux essais font 14 pas et s’arrêtent avec le même pic de 13,12 mm.
+**Pour reproduire les deux essais initiaux**, ouvrir [Marche et arrêt](mujoco/atelier.md#marche-et-arrêt) (M), puis **Geste du disque → Quart de tour**. Décocher **Rattrapage adaptatif · essai** et choisir **Avec aide**. Dans le bilan (B), ouvrir **Refaire le geste** et choisir **Sans aide**. Le premier essai coupe la poussée pendant 1,34 s, fait six pas et freine debout. Le second transmet les 35 N pendant les 3 s complètes. Le mannequin tombe après deux pas. Sur **Virage progressif**, les deux essais font 14 pas et s’arrêtent avec le même pic de 13,12 mm.
 
 Le [banc du disque](reproduction.md#essais-du-disque) compare 280 demandes identiques avec et sans assistance sur la commande figée. Il vérifie la direction reçue et l’arrêt. Pour un lâcher en plein virage, la poussée doit en plus rester continue. Ces gestes ont servi au développement. Leurs résultats ne comptent dans aucune série à force imposée.
 
@@ -200,7 +200,7 @@ Les deux modes atteignent le cap demandé 280 fois. Avec aide, aucun essai ne to
 
 ### Rattraper un virage sous poussée continue
 
-La [campagne de mouvement](evidence/mouvement/README.md) reproduit les résultats ci-dessus avec le contrôleur initial. Le [premier jalon](evidence/mouvement/observateur.md) mesure l’appui, le glissement, les articulations et les gestes à 800 Hz. Le [deuxième](mujoco/mouvement.md#v2--rattrapage-adaptatif) réoriente le pied en vol ou prépare le pas suivant et coordonne le tronc et les bras. Le rattrapage est désactivé par défaut.
+La [campagne de mouvement](evidence/mouvement/README.md) reproduit les résultats ci-dessus avec le contrôleur initial. Le [premier jalon](evidence/mouvement/observateur.md) mesure l’appui, le glissement, les articulations et les gestes à 800 Hz. Le [deuxième](mujoco/mouvement.md#v2--rattrapage-adaptatif) réoriente le pied en vol ou prépare le pas suivant et coordonne le tronc et les bras. Le rattrapage est activé par défaut dans l’atelier. On peut le désactiver avant l’effort, indépendamment de l’aide du disque.
 
 Sur les 280 gestes sans aide, il conserve les 198 réussites et en gagne 63. Les chutes sur les virages et miroirs passent de 62 à 7, sous la totalité de l’effort demandé. Les 280 gestes assistés et les 2 160 marches avec arrêt conservent toutes leurs réussites. Parmi les [574 quarts de tour nouveaux](evidence/mouvement/README.md#validation-après-le-gel-du-contrôleur), 504 réussissent contre 179. Trois réussites initiales deviennent des chutes. Dans certains gestes réussis, le glissement et la saturation augmentent. Les chiffres de marche et du disque historique gardent leur réglage d’origine.
 

@@ -109,20 +109,20 @@ Avec `--check-observer`, deux simulations neuves comparent le bilan complet et u
 
 ## V2 · Rattrapage adaptatif
 
-L’option est **désactivée par défaut**. Pour un geste libre en mode 360°, activer **Rattrapage adaptatif · essai** avant l’effort et décocher **Assistance du disque** pour transmettre toute la demande. Le rapport de mouvement mémorise le réglage de l’effort observé.
+Le **rattrapage adaptatif est activé par défaut**. Pour un geste libre en mode 360°, décocher **Assistance du disque** pour transmettre toute la demande. Pour retrouver le contrôleur initial, décocher **Rattrapage adaptatif · essai** avant l’effort. Le choix reste le même après une remise à zéro et revient au réglage par défaut au rechargement de la page. Le rapport de mouvement mémorise le réglage de l’effort observé.
 
 ### Comparer deux essais à l’écran
 
 1. Dans **Marche et arrêt → Geste du disque**, ouvrir **Virage sous 45 N**. Le mannequin se stabilise pendant deux secondes. L’effort passe de +X à +Y au bout de 250 ms, puis dure encore trois secondes.
-2. Conserver le rattrapage initial et choisir **Sans aide**. Attendre la fin des quatre secondes de freinage.
-3. Ouvrir le bilan, puis **Refaire le geste**. Cocher **Rattrapage adaptatif au prochain essai** et choisir à nouveau **Sans aide**.
+2. Laisser le rattrapage adaptatif coché et choisir **Sans aide**. Attendre la fin des quatre secondes de freinage.
+3. Ouvrir le bilan, puis **Refaire le geste**. Décocher **Rattrapage adaptatif au prochain essai** et choisir à nouveau **Sans aide**.
 4. Ouvrir **Comparer les rattrapages**. Vérifier les 146,25 N·s demandés sur les 2 600 intervalles, l’arrêt, le glissement, le retour à l’appui, la saturation et la coordination. La poussée reçue additionne les normes des forces multipliées par la durée de l’intervalle.
 
 Le tableau associe deux simulations neuves du même fichier, au même instant de départ, à assistance égale. Le tableau **Comparer avec et sans aide** garde le même réglage de rattrapage. Changer le départ, modifier une consigne ou raccourcir le geste sépare les bilans. Le [fichier du virage](../../web/mujoco/virage-45.geste.json) conserve les deux vecteurs exacts de `turns/2`, y compris l’arrondi de la projection à 90°. Aucun réglage du contrôleur ne figure dans les consignes exportées.
 
 ### Décisions de commande
 
-La commande accepte `new Balance(p, {assets, adaptiveRecovery: true})`. Le [disque](../../web/mujoco/push-pad.js) conserve la décision d’aider, donc aussi la possibilité de retarder ou suspendre la poussée en mode assisté. Le [rattrapage](../../web/mujoco/turn-recovery.js) reçoit la force courante, la force précédente, la pose, les vitesses, la phase du pas et les charges connues. Il n’a pas accès au geste enregistré, à son temps de lâcher ni au bilan. Le point de capture et la limite de fin de vol sont communs au contrôleur et à l’observateur. Ce dernier reste facultatif.
+`new Balance(p, {assets})` active le rattrapage. Passer `adaptiveRecovery: false` pour le désactiver. Le [disque](../../web/mujoco/push-pad.js) conserve la décision d’aider, donc aussi la possibilité de retarder ou suspendre la poussée en mode assisté. Le [rattrapage](../../web/mujoco/turn-recovery.js) reçoit la force courante, la force précédente, la pose, les vitesses, la phase du pas et les charges connues. Il n’a pas accès au geste enregistré, à son temps de lâcher ni au bilan. Le point de capture et la limite de fin de vol sont communs au contrôleur et à l’observateur. Ce dernier reste facultatif.
 
 Le rattrapage concerne une marche en cours sous poussée maintenue au torse, sans pince. Il demande une rupture de cap supérieure à 0,55 rad sur un intervalle et au moins 20 N avant et après cette rupture. Il se désengage au-dessus de 60 N, sous 64 cm de hauteur du centre de masse ou au-delà de 48 cm d’erreur de capture. L’observateur décrit aussi les changements plus faibles, dès 0,12 rad. Le contrôleur projette le point de capture sous l’effet du moment de la poussée présente. Il borne la pression à la semelle porteuse et prolonge le mouvement divergent du pendule jusqu’à la pose estimée.
 
@@ -149,6 +149,8 @@ npm run test:adaptive
 node scripts/check-pad.mjs --series=highlights --direct --trajectory --out=huit-avant.json
 node scripts/check-pad.mjs --series=highlights --direct --adaptive --trajectory --out=huit-apres.json
 ```
+
+Pour vérifier le réglage de l’atelier, exécuter `node scripts/check-movement-default.mjs` après la construction. Le [contrôle](../../scripts/check-movement-default.mjs) rejoue les huit virages sans passer l’option à `Balance`, puis avec `false`. Il compare les empreintes des trajectoires et les résultats complets aux deux versions mesurées. Le [journal d’activation](../evidence/mouvement/activation.json) identifie les deux versions de `balance.js` par SHA-256. Les campagnes antérieures conservent leurs propres empreintes.
 
 ## Reproduire les campagnes
 
@@ -180,7 +182,7 @@ node scripts/check-movement-origin.mjs --reference=../origine --runs=mesures/ori
 
 ### Comparer deux campagnes
 
-Le paramètre `--adaptive` ne change que le contrôleur. `--direct` choisit l’absence d’assistance. Sans `--direct`, `check-movement` mesure les deux modes. Les deux exécutions doivent utiliser les mêmes versions de Node, du moteur et du modèle. Chaque préfixe désigne de nouveaux fichiers. Les exécutions physiques sont nettement plus longues que la relecture.
+Pour reproduire les comparaisons historiques, les bancs en ligne de commande sélectionnent explicitement le contrôleur initial en l’absence de `--adaptive`. Le paramètre `--adaptive` ne change que le contrôleur. `--direct` choisit l’absence d’assistance. Sans `--direct`, `check-movement` mesure les deux modes. Les deux exécutions doivent utiliser les mêmes versions de Node, du moteur et du modèle. Chaque préfixe désigne de nouveaux fichiers. Les exécutions physiques sont nettement plus longues que la relecture.
 
 ```sh
 git worktree add --detach ../observation b6e90c4

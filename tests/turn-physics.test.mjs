@@ -23,7 +23,7 @@ function observe(enabled){
     control();
     assert(d.qpos.every((x,i)=>x===q[i])&&d.qvel.every((x,i)=>x===v[i]));
     const state=this.memory.adaptive;
-    if(!enabled||this.getup||!p.push)assert(!state);
+    if(enabled===false||this.getup||!p.push)assert(!state);
     if(!state)return;
     const {phase,steps,direction,residual,pending}=state;
     assert(steps<=4&&Math.hypot(...residual)<=.30000001);
@@ -37,12 +37,15 @@ function observe(enabled){
  return {decisions,lab:{...lab,Controller:Traced}};
 }
 
-test('Option absente ou désactivée, le disque conserve la trajectoire et les verdicts historiques',()=>{
+test('Sans option, Balance suit la trajectoire adaptative. Le banc historique conserve la commande initiale',()=>{
  const {job}=highlights[0],plain=observe(),off=observe(false);
- const before=measureGesture(plain.lab,job,false,{trajectory:true});
- const explicit=measureGesture(off.lab,job,false,{trajectory:true,adaptiveRecovery:false});
- assert.deepEqual(before,explicit);
- assert(before.measurement.fall);
+ const automatic=measureGesture(plain.lab,job,false,{trajectory:true});
+ const enabled=measureGesture(lab,job,false,{trajectory:true,adaptiveRecovery:true});
+ assert.deepEqual(automatic,enabled);
+ assert(plain.decisions.length&&automatic.ok);
+ const initial=measureGesture(off.lab,job,false,{trajectory:true,adaptiveRecovery:false});
+ assert.deepEqual(initial,measureGesture(lab,job,false,{trajectory:true}));
+ assert(initial.measurement.fall);
 });
 
 test('Réussir les huit quarts de tour sous les 45 N demandés, sans interruption au contact',()=>{

@@ -635,6 +635,8 @@ function posture(p,a,ref){
   ref.posture={arms,lean,roll,twist:.20*lead,knee:-.44+.065*body.ease,rest:body.ease};
 }
 
+export const adaptiveRecoveryDefault=true;
+
 export class Balance extends Recovery{
   constructor(p,options={}){
     super(p);
@@ -693,11 +695,13 @@ export class Balance extends Recovery{
   }
   control(){
     const {p}=this,{data:d,reactions:{normalLoads:loads,supportedBodies}}=p;
+    // L’atelier peut changer ce réglage entre deux efforts sans recréer le contrôleur.
+    const {adaptiveRecovery=adaptiveRecoveryDefault}=this.options;
     // L’atelier recrée le contrôleur à chaque remise à zéro. Couvrir aussi
     // le cas d’un appel direct à Physics.reset() entre deux commandes.
     if(this.generation!==p.resets){
       this.generation=p.resets;
-      if(this.options.adaptiveRecovery===true)this.memory={phase:'Station',support:null,force:[0,0,0],loss:0};
+      if(adaptiveRecovery)this.memory={phase:'Station',support:null,force:[0,0,0],loss:0};
     }
     if(this.memory.adaptive&&!p.push)clearTurn(this.memory);
     const weight=(loads[7]??0)+(loads[10]??0);
@@ -729,14 +733,14 @@ export class Balance extends Recovery{
     ref.preload=ref.airborne&&p.push?.held&&length(ref.effort.force)<=60+1e-8;
     ref.time=d.time;
     ref.age=d.time-(a.landing??-1);
-    if(this.options.adaptiveRecovery===true){
+    if(adaptiveRecovery){
       // L’essai de sensibilité peut fermer la fenêtre plus tôt. Conserver
       // le seuil historique comme protection minimale dans tous les cas.
       const guard=this.options.recoveryGuardS;
       ref.guardS=Number.isFinite(guard)?Math.max(landingGuard,guard):landingGuard;
       observeTurn(p,a,ref);
     }else if(a.adaptive)clearTurn(a);
-    a.force=this.options.adaptiveRecovery===true?ref.effort.force.slice():ref.effort.force;
+    a.force=adaptiveRecovery?ref.effort.force.slice():ref.effort.force;
     if(a.pending){
       a.reloaded=loads[a.last]>30?a.reloaded+p.dt:0;
       if(a.reloaded>=.05){this.stepsTaken++;a.pending=false}

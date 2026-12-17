@@ -1,6 +1,6 @@
 // Relire l’ensemble des paires publiées, sans lancer de physique.
 import assert from 'node:assert/strict';
-import {readFileSync as read} from 'node:fs';
+import {existsSync,readFileSync as read} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readReport,gestureJobs,sha} from './movement-report.mjs';
@@ -9,6 +9,7 @@ import {compareCampaigns} from './compare-movement.mjs';
 import {fixedDynamics,verifyStops} from './compare-movement-stops.mjs';
 import {verifyGuard} from './check-landing-guard.mjs';
 import {verifyOrigin} from './check-movement-origin.mjs';
+import {verifyActivation} from './check-movement-default.mjs';
 import {verifyPeriods} from './inspect-movement.mjs';
 import {artifacts,verifyArtifacts} from './summarize-movement.mjs';
 
@@ -46,19 +47,25 @@ export function verifyEvidence(dir=evidenceDir,checkBuild=false){
  }
  assert.equal(walks.report.after.revision,after.report.revision);
  assert.deepEqual(walks.report.physics,after.report.physics);
+ // La version publiée a inversé la valeur par défaut après les campagnes.
+ // Son journal relie les deux empreintes du contrôleur par 16 simulations.
+ const activation=existsSync(join(dir,'activation.json'))?json('activation'):null;
+ if(activation)verifyActivation(activation,before,after);
  if(checkBuild){
   const root=new URL('../',import.meta.url);
   for(const source of [after.report,walks.report.after,guard,periods.report]){
    for(const [path,digest] of Object.entries(source.sources)){
-    assert.equal(sha(read(new URL(path,root))),digest,'Construction différente · '+path);
+    const updated=activation&&path==='web/dist/balance.js';
+    if(updated)assert.equal(digest,activation.measuredControllerSHA256);
+    const expected=updated?activation.controllerSHA256:digest;
+    assert.equal(sha(read(new URL(path,root))),expected,'Construction différente · '+path);
    }
   }
   const code=read(new URL('web/dist/balance-dynamics.js',root),'utf8');
   assert.deepEqual(fixedDynamics(code),walks.report.after.fixedDynamicsSHA256);
  }
 
- // Une modification de l’option par défaut, même sans effet sur la
- // réussite, ne doit pas passer inaperçue sur les 560 gestes.
+ // La désactivation explicite doit préserver les 560 trajectoires de V1.
  verifyCampaign(off);
  assert.equal(off.report.adaptiveRecovery,false);
  assert.equal(off.report.inputsSHA256,before.report.inputsSHA256);

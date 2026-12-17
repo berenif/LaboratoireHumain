@@ -106,8 +106,8 @@
    <p id="mode-note">Le mannequin tente de garder l’équilibre et peut décider de faire un pas.</p>
    <label class="layer" hidden><span>Assistance du disque</span><input id="pad-assist" type="checkbox" role="switch" aria-describedby="assist-note" checked></label>
    <p id="assist-note" hidden>Au départ et après un virage brusque, le disque attend que le corps se recentre sur ses deux appuis.</p>
-   <label class="layer" hidden><span>Rattrapage adaptatif · essai</span><input id="adaptive-recovery" type="checkbox" role="switch" aria-describedby="adaptive-note"></label>
-   <p id="adaptive-note" hidden>Au prochain effort, adapter les pas, les bras et le tronc aux virages brusques. L’assistance du disque reste indépendante.</p>
+   <label class="layer" hidden><span>Rattrapage adaptatif · essai</span><input id="adaptive-recovery" type="checkbox" role="switch" aria-describedby="adaptive-note" checked></label>
+   <p id="adaptive-note" hidden>Activé par défaut. Ajuste les pas, les bras et le tronc dans les virages brusques. L’assistance du disque reste indépendante.</p>
    <div id="getup-panel" hidden>
     <output id="getup-previous" hidden></output>
     <output id="getup-result"></output>
@@ -317,7 +317,7 @@
    <select id="gesture-start" aria-describedby="gesture-advice"></select>
   </div>
   <p id="gesture-advice"></p>
-  <label class="layer"><span>Rattrapage adaptatif · essai</span><input id="load-adaptive" type="checkbox" role="switch"></label>
+  <label class="layer"><span>Rattrapage adaptatif · essai</span><input id="load-adaptive" type="checkbox" role="switch" checked></label>
   <div class="report-tools">
    <button class="primary" id="load-assisted">Avec aide</button>
    <button class="outline" id="load-direct">Sans aide</button>
@@ -372,7 +372,7 @@
  <details id="retry-gesture" hidden>
   <summary>Refaire le geste <span id="gesture-time"></span></summary>
   <small id="retry-timing"></small>
-  <label class="layer"><span>Rattrapage adaptatif au prochain essai</span><input id="try-adaptive" type="checkbox" role="switch"></label>
+  <label class="layer"><span>Rattrapage adaptatif au prochain essai</span><input id="try-adaptive" type="checkbox" role="switch" checked></label>
   <div class="report-tools">
    <button class="tint" id="try-assisted">Avec aide</button>
    <button class="outline" id="try-direct">Sans aide</button>
@@ -426,7 +426,7 @@
  <p>En mode 360°, gardez le bouton <b>Maintenir la poussée</b> enfoncé pour marcher sous une force continue. Essayez 25 N au torse. Relâchez le bouton ou appuyez sur Échap pour couper la force.</p>
  <p>Le disque bleu pousse le torse dans la direction du geste, selon la vue. Éloignez-vous du centre pour augmenter l’effort, jusqu’à 45 N. Au clavier, placez le focus sur le disque et maintenez une ou deux flèches pour pousser à 35 N.</p>
  <p>Avec l’assistance, maintenez le disque jusqu’à la mise en appui. Tournez et augmentez la force progressivement pour marcher sans interruption. Le point vert indique la direction appliquée. Un geste brusque coupe la poussée le temps de reprendre appui. Désactivez <b>Assistance du disque</b> pour transmettre directement chaque changement de force, au risque de tomber.</p>
- <p>Pour essayer le <b>Rattrapage adaptatif</b>, activez-le avant l’effort. Le mannequin ajuste les pas, les bras et le tronc pendant les changements brusques. Ce réglage expérimental laisse la force du disque intacte. Comparez deux essais du même geste sans aide dans <b>Analyse → Qualité du mouvement</b>.</p>
+ <p>Le <b>Rattrapage adaptatif</b> est activé par défaut. Le mannequin ajuste les pas, les bras et le tronc dans les virages brusques sans modifier la force du disque. Ce réglage expérimental peut encore provoquer des chutes. Pour comparer, refaites le même geste sans aide en décochant le rattrapage dans le bilan.</p>
  <p>Tirez une main ou le torse à l’horizontale. Plus vous écartez le pointeur, plus le mannequin accélère, jusqu’à la course. Rapprochez le pointeur du point de départ pour ralentir ou relâchez pour freiner.</p>
  <p>Dans <b>Simulation</b>, la traction programmée déplace la cible d’un ressort en 0,5 s, puis la maintient jusqu’au lâcher. Le déplacement indiqué ne garantit ni la position de la main ni la force délivrée. Le ressort est limité à 180 N.</p>
  <p>Les directions sont fixes dans le monde. Pour étudier l’équilibre, attendez que les deux pieds soient chargés et le corps stabilisé.</p></dialog>

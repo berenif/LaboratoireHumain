@@ -13,14 +13,14 @@ export async function checkRecoveryPair(page,state){
  await page.click('#choose-gesture');
  await page.click('[data-gesture="virage-45"]');
  await page.waitForSelector('#loaded-gesture:visible');
- assert(!await page.isChecked('#load-adaptive'));
+ for(const selector of ['#adaptive-recovery','#load-adaptive','#try-adaptive'])assert(await page.isChecked(selector));
  assert.equal(await page.inputValue('#gesture-start'),'1600');
  await page.press('#gesture-timepoint','ArrowRight');
  assert.equal(await page.inputValue('#gesture-timepoint'),'200');
  assert.equal(await page.textContent('#gesture-demand'),'45,0 N · 90,0°');
  await page.click('#load-direct');
  const runs=[];
- for(const adaptive of [false,true]){
+ for(const adaptive of [true,false]){
   await page.waitForFunction(on=>{
    const m=window.__lhMujoco.state.movement;
    return m?.adaptiveRecovery===on&&m.complete;
@@ -42,11 +42,12 @@ export async function checkRecoveryPair(page,state){
   runs.push(m);
   await page.click('#balance-result');
   assert(!await page.isVisible('#gesture-report'));
-  assert.equal(await page.isVisible('#recovery-report'),adaptive);
-  if(!adaptive){
+  assert.equal(await page.isVisible('#recovery-report'),!adaptive);
+  if(adaptive){
    await page.click('#retry-gesture summary');
-   await page.check('#try-adaptive');
-   assert(await page.isChecked('#adaptive-recovery'));
+   await page.uncheck('#try-adaptive');
+   assert(!await page.isChecked('#adaptive-recovery'));
+   assert(!await page.isChecked('#load-adaptive'));
    await page.click('#try-direct');
   }
  }
@@ -58,7 +59,7 @@ export async function checkRecoveryPair(page,state){
  assert.deepEqual(await row('Intervalles poussés'),['2600','2600']);
  assert.deepEqual(await row('Écart maximal'),['0,00','0,00']);
  assert.match(await page.textContent('#recovery-note'),/2600 intervalles à 800 Hz/);
- assert.equal(await page.textContent('#recovery-report th[aria-current=true]'),'Adaptatif');
+ assert.equal(await page.textContent('#recovery-report th[aria-current=true]'),'Initial');
  for(const width of [320,390,1280]){
   await page.setViewportSize({width,height:800});
   assert(await page.locator('#balance-report').evaluate(el=>el.scrollWidth===el.clientWidth));

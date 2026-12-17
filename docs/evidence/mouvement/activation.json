@@ -1,0 +1,242 @@
+{
+  "measuredRevision": "b616c34af73be313c9e2ff414af367633675ded7",
+  "measuredControllerSHA256": "ef0dc7059c564c07db4ee6393bb27bc4f7b6002d20c74a2fa140721155091fe1",
+  "controllerSHA256": "75f519a9e43100d91df5d9977acf9ba47f1a036693e7c2c7204afac37fbc213b",
+  "node": "v24.22.3",
+  "platform": "linux",
+  "arch": "x64",
+  "physics": {
+    "engine": "MuJoCo WASM",
+    "version": "3.17.0",
+    "hz": 800,
+    "timestep": 0.00125,
+    "gravity": [
+      0,
+      0,
+      -9.81
+    ],
+    "tolerance": 1e-14,
+    "iterations": 100,
+    "integrator": 0,
+    "solver": 2
+  },
+  "inputsSHA256": "454a8b60ea8f89b560d9ee0d093885673176259749b95590a19caab62458a52e",
+  "results": [
+    {
+      "id": "turns/2",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 0.25,
+        "turn": 0,
+        "duration": 3.25,
+        "to": 90,
+        "from": 0,
+        "force": 45
+      },
+      "default": {
+        "ok": true,
+        "fall": false,
+        "applied": 2600,
+        "trajectorySHA256": "e0232b58e5735015983c844c5349ec15e00891552ce91d366d67626786ca4094",
+        "resultSHA256": "359e7de9d4a4b84944b6a352d1a100120f6c7f8791d52b769f95cbd7cf4ddba4"
+      },
+      "disabled": {
+        "ok": false,
+        "fall": true,
+        "applied": 2600,
+        "trajectorySHA256": "623152a9b0864b95946447cc2d4d58ad85f191c8a0e74130f7c2c92d77bd2615",
+        "resultSHA256": "542dae2fe9d9f190bb141809c4e68040a86a5d71b27535b42f91193e7caccc5b"
+      }
+    },
+    {
+      "id": "turns/3",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 0.25,
+        "turn": 0,
+        "duration": 3.25,
+        "to": -90,
+        "from": 0,
+        "force": 45
+      },
+      "default": {
+        "ok": true,
+        "fall": false,
+        "applied": 2600,
+        "trajectorySHA256": "76468f6d299a2fb98db0c08246a1ff8c3524318e04a906515c80743217dd6f21",
+        "resultSHA256": "f23654f04a0f991b415bbfbe8dc0185760866fcc851a5cd37915ac533c45cd43"
+      },
+      "disabled": {
+        "ok": true,
+        "fall": false,
+        "applied": 2600,
+        "trajectorySHA256": "76468f6d299a2fb98db0c08246a1ff8c3524318e04a906515c80743217dd6f21",
+        "resultSHA256": "f23654f04a0f991b415bbfbe8dc0185760866fcc851a5cd37915ac533c45cd43"
+      }
+    },
+    {
+      "id": "turns/7",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 0.6,
+        "turn": 0,
+        "duration": 3.6,
+        "to": 90,
+        "from": 0,
+        "force": 45
+      },
+      "default": {
+        "ok": true,
+        "fall": false,
+        "applied": 2880,
+        "trajectorySHA256": "1561980ed7525dfcc33e3fc6483b62fa549bc6217976533cbcaa6ff7027deec9",
+        "resultSHA256": "4186c4dd54543cd7ad82d64f7d8226d79c02181db663a9858a994377a9170d81"
+      },
+      "disabled": {
+        "ok": true,
+        "fall": false,
+        "applied": 2880,
+        "trajectorySHA256": "1561980ed7525dfcc33e3fc6483b62fa549bc6217976533cbcaa6ff7027deec9",
+        "resultSHA256": "4186c4dd54543cd7ad82d64f7d8226d79c02181db663a9858a994377a9170d81"
+      }
+    },
+    {
+      "id": "turns/8",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 0.6,
+        "turn": 0,
+        "duration": 3.6,
+        "to": -90,
+        "from": 0,
+        "force": 45
+      },
+      "default": {
+        "ok": true,
+        "fall": false,
+        "applied": 2880,
+        "trajectorySHA256": "75c872240325d539937866b0e80eeef9ee5fb45f5e287f7a7ca3fcb4cd26731e",
+        "resultSHA256": "0f25deae68bb034c0be1e3026b1fbb272f0a8a8d847704cc551c78600b491991"
+      },
+      "disabled": {
+        "ok": false,
+        "fall": true,
+        "applied": 2880,
+        "trajectorySHA256": "303ff26c8ef6ed910def11d112db036dbfaed75bdd059973ae402bb97bdb29c1",
+        "resultSHA256": "a845587aa4140114c9da2a71e63d80e14476f3ac543a87d0abbb5c237c0ba3e9"
+      }
+    },
+    {
+      "id": "turns/12",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 1.05,
+        "turn": 0,
+        "duration": 4.05,
+        "to": 90,
+        "from": 0,
+        "force": 45
+      },
+      "default": {
+        "ok": true,
+        "fall": false,
+        "applied": 3240,
+        "trajectorySHA256": "b1ad93b30c5a2cf0fda99403f28d162e3cef263ecbbbb07e31f1d0cb28bd70a8",
+        "resultSHA256": "a36d2109338963b65b1243086e519815b697c3d2c95901b5672477f18922f667"
+      },
+      "disabled": {
+        "ok": false,
+        "fall": true,
+        "applied": 3240,
+        "trajectorySHA256": "4412d02610c9fb084dca13a00d6c31c3557dc7eb76267fae99b085613fcc5fd4",
+        "resultSHA256": "d225d98ceb6cd2aec245368e3a6153ab024f5b465061d837c1508734ff891ab7"
+      }
+    },
+    {
+      "id": "turns/13",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 1.05,
+        "turn": 0,
+        "duration": 4.05,
+        "to": -90,
+        "from": 0,
+        "force": 45
+      },
+      "default": {
+        "ok": true,
+        "fall": false,
+        "applied": 3240,
+        "trajectorySHA256": "6a9afed51da6fd3a239c95c7a06730321792466d7300ff6d61a19a4d6e996df1",
+        "resultSHA256": "034db3d5ee4c435c6c62ef0473687b151ddfa39f63538e74730be2f45d4d6c2c"
+      },
+      "disabled": {
+        "ok": true,
+        "fall": false,
+        "applied": 3240,
+        "trajectorySHA256": "6a9afed51da6fd3a239c95c7a06730321792466d7300ff6d61a19a4d6e996df1",
+        "resultSHA256": "034db3d5ee4c435c6c62ef0473687b151ddfa39f63538e74730be2f45d4d6c2c"
+      }
+    },
+    {
+      "id": "turns/17",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 2.3,
+        "turn": 0,
+        "duration": 5.3,
+        "to": 90,
+        "from": 0,
+        "force": 45
+      },
+      "default": {
+        "ok": true,
+        "fall": false,
+        "applied": 4240,
+        "trajectorySHA256": "7b3e0fb27307109a3a55be75958d47bc63aa0afae1d539dc416f801484e2b9a9",
+        "resultSHA256": "74172d9f74dc6b41b673201f235b63c51d141968881b7ed9c5d51d977e2e686c"
+      },
+      "disabled": {
+        "ok": false,
+        "fall": true,
+        "applied": 4240,
+        "trajectorySHA256": "9ffd1f1bddec206224714048c84ea7c87305f0913eb0fbc13e550bb84c8404b9",
+        "resultSHA256": "2175b1e83bd5f4b3d8164429daa4a8954d52e3239a88498150737869053d0092"
+      }
+    },
+    {
+      "id": "turns/18",
+      "job": {
+        "start": 2,
+        "yaw": 0,
+        "delay": 2.3,
+        "turn": 0,
+        "duration": 5.3,
+        "to": -90,
+        "from": 0,
+        "force": 45
+      },
+      "default": {
+        "ok": true,
+        "fall": false,
+        "applied": 4240,
+        "trajectorySHA256": "1534c68dd8e1a33db768a5000082b0d246ba5fdd1ee02890b14283120a5197f9",
+        "resultSHA256": "f3df81c2e1e1740f4e0b59a0b5f8cac75659ec916af1f25a04ca20d4624eeef0"
+      },
+      "disabled": {
+        "ok": false,
+        "fall": true,
+        "applied": 4240,
+        "trajectorySHA256": "1ec9e3a242993fdd9dc2169ab008cb2bbc227defd270e3a43ae2d6d5c6b297b2",
+        "resultSHA256": "347e675a22ed82d25f208bc8886c99757e5cf7abc6ac4066971e1289fdc15ac4"
+      }
+    }
+  ]
+}

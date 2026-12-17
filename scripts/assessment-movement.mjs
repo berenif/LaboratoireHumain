@@ -138,7 +138,7 @@ function summary(images,verdict){
   </div>
   <div class="scenes">${figure(0,'<b>Original</b>'+warn('Fall'))}${figure(1,'<b>Adaptive</b>'+green('Pass'))}</div>
   <p class="caption"><b>900 ms after the turn.</b> The same 45 N push turns +90° after 250 ms and continues for another 3 s. The arrows show the applied force. With V2, the left foot took load at 149 ms and the right at 240 ms. This was the one new pass where stable support began at release.</p>
-  <div class="decision"><b>Keep V2 opt-in</b><p>${verdict}</p></div>`,
+  <div class="decision"><b>V2 is on by default</b><p>${verdict}</p></div>`,
   'Historical gesture set　 /　 Direct mode　 /　 Replay frame from turns/2　 /　 MuJoCo WASM 3.17.0 at 800 Hz');
 }
 
@@ -323,7 +323,7 @@ function methods(stats,validation){
   'Reproduction　 /　 Scope and limits',
   audited+table(['Check','What was compared','Result'],[
    ['Original revision 636b5ca','18 gesture logs and 3 walking logs against the archive','All matched'],
-   ['Default V2 vs V1','All 560 gesture measurements, trajectories and verdicts','Identical'],
+   ['V2 switched off vs V1','All 560 gesture measurements, trajectories and verdicts','Identical'],
    ['Observer on vs off','State, commands, external and actuator forces at each step','Identical'],
    ['Paired validation','Pre-turn trajectories on all '+v+' pairs, then a full rerun','All matched'],
    ['Direct force','Three components through release, even during a fall','0 N error'],
@@ -337,7 +337,7 @@ function methods(stats,validation){
 }
 
 function makePages(images,lost,stats){
- const decision='On 574 new turns, V2 raised passes from 179 to 504 but introduced three falls. Some successful trials also had more foot slip. Keep the original controller as the default.';
+ const decision='On 574 new turns, V2 raised passes from 179 to 504 but introduced three falls. Some passes had more foot slip. Turn off adaptive recovery to compare with the original controller.';
  return [summary(images,decision),highlights(),sweep(validation),failures(lost),quality(),phases(),methods(stats,validation)];
 }
 
