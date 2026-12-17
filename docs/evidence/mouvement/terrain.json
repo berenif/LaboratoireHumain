@@ -1,0 +1,16 @@
+{
+  "previousControllerSHA256": "75f519a9e43100d91df5d9977acf9ba47f1a036693e7c2c7204afac37fbc213b",
+  "flatTrials": 16,
+  "resultsSHA256": "aed0468aa2b03e135e9b4322527ebca4421fc9d88d9ad6219dfd09fb26bc1e98",
+  "sources": {
+    "web/dist/balance.js": "7cbb5fd54c26f786f6218242146ad5cd3f43efb8c567f11fe667ba827406096d",
+    "web/dist/balance-dynamics.js": "f6bb9d0ad0f6be23f311607596fe1808d3cb661b0080f3a796a8558c93e35995",
+    "web/dist/pull-gait.js": "8c26d69c1dfc1535f19d27e75d4b244bda9fe7c39692d554fe226912de5a325a",
+    "web/dist/terrain.js": "5a941884c65673a612298e6f73f7bc54335cad3859c8b41a7f6bba24d2db7c86",
+    "web/dist/terrain-walk.js": "58c9954a9a9feafbb793b2a875a90f4a5fefdcf66a7b6807054ec076b14a758b"
+  },
+  "fixedDynamicsSHA256": {
+    "support": "e94dbc1ae2d51e882cdea349d327a87716fe79041a6fbd04dffde7cb8d16c371",
+    "constraints": "54c6479ab53f15e6f5882e4f63872c98b3207f8f051c139b6e408edb074e76fc"
+  }
+}

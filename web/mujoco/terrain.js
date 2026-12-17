@@ -11,7 +11,7 @@ export const terrains={
   stones:{name:'Dalles',control:'Écart entre les dalles',min:2,max:25,start:8,
     hint:'Les dalles sont décalées de part et d’autre de l’axe de marche (+X).'},
   hurdles:{name:'Haies',control:'Hauteur des haies',min:2,max:24,start:10,
-    hint:'Tirez une main vers l’avant (+X) et observez le contact avec la première haie.'}
+    hint:'En vue Profil droit, poussez le disque ou tirez une main vers la droite (+X) pour franchir les haies.'}
 };
 export const surfaces={
   normal:{name:'Normale',friction:1},
@@ -60,18 +60,24 @@ export function makeTerrain(id='flat',value=terrains[id]?.start??0,surface='norm
 
 export const flat=makeTerrain();
 
-export function heightAt(terrain,x,y){
-  if(!terrain)return 0;
-  let z=terrain.base;
+export function surfaceAt(terrain,x,y){
+  let z=terrain.base,angle=0;
   for(const b of terrain.blocks){
     if(Math.abs(y-b.y)>b.width/2)continue;
     const dx=x-b.x,c=Math.cos(b.angle),s=Math.sin(b.angle);
     const edge=b.length/2*c;
-    if(Math.abs(dx)<=edge+1e-12)z=Math.max(z,b.z+dx*s/c);
+    if(Math.abs(dx)<=edge+1e-12){
+      const top=b.z+dx*s/c;
+      if(top>z){z=top;angle=b.angle}
+    }
     // Au-delà du bord haut, la verticale peut encore couper le flanc incliné.
     else if(dx*s>0)z=Math.max(z,b.z+b.length/2*Math.abs(s)-(Math.abs(dx)-edge)*c/Math.abs(s));
   }
-  return z;
+  return {z,angle};
+}
+
+export function heightAt(terrain,x,y){
+  return terrain?surfaceAt(terrain,x,y).z:0;
 }
 
 // Rotation selon -Y. La normale locale vaut (-sin,0,cos).

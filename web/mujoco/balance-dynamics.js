@@ -101,12 +101,13 @@ export class Dynamics {
     const J=P.GetView(),v=d.qvel;
     const vx=spatial(J,0,v),vy=spatial(J,1,v),vz=spatial(J,2,v);
     const speed=Math.hypot(vx,vy);
-    const delay=clamp(touch[2]/Math.max(.15,-vz),0,.035);
+    const gap=touch[2]-(ref.ground?.[id].z??0);
+    const delay=clamp(gap/Math.max(.15,-vz),0,.035);
     const along=(vx*acc[0]+vy*acc[1])/Math.max(.01,speed);
     const arrival=speed+delay*Math.min(0,along)*.9;
     const risk=clamp((arrival-.25)/(.55-.25),0,1);
     if(!risk)return;
-    const weight=36*clamp((.010-touch[2])/.010,0,1)*risk;
+    const weight=36*clamp((.010-gap)/.010,0,1)*risk;
     mj.mj_jacDot(m,d,DP,DR,touch,id);
     for(let k=0;k<2;k++){
       const brake=clamp(-70*(k===0?vx:vy),-250,250);
@@ -123,6 +124,7 @@ export class Dynamics {
     const cos=Math.cos(g.footYaw),sin=Math.sin(g.footYaw);
     for(const id of [7,10]){
       const f=g.swing[id],foot=feet[id];
+      const floor=ref.ground?.[id];
       mj.mj_jacBody(m,d,P,R,id);
       mj.mj_jacDot(m,d,DP,DR,foot,id);
       const jp=P.GetView(),jr=R.GetView(),i=9*id;
@@ -133,13 +135,13 @@ export class Dynamics {
         if(f&&k<2){
           // Raccord cubique depuis la vitesse mesurée vers une pose à
           // vitesse nulle. Garder un horizon minimal au ras du sol.
-          const h=Math.max(.048,f.end-time-.025);
-          acc=6*(f.goal[k]-foot[k])/(h*h)-4*vel/h;
+          const h=Math.max(.048,f.end-time-(f.lead??.025));
+          acc=f.hold?-65*vel:6*(f.goal[k]-foot[k])/(h*h)-4*vel/h;
         }else if(f)acc=f.az+100*(f.vz-vel)+2500*(f.z-foot[2]);
-        else acc=700*(k===2 ? .026-foot[k] : 0)-60*vel;
+        else acc=700*(k===2 ? .026+(floor?.z??0)-foot[k] : 0)-60*vel;
         t.row(jp,k,acc-spatial(DP.GetView(),k,qd),f?35:120);
         // Tourner le pied libre et laisser le porteur dans son orientation.
-        const toe=f&&k<2?f.toe*left[k]:0;
+        const toe=(f&&k<2?f.toe*left[k]:0)-(floor&&k===1?Math.sin(floor.angle):0);
         const ang=-(f?1000:k===2?0:450)*(rot[k]-toe)-(f?64:58)*omega;
         t.row(jr,k,ang-spatial(DR.GetView(),k,qd),k===2?5:12);
       }
@@ -172,6 +174,8 @@ export class Dynamics {
     else{
       for(const id of [7,10]){
         const foot=feet[id],rot=orientation(id),swing=id===free;
+        const floor=ref.ground?.[id],level=floor?.z??0;
+        if(floor)rot[1]+=Math.sin(floor.angle);
         mj.mj_jacBody(m,d,P,R,id);
         mj.mj_jacDot(m,d,DP,DR,foot,id);
         const jp=P.GetView(),jr=R.GetView();
@@ -181,20 +185,21 @@ export class Dynamics {
         if(swing&&ref.walking&&ref.striding){
           const along=spatial(jp,0,qd)*axis[0]+spatial(jp,1,qd)*axis[1];
           const descent=Math.min(0,spatial(jp,2,qd));
-          const clearance=clamp((foot[2]+.06*descent-.028)/.018,0,1);
+          const clearance=clamp((foot[2]-level+.06*descent-.028)/.018,0,1);
           rock=clearance*clamp(-.063*along,-.085,.06);
+          if(floor?.angle)rock*=.5;
         }
         // Le rayon des deux capsules du pied est de 27 mm. Quand le
         // porteur remonte vers cette hauteur pendant une impulsion,
         // freiner sa vitesse verticale sur le prochain intervalle.
-        const damping=ref.impulse&&!swing ? (1/p.dt)*clamp((foot[2]-.0268)/.0002,0,1) : 0;
+        const damping=ref.impulse&&!swing ? (1/p.dt)*clamp((foot[2]-level-.0268)/.0002,0,1) : 0;
         for(let k=0;k<3;k++){
           const speed=spatial(jp,k,qd),omega=spatial(jr,k,qd);
-          const position=swing?ref.desired[k]:k===2 ? .026 : foot[k];
+          const position=swing?ref.desired[k]:k===2 ? .026+level : foot[k];
           const rising=Math.max(0,speed);
           const hold=id===ref.guarded ? Math.max(ref.tip,(ref.unload??0)*rising/p.dt) : 0;
           const brake=k===2&&!swing ? damping*rising+hold : 0;
-          const acc=swing&&ref.stop?-60*speed+(k===2?1500*(.022-foot[2]):0):swing?
+          const acc=swing&&ref.stop?-60*speed+(k===2?1500*(.022+level-foot[2]):0):swing?
             ref.acc[k]+90*(ref.speed[k]-speed)+2025*(position-foot[k]):
             700*(position-foot[k])-52*speed-brake;
           t.row(jp,k,acc-spatial(DP.GetView(),k,qd),swing?52:120);
@@ -215,7 +220,7 @@ export class Dynamics {
       // La correction horizontale doit conserver une réserve de charge verticale.
       const span=Math.hypot(feet[7][0]-feet[10][0],feet[7][1]-feet[10][1]);
       const height=.807+.005*posture.rest-.17*Math.max(0,span*span-.18*.18);
-      t.row(P.GetView(),2,120*(height-c[2])-22*v[2],25);
+      t.row(P.GetView(),2,120*(height+(ref.ground?.z??0)-c[2])-22*(v[2]-(ref.ground?.rate??0)),25);
     }
     mj.mj_jacBody(m,d,P,R,1);
     const torso=orientation(1);
@@ -237,6 +242,20 @@ export class Dynamics {
       if(name.includes('knee')){
         target=ref.preload ? -.085 : air ? -.16 : posture.knee;
         weight=gait ? .13 : (j.a===6?7:10)===free ? .1 : 1;
+        if(gait?.plan){
+          // La flexion accompagne la levée de la cheville. Éviter
+          // l'extension complète du porteur pendant le transfert.
+          const id=j.a===6?7:10;
+          const f=gait.swing[id];
+          if(f){
+            target=-.52-5*Math.max(0,f.z-f.from[2]);
+            kp=260;
+            weight=pos>-.36?2:.55;
+          }else if(pos>-.25){
+            kp=350;
+            weight=2;
+          }
+        }
         if(air)kp=550;
       }
       if(name.includes('abdomen')){
@@ -281,7 +300,7 @@ export class Dynamics {
     const moment=[zeros(),zeros()];
     for(const [index,id] of stance.entries()){
       const start=N+6*index;
-      const center=feet[id].map((x,k)=>k===2?0:x+(id===7?-soleOffset:soleOffset)*left[k]);
+      const center=feet[id].map((x,k)=>k===2?(ref.ground?.[id].z??0):x+(id===7?-soleOffset:soleOffset)*left[k]);
       for(let k=0;k<6;k++){
         G.GetView().fill(0);
         mj.mj_applyFT(m,d,k<3?dirs[k]:zero,k>=3?dirs[k-3]:zero,center,id,G);

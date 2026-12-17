@@ -2,7 +2,8 @@
 import {Recovery,vec,origin,sole,tilt} from './recovery.js';
 import {Dynamics,external,outerEdge,pressureHalfWidth} from './balance-dynamics.js';
 import {BalanceGetUp} from './balance-getup.js';
-import {followPull} from './pull-gait.js';
+import {followGait,gather} from './pull-gait.js';
+import {clearance,groundFrame,inclineStep,rampRoom} from './terrain-walk.js';
 import {abruptAngle,capturePoint,landingGuard} from './movement-state.js';
 import {clearTurn,connector,coordinateTurn,lateralStep,observeTurn,planCorrection,redirectSwing,sampleCurve,transferStep} from './turn-recovery.js';
 
@@ -25,13 +26,14 @@ function foreAft(along,across,width,stagger){
 
 // Le point de capture inclut le moment cinétique autour du centre de masse.
 // beta est le déplacement de pression dû à l'effort actuel, en mètres.
-function measure(p,axis,c,v,feet,mid){
+function measure(p,axis,c,v,feet,mid,ground){
   const left=[-axis[1],axis[0]];
   const world=(x,y)=>add([axis[0]*x,axis[1]*x],left,y);
-  const {xi,omega}=capturePoint(p,c,v),mass=p.model.body_subtreemass[1];
+  const level=ground?.z??0;
+  const {xi,omega}=capturePoint(p,ground?[c[0],c[1],c[2]-level]:c,v),mass=p.model.body_subtreemass[1];
   const effort=external(p);
   const {force:f,point:pt}=effort;
-  const beta=[0,1].map(k=>(pt[2]*f[k]-(pt[k]-c[k])*f[2])/(9.81*mass));
+  const beta=[0,1].map(k=>((pt[2]-level)*f[k]-(pt[k]-c[k])*f[2])/(9.81*mass));
   const neutral=add(mid,axis,.006),e=diff(xi,neutral);
   const across=diff(feet[10],feet[7]);
   const width=dot(across,left),stagger=dot(across,axis);
@@ -40,7 +42,7 @@ function measure(p,axis,c,v,feet,mid){
   const lat=dot(threat,left);
   const pitch=foreAft(dot(threat,axis),lat,width,stagger);
   const risk=Math.hypot(pitch/.054,lat/Math.max(.054,.34*width));
-  return {axis,left,world,c,v,feet,mid,omega,xi,effort,beta,neutral,e,width,stagger,threat,lat,risk};
+  return {axis,left,world,c,v,feet,mid,omega,xi,effort,beta,neutral,e,width,stagger,threat,lat,risk,ground};
 }
 
 function begin(a,ref,id,delta,duration,phase){
@@ -253,7 +255,7 @@ function approach(p,s,ref,t){
       // amortir le mouvement réel au ras du sol sans décaler le but.
       if(left>0){
         const foot=ref.feet[s.id],offset=soleOffset(p,s.id,foot);
-        if(foot[2]+offset[2]<.010)ref.touch=foot.map((x,k)=>x+offset[k]);
+        if(foot[2]+offset[2]-(ref.ground?.[s.id].z??0)<.010)ref.touch=foot.map((x,k)=>x+offset[k]);
       }
       return;
     }
@@ -274,7 +276,7 @@ function approach(p,s,ref,t){
 // le rebond jusqu’à 5 ms pour laisser la nouvelle jambe prendre la charge.
 // Un pivot qui garde un point au sol reste possible.
 function supportRise(p,ref,track,id,margin){
-  const z=sole(p,id),rise=Math.max(0,z-(track.z??z));
+  const z=clearance(p,id),rise=Math.max(0,z-(track.z??z));
   track.z=z;
   ref.guarded=id;
   const ahead=2+(ref.free?1:2)*ref.room;
@@ -285,7 +287,7 @@ function trackLanding(p,a,ref){
   const s=a.swing;
   const t=ref.time-s.begin,loads=p.reactions.normalLoads;
   const load=loads[s.id]??0;
-  if(sole(p,s.id)>.008&&load<1)s.clear=true;
+  if(clearance(p,s.id)>.008&&load<1)s.clear=true;
   if(t>=s.duration+.06||(s.stop||t>=.66*s.duration)&&load>10){
     a.braced=s.braced;
     a.returned=s.phase==='Rapprochement';
@@ -313,6 +315,7 @@ function trackLanding(p,a,ref){
     if(!load&&s.phase==='Marche')approach(p,s,ref,t);
     if(a.adaptive)lateralStep(p,a.adaptive,ref,s,t);
   }
+  inclineStep(ref,s,t);
 }
 
 // Transférer le poids vers le pied avancé avant de rapprocher le second.
@@ -323,7 +326,7 @@ function regroup(p,a,ref){
   // Après un grand pas latéral, préparer le retour dès que le centre
   // de masse revient entre les pieds, sans attendre une seconde oscillation.
   const incoming=width>.36&&Math.abs(stagger)<.13&&dot(e,v)<0;
-  const ready=age>.24&&loads[7]>40&&loads[10]>40&&length(e)<.04&&Math.hypot(...v)<(incoming ? .16 : .10);
+  const ready=age>.24&&loads[7]>40&&loads[10]>40&&length(e)<(a.straddle ? .025:.04)&&Math.hypot(...v)<(incoming ? .16 : .10);
   // Si la nouvelle jambe porte déjà le corps, ramener l’autre pied
   // directement au lieu de renvoyer le poids vers le milieu de l’écart.
   const lead=a.last;
@@ -335,7 +338,7 @@ function regroup(p,a,ref){
   // avant de décider de soulever un pied qui porte encore le corps.
   const near=age>.22&&width>.31&&Math.abs(stagger)<.13&&loads[lead]>250
     &&inward>0&&inward<.115&&Math.abs(dot(ahead,ref.axis))<.055&&Math.hypot(...v)<.24;
-  if(p.grab||p.push||a.swing)a.returning=null;
+  if(p.grab&&!(a.straddle&&p.grab.pace)||p.push||a.swing)a.returning=null;
   else if((ready||near)&&!a.returned&&!a.returning){
     // L’appui est déjà confortable. Une dérive lente de quelques dixièmes
     // de millimètre pendant le repos ne doit pas relancer un transfert.
@@ -343,7 +346,7 @@ function regroup(p,a,ref){
     else a.returning=time;
   }
   if(!a.returning)return;
-  ref.target=add(feet[lead],world(0,-side(lead)*.045));
+  ref.target=add(feet[lead],a.straddle?world(.045,-side(lead)*.023):world(0,-side(lead)*.045));
   // Après GetUp, des pieds décalés peuvent faire passer le point de capture
   // juste au-delà de la cible. S’il est entre la cible et le pied porteur
   // et que celui-ci a pris la charge, rapprocher le pied libre.
@@ -351,6 +354,7 @@ function regroup(p,a,ref){
   const loaded=loads[lead]>250&&towardLead>0&&towardLead<.025&&Math.abs(dot(gap,ref.axis))<.020;
   const supported=near&&Math.abs(dot(gap,ref.axis))<.03&&inward<.078;
   if(loaded||supported||length(gap)<.013&&loads[lead]>160){
+    if(a.straddle)return gather(a,ref,lead);
     const move=add(diff(feet[lead],feet[trail]),left,-side(lead)*.18);
     begin(a,ref,trail,move,.23,'Rapprochement');
   }else if(time-a.returning>1.3){
@@ -463,6 +467,12 @@ function walk(p,a,ref){
   const x=dot(forward,axis),y=dot(forward,left);
   const gamma=grip ? .8 : 1;
   let u=add(xi,beta,gamma);
+  if(!grip&&!a.swing&&rampRoom(ref,forward)<.42){
+    ref.room=1;
+    ref.target=add(ref.neutral,beta,-.38);
+    ref.cop=add(u,diff(xi,ref.target),1.5);
+    return true;
+  }
   if(!grip&&p.push.held)u=anticipate(motion,ref,force,p.dt,u);
   const correction=planCorrection(p,a,ref);
   if(correction?.ready){
@@ -486,7 +496,10 @@ function walk(p,a,ref){
   const rate=grip ? clamp(length(demand),.10,.33) : 0;
   // Sous un faible effort, la cheville absorbe une part du déséquilibre.
   // Ajuster l’amplitude au déplacement de pression dû à la force réelle.
-  const reserve=grip ? 0 : clamp(1-length(beta)/.080,0,1);
+  // Dans une descente, un transfert trop lent laisse le corps pivoter
+  // au-delà du bord latéral de la semelle avant la pose du pied libre.
+  const downhill=(ref.ground?.[stance].angle??0)*forward[0]<0;
+  const reserve=grip ? 0 : clamp(1-length(beta)/.080,0,downhill ? .24:1);
   const stride=grip ? clamp(rate*(x<0 ? .40 : .51),.055,.128) :
     (x<0 ? .13 : .105)*(1-.52*reserve);
   const widen=grip ? clamp(.82*rate,.075,.19) : .14*(1-.50*reserve);
@@ -728,7 +741,7 @@ export class Balance extends Recovery{
 
     const a=this.memory;
     a.frame??=unit(r[9],r[12]);
-    const ref=measure(p,a.frame,c,v,feet,mid);
+    const ref=measure(p,a.frame,c,v,feet,mid,groundFrame(p,a,feet,c,v));
     ref.airborne=d.time<.38&&!a.touched;
     ref.preload=ref.airborne&&p.push?.held&&length(ref.effort.force)<=60+1e-8;
     ref.time=d.time;
@@ -746,7 +759,7 @@ export class Balance extends Recovery{
       if(a.reloaded>=.05){this.stepsTaken++;a.pending=false}
       if(ref.age>.45)a.pending=false;
     }
-    if((p.grab?.pace||a.gait)&&followPull(p,a,ref)){
+    if((p.grab?.pace||a.gait||ref.ground&&p.push?.held)&&followGait(p,a,ref)){
       if(!this.drive.solve(ref))a.phase='Appui indisponible';
       return;
     }
@@ -774,8 +787,12 @@ export class Balance extends Recovery{
     // Si le pied libre a repris du poids et que le corps dépasse encore
     // les chevilles, lui confier l’appui avant que l’autre pied pivote.
     const relay=a.braced&&a.reloaded>=.05&&ref.age>.12&&loads[a.last]>55&&Math.abs(along)>.055;
-    const due=brake ? brakingStep : (relay||ref.age>.38)&&need;
-    if(!walking&&!a.swing&&!a.returning&&d.time>.79&&due&&weight>80){
+    // Sur un appui contraint, utiliser la longueur utile de la semelle
+    // avant de risquer un pas de rattrapage sur une arête.
+    const stable=ref.ground&&(a.straddle||a.returned)&&!p.grab&&!p.push&&loads[7]>30&&loads[10]>30
+      &&along>-.055&&along<.105&&Math.abs(lat)<.5*ref.width+pressureHalfWidth;
+    const due=brake ? brakingStep : (relay||ref.age>.38)&&need&&!stable;
+    if(!walking&&!a.gait&&!a.swing&&!a.returning&&d.time>.79&&due&&weight>80){
       catchStep(a,ref,p,brake);
       a.brake=undefined;
     }
@@ -798,6 +815,7 @@ export class Balance extends Recovery{
       a.swing.approach=null;
       delete ref.touch;
       [ref.desired,ref.speed,ref.acc]=ref.nominal;
+      inclineStep(ref,a.swing,ref.time-a.swing.begin);
       ok=this.drive.solve(ref);
       p.balance.retried=true;
     }

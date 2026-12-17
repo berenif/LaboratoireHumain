@@ -8,7 +8,7 @@ Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux pous
 
 Cliquer sur **Poser les pieds**. Après deux secondes, l’atelier se met en pause sur les deux appuis. On peut alors pousser le mannequin ou tirer une main. **R** rétablit la position de départ.
 
-**Pour essayer une pente**, ouvrir **Terrain** (T) à côté de la caméra. Choisir **Pente**, garder **+4°** et cliquer sur **Appliquer et réinitialiser**. Poser les pieds, puis refaire l’essai sur le **Verglas**. Le [menu Environnement](docs/mujoco/atelier.md#changer-de-terrain) propose aussi un escalier, une poutre, des dalles et des haies.
+**Pour franchir des haies**, ouvrir **Terrain** (T) à côté de la caméra. Choisir **Haies**, garder **10 cm** et cliquer sur **Appliquer et réinitialiser**. Passer en **Profil droit** et poser les pieds. Pousser le disque bleu vers la droite (+X) ou tirer une main dans cette direction. Le mannequin ajuste ses pas au relief. Essayer aussi les marches de **5 cm** ou la pente à **+4°** puis **−4°** dans le [menu Environnement](docs/mujoco/atelier.md#changer-de-terrain).
 
 **Pour passer de la marche à la course**, saisir une main ou le torse et tirer horizontalement. Éloigner le pointeur pour accélérer, le ramener vers le point de départ pour ralentir. Relâcher pour freiner. La vitesse affichée en m/s est celle du centre de masse dans le plan du sol.
 

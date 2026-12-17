@@ -9,7 +9,7 @@ import {compareCampaigns} from './compare-movement.mjs';
 import {fixedDynamics,verifyStops} from './compare-movement-stops.mjs';
 import {verifyGuard} from './check-landing-guard.mjs';
 import {verifyOrigin} from './check-movement-origin.mjs';
-import {verifyActivation} from './check-movement-default.mjs';
+import {terrainBuild,verifyActivation} from './check-movement-default.mjs';
 import {verifyPeriods} from './inspect-movement.mjs';
 import {artifacts,verifyArtifacts} from './summarize-movement.mjs';
 
@@ -53,16 +53,22 @@ export function verifyEvidence(dir=evidenceDir,checkBuild=false){
  if(activation)verifyActivation(activation,before,after);
  if(checkBuild){
   const root=new URL('../',import.meta.url);
+  const terrain=existsSync(join(dir,'terrain.json'))?json('terrain'):null;
+  if(terrain){
+   assert(activation,'Journal d’activation manquant');
+   assert.deepEqual(terrainBuild(activation.results,activation),terrain,'Construction ou relecture du relief différente');
+  }
   for(const source of [after.report,walks.report.after,guard,periods.report]){
    for(const [path,digest] of Object.entries(source.sources)){
     const updated=activation&&path==='web/dist/balance.js';
     if(updated)assert.equal(digest,activation.measuredControllerSHA256);
-    const expected=updated?activation.controllerSHA256:digest;
+    if(terrain?.sources[path])assert.equal(digest,after.report.sources[path]);
+    const expected=terrain?.sources[path]??(updated?activation.controllerSHA256:digest);
     assert.equal(sha(read(new URL(path,root))),expected,'Construction différente · '+path);
    }
   }
   const code=read(new URL('web/dist/balance-dynamics.js',root),'utf8');
-  assert.deepEqual(fixedDynamics(code),walks.report.after.fixedDynamicsSHA256);
+  assert.deepEqual(fixedDynamics(code),terrain?.fixedDynamicsSHA256??walks.report.after.fixedDynamicsSHA256);
  }
 
  // La désactivation explicite doit préserver les 560 trajectoires de V1.

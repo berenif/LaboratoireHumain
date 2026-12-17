@@ -39,7 +39,11 @@ Pour comparer montée et descente, choisir **Pente** à **+4°**, passer en **Pr
 
 MuJoCo calcule les contacts avec les faces et les arêtes. Un plancher sous les reliefs reçoit les chutes. Le réglage **Adhérence** s’applique à toutes les surfaces du terrain. Le coefficient de frottement vaut 1 en adhérence normale, 0,25 en adhérence réduite et 0,05 sur le verglas.
 
-Les commandes libres et **Marche et arrêt** utilisent le terrain en cours. Les contrôleurs de marche et de relevage restent réglés pour le sol plat. Le mannequin peut glisser, buter contre une marche ou tomber. Les [mesures sur un relief](enregistrement.md#mesures-sur-un-relief) sont expérimentales. Les scénarios R26 à R30, **GetUp · Départ connu** et le défi rétablissent le sol plat à adhérence normale.
+En **Équilibre 360° · GetUp**, l’adaptation est automatique. Choisir **Haies** à **10 cm**, garder l’adhérence normale et passer en **Profil droit**. Après **Poser les pieds**, sélectionner le disque bleu au clavier et maintenir la flèche droite pour pousser vers l’avant (+X) à **35 N**. Regarder la pointe se lever avant la barre puis le talon de la jambe arrière la dépasser. Refaire le trajet en tirant une main, d’abord à la marche puis en courant.
+
+Sur l’**Escalier** à **5 cm**, le mannequin raccourcit le pas d’approche pour poser le pied sur la marche. Il ralentit la course pour transférer le poids d’un palier à l’autre. Sur la pente, les pieds s’inclinent avec le sol. Relâcher le geste en haut de l’escalier ou près du bout de la rampe.
+
+Les commandes libres et **Marche et arrêt** utilisent le terrain en cours. Une haie trop haute, une mauvaise prise d’appui ou le verglas peuvent faire trébucher ou tomber le mannequin. Le relevage reste réglé pour le sol plat. Les [mesures sur un relief](enregistrement.md#mesures-sur-un-relief) sont expérimentales. Les scénarios R26 à R30, **GetUp · Départ connu** et le défi rétablissent le sol plat à adhérence normale.
 
 ## Rattrapage dans toutes les directions
 

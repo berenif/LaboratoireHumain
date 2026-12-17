@@ -4,7 +4,7 @@ export const studio=['stage.js','challenge.js','game-ui.js','recorder.js','plot.
  'balance.js','balance-meter.js','plantar-motion.js','movement-state.js','movement-observer.js','motion-reference.js',
  'walk-trial.js','walk-ui.js','balance-dynamics.js','balance-getup.js','pull-gait.js','turn-recovery.js','r28-inverse.js',
  'gesture-ui.js','courbe.geste.json','quart-de-tour.geste.json','virage-45.geste.json','expression.js','mannequin.js',
- 'terrain.js','terrain-view.js','terrain-ui.js'];
+ 'terrain.js','terrain-walk.js','terrain-view.js','terrain-ui.js'];
 export const resources={
  'vendor/three.module.min.js':'three/build/three.module.min.js',
  'vendor/three.core.min.js':'three/build/three.core.min.js',

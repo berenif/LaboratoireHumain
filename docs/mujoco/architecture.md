@@ -57,6 +57,14 @@ Dans le dernier centimètre et les 65 dernières millisecondes d’un raccord, l
 
 Au sol, la commande amortit le lacet et prévoit la séparation verticale de la semelle sur trois intervalles en appui simple et quatre en double appui. De 33 à 37 cm d’écartement mesuré ou prévu, elle revient progressivement au maintien d’origine pour que la jambe suivante puisse reprendre la charge. La bascule du talon à la pointe reste libre. La commande ne conserve aucune position de contact à retrouver. La coupure de l’effort désactive le raccord dès l’intervalle suivant et rend la priorité au freinage.
 
+## Appuis sur un relief
+
+En Équilibre 360°, le [calcul de la marche](../../web/mujoco/terrain-walk.js) consulte les mêmes faces que la [construction du terrain MuJoCo](../../web/mujoco/terrain.js). Il mesure le talon, la pointe et la largeur du pied sur les capsules du modèle. Sur une pente, la hauteur, la vitesse verticale et l’orientation de la semelle suivent le plan incliné. Sur des marches, la hauteur de référence du corps suit progressivement les charges mesurées sous chaque pied.
+
+À l’approche d’une rupture de niveau, la poussée au torse et la traction libre partagent la [préparation des appuis](../../web/mujoco/pull-gait.js). La commande recherche des surfaces assez longues pour porter la semelle, prévoit le point de capture sur plusieurs pas et révise ce calcul après chaque réception. Elle balaie le trajet du pied libre et retarde son avancée si la pointe est déjà près de la face montante. Le talon doit dépasser la barre avant la descente. La commande de flexion du genou accompagne la hauteur demandée au pied.
+
+La trajectoire reste une consigne pour les 21 moteurs. Le solveur conserve ses limites de couple, et MuJoCo détermine les contacts et les éventuelles chutes. Sur sol plat, aucune prévision de relief n’intervient. Les [essais à 800 Hz](../../tests/terrain-walk.test.mjs) se lancent avec `npm run test:terrain`.
+
 ## Mesure et rattrapage sous effort continu
 
 Le [bilan d’équilibre](../../web/mujoco/balance-meter.js) conserve le verdict de marche et d’arrêt. L’[observateur de mouvement](../../web/mujoco/movement-observer.js) lit indépendamment la pose avant la commande, les contacts juste après la résolution, puis la cinématique actualisée et l’effort reçu. Le [calcul plantaire](../../web/mujoco/plantar-motion.js) est commun, les accumulateurs sont séparés. Une [référence facultative](../../web/mujoco/motion-reference.js) sert à comparer les cycles de marche. Ces mesures et les résultats de relecture ne sont jamais des entrées de la commande.

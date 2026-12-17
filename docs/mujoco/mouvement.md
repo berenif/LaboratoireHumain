@@ -152,6 +152,8 @@ node scripts/check-pad.mjs --series=highlights --direct --adaptive --trajectory 
 
 Pour vérifier le réglage de l’atelier, exécuter `node scripts/check-movement-default.mjs` après la construction. Le [contrôle](../../scripts/check-movement-default.mjs) rejoue les huit virages sans passer l’option à `Balance`, puis avec `false`. Il compare les empreintes des trajectoires et les résultats complets aux deux versions mesurées. Le [journal d’activation](../evidence/mouvement/activation.json) identifie les deux versions de `balance.js` par SHA-256. Les campagnes antérieures conservent leurs propres empreintes.
 
+Sur la version qui adapte les pas au relief, `node scripts/check-movement-default.mjs --terrain` rejoue ces mêmes seize essais sur sol plat. Une fois leurs résultats vérifiés, la commande produit les [empreintes du contrôleur de terrain](../evidence/mouvement/terrain.json). `npm run verify:movement` vérifie ce lien avec les campagnes historiques. Pour mesurer la garde, la pose et l’équilibre sur les obstacles, lancer `npm run test:terrain`.
+
 ## Reproduire les campagnes
 
 Utiliser une même version de Node pour toutes les constructions. Les empreintes publiées ont été obtenues avec Node 24.22.3 sous Linux x64. Commencer dans le dépôt qui contient ces instructions, après `npm ci`. Les commandes suivantes supposent Bash et des chemins de sortie libres. Les deux versions se testent indépendamment avec `npm run test:movement` pour V1 et `npm run test:adaptive` pour V2.
