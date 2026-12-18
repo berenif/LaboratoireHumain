@@ -1,0 +1,38 @@
+{
+  "id": "cmu-locomotion-v1-steerable-pad",
+  "primaryProtocolSHA256": "10d7c225608e81b50020d2f86c03850b998f9a8dede6bce57324700c8bcecdbe",
+  "firstController": "11a34a5a019f14d21cc3be19a4e520abfed506d9",
+  "firstControllerLockSHA256": "0ca1f446afba94cb52c34ffb1c75ae9e29447e8b1d96da9955043ad0e78ff3c3",
+  "rejectedCutoffProtocolSHA256": "ac1d66ce31c748ea547aa4216e2910d3df4b581f347081309a254a7931c2d320",
+  "motivation": "In case 24 of the supplemental 80 direct turns both guided controllers had exactly the same new fall. Immediate withdrawal failed its no-new-fall rule. The 80 cases are now diagnostic. No further cutoff is tested.",
+  "candidate": "Use the original controller from the beginning of any freely steerable unassisted pad input. No lookahead, no scenario identifiers and no reaction threshold. Unknown pad assistance is treated as unassisted. Preserve guidance for fixed-direction walking and pulls. The existing assisted pad limits direction change and effort, and interrupts the force on abrupt turns. Qualify that input channel separately, retaining the original controller on it if qualification fails.",
+  "assistedHistory": {
+    "n": 280,
+    "sha256": "ce2388098761d01f2033e1de326f01c57b927382b31685a3d43cacbaa79c564a",
+    "baseline": "docs/evidence/mouvement/apres",
+    "requirePass": 280
+  },
+  "fresh": {
+    "n": 96,
+    "startS": 2,
+    "yaw": 0,
+    "from": 0,
+    "to": [60, -60, 120, -120],
+    "forceN": [29, 34, 39, 44],
+    "delayTicks": [3020, 3717, 4501, 5379, 6389, 7017],
+    "afterTurnS": 3,
+    "adaptiveRecovery": true,
+    "modes": ["direct", "assisted"]
+  },
+  "require": {
+    "balanceTestsEach": 133,
+    "previousTrialsIdentical": 34,
+    "previousGetUpsIdentical": 4,
+    "previousFixedPushesIdentical": 2160,
+    "preserveBaselineDirect": {"validation": 582, "diagnostic": 24, "replication": 80, "fresh": 96},
+    "preservePullTurns": 16,
+    "assistedFreshNewFalls": 0,
+    "assistedFreshLostPasses": 0
+  },
+  "decision": "Keep primary thresholds and both original groups fixed. Require exact full trajectory signatures on every direct pad comparison. Qualify guidance on assisted pad commands only if the historical and fresh assisted criteria all pass with guidance active on some trials. If any fail, leave all pad inputs with Balance and verify both modes against it. No change of the 1.7 m/s setting and no promotion without sufficient independent running coverage."
+}

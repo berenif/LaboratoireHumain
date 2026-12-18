@@ -1,0 +1,59 @@
+{
+  "id": "cmu-locomotion-v1",
+  "baseline": "e8ce5f6a98fced269247fb87c0c8957579a3023d",
+  "hz": 800,
+  "adaptiveRecovery": true,
+  "maxPullMS": 1.7,
+  "cmu": {
+    "repository": "https://github.com/una-dinosauria/cmu-mocap",
+    "revision": "09a07f54f3bbb58797325f009282d0b2048a2871",
+    "indexSHA256": "b611669b7e8e4cb653cbda3b47ebc42c4151d019e4d28f2ed3e052e4e240ffbd",
+    "permissionsSHA256": "8e6fe2e640b3728ef2e43e722cb5ae9cdf0010028c0517c4226ed165f9037930",
+    "description": "^(?:(?:slow|fast|brisk|casual|normal|quick|straight|regular)? ?walk(?:ing| slow| fast| at a brisk pace| forward|, stop)?|run/jog|run|jog)$",
+    "candidates": 194,
+    "validationSubjects": [8, 16, 26, 32, 37, 39, 45, 69, 91, 105, 111, 120, 127, 136, 139, 143],
+    "discardCalibrationFrames": 1,
+    "deduplication": "Keep the first occurrence of numeric motion channels after calibration removal. Reserve all subjects linked by identical recordings or identical skeletons to a validation subject."
+  },
+  "physics": {
+    "grid": {"n": 1440, "sha256": "bc04d56cf27ac0747065d4c2123ada015d11612e1a51e6073659079b37bf1d7b"},
+    "reserve": {"n": 360, "sha256": "d97dd4e6bd0293856a48d7b1669d0cd075616b8bb3624b87a258a62de4f7f7f8"},
+    "long": {"n": 360, "sha256": "6dd4f1e1dfe882b58f9332e35436631210c29ac91af5bbb27e949414d6ff92aa"},
+    "validation": {"n": 582, "sha256": "5051368ffb29177b07dcd9d24f9feadab9997740d359c3d4ebfdc2f91a42463f"}
+  },
+  "transitions": [
+    {"body": 16, "startS": 2, "pull": [[0.12, 4], [0.24, 4], [0.5, 4], [0.18, 4], [0, 4]]},
+    {"body": 13, "startS": 0, "pull": [[0.55, 7, -2.201592653589793]]},
+    {"body": 16, "startS": 2, "pull": [[0.5, 3.6], [0.5, 6.5, 3.141592653589793]]},
+    {"body": 13, "startS": 2, "pull": [[0.5, 4.14, -2.201592653589793], [0.5, 5, -0.6307963267948966]]}
+  ],
+  "getUp": {"degrees": [0, 90, 180, 270], "newtons": 350, "seconds": 0.2, "thenWalk": {"degrees": 0, "newtons": 25, "seconds": 5}},
+  "similarity": {
+    "bodies": [1, 13, 16],
+    "pullMS": [0.4, 0.55, 0.7, 0.85, 1, 1.15, 1.35, 1.5, 1.7],
+    "pushN": [25, 35, 45],
+    "startS": 2,
+    "durationS": 8,
+    "excludeStartS": 1.5,
+    "afterReleaseS": 4,
+    "minFlightS": 0.02,
+    "speedToleranceMS": 0.15,
+    "minSubjects": 3,
+    "minHumanCycles": 10,
+    "minPairedCycles": 10,
+    "matching": "Pair corresponding same-foot cycles in chronological order within each command. Require one opposite landing, same observed gait, and speed tolerance to both simulations. Match nearest mean speed per held-out subject. No reflection or phase optimization.",
+    "metrics": "Separate walk and run. RMS across all 21 axes and 101 phase samples, then all pairs. Mean absolute differences from human arm-leg and shoulder-pelvis correlations and stride duration. Mean observed temporal and spatial asymmetry, unfiltered joint jerk and peak loaded slip per included trial."
+  },
+  "require": {
+    "balanceTests": 133,
+    "strictWalkAndStop": 2160,
+    "newTurnFalls": 0,
+    "lostTurnPasses": 0,
+    "newTransitionFalls": 0,
+    "disabledIdentical": true,
+    "maximumRmseRatio": 0.9,
+    "strictlyImprove": ["armLegError", "shoulderPelvisError", "rmsJerkRadS3"],
+    "noIncrease": ["durationErrorS", "strideTimeAsymmetry", "strideLengthAsymmetry", "peakSlipMm"],
+    "sufficientCoverage": ["walk", "run"]
+  }
+}

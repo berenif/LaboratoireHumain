@@ -734,3 +734,67 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
   #balance-result{min-height:30px;padding-block:4px}
  }
 }
+
+/* Mesures de coordination et lecture A/B sur une horloge commune. */
+#human-coordination{flex:none}
+#guidance-values{border-block:1px solid var(--line);padding:14px 0 8px;margin:12px 0}
+.guidance-head,#guidance-share{display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:8px}
+.guidance-head strong{font-size:13px}
+#guidance-mode{color:var(--blue);font-weight:550}
+#guidance-share{margin-top:12px;font-variant-numeric:tabular-nums}
+.load-track{background:#e8a34c;height:6px;flex:1;overflow:hidden;border-radius:4px}
+.load-track span{display:block;height:100%;background:#3178d8}
+#human-coverage{margin:4px 0}
+#coordination-ab{width:min(865px,95vw);max-height:94dvh;padding:22px;overflow:auto}
+.ab-settings,.ab-transport{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ab-settings select{flex:1 1 270px;min-width:0}
+.ab-settings button{flex:none;padding-inline:16px;min-width:208px}
+#ab-file-row{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:12px}
+#ab-file{display:block;width:100%;margin-top:6px;min-width:0;font:inherit}
+#ab-file::file-selector-button{margin-right:10px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--blue);font:inherit;cursor:pointer}
+#coordination-ab p{color:var(--muted);margin:10px 0;font-size:12px}
+#ab-progress{width:100%;accent-color:var(--blue)}
+.ab-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ab-views figure{position:relative;margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:white}
+.ab-views figcaption{font-size:12px;font-weight:600;background:white;padding:8px 12px;border-bottom:1px solid var(--line)}
+.ab-views figure+figure figcaption{color:var(--blue);background:var(--tint)}
+.ab-views canvas{width:100%;height:clamp(210px,38dvh,410px);display:block}
+.ab-views figure>div{background:white;border-top:1px solid var(--line);font-size:11px;padding:7px 10px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ab-views figure>div b{display:block;color:var(--ink);font-weight:550;margin-bottom:3px}
+.ab-transport{margin:12px 0;font-size:12px}
+.ab-transport select{width:auto;height:32px;font-size:12px;min-height:32px}
+#ab-play{min-width:68px;width:auto;min-height:34px;margin:0}
+#ab-scrub{flex:1 1 120px;width:auto;min-width:70px;margin:0}
+#ab-time{min-width:53px;font-variant-numeric:tabular-nums;text-align:center}
+#coordination-ab table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+#coordination-ab :is(th,td){text-align:right;padding:6px 5px;border-bottom:1px solid var(--line)}
+#coordination-ab tr>:first-child{text-align:left}
+#coordination-ab tr>:last-child{color:var(--blue)}
+#coordination-ab td[data-failed]{color:#a0390a;background:#fff3dc;font-weight:600}
+#coordination-ab tbody th{color:var(--muted);font-weight:480}
+#ab-joints{margin-block:12px}
+.ab-curves{margin-top:12px}
+.ab-curves select:last-child{flex-basis:134px}
+#ab-plot{display:block;width:100%;height:auto;color:var(--muted);font:12px Inter,sans-serif}
+.ab-key{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:6px 0 12px}
+.ab-key span{display:inline-flex;align-items:center;gap:6px}
+.ab-key span:before{content:"";width:20px;border-top:3px solid var(--ink)}
+.ab-key span:nth-child(2):before{border-color:var(--blue)}
+.ab-key span:nth-child(3):before{border-color:#087468;border-top-style:dashed}
+#ab-jump{margin:0}
+#ab-export{width:100%;margin-top:8px}
+@media(max-width:600px){
+ #coordination-ab{padding:14px}
+ #coordination-ab h1{font-size:17px}
+ #coordination-ab .close{top:3px;right:4px}
+ .ab-settings button{width:100%}
+ .ab-views{gap:5px}
+ .ab-views figcaption{padding:7px 5px;font-size:11px}
+ .ab-views canvas{height:clamp(185px,min(64vw,33dvh),310px)}
+ .ab-views figure>div{padding:6px 5px}
+ .ab-transport{display:grid;grid-template-columns:68px minmax(0,1fr) 54px;gap:8px}
+ #ab-scrub{width:100%;min-width:0}
+ #ab-speed{min-width:88px}
+ #ab-view{grid-column:2/-1;margin-left:20px;min-width:0}
+ #coordination-ab table{font-size:11px}
+}

@@ -50,3 +50,15 @@ rust/crates/model/data/getup-v1.json -text
 web/proofs/getup-weak-seed10/weak-final.json -text
 web/proofs/getup-continuous-slow/reference.json -text
 Lancer.cmd text eol=crlf
+
+docs/evidence/coordination/*.json text eol=lf
+docs/evidence/coordination/*.jsonl.gz -text
+scripts/coordination/*.mjs text eol=lf
+scripts/build-mujoco-mvp.mjs text eol=lf
+scripts/embedded-modules.mjs text eol=lf
+scripts/verify-coordination*.mjs text eol=lf
+tests/push-pad.test.mjs text eol=lf
+tests/pull-gait.test.mjs text eol=lf
+tests/coordination*.test.mjs text eol=lf
+tests/fixtures/coordination/*.bvh.gz -text
+web/mujoco/*.gz -text

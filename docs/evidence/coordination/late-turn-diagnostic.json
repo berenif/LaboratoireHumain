@@ -1,0 +1,174 @@
+{
+  "job": {
+    "start": 2,
+    "yaw": 0,
+    "turn": 0,
+    "from": 0,
+    "to": 90,
+    "force": 31,
+    "delay": 5.61875,
+    "duration": 8.61875
+  },
+  "baseline": {
+    "ok": true,
+    "applied": 6895,
+    "onTarget": 2400,
+    "limited": 0,
+    "requestedNs": 267.1812499999647,
+    "deliveredNs": 267.1812499999647,
+    "angleError": 0,
+    "changes": [
+      {
+        "tick": 0,
+        "on": true
+      },
+      {
+        "tick": 6895,
+        "on": false
+      }
+    ],
+    "measurement": {
+      "start": 1.999999999999963,
+      "steps": 23,
+      "feet": {
+        "7": {
+          "peak": 17.49291992859172,
+          "peakTime": 7.284999999999963,
+          "peakBase": 42.6693064825662,
+          "copX": 6.753356479631401,
+          "total": 99.08006656323016,
+          "impulse": 2364.067960618971,
+          "loaded": 10.2825,
+          "net": 34.365928525589986,
+          "speed": 9.635795435276457
+        },
+        "10": {
+          "peak": 10.39047278615067,
+          "peakTime": 2.257499999999963,
+          "peakBase": 0.16657818415816728,
+          "copX": 5.6664538332983225,
+          "total": 79.21222508082931,
+          "impulse": 2688.486422331918,
+          "loaded": 10.175,
+          "net": 29.5781211302728,
+          "speed": 7.784985265929171
+        }
+      },
+      "peak": 17.49291992859172,
+      "peakFoot": 7,
+      "peakTime": 7.284999999999963,
+      "assist": false,
+      "waiting": false,
+      "waitingTime": 0,
+      "rightSlip": 0.03833692132220288,
+      "leftSlip": 0.020665587683748973,
+      "release": 10.618749999999963,
+      "calm": 3.01875,
+      "quiet": 0.98125,
+      "fall": false,
+      "other": false,
+      "drift": 0.011152994362043967,
+      "postDrift": 0.0054484978840244665,
+      "excursion": 0.03651493100868907,
+      "lastLift": 0.5975,
+      "walking": null,
+      "stop": true,
+      "walk": null,
+      "complete": true,
+      "solver": {
+        "unavailable": 0,
+        "retries": 0,
+        "saturated": 2292
+      }
+    },
+    "solver": {
+      "unavailable": 0,
+      "retries": 0,
+      "saturated": 2292
+    },
+    "falls": 0,
+    "rises": 0,
+    "trajectorySHA256": "cdd644081708dd02b0923b82e23caad7151e36a68248806e7505d4e769344e2c"
+  },
+  "guided": {
+    "ok": true,
+    "applied": 6895,
+    "onTarget": 2400,
+    "limited": 0,
+    "requestedNs": 267.1812499999647,
+    "deliveredNs": 267.1812499999647,
+    "angleError": 0,
+    "changes": [
+      {
+        "tick": 0,
+        "on": true
+      },
+      {
+        "tick": 6895,
+        "on": false
+      }
+    ],
+    "measurement": {
+      "start": 1.999999999999963,
+      "steps": 23,
+      "feet": {
+        "7": {
+          "peak": 17.49291992859172,
+          "peakTime": 7.284999999999963,
+          "peakBase": 42.6693064825662,
+          "copX": 6.753356479631401,
+          "total": 99.08006656323016,
+          "impulse": 2364.067960618971,
+          "loaded": 10.2825,
+          "net": 34.365928525589986,
+          "speed": 9.635795435276457
+        },
+        "10": {
+          "peak": 10.39047278615067,
+          "peakTime": 2.257499999999963,
+          "peakBase": 0.16657818415816728,
+          "copX": 5.6664538332983225,
+          "total": 79.21222508082931,
+          "impulse": 2688.486422331918,
+          "loaded": 10.175,
+          "net": 29.5781211302728,
+          "speed": 7.784985265929171
+        }
+      },
+      "peak": 17.49291992859172,
+      "peakFoot": 7,
+      "peakTime": 7.284999999999963,
+      "assist": false,
+      "waiting": false,
+      "waitingTime": 0,
+      "rightSlip": 0.03833692132220288,
+      "leftSlip": 0.020665587683748973,
+      "release": 10.618749999999963,
+      "calm": 3.01875,
+      "quiet": 0.98125,
+      "fall": false,
+      "other": false,
+      "drift": 0.011152994362043967,
+      "postDrift": 0.0054484978840244665,
+      "excursion": 0.03651493100868907,
+      "lastLift": 0.5975,
+      "walking": null,
+      "stop": true,
+      "walk": null,
+      "complete": true,
+      "solver": {
+        "unavailable": 0,
+        "retries": 0,
+        "saturated": 2292
+      }
+    },
+    "solver": {
+      "unavailable": 0,
+      "retries": 0,
+      "saturated": 2292
+    },
+    "falls": 0,
+    "rises": 0,
+    "trajectorySHA256": "cdd644081708dd02b0923b82e23caad7151e36a68248806e7505d4e769344e2c"
+  }
+}

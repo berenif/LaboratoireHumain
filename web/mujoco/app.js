@@ -8,7 +8,11 @@ import {Decision} from './r29.js';
 import {Balance,adaptiveRecoveryDefault} from './balance.js';
 import {PullDrive} from './pull-gait.js';
 import {BalanceMeter} from './balance-meter.js';
-import {MovementObserver} from './movement-observer.js';
+import {GuidedBalance} from './guided-balance.js';
+import {GaitObserver} from './gait-analysis.js';
+import {CommandTape,selectPadMode,assistedGuidance} from './command-replay.js';
+import {showCoordination,setupComparison} from './coordination-ui.js';
+import {humanBank} from './reference-bank.js';
 import {MotionReference} from './motion-reference.js';
 import {WalkTrial,PadGesture,GestureTrial,orientStart} from './walk-trial.js';
 import {setupWalk,showResult,showReport} from './walk-ui.js';
@@ -28,7 +32,9 @@ const centeredLoads=matchMedia('(min-height:551px)');
 const checkpoint=['127.0.0.1','localhost','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('continue')==='checkpoint';
 let physics,modelXML,recovery,getup,trial,pull,game=null,failed=false,busy=false,paused=true,finished=false;
 let rec=new Recorder(),previous=null,compare=false,replay=null,playing=false,mode='omni';
-const liveBalance={assets:null,loading:false,error:null,adaptiveRecovery:adaptiveRecoveryDefault};
+const liveBalance={assets:null,loading:false,error:null,adaptiveRecovery:adaptiveRecoveryDefault,guided:false};
+const balanceController=()=>liveBalance.guided?GuidedBalance:Balance;
+let tape=null,bank=null,bankReady;
 let last=0,acc=0,speed=1,dirty=true,action='push',pendingFrame=false,auditStarted=false,auditContinued=false;
 let perf=null,stats=null,meter=null,source=null,clip=null;
 let drive=new PadDrive(),recording=null;
@@ -134,13 +140,14 @@ function setMode(reset=false,yaw=0){
  meter=source=null;
  movement=movementSource=null;
  recovery?.dispose();recovery=null;mode=$('mode').value;
- const Controller=mode==='omni'?Balance:mode==='r30'?AdaptedStep:mode.startsWith('r29')?Decision:mode==='r28'?AdaptiveRecovery:mode==='recovery'?Recovery:null;
+ const Controller=mode==='omni'?balanceController():mode==='r30'?AdaptedStep:mode.startsWith('r29')?Decision:mode==='r28'?AdaptiveRecovery:mode==='recovery'?Recovery:null;
  physics.setMode(Controller?'balance':mode);
  if(reset){
   physics.reset();
   if(yaw)orientStart(physics,yaw);
  }
  if(Controller)recovery=new Controller(physics,mode==='omni'?liveBalance:{action:mode==='r29-step'?'step':'auto'});
+ tape=mode==='omni'&&physics.data.time===0?new CommandTape(yaw):null;
  if(physics.data.time===0){rec.title=title();take()}
  else{rec.title='Commandes multiples';toast('Commande sélectionnée pour la reprise. La pose est conservée.')}
  invalidate();
@@ -175,17 +182,21 @@ function reset(capacity,yaw=0,terrain=physics?.terrain){
  try{setMode(true,yaw);resetStats();refresh()}catch(e){fail(e)}
  return !failed;
 }
+async function loadModel(){
+ if(!modelXML){
+  const response=await fetch('./humanoid.xml');
+  if(!response.ok)throw Error('Modèle indisponible');
+  modelXML=await response.text();
+ }
+ return modelXML;
+}
 const updateTerrain=setupTerrain({
  open(){stop();return physics.terrain},
  async apply(terrain){
   // Ne charger la source du relief qu'au premier changement de terrain.
   if(!modelXML){
    busy=true;refresh();
-   try{
-    const response=await fetch('./humanoid.xml');
-    if(!response.ok)throw Error('Modèle indisponible');
-    modelXML=await response.text();
-   }catch(error){toast(error.message);return}
+   try{await loadModel()}catch(error){toast(error.message);return}
    finally{busy=false;invalidate()}
   }
   reset(undefined,0,terrain);
@@ -466,6 +477,21 @@ const holdPush=$('hold-push');
 const assist=$('pad-assist');
 assist.onchange=invalidate;
 const adaptive=$('adaptive-recovery');
+const guidance=$('human-coordination');
+guidance.checked=false;
+guidance.onchange=()=>{
+ liveBalance.guided=guidance.checked;
+ // Ne remplacer le propriétaire de Physics.control qu'entre deux efforts.
+ // Conserver l'état des appuis et les compteurs sans toucher à la pose.
+ if(!finished&&mode==='omni'){
+  const prev=recovery,Controller=balanceController();
+  prev.dispose();
+  recovery=new Controller(physics,liveBalance);
+  for(const field of ['memory','state','stepsTaken','falls','rises'])recovery[field]=prev[field];
+  if(recovery.fallback)toast('Profil indisponible. Équilibre 360° reste actif.');
+ }
+ invalidate();
+};
 // Un seul réglage pour le direct et les répétitions. La demande exportée
 // reste indépendante du contrôleur choisi pour la rejouer.
 const switches=[adaptive,$('load-adaptive'),$('try-adaptive')];
@@ -694,6 +720,15 @@ function refresh(){
  adaptive.disabled=busy||failed||!finished&&!allowed();
  adaptive.parentElement.title=$('adaptive-note').textContent;
  $('adaptive-note').hidden=adaptive.parentElement.hidden||!adaptive.checked;
+ guidance.parentElement.hidden=adaptive.parentElement.hidden;
+ guidance.disabled=adaptive.disabled||!finished&&(!!physics.fallen||!!recovery?.getup||!!movement&&!movement.complete);
+ $('guidance-note').hidden=guidance.parentElement.hidden||!guidance.checked;
+ if(!$('guidance-note').hidden)put('guidance-note',recovery?.fallback?
+  'Profil absent ou incompatible. Équilibre 360° reste actif.':
+  physics.terrain?'Le terrain conserve sa commande spécifique, sans influence CMU.':
+  assistedGuidance?'Le profil guide les marches, les tractions et le disque assisté. Sans aide du disque, le témoin reste actif.':
+  'Le profil guide les marches à cap fixe et les tractions. Le disque conserve la commande témoin.');
+ $('compare-coordination').disabled=busy||failed||!!getup||!!game||!!trial||!!pull||!!physics.push||!!physics.grab||drive.active;
  const intent=scheduled?drive.target:gesture&&f.measurement?.start===clip.measurement.start?f.measurement.intent:null;
  pad.display(gesture?f.forceVector:physics.push?.pad?physics.push.force:null,gesture||scheduled?{intent}:null);
  for(const button of all('[data-action]'))button.disabled=!allowed();
@@ -716,7 +751,7 @@ function refresh(){
  }else{put('hz','— Hz');put('fps','— FPS');put('rtf','— ×')}
  if($('exports').open)exportSummary();
  timeline(f,rec,rec.walk?rec.walk.end/800:rec.schedule?16:getup?rec.frames[0].t+(getup.continuation?19.25:14.25):0,replay,clip);
- analyze(f,rec,compare?previous:null,previous,physics.joints,dirty||!active);
+ analyze(f,rec,compare?previous:null,previous,physics.joints,dirty||!active,showCoordination);
 }
 function paintFrame(){
  const f=shown();if(!f)return;
@@ -732,10 +767,13 @@ function paintFrame(){
 // Les images dépendent de l'écran. Chaque contact et chaque fenêtre du bilan
 // sont mesurés à 800 Hz, même pendant une image lente ou un pas manuel.
 function stepBalance(inspect){
+ const fallback=selectPadMode(recovery,drive);
+ tape?.record(physics,drive,heldDrag,liveBalance.adaptiveRecovery);
  // Inclure l’attente initiale du disque, même avant le premier effort livré.
  const intent=drive.request??physics.grab??physics.push;
  if(intent&&intent!==movementSource){
-  movement=observeTerrain(physics,new MovementObserver(physics,{reference:motionReference}));
+  movement=observeTerrain(physics,new GaitObserver(physics,{reference:motionReference,controller:recovery,bank}));
+  if(fallback)movement.fallback=fallback;
   movementAdaptive=liveBalance.adaptiveRecovery;
  }
  movementSource=intent;
@@ -927,8 +965,21 @@ $('capture').onclick=$('png').onclick=()=>{
  image.toBlob(b=>{if(b)save(b,'png')});
  $('exports').close();
 };
+setupComparison({
+ pause:stop,recorded:()=>tape?.finish(),adaptive:()=>liveBalance.adaptiveRecovery,save,
+ async environment(terrain=physics.terrain){
+  const [xml,assets,references]=await Promise.all([loadModel(),liveBalance.assets??loadLiveAssets(getupAssets),bankReady]);
+  return {mj:physics.mj,xml:terrain?terrainXML(xml,terrain):xml,terrain,assets,bank:references};
+ }
+});
 try{
  physics=await Physics.create();
+ bankReady=humanBank(physics.joints.map(j=>j.name)).then(refs=>{
+  bank=refs;
+  if(movement&&!movement.complete)movement.bank=refs;
+  invalidate();
+  return refs;
+ });
  setMode();resetStats();paintFrame();$('loading').hidden=true;
  walkUI.fromLink(new URLSearchParams(location.hash.slice(1)));
  document.fonts.ready.then(invalidate);
@@ -937,6 +988,7 @@ try{
 window.__lhMujoco={get state(){
  if(!physics||!shown())return null;
  return {...physics.state(),terrain:structuredClone(physics.terrain??flat),paused,failed,camera:stage.camera,geometries:physics.geometries(),getup:getup?.summary()||null,
+ controller:getup?'GetUp':mode==='omni'?(recovery?.controllerName??'Balance'):mode,profile:recovery?.profileId??null,
  recovery:recovery?.state??null,perf:perf&&{...perf},renderer:stage.backend,replay:replay!==null,shownTime:shown().t,
  measurement:shown().measurement??null,movement:shown().movement??null,game:game?.snapshot()??null,screen:projected(stage,shown()).map(({body,name,scale,x,y})=>({body,name,scale,x,y}))};
 }};

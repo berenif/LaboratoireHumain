@@ -1,22 +1,23 @@
 // Un fichier pour le navigateur. Garder les modules ES séparés, y compris
 // le chargement différé de GetUp. Seules les lectures de ressources changent.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
-import {resolve,posix} from 'node:path';
+import {resolve} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {dataModule,includeModule} from './embedded-modules.mjs';
 
 const bytes=path=>readFileSync(resolve('web/dist',path));
 const text=path=>bytes(path).toString('utf8');
 const url=(type,b)=>'data:'+type+';base64,'+Buffer.from(b).toString('base64');
-const js=code=>url('text/javascript',code);
 const archive=['vendor/mujoco.wasm','humanoid.xml','courbe.geste.json','quart-de-tour.geste.json','virage-45.geste.json',
+ 'cmu-validation.json.gz',
  ...['student.bin','reference.json','getup-v1.json','weak-final.json'].map(n=>'getup-assets/'+n)];
 const packed=archive.map(name=>{
  const content=gzipSync(bytes(name),{level:9}).toString('base64');
  return '<script id="lh-'+name+'" type="application/octet-stream">'+content+'</script>';
 });
-const imports={'lh/assets':js(`
+const imports={'lh/assets':dataModule(`
 export async function resource(url){
  const id='lh-'+new URL(url,'lh:///').pathname.slice(1);
  const el=document.getElementById(id);
@@ -31,12 +32,7 @@ export async function mujoco(){
  return {wasmBinary:new Uint8Array(await wasm.arrayBuffer()),locateFile:name=>name};
 }
 `)};
-function modulePath(file){
- const key='lh/'+file;
- if(Object.hasOwn(imports,key))return key;
- assert(!file.startsWith('..')&&file.endsWith('.js'));
- imports[key]='';
- let source=text(file);
+function transform(file,source){
  if(file==='engine.js'){
   assert(source.includes('await loadMujoco()'));
   source="import {mujoco} from 'lh/assets';\n"+source.replace('await loadMujoco()','await loadMujoco(await mujoco())');
@@ -52,13 +48,9 @@ function modulePath(file){
  }
  if(!file.startsWith('vendor/')&&source.includes('fetch('))
   source="import {resource as fetch} from 'lh/assets';\n"+source;
- // Seuls les imports JS relatifs du paquet vérifié sont embarqués.
- source=source.replace(/(\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])(\.{1,2}\/[^'"]+\.js)\2/g,
-  (_,keyword,q,path)=>keyword+q+modulePath(posix.join(posix.dirname(file),path))+q);
- imports[key]=js(source);
- return key;
+ return source;
 }
-const entry=modulePath('app.js');
+const entry=includeModule(imports,'app.js',transform);
 const notices=['credits.txt','LICENSE-MuJoCo.txt','vendor/inter-LICENSE.txt','vendor/lucide-LICENSE.txt','vendor/three-LICENSE.txt']
  .map(name=>name+'\n\n'+text(name)).join('\n\n');
 const mark=url('image/svg+xml',bytes('mark.svg'));

@@ -7,6 +7,7 @@ import {gzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {writeArtifact} from './write-movement-file.mjs';
+import {includeModule} from './embedded-modules.mjs';
 import {balanceLab} from './check-balance.mjs';
 import {measureGesture} from './check-pad.mjs';
 import {gestureJobs,readReport} from './movement-report.mjs';
@@ -89,12 +90,7 @@ export function record(lab,job,adaptiveRecovery,period=8){
 export function replayPage(payload){
  const bytes=f=>readFileSync(new URL('../web/dist/'+f,import.meta.url));
  const imports={};
- for(const path of ['stage.js','mannequin.js','vendor/three.module.min.js','vendor/three.core.min.js']){
-  const source=bytes(path).toString().replaceAll("'./vendor/three.module.min.js'","'lh/three'")
-   .replaceAll("'./mannequin.js'","'lh/mannequin'").replaceAll('"./three.core.min.js"','"lh/core"');
-  const name=path.startsWith('vendor/')?(path.includes('core')?'core':'three'):path.split('.')[0];
-  imports['lh/'+name]=asURL('text/javascript',source);
- }
+ includeModule(imports,'stage.js');
  const licenses=['credits.txt','LICENSE-MuJoCo.txt','vendor/inter-LICENSE.txt','vendor/three-LICENSE.txt','vendor/lucide-LICENSE.txt']
   .map(path=>bytes(path).toString()).join('\n\n');
  return readFileSync(new URL('./turns-player.html',import.meta.url),'utf8')

@@ -94,7 +94,7 @@ function showMovement(m){
  const reasons={'no-reference':'Aucune trajectoire fournie.','in-progress':'Calcul à la fin de l’effort.',
   'no-motion':'Aucun mouvement enregistré.','incompatible-skeleton':'Squelette incompatible.',
   'no-common-joints':'Axe commun absent.','no-matching-cycle':'Aucun cycle complet compatible.'};
- put('motion-status',(r?.humanAvailable?'Référence humaine · ':'Comparaison humaine indisponible. ')+
+ put('motion-status',(r?.humanAvailable?'Référence humaine · ':m?.human?.source?'Fichier personnel · ':'Référence humaine indisponible pour la comparaison personnelle. ')+
   (r?.available?(r.humanAvailable?'':'Référence simulée · ')+r.metadata.id+' · '+r.pairs.length+' cycle(s)':reasons[r?.reason]??''));
  rows('motion-errors',r?.available?[
   ['Erreur angulaire RMS',val(r.rmseRad,180/Math.PI,'°')],['Écart de durée',ms(r.meanAbsDurationDeltaS)],
@@ -144,11 +144,12 @@ export function events(onSeek,redraw){
  for(const btn of all('[data-tab],[data-mobile]'))btn.onclick=()=>{tab(btn.dataset.tab||btn.dataset.mobile);redraw()};
  for(const el of all('details'))el.addEventListener('toggle',redraw);
 }
-export function analyze(frame,rec,reference,previous,joints,force=false){
+export function analyze(frame,rec,reference,previous,joints,force=false,coordination){
  const now=performance.now();
  if(!$('analysis').getClientRects().length||(!force&&now-lastRefresh<90))return;
  lastRefresh=now;
  showMovement(frame.movement);
+ coordination?.(frame.movement);
  const {frames,markers}=rec,t=frame.t,field=$('field').value,end=frames.at(-1).t;
  if(windowed&&t<end-6){windowed=false;pressed($('window'),false)}
  plot=drawPlot($('plot'),{frames,reference:reference?.frames??null,field,t,hover:over,

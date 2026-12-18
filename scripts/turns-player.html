@@ -219,7 +219,7 @@ a{color:var(--blue);text-underline-offset:3px}
 <script type="importmap"><!--modules--></script>
 <script type="application/json" id="data"><!--data--></script>
 <script type="module">
-import {Stage} from 'lh/stage';
+import {Stage} from 'lh/stage.js';
 const $=selector=>document.querySelector(selector);
 const {geometry,cases,initial,revision,inputs,physics,rate,losses}=JSON.parse($('#data').textContent);
 const labels=['Initial','Adaptatif'];

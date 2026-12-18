@@ -177,7 +177,13 @@ export class GestureTrial {
   if(!m.complete||m.assist!==this.assist)return;
   // Ne faire varier qu’une option par colonne. Conserver au plus les
   // quatre bilans du même départ et de la même séquence de consignes.
-  const prior=recording.matches(this.gesture)?this.gesture.controllers:{};
+  // Les paires assistance et rattrapage gardent la même commande de
+  // locomotion. La comparaison entre contrôleurs a son propre lecteur.
+  const locomotion=movement?.controller??'Balance',profile=movement?.profile??null;
+  const same=locomotion===(this.gesture.locomotion??'Balance')&&profile===(this.gesture.profile??null);
+  const prior=same&&recording.matches(this.gesture)?this.gesture.controllers:{};
+  recording.locomotion=locomotion;
+  recording.profile=profile;
   const controller=movement?.adaptiveRecovery?'adaptive':'original';
   const mode=this.assist?'assisted':'direct';
   const run={impulse:recording.impulse,waiting:recording.waiting/hz,measurement:m,movement};

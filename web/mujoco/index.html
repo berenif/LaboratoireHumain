@@ -109,6 +109,8 @@
    <p id="assist-note" hidden>Au départ et après un virage brusque, le disque attend que le corps se recentre sur ses deux appuis.</p>
    <label class="layer" hidden><span>Rattrapage adaptatif · essai</span><input id="adaptive-recovery" type="checkbox" role="switch" aria-describedby="adaptive-note" checked></label>
    <p id="adaptive-note" hidden>Activé par défaut. Ajuste les pas, les bras et le tronc dans les virages brusques. L’assistance du disque reste indépendante.</p>
+   <label class="layer" hidden><span>Coordination humaine expérimentale</span><input id="human-coordination" type="checkbox" role="switch" aria-describedby="guidance-note"></label>
+   <p id="guidance-note" hidden>Les mouvements CMU guident les pas et le bras libre. La physique conserve les appuis.</p>
    <div id="getup-panel" hidden>
     <output id="getup-previous" hidden></output>
     <output id="getup-result"></output>
@@ -166,7 +168,19 @@
   </section>
   <section id="movement-quality">
    <h2>Qualité du mouvement</h2>
+   <button id="compare-coordination" class="outline" aria-haspopup="dialog"><i data-i="git-compare-arrows"></i>Comparer la coordination A/B</button>
    <p id="movement-status">Lancez un effort en Équilibre 360° pour mesurer le mouvement à 800 Hz.</p>
+   <div id="guidance-values" hidden>
+    <div class="guidance-head"><strong id="guidance-controller"></strong><span id="guidance-mode"></span></div>
+    <div id="guidance-share"><span id="guidance-left"></span><span class="load-track"><span></span></span><span id="guidance-right"></span></div>
+    <dl id="coordination-metrics"></dl>
+    <p id="human-coverage"></p>
+   </div>
+   <details id="human-errors" hidden>
+     <summary>Écarts articulaires au mouvement humain</summary>
+     <p>Erreur RMS par axe, en degrés. Une valeur plus faible indique un angle plus proche des cycles CMU de même allure et de vitesse comparable.</p>
+     <dl id="human-joints"></dl>
+   </details>
    <dl id="movement-values"></dl>
    <details id="movement-details" hidden>
     <summary>Contacts, limites et coordination</summary>
@@ -176,7 +190,7 @@
     <summary>Dernier changement brusque de cap</summary>
     <dl id="movement-turn"></dl>
    </details>
-   <p id="motion-status">Comparaison humaine indisponible.</p>
+   <p id="motion-status">Référence humaine indisponible pour la comparaison personnelle.</p>
    <dl id="motion-errors"></dl>
    <details>
     <summary>Référence de marche</summary>
@@ -461,12 +475,64 @@
  <p>Choisissez <b>Poser les pieds</b> pour partir au repos. Glissez le disque bleu pour pousser le torse. Tournez doucement pour changer de cap. Relâchez pour freiner. Au clavier, sélectionnez le disque avec Tab puis maintenez les flèches.</p>
  <p>Le disque peut suspendre la poussée pendant un virage brusque. Dans <b>Marche et arrêt → Geste du disque</b>, essayez <b>Quart de tour</b> avec aide. Ouvrez le bilan puis <b>Refaire le geste</b> pour essayer sans aide et comparer la poussée reçue.</p>
  <p>Glissez un membre pour le tirer. En pause, maintenez Ctrl pendant le geste pour examiner la cible sans démarrer. Relâchez le membre ou appuyez sur Échap pour interrompre la prise.</p>
+ <p>En Équilibre 360°, activez la <b>Coordination humaine expérimentale</b> entre deux efforts. Le bras tenu reste disponible pour la traction. Dans <b>Analyse → Comparer la coordination A/B</b>, rejouez le dernier effort ou l’exemple avec les deux contrôleurs. L’erreur angulaire exige assez de cycles humains à vitesse comparable.</p>
  <p>Glissez le fond pour tourner, utilisez Maj et glissez pour déplacer la vue, ou pincez à deux doigts pour zoomer et déplacer.</p>
  <p>Dans <b>Marche et arrêt</b> (M), choisissez la direction, la force et la durée. Après le lâcher (Échap), l’atelier suit le retour au calme pendant 4 s. Touchez le compteur de pas ou appuyez sur <b>B</b> pour lire le bilan et revoir le lâcher ou le pic de glissement. Le pied concerné passe en orange pendant la demi-seconde mesurée.</p>
  <p>Pour comparer deux stratégies, lancez un scénario R29, réinitialisez et lancez l’autre. Dans Analyse, choisissez « Comparer à l’essai précédent ». Les courbes se superposent en secondes simulées. En relecture, le contour rose montre la prise précédente.</p>
  <dl><dt>Marche et arrêt</dt><dd>M</dd><dt>Bilan de l’effort</dt><dd>B</dd><dt>Défi ou lâcher en jeu</dt><dd>D</dd><dt>Lecture ou pause</dt><dd>Espace</dd><dt>Image suivante</dt><dd>.</dd><dt>Réinitialiser</dt><dd>R</dd><dt>Scénarios</dt><dd>S</dd><dt>Analyse</dt><dd>A</dd><dt>Couches</dt><dd>L</dd><dt>Capsules physiques</dt><dd>G</dd><dt>Masquer l’inspecteur</dt><dd>F</dd><dt>Déplacer le cadre</dt><dd>Maj + flèches</dd><dt>Tourner</dt><dd>Flèches</dd><dt>Zoom</dt><dd>+ / −</dd><dt>Recentrer</dt><dd>0</dd></dl>
  <p>Les charges résolues d’au moins 3 N déterminent l’étiquette d’appui. La phase décrit la commande. Les prévisions R29 à 100 ms et la DCM restent des estimations.</p>
  <p><a href="credits.txt" target="_blank" rel="noopener">Sources et licences</a></p>
+</dialog>
+<dialog id="coordination-ab">
+ <h1>Coordination humaine · A/B</h1>
+ <div class="ab-settings">
+  <select id="ab-input" aria-label="Commandes à comparer">
+   <option value="recorded">Dernier effort enregistré</option>
+   <option value="example">Exemple · marche et course</option>
+   <option value="turn">Virage tardif · 31 N</option>
+   <option value="file">Fichier de commandes…</option>
+  </select>
+  <button id="ab-start" class="primary"><i data-i="activity"></i>Simuler les deux essais</button>
+ </div>
+ <div id="ab-file-row" hidden>
+  <label for="ab-file">Paire A/B ou geste du disque · JSON</label>
+  <input id="ab-file" type="file" accept=".json,application/json" aria-describedby="ab-status">
+ </div>
+ <p id="ab-status" role="status"></p>
+ <progress id="ab-progress" aria-label="Calcul des essais" hidden></progress>
+ <div id="ab-viewer" hidden>
+  <div class="ab-views">
+   <figure><figcaption>A · Équilibre 360°</figcaption><canvas id="ab-before" aria-label="Relecture du contrôleur initial"></canvas><div id="ab-before-readout"></div></figure>
+   <figure><figcaption id="ab-label-b">B · Profil CMU</figcaption><canvas id="ab-after" aria-label="Relecture du contrôleur guidé"></canvas><div id="ab-after-readout"></div></figure>
+  </div>
+  <div id="ab-controls">
+  <div class="ab-transport">
+   <button id="ab-play" class="tint">Lire</button>
+   <input type="range" min="0" step="0.00125" id="ab-scrub" aria-label="Temps des deux essais">
+   <output id="ab-time" for="ab-scrub"></output>
+   <select id="ab-speed" aria-label="Vitesse de relecture"><option value="0.25">× 0,25</option><option value="0.5">× 0,5</option><option selected value="1">× 1</option></select>
+   <select id="ab-view" aria-label="Caméra des deux essais"><option value="right">Profil droit</option><option value="iso">Trois quarts</option><option value="front">Face</option><option value="feet">Pieds</option></select>
+  </div>
+  <table><thead><tr><th>Mesure du dernier effort</th><th>A · Initial</th><th data-ab-controller>B · Guidé</th></tr></thead><tbody id="ab-results"></tbody></table>
+  <p id="ab-note"></p>
+  <details id="ab-joints" hidden>
+   <summary>Comparer les foulées et les erreurs par articulation</summary>
+   <p>Les écarts indiquent la distance moyenne aux durées et aux corrélations des cycles humains. Une valeur proche de zéro indique un mouvement plus proche des références sur cette mesure.</p>
+   <table><thead><tr><th>Écart aux cycles CMU</th><th>A · Initial</th><th data-ab-controller>B · Guidé</th></tr></thead><tbody id="ab-cycle-metrics"></tbody></table>
+   <div class="ab-settings ab-curves">
+    <select id="ab-cycle" aria-label="Foulée appariée"></select>
+    <select id="ab-axis" aria-label="Axe articulaire"></select>
+   </div>
+   <p id="ab-cycle-info"></p>
+   <svg id="ab-plot" viewBox="0 0 540 190" role="img"></svg>
+   <div class="ab-key"><span>A · Initial</span><span data-ab-controller>B · Guidé</span><span>CMU · Moyenne</span></div>
+   <button id="ab-jump" class="outline">Revoir la pose du pied en A</button>
+   <p>Les courbes suivent la phase de chaque foulée. Les vues partagent le temps simulé. Le tableau donne l’erreur RMS en degrés sur toutes les paires de chaque allure.</p>
+   <table><thead><tr><th>Axe</th><th>A · Initial</th><th data-ab-controller>B · Guidé</th></tr></thead><tbody id="ab-axis-errors"></tbody></table>
+  </details>
+  <button id="ab-export" class="outline"><i data-i="download"></i>Exporter la paire · JSON</button>
+  </div>
+ </div>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <script type="module" src="app.js"></script>

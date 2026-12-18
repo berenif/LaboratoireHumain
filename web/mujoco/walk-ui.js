@@ -257,7 +257,7 @@ function showGestures(m,gesture){
  const mode=m.assist?'assisted':'direct';
  const active=controller==='adaptive';
  if(showPair('gesture',[runs?.assisted,runs?.direct],m.assist?0:1)){
-  put('gesture-note','Rattrapage '+(active?'adaptatif':'initial')+'. Même départ à '+decimal(gesture.startTick/800)+' s. Demande de '+dec(gesture.requested,1)+' N·s. Les intensités s’additionnent même quand la direction change. L’attente inclut le départ et les pauses de la poussée.');
+  put('gesture-note',gesture.locomotion+' · Rattrapage '+(active?'adaptatif':'initial')+'. Même départ à '+decimal(gesture.startTick/800)+' s. Demande de '+dec(gesture.requested,1)+' N·s. Les intensités s’additionnent même quand la direction change. L’attente inclut le départ et les pauses de la poussée.');
  }
  if(showPair('recovery',[controllers?.original?.[mode],controllers?.adaptive?.[mode]],active?1:0,[
   ['Intervalles poussés',r=>r.movement?.behaviour.force.appliedTicks??'—'],
@@ -268,7 +268,7 @@ function showGestures(m,gesture){
  ])){
   const n=controllers.original[mode].movement?.behaviour.force.requestedTicks;
   const demand=n?' Demande sur '+n+' intervalles à 800 Hz. L’écart maximal compare les vecteurs demandé et reçu.':'';
-  put('recovery-note',(m.assist?'Avec aide':'Sans aide')+' dans les deux essais.'+demand+
+  put('recovery-note',gesture.locomotion+' · '+(m.assist?'Avec aide':'Sans aide')+' dans les deux essais.'+demand+
    ' Le délai d’appui part du dernier virage brusque. La saturation compte les intervalles où un moteur au moins atteint sa limite. La corrélation s’arrête à la chute ou au lâcher. Le tiret indique une mesure indisponible.');
  }
 }

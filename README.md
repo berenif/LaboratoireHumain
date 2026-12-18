@@ -28,6 +28,8 @@ Pour conserver son propre mouvement, choisir **Exporter → Dernier geste du dis
 
 **Analyse → Qualité du mouvement** donne la durée des pas, la symétrie des foulées, la glisse, la saturation des moteurs et la réponse à un changement de cap. [Lire les mesures à 800 Hz et comparer une référence facultative](docs/mujoco/mouvement.md). Le bilan du dernier effort s’exporte en JSON.
 
+Pour essayer la coordination humaine, ouvrir **Analyse → Comparer la coordination A/B** puis **Simuler les deux essais**. L’exemple fait marcher, courir puis ralentir le mannequin sous la traction de la main gauche. Pour le guidage en direct, activer **Coordination humaine expérimentale** dans **Simulation → Équilibre 360°** avant l’effort. Le réglage est désactivé au démarrage. Le disque sans aide conserve le témoin. La course manque encore de [références CMU](docs/evidence/coordination/cmu-manifest.json) à vitesse comparable selon le [protocole](docs/evidence/coordination/protocol.json).
+
 Pour imposer un effort précis, choisir **Avant (+X)** et **25 N** dans **Simulation**, puis garder **Maintenir la poussée** enfoncé. Le bras opposé accompagne la jambe qui avance. Le mannequin ajuste le prochain appui à partir du mouvement du corps et de la force reçue. Une petite impulsion peut se résorber sur place. Les scénarios R26 à R30 conservent leurs commandes d’origine.
 
 **Pour reproduire une marche**, ouvrir [Marche et arrêt](docs/mujoco/atelier.md#marche-et-arrêt) avec la touche M. Essayer 152°, 45 N et 5 s. Appuyer sur **Lâcher** à tout moment ou attendre la coupure. Le compteur de pas ouvre le bilan. **Voir le pic** montre au ralenti le pied qui a le plus glissé sur une demi-seconde. **Revoir le lâcher** permet de suivre le freinage.
