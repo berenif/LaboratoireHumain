@@ -34,7 +34,7 @@ Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 
 
 ### Refaire la validation P1
 
-Le [guide de reproduction P1](evidence/p1/reproduction.md) sépare la relecture locale, la conversion des 286 enregistrements CMU, les simulations et l’audit de l’historique Git. Pour parcourir les résultats avec les données incluses dans le dépôt, lancer `npm run reports:p1` et ouvrir `outputs/p1.html`. Les résultats restent distincts des originaux historiques.
+Le [guide de reproduction P1](evidence/p1/reproduction.md) sépare la relecture locale, la conversion CMU et l’examen des 24 prises supplémentaires, les simulations et l’audit de l’historique Git. Pour parcourir les résultats avec les données incluses dans le dépôt, lancer `npm run reports:p1` et ouvrir `outputs/p1.html`. Les résultats restent distincts des originaux historiques.
 
 ### Vérifier la coordination
 

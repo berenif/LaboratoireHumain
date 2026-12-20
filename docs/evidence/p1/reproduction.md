@@ -76,6 +76,6 @@ Les [tableaux dérivés](README.md) sont en UTF-8, avec virgule comme séparateu
 
 ## Refaire les contrôles externes
 
-- [Reconstituer les banques CMU](cmu.md#reproduction-depuis-les-enregistrements) depuis les 286 BVH. Après conversion, ajouter `--cmu outputs/conversion` à la commande de relecture avec `--out` dans un dossier neuf.
+- [Reconstituer les banques CMU](cmu.md#reproduction-depuis-les-enregistrements) depuis les 286 premiers BVH. Après conversion, ajouter `--cmu outputs/conversion` à la commande de relecture avec `--out` dans un dossier neuf. Le [second contrôle des libellés](cmu.md#deuxième-recherche-sur-les-descriptions-accolées) vérifie séparément 24 autres prises.
 - [Examiner les objets Git et restaurer les fichiers identifiés](archives.md#refaire-laudit) avec l’historique complet. Les archives absentes restent signalées.
 - [Rejouer les treize versions à 94°](restart.md) avec `node scripts/p1/history94.mjs outputs/historique-p1` après la construction. Le programme extrait les modules de chaque révision dans un dossier neuf, vérifie les éléments communs et produit `history94.json`. La comparaison octet par octet du reçu complet exige la même version de Node.

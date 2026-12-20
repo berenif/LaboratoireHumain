@@ -7,7 +7,8 @@ import {convert} from '../scripts/coordination/cycles.mjs';
 import {humanoid} from '../scripts/coordination/kinematics.mjs';
 import {profile} from '../scripts/coordination/profile.mjs';
 import {independent} from '../scripts/coordination/convert.mjs';
-import {references,checkGroups} from '../scripts/p1/references.mjs';
+import {newLabel} from '../scripts/coordination/labels.mjs';
+import {references,checkGroups,checkLabels} from '../scripts/p1/references.mjs';
 import {read,directory} from '../scripts/p1/plan.mjs';
 
 const manifest=read(evidence+'/cmu-manifest.json').rows;
@@ -23,6 +24,18 @@ test('CMU · sélection, séparation et empreintes des trois banques',()=>{
   assert.deepEqual(s.extension.subjects,[56,86]);
   assert.equal(s.profile,'cmu-v1-25f7d1770884');
   assert.throws(()=>profile(target,banks.validation.cycles));
+});
+
+test('Les descriptions accolées ajoutent 24 prises, sans cycle indépendant à vitesse compatible',()=>{
+  for(const name of ['RunningStraight','JogThrough','StartRun'])assert(newLabel(name));
+  for(const name of ['Running straight','DrunkWalk','roadrunner','run/jog'])assert(!newLabel(name));
+  const {labels:r}=banks.stats;
+  assert.deepEqual(r.recordings,{validation:6,duplicate:5,'linked-development':13});
+  assert.deepEqual(r.reasons,{incompatible:7,turn:1});
+  assert.equal(r.cycles,0);
+  const damaged=read(directory+'/running-screen.json');
+  damaged.rows[0].audit[0].reason=null;
+  assert.throws(()=>checkLabels(damaged,target));
 });
 
 for(const id of ['02_01','111_24'])test('CMU · reconstruire depuis les canaux BVH de '+id,()=>{

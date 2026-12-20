@@ -7,6 +7,7 @@ import {moduleText} from '../coordination/profile.mjs';
 import {separate,evidence} from '../coordination/bvh.mjs';
 import {humanoid} from '../coordination/kinematics.mjs';
 import {independent} from '../coordination/convert.mjs';
+import {assign,newLabel,labels} from '../coordination/labels.mjs';
 import {sha,read,plan,protocol,directory} from './plan.mjs';
 import {unique,numbers,hashPattern,integer,checkSources,count,groups,sum} from './read.mjs';
 
@@ -120,6 +121,28 @@ function checkSupplement(rows,bank,report){
     reasons:groups(candidates,r=>r.reason??'accepted',g=>g.length),accepted};
 }
 
+export function checkLabels(screen,target){
+  const {rows,bank}=screen;
+  assert.equal(screen.id,labels.id);
+  assert.equal(screen.protocolSHA256,plan.protocol);
+  assert.equal(screen.revision,cmu.revision);
+  checkSources(screen.sources);
+  assert.deepEqual(screen.criteria,plan.coordination.extension);
+  assert.deepEqual(rows.map(t=>t.id),labels.additional);
+  assert(rows.every(t=>newLabel(t.description)&&t.gait==='run'));
+  const entries=rows.map(({audit,summary,flat,...r})=>r);
+  assert.deepEqual(assign(rows.map(source)),entries);
+  assert.deepEqual(bank.axes,target.axes);
+  assert.equal(bank.skeleton,target.skeleton);
+  assert.equal(bank.protocolSHA256,plan.protocol);
+  assert.equal(bank.split,'validation');
+  if(bank.cycles.length)assert(validBank(bank,target.axes));
+  const speeds=rows.flatMap(r=>r.audit?.map(c=>c.speedMS)??[]);
+  return checkSupplement(rows,bank,{candidates:rows.length,independent:count(rows,r=>r.split==='validation'),
+    cycles:bank.cycles.length,subjects:numbers(bank.cycles.map(c=>c.subject)),
+    minSpeedMS:speeds.length?Math.min(...speeds):null,maxSpeedMS:speeds.length?Math.max(...speeds):null});
+}
+
 export async function references(dir=directory){
   const report=read(dir+'/references.json');
   const independentRuntime=read(directory+'/references-node22.json');
@@ -170,5 +193,8 @@ export async function references(dir=directory){
   }
   banks.extension=decode(dir+'/cmu-extension.json.gz',report.extension,'validation',target.axes);
   stats.extension=checkSupplement(audit.rows,banks.extension,report.extension);
+  const screen=read(directory+'/running-screen.json');
+  stats.labels=checkLabels(screen,target);
+  banks.labels=screen.bank;
   return {stats,...banks};
 }

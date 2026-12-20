@@ -20,6 +20,8 @@ Le [lecteur](../../../scripts/p1/compare.mjs) recalcule la similarité à partir
 
 La marche provient de 21 commandes, avec les sujets 16, 26, 32, 37, 69, 91, 111, 120, 136, 139 et 143. Les neuf autres commandes contribuent à la course. Pour ces foulées, A atteint 0,932 à 1,283 m/s et B 0,937 à 1,271 m/s. Le plafond de consigne à 1,7 m/s est inchangé. Le seul sujet initial compatible est le 111. Parmi les [candidats supplémentaires](run-candidates.json), seul le 56 apporte des cycles à la vitesse mesurée. La sélection complémentaire inclut des prises mixtes avec des sauts. Elle fournit une borne exploratoire. Les effectifs de la banque initiale et le verdict restent séparés de cette analyse.
 
+Une [seconde recherche](cmu.md#deuxième-recherche-sur-les-descriptions-accolées) sur 24 prises omises par la recherche de mots entiers ne fournit aucune référence à ajouter. Les cycles indépendants observés dans ce lot sont tous au-dessus de 3,78 m/s.
+
 ### Vérifier les paires
 
 Le [tableau des paires](pairs.csv) contient 2 249 lignes. Sélectionner `sample=primary` pour les 1 899 comparaisons de marche et les 189 de course initiales, `sample=supplement` pour les 161 comparaisons de course supplémentaires. La sélection `inPooled=true` retrouve les 350 comparaisons de course du regroupement sans dupliquer de ligne. Une foulée simulée est identifiée par la commande, le pied et le rang `index`, attribué avant d’exclure le démarrage. Une référence humaine est identifiée par `record`, `foot` et `start`.

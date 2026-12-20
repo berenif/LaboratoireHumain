@@ -209,7 +209,7 @@ function trialData(row,bank,spans){
   return {id,body,speedMS,forceN,verdicts,stats,disabledIdentical:d.trajectory===a.trajectory};
 }
 
-export function similarity(rows,{validation,extension}){
+export function similarity(rows,{validation,extension,labels}){
   const series=id=>id.split('/')[0];
   const direct=rows.filter(t=>['pull','push'].includes(series(t.id)));
   const transitions=rows.filter(t=>series(t.id)==='transition');
@@ -222,6 +222,9 @@ export function similarity(rows,{validation,extension}){
   const primary=Object.fromEntries(threshold.sufficientCoverage.map(g=>[g,compare(validation,direct,g,links)]));
   const combined={...validation,cycles:validation.cycles.concat(extension.cycles)};
   const supplement={only:compare(extension,direct,'run',additional),pooled:compare(combined,direct,'run',pooled)};
+  supplement.labelsOnly=compare(labels,direct,'run',[]);
+  supplement.withLabels=compare({...combined,cycles:combined.cycles.concat(labels.cycles)},direct,'run',[]);
+  if(!labels.cycles.length)assert.deepEqual(supplement.withLabels,supplement.pooled);
   const overview={primary,supplement,commands:summary(direct),transitions:summary(transitions),
     pulls:groups(pulls,t=>t.body,g=>({...summary(g),walk:compare(validation,g,'walk'),run:compare(validation,g,'run')})),
     example:{...summary([example]),walk:compare(validation,[example],'walk'),run:compare(validation,[example],'run')},

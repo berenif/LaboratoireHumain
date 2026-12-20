@@ -134,9 +134,14 @@ function gaitPage(){
       ${table(['Banque','Enregistrements','Sujets','Marche','Course','Total'],['development','validation'].map((k,i)=>{
         const x=ref[k];return [i?'Validation':'Développement',x.recordings,x.subjects.length,x.walk,x.run,x.cycles];
       }))}
-      <p class="small">Les deux conversions indépendantes sous Node 22 et 24 donnent les mêmes octets. Profil <code>${ref.profile}</code>.</p>
+      <p class="small">Les conversions sous Node 22 et 24 donnent les mêmes octets. Profil <code>${ref.profile}</code>.</p>
       <p class="mono">SHA-256 · ${ref.profileSHA256}</p>
-      <p class="small">Doublons retirés · ${ref.duplicates.map(d=>d.join(' → ')).join(', ')}.</p>`)}
+      <p class="small">Doublons retirés · ${ref.duplicates.map(d=>d.join(' → ')).join(', ')}.</p>
+      <h3 class="gap">Deux recherches complémentaires de course</h3>
+      ${table(['Descriptions','Prises','Indépendantes','Cycles examinés','Retenus'],
+        [[ref.extension,'Mots entiers'],[ref.labels,'Mots accolés']].map(([x,label])=>
+          [label,x.candidates,x.independent,x.screened,x.cycles]))}
+      ${note(`Dans le second lot, cinq doublons et treize prises liées au développement sont exclus. Les huit cycles indépendants vont de ${fmt(ref.labels.minSpeedMS,3)} à ${fmt(ref.labels.maxSpeedMS,3)} m/s. Aucun ne peut compléter le groupe.`)}`)}
   `);
   switcher('gait',key=>{
     const pooled=key==='pooled',g=pooled?sim.supplement.pooled:sim.primary[key];

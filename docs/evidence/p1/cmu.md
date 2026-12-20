@@ -82,4 +82,25 @@ Le [complément](plan.json) ajoute 92 prises dont la description contient un mot
 
 Six cycles proviennent des vignettes `56_05`, `56_07` et `56_08`. Le septième vient de `86_06` à 1,748 m/s. Ces prises contiennent aussi des sauts ou d’autres gestes. La suspension seule ne garantit pas la course. Le sujet 86 ne satisfait aucun appariement à ±0,15 m/s des deux simulations. Même en acceptant tous les candidats, le regroupement atteint **deux sujets, 13 cycles humains et 189 paires simulées**. Le minimum de trois sujets reste hors d’atteinte dans cette recherche. La banque livrée demeure celle du groupe initial.
 
+## Deuxième recherche sur les descriptions accolées
+
+La première sélection cherchait des mots entiers. Des descriptions comme `RunningStraight`, `StartJog` ou `RunThrough` ne contiennent pas de séparateur. Un [second examen](supplements.md#vérifier-les-descriptions-cmu-sans-espace) fixé après la première lecture ajoute les [24 prises identifiées](running-labels.json) par une séparation entre minuscule et majuscule. Il porte le total des prises vérifiées à **310**. Les deux groupes initiaux et le premier complément sont inchangés.
+
+| Sujet | Prises | Contrôle |
+|---|---:|---|
+| 78 | 6 | Huit cycles observés. Sept refus de vitesse, un refus de virage. Les huit vitesses vont de 3,789 à 4,513 m/s. |
+| 102 | 5 | Les prises 05, 06, 07, 08 et 10 dupliquent respectivement les prises 06, 07, 08, 10 et 12 du sujet 78. |
+| 104 | 13 | Sujet du développement, exclu de toute comparaison de validation. |
+
+Le [journal de contrôle](running-screen.json) contient les empreintes des 24 prises, les liens, les mesures et les raisons de rejet. Aucune référence supplémentaire n’est compatible. Le [lecteur](../../../scripts/p1/compare.mjs) retrouve zéro appariement pour ce seul groupe. La réunion redonne les résultats précédents à l’identique, y compris les huit métriques. Les champs `similarity.supplement.labelsOnly` et `withLabels` de [results.json](results.json) les conservent.
+
+Pour compléter la conversion initiale dans le même dépôt CMU, exécuter les commandes suivantes. Le programme contrôle la révision Git, les octets et les liens de sujet, de mouvement et de squelette sur les trois sélections. Sur les deux versions de Node, le fichier obtenu est identique, SHA-256 `c2f1ca6850d74a1dd3df7e0f396e8f855e4d0f1585e3a6720e8239b808d560f8`.
+
+```sh
+node scripts/coordination/labels.mjs outputs/cmu --paths > outputs/cmu-chemins-complets.txt
+git -C outputs/cmu sparse-checkout set --no-cone --stdin < outputs/cmu-chemins-complets.txt
+node scripts/coordination/labels.mjs outputs/cmu outputs/autres-courses.json
+cmp docs/evidence/p1/running-screen.json outputs/autres-courses.json
+```
+
 [Attribution et conditions d’utilisation](../../../ASSET_CREDITS.md). The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

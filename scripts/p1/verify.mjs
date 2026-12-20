@@ -19,7 +19,8 @@ import {flightResults} from './flight-report.mjs';
 import {restartResults,historyResults} from './restart-report.mjs';
 import {journals,verifyRepeat} from './repetition.mjs';
 
-const published=['plan.json','scope.json','archives.json','history94.json','references-node22.json','second-supplement.json','restart-supplement.json'];
+const published=['plan.json','scope.json','archives.json','history94.json','references-node22.json',
+  'second-supplement.json','restart-supplement.json','running-labels.json','running-screen.json'];
 const human=['references.json','run-candidates.json','cmu-development.json.gz','cmu-extension.json.gz'];
 
 function cell(value){
