@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Validation P1 · Laboratoire Humain</title>
+  <style>/*STYLE*/</style>
+</head>
+<body>
+  <a class="skip" href="#mesures">Aller aux mesures</a>
+  <header>
+    <div class="page brand">
+      <svg width="48" height="46" viewBox="0 0 48 46" fill="none" stroke="#69dcc5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="30" cy="7" r="4" fill="#69dcc5"/>
+        <path d="M7 22L17 13L27 15L33 23L41 18 M27 15L19 27L30 31L36 42 M19 27L13 37L3 36"/>
+      </svg>
+      <div><span class="lab">Laboratoire Humain</span><strong>Validation P1</strong></div>
+      <div class="export">
+        <label for="csv">Données</label>
+        <select id="csv"></select>
+        <button id="save">Exporter le CSV</button>
+      </div>
+    </div>
+    <nav aria-label="Résultats de validation"><div class="page" id="nav"></div></nav>
+  </header>
+  <main class="page" id="mesures" tabindex="-1">
+    <noscript>Activez JavaScript pour explorer ce rapport hors ligne. Les mêmes données figurent dans les CSV et results.json du dossier docs/evidence/p1.</noscript>
+  </main>
+  <footer class="page">
+    <span>MuJoCo · 800 Hz · Révision cbb0c30</span>
+    <span>Simulation locale · A = Balance · B = GuidedBalance</span>
+  </footer>
+  <script type="application/json" id="data">/*DATA*/</script>
+  <script>/*APPLICATION*/</script>
+</body>
+</html>

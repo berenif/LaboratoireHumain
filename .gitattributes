@@ -63,6 +63,9 @@ tests/coordination*.test.mjs text eol=lf
 tests/fixtures/coordination/*.bvh.gz -text
 web/mujoco/*.gz -text
 scripts/p1/*.mjs text eol=lf
+scripts/p1/*.js text eol=lf
+scripts/p1/*.css text eol=lf
+scripts/p1/*.html text eol=lf
 docs/evidence/p1/*.json text eol=lf
 docs/evidence/p1/*.jsonl.gz -text
 docs/evidence/p1/*.csv text eol=lf

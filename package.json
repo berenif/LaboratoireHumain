@@ -22,6 +22,8 @@
     "test:coordination-ui": "node scripts/verify-coordination-ui.mjs",
     "test:p1": "npm run build && node --test tests/p1-references.test.mjs tests/p1-physics.test.mjs tests/p1-reader.test.mjs",
     "verify:p1": "npm run build && node scripts/p1/verify.mjs",
+    "reports:p1": "npm run build && node scripts/p1/render.mjs outputs/p1.html",
+    "test:p1-report": "npm run reports:p1 && node scripts/p1/test-report.mjs",
     "test:movement": "npm run build && node --test tests/motion-reference.test.mjs tests/movement-observer.test.mjs tests/movement-physics.test.mjs",
     "test:adaptive": "npm run build && node --test tests/turn-recovery.test.mjs tests/turn-physics.test.mjs tests/movement-campaign.test.mjs tests/movement-inspection.test.mjs",
     "verify:movement": "npm run build && node scripts/verify-movement-evidence.mjs --check-build",
