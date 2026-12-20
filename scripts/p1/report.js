@@ -97,6 +97,31 @@ const metrics={rmseRatio:'Erreur angulaire · rad',armLegError:'Bras et jambes',
   durationErrorS:'Durée · s',rmsJerkRadS3:'À-coups · rad/s³',strideTimeAsymmetry:'Asymétrie temporelle',
   strideLengthAsymmetry:'Asymétrie spatiale',peakSlipMm:'Glisse maximale · mm'};
 const change=(a,b)=>a==null||b==null||a===0?'—':(b>a?'+':'')+fmt(100*(b/a-1),2)+' %';
+function humanMatches(g,pooled){
+  const all=rows('pairs').filter(t=>pooled?t.inPooled:t.sample==='primary'&&t.gait===g.gait);
+  const selector=byId('subject');
+  const show=()=>{
+    const data=all.filter(t=>selector.value==='all'||String(t.subject)===selector.value);
+    const cycles=new Map();
+    for(const t of data){
+      const key=[t.record,t.foot,t.start].join('/');
+      if(!cycles.has(key))cycles.set(key,[]);
+      cycles.get(key).push(t);
+    }
+    const rms=(a,k)=>fmt(Math.sqrt(sum(a.map(t=>t[k]**2))/a.length)*180/Math.PI,2)+'°';
+    const records=[...cycles.values()].sort(([a],[b])=>a.subject-b.subject||a.record.localeCompare(b.record)||a.start-b.start);
+    const lines=records.map(list=>{
+      const t=list[0];
+      return [t.record,t.foot==='left'?'Gauche':'Droit',fmt(t.start,5),fmt(t.speedMS,4),list.length,
+        fmt(Math.max(...list.map(x=>x.maxDeltaMS)),4),rms(list,'rmseRadA'),rms(list,'rmseRadB')];
+    });
+    mount('humanRows',h`<p aria-live="polite" class="note">Cycles distincts · ${cycles.size} &nbsp; Comparaisons · ${fmt(data.length)}</p>
+      ${table(['Prise','Pied','Début · s','Vitesse · m/s','Utilisations','Écart max. · m/s','Erreur A','Erreur B'],lines,true)}
+      ${note('Une ligne par cycle humain. L’écart maximal retient la plus grande différence de vitesse avec A ou B. Les erreurs angulaires regroupent toutes les utilisations du cycle. Les lignes individuelles sont dans le CSV Appariements CMU.') }`);
+  };
+  selector.onchange=show;
+  show();
+}
 function gaitPage(){
   const {references:ref,similarity:sim}=r;
   mount(main,h`${title('01 · Coordination CMU','La marche satisfait les huit critères',
@@ -115,6 +140,16 @@ function gaitPage(){
   switcher('gait',key=>{
     const pooled=key==='pooled',g=pooled?sim.supplement.pooled:sim.primary[key];
     const {first:a,second:b,coverage,metrics:checks}=g;
+    main.querySelector('h1').textContent={
+      walk:'La marche satisfait les huit critères',
+      run:'Un seul sujet correspond aux vitesses de course',
+      pooled:'La course reste sous le seuil de trois sujets'
+    }[key];
+    main.querySelector('.lead').textContent={
+      walk:'La course reste insuffisamment couverte. Le profil de coordination garde son statut expérimental.',
+      run:'Le sujet 111 fournit sept cycles distincts. Les 189 foulées simulées réutilisent ces références.',
+      pooled:'Le complément ajoute six cycles du sujet 56. La décision du protocole repose sur le groupe initial.'
+    }[key];
     const max=Math.max(a.rmseRad,b.rmseRad);
     const degrees=x=>fmt(x*180/Math.PI,2)+'°';
     const line=(k,v)=>{
@@ -131,7 +166,7 @@ function gaitPage(){
       ${pooled?hint(`Analyse exploratoire. Sur ${ref.extension.screened} cycles supplémentaires, ${ref.extension.cycles} satisfont les filtres. Certaines descriptions mêlent course et sauts. Seul le sujet 56 apporte des cycles à la vitesse requise. Cette borne haute reste en dehors du verdict principal.`):''}
       <div class="split criteria"><section class="panel">
         <div class="row"><h2>${gaitNames[key]}</h2>${status(g.decision)}</div>
-        ${note('Erreur quadratique moyenne sur 21 axes et 101 instants, exprimée en degrés.')}
+        ${note('Racine de l’erreur quadratique moyenne sur 21 axes et 101 instants, en degrés.')}
         ${metric('A · Témoin',a.rmseRad,max,degrees(a.rmseRad),'seriesA')}
         ${metric('B · Guidé',b.rmseRad,max,degrees(b.rmseRad),'seriesB')}
         <h3>Appariement à ±0,15 m/s</h3>
@@ -143,8 +178,13 @@ function gaitPage(){
       ${panel('Critères du protocole',h`${table(['Mesure','A','B','Seuil B','Verdict'],Object.entries(checks).map(([k,v])=>line(k,v)))}
         ${note('Les valeurs restent descriptives si un seuil de couverture manque. Les contacts et saturations sont détaillés à part.') }`)}
       </div>
+      <details id="humanMatches"><summary>Cycles humains et fréquence d’utilisation</summary>
+        <div class="toolbar gap">${select('subject','Sujet CMU',Object.fromEntries([['all','Tous les sujets'],...g.subjects.map(id=>[id,'Sujet '+id])]),'all')}</div>
+        <div id="humanRows"></div>
+      </details>
       ${more('Erreur par axe · '+gaitNames[key].toLowerCase(),table(['Axe','A','B','Écart relatif'],
         axes.map(k=>[k,degrees(a.jointRmseRad[k]),degrees(b.jointRmseRad[k]),change(a.jointRmseRad[k],b.jointRmseRad[k])])))}`);
+    humanMatches(g,pooled);
   });
 }
 

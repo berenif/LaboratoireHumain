@@ -25,9 +25,17 @@ async function view(page,width){
   await button('gait','run').click();
   assert.match(await page.innerText('#gaitData'),/Couverture insuffisante/);
   assert.equal(await page.locator('#gaitData .bad').count(),7);
+  assert.equal(await total('humanRows'),7);
   await button('gait','pooled').click();
   assert.match(await page.innerText('#gaitData .hint'),/sujet 56/);
+  await page.click('#humanMatches summary');
+  assert.equal(await total('humanRows'),13);
+  await page.selectOption('#subject','56');
+  assert.equal(await total('humanRows'),6);
+  assert.match(await page.innerText('#humanRows p[aria-live]'),/161/);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth));
   await button('gait','walk').click();
+  assert.equal(await total('humanRows'),69);
   assert.equal(await page.locator('#gaitData td .good').count(),8);
   assert.equal(await page.locator('#gaitData .stack').count()===0,width>=1150);
 
