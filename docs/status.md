@@ -188,7 +188,7 @@ Les demi-degrés, l’orientation initiale et les instants de coupure de cette r
 
 Les 180 couples en miroir reçoivent les mêmes intensités pendant les mêmes durées. Pour chaque version, 173 couples commencent par des pieds opposés. L’écart absolu médian entre les pics d’un couple passe de 1,355 à 1,364 mm, le plus grand de 10,325 à 6,698 mm. Sur la révision, ce dernier correspond à `142.6544/0/40/12929` et `217.3456/0/40/12929`.
 
-La [réflexion complète P1](evidence/p1/symetrie.md) compare séparément l’effort, la pose, les charges et la préférence de départ. Le [banc du second pas](evidence/p1/second.md) utilise d’autres impulsions. Sur 64 premières réceptions identiques, autoriser une nouvelle commande fait passer les arrêts stricts de 35 à 59 et les chutes de 23 à 4.
+La [réflexion complète P1](evidence/p1/symetrie.md) explique les sept départs du même pied. L’échange des poses et des charges conserve la préférence gauche en cas d’égalité. Inverser aussi cette préférence dans le banc donne 180 premiers pieds opposés et reproduit les trois dates des 10 358 poses. L’écart maximal entre pics tombe sous 3 × 10⁻¹⁰ mm. Le [banc du second pas](evidence/p1/second.md) utilise d’autres impulsions. Sur 64 premières réceptions identiques, autoriser une nouvelle commande fait passer les arrêts stricts de 35 à 59 et les chutes de 23 à 4.
 
 | Entrée | Ce que montre le contact |
 |---|---|
