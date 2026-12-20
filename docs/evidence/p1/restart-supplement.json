@@ -1,0 +1,9 @@
+{
+  "id": "p1-restart-load-1",
+  "primaryRevision": "4dfa51b132e45cce4d7f413f86f927c82a9881e2",
+  "primaryRecordsSHA256": "ca929cef2eeb3f31aacc594573e73eaf82c165ff23841de605acc66fecdcc32d",
+  "primaryCount": 16,
+  "conditions": ["share", "calm200", "calm400", "calm600"],
+  "calmTicks": [200, 400, 600],
+  "requireOriginalReplay": true
+}
