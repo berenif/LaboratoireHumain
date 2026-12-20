@@ -1,0 +1,9 @@
+{
+  "id": "p1-second-limit-1",
+  "primaryRevision": "a29c27b8c98d06603b743e5dbf44d2cbd247bae6",
+  "primaryRecordsSHA256": "6d90bf80a5492ef816925d3a9c628894a9dcf6ad688df217964f87408ce9b1d2",
+  "primaryCount": 64,
+  "extra": "only",
+  "maxNewCommands": 1,
+  "requireOriginalReplay": true
+}
