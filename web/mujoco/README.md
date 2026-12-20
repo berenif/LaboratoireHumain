@@ -6,7 +6,11 @@ Le paquet autonome combine les modules de commande et les entrées GetUp locales
 
 ## Équilibre et marche
 
-La simulation démarre en **Équilibre 360° · GetUp**, en pause. Le [guide de l’atelier](../../docs/mujoco/atelier.md#rattrapage-dans-toutes-les-directions) explique la poussée maintenue et la traction à la souris. Le relevage automatique utilise la pose réelle au sol. Web Crypto vérifie les trois ressources GetUp, y compris dans le [fichier hors ligne](../../docs/reproduction.md#atelier-interactif). Si leur vérification échoue, l’équilibre reste disponible et l’interface signale l’absence de relevage.
+La simulation démarre en **Équilibre 360° · GetUp**, en pause sur sol plat normal. [`app.js`](app.js) choisit [`GuidedBalance`](guided-balance.js) par défaut. Décocher **Coordination humaine expérimentale** entre deux efforts rétablit [`Balance`](balance.js). L’assistance du disque et le rattrapage adaptatif ont leurs [propres réglages](../../docs/mujoco/atelier.md#choisir-les-réglages-de-départ).
+
+La [comparaison A/B](../../docs/mujoco/coordination.md) réintègre les commandes dans deux mondes. Le [profil moteur](cmu-profile.js) et la [banque de validation](reference-bank.js) sont indépendants. Sur le disque sans aide ou un [terrain modifié](../../docs/mujoco/atelier.md#changer-de-terrain), le profil ne guide pas le mouvement. Les [tests de coordination](../../docs/reproduction.md#vérifier-la-coordination) utilisent les fichiers générés dans `web/dist`.
+
+Le [guide de l’atelier](../../docs/mujoco/atelier.md#rattrapage-dans-toutes-les-directions) explique la poussée maintenue et la traction à la souris. Le relevage automatique utilise la pose réelle au sol. Web Crypto vérifie les trois ressources GetUp, y compris dans le [fichier hors ligne](../../docs/reproduction.md#atelier-interactif). Si leur vérification échoue, l’équilibre reste disponible et l’interface signale l’absence de relevage.
 
 Le disque bleu dirige la poussée par rapport à la caméra. [Marche et arrêt](../../docs/mujoco/atelier.md#marche-et-arrêt) impose une direction par rapport au mannequin. Dans les deux cas, le compteur ouvre le bilan des pas, des glissements et du retour au calme. Le calcul à 800 Hz reste indépendant de la cadence de relecture.
 

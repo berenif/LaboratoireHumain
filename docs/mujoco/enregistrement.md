@@ -6,6 +6,27 @@ Une prise libre contient au plus **2 400 images**. L’historique retient des im
 
 Les repères temporels signalent la première **image observée** après un changement. Une séparation exige une garde positive et une charge inférieure à 1 N sur le même pied. « Charge » signale le passage à 3 N ou plus. Les transitions entre deux images peuvent échapper à la prise. Pour mesurer la durée d’un vol, certifier une réception ou étudier une saturation brève, utiliser les [journaux par intervalle](mesures.md) et les [lecteurs de référence](../reproduction.md).
 
+## Choisir un export
+
+| Besoin | Commande | Données conservées |
+|---|---|---|
+| Montrer une pose ou étudier une courbe | **Exporter** → PNG ou CSV | Vue courante ou images échantillonnées de la prise, avec les mesures disponibles. |
+| Lire la qualité du dernier effort | **Exporter → Qualité du dernier effort · JSON** | [Bilan à 800 Hz](mouvement.md#lire-les-mesures), choix de commande, profil et couverture CMU. Le fichier ne contient pas le calendrier à rejouer. |
+| Varier l’assistance ou le départ | **Exporter → Dernier geste du disque · JSON** | [Demandes du disque](#conserver-un-geste-du-disque). Choisir à nouveau terrain, assistance et contrôleur dans **Marche et arrêt**. |
+| Comparer deux contrôleurs sur les mêmes commandes | **Analyse → Comparer la coordination A/B → Exporter la paire · JSON** | Terrain, journal des commandes et deux bilans. Le dialogue A/B sait recalculer la paire. |
+
+## Conserver une paire A/B
+
+Après [simulation des deux essais](coordination.md#faire-une-comparaison), exporter la paire avant de fermer la fenêtre. Pour la rouvrir dans **Comparer la coordination A/B**, choisir **Fichier de commandes…** puis un fichier local de 16 Mio au plus. Vérifier la durée et les réglages affichés, puis cliquer sur **Simuler les deux essais**.
+
+Le [format `laboratoire-humain/coordination-v1`](../../web/mujoco/coordination-file.js) contient trois parties.
+
+- `tape` conserve le cap initial (`yaw`), le calendrier à 800 Hz depuis la remise à zéro et les changements de commande (`changes`). `onset` indique le début du dernier effort et `end` inclut 3 200 intervalles après le lâcher. Le [journal](../../web/mujoco/command-replay.js) enregistre notamment la demande avant assistance, les cibles de prise et les changements de rattrapage.
+- `terrain` vaut `null` sur le sol de référence. Sinon, le lecteur régénère les volumes à partir de `id`, `value` et `surface`. Les formes éventuelles fournies par le fichier sont ignorées.
+- `results` conserve les rapports A et B pour consultation. À l’import, le lecteur recalcule les deux essais avec le moteur et les profils installés. Conserver la révision du dépôt avec le fichier pour comparer des résultats dans le temps.
+
+Le dialogue A/B accepte aussi un `.geste.json`. Dans ce cas, il conserve la date du geste, utilise le sol plat normal, le **disque sans aide** et le rattrapage choisi lors de l’import. B revient alors au témoin. Pour étudier l’effet de l’assistance, rouvrir ce même fichier dans **Marche et arrêt**.
+
 ## Mesures sur un relief
 
 Les trois dernières colonnes du CSV indiquent le terrain (`terrain`), son réglage avec unité (`reglage_terrain`) et l’adhérence (`adherence`). Le bilan du mouvement en JSON ajoute `terrain` dès que l’on quitte le sol plat normal. Sa valeur numérique `value` est en degrés pour la pente et en centimètres pour les obstacles. Pour reproduire un essai à partir d’un geste du disque ou d’un identifiant de marche, [régler le terrain](atelier.md#changer-de-terrain) séparément.

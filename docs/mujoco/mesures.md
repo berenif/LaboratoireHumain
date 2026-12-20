@@ -54,6 +54,8 @@ En course, les deux semelles peuvent quitter le sol ensemble. Pour une traction 
 
 Le bilan indique la vitesse horizontale maximale du centre de masse et le nombre de suspensions pendant la prise. Après le premier appui, il faut que les deux semelles soient dégagées et les deux charges sous 1 N pendant au moins 20 ms. La mention **Course** décrit la phase demandée par la commande. Le [test de course](../../tests/pull-gait.test.mjs) mesure aussi la vitesse moyenne dans la direction du geste et vérifie l’alternance des pieds.
 
+La [comparaison CMU](coordination.md#lire-les-écarts-aux-captures-cmu) classe chaque foulée d’après la suspension observée et calcule sa vitesse à partir du déplacement horizontal du centre de masse entre deux poses du même pied. La consigne de traction, la pointe de vitesse du bilan et la vitesse sur une foulée sont trois grandeurs distinctes.
+
 ### Mouvement du corps au repos et en marche
 
 Pour la [station et la marche coordonnées](../status.md#station-et-marche-coordonnées), mesurer le transfert latéral avec `cᵧ − (y₇ + y₁₀)/2` et les normales de chaque pied, après la première réception. Un transfert peut changer la jambe la plus chargée sans qu’aucun pied ne décolle.
@@ -120,7 +122,7 @@ Le [départ du geste](enregistrement.md#conserver-un-geste-du-disque) fixe le pr
 
 ### Comparer un bilan du navigateur au banc
 
-L’identifiant de marche ou le fichier du disque fixe l’entrée de l’essai. Vérifier le départ, la durée de la demande et la coupure avant de comparer les valeurs. Lire d’abord la présence d’une chute, le recours à GetUp, les pas, l’arrêt et le pied du pic. Les décimales affichées ne servent jamais à décider du respect d’un seuil.
+L’identifiant de marche ou le fichier du disque fixe l’entrée de l’essai. Vérifier aussi [le contrôleur, le rattrapage et l’assistance](atelier.md#choisir-les-réglages-de-départ), le terrain, l’adhérence, le départ et la coupure. Le banc `check-balance.mjs` utilise par défaut `Balance` sans rattrapage adaptatif. Les [critères sur relief](enregistrement.md#mesures-sur-un-relief) restent exploratoires. Lire d’abord la présence d’une chute, le recours à GetUp, les pas, l’arrêt et le pied du pic. Les décimales affichées ne servent jamais à décider du respect d’un seuil.
 
 Les durées sont comptées en intervalles de 1,25 ms. Pour comparer le dernier décollage affiché à la milliseconde, retrouver le nombre entier d’intervalles depuis le lâcher, puis diviser par 800 et arrondir une seule fois. La soustraction de deux dates déjà converties en secondes peut changer le dernier chiffre si l’instant tombe à une demi-milliseconde de la valeur affichée. Le champ **Aucun** signifie que la marche s’est terminée sans nouveau décollage à partir de la coupure.
 

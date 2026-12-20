@@ -12,7 +12,7 @@ permissions:
 jobs:
   application:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,9 +24,15 @@ jobs:
       - run: npm ci
       - run: npm run docs:check
       - run: npm run test:portable
+      - name: Vérifier la coordination et les virages directs à 31 et 35 N
+        run: npm run test:coordination
       - run: npm run test:r29
       - name: Vérifier les poses et les réactions du paquet construit
         run: node --test tests/studio-recorder.test.mjs tests/challenge.test.mjs
+      - name: Installer Chromium pour Playwright
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Vérifier la comparaison A/B et la relecture du JSON dans Chromium
+        run: npm run test:coordination-ui
       - name: Conserver le seul paquet Web vérifié
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

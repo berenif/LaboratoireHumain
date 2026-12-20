@@ -84,4 +84,4 @@ La [vérification du journal](../../../scripts/verify-movement-observer.mjs) rel
 
 Le manifeste conserve l’identité du contrôleur mesuré à la révision `b6e90c4`, les empreintes SHA-256 des entrées et des sources et les options de MuJoCo WASM 3.17.0 à 800 Hz. Les champs `results.direct.by` et `results.assisted.by` donnent les quatre dimensions. Les 106 combinaisons sans aide sont dans `results.direct.groups`. Le journal compressé contient un objet JSON par ligne. Dans chaque mode, `id` distingue les gestes en numérotant à partir de zéro.
 
-Aucune capture humaine compatible n’est fournie. Les comparaisons de référence humaine restent indisponibles. Les mesures de symétrie et de fluidité décrivent le modèle simulé.
+La campagne V1 n’utilisait aucune capture humaine. Ses mesures de symétrie et de fluidité décrivent le modèle simulé. L’atelier propose depuis une [comparaison distincte avec les cycles CMU](../../mujoco/coordination.md).

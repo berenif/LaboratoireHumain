@@ -2,6 +2,8 @@
 
 [Guide de l’atelier et méthode](../../mujoco/mouvement.md) · [Reproduire les campagnes](../../mujoco/mouvement.md#reproduire-les-campagnes) · [Disque historique](../gestes-disque.json) · [Marches historiques](../balance-360.json)
 
+Ce rapport compare deux versions de `Balance` sur sol plat, avant le guidage CMU. Pour retrouver les conditions de mesure, [désactiver la coordination humaine](../../mujoco/atelier.md#choisir-les-réglages-de-départ). Les [comparaisons A/B avec des cycles humains](../../mujoco/coordination.md) font l’objet d’un protocole distinct.
+
 Le mannequin réussit **261 gestes directs sur 280**, contre 198 avec la commande initiale. Aucune des 198 réussites initiales n’est perdue. Sur les 111 virages et miroirs, les chutes passent de **62 à 7**. Les huit quarts de tour à 45 N aboutissent tous à un arrêt validé. La force au torse reste égale à la consigne à chaque pas de physique.
 
 **Le rattrapage reste expérimental.** Sur les 574 quarts de tour nouveaux, il évite 332 chutes mais en introduit trois. Sept réussites conservées coûtent davantage de glissement et de saturation, dont six transferts en double appui à +90° sous 45 N. La [comparaison par période](#quand-le-glissement-augmente) distingue les corrections des effets d’une chute. Le réglage est resté figé après ouverture de la grille. Il faudra vérifier toute nouvelle correction sur d’autres gestes.
@@ -12,7 +14,7 @@ Le mannequin réussit **261 gestes directs sur 280**, contre 198 avec la command
 
 ## Gestes du disque
 
-Le rattrapage est **activé par défaut** dans l’atelier. Dans l’atelier, choisir **Marche et arrêt → Geste du disque → Virage sous 45 N**, puis **Sans aide**. Décocher le rattrapage dans **Refaire le geste**, choisir encore **Sans aide** et ouvrir **Comparer les rattrapages**. La poussée demandée reste entière dans les deux essais.
+Le rattrapage est **activé par défaut** dans l’atelier. Choisir **Marche et arrêt → Geste du disque → Virage sous 45 N**, puis **Sans aide**. Décocher le rattrapage dans **Refaire le geste**, choisir encore **Sans aide** et ouvrir **Comparer les rattrapages**. La poussée demandée reste entière dans les deux essais.
 
 | Critère historique | Initial | Adaptatif |
 |---|---:|---:|
@@ -230,7 +232,7 @@ L’effort aux épaules, la flexion lors de la réception et le relais du pied s
 
 - **Activation par défaut.** Le [journal d’activation](activation.json) relie le contrôleur mesuré et la version activée par défaut. Les huit virages sans option reproduisent les huit trajectoires adaptatives. Avec `adaptiveRecovery: false`, les huit trajectoires initiales sont retrouvées. Le [contrôle](../../../scripts/check-movement-default.mjs) compare aussi les bilans et les verdicts. Les bancs historiques gardent le contrôleur initial sans `--adaptive`.
 - **Observation.** Les 560 paires du disque V1, les 560 de V2 avec rattrapage, les 582 paires de chaque contrôleur en validation et les huit essais à 85 ms représentent 2 292 vérifications avec et sans lecture. Chacune conserve l’empreinte de la trajectoire et le verdict. Les 560 essais de V2 avec l’option éteinte conservent en outre les mesures et trajectoires de V1.
-- **Référence.** Le [contrôle de comparaison](../../../scripts/example-movement.mjs) enregistre 1 051 échantillons sur 21 axes et apparie deux cycles avec leur propre trace simulée. L’erreur quadratique moyenne après extraction de la racine est nulle sous Node et inférieure à 10⁻¹² rad dans l’essai Chromium. La référence est identifiée comme simulée. Les écarts à un mouvement humain restent indisponibles.
+- **Référence.** Le [contrôle de comparaison](../../../scripts/example-movement.mjs) enregistre 1 051 échantillons sur 21 axes et apparie deux cycles avec leur propre trace simulée. L’erreur quadratique moyenne après extraction de la racine est nulle sous Node et inférieure à 10⁻¹² rad dans l’essai Chromium. Cette comparaison porte uniquement sur une référence simulée.
 - **Commande et relevage.** Les 133 tests de marche, d’arrêt, d’assistance, de contacts et de relevage de `npm run test:balance` passent. Les [tests adaptatifs](../../../tests/turn-physics.test.mjs) vérifient aussi le lâcher et la remise à zéro en pleine correction, les changements répétés de cap et le retour à GetUp après une chute. Le [contrôle du studio](../../../scripts/verify-studio-getup.mjs) conserve le même monde pendant 10 200 intervalles de relevage et 4 000 de suivi.
 - **Atelier.** Les essais de navigateur couvrent le chargement d’une référence, la comparaison de deux virages directs et l’export. Les pages autonomes relisent les trajectoires physiques. Leurs poses décimées servent à la consultation visuelle. Les bilans et les contrôles de force utilisent tous les intervalles à 800 Hz.
 
@@ -246,7 +248,7 @@ Le modèle de 16 corps et 21 moteurs est simulé sous MuJoCo WASM 3.17.0, à 800
 4. **Validation après gel**. Dans chaque direction, on change le cap de +90° ou de −90° après 100 à 2 500 ms par pas de 25 ms, sous 35, 40 ou 45 N. La poussée démarre à deux secondes en +X, continue trois secondes après le virage, puis cesse pendant les quatre secondes du bilan. Les 582 paires incluent huit répétitions exactes. Les 574 autres mesurent la généralisation à des délais et intensités hors réglage. Ces essais déterministes sont voisins dans le temps et ne constituent pas 574 sujets indépendants.
 5. **Analyse des écarts**. Le script de la révision `d9bcc29` réintègre chaque paire de validation après le gel, avec un découpage commun aux deux contrôleurs. L’empreinte avant le virage doit être identique entre les deux versions. Le bilan et l’empreinte à 800 Hz de chaque nouvel essai doivent reproduire le premier passage. Les mesures par période doivent reconstituer le glissement cumulé et les nombres d’intervalles avec saturation, dépassement des limites et appui hors pied.
 
-Les gestes exigent le maintien du cap final, un arrêt strict, aucune chute, aucun relevage et aucun échec du solveur. Le lâcher en pleine rotation garde le critère historique de continuité et d’erreur angulaire. Les signaux de qualité restent distincts de ce verdict. Une hausse de la corrélation bras et jambes n’établit pas une meilleure coordination humaine. Aucune séquence humaine compatible n’a été fournie.
+Les gestes exigent le maintien du cap final, un arrêt strict, aucune chute, aucun relevage et aucun échec du solveur. Le lâcher en pleine rotation garde le critère historique de continuité et d’erreur angulaire. Les signaux de qualité restent distincts de ce verdict. Une hausse de la corrélation bras et jambes n’établit pas une meilleure coordination humaine. Aucune séquence humaine n’a été utilisée pour ces campagnes V1 et V2.
 
 ## Retrouver un essai
 
