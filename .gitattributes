@@ -67,3 +67,8 @@ docs/evidence/p1/*.json text eol=lf
 docs/evidence/p1/*.jsonl.gz -text
 docs/evidence/p1/*.csv text eol=lf
 tests/p1*.test.mjs text eol=lf
+docs/evidence/p1/*.json.gz -text
+docs/evidence/archives.json text eol=lf
+docs/evidence/r26-sha256.csv text eol=lf
+docs/evidence/registre.json text eol=lf
+docs/experiments/pull-horizon-contract-pure.json text eol=lf
