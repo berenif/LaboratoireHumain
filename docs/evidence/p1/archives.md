@@ -31,6 +31,17 @@ Les 210 chemins du catalogue sans empreinte restent répartis entre 201 sorties 
 
 Les recherches par nom et par forme JSON complètent la recherche d’empreintes. Une ressemblance de structure ne suffirait pas pour authentifier une pièce. Les six sources du [reçu algébrique](../../experiments/pull-horizon-contract-pure.json) correspondent aux révisions `4f02fe2` et `6746d86`. Quatre diffèrent à `71bf8bf`. Aucun de ces contrôles ne prouve l’identité des sources du lancement clos.
 
+## Publications et fichiers d’intégration continue
+
+Le 20 décembre 2026 à 18 h 13 UTC, l’API du dépôt ne liste aucune publication GitHub et deux fichiers Actions, nommés `github-pages`. Les exécutions [de 31ea198](https://github.com/berenif/LaboratoireHumain/actions/runs/50624971771) et [de cbb0c30](https://github.com/berenif/LaboratoireHumain/actions/runs/50638582334) visent le dossier `web/dist`. Le [script de construction](../../../scripts/build-mujoco-mvp.mjs) de ces révisions n’inclut aucun des trois chemins de traction recherchés.
+
+| Version | Identifiant du fichier | Octets annoncés | SHA-256 annoncé par GitHub |
+|---|---:|---:|---|
+| `31ea198` | 17364999457 | 10 360 585 | `d3a5f4ddbb5473727292b8e8936df9eebf1ccad3991112f8c248d7f8a27b1641` |
+| `cbb0c30` | 17371790220 | 10 358 858 | `6c84ad0858aa56bad3b1ee8017d09fddd0f6a22eacb2ae0de76e8184cd7ff28e` |
+
+Les deux téléchargements ont été refusés par le service de stockage (HTTP 403). Ces indications de l’API ne constituent donc pas des empreintes contrôlées localement. Les deux fichiers, dont l’expiration annoncée est le 21 décembre, restent hors des 30 chemins vérifiés. La liste en ligne peut changer. Pour la consulter avec le client GitHub, utiliser `gh api repos/berenif/LaboratoireHumain/releases --paginate` et `gh api repos/berenif/LaboratoireHumain/actions/artifacts --paginate`.
+
 ## Refaire l’audit
 
 Utiliser un clone complet du dépôt contenant les identifiants de [scope.json](scope.json), avec les révisions d’origine toujours accessibles. Le calcul du bilan courant est possible dans un clone superficiel avec `npm run verify:p1`. La recherche complète ci-dessous demande les objets historiques. Exécuter depuis la racine, dans des chemins de sortie neufs.
