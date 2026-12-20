@@ -13,6 +13,22 @@ Le [banc de mesure](../../../scripts/p1/measure.mjs) exécute trois mondes pour 
 - [Tractions, poussées et transitions](commands.csv). Les 30 commandes principales déterminent la similarité. Les quatre transitions évaluent les chutes nouvelles. Les arrêts des 35 gestes, exemple compris, figurent [à part](similarite.md#arrêts-et-chutes). Le seuil de 2 160 marches et arrêts concerne uniquement la grille fixe et ses deux réserves.
 - [Tests d’équilibre](qualification.json). Les 133 tests passent sous chacun des deux contrôleurs, sans exclusion. Le [lanceur](../../../scripts/p1/qualification.mjs) utilise les sept fichiers de `test:balance`. Le second passage redirige l’import de `Balance` du banc et des tests vers `GuidedBalance`. Le module guidé conserve sa classe de base d’origine. La liste des 133 intitulés est identique. Un test de régression réussi peut exiger la reproduction d’une chute connue.
 
+## Les 582 quarts de tour directs
+
+Dans les trois modes, on compte **512 réussites, 65 chutes et cinq autres échecs d’arrêt**. Les 582 signatures de trajectoire et verdicts de A retrouvent les [lignes archivées du rattrapage adaptatif](../mouvement/validation-apres.jsonl.gz). B et guidage désactivé reproduisent toutes les mesures de A, avec zéro intervalle guidé sur 4 795 680 intervalles chacun, préparation et arrêt compris. Les 2 002 080 intervalles d’effort sont tous appliqués. La fenêtre contient 55 relevages achevés après les 65 chutes.
+
+Pour les cinq essais sans chute ni arrêt strict, la relecture des mesures archivées identifie le même critère manqué. La dérive maximale d’un pied chargé dépasse 50 mm. Les autres critères d’arrêt passent.
+
+| Essai | Dérive maximale (mm) | Calme final (s) |
+|---|---:|---:|
+| `validation/200` | 87,40 | 2,47250 |
+| `validation/202` | 77,15 | 2,43125 |
+| `validation/452` | 51,22 | 2,28000 |
+| `validation/533` | 59,59 | 2,74375 |
+| `validation/560` | 61,00 | 2,27750 |
+
+Les [trois chutes de V2](../mouvement/README.md#trois-chutes-nouvelles) à `validation/176`, `267` et `360` restent présentes dans les trois modes. « Aucune chute nouvelle » compare ici le guidage à A sur le même rattrapage adaptatif. Le problème de V2 par rapport à V1 reste ouvert. Pour le constater, utiliser `npm run replay:p1 -- validation/176 validation/267 validation/360`.
+
 ## Les quatre relevages du protocole
 
 [Journal GetUp](getUp.jsonl.gz) · [Manifeste](getUp.json)
