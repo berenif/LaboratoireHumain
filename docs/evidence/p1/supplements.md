@@ -25,3 +25,9 @@ Les neuf révisions donnent la même trajectoire et une seule tentative. Vérifi
 ## Reproductibilité sur le moteur de l’intégration continue
 
 La conversion BVH donne les mêmes octets sous Node 22.13.0 et 24.22.3. Rejouer aussi les neuf journaux physiques complets et les deux listes de tests sous Node 22.13.0 dans un dossier vide. Comparer les lignes JSONL ordonnées, les signatures complètes des trajectoires, les verdicts et les tableaux dérivés aux exécutions sous Node 24.22.3. Garder les reçus de provenance séparés des valeurs physiques. Publier tout écart, même s’il ne change pas la décision du protocole. Les relectures des mêmes entrées ne changent aucun effectif.
+
+## Vérifier les descriptions CMU sans espace
+
+Après la lecture des résultats du premier complément, l’index révèle des mots accolés comme `RunningStraight`, `JogThrough` et `StartRun`. Avant de lire ces mouvements, [figer les 24 prises](running-labels.json) trouvées en séparant une minuscule ASCII de la majuscule suivante et en appliquant la même expression de course. Exclure les 286 prises déjà traitées. Le sujet 104 a participé au développement. Les sujets 78 et 102 demandent le contrôle des liens de mouvement et de squelette.
+
+Vérifier sur les 310 prises l’indépendance vis-à-vis du développement, les doublons et les liens indirects. Garder les deux banques initiales et la première sélection complémentaire intactes. Appliquer les mêmes seuils géométriques, de suspension et de vitesse, sans accélérer ni ralentir les mouvements. Publier la sélection, les refus et les éventuels cycles. Tester la couverture des 30 commandes avec ce deuxième complément, seul et en réunion. Même un résultat favorable resterait exploratoire.
