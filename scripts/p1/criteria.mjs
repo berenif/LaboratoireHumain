@@ -124,6 +124,10 @@ export function padResults(rows,prior=[
     assisted:comparisons(assisted,r=>r.ok),all:comparisons(rows,r=>r.ok)};
 }
 
+export function recovered({recovery:f,falls,rises,walk,stop}){
+  return f.fall&&f.getup&&f.steady&&f.falls===1&&f.rises===1&&falls===1&&rises===1&&walk&&stop;
+}
+
 export function recoveryResults(rows){
   checkResults(rows,(_,r)=>{
     checkStop(r);
@@ -132,8 +136,6 @@ export function recoveryResults(rows){
     assert.equal(r.recovery.walk,null);
     assert(r.falls>=r.recovery.falls&&r.rises>=r.recovery.rises);
   });
-  const recovered=({recovery:f,falls,rises,walk,stop})=>
-    f.fall&&f.getup&&f.steady&&f.falls===1&&f.rises===1&&falls===1&&rises===1&&walk&&stop;
   return comparisons(rows,recovered);
 }
 

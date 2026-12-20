@@ -7,6 +7,9 @@ import {recoverable} from '../scripts/p1/restore.mjs';
 import {gaitCriteria,ranges} from '../scripts/p1/compare.mjs';
 import {checkStop} from '../scripts/p1/criteria.mjs';
 import {parseTap} from '../scripts/p1/qualification.mjs';
+import {Flights} from '../scripts/p1/flights.mjs';
+import {refusals} from '../scripts/p1/flight-report.mjs';
+import {physics,csv} from '../scripts/p1/verify.mjs';
 
 test('La campagne rejette sous-ensemble, permutation, doublon et changement de consigne',()=>{
   const fixed=fixedJobs(),pad=padJobs();
@@ -71,6 +74,31 @@ test('La relecture ne transforme pas un retour au calme après chute en arrêt s
   for(const damage of [{fall:true},{lastLift:1.51},{drift:.0501},{quietS:null},{getup:true},{first:8}]){
     assert.throws(()=>checkStop({...r,...damage}));
   }
+});
+
+test('La pose indépendante conserve les refus simultanés et les bornes des trois seuils',()=>{
+  const f=new Flights(7);
+  for(let i=0;i<40;i++)f.sample(i,[i?0.03:0,0,0],.008,.99,1.01);
+  for(let i=40;i<80;i++)f.sample(i,[0,0,0],0,30.01,0);
+  const [a]=f.events;
+  assert.deepEqual([a.lift,a.high,a.touch,a.reload,a.reloaded],[0,40,40,40,80]);
+  assert.deepEqual(refusals(a),[]);
+  for(let i=80;i<120;i++)f.sample(i,[0,0,0],i===99?.007:.008,0,1);
+  for(let i=120;i<160;i++)f.sample(i,[1,0,0],0,i===120?30:31,100);
+  const b=f.events[1];
+  assert.equal(b.high,20);
+  assert.equal(b.reload,39);
+  assert.deepEqual(refusals(b),['clearance','support','travel','reload']);
+});
+
+test('Les tableaux distinguent une chute voulue, une rechute et les unités du cap',()=>{
+  const a={falls:1,rises:1,walk:true,stop:true,recovery:{fall:true,getup:true,steady:true,falls:1,rises:1}};
+  const [getUp,fixed,pad]=physics([{id:'getUp/0',degrees:0,result:[a,{...a,falls:2},a]},
+    {...fixedJobs()[0],result:[a,a,a]},{...padJobs()[0],result:[a,a,a]}]);
+  assert.equal(getUp.passA,true);
+  assert.equal(getUp.passB,false);
+  assert.deepEqual([fixed.yawDeg,fixed.yawRad,pad.yawDeg,pad.yawRad],[0,null,null,0]);
+  assert.equal(csv([{a:null,b:'test,"1"'},{b:false,c:2}]),'a,b,c\n,"test,""1""",\n,false,2\n');
 });
 
 test('Seuls les blobs identifiés sont récupérables, dans le répertoire demandé',()=>{

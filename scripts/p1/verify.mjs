@@ -6,18 +6,19 @@ import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {readReport} from '../movement-report.mjs';
-import {plan,directory,read,sha} from './plan.mjs';
+import {plan,protocol,directory,read,sha} from './plan.mjs';
 import {load,unique} from './read.mjs';
 import {inventoryReport} from './inventory-report.mjs';
 import {references} from './references.mjs';
 import {similarity} from './compare.mjs';
-import {testResults,fixedResults,padResults,recoveryResults,criteria} from './criteria.mjs';
+import {testResults,fixedResults,padResults,recoveryResults,recovered,criteria} from './criteria.mjs';
 import {terrainResults} from './terrain-report.mjs';
 import {symmetryResults} from './symmetry-report.mjs';
 import {secondResults} from './second-report.mjs';
+import {flightResults} from './flight-report.mjs';
 import {restartResults} from './restart-report.mjs';
 
-const names=['fixed','pad','getUp','similarity','terrain','symmetry','second','restart'];
+const names=['fixed','pad','getUp','similarity','terrain','symmetry','second','flights','restart'];
 const published=['plan.json','scope.json','archives.json','references-node22.json','second-supplement.json','restart-supplement.json'];
 const human=['references.json','run-candidates.json','cmu-development.json.gz','cmu-extension.json.gz'];
 
@@ -34,7 +35,7 @@ export function csv(rows){
   return keys.join(',')+'\n'+rows.map(r=>keys.map(k=>cell(r[k])).join(',')+'\n').join('');
 }
 
-function measurements(trials){
+export function measurements(trials){
   const result=[];
   for(const t of trials){
     const {id,body,speedMS,forceN,disabledIdentical}=t;
@@ -50,9 +51,14 @@ function measurements(trials){
   return result;
 }
 
-function physics(rows){
-  return rows.map(({id,result:[a,b,d]})=>({
-    id,passA:a.ok??(a.walk&&a.stop),passB:b.ok??(b.walk&&b.stop),fallsA:a.falls,fallsB:b.falls,
+export function physics(rows){
+  const pass=r=>r.recovery?recovered(r):r.ok??(r.walk&&r.stop);
+  return rows.map(({id,job,degrees,assist,result:[a,b,d]})=>({
+    id,group:id.split('/')[0],degrees:job?.degrees??degrees,
+    yawDeg:job?.degrees!=null?job.yaw:null,yawRad:assist!=null?job.yaw:null,
+    forceN:job?.newtons??job?.force??protocol.getUp.newtons,seconds:job?.seconds??job?.duration??protocol.getUp.seconds,
+    assist,from:job?.from,to:job?.to,delayS:job?.delay,turnS:job?.turn,
+    passA:pass(a),passB:pass(b),fallsA:a.falls,fallsB:b.falls,risesA:a.rises,risesB:b.rises,
     stopA:a.stop,stopB:b.stop,guidedTicks:b.active,ticksA:a.ticks,ticksB:b.ticks,
     sameAB:a.trajectory===b.trajectory,disabledIdentical:a.trajectory===d.trajectory,
     trajectoryA:a.trajectory,trajectoryB:b.trajectory,trajectoryOff:d.trajectory
@@ -67,19 +73,19 @@ export async function collect(logs=directory,cmu=directory){
   const fixed=await load('fixed',logs),pad=await load('pad',logs),getUp=await load('getUp',logs);
   const terrain=terrainResults(await load('terrain',logs));
   const symmetry=await symmetryResults(await load('symmetry',logs),prior);
-  const second=secondResults(await load('second',logs));
+  const secondRows=await load('second',logs),second=secondResults(secondRows);
+  const flights=await flightResults(secondRows,logs);
   const restart=restartResults(await load('restart',logs));
   const data={tests,fixed:fixedResults(fixed,prior),turns:padResults(pad),recovery:recoveryResults(getUp),
     similarity:comparison.overview};
   const results={id:plan.id,criteria:criteria(data),references:banks.stats,...data,terrain:terrain.overview,
-    symmetry:symmetry.overview,second:second.overview,restart:restart.overview,archives:inventoryReport()};
+    symmetry:symmetry.overview,second:second.overview,flights:flights.overview,restart:restart.overview,archives:inventoryReport()};
+  const tables={terrain:terrain.table,symmetry:symmetry.table,second:second.table,flights:flights.table,restart:restart.table,
+    pairs:comparison.links,example:comparison.events,commands:measurements(comparison.overview.trials),
+    physics:physics([...fixed,...pad,...getUp])};
   const files={
     'results.json':JSON.stringify(results,null,2)+'\n',
-    'terrain.csv':csv(terrain.table),'symmetry.csv':csv(symmetry.table),
-    'second.csv':csv(second.table),'restart.csv':csv(restart.table),
-    'pairs.csv':csv(comparison.links),'example.csv':csv(comparison.events),
-    'commands.csv':csv(measurements(comparison.overview.trials)),
-    'physics.csv':csv(physics([...fixed,...pad,...getUp]))
+    ...Object.fromEntries(Object.entries(tables).map(([k,rows])=>[k+'.csv',csv(rows)]))
   };
   const input=(folder,name)=>[name,sha(readFileSync(join(folder,name)))];
   const hashes=Object.fromEntries([
@@ -88,7 +94,14 @@ export async function collect(logs=directory,cmu=directory){
     ...Object.entries(files).map(([name,value])=>[name,sha(value)])
   ]);
   files['hashes.json']=JSON.stringify(hashes,null,2)+'\n';
-  return {results,files};
+  return {results,files,tables};
+}
+
+export function checkPublished(files){
+  for(const [name,value] of Object.entries(files)){
+    assert.equal(sha(readFileSync(join(directory,name))),sha(value),'Résultat publié différent · '+name);
+  }
+  assert.deepEqual(read(directory+'/hashes.json'),JSON.parse(files['hashes.json']));
 }
 
 export function printVerdicts(r){
@@ -116,10 +129,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
     for(const [name,value] of Object.entries(files))writeFileSync(join(out,name),value,{flag:'wx'});
     console.log('Nouvelle lecture',out);
   }else{
-    for(const [name,value] of Object.entries(files)){
-      assert.equal(sha(readFileSync(join(directory,name))),sha(value),'Résultat publié différent · '+name);
-    }
-    assert.deepEqual(read(directory+'/hashes.json'),JSON.parse(files['hashes.json']));
+    checkPublished(files);
     console.log('P1 · journaux, sources, résultats et tableaux vérifiés');
   }
   printVerdicts(results);
