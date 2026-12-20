@@ -10,6 +10,7 @@ import {parseTap} from '../scripts/p1/qualification.mjs';
 import {Flights} from '../scripts/p1/flights.mjs';
 import {refusals} from '../scripts/p1/flight-report.mjs';
 import {physics,csv} from '../scripts/p1/verify.mjs';
+import {differences} from '../scripts/p1/repetition.mjs';
 
 test('La campagne rejette sous-ensemble, permutation, doublon et changement de consigne',()=>{
   const fixed=fixedJobs(),pad=padJobs();
@@ -26,6 +27,30 @@ test('La campagne rejette sous-ensemble, permutation, doublon et changement de c
   const copy=structuredClone(rows);
   copy[1].job.seconds+=1/plan.hz;
   assert.throws(()=>checkRows(copy,jobs));
+});
+
+test('La répétition distingue provenance, lignes, compression, tests et produits',()=>{
+  const primary={
+    metadata:{pad:{node:'v24.22.3',revision:'a',inputsSHA256:'entrées',sourcesSHA256:'sources'}},
+    data:{pad:{count:1054,sha256:'lignes'}},gzip:{pad:'archive'},
+    tests:{Balance:{counts:{pass:133},sha256:'tests'}},products:{'physics.csv':'table'}
+  };
+  const repeat=structuredClone(primary);
+  repeat.metadata.pad.node='v22.13.0';
+  repeat.metadata.pad.revision='b';
+  const identical={metadata:[],data:[],gzip:[],tests:[],products:[]};
+  assert.deepEqual(differences(primary,repeat),identical);
+  repeat.gzip.pad='autre compression';
+  assert.deepEqual(differences(primary,repeat),{...identical,gzip:['pad']});
+  repeat.metadata.pad.inputsSHA256='autres entrées';
+  repeat.data.pad.count--;
+  repeat.tests.Balance.counts.pass--;
+  repeat.products['physics.csv']='autre table';
+  assert.deepEqual(differences(primary,repeat),{
+    metadata:['pad'],data:['pad'],gzip:['pad'],tests:['Balance'],products:['physics.csv']
+  });
+  delete repeat.gzip.pad;
+  assert.throws(()=>differences(primary,repeat));
 });
 
 test('Couverture avant métriques · seuil inclusif, amélioration stricte et valeur absente',()=>{

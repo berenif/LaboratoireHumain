@@ -17,8 +17,8 @@ import {symmetryResults} from './symmetry-report.mjs';
 import {secondResults} from './second-report.mjs';
 import {flightResults} from './flight-report.mjs';
 import {restartResults,historyResults} from './restart-report.mjs';
+import {journals,verifyRepeat} from './repetition.mjs';
 
-const names=['fixed','pad','getUp','similarity','terrain','symmetry','second','flights','restart'];
 const published=['plan.json','scope.json','archives.json','history94.json','references-node22.json','second-supplement.json','restart-supplement.json'];
 const human=['references.json','run-candidates.json','cmu-development.json.gz','cmu-extension.json.gz'];
 
@@ -65,7 +65,7 @@ export function physics(rows){
   }));
 }
 
-export async function collect(logs=directory,cmu=directory){
+export async function collect(logs=directory,cmu=directory,repeat=logs===directory&&cmu===directory){
   const banks=await references(cmu);
   const comparison=similarity(await load('similarity',logs),banks);
   const tests=await testResults(logs);
@@ -91,9 +91,13 @@ export async function collect(logs=directory,cmu=directory){
   const input=(folder,name)=>[name,sha(readFileSync(join(folder,name)))];
   const hashes=Object.fromEntries([
     ...published.map(f=>input(directory,f)),...human.map(f=>input(cmu,f)),
-    input(logs,'qualification.json'),...names.flatMap(n=>[input(logs,n+'.json'),input(logs,n+'.jsonl.gz')]),
+    input(logs,'qualification.json'),...journals.flatMap(n=>[input(logs,n+'.json'),input(logs,n+'.jsonl.gz')]),
     ...Object.entries(files).map(([name,value])=>[name,sha(value)])
   ]);
+  if(repeat){
+    verifyRepeat(read(directory+'/repetition.json'),files);
+    hashes['repetition.json']=input(directory,'repetition.json')[1];
+  }
   files['hashes.json']=JSON.stringify(hashes,null,2)+'\n';
   return {results,files,tables};
 }
