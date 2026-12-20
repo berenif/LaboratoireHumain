@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import {simulate} from '../check-balance.mjs';
-import {plan} from './plan.mjs';
+import {plan,read,directory} from './plan.mjs';
 import {world,hz,axis,feet,force,calm} from './world.mjs';
 import {Steps} from './steps.mjs';
 
-export const files=['scripts/p1/world.mjs','scripts/p1/steps.mjs'];
+const extraFile=directory+'/restart-supplement.json';
+export const extra=read(extraFile);
+export const files=[extraFile,'scripts/p1/world.mjs','scripts/p1/steps.mjs'];
 const spec=plan.restart;
 export function jobs(){
   return spec.angles.flatMap(angle=>[[94,angle],[angle,(angle+135)%360]]
@@ -41,6 +43,7 @@ export function starts(ref){
 function reference(lab,job){
   const w=start(lab,job),{p,c}=w,hashes=new Map();
   let handoff=null,command=null,share=null,quiet=null,stable=0;
+  const early={};
   try{
     for(let i=0;i<spec.limitTicks;i++){
       assert.equal(!!p.push,i<spec.fallTicks);
@@ -53,14 +56,22 @@ function reference(lab,job){
       if(now.transfer&&!quiet)command??=now;
       if(now.rightShare!=null&&handoff.rightShare!=null&&Math.abs(now.rightShare-handoff.rightShare)>=.05)share??=now;
       stable=!c.getup&&p.data.xpos[8]>1.4&&calm(p)?stable+1:0;
-      if(tick>=spec.fallTicks+spec.restTicks&&stable>=hz)quiet??=now;
+      if(tick>=spec.fallTicks+spec.restTicks){
+        for(const n of extra.calmTicks)if(stable>=n)early['calm'+n]??={...now,stable};
+        if(stable>=hz)quiet??=now;
+      }
       const t=command??share;
       if(quiet&&t&&tick>=t.tick+400)break;
     }
     const ref={handoff,command,share,quiet,transfer:command??share};
     const schedule=starts(ref).map((tick,i)=>({condition:spec.conditions[i],tick,
       prefix:tick==null?null:hashes.get(tick)}));
-    return {...ref,schedule};
+    const additional=extra.conditions.map(condition=>{
+      const state=condition==='share'?share:early[condition]??null;
+      const tick=state?.tick??null;
+      return {condition,tick,state,prefix:tick==null?null:hashes.get(tick)};
+    });
+    return {ref:{...ref,schedule},additional};
   }finally{w.dispose()}
 }
 
@@ -122,7 +133,7 @@ function trial(lab,job,{condition,tick,prefix}){
 }
 
 export function measure(lab,job){
-  const ref=reference(lab,job);
+  const {ref,additional}=reference(lab,job);
   const trials=ref.schedule.map(entry=>trial(lab,job,entry));
   // Vérifier le point de départ contre la reproduction publiée, avec son
   // propre observateur de pas et ses compteurs de chute et de relevage.
@@ -140,5 +151,6 @@ export function measure(lab,job){
     assert.equal(quiet.walk,control.walk);
     assert.equal(quiet.stop,control.stop);
   }
-  return {control,ref,trials};
+  const supplement=additional.map(entry=>trial(lab,job,entry));
+  return {control,ref,trials,additional,supplement};
 }
