@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import {origin} from '../../web/dist/recovery.js';
 import {readContacts} from '../../web/dist/plantar-motion.js';
-import {plan} from './plan.mjs';
+import {plan,read,directory} from './plan.mjs';
 import {world,hz,axis,feet,force,horizontal} from './world.mjs';
 import {Steps} from './steps.mjs';
 import {variant} from './variant.mjs';
 
-export const files=['scripts/p1/world.mjs','scripts/p1/steps.mjs','scripts/p1/variant.mjs'];
+const extraFile=directory+'/second-supplement.json';
+export const extra=read(extraFile);
+assert.equal(extra.maxNewCommands,1);
+export const files=[extraFile,'scripts/p1/world.mjs','scripts/p1/steps.mjs','scripts/p1/variant.mjs'];
 const spec=plan.second;
 assert.equal(spec.contactTicks,40);
 assert.equal(spec.contactN,30);
@@ -56,7 +59,7 @@ function observe(stats,p,c,meter,prev,self,other){
   }
 }
 
-function trial(lab,{degrees,newtons,ticks},condition){
+function trial(lab,{degrees,newtons,ticks},condition,marks={}){
   const control=condition==='control';
   const w=world(lab,{Controller:control?lab.Controller:Instrumented}),{p,c}=w;
   try{
@@ -79,6 +82,12 @@ function trial(lab,{degrees,newtons,ticks},condition){
       meter.after(p,c);
       const swing=c.memory.swing;
       if(swing&&swing!==prior)launches.push({tick:i,foot:swing.id,phase:c.memory.phase});
+      if(gate&&launches.length===gate.launches+extra.maxNewCommands){
+        marks.launch??={tick:i,prefix:w.signature()};
+        if(!swing)marks.end??={tick:i+1,prefix:w.signature()};
+        // La trajectoire du pas en cours reste commandée jusqu’au bout.
+        if(condition===extra.extra)c.hold=true;
+      }
       if(c.falls>falls.length)falls.push(i);
       if(c.rises>rises.length)rises.push(i);
       observe(all,p,c,meter,prev,self,other);
@@ -98,18 +107,24 @@ function trial(lab,{degrees,newtons,ticks},condition){
     }
     assert.equal(falls.length,c.falls);
     assert.equal(rises.length,c.rises);
-    if(c.hold)assert.equal(launches.length,gate.launches,'Nouveau pas commandé malgré le maintien');
+    if(c.hold)assert.equal(launches.length,gate.launches+(condition===extra.extra?extra.maxNewCommands:0),'Nouveau pas commandé malgré le maintien');
     return {condition,applied,gate,launches,falls,rises,all,post,upright,...meter.result(),trajectory:w.signature()};
   }finally{w.dispose()}
 }
 
 export function measure(lab,job){
-  const [free,hold]=spec.variants.map(name=>trial(lab,job,name));
+  const marks={},onlyMarks={};
+  const [free,hold]=spec.variants.map(name=>trial(lab,job,name,name==='unmodified'?marks:{}));
   const control=trial(lab,job,'control');
   assert.equal(free.trajectory,control.trajectory,'La lecture des réactions a modifié la commande');
   assert.deepEqual(free.gate,control.gate);
   assert.deepEqual(free.gate,hold.gate);
   assert.deepEqual(free.applied,hold.applied);
   if(!free.gate)assert.equal(free.trajectory,hold.trajectory);
-  return {free,hold,control:control.trajectory};
+  const only=trial(lab,job,extra.extra,onlyMarks);
+  assert.deepEqual(free.gate,only.gate);
+  assert.deepEqual(free.applied,only.applied);
+  assert.deepEqual(marks,onlyMarks,'Divergence avant la fin de la deuxième commande');
+  if(!marks.launch)assert.equal(free.trajectory,only.trajectory);
+  return {free,hold,control:control.trajectory,only,marks,onlyMarks};
 }
