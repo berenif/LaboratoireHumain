@@ -62,3 +62,8 @@ tests/pull-gait.test.mjs text eol=lf
 tests/coordination*.test.mjs text eol=lf
 tests/fixtures/coordination/*.bvh.gz -text
 web/mujoco/*.gz -text
+scripts/p1/*.mjs text eol=lf
+docs/evidence/p1/*.json text eol=lf
+docs/evidence/p1/*.jsonl.gz -text
+docs/evidence/p1/*.csv text eol=lf
+tests/p1*.test.mjs text eol=lf

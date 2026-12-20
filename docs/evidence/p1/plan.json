@@ -1,0 +1,46 @@
+{
+  "id": "p1-validation-1",
+  "source": "cbb0c30dd54a37f950aef7b1978f215bf4aa4cdf",
+  "protocol": "10d7c225608e81b50020d2f86c03850b998f9a8dede6bce57324700c8bcecdbe",
+  "hz": 800,
+  "coordination": {
+    "controllers": ["Balance", "GuidedBalance", "disabled"],
+    "pad": ["validation", "history", "fresh-direct", "fresh-assisted"],
+    "example": true,
+    "additionalCMU": "\\b(?:run|runs|running|jog|jogs|jogging|trot)\\b",
+    "extension": {"speedMS": [0.25, 1.85], "maxHeadingChangeDeg": 15, "maxSpeedVariation": 0.3, "minStraightness": 0.97, "minFlightS": 0.02}
+  },
+  "terrain": {
+    "settings": {"hurdles": [6, 12, 16], "stairs": [3, 7, 10], "beam": [18, 30, 48], "stones": [4, 12, 20], "slope": [-9, -5, 5, 9]},
+    "surfaces": ["normal", "slick", "ice"],
+    "directions": [0, -11, 11],
+    "drivers": [{"forceN":35}, {"body":16,"pullM":0.24}, {"body":13,"pullM":0.5}],
+    "holdS": {"hurdles":[6.125,6.375,4.875],"stairs":[5.125,5.375,4.625],"beam":[5.25,3,1.375],"stones":[7,5.25,2.25],"slope":[6.875,4.125,3.875]},
+    "boundary": {"cm":24,"holdS":2,"drivers":[0,2]},
+    "restS":4,
+    "beamTargetM":1,
+    "slopeTargetM":1,
+    "impactN":1,
+    "loadN":30,
+    "settleS":2
+  },
+  "symmetry": {
+    "series":"long","round":0,"translationM":[0.37,-0.23],
+    "conditions":["original","opposite","mirror","translated","mirrorTie"],
+    "tieLateral":0.05
+  },
+  "second": {
+    "angles":[0,15,37,60,90,120,143,165,180,195,217,240,270,300,323,345],
+    "pulses":[[100,160],[100,143],[100,177],[112,159]],
+    "variants":["unmodified","hold"],
+    "contactN":30,
+    "contactTicks":40,
+    "restTicks":3200
+  },
+  "restart": {
+    "angles":[0,45,90,135,180,225,270,315],
+    "fallN":120,"fallTicks":320,"walkN":35,"walkTicks":3600,
+    "conditions":["quiet","transfer+400","transfer+160","transfer+40","transfer","handoff"],
+    "limitTicks":24000,"restTicks":3200
+  }
+}
