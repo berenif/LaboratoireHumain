@@ -26,6 +26,7 @@ Depuis la racine du dépôt, avec Node 22.13.0 ou 24.22.3 et les dépendances in
 npm run test:p1
 npm run verify:p1
 npm run reports:p1
+npm run replay:p1 -- boundary/0
 ```
 
 Ouvrir `outputs/p1.html` directement. Le rapport fonctionne hors ligne. Il permet de choisir une allure ou un sujet CMU, de dater une saturation, de filtrer les paires en miroir et de comparer chaque départ après chute. Le [guide de reproduction](reproduction.md) décrit le recalcul des neuf journaux, les contrôles d’intégrité et la [répétition technique](repetition.json). Un même essai rejoué ne gonfle aucun effectif.

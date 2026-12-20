@@ -28,6 +28,20 @@ npx playwright install --only-shell chromium
 npm run test:p1-report
 ```
 
+## Rejouer une entrée
+
+Après `npm ci`, on peut recalculer une entrée précise et en vérifier chaque mesure sans relancer la série. Utiliser l’identifiant exact, en respectant les majuscules. Le rapport donne la commande associée au parcours, au couple ou à la séquence sélectionnée. L’onglet « Contrôles A/B » l’affiche pour une recherche exacte ou un résultat unique.
+
+```sh
+npm run replay:p1 -- boundary/0
+npm run replay:p1 -- long/4-5 second/180-100-160 restart/94-0
+npm run replay:p1 -- example pull/16/0.55 validation/176 getUp/0
+```
+
+Le [programme](../../../scripts/p1/replay.mjs) accepte les 3 947 identifiants des huit séries du lanceur. Il vérifie d’abord les entrées et les sources de chaque journal concerné. Il exécute ensuite toutes les conditions de l’entrée dans MuJoCo puis compare l’empreinte de sa ligne JSONL, saut de ligne compris. Un choc ou une chute reproduits à l’identique donnent une relecture réussie. `long/4` rejoue les trois contrôleurs de la poussée fixe. `long/4-5` rejoue les cinq conditions de la comparaison en miroir.
+
+Les lignes de `flights` reprennent les 64 identifiants de `second`. La commande ciblée recalcule les conditions de `second`. Le contrôle indépendant des séparations reste une opération de série, décrite ci-dessous. La relecture ciblée laisse les journaux et tableaux intacts.
+
 ## Recalculer les simulations
 
 Prévoir plusieurs heures de calcul. Garder les sources, le paquet construit, Node et le dossier des sorties stables pendant toute l’exécution. Utiliser un dossier neuf, distinct de `docs/evidence/p1`. La commande suivante exécute les huit séries pilotées par le lanceur, puis le contrôle des séparations du pied et les deux suites d’équilibre.

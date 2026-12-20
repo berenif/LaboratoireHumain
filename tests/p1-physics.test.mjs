@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readReport} from '../scripts/movement-report.mjs';
+import {readReport,fingerprint} from '../scripts/movement-report.mjs';
 import {directory,plan} from '../scripts/p1/plan.mjs';
+import {replay,selection} from '../scripts/p1/replay.mjs';
 import {travel,jobs as terrainJobs} from '../scripts/p1/terrain.mjs';
 import {terrainRow,terrainResults} from '../scripts/p1/terrain-report.mjs';
 import {reflect,quaternion,jobs as symmetryJobs} from '../scripts/p1/symmetry.mjs';
@@ -16,6 +17,22 @@ test('La grille garde les témoins et toutes les conditions distinctes',()=>{
   for(const rows of all)assert.equal(new Set(rows.map(r=>r.id)).size,rows.length);
   assert.equal(terrainJobs().filter(t=>t.boundary).length,2);
   assert.equal(secondJobs().filter(t=>t.degrees===180&&t.newtons===100&&t.ticks===160).length,1);
+});
+
+test('La relecture ciblée sépare une poussée de la paire longue et conserve l’ordre demandé',async()=>{
+  const ids=['long/4-5','long/4','validation/176','getUp/0','example','boundary/0','second/180-100-160','restart/94-0'];
+  const selected=await selection(ids);
+  assert.deepEqual(selected.map(t=>t.name),['symmetry','fixed','pad','getUp','similarity','terrain','second','restart']);
+  assert.deepEqual(selected.map(t=>t.job.id),ids);
+  await assert.rejects(selection([]),/Usage/);
+  await assert.rejects(selection(['long/4','long/4']),/répété/);
+  await assert.rejects(selection(['long/4','long/4-6']),/inconnu/);
+});
+
+test('MuJoCo reproduit la ligne du choc à 24 cm avec le disque depuis la commande publiée',async()=>{
+  const id='boundary/0';
+  const expected=readReport(directory+'/terrain').rows.find(t=>t.id===id);
+  assert.deepEqual(await replay([id]),[{name:'terrain',id,sha256:fingerprint([expected])}]);
 });
 
 const identity=[1,0,0,0,1,0,0,0,1];

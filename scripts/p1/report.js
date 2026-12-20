@@ -57,6 +57,7 @@ const panel=(label,content)=>h`<section class="panel"><h2>${label}</h2>${content
 const more=(label,content)=>h`<details><summary>${label}</summary>${content}</details>`;
 const note=text=>h`<p class="note">${text}</p>`;
 const hint=text=>h`<p class="hint">${text}</p>`;
+const replay=id=>h`<p class="note replay">Rejouer dans le dépôt · <code>npm run replay:p1 -- ${id}</code></p>`;
 const kpis=items=>h`<dl class="kpis" style="--n:${items.length}">${items.map(([label,score,detail])=>
   h`<div><dt>${label}</dt><dd>${score}<small>${detail}</small></dd></div>`)}</dl>`;
 const opts=(list,value)=>Object.entries(list).map(([v,label])=>
@@ -238,6 +239,7 @@ function contactPage(){
         sec(p.from,zero)+' – '+sec(p.to,zero),p.vector?fmt(p.vector[0],3)+' m':'Relâché',
         fmt(p.contact.ticks),fmt(a.phases[i].saturation.ticks),fmt(p.saturation.ticks),fmt(p.overlapTicks)
       ]))}
+      ${replay('example')}
       ${note('Un intervalle avec plusieurs moteurs saturés compte une seule fois. La fin de chaque plage est exclue. Les pointillés indiquent un changement de consigne.')}`)}
     ${panel('Autres tractions · 9 vitesses par point',h`
       ${note('Erreur de marche en radians et nombre de tractions pour lesquelles la mesure augmente avec B. Les deux asymétries portent sur le temps et la longueur de foulée.')}
@@ -326,7 +328,7 @@ function terrainDetail(t){
         event(t.exit,t.exitTick),event(t.fall,t.fallTick),sec(t.quietTicks),ok(t.stopped)]])}
       ${note('Glisse du point chargé, cumulée et maximale en 0,5 s.'+(t.kind==='slope'?' Face supérieure de la pente uniquement.':''))}
       ${table(['Pied','Intervalles','Horiz.','Tang.','Pic horiz.','Pic tang.'],slip)}
-    `}`;
+    `}${replay(t.id)}`;
 }
 function terrainPage(){
   const {bySurface,controls,total,slope,bySlope}=r.terrain;
@@ -398,6 +400,7 @@ function showPlacements(pair,events,name){
     <div class="scale"><span>1</span><span>Rang de la pose</span><span>${n}</span></div>
   </div>
   <div class="detail" id="rankDetail" aria-live="polite"></div>
+  ${replay(pair.id)}
   <p class="small">Pic de glisse et début de la fenêtre · référence ${peak(pair.originalPeakFoot,pair.originalPeakTick,pair.originalPeakMm)} · ${name} ${peak(pair.peakFoot,pair.peakTick,pair.peakMm)}.</p>`);
   const slider=byId('poseRank'),plot=byId('poses');
   const show=()=>{
@@ -531,6 +534,7 @@ function secondPage(){
         plan.second.pulses.findIndex(([f,t])=>f===v.newtons&&t===v.forceTicks);
       return h`<h3>${v.degrees}° · ${v.newtons} N · ${v.forceTicks} intervalles</h3>
         <p class="note">Première réception · pied ${foot(v.first)} à ${sec(v.gate)}</p>
+        ${replay(v.id)}
         ${table(['Suite','Départs','Poses','2ᵉ pied','2ᵉ réception','Chute','Calme final','Arrêt'],
           values.map(t=>[label[t.condition],t.launches,t.placed,foot(t.secondFoot),sec(t.loaded),sec(t.firstFall),fmt(t.calmS,4)+' s',ok(t.stop)]))}
         ${table(['Après réception','Dérive','Glisse','Contacts · int.','Autres appuis · int.','Écart normal moyen'],
@@ -584,6 +588,7 @@ function restartPage(){
       ${table(['Départ','Après relais','Pied D','Pied G','Tentatives','Rechutes','Poses','Marche','Arrêt'],
         [[sec(t.startTick),sec(t.afterHandoff),fmt(t.rightN,1)+' N',fmt(t.leftN,1)+' N',t.attempts,t.repeated,
           t.placements,ok(t.walk),ok(t.stop)]])}
+      ${replay(t.id)}
       ${note(`Relais à ${sec(t.handoffTick)} · transfert à ${sec(t.transferTick)} · changement de charge à ${sec(t.shareTick)} · première rechute à ${sec(t.firstRepeatTick)}.`)}`);
 }
 
@@ -644,13 +649,15 @@ function physicsPage(){
     const family=byId('family').value,issue=byId('issue').value,q=byId('physId').value.trim().toLowerCase();
     const filter={all:()=>true,failed:t=>!t.passA||!t.passB,lost:t=>t.passA&&!t.passB,gain:t=>t.passB&&!t.passA,
       falls:t=>t.fallsA+t.fallsB>0,active:t=>t.guidedTicks>0,different:t=>!t.sameAB};
-    const shown=all.filter(t=>(family==='all'||selectGroup(t)===family)&&filter[issue](t)&&t.id.includes(q));
+    const shown=all.filter(t=>(family==='all'||selectGroup(t)===family)&&filter[issue](t)&&t.id.toLowerCase().includes(q));
+    const selected=shown.find(t=>t.id.toLowerCase()===q)??(shown.length===1?shown[0]:null);
     const first=page*20,values=shown.slice(first,first+20);
     const line=t=>[t.id,t.forceN,t.degrees!=null?t.degrees+'°':t.from+'° → '+t.to+'°',fmt(t.seconds,5),
       ok(t.passA),ok(t.passB),t.fallsA,t.fallsB,fmt(t.guidedTicks),t.sameAB?'Oui':'Non',ok(t.disabledIdentical)];
     byId('prev').disabled=!page;
     byId('next').disabled=first+20>=shown.length;
     mount('physRows',h`<p aria-live="polite" class="note">${shown.length?`${fmt(first+1)} – ${fmt(first+values.length)} sur ${fmt(shown.length)} essais`:'Aucun essai'}</p>
+      ${selected?replay(selected.id):''}
       ${table(['Identifiant','N','Direction','Durée · s','A','B','Chutes A','Chutes B','Int. guidés','A = B','Inactif = A'],values.map(line),true)}`);
   }
   byId('prev').onclick=()=>{page--;show()};

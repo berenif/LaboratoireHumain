@@ -57,16 +57,20 @@ export function checkRows(rows,jobs){
   }
 }
 
-export async function load(name,dir=directory){
+export async function definition(name){
   const extra=common.slice();
-  let jobs;
-  if(Object.hasOwn(builtins,name))jobs=builtins[name]();
-  else{
-    assert(['second','terrain','restart','similarity','symmetry'].includes(name));
-    const mod=await import('./'+name+'.mjs');
-    jobs=mod.jobs();
-    extra.push('scripts/p1/'+name+'.mjs',...mod.files);
+  if(Object.hasOwn(builtins,name)){
+    const measurements=await import('./measure.mjs');
+    return {jobs:builtins[name](),measure:measurements[name],extra};
   }
+  assert(['second','terrain','restart','similarity','symmetry'].includes(name));
+  const mod=await import('./'+name+'.mjs');
+  extra.push('scripts/p1/'+name+'.mjs',...mod.files);
+  return {jobs:mod.jobs(),measure:mod.measure,extra};
+}
+
+export async function load(name,dir=directory){
+  const {jobs,extra}=await definition(name);
   const {report,rows}=readReport(dir+'/'+name);
   assert.equal(report.name,name);
   assert.equal(report.plan,plan.id);

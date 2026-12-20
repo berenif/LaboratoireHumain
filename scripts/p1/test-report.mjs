@@ -20,6 +20,7 @@ async function view(page,width){
   const button=(control,value)=>page.locator('#'+control+' button[data-option="'+value+'"]');
   const current=id=>page.locator('#'+id+' button[aria-pressed=true]');
   const total=id=>page.locator('#'+id+' tbody tr').count();
+  const replay=async id=>assert.equal(await page.innerText('.replay code'),'npm run replay:p1 -- '+id);
 
   await go('coordination');
   await button('gait','run').click();
@@ -40,6 +41,7 @@ async function view(page,width){
   assert.equal(await page.locator('#gaitData .stack').count()===0,width>=1150);
 
   await go('contacts');
+  await replay('example');
   assert.match(await page.innerText('#now'),/Main et cuisse/);
   const tick=Number(await page.inputValue('#tick'));
   await page.press('#tick','ArrowRight');
@@ -51,6 +53,7 @@ async function view(page,width){
   assert.equal(await page.locator('#terrainMatrix button').count(),144);
   await current('terrainMatrix').press('ArrowRight');
   assert.match(await page.innerText('#terrainMatrix .detail'),/Main G 24/);
+  await replay(await page.innerText('#terrainMatrix .detail .mono'));
   await button('surface','ice').click();
   await page.selectOption('#measure','exit');
   await page.locator('#terrainMatrix button[aria-label*="Pente"][aria-label*="Préparation"]').first().click();
@@ -67,6 +70,7 @@ async function view(page,width){
   await page.selectOption('#symSort','peakDeltaMm');
   assert.match(await page.innerText('#symRows'),/long\/4-5/);
   assert.match(await page.innerText('#rankDetail h3'),/1,25 ms de retard/);
+  await replay('long/4-5');
   await page.selectOption('#symEvent','lift');
   assert.match(await page.innerText('#rankDetail h3'),/Même instant/);
   await page.press('#poseRank','ArrowRight');
@@ -83,6 +87,7 @@ async function view(page,width){
   await go('pas');
   assert.equal(await page.locator('#secondMatrix button').count(),64);
   assert.match(await page.innerText('#secondMatrix .detail'),/180° · 100 N/);
+  await replay('second/180-100-160');
   await page.selectOption('#policies','later');
   assert.match(await page.innerText('#contrast'),/0 gains et 0 pertes/);
   await current('secondMatrix').press('ArrowLeft');
@@ -91,6 +96,7 @@ async function view(page,width){
   await go('reprise');
   assert.equal(await page.locator('#restartMatrix button').count(),160);
   assert.match(await page.innerText('#restartMatrix .detail'),/Rechute/);
+  await replay('restart/94-0');
   await page.locator('#restartMatrix button[aria-label*=" · 1 s · "]').first().click();
   assert.match(await page.innerText('#restartMatrix .detail'),/Marche et arrêt/);
 
@@ -101,11 +107,15 @@ async function view(page,width){
   await page.click('#next');
   assert.equal(await page.isDisabled('#prev'),false);
   await page.click('#prev');
+  await page.fill('#physId','getup/0');
+  await replay('getUp/0');
   await page.selectOption('#family','validation');
   await page.fill('#physId','validation/176');
   assert.equal(await total('physRows'),1);
+  await replay('validation/176');
   await page.selectOption('#issue','different');
   assert.equal(await total('physRows'),0);
+  assert.equal(await page.locator('.replay').count(),0);
 
   await go('archives');
   assert.equal(await page.locator('.detail .muted').count(),3);

@@ -28,6 +28,7 @@ Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 
 | [`npm run test:coordination-ui`](../scripts/verify-coordination-ui.mjs) | Démarrage guidé, changement de contrôleur, courbes, couverture et relecture d’une paire dans Chromium | Oui |
 | [`npm run test:p1` et `npm run verify:p1`](evidence/p1/reproduction.md) | Conversion sur deux BVH, observateurs, critères et relecture des 4 011 lignes des neuf journaux P1 | Oui |
 | [`npm run test:p1-report`](../scripts/p1/test-report.mjs) | Rapport hors ligne, navigation clavier et dix téléchargements CSV | Oui |
+| [`npm run replay:p1 -- boundary/0`](evidence/p1/reproduction.md#rejouer-une-entrée) | Recalcul d’essais désignés par identifiant et comparaison des lignes aux journaux | Un témoin dans `test:p1` |
 | `npm run verify:observer` et `npm run verify:movement` | Construction et relecture des [journaux V1 et V2](evidence/mouvement/README.md), sans nouvelle simulation | Non |
 | `npm run test:movement` et `npm run test:adaptive` | Tests de l’observateur, de la référence et des virages, avec de nouvelles intégrations | Non |
 | `npm test` et [suites de l’atelier](#atelier-interactif) | Parcours dans le navigateur, dont le démarrage guidé et le retour au témoin pour `npm test` | Non |

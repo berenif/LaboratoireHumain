@@ -99,6 +99,8 @@ td code{white-space:normal}
 .info{background:#e2edfa;color:#234f74}
 .hint{font-size:.93rem;background:#fff3e5;padding:13px 15px;border-left:3px solid #d28136;margin-top:17px}
 code,.mono{font-size:.85em;font-family:ui-monospace,monospace;overflow-wrap:anywhere;white-space:normal}
+.replay{margin-top:12px}
+.replay code{font-size:.95em;user-select:all;cursor:text}
 .metric{font-size:.92rem;margin:14px 0;gap:10px}
 .metric>span{width:5.7em;font-weight:600}
 .metric>div{flex:1;background:#edf2f2;height:19px;border-radius:3px;overflow:hidden}
