@@ -32,7 +32,8 @@ const centeredLoads=matchMedia('(min-height:551px)');
 const checkpoint=['127.0.0.1','localhost','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('continue')==='checkpoint';
 let physics,modelXML,recovery,getup,trial,pull,game=null,failed=false,busy=false,paused=true,finished=false;
 let rec=new Recorder(),previous=null,compare=false,replay=null,playing=false,mode='omni';
-const liveBalance={assets:null,loading:false,error:null,adaptiveRecovery:adaptiveRecoveryDefault,guided:false};
+const guidance=$('human-coordination');
+const liveBalance={assets:null,loading:false,error:null,adaptiveRecovery:adaptiveRecoveryDefault,guided:guidance.defaultChecked};
 const balanceController=()=>liveBalance.guided?GuidedBalance:Balance;
 let tape=null,bank=null,bankReady;
 let last=0,acc=0,speed=1,dirty=true,action='push',pendingFrame=false,auditStarted=false,auditContinued=false;
@@ -477,8 +478,7 @@ const holdPush=$('hold-push');
 const assist=$('pad-assist');
 assist.onchange=invalidate;
 const adaptive=$('adaptive-recovery');
-const guidance=$('human-coordination');
-guidance.checked=false;
+guidance.checked=liveBalance.guided;
 guidance.onchange=()=>{
  liveBalance.guided=guidance.checked;
  // Ne remplacer le propriétaire de Physics.control qu'entre deux efforts.
