@@ -122,6 +122,12 @@ function checkSupplement(rows,bank,report){
 
 export async function references(dir=directory){
   const report=read(dir+'/references.json');
+  const independentRuntime=read(directory+'/references-node22.json');
+  const products=({node,zlib,...files})=>{
+    assert(node&&zlib);
+    return files;
+  };
+  assert.deepEqual(products(report),products(independentRuntime),'Conversion divergente entre versions de Node');
   checkSources(report.sources);
   const primary=JSON.parse(checked(evidence+'/cmu-manifest.json',report.manifestSHA256));
   const audit=JSON.parse(checked(dir+'/run-candidates.json',report.extension.auditSHA256));

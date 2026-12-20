@@ -26,6 +26,10 @@ jobs:
       - run: npm run test:portable
       - name: Vérifier la coordination et les virages directs à 31 et 35 N
         run: npm run test:coordination
+      - name: Vérifier les conversions BVH et les observateurs P1
+        run: npm run test:p1
+      - name: Recalculer les critères et les tableaux P1 depuis les journaux
+        run: npm run verify:p1
       - run: npm run test:r29
       - name: Vérifier les poses et les réactions du paquet construit
         run: node --test tests/studio-recorder.test.mjs tests/challenge.test.mjs

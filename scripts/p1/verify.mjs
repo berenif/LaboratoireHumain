@@ -1,0 +1,126 @@
+// Le mode par défaut ne modifie aucun fichier. --out produit une nouvelle
+// lecture. Les journaux du simulateur et les BVH ont chacun leur racine.
+import assert from 'node:assert/strict';
+import {parseArgs} from 'node:util';
+import {fileURLToPath} from 'node:url';
+import {join} from 'node:path';
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {readReport} from '../movement-report.mjs';
+import {plan,directory,read,sha} from './plan.mjs';
+import {load,unique} from './read.mjs';
+import {inventoryReport} from './inventory-report.mjs';
+import {references} from './references.mjs';
+import {similarity} from './compare.mjs';
+import {testResults,fixedResults,padResults,recoveryResults,criteria} from './criteria.mjs';
+import {terrainResults} from './terrain-report.mjs';
+import {symmetryResults} from './symmetry-report.mjs';
+import {secondResults} from './second-report.mjs';
+import {restartResults} from './restart-report.mjs';
+
+const names=['fixed','pad','getUp','similarity','terrain','symmetry','second','restart'];
+const published=['plan.json','scope.json','archives.json','references-node22.json','second-supplement.json','restart-supplement.json'];
+const human=['references.json','run-candidates.json','cmu-development.json.gz','cmu-extension.json.gz'];
+
+function cell(value){
+  if(value==null)return '';
+  assert(['string','number','boolean'].includes(typeof value));
+  if(typeof value==='number')assert(Number.isFinite(value));
+  const s=String(value);
+  return /[",\r\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;
+}
+export function csv(rows){
+  assert(rows.length>0);
+  const keys=unique(rows.flatMap(r=>Object.keys(r)));
+  return keys.join(',')+'\n'+rows.map(r=>keys.map(k=>cell(r[k])).join(',')+'\n').join('');
+}
+
+function measurements(trials){
+  const result=[];
+  for(const t of trials){
+    const {id,body,speedMS,forceN,disabledIdentical}=t;
+    for(const gait of t.stats){
+      const row={id,body,speedMS,forceN,disabledIdentical,...gait};
+      for(const [i,mode] of t.verdicts.entries()){
+        const {controller,trajectory,phases,contacts,saturation,...values}=mode;
+        for(const [k,v] of Object.entries(values))row[k+(i?'B':'A')]=v;
+      }
+      result.push(row);
+    }
+  }
+  return result;
+}
+
+function physics(rows){
+  return rows.map(({id,result:[a,b,d]})=>({
+    id,passA:a.ok??(a.walk&&a.stop),passB:b.ok??(b.walk&&b.stop),fallsA:a.falls,fallsB:b.falls,
+    stopA:a.stop,stopB:b.stop,guidedTicks:b.active,ticksA:a.ticks,ticksB:b.ticks,
+    sameAB:a.trajectory===b.trajectory,disabledIdentical:a.trajectory===d.trajectory,
+    trajectoryA:a.trajectory,trajectoryB:b.trajectory,trajectoryOff:d.trajectory
+  }));
+}
+
+export async function collect(logs=directory,cmu=directory){
+  const banks=await references(cmu);
+  const comparison=similarity(await load('similarity',logs),banks);
+  const tests=await testResults(logs);
+  const prior=readReport('docs/evidence/mouvement/marches').rows;
+  const fixed=await load('fixed',logs),pad=await load('pad',logs),getUp=await load('getUp',logs);
+  const terrain=terrainResults(await load('terrain',logs));
+  const symmetry=await symmetryResults(await load('symmetry',logs),prior);
+  const second=secondResults(await load('second',logs));
+  const restart=restartResults(await load('restart',logs));
+  const data={tests,fixed:fixedResults(fixed,prior),turns:padResults(pad),recovery:recoveryResults(getUp),
+    similarity:comparison.overview};
+  const results={id:plan.id,criteria:criteria(data),references:banks.stats,...data,terrain:terrain.overview,
+    symmetry:symmetry.overview,second:second.overview,restart:restart.overview,archives:inventoryReport()};
+  const files={
+    'results.json':JSON.stringify(results,null,2)+'\n',
+    'terrain.csv':csv(terrain.table),'symmetry.csv':csv(symmetry.table),
+    'second.csv':csv(second.table),'restart.csv':csv(restart.table),
+    'pairs.csv':csv(comparison.links),'example.csv':csv(comparison.events),
+    'commands.csv':csv(measurements(comparison.overview.trials)),
+    'physics.csv':csv(physics([...fixed,...pad,...getUp]))
+  };
+  const input=(folder,name)=>[name,sha(readFileSync(join(folder,name)))];
+  const hashes=Object.fromEntries([
+    ...published.map(f=>input(directory,f)),...human.map(f=>input(cmu,f)),
+    input(logs,'qualification.json'),...names.flatMap(n=>[input(logs,n+'.json'),input(logs,n+'.jsonl.gz')]),
+    ...Object.entries(files).map(([name,value])=>[name,sha(value)])
+  ]);
+  files['hashes.json']=JSON.stringify(hashes,null,2)+'\n';
+  return {results,files};
+}
+
+export function printVerdicts(r){
+  const lines=group=>Object.entries(group).map(([k,v])=>k+' '+(v.pass==null?'?':v.pass?'OK':'ÉCHEC')).join(' · ');
+  for(const [category,rules] of Object.entries({primary:r.criteria.checks,steering:r.criteria.supplemental,assisted:r.criteria.aid})){
+    console.log(category,lines(rules));
+  }
+  for(const [k,g] of Object.entries(r.similarity.primary)){
+    console.log(k,g.decision,lines(g.coverage),lines(g.metrics));
+  }
+  console.log('Promotion du profil',r.criteria.promote?'oui':'non');
+  console.log('Terrains',r.terrain.total.n,'+ témoins',r.terrain.controls.length,'· symétrie',r.symmetry.n,
+    '· second pas',r.second.inputs,'· reprise',r.restart.inputs);
+  console.log('Archives vérifiées',r.archives.recoverable,'· pièces de traction indisponibles',
+    r.archives.pull.filter(p=>!p.available).length);
+}
+
+if(process.argv[1]===fileURLToPath(import.meta.url)){
+  const {values:{out,logs,cmu}}=parseArgs({options:{
+    out:{type:'string'},logs:{type:'string',default:directory},cmu:{type:'string',default:directory}
+  }});
+  const {results,files}=await collect(logs,cmu);
+  if(out){
+    mkdirSync(out);
+    for(const [name,value] of Object.entries(files))writeFileSync(join(out,name),value,{flag:'wx'});
+    console.log('Nouvelle lecture',out);
+  }else{
+    for(const [name,value] of Object.entries(files)){
+      assert.equal(sha(readFileSync(join(directory,name))),sha(value),'Résultat publié différent · '+name);
+    }
+    assert.deepEqual(read(directory+'/hashes.json'),JSON.parse(files['hashes.json']));
+    console.log('P1 · journaux, sources, résultats et tableaux vérifiés');
+  }
+  printVerdicts(results);
+}
