@@ -77,10 +77,14 @@ Après `npm ci`, contrôler les documents, construire le paquet et tester les co
 npm run docs:check
 npm run test:portable
 npm run test:coordination
+npm run test:p1
+npm run verify:p1
 npm run verify:movement
 ```
 
 Le contrôle portable construit le paquet et teste le terrain, l’équilibre et les témoins physiques R29/R30. `test:coordination` vérifie ensuite le guidage et le retour au témoin. Avec Chromium installé, `npm run test:coordination-ui` rejoue la [comparaison A/B](docs/reproduction.md#vérifier-la-coordination) et contrôle l’export puis la réimportation. Ces deux vérifications de coordination précèdent la publication sur GitHub Pages.
+
+**[Validation P1](docs/evidence/p1/README.md).** La marche satisfait les huit critères de comparaison aux captures CMU. La course manque encore de sujets comparables. `verify:p1` recalcule ce bilan, les mesures sur relief, les appuis et les reprises après chute. Pour explorer les essais et télécharger les tableaux sans connexion, lancer `npm run reports:p1` puis ouvrir `outputs/p1.html`.
 
 `verify:movement` relit les journaux V1/V2. Pour les autres essais Chromium, les campagnes complètes et les archives externes, suivre le [guide de reproduction](docs/reproduction.md).
 

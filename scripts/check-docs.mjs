@@ -39,7 +39,7 @@ const archive = json('docs/evidence/archives.json');
 const active = new Set(['README.md','TODO.md','ASSET_CREDITS.md','docs/README.md','docs/status.md',
   'docs/reproduction.md','docs/evidence/README.md','web/mujoco/README.md','web/mujoco/local-getup/README.md',
   'docs/mujoco/architecture.md','docs/mujoco/mesures.md','docs/mujoco/roadmap.md',
-  ...docs.filter(f=>f.startsWith('docs/mujoco/'))]);
+  ...docs.filter(f=>f.startsWith('docs/mujoco/')||f.startsWith('docs/evidence/p1/'))]);
 const errors = [];
 const check = (condition, msg) => {if (!condition) errors.push(msg)};
 for (const f of active) check(tracked.has(f), 'Guide absent '+f);

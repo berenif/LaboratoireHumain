@@ -2,6 +2,10 @@
 
 [État du projet](../status.md) · [Reproduction](../reproduction.md) · [Archives disponibles](#ce-qui-reste-accessible)
 
+## Validation étendue
+
+Le [bilan P1](p1/README.md) réunit les [références CMU](p1/cmu.md), la [couverture par allure](p1/similarite.md), les [parcours sur terrain](p1/terrain.md), les [180 couples en miroir](p1/symetrie.md), le [second pas](p1/second.md), les [sollicitations après GetUp](p1/restart.md) et l’[inventaire des archives](p1/archives.md). Les [commandes de reproduction](p1/reproduction.md) séparent l’examen des pièces publiées du recalcul complet.
+
 ## Coordination humaine
 
 Le dossier [`coordination/`](coordination/) documente le profil CMU et la comparaison A/B introduits à [`d691345`](https://github.com/berenif/LaboratoireHumain/commit/d691345589159354018e42bb7adb8a75315b7878). [`31ea198`](https://github.com/berenif/LaboratoireHumain/commit/31ea198b69312db7a9661d52d0de8e89d6c337e5) active la coordination dans l’interface. Les dossiers `coordination-…-2026-10-…` concernent les expériences antérieures.
@@ -16,7 +20,7 @@ Le dossier [`coordination/`](coordination/) documente le profil CMU et la compar
 
 **Pourquoi 15 sujets en validation ?** Le protocole en réserve 16. Les six enregistrements du sujet 105 reproduisent ceux du sujet 91. Le manifeste les classe parmi les doublons. Après dédoublonnage, les groupes de développement et de validation ne partagent aucun identifiant de sujet, aucune empreinte de mouvement ni aucune empreinte de squelette.
 
-**Limite de la relecture.** Le [code du disque](../../web/mujoco/command-replay.js) indique que les 280 gestes assistés et 96 virages réservés ont motivé le maintien du guidage avec aide. Le clone ne contient ni le journal complet de cette qualification CMU ni la chaîne de génération allant des BVH au profil et aux cycles. Les journaux V1/V2 ci-dessous portent sur `Balance`. Le [contrôle local](../reproduction.md#vérifier-la-coordination) vérifie la banque livrée et permet de refaire une paire.
+**Nouvelles exécutions.** La [conversion depuis les BVH](p1/cmu.md) reproduit les banques et le profil. Le [bilan de qualification](p1/qualification.md) distingue les journaux nouvellement calculés des témoins antérieurs V1/V2 sous `Balance`. Le lecteur vérifie les critères de similarité et du disque qu’autorisent les entrées disponibles. Six comparaisons historiques restent indisponibles. Le [contrôle de l’atelier](../reproduction.md#vérifier-la-coordination) permet de refaire une paire.
 
 ## Mouvement et rattrapage adaptatif
 
@@ -156,6 +160,8 @@ Le décompte des exécutions complètes donne 1 854 304 intégrations avec prép
 Les traces détaillées compressées et les bandes de force restent hors du dépôt. Les lecteurs [A et B](../../scripts/r30-review.mjs) et [C](../../scripts/r30-review-forces.mjs) recalculent les épisodes, les charges, les impulsions, les pressions disponibles et le calme à partir des CSV. Ils conservent les contrôles d’intégration et les bornes articulaires des JSON d’origine. Les empreintes de trajectoire portent aussi sur la préparation. Les [tests physiques R30](../../tests/r30-physics.test.mjs) reproduisent directement les trajectoires des deux mains à 33 cm et les quatre témoins de maintien associés.
 
 ## Ce qui reste accessible
+
+L’[audit P1 des objets Git](p1/archives.md) vérifie et permet de restaurer 30 chemins correspondant à 21 contenus distincts. Les trois pièces originales de traction d’octobre restent indisponibles. Les nouvelles simulations ne les remplacent pas.
 
 Les [entrées GetUp et SLOW](../../web/mujoco/local-getup/README.md) sont suivies par Git. Les poids, l’entrée et la référence mesurée sont contrôlés par [le vérificateur de paquet](../../scripts/verify-mujoco-package.mjs). Les [archives des essais d’octobre](https://github.com/berenif/LaboratoireHumain/tree/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/evidence) conservent les traces, vidéos et points de reprise qui étaient suivis par Git. Les [données de test](../fixtures/), les profils et les registres utilisés par les scripts restent disponibles dans le clone. Le [bilan des archives de traction](../experiments/reprise-archives.md) détaille les trois originaux d’octobre manquants et le [manifeste du 17 octobre](publication-2026-10-17.md) les exclusions antérieures.
 

@@ -11,12 +11,14 @@ npm ci
 npm run docs:check
 npm run test:portable
 npm run test:coordination
+npm run test:p1
+npm run verify:p1
 npm run test:r29
 ```
 
 Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il rejoue les deux mains de R29 et R30 à 33 cm et leurs témoins de maintien. Il omet explicitement l’audit d’octobre exigeant des archives.
 
-Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 sous Ubuntu. Il exécute les commandes ci-dessus puis `node --test tests/studio-recorder.test.mjs tests/challenge.test.mjs`. Il installe ensuite Chromium et lance `npm run test:coordination-ui`. Les suites de coordination utilisent le même `web/dist` que le contrôle portable. Une demande de fusion exécute les tests. Sur `main`, après réussite et hors demande de fusion, ce paquet est publié via GitHub Pages. Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
+Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 sous Ubuntu. Il exécute les commandes ci-dessus puis `node --test tests/studio-recorder.test.mjs tests/challenge.test.mjs`. Il installe ensuite Chromium et lance `npm run test:coordination-ui` et `npm run test:p1-report`. Les suites utilisent les modules construits dans `web/dist`. Une demande de fusion exécute les tests. Sur `main`, après réussite et hors demande de fusion, seul ce paquet est publié via GitHub Pages. Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
 
 | Vérification locale | Ce qu’elle couvre | Dans le workflow MuJoCo |
 |---|---|---|
@@ -24,9 +26,15 @@ Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 
 | `npm run test:terrain` et `npm run test:balance` | Contacts, parcours sur relief, marche, disque, traction et relevage. Construire avant `test:balance` seul. | Oui, via `test:portable` |
 | [`npm run test:coordination`](#vérifier-la-coordination) | Profil, tâches motrices, retour au témoin, import et réintégration de commandes A/B | Oui |
 | [`npm run test:coordination-ui`](../scripts/verify-coordination-ui.mjs) | Démarrage guidé, changement de contrôleur, courbes, couverture et relecture d’une paire dans Chromium | Oui |
+| [`npm run test:p1` et `npm run verify:p1`](evidence/p1/reproduction.md) | Conversion sur deux BVH, observateurs, critères et relecture des 4 011 lignes des neuf journaux P1 | Oui |
+| [`npm run test:p1-report`](../scripts/p1/test-report.mjs) | Rapport hors ligne, navigation clavier et neuf téléchargements CSV | Oui |
 | `npm run verify:observer` et `npm run verify:movement` | Construction et relecture des [journaux V1 et V2](evidence/mouvement/README.md), sans nouvelle simulation | Non |
 | `npm run test:movement` et `npm run test:adaptive` | Tests de l’observateur, de la référence et des virages, avec de nouvelles intégrations | Non |
 | `npm test` et [suites de l’atelier](#atelier-interactif) | Parcours dans le navigateur, dont le démarrage guidé et le retour au témoin pour `npm test` | Non |
+
+### Refaire la validation P1
+
+Le [guide de reproduction P1](evidence/p1/reproduction.md) sépare la relecture locale, la conversion des 286 enregistrements CMU, les simulations et l’audit de l’historique Git. Pour parcourir les résultats avec les données incluses dans le dépôt, lancer `npm run reports:p1` et ouvrir `outputs/p1.html`. Les résultats restent distincts des originaux historiques.
 
 ### Vérifier la coordination
 

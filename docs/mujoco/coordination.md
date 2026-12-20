@@ -63,4 +63,6 @@ En direct, le bilan utilise les foulées de la seule prise. En A/B, il faut des 
 
 Sur cette traction, l’écart angulaire de marche et le pic de glissement baissent. Les asymétries, la saturation et les contacts entre segments augmentent. Les compteurs portent sur des intervalles de 1,25 ms. Un contact continu peut en occuper plusieurs.
 
-Cette paire illustre la lecture du bilan. Le [protocole complet](../evidence/coordination/protocol.json) prévoit aussi des poussées, des transitions, des virages et des relevages, ainsi que des seuils distincts pour les deux allures. L’activation dans l’interface ne suffit pas à conclure que ces conditions sont réunies.
+La [chronologie de l’exemple](../evidence/p1/similarite.md#quand-les-contacts-et-les-saturations-apparaissent) retrouve les 1 950 intervalles de contact. La main droite touche sa cuisse pendant 1 916 intervalles et le bassin pendant 34. Une saturation coïncide avec 1 480 de ces intervalles. Les contacts augmentent aussi sur les 27 autres tractions, des deux mains et du torse. Les asymétries varient selon le geste.
+
+Sur les [30 commandes du protocole](../evidence/p1/similarite.md), 11 sujets de marche fournissent 69 cycles humains distincts pour 340 foulées appariées. L’erreur angulaire passe de 17,63° à 14,29° et les huit critères de marche sont atteints. En course, même en incluant les candidats supplémentaires, seuls deux sujets sont compatibles. Le [bilan de qualification](../evidence/p1/qualification.md) maintient donc le statut expérimental du profil.
