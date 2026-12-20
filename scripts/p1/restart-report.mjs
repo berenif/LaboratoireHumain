@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import {fingerprint} from '../movement-report.mjs';
 import {starts,extra} from './restart.mjs';
-import {plan} from './plan.mjs';
+import {plan,directory,read,sha} from './plan.mjs';
+import {versions,initial,command} from './history94.mjs';
 import {force} from './world.mjs';
 import {checkSteps} from './steps-report.mjs';
-import {hashPattern,integer,groups,count,sum,distribution} from './read.mjs';
+import {hashPattern,integer,groups,count,sum,distribution,checkSources,flag} from './read.mjs';
+import {readFileSync} from 'node:fs';
 
 const {restart:spec,hz}=plan;
 
@@ -105,4 +107,51 @@ export function restartResults(rows){
     at94:groups(table.filter(t=>t.fallDeg===94),r=>r.condition,totals),
     byCondition:groups(table,r=>r.condition,totals),hz};
   return {overview,table};
+}
+
+// Le clone de CI n’a pas à importer les modules historiques. Confronter les
+// reçus à la série principale et aux octets du paquet actuel.
+export function historyResults(rows,file=directory+'/history94.json'){
+  const record=read(file);
+  assert.deepEqual(record.command,command);
+  assert.deepEqual(record.rows.map(t=>t.revision),versions);
+  assert.equal(fingerprint(record.rows.slice(4)),initial);
+  checkSources(record.sources);
+  const last=record.rows.at(-1);
+  checkSources(last.modules);
+  for(const [key,digest] of Object.entries(last.modules)){
+    if(key.startsWith('web/'))assert.equal(sha(readFileSync(key.replace('web/mujoco/','web/dist/'))),digest);
+  }
+  for(const t of record.rows){
+    for(const digest of [t.trajectory,t.result,...Object.values(t.modules)])assert.match(digest,hashPattern);
+    for(const name of ['scripts/check-balance.mjs','web/mujoco/balance.js','web/mujoco/balance-getup.js']){
+      assert(Object.hasOwn(t.modules,name));
+    }
+    integer(t.falls,1);
+    integer(t.rises,0,t.falls);
+    assert.equal(t.rises,count(t.events,a=>a.outcome==='handoff'));
+    flag(t.steady);
+    let at=0;
+    for(const a of t.events){
+      integer(a.start,at);
+      integer(a.end,a.start+1,Math.round(t.elapsed*hz));
+      integer(a.frame);
+      flag(a.mirror);
+      assert(['handoff','aborted'].includes(a.outcome));
+      at=a.end;
+    }
+  }
+  const cases=rows.filter(t=>t.fall===command.degrees);
+  assert.equal(cases.length,spec.angles.length);
+  for(const t of cases){
+    const quiet=t.result.trials.find(v=>v.condition==='quiet');
+    assert.equal(quiet.at.prefix,last.trajectory);
+    assert.equal(quiet.at.tick,Math.round(last.elapsed*hz));
+    assert.deepEqual(quiet.attempts.slice(0,quiet.at.attempts),last.events);
+    assert.equal(quiet.at.falls,last.falls);
+    assert.equal(quiet.at.rises,last.rises);
+  }
+  return record.rows.map(({revision,events,falls,rises,steady,elapsed,trajectory})=>
+    ({revision,falls,attempts:events.length,aborted:count(events,a=>a.outcome==='aborted'),rises,
+      steady,elapsed,sameTrajectory:trajectory===last.trajectory}));
 }

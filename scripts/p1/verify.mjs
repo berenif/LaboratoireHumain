@@ -16,10 +16,10 @@ import {terrainResults} from './terrain-report.mjs';
 import {symmetryResults} from './symmetry-report.mjs';
 import {secondResults} from './second-report.mjs';
 import {flightResults} from './flight-report.mjs';
-import {restartResults} from './restart-report.mjs';
+import {restartResults,historyResults} from './restart-report.mjs';
 
 const names=['fixed','pad','getUp','similarity','terrain','symmetry','second','flights','restart'];
-const published=['plan.json','scope.json','archives.json','references-node22.json','second-supplement.json','restart-supplement.json'];
+const published=['plan.json','scope.json','archives.json','history94.json','references-node22.json','second-supplement.json','restart-supplement.json'];
 const human=['references.json','run-candidates.json','cmu-development.json.gz','cmu-extension.json.gz'];
 
 function cell(value){
@@ -75,7 +75,8 @@ export async function collect(logs=directory,cmu=directory){
   const symmetry=await symmetryResults(await load('symmetry',logs),prior);
   const secondRows=await load('second',logs),second=secondResults(secondRows);
   const flights=await flightResults(secondRows,logs);
-  const restart=restartResults(await load('restart',logs));
+  const recoveryRows=await load('restart',logs),restart=restartResults(recoveryRows);
+  restart.overview.history94=historyResults(recoveryRows);
   const data={tests,fixed:fixedResults(fixed,prior),turns:padResults(pad),recovery:recoveryResults(getUp),
     similarity:comparison.overview};
   const results={id:plan.id,criteria:criteria(data),references:banks.stats,...data,terrain:terrain.overview,

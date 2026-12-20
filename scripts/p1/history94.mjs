@@ -7,9 +7,14 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {plan,sha} from './plan.mjs';
+import {fingerprint} from '../movement-report.mjs';
 import {trace} from './measure.mjs';
 
 export const versions=[
+  'b9745a255073a5271bf64796bbe18d51a4661681',
+  '2942724dac261a9c1c7d7ed5c750665f9780ff42',
+  '1fb3f71cf036b05a1762f4e44cfaa78cfd54844a',
+  'e08a206b63f75dcbb77cae4efa4c19b9df0e1811',
   '78f37a6cd94649b8ad7daec32ed71c85a1b801c3',
   '0d5bc30b4158cd51bde4418f73afa92db874ea07',
   'a2228fff92d629ef72b66308985fe1f9ccfae082',
@@ -20,6 +25,7 @@ export const versions=[
   'e8ce5f6a98fced269247fb87c0c8957579a3023d',
   plan.source
 ];
+export const initial='2400443ca2b30cd92050462c1cb2e32c4f8f302472213a67b83ba902b6cb4df2';
 export const command={degrees:94,newtons:120,seconds:.4};
 const shared=['package-lock.json','web/dist/vendor/mujoco.js','web/dist/vendor/mujoco.wasm','web/dist/humanoid.xml',
   'web/dist/getup-assets/student.bin','web/dist/getup-assets/reference.json','web/dist/getup-assets/getup-v1.json',
@@ -92,5 +98,6 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   const sources=Object.fromEntries(shared.map(f=>[f,sha(readFileSync(f))]));
   const rows=[];
   for(const version of versions)rows.push(await replay(dir,version));
+  assert.equal(fingerprint(rows.slice(4)),initial);
   write(join(dir,'history94.json'),JSON.stringify({command,node:process.version,sources,rows},null,2)+'\n');
 }

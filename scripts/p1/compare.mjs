@@ -104,6 +104,13 @@ function inspect(row){
     assert.equal(r.behaviour.firstFallS==null,r.behaviour.falls===0);
     for(const v of Object.values(r.stop.checks))flag(v);
     assert.equal(r.stop.passed,Object.values(r.stop.checks).every(Boolean));
+    for(const [key,v,threshold] of [['drift',r.stop.driftM,.05],['postDrift',r.stop.postDriftM,.05],
+      ['excursion',r.behaviour.excursionM,.35]]){
+      magnitude(v);
+      assert.equal(r.stop.checks[key],v<=threshold);
+    }
+    magnitude(r.behaviour.calmS);
+    assert.equal(r.stop.checks.calm,r.behaviour.calmS>=1);
     for(const k of fields)if(value(r,k)!=null)magnitude(value(r,k));
     checkCycles(i===2&&!r.cycles?result[0].cycles:r.cycles,r,tape);
     spans.push(timeline(r,tape));
@@ -185,7 +192,10 @@ function summary(rows){
 function trialData(row,bank,spans){
   const {id,body,speedMS,forceN,result:[a,b,d]}=row;
   const verdicts=[a,b].map((r,i)=>({controller:names[i],trajectory:r.trajectory,activeTicks:r.coordination.activeTicks,
-    falls:r.behaviour.falls,stop:r.stop.passed,...trialMeans([r]),...spans[i]}));
+    falls:r.behaviour.falls,stop:r.stop.passed,excursionM:r.behaviour.excursionM,calmS:r.behaviour.calmS,
+    driftM:r.stop.driftM,postDriftM:r.stop.postDriftM,
+    rejected:Object.entries(r.stop.checks).filter(([,v])=>!v).map(([k])=>k).join('+'),
+    ...trialMeans([r]),...spans[i]}));
   const stats=['walk','run'].map(gait=>{
     const {first,second}=compare(bank,[row],gait);
     return {gait,n:first.pairedCycles,subjects:first.subjects,humanCycles:first.humanCycles,sufficient:first.sufficient,
