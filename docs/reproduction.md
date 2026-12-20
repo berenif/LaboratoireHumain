@@ -8,34 +8,47 @@ Utiliser Node ≥ 22.13 et npm avec accès au registre ou un cache conforme au f
 
 ```sh
 npm ci
-npm run test:portable
 npm run docs:check
+npm run test:portable
+npm run test:coordination
 npm run test:r29
 ```
 
 Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il rejoue les deux mains de R29 et R30 à 33 cm et leurs témoins de maintien. Il omet explicitement l’audit d’octobre exigeant des archives.
 
-Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 sous Ubuntu. Il exécute les quatre commandes ci-dessus puis `node --test tests/studio-recorder.test.mjs tests/challenge.test.mjs`. Sur `main`, après réussite et hors demande de fusion, il prévoit la publication de `web/dist` via GitHub Pages. Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
+Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 sous Ubuntu. Il exécute les commandes ci-dessus puis `node --test tests/studio-recorder.test.mjs tests/challenge.test.mjs`. Il installe ensuite Chromium et lance `npm run test:coordination-ui`. Les suites de coordination utilisent le même `web/dist` que le contrôle portable. Une demande de fusion exécute les tests. Sur `main`, après réussite et hors demande de fusion, ce paquet est publié via GitHub Pages. Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
 
 | Vérification locale | Ce qu’elle couvre | Dans le workflow MuJoCo |
 |---|---|---|
 | `npm run docs:check` | Liens internes, ancres, commandes et registres R26 à R30. Sans dossiers externes, les originaux absents restent hors contrôle. | Oui |
 | `npm run test:terrain` et `npm run test:balance` | Contacts, parcours sur relief, marche, disque, traction et relevage. Construire avant `test:balance` seul. | Oui, via `test:portable` |
-| [Tests de coordination](#vérifier-la-coordination) | Profil, tâches motrices, retour au témoin, import et réintégration de commandes A/B | Non |
+| [`npm run test:coordination`](#vérifier-la-coordination) | Profil, tâches motrices, retour au témoin, import et réintégration de commandes A/B | Oui |
+| [`npm run test:coordination-ui`](../scripts/verify-coordination-ui.mjs) | Démarrage guidé, changement de contrôleur, courbes, couverture et relecture d’une paire dans Chromium | Oui |
 | `npm run verify:observer` et `npm run verify:movement` | Construction et relecture des [journaux V1 et V2](evidence/mouvement/README.md), sans nouvelle simulation | Non |
 | `npm run test:movement` et `npm run test:adaptive` | Tests de l’observateur, de la référence et des virages, avec de nouvelles intégrations | Non |
 | `npm test` et [suites de l’atelier](#atelier-interactif) | Parcours dans le navigateur, dont le démarrage guidé et le retour au témoin pour `npm test` | Non |
 
 ### Vérifier la coordination
 
-Depuis la racine, après `npm ci`, construire les modules réellement utilisés par le navigateur. Les deux fichiers de tests sont à lancer explicitement.
+Depuis la racine, après `npm ci`, construire les modules réellement utilisés par le navigateur. On peut omettre `npm run build` si `test:portable` vient de construire le paquet.
 
 ```sh
 npm run build
-node --test tests/coordination-controller.test.mjs tests/coordination-replay.test.mjs
+npm run test:coordination
 ```
 
-Le premier fichier vérifie notamment la compatibilité des axes, le bras tenu et le retour à la commande initiale lorsqu’une résolution échoue. Le second contrôle le [journal des commandes](mujoco/enregistrement.md#conserver-une-paire-ab) et les trajectoires des virages directs à 31 et 35 N. Les deux cas doivent garder `activeTicks = 0` et le même mouvement dans A et B.
+Les [tests du contrôleur](../tests/coordination-controller.test.mjs) vérifient notamment la compatibilité des axes, le bras tenu et le retour à la commande initiale lorsqu’une résolution échoue. Les [tests de relecture](../tests/coordination-replay.test.mjs) contrôlent le [journal des commandes](mujoco/enregistrement.md#conserver-une-paire-ab) et les trajectoires des virages directs à 31 et 35 N. Dans chaque cas, les deux trajectoires doivent retrouver l’empreinte du témoin et garder `activeTicks = 0`. B indique `direct-pad`.
+
+Pour contrôler aussi l’interface, installer le navigateur de Playwright une fois, puis lancer le parcours. Sur un poste déjà équipé de Chromium, on peut définir [`CHROMIUM_PATH`](#navigateur) et omettre l’installation.
+
+```sh
+npx playwright install --only-shell chromium
+npm run test:coordination-ui
+```
+
+Le [test Chromium](../scripts/verify-coordination-ui.mjs) sert `web/dist` sous `/LaboratoireHumain/` sur un port local libre. Il vérifie le changement de contrôleur après deux secondes de réception, les trois courbes de foulée et le message **Insuffisant** en course. Il télécharge la paire, recharge la page, importe le fichier et relance les deux simulations. Les commandes et les bilans doivent rester identiques, sauf le temps de calcul `stepMs`.
+
+Après publication, pour tester le site avec ce même parcours depuis Bash, utiliser `SITE=https://berenif.github.io/LaboratoireHumain/ npm run test:coordination-ui`. Le navigateur lit la paire localement.
 
 Pour [refaire l’exemple de traction](mujoco/coordination.md#exemple-mesuré-le-20-décembre-2026), exécuter ce bloc dans Bash après la construction. Il vérifie l’empreinte de la banque compressée contre son résumé, appelle le lecteur de l’atelier, puis simule les deux mondes. La sortie JSON contient les mêmes rubriques que **Exporter la paire**. Le temps par intervalle dépend du poste.
 
@@ -283,7 +296,7 @@ npm run test:recovery
 node scripts/r28-browser.mjs ../navigateur-neuf r28 --with-trial
 ```
 
-`npm test` reconstruit puis vérifie les interactions du MVP sous Chromium. Il contrôle aussi le démarrage avec `GuidedBalance`, le passage à `Balance`, puis la réactivation du même profil sans changement de pose. Pour vérifier le dialogue complet, suivre le [parcours A/B](mujoco/coordination.md#faire-une-comparaison). `npm run test:recovery` utilise le paquet déjà construit pour R26. Le troisième test explore les glissers R28 et le bouton R26. Ces tests intègrent de la physique. Une réussite ne qualifie ni tous les profils de traction ni le cycle complet GetUp. Pour une nouvelle série du premier test, choisir un dossier neuf via `MUJOCO_PROOFS`.
+`npm test` reconstruit puis vérifie les interactions du MVP sous Chromium. Il contrôle aussi le démarrage avec `GuidedBalance`, le passage à `Balance`, puis la réactivation du même profil sans changement de pose. Pour vérifier le dialogue complet, lancer [`npm run test:coordination-ui`](#vérifier-la-coordination) ou suivre le [parcours A/B](mujoco/coordination.md#faire-une-comparaison). `npm run test:recovery` utilise le paquet déjà construit pour R26. Le troisième test explore les glissers R28 et le bouton R26. Ces tests intègrent de la physique. Une réussite ne qualifie ni tous les profils de traction ni le cycle complet GetUp. Pour une nouvelle série du premier test, choisir un dossier neuf via `MUJOCO_PROOFS`.
 
 ### Atelier interactif
 

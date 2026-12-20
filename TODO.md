@@ -2,14 +2,14 @@
 
 [État au 20 décembre 2026](docs/status.md) · [Feuille de route](docs/mujoco/roadmap.md) · [Reproduction](docs/reproduction.md) · [Registre des preuves](docs/evidence/README.md)
 
-**Commencer par les contrôles du mode livré par défaut.** Les tests de coordination existent, mais le workflow MuJoCo ne les lance pas. Les priorités suivantes sont proposées à partir des résultats de [`31ea198`](https://github.com/berenif/LaboratoireHumain/commit/31ea198b69312db7a9661d52d0de8e89d6c337e5).
+**Prochaine priorité · rendre la qualification CMU reproductible.** Les tests automatiques couvrent le contrôleur livré par défaut et le parcours A/B. Il reste à publier les résultats détaillés du protocole complet. Les priorités suivantes s’appuient sur les résultats de [`31ea198`](https://github.com/berenif/LaboratoireHumain/commit/31ea198b69312db7a9661d52d0de8e89d6c337e5).
 
 Pour les nouvelles expériences, fixer les entrées, les témoins, le budget et les critères avant réglage. Garder les cas connus comme tests de régression et réserver de nouvelles entrées pour la validation. Cocher une tâche en reliant son résultat, y compris si l’hypothèse est rejetée.
 
 ## P0 · Vérifier la version distribuée
 
-- [ ] **Intégrer les tests de coordination au [workflow MuJoCo](.github/workflows/rust-rework.yml).** Après construction, lancer [les deux suites Node](docs/reproduction.md#vérifier-la-coordination). Vérifier sur une demande de fusion que les deux virages directs à 31 et 35 N gardent les trajectoires du témoin et zéro intervalle guidé.
-- [ ] **Automatiser le [parcours A/B dans Chromium](docs/mujoco/coordination.md#faire-une-comparaison).** Contrôler le démarrage guidé, la désactivation sans changement de pose, l’exemple, les courbes et le message de couverture insuffisante. Exporter puis réimporter une paire et retrouver les bilans hors temps de calcul.
+- [x] **Intégrer les tests de coordination au [workflow MuJoCo](.github/workflows/rust-rework.yml).** [Les deux suites Node](docs/reproduction.md#vérifier-la-coordination) vérifient le paquet construit. Les [virages à 31 et 35 N](tests/coordination-replay.test.mjs) gardent les trajectoires du témoin et zéro intervalle guidé. [Contrôles de la demande de fusion](https://github.com/berenif/LaboratoireHumain/pull/17/checks).
+- [x] **Automatiser le [parcours A/B dans Chromium](scripts/verify-coordination-ui.mjs).** Le test contrôle le démarrage guidé, la désactivation sans changement de pose, l’exemple, les courbes et le message de couverture insuffisante. Après rechargement, il réimporte la paire et [retrouve les deux bilans](docs/status.md#contrôles-de-cette-révision) hors temps de calcul.
 - [ ] **Rendre la [qualification CMU](docs/evidence/README.md#coordination-humaine) vérifiable.** Retrouver ou produire séparément les journaux du protocole principal et du complément pour le disque. Livrer un lecteur qui recalcule les effectifs, chutes, pertes, empreintes et écarts par allure, avec un verdict pour chaque critère. Distinguer les nouvelles exécutions des originaux.
 - [ ] **Établir les droits de redistribution des [poids GetUp](ASSET_CREDITS.md).** Consigner les conditions applicables à `student.bin` pour Git, Pages et le HTML autonome. Si les droits restent indéterminés, définir et tester une distribution sans les poids avec un message explicite sur le relevage indisponible.
 

@@ -76,10 +76,12 @@ Après `npm ci`, contrôler les documents, construire le paquet et tester les co
 ```sh
 npm run docs:check
 npm run test:portable
-node --test tests/coordination-controller.test.mjs tests/coordination-replay.test.mjs
+npm run test:coordination
 npm run verify:movement
 ```
 
-Le contrôle portable inclut le terrain, l’équilibre et les témoins physiques R29/R30. Les tests de coordination sont séparés. `verify:movement` relit les journaux V1/V2. Pour les essais Chromium, les campagnes complètes et les archives externes, suivre le [guide de reproduction](docs/reproduction.md).
+Le contrôle portable construit le paquet et teste le terrain, l’équilibre et les témoins physiques R29/R30. `test:coordination` vérifie ensuite le guidage et le retour au témoin. Avec Chromium installé, `npm run test:coordination-ui` rejoue la [comparaison A/B](docs/reproduction.md#vérifier-la-coordination) et contrôle l’export puis la réimportation. Ces deux vérifications de coordination précèdent la publication sur GitHub Pages.
+
+`verify:movement` relit les journaux V1/V2. Pour les autres essais Chromium, les campagnes complètes et les archives externes, suivre le [guide de reproduction](docs/reproduction.md).
 
 [Architecture](docs/mujoco/architecture.md) · [Biomécanique](docs/mujoco/biomecanique.md) · [Revue scientifique](docs/mujoco/science.md) · [Preuves et empreintes](docs/evidence/README.md) · [Crédits](ASSET_CREDITS.md) · [Archives](docs/README.md#archives)

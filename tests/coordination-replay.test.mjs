@@ -19,7 +19,7 @@ function trace(h,{data:d}){
  for(const a of [d.qpos,d.qvel,d.ctrl,d.xfrc_applied,d.qfrc_actuator])h.update(a);
 }
 
-test('Virage tardif · même trajectoire à chaque intervalle quand le disque n’a aucune aide',()=>{
+test('Virage tardif à 31 N sans aide · trajectoires du témoin et zéro intervalle guidé',()=>{
  const prefix='docs/evidence/coordination/late-turn';
  const detail=JSON.parse(readFileSync(prefix+'-diagnostic.json'));
  const gesture=PadGesture.parse(readFileSync(prefix+'.geste.json','utf8'));
@@ -36,10 +36,10 @@ test('Virage tardif · même trajectoire à chaque intervalle quand le disque n�
   const pair=session.results();
   assert.equal(detail.baseline.trajectorySHA256,detail.guided.trajectorySHA256);
   assert.equal(pair[1].report.coordination.fallback,'direct-pad');
-  assert.equal(pair[1].report.coordination.activeTicks,0);
   for(const [j,key] of ['baseline','guided'].entries()){
    assert.equal(traces[j].digest('hex'),detail[key].trajectorySHA256);
-   const {report:{stop,behaviour}}=pair[j];
+   const {report:{stop,behaviour,coordination}}=pair[j];
+   assert.equal(coordination.activeTicks,0);
    assert.equal(behaviour.falls,0);
    assert.equal(stop.passed,detail[key].measurement.stop);
    assert.equal(stop.driftM,detail[key].measurement.drift);
@@ -48,7 +48,7 @@ test('Virage tardif · même trajectoire à chaque intervalle quand le disque n�
  }finally{session.dispose()}
 });
 
-test('Le quart de tour à 35 N qui faisait chuter les deux premiers guidages retrouve le témoin',()=>{
+test('Quart de tour à 35 N sans aide · trajectoires du témoin et zéro intervalle guidé',()=>{
  const gesture=readFileSync('docs/evidence/coordination/steering-fall.geste.json','utf8');
  const {tape}=readComparison(gesture,true);
  const session=new ReplayPair(lab,tape);
@@ -59,7 +59,9 @@ test('Le quart de tour à 35 N qui faisait chuter les deux premiers guidages ret
    session.worlds.forEach((world,i)=>trace(checks[i],world.p));
   }
   for(const h of checks)assert.equal(h.digest('hex'),'7174fe99100ecb899ff2851dd5de9c5d1ac4295a2a4ecdefaa5a41ea32bbda44');
-  for(const {report:r} of session.results()){
+  const pair=session.results();
+  assert.equal(pair[1].report.coordination.fallback,'direct-pad');
+  for(const {report:r} of pair){
    assert.equal(r.coordination.activeTicks,0);
    assert.equal(r.behaviour.falls,0);
    assert(r.stop.passed);

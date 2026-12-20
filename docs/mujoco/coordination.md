@@ -1,6 +1,6 @@
 # Comparer la coordination humaine
 
-[Atelier](atelier.md) · [Données et protocole](../evidence/README.md#coordination-humaine) · [Reproduire avec Node](../reproduction.md#vérifier-la-coordination) · [État du projet](../status.md)
+[Atelier](atelier.md) · [Données et protocole](../evidence/README.md#coordination-humaine) · [Vérifier avec Node et Chromium](../reproduction.md#vérifier-la-coordination) · [État du projet](../status.md)
 
 En **Équilibre 360° · GetUp**, le mannequin peut s’aider de profils de marche et de course issus de captures de mouvement de Carnegie Mellon (CMU). Les contacts mesurés règlent la phase de la foulée. Le profil propose des cibles aux moteurs. MuJoCo calcule le mouvement, y compris les glissades et les chutes.
 
