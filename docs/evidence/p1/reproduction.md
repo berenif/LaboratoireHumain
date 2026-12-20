@@ -15,11 +15,11 @@ npm run reports:p1
 
 Après installation des dépendances, ces commandes fonctionnent hors connexion dans une copie sans historique Git. La construction recrée `web/dist`. Les tests exercent notamment deux BVH, les seuils de pose et d’arrêt, les changements de commande, l’appariement et les refus de journaux tronqués ou modifiés.
 
-Le [lecteur](../../../scripts/p1/verify.mjs) relit les 4 011 lignes des neuf journaux, les tests, les reçus de conversion, l’inventaire et les contrôles historiques. Il recalcule les critères, les résultats et les neuf CSV, puis vérifie leurs empreintes et leurs octets. Il ne relance ni les milliers de simulations ni la recherche dans tout Git. Les signatures des trajectoires sont enregistrées au moment du calcul. Les recalculer exige une nouvelle exécution physique.
+Le [lecteur](../../../scripts/p1/verify.mjs) relit les 4 011 lignes des neuf journaux, les tests, les reçus de conversion, l’inventaire et les contrôles historiques. Il recalcule les critères, les résultats et les dix CSV, puis vérifie leurs empreintes et leurs octets. Il ne relance ni les milliers de simulations ni la recherche dans tout Git. Les signatures des trajectoires sont enregistrées au moment du calcul. Les recalculer exige une nouvelle exécution physique.
 
 Une sortie de code zéro indique que le bilan vérifié correspond aux mesures. Un échec de critère physique peut donc figurer dans une lecture réussie. `passed` et `failed` qualifient les seuils, `insufficient` signale une couverture humaine trop faible et `unavailable` une comparaison impossible faute de pièce. `?` dans le terminal correspond à une valeur absente. La décision globale est dans `criteria.promote` de [results.json](results.json).
 
-Ouvrir `outputs/p1.html` directement dans un navigateur. Les données et les neuf téléchargements sont embarqués. La génération vérifie un fichier déjà présent et refuse de le remplacer s’il est différent. Pour choisir une autre destination, utiliser `node scripts/p1/render.mjs outputs/autre-bilan.html` après construction.
+Ouvrir `outputs/p1.html` directement dans un navigateur. Les données et les dix téléchargements sont embarqués. La génération vérifie un fichier déjà présent et refuse de le remplacer s’il est différent. Pour choisir une autre destination, utiliser `node scripts/p1/render.mjs outputs/autre-bilan.html` après construction.
 
 Le contrôle du rapport dans Chromium est facultatif en local. Utiliser le navigateur de Playwright ou fournir `CHROMIUM_PATH` pointant vers un exécutable local.
 
@@ -52,7 +52,7 @@ cmp docs/evidence/p1/results.json outputs/lecture-p1/results.json
 
 Les mesures complémentaires du second pas et de la reprise incluent leurs témoins initiaux. La relecture exige [l’empreinte des 64 lignes initiales](second-supplement.json) et [celle des 16 séquences initiales](restart-supplement.json). Le [contrôle des séparations](../../../scripts/p1/flights.mjs) demande la série `second` complète dans le même dossier et compare à nouveau les trajectoires. Les suites d’équilibre produisent `Balance.tap`, `GuidedBalance.tap` et [un reçu normalisé](qualification.json) qui conserve tous les intitulés et verdicts.
 
-`--out` écrit le bilan dans un nouveau dossier. Avec `--logs`, les empreintes des manifestes dépendent de la version de Node et de la révision Git locale. `repetition.mjs` compare les exécutions par groupes. Dans `delta`, `metadata` compare uniquement les entrées et les sources, `data` les effectifs et les octets JSONL, `gzip` les conteneurs, `tests` les verdicts ordonnés et `products` le bilan et les neuf CSV. Une liste vide signifie que tous les éléments du groupe concordent. Les versions et révisions restent dans les deux reçus. Une seconde exécution des mêmes commandes n’ajoute aucun sujet ni essai indépendant.
+`--out` écrit le bilan dans un nouveau dossier. Avec `--logs`, les empreintes des manifestes dépendent de la version de Node et de la révision Git locale. `repetition.mjs` compare les exécutions par groupes. Dans `delta`, `metadata` compare uniquement les entrées et les sources, `data` les effectifs et les octets JSONL, `gzip` les conteneurs, `tests` les verdicts ordonnés et `products` le bilan et les dix CSV. Une liste vide signifie que tous les éléments du groupe concordent. Les versions et révisions restent dans les deux reçus. Une seconde exécution des mêmes commandes n’ajoute aucun sujet ni essai indépendant.
 
 ## Lire les journaux
 

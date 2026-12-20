@@ -66,6 +66,19 @@ async function view(page,width){
   assert.equal(await total('symRows'),1);
   await page.selectOption('#symSort','peakDeltaMm');
   assert.match(await page.innerText('#symRows'),/long\/4-5/);
+  assert.match(await page.innerText('#rankDetail h3'),/1,25 ms de retard/);
+  await page.selectOption('#symEvent','lift');
+  assert.match(await page.innerText('#rankDetail h3'),/Même instant/);
+  await page.press('#poseRank','ArrowRight');
+  assert.match(await page.innerText('#rankDetail h3'),/pose 2 /);
+  await button('symMode','mirrorTie').click();
+  await page.selectOption('#symEvent','touch');
+  await page.locator('#poses').click({position:{x:1,y:4}});
+  assert.match(await page.innerText('#rankDetail h3'),/pose 1 · Même instant/);
+  await page.fill('#symId','inexistant');
+  assert(await page.isDisabled('#symPair'));
+  await page.fill('#symId','');
+  assert.equal(await page.isDisabled('#symPair'),false);
 
   await go('pas');
   assert.equal(await page.locator('#secondMatrix button').count(),64);

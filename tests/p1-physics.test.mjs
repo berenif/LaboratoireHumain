@@ -5,7 +5,7 @@ import {directory,plan} from '../scripts/p1/plan.mjs';
 import {travel,jobs as terrainJobs} from '../scripts/p1/terrain.mjs';
 import {terrainRow,terrainResults} from '../scripts/p1/terrain-report.mjs';
 import {reflect,quaternion,jobs as symmetryJobs} from '../scripts/p1/symmetry.mjs';
-import {pairedPlacements} from '../scripts/p1/symmetry-report.mjs';
+import {pairedPlacements,placements} from '../scripts/p1/symmetry-report.mjs';
 import {jobs as secondJobs} from '../scripts/p1/second.mjs';
 import {checkHistory} from '../scripts/p1/second-report.mjs';
 import {jobs as restartJobs,starts} from '../scripts/p1/restart.mjs';
@@ -75,6 +75,10 @@ test('Les poses de rang différent ne sont pas réalignées quand il manque un p
   const {summary}=pairedPlacements(a,b);
   assert.deepEqual([summary.missing,summary.sideMismatch,summary.equalTouch,summary.maxTouch],[1,1,1,150]);
   assert.equal(summary.peakDeltaMm,2);
+  const all=placements([{id:'long/0-1',result:[{condition:'original',...a},{condition:'mirror',...b}]}]);
+  assert.deepEqual(all.map(t=>[t.condition,t.rank,t.touch]),[
+    ['original',1,150],['original',2,300],['original',3,450],['mirror',1,150],['mirror',2,450]
+  ]);
 });
 
 test('Le maintien et le deuxième pas doivent partager la première réception',()=>{

@@ -11,12 +11,13 @@ const foot=x=>x===7?'D':x===10?'G':'—';
 const unique=a=>[...new Set(a)];
 const sum=a=>a.reduce((x,y)=>x+y,0);
 const names={pairs:'Appariements CMU',commands:'Commandes A/B',example:'Intervalles de l’exemple',
-  terrain:'Parcours',symmetry:'Symétrie',second:'Second pas',flights:'Séparations du pied',
+  terrain:'Parcours',symmetry:'Symétrie',placements:'Dates des poses',second:'Second pas',flights:'Séparations du pied',
   restart:'Reprise GetUp',physics:'Tests physiques'};
 const tables={};
 function rows(name){
+  if(tables[name])return tables[name];
   const [keys,...values]=packed[name];
-  return tables[name]??=values.map(line=>Object.fromEntries(keys.map((k,i)=>[k,line[i]])));
+  return tables[name]=values.map(line=>Object.fromEntries(keys.map((k,i)=>[k,line[i]])));
 }
 function exportCSV(){
   const key=byId('csv').value;
@@ -369,10 +370,57 @@ function terrainPage(){
   byId('measure').onchange=()=>show(active);
 }
 
+// Rang du pas, sans réalignement. Une barre vers le haut marque un retard.
+function showPlacements(pair,events,name){
+  const a=events.filter(t=>t.condition==='original'),b=events.filter(t=>t.condition===pair.condition);
+  const n=Math.max(a.length,b.length),which=byId('symEvent').value;
+  const delta=Array.from({length:n},(_,i)=>a[i]&&b[i]?b[i][which]-a[i][which]:null);
+  const bound=Math.max(1,...delta.map(v=>Math.abs(v)));
+  const peak=(ft,tick,dist)=>foot(ft)+' · '+mm(dist)+' à '+sec(tick);
+  const previous=byId('poseRank')?.valueAsNumber??1;
+  const left=i=>i*1000/n;
+  mount('poseData',h`<div class="posePlot">
+    <div class="labels"><span>+${bound}</span><span>0</span><span>−${bound}</span></div>
+    <svg id="poses" class="trace" height="154" viewBox="0 -77 1000 154" preserveAspectRatio="none" aria-hidden="true">
+      <rect id="rankBar" y="-77" width="${1000/n}" height="154" fill="#e1ece7"/>
+      <line x1="0" x2="1000" y1="0" y2="0" stroke="#859a9a"/>
+      ${delta.map((d,i)=>d==null?
+        h`<path d="M${left(i+.5)} -5v10" stroke="#9a4c26" vector-effect="non-scaling-stroke" stroke-width="2"/>`:
+        h`<rect x="${left(i+.11)}" y="${d>0?-72*d/bound:d===0?-1.5:0}" width="${780/n}"
+          height="${d===0?3:72*Math.abs(d)/bound}" fill="${d>0?'#006c5d':d===0?'#839797':'#2f5b87'}"/>`)}
+    </svg>
+    <input id="poseRank" type="range" min="1" max="${n}" value="${Math.min(previous,n)}" aria-label="Rang de la pose">
+    <div class="scale"><span>1</span><span>Rang de la pose</span><span>${n}</span></div>
+  </div>
+  <div class="detail" id="rankDetail" aria-live="polite"></div>
+  <p class="small">Pic de glisse et début de la fenêtre · référence ${peak(pair.originalPeakFoot,pair.originalPeakTick,pair.originalPeakMm)} · ${name} ${peak(pair.peakFoot,pair.peakTick,pair.peakMm)}.</p>`);
+  const slider=byId('poseRank'),plot=byId('poses');
+  const show=()=>{
+    const rank=slider.valueAsNumber,i=rank-1,d=delta[i];
+    const label=d==null?'Sans partenaire':d===0?'Même instant':fmt(Math.abs(d)*1000/hz,3)+' ms '+(d>0?'de retard':'d’avance');
+    byId('rankBar').setAttribute('x',left(i));
+    const line=(name,t)=>[name,foot(t?.foot),sec(t?.lift),sec(t?.touch),sec(t?.loaded),t?mm(1000*t.travelM):'—'];
+    mount('rankDetail',h`<h3>${pair.id} · pose ${rank} · ${label}</h3>
+      ${table(['Condition','Pied','Décollage','Toucher','Charge','Déplacement'],[line('Référence',a[i]),line(name,b[i])])}`);
+  };
+  slider.oninput=show;
+  plot.onclick=e=>{
+    const box=plot.getBoundingClientRect();
+    slider.value=1+Math.floor(n*(e.clientX-box.left)/box.width);
+    show();
+  };
+  show();
+}
+
 function symmetryPage(){
   const {byCondition:stats,n}=r.symmetry;
   const names={opposite:'Effort seul',mirror:'État et effort',mirrorTie:'Avec préférence inversée',translated:'Translation'};
   const rules={tie:'Égalité',light:'Charge',lateral:'Cap'};
+  const poses=new Map();
+  for(const t of rows('placements')){
+    if(!poses.has(t.id))poses.set(t.id,[]);
+    poses.get(t.id).push(t);
+  }
   const order={id:'Ordre du plan',peakDeltaMm:'Écart de glisse',maxTouch:'Écart de toucher',missing:'Écart de nombre de pas'};
   mount(main,h`${title('04 · Symétrie gauche-droite','Le premier pied et les suivants',
     'Chaque condition est comparée à la poussée originale. Le pied attendu est opposé dans les trois essais en miroir et identique après une simple translation.')}
@@ -385,6 +433,13 @@ function symmetryPage(){
       </div>
       <div id="symRows"></div>
       ${note('D = droit, G = gauche. Les écarts absolus de toucher et de charge sont des maxima sur les rangs communs, en intervalles de 1,25 ms. La glisse est le pic sur 0,5 s. Les rangs sans partenaire restent comptés à part.')}`)}
+    ${panel('Avance ou retard à chaque pose',h`
+      <div class="toolbar gap">
+        <label>Paire<select id="symPair"></select></label>
+        ${select('symEvent','Événement',{lift:'Décollage',touch:'Toucher',loaded:'Reprise de charge'},'touch')}
+      </div>
+      ${note('Au-dessus de zéro, le geste survient plus tard que dans la référence. Une unité vaut 1,25 ms. Les traits orange indiquent les poses sans partenaire. Choisir une barre ou déplacer le curseur pour lire les temps depuis la poussée.')}
+      <div id="poseData"></div>`)}
     ${more('Contrôles de l’état initial',h`
       <p>Les ${r.symmetry.archived} essais d’origine et d’effort opposé reproduisent les pas datés et les pics archivés. Le miroir échange les charges, les articulations et les commandes dans le repère du corps. Le témoin est translaté de 37 cm et −23 cm.</p>
       <p>La préférence inversée ne change que le choix par défaut au premier départ. La règle latérale est prioritaire pour une composante de valeur absolue supérieure à 0,05.</p>`)}
@@ -401,12 +456,22 @@ function symmetryPage(){
       fmt(t.originalPeakMm,4),fmt(t.peakMm,4),fmt(t.peakDeltaMm,5)]);
     mount('symRows',h`${note(shown.length+' paires · '+names[mode])}
       ${table(['Paire','Cap','N','Règle','Pieds','Attendu','Pas liés','Écart de pas','Δ toucher','Δ charge','Pic réf. · mm','Pic · mm','Δ mm'],cells,true)}`);
+    const choices=byId('symPair'),id=choices.value||'long/4-5';
+    const showPair=()=>{
+      const current=shown.find(t=>t.id===choices.value);
+      if(current)showPlacements(current,poses.get(current.id),names[mode]);
+      else mount('poseData',note('Aucune paire ne correspond au filtre.'));
+    };
+    mount(choices,opts(Object.fromEntries(shown.map(t=>[t.id,t.id])),id));
+    choices.disabled=byId('symEvent').disabled=!shown.length;
+    choices.onchange=byId('symEvent').onchange=showPair;
+    showPair();
   }
   switcher('symMode',condition=>{
     mode=condition;
     const s=stats[condition];
     mount('symStats',h`${kpis([['Premier pied attendu',s.firstMatches+' / '+n,'sur toutes les paires'],
-      ['Mêmes dates',s.allTimes+' / '+n,'levée, contact et charge'],['Contacts simultanés',fmt(s.equalTouch),'sur '+fmt(s.paired)+' rangs communs'],
+      ['Mêmes dates',s.allTimes+' / '+n,'levée, contact et charge'],['Touchers au même instant',fmt(s.equalTouch),'sur '+fmt(s.paired)+' rangs communs'],
       ['Écart maximal',mm(s.peakDeltaMm.max),'glisse · '+s.largestDelta]])}`);
     display();
   });

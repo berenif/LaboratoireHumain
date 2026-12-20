@@ -91,6 +91,22 @@ function prediction({condition,launch}){
   return condition==='mirrorTie'?7:10;
 }
 
+// BalanceMeter donne l'heure du début de la fenêtre dans le monde, qui
+// inclut deux secondes de station. Revenir aux dates entières du geste.
+function peakStart(r){
+  const index=Math.round((r.peakTime-2)*hz);
+  integer(index,0,r.ticks-hz/2);
+  assert(Math.abs(2+index/hz-r.peakTime)<1e-10);
+  return index;
+}
+
+export function placements(rows){
+  return rows.flatMap(({id,result})=>result.flatMap(({condition,placements})=>
+    placements.map(({foot,lift,touch,loaded,advance,travel},i)=>({
+      id,condition,rank:i+1,foot,lift,touch,loaded,advanceM:advance,travelM:travel
+    }))));
+}
+
 export function pairedPlacements(a,b,swap=true){
   const actual=a.placements,other=b.placements;
   const n=Math.min(actual.length,other.length),same=(i,j)=>swap?i+j===17:i===j;
@@ -148,18 +164,22 @@ export async function symmetryResults(rows,prior=readReport('docs/evidence/mouve
         first:b.placements[0]?.foot??null,originalRule:a.launch?.rule??null,rule:b.launch?.rule??null,
         commanded:b.launch?.foot??null,predicted:prediction(b),lateral:b.launch?.lateral??null,
         load:b.launch?.load??null,ease:b.launch?.ease??null,
+        originalLateral:a.launch?.lateral??null,originalLoad:a.launch?.load??null,originalEase:a.launch?.ease??null,
+        originalRightN:a.start.after.loads[0],originalLeftN:a.start.after.loads[1],
         initialRightN:b.start.after.loads[0],initialLeftN:b.start.after.loads[1],
+        originalPeakFoot:a.peakFoot,peakFoot:b.peakFoot,originalPeakTick:peakStart(a),peakTick:peakStart(b),
         originalPeakMm:a.peak,peakMm:b.peak,originalWalk:a.walk,originalStop:a.stop,
         walk:b.walk,stop:b.stop,fall:b.fall,...summary,times});
     }
   }
   const samples=rows.flatMap(r=>r.result);
-  const overview={n:rows.length,archived:2*rows.length,
+  const events=placements(rows);
+  const overview={n:rows.length,archived:2*rows.length,placements:events.length,
     initialErrorM:Math.max(...samples.map(r=>r.start.errorM)),initialErrorMS:Math.max(...samples.map(r=>r.start.errorMS)),
     forceErrorN:Math.max(...rows.map(r=>error(reflect(r.result[0].applied,r.original.yaw),r.result[2].applied))),
     rules:groups(rows,r=>r.result[0].launch?.rule??'none',g=>g.length),
     byCondition:groups(records,r=>r.condition,totals),
     byRule:groups(records,r=>r.condition+'/'+r.originalRule,totals),
     initialMisses:records.filter(r=>r.predicted!==r.commanded).map(r=>r.id+'/'+r.condition)};
-  return {overview,table:records.map(({times,...r})=>r)};
+  return {overview,table:records.map(({times,...r})=>r),placements:events};
 }

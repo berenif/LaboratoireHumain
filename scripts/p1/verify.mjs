@@ -81,7 +81,7 @@ export async function collect(logs=directory,cmu=directory,repeat=logs===directo
     similarity:comparison.overview};
   const results={id:plan.id,criteria:criteria(data),references:banks.stats,...data,terrain:terrain.overview,
     symmetry:symmetry.overview,second:second.overview,flights:flights.overview,restart:restart.overview,archives:inventoryReport()};
-  const tables={terrain:terrain.table,symmetry:symmetry.table,second:second.table,flights:flights.table,restart:restart.table,
+  const tables={terrain:terrain.table,symmetry:symmetry.table,placements:symmetry.placements,second:second.table,flights:flights.table,restart:restart.table,
     pairs:comparison.links,example:comparison.events,commands:measurements(comparison.overview.trials),
     physics:physics([...fixed,...pad,...getUp])};
   const files={
