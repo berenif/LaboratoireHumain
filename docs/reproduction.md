@@ -13,11 +13,65 @@ npm run docs:check
 npm run test:r29
 ```
 
-Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il rejoue les deux mains de R29 et R30 à 33 cm et leurs témoins de maintien. Il omet explicitement l’audit d’octobre exigeant des archives. Le [workflow automatique](../.github/workflows/rust-rework.yml) contrôle aussi les documents, les tests R29 et l’enregistreur. Après réussite sur main, il déploie uniquement web/dist via [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
+Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il rejoue les deux mains de R29 et R30 à 33 cm et leurs témoins de maintien. Il omet explicitement l’audit d’octobre exigeant des archives.
+
+Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 sous Ubuntu. Il exécute les quatre commandes ci-dessus puis `node --test tests/studio-recorder.test.mjs tests/challenge.test.mjs`. Sur `main`, après réussite et hors demande de fusion, il prévoit la publication de `web/dist` via GitHub Pages. Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
+
+| Vérification locale | Ce qu’elle couvre | Dans le workflow MuJoCo |
+|---|---|---|
+| `npm run docs:check` | Liens internes, ancres, commandes et registres R26 à R30. Sans dossiers externes, les originaux absents restent hors contrôle. | Oui |
+| `npm run test:terrain` et `npm run test:balance` | Contacts, parcours sur relief, marche, disque, traction et relevage. Construire avant `test:balance` seul. | Oui, via `test:portable` |
+| [Tests de coordination](#vérifier-la-coordination) | Profil, tâches motrices, retour au témoin, import et réintégration de commandes A/B | Non |
+| `npm run verify:observer` et `npm run verify:movement` | Construction et relecture des [journaux V1 et V2](evidence/mouvement/README.md), sans nouvelle simulation | Non |
+| `npm run test:movement` et `npm run test:adaptive` | Tests de l’observateur, de la référence et des virages, avec de nouvelles intégrations | Non |
+| `npm test` et [suites de l’atelier](#atelier-interactif) | Parcours dans le navigateur, dont le démarrage guidé et le retour au témoin pour `npm test` | Non |
+
+### Vérifier la coordination
+
+Depuis la racine, après `npm ci`, construire les modules réellement utilisés par le navigateur. Les deux fichiers de tests sont à lancer explicitement.
+
+```sh
+npm run build
+node --test tests/coordination-controller.test.mjs tests/coordination-replay.test.mjs
+```
+
+Le premier fichier vérifie notamment la compatibilité des axes, le bras tenu et le retour à la commande initiale lorsqu’une résolution échoue. Le second contrôle le [journal des commandes](mujoco/enregistrement.md#conserver-une-paire-ab) et les trajectoires des virages directs à 31 et 35 N. Les deux cas doivent garder `activeTicks = 0` et le même mouvement dans A et B.
+
+Pour [refaire l’exemple de traction](mujoco/coordination.md#exemple-mesuré-le-20-décembre-2026), exécuter ce bloc dans Bash après la construction. Il vérifie l’empreinte de la banque compressée contre son résumé, appelle le lecteur de l’atelier, puis simule les deux mondes. La sortie JSON contient les mêmes rubriques que **Exporter la paire**. Le temps par intervalle dépend du poste.
+
+```sh
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+import {readFileSync} from 'node:fs'
+import {balanceLab} from './scripts/check-balance.mjs'
+import {exampleTape, ReplayPair} from './web/dist/command-replay.js'
+import {cmuProfile} from './web/dist/cmu-profile.js'
+import {comparisonFile} from './web/dist/coordination-file.js'
+import {humanBank} from './web/dist/reference-bank.js'
+
+const bytes = readFileSync('web/dist/cmu-validation.json.gz')
+const summary = JSON.parse(readFileSync('docs/evidence/coordination/validation.json', 'utf8'))
+assert.equal(createHash('sha256').update(bytes).digest('hex'), summary.bankSHA256)
+const lab = await balanceLab()
+lab.bank = await humanBank(cmuProfile.target.axes, () => new Response(bytes))
+assert.equal(lab.bank?.cycles.length, summary.cycles)
+const tape = exampleTape(true)
+const pair = new ReplayPair(lab, tape)
+try {
+  while (pair.advance()) {}
+  console.log(comparisonFile(tape, null, pair.results()))
+} finally {
+  pair.dispose()
+}
+JS
+```
+
+Lire `results[0]` pour A et `results[1]` pour B. Vérifier `controller`, `profile`, `coordination.activeTicks`, `behaviour.falls` et `stop.passed`. Dans `human`, vérifier séparément `walk.sufficient` et `run.sufficient` avant de convertir `rmseRad` en degrés. Le [registre CMU](evidence/README.md#coordination-humaine) précise ce qu’il manque pour reproduire toute la campagne.
 
 ### Équilibre à 360°
 
-Après `npm run build`, lancer `npm run test:balance` pour les tests de marche et de relevage. Ils sont déjà inclus dans `npm run test:portable`. Le [banc de rattrapage](../scripts/check-balance.mjs) produit une ligne JSON par essai. **Une commande qui se termine sans erreur peut contenir des chutes et des arrêts refusés.** Lire les [critères de marche et d’arrêt](mujoco/mesures.md#lire-une-marche-en-mode-360) avant de compter les succès.
+Le [banc de rattrapage](../scripts/check-balance.mjs) produit une ligne JSON par essai. Il utilise `Balance` sans coordination CMU, avec `adaptiveRecovery: false` par défaut. Dans l’atelier, choisir le sol plat normal et décocher **Coordination humaine expérimentale** et **Rattrapage adaptatif · essai** pour retrouver ces réglages. **Une commande qui se termine sans erreur peut contenir des chutes et des arrêts refusés.** Lire les [critères de marche et d’arrêt](mujoco/mesures.md#lire-une-marche-en-mode-360) avant de compter les succès.
 
 Les [tests de posture](../tests/balance.test.mjs) utilisent le même modèle. Pour les isoler après construction, lancer `node --test --test-name-pattern="station, soulager|opposé|allégée|en plein pas|effort léger|impulsion latérale|vol initial" tests/balance.test.mjs`. Les valeurs affichées concernent le centre de masse par rapport aux pieds, la course du poignet par rapport à l’épaule, la position du pied à sa remise en charge et la distance parcourue sous poussée. La position du pied est prise au premier intervalle au-dessus de 30 N. La qualification d’un pas complet demande en plus une charge maintenue.
 
@@ -229,7 +283,7 @@ npm run test:recovery
 node scripts/r28-browser.mjs ../navigateur-neuf r28 --with-trial
 ```
 
-`npm test` reconstruit puis vérifie les interactions du MVP sous Chromium. `npm run test:recovery` utilise le paquet déjà construit pour R26. Le troisième test explore les glissers R28 et le bouton R26. Ces tests intègrent de la physique. Une réussite ne qualifie ni tous les profils de traction ni le cycle complet GetUp. Pour une nouvelle série du premier test, choisir un dossier neuf via `MUJOCO_PROOFS`.
+`npm test` reconstruit puis vérifie les interactions du MVP sous Chromium. Il contrôle aussi le démarrage avec `GuidedBalance`, le passage à `Balance`, puis la réactivation du même profil sans changement de pose. Pour vérifier le dialogue complet, suivre le [parcours A/B](mujoco/coordination.md#faire-une-comparaison). `npm run test:recovery` utilise le paquet déjà construit pour R26. Le troisième test explore les glissers R28 et le bouton R26. Ces tests intègrent de la physique. Une réussite ne qualifie ni tous les profils de traction ni le cycle complet GetUp. Pour une nouvelle série du premier test, choisir un dossier neuf via `MUJOCO_PROOFS`.
 
 ### Atelier interactif
 

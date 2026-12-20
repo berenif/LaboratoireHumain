@@ -1,12 +1,32 @@
 # Registre des preuves
 
+[État du projet](../status.md) · [Reproduction](../reproduction.md) · [Archives disponibles](#ce-qui-reste-accessible)
+
+## Coordination humaine
+
+Le dossier [`coordination/`](coordination/) documente le profil CMU et la comparaison A/B introduits à [`d691345`](https://github.com/berenif/LaboratoireHumain/commit/d691345589159354018e42bb7adb8a75315b7878). [`31ea198`](https://github.com/berenif/LaboratoireHumain/commit/31ea198b69312db7a9661d52d0de8e89d6c337e5) active la coordination dans l’interface. Les dossiers `coordination-…-2026-10-…` concernent les expériences antérieures.
+
+| Pièce du dépôt | Ce qu’on peut en tirer |
+|---|---|
+| [Provenance et droits](../../ASSET_CREDITS.md), [manifeste CMU](coordination/cmu-manifest.json) | 194 enregistrements candidats, dont 7 doublons. Chaque ligne indique le sujet, le mouvement, le groupe et les empreintes. Les fichiers BVH originaux sont externes. |
+| [Développement](coordination/development.json) et [profil moteur](../../web/mujoco/cmu-profile.js) | 112 enregistrements sur 27 sujets, 389 cycles retenus. Le paquet livre les courbes du profil. Le résumé indique aussi les atterrissages et les écrêtages par axe. |
+| [Validation](coordination/validation.json) et [banque compressée](../../web/mujoco/cmu-validation.json.gz) | 75 enregistrements, 349 cycles sur 15 sujets. Les 320 cycles de marche et 29 de course servent à la mesure. Seule une partie est comparable à une simulation donnée. |
+| [Protocole principal](coordination/protocol.json) et [complément pour le disque](coordination/steering-protocol.json) | Référence `e8ce5f6`, séparation des sujets, critères de similarité et de sûreté, entrées et effectifs attendus. Ces plans ne contiennent pas les verdicts de chaque essai. |
+| [Virage tardif à 31 N](coordination/late-turn.geste.json), [diagnostic des deux trajectoires](coordination/late-turn-diagnostic.json) et [virage à 35 N](coordination/steering-fall.geste.json) | Deux cas directs rejoués dans les [tests](../../tests/coordination-replay.test.mjs). Le retour à la commande témoin conserve les trajectoires. Le second cas avait provoqué une chute avec les premières variantes guidées. |
+
+**Pourquoi 15 sujets en validation ?** Le protocole en réserve 16. Les six enregistrements du sujet 105 reproduisent ceux du sujet 91. Le manifeste les classe parmi les doublons. Après dédoublonnage, les groupes de développement et de validation ne partagent aucun identifiant de sujet, aucune empreinte de mouvement ni aucune empreinte de squelette.
+
+**Limite de la relecture.** Le [code du disque](../../web/mujoco/command-replay.js) indique que les 280 gestes assistés et 96 virages réservés ont motivé le maintien du guidage avec aide. Le clone ne contient ni le journal complet de cette qualification CMU ni la chaîne de génération allant des BVH au profil et aux cycles. Les journaux V1/V2 ci-dessous portent sur `Balance`. Le [contrôle local](../reproduction.md#vérifier-la-coordination) vérifie la banque livrée et permet de refaire une paire.
+
 ## Mouvement et rattrapage adaptatif
 
 Le [dossier des mesures V1 et V2](mouvement/README.md) contient les conditions initiales, les empreintes par construction, les journaux par essai et les comparaisons à force égale. Les archives de marche et du disque ci-dessous restent celles des expériences antérieures. La [procédure de reproduction](../mujoco/mouvement.md) permet de contrôler les nouveaux résultats sans aucune archive privée.
 
+Le [journal d’activation](mouvement/activation.json) relie les huit virages avec et sans rattrapage aux versions mesurées. Le [manifeste du terrain](mouvement/terrain.json) relie ces 16 essais **sur sol plat** aux sources qui ajoutent le relief. Les essais de franchissement sont dans [`terrain-walk.test.mjs`](../../tests/terrain-walk.test.mjs).
+
 ## Campagne de marche sous Linux
 
-L’archive `LaboratoireHumain-Mesures.zip` accompagne cette révision. Les chemins ci-dessous partent de son dossier `mesures`. Son fichier `SHA256SUMS` permet de contrôler les fichiers après extraction. Les mesures de la [marche à force imposée](../status.md#réception-et-arrêt) et les [gestes du disque](../status.md#pousser-le-torse-avec-le-disque) sont conservés séparément.
+L’archive externe `LaboratoireHumain-Mesures.zip` est distincte du clone. Les chemins ci-dessous partent de son dossier `mesures`. Son fichier `SHA256SUMS` permet de contrôler les fichiers après extraction. Les mesures de la [marche à force imposée](../status.md#réception-et-arrêt) et les [gestes du disque](../status.md#pousser-le-torse-avec-le-disque) sont conservés séparément.
 
 | Fichier | SHA-256 |
 |---|---|

@@ -4,7 +4,7 @@
 
 Commencer par [agir sur le mannequin](#rattrapage-dans-toutes-les-directions) ou [choisir une marche](#marche-et-arrêt). Les [scénarios](#comparer-deux-lâchers-précoces) permettent aussi de répéter une traction de la main.
 
-Dans **Analyse → Qualité du mouvement**, suivre la charge des pieds et la reprise d’appui. Les [mesures initiales de V1](../evidence/mouvement/observateur.md) permettent de comparer les résultats par appui, phase, effort et changement de cap.
+Dans **Analyse → Qualité du mouvement**, suivre la charge des pieds et la reprise d’appui. Pour [comparer la coordination A/B](coordination.md), choisir **Exemple · marche et course** puis **Simuler les deux essais**. Les [mesures initiales de V1](../evidence/mouvement/observateur.md) permettent de comparer les résultats par appui, phase, effort et changement de cap.
 
 ## Essayer en une minute
 
@@ -21,6 +21,18 @@ Au départ, le mannequin vous regarde, la tête légèrement inclinée et les so
 La pause fige le déroulement de l’expression. Au départ, le regard suit la caméra tant qu’elle reste devant le mannequin. Dans **Couches** (L), désactiver **Expressions du mannequin** pour retrouver les coques rigides. Cette couche est désactivée au démarrage si le système demande de réduire les animations.
 
 Le mannequin a des membres courts et épais. Ses semelles suivent exactement les pieds du modèle physique. Pour tirer une main, saisir la main visible. La touche **G** montre les volumes de collision aux dimensions du modèle, avec la tête solidaire du torse. Les mesures et le CSV utilisent toujours les données de MuJoCo.
+
+## Choisir les réglages de départ
+
+L’atelier démarre en pause, sur **Sol plat** avec adhérence **Normale**. Les trois options suivantes sont cochées dans **Simulation → Équilibre 360° · GetUp**. Les régler entre deux efforts. **Réinitialiser** conserve les choix.
+
+| Option | Effet | Pour isoler cet effet |
+|---|---|---|
+| Assistance du disque | Attend les appuis, limite la montée en force et les virages, peut suspendre la poussée. | Décocher la coordination CMU, garder le même rattrapage et rejouer le même geste **Avec aide** puis **Sans aide**. |
+| Rattrapage adaptatif · essai | Corrige le pas et la posture lors d’un virage brusque, sans filtrer la force. | Refaire **Virage sous 45 N** deux fois **Sans aide** en changeant uniquement le [rattrapage](mouvement.md#comparer-deux-essais-à-lécran). |
+| Coordination humaine expérimentale | Guide les mouvements réguliers à partir des profils CMU. Le profil reste inactif sur terrain modifié ou lorsque le disque est utilisé sans aide. | Utiliser [**Comparer la coordination A/B**](coordination.md#faire-une-comparaison). Pour revenir à `Balance` en direct, décocher cette seule option entre deux efforts. |
+
+Pour retrouver les [gestes historiques du disque](../status.md#pousser-le-torse-avec-le-disque) et les réglages du [banc de marche](../reproduction.md#équilibre-à-360), décocher **Coordination humaine expérimentale** et **Rattrapage adaptatif · essai** sur sol plat normal. Les scénarios R26 à R30 gardent leur propre commande.
 
 ## Changer de terrain
 
@@ -43,7 +55,7 @@ En **Équilibre 360° · GetUp**, l’adaptation est automatique. Choisir **Haie
 
 Sur l’**Escalier** à **5 cm**, le mannequin raccourcit le pas d’approche pour poser le pied sur la marche. Il ralentit la course pour transférer le poids d’un palier à l’autre. Sur la pente, les pieds s’inclinent avec le sol. Relâcher le geste en haut de l’escalier ou près du bout de la rampe.
 
-Les commandes libres et **Marche et arrêt** utilisent le terrain en cours. Une haie trop haute, une mauvaise prise d’appui ou le verglas peuvent faire trébucher ou tomber le mannequin. Le relevage reste réglé pour le sol plat. Les [mesures sur un relief](enregistrement.md#mesures-sur-un-relief) sont expérimentales. Les scénarios R26 à R30, **GetUp · Départ connu** et le défi rétablissent le sol plat à adhérence normale.
+Les commandes libres et **Marche et arrêt** utilisent le terrain en cours. Changer de relief ou quitter l’adhérence normale met l’influence CMU à zéro, même si la case reste cochée. Une haie trop haute, une mauvaise prise d’appui ou le verglas peuvent faire trébucher ou tomber le mannequin. Le relevage reste réglé pour le sol plat. Les [mesures sur un relief](enregistrement.md#mesures-sur-un-relief) sont expérimentales. Les scénarios R26 à R30, **GetUp · Départ connu** et le défi rétablissent le sol plat à adhérence normale.
 
 ## Rattrapage dans toutes les directions
 
@@ -53,7 +65,7 @@ Au clavier, sélectionner le disque avec Tab puis maintenir une ou deux flèches
 
 **Assistance du disque** est activée au départ. Le bouton indique « Appuis… » et la force reste à 0 N le temps de se stabiliser sur les deux pieds. Tourner et augmenter la force progressivement pour marcher sans interruption. Lors d’un demi-tour ou d’une hausse brusque, le disque coupe la force et attend que le corps se recentre et que les pieds se rapprochent. Si le geste est toujours maintenu, la poussée reprend. Le lâcher coupe immédiatement la force et annule toute reprise en attente.
 
-**Rattrapage adaptatif · essai** est aussi activé au démarrage. Il ajuste les appuis, les bras et le tronc sans modifier la force reçue. Le même réglage vaut pour le disque libre, les gestes chargés et les reprises. Il est conservé après une remise à zéro. Décocher cette option avant un effort pour revenir au contrôleur initial.
+**Rattrapage adaptatif · essai** ajuste les appuis, les bras et le tronc sans modifier la force reçue. Le même réglage vaut pour le disque libre, les gestes chargés et les reprises. Le désactiver laisse le choix de coordination inchangé.
 
 Pour transmettre chaque variation immédiatement, désactiver **Assistance du disque** dans **Simulation**. Le mannequin peut perdre l’équilibre, notamment si l’on pousse avant le premier contact avec le sol. Les autres commandes, la traction d’un membre et les essais guidés sont indépendants de ce réglage.
 
@@ -61,7 +73,7 @@ Pour une impulsion reproductible, attendre deux secondes puis essayer **100 N pe
 
 Pour faire marcher le mannequin, choisir le torse et **25 N**. Garder **Maintenir la poussée** enfoncé, puis relâcher le bouton. Au clavier, placer le focus sur ce bouton et maintenir **Espace** ou **Entrée**. **Échap** coupe la poussée maintenue. Le réglage de durée ne concerne que **Appliquer la poussée**.
 
-**Pour courir**, saisir une main ou le torse et tirer horizontalement, à la souris ou au doigt. Dès 8 cm dans la scène, maintenir le geste fait marcher le mannequin. Éloigner le pointeur accélère et allonge les pas jusqu’à la course. La consigne atteint son maximum à 50 cm. Pour voir la suspension entre deux appuis, essayer la vue de profil et le ralenti. La vitesse en m/s indique le déplacement horizontal du centre de masse par seconde simulée.
+**Pour courir**, saisir une main ou le torse et tirer horizontalement, à la souris ou au doigt. Dès 8 cm dans la scène, maintenir le geste fait marcher le mannequin. Éloigner le pointeur accélère et allonge les pas jusqu’à la course. La consigne atteint son maximum de **1,7 m/s à 50 cm**. Pour voir la suspension entre deux appuis, essayer la vue de profil et le ralenti. La vitesse affichée en m/s indique le déplacement horizontal du centre de masse par seconde simulée.
 
 Ramener le pointeur vers le point de départ pour ralentir sans lâcher la prise. Relâcher pour couper le ressort. Le mannequin peut encore faire plusieurs pas pour freiner. Après une course, il peut retrouver son équilibre tout en dépassant la limite de 35 cm du bilan d’arrêt. Les tractions programmées conservent leur distance fixe.
 
@@ -102,6 +114,8 @@ Avec **Immédiat**, le mannequin est encore en l’air. En direct, la force s’
 Après deux reprises complètes du même geste avec les deux réglages, choisir **Comparer avec et sans aide**. La colonne de la reprise affichée est marquée en bleu. Lire la poussée reçue et l’attente avant de comparer les pas et le glissement. La poussée reçue additionne les intensités à 800 Hz en N·s, y compris quand la direction change. L’attente inclut le départ et toutes les pauses sans effort. Un lâcher anticipé commence une nouvelle comparaison avec le geste raccourci.
 
 Dans **Marche et arrêt → Geste du disque**, le curseur parcourt les demandes avant la simulation. L’avant du mannequin est en haut du cadran, la gauche à 90°. Les points marquent les directions et intensités demandées, avec un échantillonnage sur les longs gestes. Les flèches gauche et droite passent d’une consigne à l’autre. La touche Fin montre le lâcher. Changer la position du curseur ne découpe pas le geste. Pour retrouver les résultats des exemples, garder **Après 2 s**.
+
+Pour retrouver les mesures du tableau, choisir **Sol plat**, adhérence **Normale**, départ **Après 2 s** et désactiver la coordination humaine. Un changement de contrôleur ou de profil sépare les comparaisons du disque.
 
 | Geste | Ce que l’on peut vérifier sur sol plat |
 |---|---|

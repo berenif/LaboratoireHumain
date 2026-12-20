@@ -1,6 +1,8 @@
 # Qualité du mouvement
 
-[Résultats et limites](../evidence/mouvement/README.md) · [V1 et référence facultative](#v1--observer-un-effort) · [V2 et essai interactif](#v2--rattrapage-adaptatif) · [Reproduction complète](#reproduire-les-campagnes)
+[Coordination CMU et A/B](coordination.md) · [Résultats et limites](../evidence/mouvement/README.md) · [V1 et référence facultative](#v1--observer-un-effort) · [V2 et essai interactif](#v2--rattrapage-adaptatif) · [Reproduction complète](#reproduire-les-campagnes)
+
+L’atelier combine aujourd’hui trois fonctions. **V1** observe le mouvement, **V2** peut corriger un virage et la **coordination CMU** peut guider la locomotion régulière. Les campagnes V1 et V2 présentées ici ont précédé l’intégration des captures humaines. Pour comparer une marche au témoin avec le profil actuel, suivre le [guide A/B](coordination.md#faire-une-comparaison).
 
 Pour vérifier les [journaux publiés](../evidence/mouvement/README.md) après `npm ci`, lancer `npm run verify:movement`. Ce contrôle reconstruit le paquet et relit les mesures, sans intégration physique. Pour générer les trois pages autonomes, lancer `npm run reports:movement`. Une seconde exécution vérifie les fichiers existants sans les écraser.
 
@@ -37,7 +39,7 @@ Les distances sont en mètres, les temps en secondes, les angles en radians et l
 | `minMarginRad`, `limitTicks` | Plus petite distance signée à une borne du MJCF, puis nombre d’intervalles avec au moins un dépassement. Les limites MuJoCo sont souples. |
 | `saturationTicks`, `saturationFraction` | Intervalles où au moins une commande normalisée atteint 1 en valeur absolue à 10⁻⁸ près. La fraction porte sur toute l’observation, chute éventuelle comprise. Les 21 axes sont détaillés dans `joints`. |
 | `nonFootTicks`, `selfContactTicks` | Intervalles avec contact au sol hors semelle ou contact entre segments au-dessus de 0,1 N. `peakContactN` donne les pics par paire de corps, 0 désignant le sol. |
-| `behaviour.force` | Intégrale des normes demandées et livrées en N·s, intervalles manquants, inattendus ou avec une erreur vectorielle supérieure à 10⁻¹⁰ N. Le banc direct exige en outre l’égalité exacte à chaque intervalle. Une pince à ressort n’impose aucune force. |
+| `behaviour.force` | Intégrale des normes des poussées demandées et livrées en N·s, intervalles manquants, inattendus ou avec une erreur vectorielle supérieure à 10⁻¹⁰ N. Le banc direct exige en outre l’égalité exacte à chaque intervalle. L’observateur exclut la traction du ressort de ces compteurs. Pour la suivre en direct, utiliser `force_ext_N` dans le [CSV de la prise](enregistrement.md). |
 | `falls`, `firstFallS`, `stableStop`, `quietAfterS` | Chutes et début du calme final après lâcher. Le calme exige une seconde continue, deux charges supérieures à 30 N, tête au-dessus de 1,40 m, inclinaison sous 0,2 rad et vitesse du centre de masse sous 0,03 m/s. La stabilité exclut aussi une chute ou un autre appui. Le verdict strict `measurement.stop` conserve ses contrôles de dérive, d’excursion et de dernier pas. |
 | `quality.meanStepS`, `strides` | Temps moyen entre deux poses de pieds opposés. Une foulée relie deux poses du même pied. Les asymétries temporelle et spatiale divisent l’écart absolu des deux moyennes par leur demi-somme. |
 | `doubleSupportS`, `meanDoubleSupportS` | Durée cumulée avec les deux pieds au-dessus de 30 N. La moyenne ne prend que les épisodes complets entre deux sorties du double appui, hors attente initiale et épisode final incomplet. |
@@ -45,6 +47,16 @@ Les distances sont en mètres, les temps en secondes, les angles en radians et l
 | `armLegCorrelation` | Corrélation de Pearson entre la somme des deux angles `shoulder2` et la différence droite moins gauche des angles `hip_y`. Les axes des épaules sont opposés dans ce modèle. Une valeur positive traduit une avance du bras opposé. Une variance nulle ne donne aucune corrélation. |
 
 La qualité de marche porte sur la demande active avant la première chute. Pour observer une pose, le pied doit avoir déjà porté du poids, rester dégagé d’au moins 8 mm sous 1 N pendant 10 ms, puis reprendre plus de 30 N pendant 10 ms. La pose est datée au début de la recharge. Cette mesure inclut de petits pas de correction. Le compteur historique conserve ses exigences de durée et de distance.
+
+L’[observateur de l’atelier](../../web/mujoco/gait-analysis.js) ajoute au bilan les rubriques suivantes. Les journaux historiques V1 et V2 gardent leur format d’origine.
+
+| Champ du bilan | Lecture |
+|---|---|
+| `controller`, `profile`, `adaptiveRecovery` | Contrôleur, identifiant du profil disponible et choix du rattrapage au début de l’effort. |
+| `coordination.weight`, `activeTicks`, `fallback`, `reason` | Influence à l’instant lu, nombre d’intervalles avec influence positive, motif de retour au témoin et état courant. Un poids nul à l’arrêt peut suivre plusieurs secondes de guidage. |
+| `coordination.gait`, `speedMS`, `phase`, `leftShare` | Allure observée, vitesse sur la foulée, phase du cycle et fraction de charge à gauche. |
+| `human.walk`, `human.run` | Comparaison avec la banque CMU, effectifs et [seuils de couverture](coordination.md#lire-les-écarts-aux-captures-cmu). |
+| `reference` | Comparaison distincte avec le fichier personnel chargé avant l’effort. |
 
 ### Changements de cap
 
@@ -84,13 +96,13 @@ Charger un fichier dans **Analyse → Qualité du mouvement → Référence de m
 
 La source déclarée peut être `human` ou `simulation`. La comparaison requiert les conventions articulaires de `getup-humanoid` et au moins un axe commun. Elle associe les cycles complets par pied dans l’ordre chronologique. Les angles sont interpolés linéairement de 0 à 100 % de chaque cycle par pas de 1 %. Le rapport donne les effectifs observés, disponibles et appariés, les erreurs quadratiques moyennes avec racine par axe et au total, les écarts de durée et de phase du contact opposé, et les corrélations des deux séries. L’écart signé vaut mesure moins référence. S’il manque un des quatre axes, la comparaison de coordination reste indisponible.
 
-Aucun enregistrement humain n’est livré. Sans référence humaine compatible, `humanAvailable` vaut `false`. La provenance, la licence et la correspondance anatomique de données externes restent à vérifier. Ni la régularité des foulées ni la fluidité simulée n’établissent une ressemblance humaine.
+`reference.humanAvailable` décrit uniquement la référence personnelle. Il peut valoir `false` alors que la [banque CMU intégrée](../evidence/README.md#coordination-humaine) fournit des cycles dans `human.walk`. Pour tout fichier externe, vérifier la provenance, la licence et la correspondance anatomique. Ni la régularité des foulées ni la fluidité simulée n’établissent une ressemblance humaine.
 
 ### Vérifier la comparaison avec deux cycles simulés
 
 Après la construction, `node scripts/example-movement.mjs` [recrée les exemples](../../scripts/example-movement.mjs). Dans **Analyse → Qualité du mouvement**, charger `outputs/exemples/simulation.reference.json`. Ouvrir `outputs/exemples/reference.geste.json` dans **Marche et arrêt → Geste du disque**, choisir **Sans aide** avec le rattrapage désactivé et attendre l’arrêt.
 
-La référence contient 1 051 poses et quatre contacts alternés de `turns/3`, soit un cycle complet de chaque pied. Le banc Node vérifie que les 21 axes, les dates et les corrélations retrouvent une erreur nulle sur l’essai source et que la trajectoire physique est inchangée. Des arrondis peuvent distinguer les calculs du navigateur et de Node. Ce test vérifie la chaîne de mesure sur elle-même. La référence humaine reste indisponible.
+La référence contient 1 051 poses et quatre contacts alternés de `turns/3`, soit un cycle complet de chaque pied. Le banc Node vérifie que les 21 axes, les dates et les corrélations retrouvent une erreur nulle sur l’essai source et que la trajectoire physique est inchangée. Des arrondis peuvent distinguer les calculs du navigateur et de Node. Ce test vérifie la chaîne de mesure sur une référence simulée.
 
 ## Reproduire V1
 
@@ -109,7 +121,7 @@ Avec `--check-observer`, deux simulations neuves comparent le bilan complet et u
 
 ## V2 · Rattrapage adaptatif
 
-Le **rattrapage adaptatif est activé par défaut**. Pour un geste libre en mode 360°, décocher **Assistance du disque** pour transmettre toute la demande. Pour retrouver le contrôleur initial, décocher **Rattrapage adaptatif · essai** avant l’effort. Le choix reste le même après une remise à zéro et revient au réglage par défaut au rechargement de la page. Le rapport de mouvement mémorise le réglage de l’effort observé.
+Le **rattrapage adaptatif est activé par défaut**. Pour un geste libre en mode 360°, décocher **Assistance du disque** pour transmettre toute la demande. Pour retrouver la commande de V1, désactiver aussi **Rattrapage adaptatif · essai** et **Coordination humaine expérimentale** avant l’effort. Le choix reste le même après une remise à zéro et revient au réglage par défaut au rechargement de la page. Le rapport de mouvement mémorise le réglage de l’effort observé.
 
 ### Comparer deux essais à l’écran
 
@@ -118,7 +130,7 @@ Le **rattrapage adaptatif est activé par défaut**. Pour un geste libre en mode
 3. Ouvrir le bilan, puis **Refaire le geste**. Décocher **Rattrapage adaptatif au prochain essai** et choisir à nouveau **Sans aide**.
 4. Ouvrir **Comparer les rattrapages**. Vérifier les 146,25 N·s demandés sur les 2 600 intervalles, l’arrêt, le glissement, le retour à l’appui, la saturation et la coordination. La poussée reçue additionne les normes des forces multipliées par la durée de l’intervalle.
 
-Le tableau associe deux simulations neuves du même fichier, au même instant de départ, à assistance égale. Le tableau **Comparer avec et sans aide** garde le même réglage de rattrapage. Changer le départ, modifier une consigne ou raccourcir le geste sépare les bilans. Le [fichier du virage](../../web/mujoco/virage-45.geste.json) conserve les deux vecteurs exacts de `turns/2`, y compris l’arrondi de la projection à 90°. Aucun réglage du contrôleur ne figure dans les consignes exportées.
+Le tableau associe deux simulations neuves du même fichier, au même instant de départ, à assistance égale. Le tableau **Comparer avec et sans aide** garde le même réglage de rattrapage. Changer le départ, le contrôleur, le profil ou la demande sépare les bilans. Pour isoler l’effet de l’assistance, [désactiver la coordination](atelier.md#choisir-les-réglages-de-départ) dans les deux essais. Le [fichier du virage](../../web/mujoco/virage-45.geste.json) conserve les deux vecteurs exacts de `turns/2`, y compris l’arrondi de la projection à 90°. Aucun réglage du contrôleur ne figure dans les consignes exportées.
 
 ### Décisions de commande
 

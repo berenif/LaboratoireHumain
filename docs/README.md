@@ -1,10 +1,16 @@
 # Laboratoire Humain
 
+[État du projet au 20 décembre 2026](status.md) · [Liste des tâches](../TODO.md) · [Feuille de route](mujoco/roadmap.md) · [Vérifications](reproduction.md) · [Registre des preuves](evidence/README.md)
+
+La [fiche d’état](status.md) distingue les [domaines bien implémentés](status.md#domaines-bien-implémentés), les [limites observées](status.md#limites-et-travaux-en-cours) et les [chantiers à démarrer](status.md#chantiers-à-démarrer). Les rapports d’expérience conservent les réglages et résultats de leur version.
+
 ## Essayer l’atelier
 
 [Installer et lancer](../README.md#essayer-en-local) · [Gestes et raccourcis](mujoco/atelier.md) · [Mesures, historique et export CSV](mujoco/enregistrement.md)
 
 - **Équilibre 360° · GetUp** · [Faire un pas, marcher et se relever](mujoco/atelier.md#rattrapage-dans-toutes-les-directions) dans le mode qui s’ouvre au démarrage. [Lire les résultats par direction](status.md#équilibre-à-360-et-relevage).
+- **Coordination humaine** · [Choisir les trois réglages de départ](mujoco/atelier.md#choisir-les-réglages-de-départ), [simuler une paire A/B](mujoco/coordination.md) et [conserver ses commandes](mujoco/enregistrement.md#conserver-une-paire-ab).
+- **Terrain** · [Régler la pente, les obstacles et l’adhérence](mujoco/atelier.md#changer-de-terrain). [Lire les mesures sur un relief](mujoco/enregistrement.md#mesures-sur-un-relief).
 - **Qualité du mouvement** · [Observer un virage, comparer des cycles et reproduire les mesures](mujoco/mouvement.md).
 - **Défi** · [Lâcher après réception](mujoco/jeu.md) avec R29.
 - **Scénarios** · [Comparer deux lâchers précoces](mujoco/atelier.md#comparer-deux-lâchers-précoces) au même instant.
@@ -16,6 +22,8 @@ La [fiche d’état](status.md) distingue les modes disponibles, les essais loca
 
 | Série | Question | Rapports et données |
 |---|---|---|
+| Coordination CMU | Quelles foulées sont comparables aux captures humaines ? | [Exemple A/B et seuils](mujoco/coordination.md#lire-les-écarts-aux-captures-cmu), [profil et banque indépendante](evidence/README.md#coordination-humaine), [reproduction d’une paire](reproduction.md#vérifier-la-coordination) |
+| Marche et course sur relief | Quels obstacles ont été franchis dans les tests ? | [Préparation du prochain appui](mujoco/architecture.md#appuis-sur-un-relief), [parcours et limites vérifiés](../tests/terrain-walk.test.mjs), [contrôles sur sol plat](evidence/mouvement/terrain.json) |
 | Virages sous effort | Quand le rattrapage adaptatif évite-t-il une chute ? | [Paires, pertes et limites](evidence/mouvement/README.md), [observateur, références et banc de validation](mujoco/mouvement.md) |
 | Équilibre 360° | Pourquoi certains arrêts sont-ils refusés malgré le retour au calme ? | [Quatre séries à 360 directions](status.md#contrôle-des-directions-intermédiaires), [critères de marche et d’arrêt](mujoco/mesures.md#lire-une-marche-en-mode-360), [journal des essais](status.md#journal-des-essais) |
 | R30 | Que change l’adaptation du pas avant le lâcher ? | [Bilan des trois séries](mujoco/r30.md), [protocole A et B](experiments/r30-protocole.md), [résultats](evidence/README.md#lâchers-r30), [plan C à force imposée](experiments/r30-efforts.md) |
@@ -27,7 +35,7 @@ L’[architecture](mujoco/architecture.md) explique quand les contacts sont lus 
 
 ## Vérifier et poursuivre
 
-1. Après installation et construction, [reproduire deux arrêts à 24° et 152°](reproduction.md#vérifier-le-freinage-à-deux-angles). Avec Node seul, [vérifier les synthèses R30](reproduction.md#vérifier-les-synthèses-du-clone) à partir des CSV et des empreintes du dépôt.
+1. Commencer par les [contrôles du clone](reproduction.md#accessible-après-installation). Après construction, [reproduire deux arrêts à 24° et 152°](reproduction.md#vérifier-le-freinage-à-deux-angles). Avec Node seul, [vérifier les synthèses R30](reproduction.md#vérifier-les-synthèses-du-clone) à partir des CSV et des empreintes du dépôt.
 2. Pour relire une trajectoire ou lancer une nouvelle simulation, suivre la [procédure de reproduction](reproduction.md). Le [registre des preuves](evidence/README.md) indique les fichiers externes nécessaires à chaque relecture.
 3. Consulter les [travaux ouverts](../TODO.md), la [feuille de route](mujoco/roadmap.md) et la [procédure de sauvegarde des expériences](experiments/durable-experiment-backups.md).
 

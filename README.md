@@ -1,78 +1,85 @@
 # Laboratoire Humain
 
-Un mannequin de 16 corps et 21 moteurs réagit aux prises de la main et aux poussées dans le navigateur. MuJoCo **3.17.0 WASM** calcule les contacts et le mouvement. L’application démarre en **Équilibre 360° · GetUp**, en pause.
+[Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Essayer en local](#essayer-en-local) · [Documentation](docs/README.md) · [État du projet](docs/status.md) · [Tâches prioritaires](TODO.md)
 
-[Essayer cette version](#essayer-en-local) · [Commandes et interface](docs/mujoco/atelier.md) · [Lire les courbes et le CSV](docs/mujoco/enregistrement.md) · [Version publiée](https://berenif.github.io/LaboratoireHumain/)
+Poussez le mannequin, tirez une main ou changez le sol pour observer comment il retrouve ses appuis. **MuJoCo 3.17.0 WASM** simule dans le navigateur un corps articulé de 16 segments et 21 moteurs. En **Équilibre 360° · GetUp**, la commande et les mesures avancent à 800 Hz.
 
-## Rattraper un déséquilibre
+L’atelier démarre en pause, sur sol plat à adhérence normale. Cliquer sur **Poser les pieds** pour simuler deux secondes et s’arrêter sur les deux appuis. **Espace** lance la simulation ou la met en pause. **R** réinitialise le mannequin sur le terrain choisi.
 
-Cliquer sur **Poser les pieds**. Après deux secondes, l’atelier se met en pause sur les deux appuis. On peut alors pousser le mannequin ou tirer une main. **R** rétablit la position de départ.
+## Où en est le projet ?
 
-**Pour franchir des haies**, ouvrir **Terrain** (T) à côté de la caméra. Choisir **Haies**, garder **10 cm** et cliquer sur **Appliquer et réinitialiser**. Passer en **Profil droit** et poser les pieds. Pousser le disque bleu vers la droite (+X) ou tirer une main dans cette direction. Le mannequin ajuste ses pas au relief. Essayer aussi les marches de **5 cm** ou la pente à **+4°** puis **−4°** dans le [menu Environnement](docs/mujoco/atelier.md#changer-de-terrain).
+| Au 20 décembre 2026 | État observé |
+|---|---|
+| [Bien implémenté](docs/status.md#domaines-bien-implémentés) | Manipulation, marche et freinage sur sol plat, relecture, mesures et exports. Les deux versions de la campagne de réception réussissent chacune les 2 160 marches et arrêts prescrits. |
+| [À consolider](docs/status.md#limites-et-travaux-en-cours) | Les virages brusques causent encore des chutes. Les parcours sur relief couvrent quelques réglages. La comparaison humaine manque de cycles de course à vitesse comparable. |
+| [À démarrer](docs/status.md#chantiers-à-démarrer) | Mesures sur téléphones physiques, essais sur d’autres morphologies, puis travaux sur les corrections apprises et les intentions du mouvement. |
 
-**Pour passer de la marche à la course**, saisir une main ou le torse et tirer horizontalement. Éloigner le pointeur pour accélérer, le ramener vers le point de départ pour ralentir. Relâcher pour freiner. La vitesse affichée en m/s est celle du centre de masse dans le plan du sol.
-
-Pour observer la station debout, appuyer sur **Espace** et laisser passer une dizaine de secondes sans intervenir. Les bras descendent près du bassin. La charge passe doucement d’une jambe à l’autre sans que les pieds quittent le sol. La courbe **Charges plantaires** permet de voir ce transfert.
-
-Dans **Simulation**, choisir le torse, **Arrière droite**, **100 N** et **100 ms**. Observer le pied droit, puis le retour du pied gauche. Pour essayer une chute, passer à **120 N** pendant **400 ms** et laisser la simulation tourner. Après une traction manuelle, relâcher la prise pour permettre le relevage.
-
-Pour marcher, **glisser le disque bleu** et garder le geste jusqu’à la mise en appui. S’éloigner du centre augmente la force au torse jusqu’à 45 N. Tourner doucement pour changer de cap, relâcher pour freiner. Au clavier, sélectionner le disque avec Tab et maintenir les flèches. Un virage ou une hausse brusque de la force peut interrompre la poussée le temps de reprendre appui. Pour transmettre le geste sans délai, désactiver **Assistance du disque** dans **Simulation**.
-
-Après le lâcher, cliquer sur le compteur de pas puis **Revoir le geste du disque**. Le point vert indique la direction de la poussée reçue. La courbe **Force extérieure** dans **Analyse** compare la demande du disque à la force réellement appliquée. Pour mesurer l’effet de l’assistance, choisir **Refaire le geste** une fois avec aide et une fois sans aide. Ouvrir **Comparer avec et sans aide** dans le bilan.
-
-Pour essayer un geste enregistré, choisir **Marche et arrêt → Geste du disque**. **Virage progressif** conserve la poussée dans la courbe. Pour retrouver les mesures initiales de **Quart de tour**, décocher **Rattrapage adaptatif · essai** et comparer l’arrêt avec aide à la chute sans aide. Faire glisser le curseur avant de lancer l’essai pour voir comment la direction change. La touche **B** ouvre le bilan. Les [essais du disque](docs/status.md#pousser-le-torse-avec-le-disque) montrent les effets de l’aide sur le temps de réponse et la force reçue.
-
-Le [rattrapage adaptatif](docs/mujoco/mouvement.md#v2--rattrapage-adaptatif) est **activé par défaut**. Choisir **Virage sous 45 N → Sans aide**. Dans le bilan, ouvrir **Refaire le geste**, décocher le rattrapage et choisir encore **Sans aide**. Le tableau **Comparer les rattrapages** montre les deux réponses à la même poussée. Le réglage reste expérimental. Sur 574 nouveaux virages, les réussites passent de 179 à 504, avec [trois nouvelles chutes](docs/evidence/mouvement/README.md).
-
-Pour conserver son propre mouvement, choisir **Exporter → Dernier geste du disque · JSON**. [Rouvrir le fichier](docs/mujoco/enregistrement.md#conserver-un-geste-du-disque) dans **Marche et arrêt → Geste du disque**. **Départ du geste** permet aussi de pousser dès le départ en l’air ou de laisser au mannequin le temps de prendre appui. Les exemples commencent après 2 s.
-
-**Analyse → Qualité du mouvement** donne la durée des pas, la symétrie des foulées, la glisse, la saturation des moteurs et la réponse à un changement de cap. [Lire les mesures à 800 Hz et comparer une référence facultative](docs/mujoco/mouvement.md). Le bilan du dernier effort s’exporte en JSON.
-
-Pour essayer la coordination humaine, ouvrir **Analyse → Comparer la coordination A/B** puis **Simuler les deux essais**. L’exemple fait marcher, courir puis ralentir le mannequin sous la traction de la main gauche. La **Coordination humaine expérimentale** est activée au démarrage. Pour revenir au contrôleur témoin, la décocher dans **Simulation → Équilibre 360°** entre deux efforts. Le disque sans aide conserve le témoin. La course manque encore de [références CMU](docs/evidence/coordination/cmu-manifest.json) à vitesse comparable selon le [protocole](docs/evidence/coordination/protocol.json).
-
-Pour imposer un effort précis, choisir **Avant (+X)** et **25 N** dans **Simulation**, puis garder **Maintenir la poussée** enfoncé. Le bras opposé accompagne la jambe qui avance. Le mannequin ajuste le prochain appui à partir du mouvement du corps et de la force reçue. Une petite impulsion peut se résorber sur place. Les scénarios R26 à R30 conservent leurs commandes d’origine.
-
-**Pour reproduire une marche**, ouvrir [Marche et arrêt](docs/mujoco/atelier.md#marche-et-arrêt) avec la touche M. Essayer 152°, 45 N et 5 s. Appuyer sur **Lâcher** à tout moment ou attendre la coupure. Le compteur de pas ouvre le bilan. **Voir le pic** montre au ralenti le pied qui a le plus glissé sur une demi-seconde. **Revoir le lâcher** permet de suivre le freinage.
-
-**Comment juger l’arrêt ?** Sur sol plat, les deux versions de la [campagne de réception](docs/status.md#réception-et-arrêt) réussissent les 2 160 marches et arrêts stricts à force imposée. Sur la grille de 1 440 essais, le glissement médian sur une demi-seconde baisse de 15,32 à 14,84 mm. La moyenne des 72 plus grands pics baisse de 30,75 à 28,22 mm. Ces deux mesures baissent aussi sur chacune des deux séries réservées. Le pic augmente dans certaines directions. Pour en voir un exemple, saisir `327/0/45/4000` dans **Réglages précis**. L’effet du rattrapage adaptatif est mesuré dans une [campagne distincte](docs/evidence/mouvement/README.md).
-
-## Comparer deux lâchers
-
-Dans **Scénarios** (S), essayer successivement les deux [lâchers précoces](docs/mujoco/atelier.md#comparer-deux-lâchers-précoces). Après une réinitialisation entre les essais, ouvrir **Analyse** (A) pour superposer les prises.
-
-**Que change R30 ?** Sur les [32 paires réservées](docs/status.md#lâcher-r30), R30 retrouve l’équilibre 32 fois et R29 en pas demandé 12 fois. Après contrôle numérique, il reste 19 gains, 12 égalités et une paire non concluante. R30 modifie la posture pendant la traction, avant le lâcher. À cible identique, la force peut donc changer. [Lire un exemple dans les mesures](docs/mujoco/mesures.md#lire-les-lâchers-r30).
-
-**Et si les pieds restaient au sol ?** Dans la [série à force imposée](docs/mujoco/r30.md), R29 automatique tient sans soulever les pieds sur les 20 historiques essayés. R30 récupère 14 fois. Deux des six échecs de R30 restent non concluants au contrôle numérique.
-
-## Quand faut-il faire un pas ?
-
-À 25 cm de déplacement de cible vers l’avant, R26 fait un pas et retrouve deux appuis. Depuis le même état, un témoin sans pas tient aussi. À force identique de 30 puis 40 N, R28 réussit avec un pas. R29 tient sans pas, en ramenant la saturation continue de 187,5 à 1,25 ms. Sur 24 gestes réservés proches de l’avant, R29 passe les 24 essais, R26 en passe 12. La nécessité d’un pas reste à démontrer.
-
-[Rapport R29 et décision d’appui](docs/mujoco/r29.md) · [Bibliographie et contre-revue](docs/mujoco/science.md) · [Modèle biomécanique](docs/mujoco/biomecanique.md) · [Carte et validation](docs/experiments/r29-M.md)
-
-[État des résultats](docs/status.md) · [Bilan R26](docs/experiments/reprise-bilan.md) · [Bilan R28](docs/experiments/r28-bilan.md) · [Preuves et empreintes](docs/evidence/README.md)
+La [feuille de route](docs/mujoco/roadmap.md) explique les étapes de recherche. La [liste des tâches](TODO.md) donne les priorités et les critères de fin. Les résultats actuels concernent un seul modèle simulé.
 
 ## Essayer en local
 
-Installer Node ≥ 22.13 et npm. Sous Windows, ouvrir [Lancer.cmd](Lancer.cmd) pour préparer le premier démarrage. Le lanceur reconstruit l’atelier à chaque ouverture.
-
-Sur toutes les plateformes, on peut installer, vérifier et lancer le projet depuis la racine du dépôt, sans compilation Rust.
+Installer **Node.js ≥ 22.13** et npm. Depuis la racine du dépôt, exécuter les commandes suivantes. Sous Windows, [Lancer.cmd](Lancer.cmd) prépare aussi les dépendances à la première ouverture et reconstruit l’atelier à chaque lancement.
 
 ```sh
 npm ci
-npm run test:portable
-npm start
+npm run dev
 ```
 
-Ouvrir [le laboratoire](http://127.0.0.1:5185/). Le contrôle portable construit le paquet, vérifie les contrats et réintègre les témoins R29 et R30.
+Ouvrir [127.0.0.1:5185](http://127.0.0.1:5185/). `npm run dev` construit puis sert `web/dist`. Pour servir une construction existante, utiliser `npm start`. La simulation utilise les données du modèle présentes dans `rust/` sans compiler Rust.
 
-**Pour emporter l’atelier**, lancer `npm run build:offline` après l’installation. Ouvrir le fichier HTML indiqué dans `outputs/` avec un navigateur récent. Il inclut le moteur, le modèle, le relevage et les mesures. Si le navigateur interdit les fichiers locaux ou limite Web Crypto, utiliser le lanceur ci-dessus. Les [droits de redistribution des poids](ASSET_CREDITS.md) restent à vérifier avant toute publication.
+**Hors ligne.** Après installation, `npm run build:offline` produit un fichier HTML dans `outputs/` avec le moteur, le mannequin, GetUp et les références CMU. Si le navigateur limite les fichiers locaux ou Web Crypto, utiliser le serveur local. Les [droits de redistribution des poids GetUp](ASSET_CREDITS.md) restent à établir.
 
-- Sélectionner un membre ou le tirer directement. Faire glisser le fond pour tourner, pincer ou utiliser la molette pour zoomer. La prise de charge est visible au démarrage.
-- Ouvrir **Scénarios** (S) et essayer **R29 · Automatique**. Après les 16 secondes, réinitialiser (R), puis choisir **R29 · Pas demandé** dans **Scénarios**. À la fin du second essai, ouvrir **Analyse** (A) et choisir **Comparer à l’essai précédent**. Les deux cibles sont à 33 cm. La force dépend du mouvement de la main.
-- **R26 · Rattrapage** conserve la traction de 25 cm. R28 reste accessible dans **Simulation**. Le bouton **Couches** (L) affiche les repères et les mesures.
-- **GetUp · Départ connu** charge explicitement une entrée enregistrée. **Continuer SLOW** poursuit le même monde après un maintien observé.
+## Rattraper un déséquilibre
 
-Sept cas R26 sur huit satisfont le contrat historique. Une chute reste non concluante au contrôle numérique. En [Équilibre 360°](docs/status.md#équilibre-à-360-et-relevage), le mannequin peut marcher sous effort, freiner au lâcher et se relever après certaines chutes. Les résultats de référence portent sur un seul modèle, sur sol plat. La fidélité aux gestes humains reste à mesurer.
+| Essai | Geste à essayer |
+|---|---|
+| Station debout | Laisser tourner dix secondes. Suivre le transfert de poids dans **Analyse → Charges plantaires**. |
+| Pas de rattrapage | Dans **Simulation**, pousser le torse vers **Arrière droite** à **100 N pendant 100 ms**. Observer le pied droit puis le retour du gauche. |
+| Marche et course | Tirer horizontalement une main ou le torse. Éloigner le pointeur pour accélérer, le ramener vers le départ pour ralentir et relâcher pour freiner. La vitesse affichée est celle du centre de masse. |
+| Effort imposé | Choisir le torse, **Avant (+X)** et **25 N**, puis garder **Maintenir la poussée** enfoncé. |
+| Chute et relevage | Essayer **Arrière droite**, **120 N pendant 400 ms**. Relâcher toute prise pour laisser GetUp tenter le relevage depuis la chute réelle. |
+| [Terrain](docs/mujoco/atelier.md#changer-de-terrain) | Appuyer sur **T**, choisir **Haies** à **10 cm**, puis **Appliquer et réinitialiser**. En **Profil droit**, poser les pieds et pousser le disque bleu vers la droite (+X). Essayer aussi l’escalier à 5 cm ou la pente à ±4°. |
+| [Marche et arrêt](docs/mujoco/atelier.md#marche-et-arrêt) | Appuyer sur **M**, choisir **152°, 45 N, 5 s**. Attendre la coupure ou cliquer sur **Lâcher**. Ouvrir le bilan avec **B** et choisir **Voir le pic** ou **Revoir le lâcher**. |
 
-[Guide de lecture](docs/README.md) · [Reproduction et Chromium](docs/reproduction.md) · [Travaux ouverts](TODO.md) · [Crédits](ASSET_CREDITS.md) · [Archives](docs/README.md#archives)
+Glisser sur le fond pour tourner, pincer ou utiliser la molette pour zoomer. **L** ouvre les couches et **G** montre les volumes de collision. Les mesures portent sur ces volumes, même quand les membres du mannequin paraissent plus courts.
+
+## Comparer les commandes
+
+Les [trois options de départ](docs/mujoco/atelier.md#choisir-les-réglages-de-départ) sont cochées dans **Simulation**. Pour isoler leur effet, changer un seul réglage entre deux essais.
+
+- **Assistance du disque.** Glisser le disque bleu pour pousser le torse jusqu’à 45 N, ou maintenir les flèches quand le disque a le focus. L’aide peut suspendre la poussée. Pour retrouver les [essais initiaux](docs/status.md#pousser-le-torse-avec-le-disque), décocher la coordination humaine et le rattrapage adaptatif. Dans **Marche et arrêt → Geste du disque → Quart de tour**, comparer **Avec aide** et **Sans aide**. La courbe **Force extérieure** distingue demande et force reçue.
+- **Rattrapage adaptatif.** Choisir **Virage sous 45 N → Sans aide**. Dans le bilan, ouvrir **Refaire le geste**, décocher le rattrapage et choisir encore **Sans aide**. Sur les [574 virages inédits de V2](docs/evidence/mouvement/README.md#validation-après-le-gel-du-contrôleur), les réussites passent de 179 à 504, avec trois nouvelles chutes.
+- **Coordination humaine expérimentale.** Dans **Analyse → Comparer la coordination A/B**, choisir **Exemple · marche et course** puis **Simuler les deux essais**. Le [guide A/B](docs/mujoco/coordination.md) explique ce que mesurent les écarts aux captures CMU. Décocher la coordination entre deux efforts rétablit le témoin `Balance`. Le disque sans aide et les terrains modifiés écartent le guidage CMU.
+
+**Analyse → Qualité du mouvement** donne notamment la durée des pas, la symétrie des foulées, la glisse et la saturation. Pour conserver un essai, [choisir le bon export](docs/mujoco/enregistrement.md#choisir-un-export). Le geste du disque permet de varier l’assistance. La paire A/B conserve les commandes et le terrain pour refaire les deux simulations.
+
+**Comment juger l’arrêt ?** La [campagne sur sol plat](docs/status.md#réception-et-arrêt) compare deux commandes antérieures au guidage CMU. Sur la grille de 1 440 essais, le pic médian de glissement sur une demi-seconde baisse de 15,32 à 14,84 mm. La moyenne des 72 plus grands pics baisse de 30,75 à 28,22 mm. Certaines directions se dégradent. L’identifiant `327/0/45/4000` dans **Réglages précis** reprend l’une de ces sollicitations. Lire les [critères de marche et de freinage](docs/mujoco/mesures.md#lire-une-marche-en-mode-360) avant de comparer des versions.
+
+## Comparer deux lâchers
+
+Dans **Scénarios** (S), essayer successivement les deux [lâchers précoces](docs/mujoco/atelier.md#comparer-deux-lâchers-précoces) avec **R** entre les essais. Ouvrir **Analyse** (A) pour superposer les prises. Pour choisir soi-même l’instant du lâcher, essayer le [défi R29](docs/mujoco/jeu.md) avec **D**.
+
+Sur les [32 paires réservées](docs/status.md#lâcher-r30), R30 retrouve l’équilibre 32 fois et R29 en pas demandé 12 fois. Après contrôle numérique, il reste 19 gains, 12 égalités et une paire non concluante. À déplacement de cible identique, la réponse de la main modifie la force du ressort. Sur les [20 historiques à force imposée](docs/mujoco/r30.md#c-à-force-imposée), R29 automatique tient chaque fois sans soulever les pieds et R30 récupère 14 fois.
+
+## Quand faut-il faire un pas ?
+
+À 25 cm de déplacement de cible vers l’avant, R26 fait un pas et retrouve deux appuis. Depuis le même état, un témoin sans pas tient aussi. Sur 24 paires réservées proches de l’avant, R29 passe les 24 essais et R26 en passe 12. **La nécessité du pas reste à démontrer.**
+
+- [R26](docs/status.md#témoins-r26) conserve sept réussites sur huit et un refus numérique. [R28](docs/experiments/r28-bilan.md) étudie le choix entre station, transfert et pas.
+- Dans **Scénarios**, comparer **R29 · Automatique** puis **R29 · Pas demandé** avec **R** entre les deux. Les cibles sont à 33 cm. Le [rapport R29](docs/mujoco/r29.md) explique le choix d’appui.
+- **GetUp · Départ connu** restaure une entrée enregistrée. **Continuer SLOW** poursuit le même monde après un maintien observé. [Distinguer ce scénario du relevage libre](docs/mujoco/architecture.md#deux-chemins-de-relevage).
+
+## Vérifier le projet
+
+Après `npm ci`, contrôler les documents, construire le paquet et tester les commandes depuis la racine.
+
+```sh
+npm run docs:check
+npm run test:portable
+node --test tests/coordination-controller.test.mjs tests/coordination-replay.test.mjs
+npm run verify:movement
+```
+
+Le contrôle portable inclut le terrain, l’équilibre et les témoins physiques R29/R30. Les tests de coordination sont séparés. `verify:movement` relit les journaux V1/V2. Pour les essais Chromium, les campagnes complètes et les archives externes, suivre le [guide de reproduction](docs/reproduction.md).
+
+[Architecture](docs/mujoco/architecture.md) · [Biomécanique](docs/mujoco/biomecanique.md) · [Revue scientifique](docs/mujoco/science.md) · [Preuves et empreintes](docs/evidence/README.md) · [Crédits](ASSET_CREDITS.md) · [Archives](docs/README.md#archives)
