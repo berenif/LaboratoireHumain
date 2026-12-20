@@ -39,7 +39,7 @@ Calcul effectué avant arrondi. L’erreur angulaire est la racine de la moyenne
 | Épaules-bassin | B < A | 1,177750 | 0,504127 | Atteint | 0,263780 | 0,273011 | Manqué |
 | À-coups (rad/s³) | B < A | 13 288,13 | 10 636,49 | Atteint | 33 145,59 | 33 630,29 | Manqué |
 | Durée (s) | B ≤ A | 0,786689 | 0,776575 | Atteint | 0,432602 | 0,434011 | Manqué |
-| Asymétrie temporelle | B ≤ A | 0,002118 | 0,001894 | Atteint | 0,008654 | 0,008821 | Manqué |
+| Asymétrie temporelle | B ≤ A | 0,002118 | 0,001894 | Atteint | 0,008654 | 0,008820 | Manqué |
 | Asymétrie spatiale | B ≤ A | 0,014457 | 0,014041 | Atteint | 0,028638 | 0,029652 | Manqué |
 | Pic de glisse (mm) | B ≤ A | 9,10236 | 8,46769 | Atteint | 13,86196 | 14,14483 | Manqué |
 
