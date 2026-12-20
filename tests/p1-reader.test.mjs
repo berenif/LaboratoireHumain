@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {read,plan,protocol,fixedJobs,padJobs,directory} from '../scripts/p1/plan.mjs';
+import {checkRows,rule,decisions} from '../scripts/p1/read.mjs';
+import {match} from '../scripts/p1/archives.mjs';
+import {recoverable} from '../scripts/p1/restore.mjs';
+import {gaitCriteria,ranges} from '../scripts/p1/compare.mjs';
+import {checkStop} from '../scripts/p1/criteria.mjs';
+import {parseTap} from '../scripts/p1/qualification.mjs';
+
+test('La campagne rejette sous-ensemble, permutation, doublon et changement de consigne',()=>{
+  const fixed=fixedJobs(),pad=padJobs();
+  assert.equal(fixed.length,2160);
+  assert.equal(pad.length,1054);
+  assert.equal(pad.filter(x=>x.assist).length,376);
+  assert.equal(new Set(pad.map(t=>t.id)).size,pad.length);
+  const jobs=fixed.slice(0,2);
+  const rows=jobs.map(r=>({...r,result:[]}));
+  checkRows(rows,jobs);
+  assert.throws(()=>checkRows(rows.slice(1),jobs));
+  assert.throws(()=>checkRows([rows[1],rows[0]],jobs));
+  assert.throws(()=>checkRows([rows[0],rows[0]],jobs));
+  const copy=structuredClone(rows);
+  copy[1].job.seconds+=1/plan.hz;
+  assert.throws(()=>checkRows(copy,jobs));
+});
+
+test('Couverture avant métriques · seuil inclusif, amélioration stricte et valeur absente',()=>{
+  const a={subjects:3,humanCycles:10,pairedCycles:10,rmseRad:1};
+  const b={rmseRad:.9};
+  for(const key of protocol.require.strictlyImprove){a[key]=1;b[key]=.9}
+  for(const key of protocol.require.noIncrease){a[key]=1;b[key]=1}
+  assert.equal(gaitCriteria(a,b).decision,'passed');
+  for(const key of ['subjects','humanCycles','pairedCycles']){
+    assert.equal(gaitCriteria({...a,[key]:a[key]-1},b).decision,'insufficient');
+  }
+  for(const key of protocol.require.strictlyImprove){
+    assert.equal(gaitCriteria(a,{...b,[key]:1}).decision,'failed');
+  }
+  for(const key of protocol.require.noIncrease){
+    assert.equal(gaitCriteria(a,{...b,[key]:1+Number.EPSILON}).decision,'failed');
+  }
+  assert.equal(gaitCriteria(a,{...b,rmseRad:null}).decision,'unavailable');
+  assert.equal(decisions({x:rule(null,'=',16)}),'unavailable');
+  assert.throws(()=>rule(NaN,'<=',1));
+});
+
+test('Contact ou saturation · l’union exclut les doubles comptes et les bornes supérieures',()=>{
+  const r=ranges({a:[[2,5],[6,9]],b:[[3,5],[7,10]]},2,10);
+  assert.equal(r.ticks,7);
+  assert.deepEqual(r.perKey,{a:6,b:5});
+  assert.deepEqual([...r.flags],[0,0,1,1,1,0,1,1,1,1]);
+  for(const a of [[[2,2]],[[1,4]],[[5,11]],[[2,4],[3,6]],[[3.5,4]]]){
+    assert.throws(()=>ranges({a},2,10));
+  }
+});
+
+test('Les 133 verdicts TAP exigent une exécution par test, sans exclusion',()=>{
+  const jobs=Array.from({length:133},(_,i)=>'ok '+(i+1)+' - essai '+i);
+  const full=[...jobs,'1..133','# tests 133','# pass 133','# fail 0','# cancelled 0','# skipped 0','# todo 0'].join('\n');
+  assert.equal(parseTap(full).cases.length,133);
+  for(const broken of [full.replace('ok 5 -','ok 4 -'),full.replace('skipped 0','skipped 1'),full.slice(19)]){
+    assert.throws(()=>parseTap(broken));
+  }
+});
+
+test('La relecture ne transforme pas un retour au calme après chute en arrêt strict',()=>{
+  const r={steady:true,nonfoot:false,getup:false,fall:false,stop:true,drift:.05,postDrift:.05,excursion:.35,
+    steps:2,first:10,lastLift:1.5,quietS:3,falls:0,rises:0,result:'a'.repeat(64)};
+  checkStop(r);
+  for(const damage of [{fall:true},{lastLift:1.51},{drift:.0501},{quietS:null},{getup:true},{first:8}]){
+    assert.throws(()=>checkStop({...r,...damage}));
+  }
+});
+
+test('Seuls les blobs identifiés sont récupérables, dans le répertoire demandé',()=>{
+  const inventory=read(directory+'/archives.json');
+  const files=recoverable(inventory);
+  assert.equal(files.length,30);
+  assert.equal(new Set(files.map(x=>x.path)).size,30);
+  assert(!files.some(f=>f.path.includes('web/proofs/pull-')));
+  assert.equal(inventory.pull.length,3);
+  assert(inventory.pull.every(x=>!x.available));
+  const example=inventory.catalog.resolved[0];
+  const hashes=new Map([[example.sha256,[{format:'gunzip',id:example.blob,bytes:example.bytes}]]]);
+  assert.deepEqual(match(hashes,example.sha256).raw,[]);
+  assert.throws(()=>match(hashes,example.sha256,example.bytes+1));
+  example.name='../hors-dossier';
+  assert.throws(()=>recoverable(inventory));
+});
