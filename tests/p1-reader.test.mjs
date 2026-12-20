@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {read,plan,protocol,fixedJobs,padJobs,directory} from '../scripts/p1/plan.mjs';
-import {checkRows,rule,decisions} from '../scripts/p1/read.mjs';
+import {checkRows,rule,decisions,load} from '../scripts/p1/read.mjs';
 import {match} from '../scripts/p1/archives.mjs';
 import {recoverable} from '../scripts/p1/restore.mjs';
 import {gaitCriteria,ranges} from '../scripts/p1/compare.mjs';
-import {checkStop} from '../scripts/p1/criteria.mjs';
+import {checkStop,recoveryResults} from '../scripts/p1/criteria.mjs';
 import {parseTap} from '../scripts/p1/qualification.mjs';
 import {Flights} from '../scripts/p1/flights.mjs';
 import {refusals} from '../scripts/p1/flight-report.mjs';
@@ -152,8 +152,27 @@ test('Les tableaux distinguent une chute voulue, une rechute et les unités du c
     {...fixedJobs()[0],result:[a,a,a]},{...padJobs()[0],result:[a,a,a]}]);
   assert.equal(getUp.passA,true);
   assert.equal(getUp.passB,false);
+  assert.equal(getUp.recoveryFallsA,1);
+  assert.equal(getUp.fallsB,2);
   assert.deepEqual([fixed.yawDeg,fixed.yawRad,pad.yawDeg,pad.yawRad],[0,null,null,0]);
   assert.equal(csv([{a:null,b:'test,"1"'},{b:false,c:2}]),'a,b,c\n,"test,""1""",\n,false,2\n');
+});
+
+test('Les quatre chutes imposées restent comptées quand la marche suivante réussit',async()=>{
+  const rows=await load('getUp');
+  const stats=recoveryResults(rows);
+  assert.deepEqual(stats.disabledDifferent,[]);
+  for(const name of plan.coordination.controllers){
+    const r=stats[name];
+    assert.deepEqual([r.fell,r.falls,r.rises,r.passed],[4,4,4,4]);
+  }
+  const extra=rows[0].result[1];
+  extra.falls++;
+  extra.rises++;
+  const damaged=recoveryResults(rows);
+  assert.equal(damaged.GuidedBalance.passed,3);
+  assert.deepEqual(damaged.newFalls,[rows[0].id]);
+  assert.deepEqual(damaged.lost,[rows[0].id]);
 });
 
 test('Seuls les blobs identifiés sont récupérables, dans le répertoire demandé',()=>{

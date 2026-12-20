@@ -95,6 +95,9 @@ async function view(page,width){
   assert.match(await page.innerText('#restartMatrix .detail'),/Marche et arrêt/);
 
   await go('controles');
+  assert.equal(await page.locator('.gates li').count(),5);
+  assert.match(await page.innerText('.gates'),/Couverture insuffisante/);
+  assert.match(await page.innerText('.gates'),/Indisponible/);
   await page.click('#next');
   assert.equal(await page.isDisabled('#prev'),false);
   await page.click('#prev');

@@ -61,7 +61,7 @@ function checkResults(rows,validate){
 function comparisons(rows,pass){
   const byMode=Object.fromEntries(controllers.map((name,i)=>{
     const trials=rows.map(t=>t.result[i]);
-    return [name,{passed:count(trials,pass),stopped:count(trials,t=>t.stop),fell:count(trials,t=>t.fall),
+    return [name,{passed:count(trials,pass),stopped:count(trials,t=>t.stop),fell:count(trials,t=>t.recovery?.fall||t.fall),
       falls:sum(trials.map(t=>t.falls)),rises:sum(trials.map(t=>t.rises)),
       active:count(trials,t=>t.active>0),activeTicks:sum(trials.map(t=>t.active)),ticks:sum(trials.map(t=>t.ticks)),
       trajectoriesSHA256:fingerprint(trials.map(t=>t.trajectory))}];

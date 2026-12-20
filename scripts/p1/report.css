@@ -52,6 +52,8 @@ dd small{color:var(--dim);font-weight:480;letter-spacing:0;font-size:.81rem;disp
 .row+h2,.row+p,.toolbar+p,.legend{margin-top:10px}
 .legend{gap:7px 16px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
+.gates{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:12px 24px;font-size:.92rem}
+.gates li{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 button,input,select{font:inherit;min-height:39px;border-radius:8px;border:1px solid #b5c6c5;padding:6px 11px;
   color:var(--ink);background:white;max-width:100%;min-width:0}
 button,select{cursor:pointer}

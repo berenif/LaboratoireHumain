@@ -42,7 +42,7 @@ export function measurements(trials){
     for(const gait of t.stats){
       const row={id,body,speedMS,forceN,disabledIdentical,...gait};
       for(const [i,mode] of t.verdicts.entries()){
-        const {controller,trajectory,phases,contacts,saturation,...values}=mode;
+        const {controller,phases,contacts,saturation,...values}=mode;
         for(const [k,v] of Object.entries(values))row[k+(i?'B':'A')]=v;
       }
       result.push(row);
@@ -53,13 +53,24 @@ export function measurements(trials){
 
 export function physics(rows){
   const pass=r=>r.recovery?recovered(r):r.ok??(r.walk&&r.stop);
+  const details=(r,k)=>({
+    ['walk'+k]:r.walk,['steady'+k]:r.steady,['nonfoot'+k]:r.nonfoot,
+    ['steps'+k]:r.steps,['firstFoot'+k]:r.first,
+    ['quietS'+k]:r.quietS,['lastLiftS'+k]:r.lastLift,
+    ['driftM'+k]:r.drift,['postDriftM'+k]:r.postDrift,['excursionM'+k]:r.excursion,
+    ['appliedTicks'+k]:r.applied,['peakMm'+k]:r.peak,['unavailableTicks'+k]:r.unavailable,
+    ['recoveryQuietS'+k]:r.recovery?.quietS,['recoveryFalls'+k]:r.recovery?.falls,
+    ['recoveryRises'+k]:r.recovery?.rises
+  });
   return rows.map(({id,job,degrees,assist,result:[a,b,d]})=>({
     id,group:id.split('/')[0],degrees:job?.degrees??degrees,
     yawDeg:job?.degrees!=null?job.yaw:null,yawRad:assist!=null?job.yaw:null,
     forceN:job?.newtons??job?.force??protocol.getUp.newtons,seconds:job?.seconds??job?.duration??protocol.getUp.seconds,
     assist,from:job?.from,to:job?.to,delayS:job?.delay,turnS:job?.turn,
+    preparationS:job?.start??2,initialN:job?.initial,rateHz:job?.rate,
     passA:pass(a),passB:pass(b),fallsA:a.falls,fallsB:b.falls,risesA:a.rises,risesB:b.rises,
     stopA:a.stop,stopB:b.stop,guidedTicks:b.active,ticksA:a.ticks,ticksB:b.ticks,
+    ...details(a,'A'),...details(b,'B'),
     sameAB:a.trajectory===b.trajectory,disabledIdentical:a.trajectory===d.trajectory,
     trajectoryA:a.trajectory,trajectoryB:b.trajectory,trajectoryOff:d.trajectory
   }));

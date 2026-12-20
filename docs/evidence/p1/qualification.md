@@ -1,0 +1,44 @@
+# Qualification du guidage CMU
+
+[Bilan P1](README.md) · [Protocole initial](../coordination/protocol.json) · [Complément pour le disque](../coordination/steering-protocol.json) · [Critères recalculés](results.json) · [Essais physiques](physics.csv) · [Reproduction](reproduction.md)
+
+**Le profil reste expérimental.** La [marche](similarite.md) satisfait les seuils de vitesse, de couverture et les huit critères de comparaison aux captures humaines. La course manque encore de sujets indépendants à vitesse comparable. Six comparaisons du complément demandent des pièces historiques indisponibles. Les nouvelles exécutions conservent les groupes du protocole et les réglages du simulateur de `cbb0c30`. Elles ne constituent pas les journaux originaux de décembre.
+
+## Ce qui est comparé
+
+Le [banc de mesure](../../../scripts/p1/measure.mjs) exécute trois mondes pour chaque entrée. A utilise `Balance`, B utilise `GuidedBalance` et le troisième instancie `GuidedBalance` avec guidage désactivé. Le rattrapage adaptatif reste actif dans les trois mondes. Le contrôle de désactivation exige l’identité avec A dès le premier intervalle de préparation. Une signature de trajectoire différente entre A et B est attendue quand le guidage intervient. Une différence de verdict se compte séparément.
+
+- [Poussées fixes](fixed.jsonl.gz). Le [manifeste](fixed.json) signe les sources et les 2 160 commandes. La réussite exige la marche continue et l’arrêt strict du [banc de freinage](../../../scripts/check-balance.mjs). Le lecteur recalcule l’arrêt et compare la signature du bilan complet de A à la partie `before` de chaque [marche archivée](../mouvement/marches.json).
+- [Disque](pad.jsonl.gz). Le [manifeste](pad.json) distingue 582 gestes directs, 280 gestes assistés historiques et deux séries de 96 nouveaux gestes. Les 582 entrées incluent les huit recoupements signalés dans la [campagne adaptative](../mouvement/README.md). L’empreinte de A et le verdict sont comparés aux journaux [validation-apres](../mouvement/validation-apres.json) et [apres](../mouvement/apres.json). Le [banc du disque](../../../scripts/check-pad.mjs) exige un arrêt, la réponse à la direction demandée, aucune chute, aucun relevage et aucun intervalle d’appui indisponible. Le lecteur exploite le succès enregistré par ce banc. Les trajectoires restent distinctes des verdicts. L’aide peut limiter ou interrompre la force. Les comparaisons A/B conservent toujours le même réglage d’aide.
+- [Tractions, poussées et transitions](commands.csv). Les 30 commandes principales déterminent la similarité. Les quatre transitions évaluent les chutes nouvelles. Les arrêts des 35 gestes, exemple compris, figurent [à part](similarite.md#arrêts-et-chutes). Le seuil de 2 160 marches et arrêts concerne uniquement la grille fixe et ses deux réserves.
+- [Tests d’équilibre](qualification.json). Les 133 tests passent sous chacun des deux contrôleurs, sans exclusion. Le [lanceur](../../../scripts/p1/qualification.mjs) utilise les sept fichiers de `test:balance`. Le second passage redirige l’import de `Balance` du banc et des tests vers `GuidedBalance`. Le module guidé conserve sa classe de base d’origine. La liste des 133 intitulés est identique. Un test de régression réussi peut exiger la reproduction d’une chute connue.
+
+## Les quatre relevages du protocole
+
+[Journal GetUp](getUp.jsonl.gz) · [Manifeste](getUp.json)
+
+Après deux secondes de station, provoquer une chute avec une poussée de 350 N pendant 0,2 s. Après relevage et retour au calme, appliquer 25 N à 0° pendant cinq secondes dans le même monde. Les quatre directions passent dans les trois configurations. Chaque essai compte exactement une chute volontaire et un relevage, puis une marche continue et un arrêt strict. La commande guidée n’intervient que dans la séquence à 0°. Les trois autres trajectoires sont identiques entre A et B.
+
+| Cap initial | Début du calme après le premier lâcher (s) | Pas A et B | Début du calme après la marche A (s) | B (s) | Intervalles guidés |
+|---|---:|---:|---:|---:|---:|
+| 0° | 5,24750 | 12 | 1,43500 | 1,43375 | 1 540 |
+| 90° | 5,51250 | 14 | 1,16625 | 1,16625 | 0 |
+| 180° | 5,99500 | 16 | 1,46500 | 1,46500 | 0 |
+| 270° | 5,50250 | 16 | 1,06125 | 1,06125 | 0 |
+
+Le délai est mesuré depuis le lâcher correspondant jusqu’au début de la dernière période calme d’au moins une seconde. Ces quatre séquences sont distinctes des [160 essais de reprise précoce](restart.md), qui utilisent 120 N puis 35 N.
+
+## Six comparaisons historiques indisponibles
+
+| Critère du complément | Effectif requis | Pièce manquante |
+|---|---:|---|
+| `previousTrialsIdentical` | 34 | Signatures du premier guidage sur 30 commandes et quatre transitions |
+| `previousGetUpsIdentical` | 4 | Signatures du premier guidage sur les quatre relevages |
+| `previousFixedPushesIdentical` | 2 160 | Signatures du premier guidage sur les poussées fixes |
+| `preserveBaselineDirect.diagnostic` | 24 | Liste ordonnée des entrées du diagnostic |
+| `preserveBaselineDirect.replication` | 80 | Liste ordonnée des entrées de réplication |
+| `preservePullTurns` | 16 | Entrées et signatures attendues des virages en traction |
+
+La révision `11a34a5a019f14d21cc3be19a4e520abfed506d9` indiquée par le complément ne figure pas dans l’[historique accessible](archives.md). Son identifiant et l’empreinte de son fichier de verrouillage ne permettent pas d’en reconstruire l’exécution. Le [lecteur](../../../scripts/p1/criteria.mjs) laisse les six valeurs mesurées à `null`. Le nombre de réussites actuel ne peut pas démontrer une identité avec cette première version.
+
+Deux contrôles isolés restent exécutables avec `npm run test:coordination`. Les [tests de relecture](../../../tests/coordination-replay.test.mjs) retrouvent les trajectoires du témoin au [virage tardif de 31 N](../coordination/late-turn-diagnostic.json) et au [quart de tour de 35 N](../coordination/steering-fall.geste.json). Les deux mondes restent debout, s’arrêtent et comptent zéro intervalle guidé. Ces essais ne reconstituent pas les deux lots complets.

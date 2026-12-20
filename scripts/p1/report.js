@@ -597,6 +597,7 @@ const rules=group=>table(['Critère','Mesuré','Seuil','Verdict'],Object.entries
   requirements[k],expectation(v.actual),v.op+' '+expectation(v.expected),decision(v)]));
 function physicsPage(){
   const {tests,turns,criteria:c,fixed,recovery}=r,all=rows('physics');
+  const gates={physical:'Physique',pad:'Disque et historiques',assisted:'Assistance',walk:'Marche',run:'Course'};
   const selectGroup=t=>t.assist&&!t.id.startsWith('fresh-')?'history':t.group;
   const labels={grid:'Directions fixes',reserve:'Réserve',long:'Série longue',validation:'Validation directe',
     history:'Historique assisté','fresh-direct':'Nouveaux directs','fresh-assisted':'Nouveaux assistés',getUp:'GetUp'};
@@ -609,6 +610,9 @@ function physicsPage(){
       ['Équilibre B',tests.GuidedBalance.pass+' / '+tests.GuidedBalance.tests,'mêmes assertions'],
       ['Poussées B',fmt(fixed.GuidedBalance.passed)+' / '+fmt(fixed.n),'marche et arrêt'],
       ['Identité en direct',fmt(turns.direct.identical)+' / '+fmt(turns.direct.n),'trajectoires A et B']])}
+    ${panel(c.promote?'Tous les critères sont atteints':'Le profil reste expérimental',h`
+      <ul class="gates">${Object.entries(c.gates).map(([k,v])=>h`<li>${gates[k]} ${status(v)}</li>`)}</ul>
+      ${note('Les seuils sont vérifiés sur les entrées du protocole. Les cycles supplémentaires de course sont exclus de la décision. Les résultats d’une nouvelle exécution ne remplacent pas une signature historique.')}`)}
     <div class="split">
       ${panel('Protocole principal',h`${rules(c.checks)}
         <h3 class="gap">Disque assisté</h3>${rules(c.aid)}`)}
