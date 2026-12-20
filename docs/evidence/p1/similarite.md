@@ -20,6 +20,12 @@ Le [lecteur](../../../scripts/p1/compare.mjs) recalcule la similarité à partir
 
 La marche provient de 21 commandes, avec les sujets 16, 26, 32, 37, 69, 91, 111, 120, 136, 139 et 143. Les neuf autres commandes contribuent à la course. Pour ces foulées, A atteint 0,932 à 1,283 m/s et B 0,937 à 1,271 m/s. Le plafond de consigne à 1,7 m/s est inchangé. Le seul sujet initial compatible est le 111. Parmi les [candidats supplémentaires](run-candidates.json), seul le 56 apporte des cycles à la vitesse mesurée. La sélection complémentaire inclut des prises mixtes avec des sauts. Elle fournit une borne exploratoire. Les effectifs de la banque initiale et le verdict restent séparés de cette analyse.
 
+### Vérifier les paires
+
+Le [tableau des paires](pairs.csv) contient 2 249 lignes. Sélectionner `sample=primary` pour les 1 899 comparaisons de marche et les 189 de course initiales, `sample=supplement` pour les 161 comparaisons de course supplémentaires. La sélection `inPooled=true` retrouve les 350 comparaisons de course du regroupement sans dupliquer de ligne. Une foulée simulée est identifiée par la commande, le pied et le rang `index`, attribué avant d’exclure le démarrage. Une référence humaine est identifiée par `record`, `foot` et `start`.
+
+Le [contre-calcul](../../../scripts/p1/pair-audit.mjs) regroupe les références par sujet, vérifie les deux distances de vitesse et trie les références admissibles. Il exige le même choix que l’atelier. Il recalcule les corrélations sur signaux centrés et les erreurs par ligne. La racine de la moyenne des carrés de `rmseRadA` ou `rmseRadB` redonne le résultat global de l’allure. Les écarts absolus de durée et de corrélation prennent la moyenne simple des valeurs définies. Les deux méthodes concordent à moins de 10⁻¹⁰ avant arrondi.
+
 ## Les huit critères
 
 Calcul effectué avant arrondi. L’erreur angulaire est la racine de la moyenne des carrés sur 21 axes, 101 instants de phase et toutes les comparaisons retenues. Les erreurs de corrélation bras-jambe et épaules-bassin ainsi que l’erreur de durée sont des écarts absolus moyens aux références. Pour les asymétries, les à-coups articulaires non filtrés et la glisse, prendre la moyenne des essais ayant au moins une paire pour l’allure. Le pic par essai de glissement chargé porte sur 0,5 s. Les seuils de course ci-dessous restent descriptifs faute de couverture.

@@ -11,6 +11,7 @@ import {Flights} from '../scripts/p1/flights.mjs';
 import {refusals} from '../scripts/p1/flight-report.mjs';
 import {physics,csv} from '../scripts/p1/verify.mjs';
 import {differences} from '../scripts/p1/repetition.mjs';
+import {checkPairs,pairErrors,checkMeans,cohorts} from '../scripts/p1/pair-audit.mjs';
 
 test('La campagne rejette sous-ensemble, permutation, doublon et changement de consigne',()=>{
   const fixed=fixedJobs(),pad=padJobs();
@@ -81,6 +82,35 @@ test('Contact ou saturation · l’union exclut les doubles comptes et les borne
   for(const a of [[[2,2]],[[1,4]],[[5,11]],[[2,4],[3,6]],[[3.5,4]]]){
     assert.throws(()=>ranges({a},2,10));
   }
+});
+
+test('Le contre-calcul garde le rang avant exclusion et la référence la plus proche des deux vitesses',()=>{
+  const x={start:1.5,speedMS:1,phase:.5,gait:'run',foot:'left'},y={...x,speedMS:1.1};
+  const a=[{...x,start:1.4},x],b=[{...y,start:1.4},y];
+  const best={...x,subject:3,speedMS:1.05},other={...best,speedMS:1.08};
+  const bank={cycles:[other,best,{...best,subject:4,speedMS:.89},{...best,subject:5,foot:'right'}]};
+  const observed={foot:'left',index:1,x,y,humans:[best]};
+  checkPairs(bank,a,b,'run',[observed]);
+  for(const broken of [[],[observed,observed],[{...observed,index:0}],[{...observed,humans:[other]}]]){
+    assert.throws(()=>checkPairs(bank,a,b,'run',broken));
+  }
+  checkPairs(bank,a,[b[0],{...y,phase:null}],'run',[]);
+  const one={id:'a',gait:'run',record:'one',foot:'left',subject:3,index:1,start:0};
+  const two={...one,record:'two'};
+  assert.deepEqual(cohorts([one],[two],[two]).map(t=>[t.sample,t.inPooled]),[['primary',false],['supplement',true]]);
+  assert.throws(()=>cohorts([one],[],[two]));
+});
+
+test('Les erreurs publiées recomposent une moyenne quadratique et les écarts de corrélation',()=>{
+  const series=Array.from({length:101},(_,i)=>i/100),zero=series.map(()=>0);
+  const c={duration:1,angles:{right_hip_y:series,left_hip_y:zero,right_shoulder2:series,
+    left_shoulder2:zero,shoulderYaw:series,pelvisYaw:series}};
+  const b={duration:1.5,angles:{...c.angles,right_hip_y:series.map(t=>t+2),pelvisYaw:series.map(t=>-t)}};
+  const axes=['right_hip_y'],same=pairErrors(axes,c,c,c),different=pairErrors(axes,c,b,c);
+  const first={pairs:2,rmseRad:0,durationErrorS:0,armLegError:0,shoulderPelvisError:0};
+  const second={...first,rmseRad:Math.SQRT2,durationErrorS:.25,shoulderPelvisError:1};
+  checkMeans([same,different],first,second);
+  assert.throws(()=>checkMeans([same,different],first,{...second,rmseRad:1}));
 });
 
 test('Les 133 verdicts TAP exigent une exécution par test, sans exclusion',()=>{

@@ -3,6 +3,7 @@ import {CycleErrors,pairedCycles} from '../../web/dist/gait-analysis.js';
 import {cmuProfile} from '../../web/dist/cmu-profile.js';
 import {mean} from '../movement-report.mjs';
 import {plan,protocol,sha} from './plan.mjs';
+import {checkPairs,pairErrors,checkMeans,cohorts} from './pair-audit.mjs';
 import {groups,rule,decisions,sum,count,numbers,integer,hashPattern,flag,magnitude,distribution} from './read.mjs';
 
 const {similarity:spec,require:threshold,hz}=protocol;
@@ -137,10 +138,12 @@ const trialMeans=selected=>Object.fromEntries(fields.map(key=>{
 }));
 
 export function compare(bank,rows,gait,links){
+  const firstLink=links?.length;
   const meters=[new CycleErrors(bank.axes),new CycleErrors(bank.axes)];
   const references=new Set(),subjects=[],included=[],speeds=[[],[]],referenceSpeeds=[];
   for(const {id,result:[a,b]} of rows){
     const paired=pairedCycles(bank,a.cycles,b.cycles,gait);
+    if(links)checkPairs(bank,a.cycles,b.cycles,gait,paired);
     if(paired.length)included.push({id,result:[a,b]});
     for(const {index,foot,x,y,humans} of paired){
       const seen=new Set();
@@ -153,7 +156,8 @@ export function compare(bank,rows,gait,links){
         const delta=Math.max(Math.abs(h.speedMS-x.speedMS),Math.abs(h.speedMS-y.speedMS));
         assert(delta<=spec.speedToleranceMS);
         links?.push({id,gait,foot,index,startA:x.start,startB:y.start,speedA:x.speedMS,speedB:y.speedMS,
-          subject:h.subject,record:h.id,start:h.start,speedMS:h.speedMS,maxDeltaMS:delta});
+          subject:h.subject,record:h.id,start:h.start,speedMS:h.speedMS,maxDeltaMS:delta,
+          ...pairErrors(bank.axes,x,y,h)});
       }
       meters[0].add(x,humans);
       meters[1].add(y,humans);
@@ -166,6 +170,7 @@ export function compare(bank,rows,gait,links){
   for(const key of ['subjects','humanCycles','pairedCycles','pairs','sufficient'])assert.equal(first[key],second[key]);
   assert.equal(first.humanCycles,references.size);
   assert.equal(first.subjects,numbers(subjects).length);
+  if(links)checkMeans(links.slice(firstLink),first,second);
   return {gait,ids:included.map(x=>x.id),subjects:numbers(subjects),humanSpeedMS:distribution(referenceSpeeds),
     first,second,...gaitCriteria(first,second)};
 }
@@ -213,10 +218,10 @@ export function similarity(rows,{validation,extension}){
   assert.equal(direct.length,30);
   assert.equal(transitions.length,4);
   const trials=rows.map(r=>trialData(r,validation,inspect(r)));
-  const links=[];
+  const links=[],additional=[],pooled=[];
   const primary=Object.fromEntries(threshold.sufficientCoverage.map(g=>[g,compare(validation,direct,g,links)]));
   const combined={...validation,cycles:validation.cycles.concat(extension.cycles)};
-  const supplement={only:compare(extension,direct,'run'),pooled:compare(combined,direct,'run')};
+  const supplement={only:compare(extension,direct,'run',additional),pooled:compare(combined,direct,'run',pooled)};
   const overview={primary,supplement,commands:summary(direct),transitions:summary(transitions),
     pulls:groups(pulls,t=>t.body,g=>({...summary(g),walk:compare(validation,g,'walk'),run:compare(validation,g,'run')})),
     example:{...summary([example]),walk:compare(validation,[example],'walk'),run:compare(validation,[example],'run')},
@@ -228,5 +233,5 @@ export function similarity(rows,{validation,extension}){
     }
   }
   events.sort((a,b)=>a.start-b.start||a.end-b.end);
-  return {overview,links,events};
+  return {overview,links:cohorts(links,additional,pooled),events};
 }
