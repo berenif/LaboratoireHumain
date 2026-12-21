@@ -1,5 +1,6 @@
 // npm run build && node --test tests/manual-interaction.test.mjs
 import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {balanceLab} from '../scripts/check-balance.mjs';
@@ -37,7 +38,9 @@ function pull(c,id,vector,ramp,duration){
   const rest=relative(),initial=p.data.qpos.slice(),steps=p.steps;
   const meter=new BalanceMeter(p),rec=new Recorder(),drag=grab(c,id);
   const direction=mul(vector,1/Math.hypot(...vector));
-  const [joint,bend]=arm?(id===13?[23,24]:[26,27]):(id===7?[12,13]:[18,19]);
+  // Mesurer les deux axes de l’épaule et les trois de la hanche.
+  // Une abduction peut laisser presque immobile l’axe de flexion.
+  const proximal=drag.joints.slice(0,arm?2:3),bend=drag.joints[proximal.length].q;
   let reach=0,along=0,angle=0,flex=0,peak=0,brace=0,loaded=0,lift=0,look,held,support;
   for(let i=0;i<(duration+2)*hz;i++){
     const t=i/hz;
@@ -66,7 +69,7 @@ function pull(c,id,vector,ramp,duration){
     const move=sub(relative(),rest);
     reach=Math.max(reach,Math.hypot(...move));
     along=Math.max(along,move.reduce((a,x,k)=>a+x*direction[k],0));
-    angle=Math.max(angle,Math.abs(p.data.qpos[joint]-initial[joint]));
+    for(const j of proximal)angle=Math.max(angle,Math.abs(p.data.qpos[j.q]-initial[j.q]));
     flex=Math.max(flex,Math.abs(p.data.qpos[bend]-initial[bend]));
     if(t<.10)brace=Math.max(brace,drag.tension);
     if(t<1.2)peak=Math.max(peak,p.lastForce);
@@ -213,7 +216,7 @@ test('Relecture 800 Hz · jambe, bras, marche puis lâcher dans le même monde',
   });
   const commands=tape.finish();
   assert.equal(commands.end,end);
-  assert.equal(commands.changes.filter(e=>e.interaction==='limb-v1').length,2);
+  assert.equal(commands.changes.filter(e=>e.interaction==='limb-v2').length,2);
   const {tape:saved}=readComparison(comparisonFile(commands,null,[]));
   assert.deepEqual(saved,JSON.parse(JSON.stringify(commands)));
   const pair=new InteractionPair(lab,saved),replay=createHash('sha256');
@@ -231,3 +234,117 @@ test('Relecture 800 Hz · jambe, bras, marche puis lâcher dans le même monde',
     assert.throws(()=>readComparison(comparisonFile(invalid,null,[])));
   }
 });
+
+// Même pointeur et mêmes articulations. Dans le témoin, placer l'ancre
+// au point d'effort nul du ressort amorti sans toucher au monde MuJoCo.
+for(const id of [13,7])test('Prise '+id+' · sans tension le même geste ne déplace pas le membre',t=>{
+  function trial(slack){
+    return simulate((p,c)=>{
+      for(let i=0;i<2*hz;i++)c.step();
+      const drag=grab(c,id),arm=id===13;
+      let reach=0,lift=0,peak=0;
+      for(let i=0;i<1.6*hz;i++){
+        const d=Math.min(1,i/hz)*(arm ? .22 : .15);
+        drag.point=add(drag.origin,arm?[d,0,0]:[0,0,d]);
+        drag.step(p);
+        if(slack){
+          const pt=p.worldPoint(id,p.grab.local);
+          p.moveGrab(add(pt,mul(sub(pt,p.grab.previous),.1/p.dt)));
+        }
+        c.step();
+        const moved=sub(sub(origin(p,id),origin(p,id-2)),drag.rest);
+        peak=Math.max(peak,p.lastForce);
+        reach=Math.max(reach,moved[arm?0:2]);
+        lift=Math.max(lift,sole(p,7));
+        assert(!p.fallen&&!c.memory.gait);
+      }
+      return {reach,lift,peak};
+    });
+  }
+  const ordinary=trial(false),slack=trial(true);
+  t.diagnostic('Excursion dans l’axe avec et sans effort '+[ordinary,slack].map(x=>(100*x.reach).toFixed(2)).join(' / ')+' cm');
+  assert(slack.peak<1e-8&&ordinary.peak>2);
+  assert(slack.reach<.025&&ordinary.reach-slack.reach>.105);
+  if(id===7)assert(ordinary.lift>.03&&slack.lift<.002);
+});
+
+test('Inversion brusque · inertie du bras et absence de marche sur deux à-coups opposés',()=>simulate((p,c)=>{
+  for(let i=0;i<2*hz;i++)c.step();
+  const drag=grab(c,13);
+  function advance(x,n){
+    drag.point=add(drag.origin,[x,0,0]);
+    for(let i=0;i<n;i++){
+      drag.step(p);
+      c.step();
+      assert(!c.memory.gait&&!p.grab.pace);
+    }
+    return origin(p,13)[0]-origin(p,11)[0];
+  }
+  const before=advance(.33,80);
+  const after=advance(-.33,4);
+  const turned=advance(-.33,80);
+  assert(after>before&&turned<before-.02);
+}));
+
+test('Archive limb-v1 · positions, vitesses, moteurs et efforts inchangés à chaque pas',()=>{
+  const file=readFileSync(new URL('./fixtures/coordination/limb-v1.json',import.meta.url),'utf8');
+  const {tape}=readComparison(file);
+  const pair=new InteractionPair(lab,tape),h=createHash('sha256');
+  try{
+    while(pair.tick<tape.end){
+      pair.advance();
+      trace(h,pair.worlds[1].p);
+    }
+    // Mesuré avec la prise libre publiée dans a93ea78.
+    assert.equal(h.digest('hex'),'cf49578fcf54fd7787ee8227484e16c4c4db18e9f54214c6aeeb63df57c9a8fe');
+  }finally{pair.dispose()}
+});
+
+test('Pied libre · hauteur et durée de décharge varient avec l’effort maintenu',t=>{
+  function lift(distance){
+    return simulate((p,c)=>{
+      for(let i=0;i<2*hz;i++)c.step();
+      const drag=grab(c,7);
+      drag.point=add(drag.origin,[0,0,distance]);
+      let height=0,air=0;
+      for(let i=0;i<2*hz;i++){
+        drag.step(p);
+        c.step();
+        const clearance=sole(p,7);
+        if(clearance>.008)air++;
+        height=Math.max(height,clearance);
+        assert(!p.fallen&&!c.memory.gait);
+      }
+      assert(p.reactions.normalLoads[7]>30);
+      return {height,duration:air/hz};
+    });
+  }
+  const light=lift(.065),strong=lift(.40);
+  t.diagnostic('Dégagement et durée au-dessus de 8 mm '+[light,strong].map(x=>
+    Math.round(1000*x.height)+' mm pendant '+x.duration.toFixed(2)+' s').join(' / '));
+  assert(light.height>.02&&strong.height-light.height>.03);
+  assert(strong.duration>.25&&light.duration-strong.duration>.10);
+});
+
+test('Prise continue · garder les appuis vers l’intérieur puis céder vers le haut',()=>simulate((p,c)=>{
+  for(let i=0;i<2*hz;i++)c.step();
+  const drag=grab(c,10),meter=new BalanceMeter(p);
+  function hold(delta){
+    let height=0;
+    drag.point=add(drag.origin,delta);
+    for(let i=0;i<2*hz;i++){
+      drag.step(p);
+      meter.before(p);
+      c.step(()=>meter.inspect(p));
+      meter.after(p,c);
+      height=Math.max(height,sole(p,10));
+      assert(!c.memory.gait&&!p.fallen);
+    }
+    return height;
+  }
+  assert(hold([0,-.15,0])<.003);
+  assert(p.reactions.normalLoads[7]>p.reactions.normalLoads[10]&&p.reactions.normalLoads[10]>30);
+  assert(hold([0,0,.15])>.04);
+  const m=meter.snapshot();
+  assert(m.drift<.018&&m.peak<12&&!m.pull);
+}));

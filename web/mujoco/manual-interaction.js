@@ -1,7 +1,7 @@
 // Prise libre dans l'atelier 360°. Le pointeur donne un déplacement, jamais
 // une pose. Le ressort de Physics et les contraintes de Dynamics restent seuls
 // responsables des efforts extérieurs, des contacts et des limites moteur.
-import {add,sub,mul} from './engine.js';
+import {add,sub,mul,cross} from './engine.js';
 import {origin,tilt} from './recovery.js';
 import {PullDrive} from './pull-gait.js';
 import {clearance} from './terrain-walk.js';
@@ -16,6 +16,7 @@ function smooth(a,b,v){
   const u=clamp((v-a)/(b-a),0,1);
   return u*u*(3-2*u);
 }
+// Distances en mètres, durée en secondes de simulation.
 const armRange=.22,legRange=.15,followRange=.28,followDelay=.18;
 // Groupes du modèle, du segment proximal au point distal.
 const limbs=[
@@ -23,23 +24,27 @@ const limbs=[
   {root:11,sign:-1,first:15},{root:14,sign:1,first:18}
 ];
 
-export function beginDrag(controller,point,manual=true){
+export function beginDrag(controller,point,manual=true,Response=ManualInteraction){
   const {p}=controller;
   if(!manual||p.grab.body<5||p.grab.body>16)return new PullDrive(p,point);
   const drive=controller.manualDrive??=new ManualDrive(controller);
   drive.cancel();
-  return drive.active=new ManualInteraction(p,point);
+  return drive.active=new Response(p,point);
 }
 
+const zero=[0,0,0];
+const dot3=(a,b)=>dot(a,b)+a[2]*b[2];
+const follow=(a,b,dt,tau)=>blend(a,b,1-Math.exp(-dt/tau));
+const filtered=(a,b,dt,tau)=>a.map((x,k)=>follow(x,b[k],dt,tau));
+
 export class ManualInteraction {
-  age=0;
   tension=0;
   startWalk=0;
   speed=0;
   room=1;
-  amount=0;
-  direction=[0,0,0];
-  delta=[0,0,0];
+  effort=0;
+  force=zero;
+  transfer=0;
   constructor(p,point){
     this.grip=p.grab;
     const {body}=this.grip;
@@ -49,207 +54,283 @@ export class ManualInteraction {
     this.root=root;
     this.sign=sign;
     this.range=this.arm?armRange:legRange;
-    this.rest=sub(p.worldPoint(body,p.grab.local),origin(p,this.root));
+    this.rest=sub(p.worldPoint(body,this.grip.local),origin(p,root));
     this.joints=p.joints.slice(first,first+(this.arm?3:6));
-    if(this.arm)this.gait=new PullDrive(p,point);
+    this.neutral=this.joints.map(j=>p.data.qpos[j.q]);
     this.generation=p.resets;
+    this.base=origin(p,root);
+    if(!this.arm)this.legRest=sub(origin(p,root+2),this.base);
+    if(this.arm)this.gait=new PullDrive(p,point);
   }
   step(p){
     const g=this.grip,dt=p.dt;
     if(g!==p.grab||p.fallen||this.generation!==p.resets)return;
-    const raw=sub(this.point,this.origin),distance=norm(raw);
+    const raw=sub(this.point,this.origin),r=norm(raw);
     const horizontal=Math.hypot(raw[0],raw[1]);
-    // Intégrer les sauts du pointeur sur 75 ms de simulation. Une prise
-    // immobile après un à-coup ne maintient pas le réflexe indéfiniment.
-    this.speed+=(norm(sub(this.point,this.previous))-this.speed*dt)/.075;
+    this.speed=follow(this.speed,norm(sub(this.point,this.previous))/dt,dt,.075);
     this.previous=this.point;
-    const tug=smooth(.6,1.65,this.speed);
-    this.age+=dt;
     const pulling=this.arm&&horizontal>=followRange-1e-8&&horizontal>=Math.abs(raw[2]);
-    this.startWalk=pulling?this.startWalk+dt:0;
+    // Deux à-coups opposés ne constituent pas une invitation à marcher.
+    if(!pulling||this.heading&&dot(raw,this.heading)<=0)this.startWalk=0;
+    if(pulling){
+      if(!this.startWalk)this.heading=raw;
+      this.startWalk+=dt;
+    }
     if(this.startWalk>=followDelay)this.following=true;
+    const point=p.worldPoint(g.body,g.local),root=origin(p,this.root);
+    this.moved=sub(sub(point,root),this.rest);
+    const tug=smooth(.6,1.65,this.speed);
+    const stretch=smooth(.96,1.35,Math.max(r,norm(this.moved))/this.range);
+    const brace=Math.max(tug,stretch,smooth(.15,.38,tilt(p)),smooth(6,23,norm(this.force)),
+      this.effort*.45,(1-this.room)*smooth(.02,.10,r));
+    this.tension=follow(this.tension,brace,dt,brace>this.tension ? .035 : .22);
     if(this.following){
-      // Conserver le freinage relatif au geste, même après plusieurs mètres.
-      // Recaler les bornes du pilote existant sans modifier les essais P1.
       const travel=.08+.42*(horizontal-followRange)/(.50-followRange);
       const scale=pulling?Math.max(.08001,travel)/horizontal:0;
       this.gait.point=add(this.origin,[raw[0]*scale,raw[1]*scale,clamp(raw[2],-.075,.075)]);
       this.gait.step(p);
+      // En marche, transporter l’ancre avec le corps. Le ressort conserve
+      // le déplacement du bras et amortit sa vitesse relative au tronc.
+      const offset=limit(sub(limit(raw,this.range),this.moved),.075);
+      const speed=norm(g.pace);
+      const give=smooth(0,.15,speed)*(1-.9*smooth(.25,1.3,speed));
+      p.moveGrab(add(g.target,mul(offset,give)));
       return;
     }
-    const root=origin(p,this.root),point=p.worldPoint(g.body,g.local);
-    const moved=sub(sub(point,root),this.rest);
-    const unstable=smooth(.15,.38,tilt(p));
-    this.direction=mul(raw,1/Math.max(.001,distance));
-    const stretch=smooth(.96,1.35,Math.max(distance,norm(moved))/this.range);
-    const fatigue=smooth(.65,2.1,this.age)*smooth(.45,1,distance/this.range);
-    const brace=Math.max(tug,unstable,stretch,.5*fatigue,1-this.room);
-    this.tension=blend(this.tension,brace,dt/(brace>this.tension ? .035:.22));
-    this.amount=blend(this.amount,smooth(.006,.055,distance),dt/(tug>.5 ? .035:.10));
-    const target=limit(raw,this.range+.025*stretch);
-    this.delta=add(this.delta,limit(sub(target,this.delta),dt*(.68+.46*tug)));
-    // Borner l'allongement du ressort, y compris si un pied est encore
-    // chargé. La cible suit la descente initiale et les pas de protection.
-    const gap=sub(limit(raw,this.range+.20),moved);
-    const span=(this.arm ? .085:.045)+(.13*tug+.065*stretch)*this.amount;
-    p.moveGrab(add(point,limit(gap,span)));
+    // L'ancre reste dans le monde. Pendant la chute initiale seulement,
+    // accompagner la descente pour éviter de suspendre le corps à la prise.
+    if(p.data.time<.45)this.base=root;
+    const anchor=add(add(this.base,this.rest),raw);
+    const extra=.067*tug+.042*stretch;
+    const span=this.arm ? .107+extra : Math.min(.195,.067+.033*this.transfer+extra);
+    p.moveGrab(add(point,limit(sub(anchor,point),span)));
   }
-  posture(ref,level){
-    const {axis,left,posture}=ref,arms=posture.arms.slice();
-    const load=this.tension*level,front=dot(this.direction,axis),side=dot(this.direction,left);
-    const lean=posture.lean-.095*load*front;
-    const roll=posture.roll-.085*load*side;
+  reference(c,ref){
+    const {p,memory:a}=c,dt=p.dt;
+    const held=p.grab===this.grip;
+    if(!held)this.release??=ref.time;
+    const force=held?ref.effort.force:zero;
+    this.force=filtered(this.force,force,dt,.042);
+    this.effort=follow(this.effort,smooth(1,10,norm(this.force)),dt,.85);
+    if(ref.airborne||ref.time<.50)return;
+    const protectedStep=ref.gait||ref.walking||a.returning||a.swing&&a.swing!==this.swing;
+    if(!this.arm){
+      if(!protectedStep)return this.leg(c,ref,held);
+      return;
+    }
+    this.applied=force;
+    this.weight=held?1:Math.exp(-(ref.time-this.release)/.16);
+    if(protectedStep){
+      this.weight*=ref.gait ? .50-.38*ref.gait.run : .62;
+      return ref;
+    }
+    if(this.following){
+      if(this.startWalk)return ref;
+      this.base=origin(p,this.root);
+      this.following=false;
+    }
+    const posture=this.posture(ref);
+    const target=ref.target.map((x,k)=>x-.00125*this.tension*this.force[k]);
+    const cop=ref.cop.map((x,k)=>x+1.3*(ref.target[k]-target[k]));
+    a.phase=!held?'Retour du bras':this.tension>.45?'Résistance':'Accompagnement';
+    return {...ref,posture,target,cop};
+  }
+  posture(ref){
+    const {axis,left,posture,xi,neutral,v,c,effort}=ref,arms=posture.arms.slice();
+    const moment=effort.body?cross(sub(effort.point,c),this.force):zero;
+    const gap=sub(xi,neutral);
+    const front=clamp(.004*dot(this.force,axis)+.007*dot(moment,left)+.35*dot(gap,axis),-.16,.16);
+    const side=clamp(.004*dot(this.force,left)-.007*dot(moment,axis)+.30*dot(gap,left),-.16,.16);
+    const twist=clamp(-.016*moment[2],-.19,.19);
+    const load=Math.min(1,norm(this.force)/18);
     for(const sign of [-1,1]){
       if(this.arm&&sign===this.sign)continue;
       const i=sign===1?3:0;
-      const spread=(this.arm ? .13:.24)*level+.22*load;
-      arms[i]+=sign*(spread-.095*front*level);
-      arms[i+1]+=sign*(.35*spread+.15*front*level);
-      arms[i+2]+=.30*load+.12*level;
+      const lateral=dot(v,left)+1.2*dot(gap,left);
+      arms[i]+=sign*(.21*load+.28*Math.abs(lateral))-.44*lateral-1.6*side;
+      arms[i+1]+=sign*(1.9*front-.34*dot(v,axis))+.8*twist;
+      arms[i+2]+=.34*load+.23*Math.abs(lateral);
     }
-    return {...posture,arms,lean,roll,knee:posture.knee-.16*load,
-      twist:posture.twist+this.sign*.08*level*front};
+    return {...posture,arms,lean:posture.lean-front,roll:posture.roll-side,
+      twist:posture.twist+twist,knee:posture.knee-.16*load};
   }
-  reference(c,ref){
-    const {p,memory:a}=c;
-    if(p.grab!==this.grip)this.release??=ref.time;
-    const relax=this.release===undefined?1:1-smooth(0,.52,ref.time-this.release);
-    const level=relax*this.amount;
-    if(ref.gait||ref.airborne||ref.walking||a.returning||this.following||
-      (a.swing&&a.swing!==this.swing)||ref.time<.55)return;
-    if(!this.arm)return this.leg(c,ref,level);
-    if(!level)return;
-    this.offset=add(this.rest,mul(this.delta,(1.09-.26*this.tension)*relax));
-    const posture=this.posture(ref,level);
-    const target=ref.target.map((x,k)=>x-.017*level*this.tension*this.direction[k]);
-    const cop=ref.cop.map((x,k)=>x+1.3*(ref.target[k]-target[k]));
-    this.weight=level;
-    a.phase=this.release!==undefined?'Retour du bras':this.tension>.45?'Résistance':'Accompagnement';
-    return {...ref,posture,target,cop};
+  // Pour chaque articulation, laisser le couple JᵀF accélérer la masse
+  // articulée M. La commande porte sur l'effort musculaire de rappel,
+  // sans trajectoire de la main ni contribution fictive à la base.
+  addTasks(c,tasks){
+    if(!this.arm)return this.footTasks(c,tasks);
+    const {p,buffers:[P,R],manualDrive:{mass}}=c,{mj,model:m,data:d}=p;
+    const {body,local}=this.grip,n=m.nv;
+    mj.mj_jac(m,d,P,R,p.worldPoint(body,local),body);
+    mj.mj_fullM(m,d,mass);
+    const J=P.GetView(),M=mass.GetView();
+    const direction=mul(this.applied,1/Math.max(.01,norm(this.applied)));
+    let available=0;
+    for(const [i,j] of this.joints.entries()){
+      const q=d.qpos[j.q],v=d.qvel[j.v],inertia=M[n*j.v+j.v];
+      const axis=[J[j.v],J[n+j.v],J[2*n+j.v]];
+      const slope=dot3(axis,direction);
+      const lo=m.jnt_range[2*j.j],hi=m.jnt_range[2*j.j+1];
+      available+=Math.max(0,slope*((slope>0?hi:lo)-q)-.04*Math.abs(slope));
+      const k=(i===2 ? .14 : .82)*(1+8*smooth(.28,.92,this.tension));
+      const muscle=k*(this.neutral[i]-q)-1.4*Math.sqrt(k*inertia)*v;
+      const limitTorque=90*(clamp(q+.035*v,lo+.025,hi-.025)-q-.035*v);
+      const torque=dot3(axis,this.applied)+muscle+limitTorque;
+      tasks.row(M,j.v,torque,44*this.weight/Math.sqrt(inertia));
+    }
+    this.room=norm(this.applied)>.5?smooth(.006,.085,available):1;
   }
-  leg(c,ref,level){
-    const {p,memory:a}=c,{time,feet,axis,left,xi,beta,world}=ref;
+  leg(c,ref,held){
+    const {p,memory:a}=c,{feet,axis,left,xi,beta,world}=ref;
     const id=this.root+2,support=17-id,loads=p.reactions.normalLoads;
+    const foot=feet[id],stance=feet[support],mg=p.model.body_subtreemass[1]*9.81;
+    const pull=Math.hypot(this.force[0],this.force[1],Math.max(0,this.force[2]));
+    const downward=this.force[2]<-Math.max(2,pull);
+    const posture=this.posture(ref);
     this.toe=0;
-    if(!this.swing&&this.direction[2]<-.75){
-      if(!level)return;
-      const posture=this.posture(ref,level);
-      posture.knee-=.24*level;
-      a.phase='Ancrage';
-      return {...ref,posture};
+    if(this.swing&&a.swing!==this.swing){
+      this.claimed=this.point;
+      this.transfer=0;
+      this.room=1;
+      this.swing=null;
     }
-    const stance=feet[support],foot=feet[id];
+    if(this.claimed){
+      if(norm(sub(this.point,this.claimed))<.055)return;
+      this.claimed=null;
+    }
     if(!this.swing){
-      if(this.release!==undefined||level<.36||ref.risk>.8||ref.age<.32||
-        !(loads[id]>30&&loads[support]>30)||ref.width<.13||ref.width>.27)return;
-      // Inscrire un seul pas volontaire dans le suivi habituel de Balance.
-      // Conserver les deux appuis du solveur jusqu'au transfert mesuré.
-      a.swing=this.swing={id,start:foot,begin:time,duration:2,delta:[0,0,.035],phase:'Transfert'};
+      if(!held||ref.risk>.8||ref.age<.25||ref.width<.13||ref.width>.27)return;
+      if(downward){
+        posture.knee-=.24*smooth(0,12,-this.force[2]);
+        a.phase='Ancrage';
+        return {...ref,posture};
+      }
+      if(pull<2.8||!(loads[id]>30&&loads[support]>30))return;
+      // Réserver le pied au sein de Balance. La pression de réception
+      // termine le mouvement, sans période de balancement prescrite.
+      a.swing=this.swing={id,start:foot,begin:ref.time,duration:Infinity,delta:zero,phase:'Transfert'};
       a.support=support;
-      this.home=foot;
+      this.home=sub(foot,stance);
+      this.transfer=this.cost=0;
+      this.up=this.returning=false;
     }
-    if(this.swing!==a.swing)return;
-    const s=this.swing,elapsed=time-s.begin;
-    const focus=add(stance.slice(0,2),world(.007,-this.sign*.009));
-    const aim=ref.neutral.map((x,k)=>blend(x,focus[k],smooth(0,.14,elapsed)));
-    const error=sub(add(xi,beta),aim);
-    const loaded=(loads[support]??0)> .70*p.model.body_subtreemass[1]*9.81;
-    const ready=elapsed>.18&&loaded&&Math.abs(dot(error,left))<.009&&Math.abs(dot(error,axis))<.034;
-    if(ready&&this.lift===undefined)this.lift=time;
-    const up=this.lift!==undefined,age=up?time-this.lift:0;
-    const risk=up&&(!loaded||Math.abs(dot(error,left))>.034||Math.abs(dot(error,axis))>.065);
+    const s=this.swing;
+    const focus=add(stance.slice(0,2),world(.007,-this.sign*.010));
+    const error=sub(add(xi,beta),focus);
+    const lateral=dot(error,left),ahead=dot(error,axis);
+    const fraction=(loads[support]??0)/mg;
+    if(!this.up){
+      // Ne pas croiser la jambe porteuse. Si elle barre le passage,
+      // garder une partie de la charge sur le pied tenu.
+      const inward=-this.sign*dot(this.force,left)/Math.max(.01,pull);
+      const blocked=smooth(.52,.92,inward)*(1-smooth(.20,.27,ref.width));
+      this.transfer=follow(this.transfer,(1-.58*blocked)*smooth(1.7,5.6,pull),p.dt,.08);
+      this.up=fraction>.70&&Math.abs(lateral)<.008&&Math.abs(ahead)<.034;
+    }
+    const risk=this.up&&(ref.width<.135||fraction<.68||Math.abs(lateral)>.042||Math.abs(ahead)>.065);
     const disturbed=tilt(p)>.34||norm(ref.v)>.55||p.reactions.supportedBodies.some(b=>b!==7&&b!==10);
-    if(risk||disturbed||this.release!==undefined||age>.76-.24*this.tension||elapsed>1.3||level<.12)
-      this.returning??=time;
-    const back=this.returning===undefined?0:time-this.returning;
-    const ending=this.returning!==undefined;
-    if(ending&&(!up||back>.38&&loads[id]>10||back>.57)){
+    const raw=sub(this.point,this.origin);
+    const abort=!this.up&&(pull<1.6||Math.abs(ahead)>.055||this.sign*lateral<-.028);
+    if(!held||risk||disturbed||abort||this.cost>1||norm(raw)<.012||raw[2]<-Math.hypot(raw[0],raw[1]))
+      this.returning=true;
+    const floor=clearance(p,id);
+    if(this.returning&&(!this.up||loads[id]>10&&floor<.003)){
       s.stop=true;
-      s.duration=Math.max(p.dt,elapsed);
-      if(up&&!(loads[id]>10))return;
+      s.duration=Math.max(p.dt,ref.time-s.begin);
       return {...ref,free:null,side:null,cop:ref.neutral,target:ref.neutral};
     }
-    const posture=this.posture(ref,level);
+    const balance=this.returning ? .74+.26*smooth(.002,.047,floor) : this.up?1:this.transfer;
+    const aim=ref.neutral.map((x,k)=>blend(x,focus[k],balance));
     const target=sub(aim,beta);
-    const cop=add(add(xi,beta),mul(error,1.6));
-    if(!up){
+    const center=add(xi,beta);
+    const cop=add(center,mul(sub(center,aim),1.6));
+    if(!this.up){
       a.phase='Transfert';
       return {...ref,free:null,posture,target,cop,side:support};
     }
-    // Dégager la semelle avant de l'écarter. Le retour horizontal précède
-    // la descente, même au lâcher en pleine flexion.
+    const {mj,model:m,data:d}=p;
+    const [P,R]=c.buffers;
+    mj.mj_jacBody(m,d,P,R,id);
+    const J=P.GetView();
+    const speed=[0,0,0];
+    for(let k=0;k<3;k++)for(let i=0;i<m.nv;i++)speed[k]+=J[k*m.nv+i]*d.qvel[i];
+    const bend=Math.max(0,this.neutral[3]-d.qpos[this.joints[3].q]);
+    const home=add(stance,this.home);
+    const offset=sub(foot,home);
     const ground=ref.ground?.terrain;
-    const lift=smooth(0,.25,age)*(1-smooth(.18,.44,back));
-    if(clearance(p,id)>.009)this.clear??=time;
-    const reach=this.clear===undefined?0:smooth(0,.26,time-this.clear)*(1-smooth(0,.27,back));
-    const travel=mul(this.delta,1-.18*this.tension);
-    const x=clamp(dot(travel,axis),-.12,.12);
-    const y=this.sign*clamp(this.sign*dot(travel,left)-.087,-.075,.075);
-    const desired=add(this.home.slice(0,2),mul(world(x,y),reach));
-    const floor=ground?heightAt(ground,...desired):0;
-    const rise=Math.max(0,travel[2]);
-    desired.push(floor+.025+lift*(.047+.52*rise));
-    this.toe=lift*clamp(.17+1.65*rise-.9*x*reach,.05,.47);
+    const z=foot[2]-(ground?heightAt(ground,foot[0],foot[1]):0);
+    const gap=Math.hypot(offset[0],offset[1]);
+    const raised=smooth(.001,.018,floor);
+    let acc;
+    if(this.returning){
+      // Rentrer sous le bassin. Le pied peut se poser immédiatement
+      // si la charge du porteur baisse ou si le corps est déstabilisé.
+      const urgency=Math.max(smooth(.048,.080,Math.abs(lateral)),smooth(.064,.090,Math.abs(ahead)),1-smooth(.4,.68,fraction));
+      // En revenant vers le milieu des deux pieds, une erreur par
+      // rapport au seul porteur ne justifie pas encore un pas de côté.
+      const outward=dot(error,left)*this.sign;
+      const across=this.sign*(Math.max(0,outward-.54*ref.width)+Math.min(0,outward+.018));
+      const place=limit(world(ahead*(.16+urgency),across),.012+.06*urgency);
+      const height=.022+(1-urgency)*Math.min(.075,.80*gap+.042*Math.hypot(speed[0],speed[1]));
+      acc=place.map((x,k)=>265*(x-offset[k])-30*speed[k]);
+      acc.push(245*(height-z)-29*speed[2]);
+    }else{
+      // L'effort du ressort, le poids porté et la flexion déterminent
+      // le coût de la prise. Une jambe en charge ne glisse pas vers la cible.
+      this.cost+=p.dt*(.47+.032*norm(this.force)+.83*bend+.76*this.tension+
+        5*Math.abs(lateral))*clamp(fraction,.5,1.4);
+      const hip=origin(p,this.root),travel=sub(foot,hip);
+      // Ramener l'effort au pied par son bras de levier. Une prise près
+      // de la hanche agit surtout sur le bassin. La force réelle reste
+      // appliquée au point exact de la prise dans le bilan de Dynamics.
+      const lever=clamp(dot3(sub(ref.effort.point,hip),travel)/Math.max(1e-6,dot3(travel,travel)),0,1.15);
+      const force=mul(ref.effort.force,lever);
+      const mass=m.body_subtreemass[this.root]*.29;
+      const displacement=sub(travel,this.legRest);
+      // Raidir avant la butée si une articulation s’en approche.
+      this.room=1;
+      for(const j of this.joints){
+        const v=d.qvel[j.v],q=d.qpos[j.q]+.035*v;
+        const margin=v>0 ? m.jnt_range[2*j.j+1]-q : q-m.jnt_range[2*j.j];
+        this.room=Math.min(this.room,smooth(.01,.06,margin));
+      }
+      const strain=Math.max(1-this.room,smooth(.14,.20,norm(displacement)));
+      const kx=10+87*strain,ky=51+62*strain;
+      const passive=world(kx*dot(displacement,axis),ky*dot(displacement,left));
+      acc=passive.map((resist,k)=>(raised*(force[k]-resist)-(18+60*(1-raised))*speed[k])/mass);
+      const shear=lever*Math.hypot(this.force[0],this.force[1]);
+      const flexion=9*smooth(.5,5,shear)*(1-smooth(.03,.13,raw[2]));
+      acc.push((force[2]+flexion-(34+132*strain)*(z-.026)-18*speed[2])/mass);
+    }
+    this.toe=clamp(.36*bend-.65*dot(offset,axis),0,.51)*smooth(.028,.090,z);
     this.left=left;
-    this.weight=reach;
-    this.offset=add(this.rest,[travel[0],travel[1],lift*(.05+.60*rise)]);
-    a.phase=s.phase=ending?'Reprise d’appui':'Flexion';
-    const zero=[0,0,0];
-    return {...ref,posture,target,cop,free:id,side:support,desired,speed:zero,acc:zero};
+    a.phase=s.phase=this.returning?'Reprise d’appui':'Flexion';
+    // Annuler les termes de suivi de trajectoire de la cheville libre.
+    // L'objectif souple est uniquement l'accélération issue du bilan.
+    return {...ref,posture,target,cop,free:id,side:support,desired:foot,speed,acc:limit(acc,14)};
   }
-  // Jacobienne du point saisi moins celle de l'épaule ou de la hanche. Une translation
-  // de la base ne peut pas satisfaire l'objectif d'extension du membre.
-  addTasks(c,tasks){
-    const {p,buffers:[P,R,DP,DR]}=c,{mj,model:m,data:d}=p;
-    if(!this.arm){
-      // Laisser pointer le pied libre pendant la flexion. Le tenir à plat
-      // en l'air mettrait la cheville en butée et tirerait le bassin en arrière.
-      const id=this.root+2;
-      mj.mj_jacBody(m,d,P,R,id);
-      const J=R.GetView();
-      for(let k=0;k<2;k++){
-        let v=0;
-        for(let i=0;i<m.nv;i++)v+=J[m.nv*k+i]*d.qvel[i];
-        const angle=k===0?-d.xmat[9*id+5]:d.xmat[9*id+2];
-        tasks.row(J,k,1000*(1.36*this.toe*this.left[k]-angle)-62*v,20);
-      }
-      const waist=p.joints[0];
-      tasks.joint(waist.v,120*(-.08-d.qpos[waist.q])-22*d.qvel[waist.v],3);
+  footTasks(c,tasks){
+    const {p,buffers:[P,R]}=c,{mj,model:m,data:d}=p;
+    const id=this.root+2;
+    mj.mj_jacBody(m,d,P,R,id);
+    const J=R.GetView();
+    for(let k=0;k<2;k++){
+      let v=0;
+      for(let i=0;i<m.nv;i++)v+=J[m.nv*k+i]*d.qvel[i];
+      const angle=k===0?-d.xmat[9*id+5]:d.xmat[9*id+2];
+      tasks.row(J,k,1000*(1.36*this.toe*this.left[k]-angle)-62*v,20);
     }
-    const {body,local}=this.grip,root=origin(p,this.root),point=p.worldPoint(body,local);
-    mj.mj_jac(m,d,P,R,point,body);
-    mj.mj_jacDot(m,d,DP,DR,point,body);
-    const J=P.GetView(),D=DP.GetView();
-    mj.mj_jac(m,d,R,null,root,this.root);
-    mj.mj_jacDot(m,d,DR,null,root,this.root);
-    const base=R.GetView(),bias=DR.GetView(),n=m.nv;
-    for(let i=0;i<3*n;i++){J[i]-=base[i];D[i]-=bias[i]}
-    let available=0;
-    for(const j of this.joints){
-      const slope=J[j.v]*this.direction[0]+J[n+j.v]*this.direction[1]+J[2*n+j.v]*this.direction[2];
-      const edge=m.jnt_range[2*j.j+(slope>0?1:0)];
-      available+=Math.max(0,slope*(edge-d.qpos[j.q])-.04*Math.abs(slope));
-    }
-    this.room=smooth(.005,.09,available);
-    const kp=235+100*this.tension;
-    for(let k=0;k<3;k++){
-      let v=0,b=0;
-      for(let i=0;i<n;i++){
-        v+=J[n*k+i]*d.qvel[i];
-        b+=D[n*k+i]*d.qvel[i];
-      }
-      const acc=kp*(root[k]+this.offset[k]-point[k])-2*Math.sqrt(kp)*v;
-      tasks.row(J,k,clamp(acc,-13,13)-b,14*this.weight);
-    }
+    const waist=p.joints[0];
+    tasks.joint(waist.v,120*(-.08-d.qpos[waist.q])-22*d.qvel[waist.v],3);
   }
 }
-
 // Comme les tâches CMU, ces objectifs s'ajoutent après clear(), avant la
 // résolution contrainte. En cas de refus, réessayer la référence d'origine
 // sans modifier les contacts, les couples ni le nombre d'intégrations.
 class ManualDrive {
   constructor(c){
     this.controller=c;
+    this.mass=new c.p.mj.DoubleBuffer(c.p.model.nv**2);
     this.base=c.drive;
     c.drive=this;
     // La vitesse nulle vaut pour la décision de Balance uniquement. Elle
@@ -294,5 +375,5 @@ class ManualDrive {
     }
     return this.base.solve(ref);
   }
-  dispose(){this.cancel();this.base.dispose()}
+  dispose(){this.cancel();this.mass.delete();this.base.dispose()}
 }

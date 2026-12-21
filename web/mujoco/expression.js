@@ -70,7 +70,12 @@ export function sampleExpression(frame,previous){
   const sigh=Math.max(0,effort-pace);
   const bracing=Math.max(smooth(.6,1.6,-velocity[2]),.8*smooth(55,120,force));
   const flinch=follow(last?.flinch,bracing,bracing>.5 ? .035 : .14);
-  const breath=Math.sin(2.15*t+.35*Math.sin(1.7*t))*(1-.65*pace);
+  // Let the measured torso motion carry the shoulders during a grab.
+  // Fade out decorative breathing and walking offsets as the grip engages.
+  const held=frame.mode==='omni'&&sign!==0;
+  const engaged=follow(last?.engaged,held?1:0,held ? .065 : .33);
+  const idle=1-engaged;
+  const breath=idle*Math.sin(2.15*t+.35*Math.sin(1.7*t))*(1-.65*pace);
 
   const beat=t%8.6;
   const blink=smooth(0,.098,Math.min(Math.abs(beat-1.32),Math.abs(beat-4.87),Math.abs(beat-5.16)));
@@ -78,12 +83,12 @@ export function sampleExpression(frame,previous){
   const lids=1-.5*smooth(.14,.55,sigh);
   const eyes=clamp((target-turn)*1.6+.5*target+.12*breath,-1,1);
   return {
-    dx,dy,pace,focus,glance,downward,step,bob,weight,effort,flinch,free,turn,lookAway,eyeContact,
+    dx,dy,pace,engaged,focus,glance,downward,step,bob,weight,effort,flinch,free,turn,lookAway,eyeContact,
     nod:available*(.14-.09*pace+downward+.20*sigh+.23*flinch-.095*bob-.032*breath),
     tilt:available*(.095*(1-pace)+.04*Math.sin(t*1.35)-.09*weight-.075*turn),
-    chest:available*(.010*step+.0035*breath-.005*sigh-.006*flinch),
-    rise:available*(.011*bob-.003-.004*sigh-.005*flinch),
-    sway:available*.006*weight,
+    chest:available*(idle*(.010*step-.005*sigh-.006*flinch)+.0035*breath),
+    rise:available*idle*(.011*bob-.003-.004*sigh-.005*flinch),
+    sway:available*idle*.006*weight,
     gaze:follow(last?.gaze,eyes*available,.032),
     open:blink*lids*(1-.88*flinch)*(.26+.74*upright),
     worry:clamp(.3+.45*pace+.55*sigh+.4*Math.abs(glance)+flinch,0,1)

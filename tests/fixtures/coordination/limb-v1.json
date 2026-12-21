@@ -1,0 +1,91 @@
+{
+  "format": "laboratoire-humain/coordination-v1",
+  "tape": {
+    "hz": 800,
+    "yaw": 0,
+    "onset": 4000,
+    "end": 8800,
+    "changes": [
+      {
+        "tick": 0,
+        "kind": "idle",
+        "start": true,
+        "adaptive": true,
+        "vector": null
+      },
+      {
+        "tick": 1600,
+        "kind": "drag",
+        "start": true,
+        "adaptive": true,
+        "vector": [
+          0.15493212229238384,
+          0.13015712632883836,
+          0.21405250790268454
+        ],
+        "body": 9,
+        "local": [
+          0,
+          0.04000000000000008,
+          -0.20000000000000037
+        ],
+        "origin": [
+          0.004932122292383843,
+          0.13015712632883836,
+          0.21405250790268454
+        ],
+        "interaction": "limb-v1"
+      },
+      {
+        "tick": 3200,
+        "kind": "idle",
+        "start": true,
+        "adaptive": true,
+        "vector": null
+      },
+      {
+        "tick": 4000,
+        "kind": "drag",
+        "start": true,
+        "adaptive": true,
+        "vector": [
+          0.20398905134675027,
+          -0.2746901464076355,
+          0.7465703927792946
+        ],
+        "body": 13,
+        "local": [
+          0,
+          0,
+          0
+        ],
+        "origin": [
+          0.053989051346750264,
+          -0.2746901464076355,
+          0.7465703927792946
+        ],
+        "interaction": "limb-v1"
+      },
+      {
+        "tick": 4800,
+        "kind": "drag",
+        "start": false,
+        "adaptive": true,
+        "vector": [
+          0.3939890513467503,
+          -0.2746901464076355,
+          0.7465703927792946
+        ]
+      },
+      {
+        "tick": 5600,
+        "kind": "idle",
+        "start": true,
+        "adaptive": true,
+        "vector": null
+      }
+    ]
+  },
+  "terrain": null,
+  "results": []
+}
