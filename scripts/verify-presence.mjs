@@ -210,15 +210,27 @@ async function desktop(){
 
 async function mobile(){
   const page=await start(320,740,true);
+  const cdp=await page.context().newCDPSession(page);
   await page.evaluate(()=>{document.querySelector('#pause').click();document.querySelector('#reset').click()});
-  for(const [width,height] of [[320,740],[280,653],[390,844],[844,390],[568,320],[640,280],[768,1024]]){
+  // Encoche en portrait, bords arrondis en paysage et zone de retour à
+  // l'accueil. Les commandes et la silhouette doivent rester accessibles.
+  for(const [width,height,top=0,bottom=0,side=0] of [
+    [320,740],[280,653,46,30],[390,844,59,34],[844,390,0,21,59],
+    [568,320,0,20,44],[640,280,0,21,44],[768,1024]
+  ]){
+    await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top,bottom,left:side,right:side}});
     await page.setViewportSize({width,height});
     await page.waitForFunction(w=>Math.abs(window.__lhPresence.state.camera.origin.x-w/2)<.01,width);
     const s=await state(page);
     visible(s,{width,height});
     const box=await page.locator('#controls').boundingBox();
-    assert(box.y+box.height<=height&&box.x>=0&&box.x+box.width<=width);
-    for(const foot of s.feet)assert(foot.y<box.y||foot.x<box.x);
+    assert(box.y+box.height<=height-bottom&&box.x>=side&&box.x+box.width<=width-side);
+    assert(s.head.y-.18*s.head.scale>top);
+    for(const h of s.hands)assert(h.x>side&&h.x<width-side);
+    for(const foot of s.feet){
+      assert(foot.y+.09*foot.scale<height-bottom);
+      assert(foot.y<box.y||foot.x<box.x);
+    }
     assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth&&
       document.documentElement.scrollHeight===innerHeight));
     await shot(page,'mobile-'+width+'x'+height);
@@ -233,7 +245,6 @@ async function mobile(){
   assert(!await page.locator('#controls').evaluate(c=>c.classList.contains('idle')));
   const look=await focus(page,'notice');
   assert(!look.grab&&look.focus.body===16);
-  const cdp=await page.context().newCDPSession(page);
   const touch=(type,...points)=>cdp.send('Input.dispatchTouchEvent',{
     type,touchPoints:points.map(({x,y},i)=>({x,y,id:i+1}))
   });
