@@ -307,6 +307,25 @@ async function mobile(){
   await touch('touchEnd');
   const reset=await state(page);
   assert(!reset.grab&&reset.focus.kind==='wrist');
+
+  // Le pied en avant se projette plus bas pendant un pas qu'à l'arrêt.
+  // Vérifier toute la traversée au-dessus de la barre d'accueil.
+  await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:21,left:44,right:44}});
+  await page.setViewportSize({width:640,height:280});
+  await wait(page,4);
+  const landscape=await drag(13);
+  await page.waitForFunction(t=>{
+    const s=window.__lhPresence.state;
+    if(s.failed||s.fallen||s.feet.some(f=>f.y+.09*f.scale>innerHeight-21))
+      throw Error('Appui hors de la zone sûre en paysage');
+    return s.t>=t;
+  },landscape.t+3.5);
+  const steps=await state(page);
+  assert(steps.walked>=5);
+  visible(steps,page.viewportSize());
+  await shot(page,'marche-paysage');
+  await touch('touchEnd');
+  await focus(page,'release');
   await cdp.detach();
   await page.close();
   console.log('Portrait, paysage court, toucher, annulation et interruption des prises · OK');

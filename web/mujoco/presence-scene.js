@@ -168,9 +168,12 @@ export class PresenceScene {
     if(!w||!h)return;
     this.dpr=devicePixelRatio;
     const controls=this.controls.getBoundingClientRect();
-    const inset=parseFloat(getComputedStyle(canvas).getPropertyValue('--safe-top'))||0;
-    const top=Math.max(h*.035,inset+8);
-    const bottom=controls.left>w*.64?.055*h:Math.max(h*.1,h-controls.top+6);
+    const style=getComputedStyle(canvas);
+    const inset=side=>parseFloat(style.getPropertyValue('--safe-'+side))||0;
+    const top=Math.max(h*.035,inset('top')+8);
+    // En paysage, la barre d'accueil reste sous les pieds même lorsque
+    // les commandes sont décalées sur le côté.
+    const bottom=controls.left>w*.64?Math.max(.055*h,inset('bottom')+8):Math.max(h*.1,h-controls.top+6);
     this.cy=(h+top-bottom)/2;
     this.span=Math.min((h-top-bottom)/1.84,w/.96);
     const wall=Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)));
