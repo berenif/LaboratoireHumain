@@ -1,0 +1,1943 @@
+{
+  "revision": "cbb0c30dd54a37f950aef7b1978f215bf4aa4cdf",
+  "sources": {
+    "scripts/p1/archives.mjs": "d3e495e370eb569f4938fd41f59fc76582cd395a96fd7ce7f7900b6a256f3c3a",
+    "docs/evidence/p1/plan.json": "b3e13c79508d3df7b1855f6e8ca1df4babb2d54febccd42a66eb3f77a84bfa88",
+    "docs/evidence/p1/scope.json": "2506bee6dbd3b442844c61c34179686b43ebe4fcfbe4e16815576682349c0f18",
+    "docs/evidence/archives.json": "516411bc4b2f327cbdd834a2e1d91305695069f48fe19a54c20d38481bcd304f",
+    "docs/evidence/r26-sha256.csv": "7a821725c34609516683a2468356bba879621eec3bdd09f58c1f26753d388c57",
+    "docs/evidence/registre.json": "19af4720fa30515fcb7150482402b3885f805d57825a14222922e1560f2695a4",
+    "docs/evidence/r29.json": "5c924aca33400b21c8151bb2610dde1688bf35e0af5636891f335ab58a412085",
+    "docs/experiments/pull-horizon-contract-pure.json": "e591bb66071f6a33087355b0888fba3a3e258765ecc2addc7e6b3a2277c8e538"
+  },
+  "stats": {
+    "commits": 530,
+    "objects": 8939,
+    "blobs": 5270,
+    "gzip": 93,
+    "zips": [],
+    "names": 3235,
+    "indexSHA256": "7459fe9ef053156b05a9c2a7ae7bdc93bc5464baa5d2aab9dbcbb9cb935bd298"
+  },
+  "catalog": {
+    "revision": "573a57c1ea5b75e58bc0afb7752f6f879ec23352",
+    "occurrences": 335,
+    "classes": {
+      "local ignoré": 201,
+      "Git": 11,
+      "absolu non portable": 5,
+      "compressé": 1,
+      "introuvable": 4
+    },
+    "resolved": [
+      {
+        "path": "scripts/capture-physics-baseline.mjs",
+        "name": "scripts/capture-physics-baseline.mjs",
+        "revision": "493d887afe044838f2615102fc882aaea8c53aad",
+        "blob": "67894c2c90d431dee2582a7e83289524894292f0",
+        "sha256": "1bff46daeac638656c165e911a14bab606f6b29b9bc8f398ff88aaf60d089e7b",
+        "bytes": 9661,
+        "contentsSHA256": null
+      },
+      {
+        "path": "scripts/evaluate-standing-h8.mjs",
+        "name": "scripts/evaluate-standing-h8.mjs",
+        "revision": "493d887afe044838f2615102fc882aaea8c53aad",
+        "blob": "9dd3d7bedb7a1bce5e6da0855491de3654512b7e",
+        "sha256": "ec86a93b004e9c0f3d7b442b74dcf3a994fd351c36fa533030c4d4c2264699a6",
+        "bytes": 10676,
+        "contentsSHA256": null
+      },
+      {
+        "path": "tests/balance-controller.test.mjs",
+        "name": "tests/balance-controller.test.mjs",
+        "revision": "186b747d89ec634a024ba4d7cc6c3c6da7c674f1",
+        "blob": "f0c1199b93e58367c2bb3d09b2b7f0b560a376c9",
+        "sha256": "2d801df3b032c7a09a3167370206954f83845164dd5f44ee92ed9868e57cd88a",
+        "bytes": 26128,
+        "contentsSHA256": null
+      },
+      {
+        "path": "scripts/protocol-five-cycle-acceptance.mjs",
+        "name": "scripts/protocol-five-cycle-acceptance.mjs",
+        "revision": "60b9e010773560968fad3a18ddb27a8cb9a768e6",
+        "blob": "f178b78c99bdd5f9a6b9117c0da0d1e84f736bf9",
+        "sha256": "2b0be1c53a6009d5984a45921235671511ae4f0f2ee93338440a18da9f31304b",
+        "bytes": 14151,
+        "contentsSHA256": null
+      },
+      {
+        "path": "src/character/physics-settings.ts",
+        "name": "src/character/physics-settings.ts",
+        "revision": "493d887afe044838f2615102fc882aaea8c53aad",
+        "blob": "39cf91f56f34f1b791e492f27219f97d1db90e69",
+        "sha256": "5a94b944a7af10aa014a12c565a32900edfdf79ee119e1c80b7a4b0efd1bcf44",
+        "bytes": 925,
+        "contentsSHA256": null
+      },
+      {
+        "path": "src/character/EmbodiedCharacter.ts",
+        "name": "src/character/EmbodiedCharacter.ts",
+        "revision": "186b747d89ec634a024ba4d7cc6c3c6da7c674f1",
+        "blob": "1af3a939540d6d4bdd9443e9a0d71de318539a1c",
+        "sha256": "1740416d75eed8ddc5262b31a1d4bfb0f5f84e4d2b718cacd6ab753a076eaf7c",
+        "bytes": 72387,
+        "contentsSHA256": null
+      },
+      {
+        "path": "docs/evidence/coordination-prototype-2026-10-12/native-run/002-B-planning-000.json",
+        "name": "docs/evidence/coordination-prototype-2026-10-12/native-run/002-B-planning-000.json.gz",
+        "revision": "cbb0c30dd54a37f950aef7b1978f215bf4aa4cdf",
+        "blob": "4fba0f46404f67072208e480b6f5a3e8689cf36b",
+        "sha256": "fc850282ad61ca62ef761faf6fd251e231bfe8f3d3b031b99844ae1945e5c270",
+        "bytes": 4844954,
+        "contentsSHA256": "b08f6dda06ae902156da7dce2a770cde2aa460974405ab9386e60c249e8d7314"
+      },
+      {
+        "path": "scripts/probe-standing-causality.mjs",
+        "name": "scripts/probe-standing-causality.mjs",
+        "revision": "493d887afe044838f2615102fc882aaea8c53aad",
+        "blob": "1047145994556ccb9abb823475c93a87f2284447",
+        "sha256": "047ef627b727b016c13653b5dbcd300107e2732547ebcb8571428263826e4012",
+        "bytes": 48917,
+        "contentsSHA256": null
+      },
+      {
+        "path": "rust/crates/model/data/canonical-v1.json",
+        "name": "rust/crates/model/data/canonical-v1.json",
+        "revision": "186b747d89ec634a024ba4d7cc6c3c6da7c674f1",
+        "blob": "5956e1d911d7765c47a0ce38d512fb1354561cb4",
+        "sha256": "083c13b2cce2d6033a4fc05cba8da7e78bd89634fb306629f4b7a9cd4a177a65",
+        "bytes": 252376,
+        "contentsSHA256": null
+      },
+      {
+        "path": "src/character/CoordinatedStandingController.ts",
+        "name": "src/character/CoordinatedStandingController.ts",
+        "revision": "8c32e8f5b0dd7e41a6b4950e5497b4bebe51921a",
+        "blob": "05b080d63bda0c37f07257940b0acda9b6178f7c",
+        "sha256": "e38250ce02a4657d12933006a23be3c35c329000dfef79eae87079a8444ab7ed",
+        "bytes": 10899,
+        "contentsSHA256": null
+      },
+      {
+        "path": "scripts/standing-distal-preview.mjs",
+        "name": "scripts/standing-distal-preview.mjs",
+        "revision": "493d887afe044838f2615102fc882aaea8c53aad",
+        "blob": "bdcf3abba64086ae8074f2061c6c454b70dea49d",
+        "sha256": "b2c564dd735cdcc7cfc9031240a3baec6c2d261a55b8947ddb39ae41817afead",
+        "bytes": 23625,
+        "contentsSHA256": null
+      },
+      {
+        "path": "scripts/standing-coupled-speed.mjs",
+        "name": "scripts/standing-coupled-speed.mjs",
+        "revision": "493d887afe044838f2615102fc882aaea8c53aad",
+        "blob": "7c403d4f145516b04becd90ac26a5469c41b38c8",
+        "sha256": "24f2124671a85e7207947b9e7cb528ce2a146ae468129e52c9e1228df5e01851",
+        "bytes": 4414,
+        "contentsSHA256": null
+      }
+    ],
+    "pathsOnly": []
+  },
+  "manifests": [
+    {
+      "path": "docs/evidence/coordination-contact-diagnostic-2026-10-15/manifest.json",
+      "id": "5ad4514766111b9049d1a20ed1206253db10132a",
+      "sha256": "11b4281b9e0427e96215a648c9b989b7becee2380869a6ae4fdb3fd143255f6a",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/child-process-refused/manifest.json",
+      "id": "3a9e448c8279f670d8c23c4666b2e57baa06c427",
+      "sha256": "9828faed53df0b21a378282e0616477bd3c6a583b7c391c99a3770de440e22d9",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/crash-after-permit/manifest.json",
+      "id": "d908781661dd06cf88bbfed7ffb0c3b93bd1dc1c",
+      "sha256": "82339eb205e826ed121133ed206dfadce9151777c8a61855dd166a5cd7ecc809",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/crash-before-ready/manifest.json",
+      "id": "822a80aaccae3f180b1a854d8e893f213ab08363",
+      "sha256": "25c9a0822cadfd3c36a021aa8de6f5b2efdf939c16a835afc50530ed8999c153",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/existing-alarm-preflight/manifest.json",
+      "id": "7df87aaaa43d91fa65c8b2fd0ca2714eb331a8c5",
+      "sha256": "6b40262f9de958f0451bffb9dfe632f652bac0b15f58868ddcd16adcd792ffac",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/partial-refusal/manifest.json",
+      "id": "3d857185ebc13f6e7406d031175fbaf3a06f2a64",
+      "sha256": "4c38cd4fea484456d3f8041db68fad2eea22ccf87ac827bc1c410195f71b676a",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/read-only-preflight/manifest.json",
+      "id": "0f5ed0e5a43c8c1c25659c11af7dfa46d1bd9ca2",
+      "sha256": "35b55fdbbb03cf1413f91c7ab8aa866fe7f340662bbffb70f22a6eab7777b628",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/second-thread-refused/manifest.json",
+      "id": "b028571a9e618a93b56f5a6ebf6877fa661b3e2d",
+      "sha256": "8c7f1606d0d401f38993a646e4c683e23e89864fced4b202fef28e9f2272493c",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/sigint-after-permit/manifest.json",
+      "id": "e9ce88a4d336e5952daea47b771c9845a9b41491",
+      "sha256": "3c4a0cda3b93bdf1362f3f838a072eb0d5cdd349030db2980541ceb8ae561771",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/sigterm-after-permit/manifest.json",
+      "id": "9ce340db33f99e4d303acaf5a0e33879a54906b9",
+      "sha256": "69d215d18ecea18b7bbd92dfcf58de3cfd4e6500db0e0278b71fe2e02d9c3158",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/sigterm-during-construction/manifest.json",
+      "id": "f826989e8779547a62a645aa321742ad74e41eed",
+      "sha256": "5f107eb57e24966d552966e78e1f6040fccb6a410e253bbce55adc9fad6c56f7",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/success-and-duplicate-claim/manifest.json",
+      "id": "5069ba1f63219695a5b6e5cfb06b2e277f0672dc",
+      "sha256": "8ecf61af8cbbcaeb9d45e627c951db0447baf6864bd9fb3cca789f11567c902f",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/timeout-after-permit/manifest.json",
+      "id": "525466309efb478067026d6a56cbf2f59bb10251",
+      "sha256": "3f53d5f34f60f77af896f33aba40f48d3f966527e50c9ec5a8b3c4fca96022c4",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/timeout-after-result/manifest.json",
+      "id": "1767c20528fda20ff72d591a9e17fe5ebe7e92b3",
+      "sha256": "aef4919c1671be93e60cfe30c20a63c7cf82f37711d706d40e59665ac0fa8915",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/timeout-before-ready/manifest.json",
+      "id": "e7fd98784d01f4ef9922715d0f7ec3afb983ec48",
+      "sha256": "28e0bd30b20de06e6da74bc0769ad0dac5361cf202edc5b80357594d046da5b7",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/unavailable-proc-preflight/manifest.json",
+      "id": "75079a41092180c175aff555d42769629182b4c8",
+      "sha256": "3338c954ad1835c1cc35c1c633e94a674b3c73666526f912e60a453670a97b53",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-launcher-portability-2026-10-13/e2e/unrelated-child-preserved/manifest.json",
+      "id": "3d42cace4592e6cc93ef94957fa29b4b01f082c8",
+      "sha256": "d3e2496f6a954138e892535474d1e697b4e4353b26066a835de8267248ada0ee",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-local-pair-2026-10-13/manifest-builder-receipt.json",
+      "id": "57b54b03a6f0545fb47d4fe5af5296d9bed041e6",
+      "sha256": "e0bbcab1497f23f2e8c7f294b3c418aa1ca6a0c85ee263fee6714d7a6b8383ce",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-local-pair-2026-10-13/manifest.json",
+      "id": "294d5126f9ef95dbf2a7ac1bd2c9879d011e5a67",
+      "sha256": "2fbcb3db0cd1bccf14082e772b1efba63e567fe7fce35ed8cccbbbf2ac2cdde9",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-native-parity-2026-10-13/manifest.json",
+      "id": "899ee81383f8f374506dcc1f3bd43a31d3c7e6a5",
+      "sha256": "40e492a29d723118cb26990b9dd2866d498d9a1a5d5ae815d7aae1d9d92a407a",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-native-parity-renewal-2026-10-13/manifest.json",
+      "id": "0ba82c9ec375ef0f00b367a68a86096815a6b762",
+      "sha256": "7235b6916b2d669710b0339e474fc245b48cc4311dd893557f4c03164f3326a6",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-native-serialization-2026-10-13/manifest.json",
+      "id": "8f0af6d44e4cc4645bf6bef236b83e66aae5431b",
+      "sha256": "179bfe3cb58819cd2ba1b73642969c0eb2a343a052dee83ae89e2850e0830356",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-prototype-2026-10-12/frozen-manifest.json",
+      "id": "5fb81be3da651d5d7c5f0d57755d0721d3d1cfd0",
+      "sha256": "4a37d4afbfe3ecd51997208bf5fa7599106fd9c43650cb55f6bcf6400d4e1d29",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-transfer-native-7100-2026-10-15/manifest.json",
+      "id": "9cec3e39fe3609de3eff412d4a15c87066ed7439",
+      "sha256": "80b41aaf7d2f2aa72e91891f97e7ea40d6cf6f3e8538f3f62d0afcba352342b9",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-transfer-native-proposal-2026-10-13/manifest.json",
+      "id": "9cbb65b0740896916857f539565a47e95ad21695",
+      "sha256": "4f3708fd50cd4dabf473b7a6bff528ee11ad798cf25dfbeaf0f6141c156818f7",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination-transfer-resume-2026-10-15/frozen-manifest-inspection.json",
+      "id": "55e97fd2e4b539548021022a1643098224c57075",
+      "sha256": "f3477e88753c40e7c5985fe0992dcb05bb2cca9824c4ac3b13aefb350dbbc95e",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/coordination/cmu-manifest.json",
+      "id": "b3b7acc6680071c1784ecaa71b13de547d207fc7",
+      "sha256": "80c58f74105b95841efa4a13fbd5b6c936eb70de100866bd077c92bfb9e93ddc",
+      "current": true,
+      "intake": false
+    },
+    {
+      "path": "docs/evidence/foot-coordination-2026-10-12/frozen-manifest.json",
+      "id": "289b15e4decd5ceec6183c854cf229e21595f4cf",
+      "sha256": "81542f3d1ac98d19443c20743f694dbed5947a531eb1c4854e4821cb76af3ef4",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/getup-python-step-2026-10-17/manifest.json",
+      "id": "d6eb0a870fcaa917079ac7dad6fe2e6d60749857",
+      "sha256": "97488fc0e3c9445a6d2dca38704e1f026c81c24a4d434efaef5bb0f7c0b70ab9",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/getup-python-step-2026-10-17/pilot/decoder-manifest.json",
+      "id": "f32b88c1a55cb14bb1fe31ab5664872ffd620fd8",
+      "sha256": "aefe954f9e0626f22fa482e5de7143b77ba555b1fb316751e64f79dc72bb8c5e",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/getup-python-step-2026-10-17/pilot/manifest.json",
+      "id": "6f3b79557defa74de49c013ff21a2d2396c833b4",
+      "sha256": "7a8160ad1931965450298cea925d89710986bd14f82e799ccf9a8f4891c51b28",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/getup-source-arm-knee-2026-10-18/manifest.json",
+      "id": "395ec03b873b8711452caba7632b6f83d3e49b21",
+      "sha256": "20dfddce60f719a236e03fd0059e0e262e0cd90c9a2c5a5c34e538279fdb8b08",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/getup-source-cadenced-2026-10-18/manifest.json",
+      "id": "5a1e2e272fa60cd83238599887d6150d8b6d8357",
+      "sha256": "56cea072bfd148e62c599c63fb5e0a3083b85041f04e812f3965cc006ad752fa",
+      "current": false,
+      "intake": false
+    },
+    {
+      "path": "docs/evidence/getup-source-cadenced-2026-10-18/manifest.json",
+      "id": "a84e3165d40793ee28110545862fe6660e39f5af",
+      "sha256": "06574477340fce2c1ec03fdcb8e1d6b5261e4f54819f17db1cc2e038c21dba57",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/getup-source-contact-seek-2026-10-18/manifest.json",
+      "id": "b3ffd9d164a3466a8479e2f927051e3c6907b91e",
+      "sha256": "7921e88dc1a9523d68f462df2bd55b469ee657dbbdbe419da02175f13ec59ab3",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/getup-source-continuation-2026-10-18/observability-input-manifest.json",
+      "id": "a75d610cea81580a5e84e83bc28e7071b0f1adde",
+      "sha256": "f2be9cafddd0b25abb436e60ede2fb09c22e4e9b47f93dee59ce5dce44e7c04e",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/getup-source-opposed-arms-2026-10-18/manifest.json",
+      "id": "125b793372b93e1a315773aa6c7e557966f0b4b6",
+      "sha256": "488f2d02b54d19af739ee58288b64d2a5f2d7c05d30d454138e96faac5eea331",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/getup-source-upright-large-2026-10-18/manifest.json",
+      "id": "55ec70ff27240a0bbc4f6ebc618063454136dfdf",
+      "sha256": "a46740bb062e3238ccb135fd7da027b6c7f9a98275d83ae40197dcc4fc08906b",
+      "current": false,
+      "intake": true
+    },
+    {
+      "path": "docs/evidence/publication-2026-10-17-raw-manifest.json",
+      "id": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "sha256": "3b2530654a6fb74465e69e247369302c50e47aea747b14cdf1c0a89859c8d5ee",
+      "current": true,
+      "intake": true
+    }
+  ],
+  "archives": [
+    {
+      "manifest": "5ad4514766111b9049d1a20ed1206253db10132a",
+      "path": "docs/evidence/coordination-transfer-native-7100-2026-10-15/native-run-once/native-result.json.gz",
+      "excluded": false,
+      "bytes": null,
+      "present": false,
+      "intake": true,
+      "sameName": true,
+      "expected": "89c4f37c7182f1c600dbfdae8ad4b0d0414d703205fbc2d91061764d69d6faa0",
+      "raw": [
+        "5422f3e52a41d757da2e9d1fa16a71d1d0279edd"
+      ],
+      "inGzip": []
+    },
+    {
+      "manifest": "5ad4514766111b9049d1a20ed1206253db10132a",
+      "path": "docs/evidence/coordination-transfer-native-7100-2026-10-15/native-run-once/native-trace.jsonl.gz",
+      "excluded": false,
+      "bytes": null,
+      "present": false,
+      "intake": true,
+      "sameName": true,
+      "expected": "5daf337c1cf4e07938b1996e2febf752a706415873f2efd5e55454ec4a0a76fc",
+      "raw": [
+        "3130e0c96fd61f89bc83e0b71a4951b049ed3606"
+      ],
+      "inGzip": []
+    },
+    {
+      "manifest": "294d5126f9ef95dbf2a7ac1bd2c9879d011e5a67",
+      "path": "docs/evidence/coordination-prototype-2026-10-12/continuation-native-geometry-60deg.jsonl.gz",
+      "excluded": false,
+      "bytes": null,
+      "present": false,
+      "intake": true,
+      "sameName": true,
+      "expected": "a168f3e14ec3c8c4682211cbc4c587366f267af4a6744ea286b4bfbc54c70246",
+      "raw": [
+        "1dc291dff6aaaad6d76866252237797a603799dd"
+      ],
+      "inGzip": []
+    },
+    {
+      "manifest": "294d5126f9ef95dbf2a7ac1bd2c9879d011e5a67",
+      "path": "docs/evidence/coordination-prototype-2026-10-12/continuation-native-geometry.jsonl.gz",
+      "excluded": false,
+      "bytes": null,
+      "present": false,
+      "intake": true,
+      "sameName": true,
+      "expected": "8892cc692cb921306a3d338c6f5b421d263752cae0d7bcd91f0458dc77ae7520",
+      "raw": [
+        "bdbfe4d8ff265ad7eac8da3e736172e8f3c6fe53"
+      ],
+      "inGzip": []
+    },
+    {
+      "manifest": "294d5126f9ef95dbf2a7ac1bd2c9879d011e5a67",
+      "path": "docs/evidence/coordination-native-serialization-2026-10-13/native-run/native-result.json.gz",
+      "excluded": false,
+      "bytes": null,
+      "present": false,
+      "intake": true,
+      "sameName": true,
+      "expected": "fe8733db9c54ef9a19f46dd68e5064bcfce94966fa40f5496a467badc58d5558",
+      "raw": [
+        "2ca77c194eb8a8543e74622d71bfb5866c2fcbc5"
+      ],
+      "inGzip": []
+    },
+    {
+      "manifest": "899ee81383f8f374506dcc1f3bd43a31d3c7e6a5",
+      "path": "docs/evidence/coordination-prototype-2026-10-12/native-run/002-B.states.jsonl.gz",
+      "excluded": false,
+      "bytes": null,
+      "present": false,
+      "intake": true,
+      "sameName": true,
+      "expected": "e8e9e178beea95396ea31d646ef6a0be3cc1ded3d0a68726a574b1ff064f1433",
+      "raw": [
+        "b86d20986a9cee37ce8eea82fc60970dcd963b88"
+      ],
+      "inGzip": []
+    },
+    {
+      "manifest": "0ba82c9ec375ef0f00b367a68a86096815a6b762",
+      "path": "docs/evidence/coordination-prototype-2026-10-12/native-run/002-B.states.jsonl.gz",
+      "excluded": false,
+      "bytes": null,
+      "present": false,
+      "intake": true,
+      "sameName": true,
+      "expected": "e8e9e178beea95396ea31d646ef6a0be3cc1ded3d0a68726a574b1ff064f1433",
+      "raw": [
+        "b86d20986a9cee37ce8eea82fc60970dcd963b88"
+      ],
+      "inGzip": []
+    },
+    {
+      "manifest": "8f0af6d44e4cc4645bf6bef236b83e66aae5431b",
+      "path": "docs/evidence/coordination-prototype-2026-10-12/native-run/002-B.states.jsonl.gz",
+      "excluded": false,
+      "bytes": null,
+      "present": false,
+      "intake": true,
+      "sameName": true,
+      "expected": "e8e9e178beea95396ea31d646ef6a0be3cc1ded3d0a68726a574b1ff064f1433",
+      "raw": [
+        "b86d20986a9cee37ce8eea82fc60970dcd963b88"
+      ],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch01-contact-zero/getup-contact-dynamics.py.gz",
+      "excluded": true,
+      "bytes": 3866,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "707b59f4a94da688f96ac1e83869661890f859d2ad8dbeb32aac4a1fa0667031",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch01-contact-zero/hybrid-final.bin.gz",
+      "excluded": true,
+      "bytes": 1855123,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "081940c4393c244fa07188aaec8b2ae942b62e1607624ccdc8085fee2b31a1d0",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch01-contact-zero/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 1530221,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "f715e3d35cef18ea167b616eb022577c40c32de05f4322f51f8bba9c514c9973",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch01-contact-zero/probe-getup-contact-feedback.py.gz",
+      "excluded": true,
+      "bytes": 4039,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "8ef2ba5362bdc983a143438ed1916470823c473c2bba97232d13ac3ec12466df",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch01-contact-zero/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 7028075,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "be0ef9f8b87081f4c5f8c95ebca681c0406c064e294bb2275664177b69d0ab58",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch02-normal-contact-zero/getup-contact-dynamics.py.gz",
+      "excluded": true,
+      "bytes": 3974,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "a513587ff11752f1ad708b3ff5264f66cd24bd1fdb475eb19dfac95e3898b96a",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch02-normal-contact-zero/hybrid-final.bin.gz",
+      "excluded": true,
+      "bytes": 1854747,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "6d5397244f6fd77071415833401e5e311edf9eacb7cbe1c5badabce764438a46",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch02-normal-contact-zero/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 1663378,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "c86fb89ced6c69a8c9539ca9a6554747a0c3b2878a4a441d5c26ac79fb40bcba",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch02-normal-contact-zero/probe-getup-contact-feedback.py.gz",
+      "excluded": true,
+      "bytes": 4113,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "d20dd83e0bb824461cda46d2812daf11de885122deee9a4063b44074a40ad171",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch02-normal-contact-zero/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 7051348,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "6cb79c7dde76e0b707d2986be4805aed8edba2264dec392693881fa64277fe69",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch03-contact-5mm/getup-contact-dynamics.py.gz",
+      "excluded": true,
+      "bytes": 3974,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "a513587ff11752f1ad708b3ff5264f66cd24bd1fdb475eb19dfac95e3898b96a",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch03-contact-5mm/hybrid-final.bin.gz",
+      "excluded": true,
+      "bytes": 1855075,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "8e45169ac1a837b720e808170f443433e04c5d22f2ceba87b9a50b63a8bb864e",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch03-contact-5mm/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 1663368,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "d2c48344bafdb5a549d8dea16b732259b962fe3b53aaf3b96d31231fcd11ca39",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch03-contact-5mm/probe-getup-contact-feedback.py.gz",
+      "excluded": true,
+      "bytes": 4113,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "d20dd83e0bb824461cda46d2812daf11de885122deee9a4063b44074a40ad171",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch03-contact-5mm/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 7049597,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "2a924fa403ce262b45534aa005e7d9f510ad1b37599d378ac5af0d54e92999ca",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch04-exact-source-extension/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 556484,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "6b6f6f966f9836bec1ccce02a4cf99f263b8c6949fafbeab90ea86832b39ca71",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch04-exact-source-extension/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 2785893,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "8962ca6da15ae19f5e187c1f7b3d865826e1b08483666e5dad1cbe4598666658",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch05-retained-balance-3cm/getup-contact-dynamics.py.gz",
+      "excluded": true,
+      "bytes": 3974,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "a513587ff11752f1ad708b3ff5264f66cd24bd1fdb475eb19dfac95e3898b96a",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch05-retained-balance-3cm/hybrid-final.bin.gz",
+      "excluded": true,
+      "bytes": 1855047,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "7827f2be31c0b256edef5ff0f09a003b61fd6e38fbc6b3ffdb84f97ea227860e",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch05-retained-balance-3cm/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 1832426,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "a3d1d996a4245bcfb01ca380dafb36ca60f10bfd5531a9e86f59087cf87f3be7",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch05-retained-balance-3cm/probe-getup-contact-feedback.py.gz",
+      "excluded": true,
+      "bytes": 4352,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "c7698e5bd3467b175fac59b903a2c54caf2f6f7a7cf2c0d2be8edc0673f05428",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch05-retained-balance-3cm/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 7185172,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "4d7b1e0b797b7abc5dfba24d01db18520759a9f83f74afeb9ec95e14f87492cb",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch06-right-support-transfer/getup-contact-dynamics.py.gz",
+      "excluded": true,
+      "bytes": 3974,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "a513587ff11752f1ad708b3ff5264f66cd24bd1fdb475eb19dfac95e3898b96a",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch06-right-support-transfer/hybrid-final.bin.gz",
+      "excluded": true,
+      "bytes": 1855094,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "f82b2ff81f5da9dacce4f7c8c36a39266a168c9f339e3925ea6afdb1f6cb0dec",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch06-right-support-transfer/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 2299616,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "6830c76843c7704ba86cea1a33b24f8a094d8df4c054ae58ab34b2797172aa9c",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch06-right-support-transfer/probe-getup-contact-feedback.py.gz",
+      "excluded": true,
+      "bytes": 4534,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "238aaead9d3b729aad9896ed43cbf424acee04e963432894c6652a68475d669a",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch06-right-support-transfer/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 8949995,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "05794d4c7b793f6dcf2b25e13d64fff9d34fb989f776ed1792e4a693e20c16fe",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch07-actual-support-unload/getup-contact-dynamics.py.gz",
+      "excluded": true,
+      "bytes": 4442,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "2c669a2756d42336f23df019775cf9b1acfa40394a68f3521cf4c160d41722de",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch07-actual-support-unload/hybrid-final.bin.gz",
+      "excluded": true,
+      "bytes": 1854612,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "45f08661af7237525598741b59c272930092574808aa199600df1bc64cfb2c78",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch07-actual-support-unload/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 1580276,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "6ae0105687becbc9caf0623750cec0852f30c8cd801c23aebe341d086f67ec3e",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch07-actual-support-unload/probe-getup-contact-feedback.py.gz",
+      "excluded": true,
+      "bytes": 5028,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "7ad29064fe4a5c6f162b7bded2f80a81b5d644c27746aef34ebb7789549cda46",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch07-actual-support-unload/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 6174052,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "8182e65136ff53ba5f9caee34caaad9fc6fcca84d1d926c8bd8db88cb9901409",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch08-contact-step/getup-contact-dynamics.py.gz",
+      "excluded": true,
+      "bytes": 4700,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "3ecf9f57991c798df3b9c844dcbd52bef182c15ff161ae3b435290cf85a081d7",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch08-contact-step/getup-contact-step.py.gz",
+      "excluded": true,
+      "bytes": 1741,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "c73c5ecacb636b1abd7ab3e9dedddb712dcce00ca98f1a13e9a53a9949cbf05b",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch08-contact-step/hybrid-final.bin.gz",
+      "excluded": true,
+      "bytes": 1854674,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "7ad16c112563fe14d1cd27190c886981747ccf9228fd281fd0f27bd13c7a10c7",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch08-contact-step/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 1484461,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "7eb2cd772d940cf21315c9fba08d15b37f234272dcf62e306858cbabe0e5b276",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch08-contact-step/probe-getup-contact-feedback.py.gz",
+      "excluded": true,
+      "bytes": 5605,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "feac0527a0d5ce28e4766bbd4e456083e3e15d78ba290d87f6f08e4a89b3e32c",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch08-contact-step/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 5750835,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "e43b219aeb462846c4df328da15f563385dc5fc00b3d032e3b76a72b01740745",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch09-com-priority-step/getup-contact-dynamics.py.gz",
+      "excluded": true,
+      "bytes": 4956,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "624293d4b231b325e981685c101f1708edff1cc332e228315a114bafa3892234",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch09-com-priority-step/getup-contact-step.py.gz",
+      "excluded": true,
+      "bytes": 1741,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "c73c5ecacb636b1abd7ab3e9dedddb712dcce00ca98f1a13e9a53a9949cbf05b",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch09-com-priority-step/hybrid-final.bin.gz",
+      "excluded": true,
+      "bytes": 1855548,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "b7a0820c23b85cd977b49065f97fbce2a4f01c27a4016090d1aa105fd3ba69ac",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch09-com-priority-step/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 1477499,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "1fe944e8679544df083c73f93d4111e33ddc1c7aa8ab7e5920cf7c4b90b55af6",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch09-com-priority-step/probe-getup-contact-feedback.py.gz",
+      "excluded": true,
+      "bytes": 5680,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "da49341ce839f4e504a8379dfb7d9a046b6edfa56ec4e3793a6cc66c5c3d5209",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/batch09-com-priority-step/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 5718079,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "4589d390545ca0c71d33242a39619984c6a244d0a1c5e27d515dcaf20f144b52",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-contact-feedback-2026-10-17/source-quiet-checkpoint.bin.gz",
+      "excluded": true,
+      "bytes": 1854301,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "6550ad703adab9768b4cc2ae3a496162e5616f79a0d7fe9dff5ea41580262dd4",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch01-paired/baseline.json.gz",
+      "excluded": true,
+      "bytes": 760070,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "6eaf4dd59cbfa8183196992aa02c66de9898435f235ac4e2b9ad301860abb2f2",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch01-paired/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 765882,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "02e2b5242695574777b3c71788c76db289f4480f9eedf8371445f56784b85b16",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch01-paired/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 5016358,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "8bf606223e6f5594799e7264644e38eb4c14bab57108677ef5c1da8bb02910b9",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch02-rising-sagittal/baseline.json.gz",
+      "excluded": true,
+      "bytes": 760070,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "6eaf4dd59cbfa8183196992aa02c66de9898435f235ac4e2b9ad301860abb2f2",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch02-rising-sagittal/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 487474,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "a172ee98fd0c8cb82adc3d2f25827d54baeea57b3173537a2606dc1f05336ded",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch02-rising-sagittal/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 4087190,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "9e45118e0186959851a39a00407e7b6a9b68c866fa6b05d7774be2d967721db6",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch03-additive/baseline.json.gz",
+      "excluded": true,
+      "bytes": 760070,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "6eaf4dd59cbfa8183196992aa02c66de9898435f235ac4e2b9ad301860abb2f2",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch03-additive/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 771329,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "3c70a1cbca98d1641313ab94d317b76f37eec37a7d43e0aa4cfeff4b7d318472",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch03-additive/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 5074150,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "a6ee8d32e7b33ac700594c9514fd6101e5997067cb59dbf4ce475c132aef032d",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch04-quiet-transfer/baseline.json.gz",
+      "excluded": true,
+      "bytes": 1050920,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "e01ff15ee2346f0d90dffb1921e2406943b1d3e6dad139c8ae548dd8e6b3afbb",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch04-quiet-transfer/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 1075181,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "de3c71d6f32c5371580fad570cfdc2f20ef5d2ce15733e4f3ff376de2e68225a",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch04-quiet-transfer/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 6339062,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "9a122c7585f915f4ae1369e422de16338b0cb9c9f4d7275041c4bc111a8d5b5d",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch05-reference-transfer/baseline.json.gz",
+      "excluded": true,
+      "bytes": 1156692,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "f1df8b6216c7b4c03b507c18071c2be33ec97ce06bb48b8267fdd03446ea7021",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch05-reference-transfer/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 1200979,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "b57fc1aa140160b6ccda3d07b2fe1620e017f9e26a7aa9ef6d9dd1ccc5e7ce07",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch05-reference-transfer/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 7168032,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "912e6f88974710df98ac59dc60578c1c00672b9519a9ef1705dec9cbe9526a68",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch06-reference-long-hold/baseline.json.gz",
+      "excluded": true,
+      "bytes": 1576005,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "c22a473329edda1f0fa2e8953d87d257793afc46d50cac787145c54de4f798a8",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch06-reference-long-hold/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 1653594,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "4f19e0f2e6fe59436cf34cbe35a1414ec3184ec2b360c230e623bff0d6582a97",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch06-reference-long-hold/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 9895172,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "5bde0d36fe8c9c892729411268c75d1aca83e0353d33cceb9aa31f01815e4d00",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch07-equilibrium-zero/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 768916,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "5fd9b0bad04960623c1a6ad802162b44d9e1a60312be4af3b130185f6f3aa930",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch07-equilibrium-zero/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 2579090,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "165894d4191bd2eccfefa20f6af2bc8852cc22db914ae089e883e84f31afcd85",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch08-equilibrium-transfer/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 452897,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "c06e8d2d56c41ee14c797faa048a95fc1e9767f9f0caba748eb1b064af0210e6",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch08-equilibrium-transfer/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 1311772,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "26c4db33ffdd292dfb646ccd2d87a7d05d93f94d8d732f6db3929c1877a9baa3",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch09-guarded-retreat/hybrid.json.gz",
+      "excluded": true,
+      "bytes": 1597718,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "8d0c56f692f1071d4dbd46d711ac939aa672d8af55ec2d55b3533489676d6617",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-session-2026-10-17/batch09-guarded-retreat/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 5147200,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "d303f134ab8a38660b94e57c85a1aa27d8c7bbf468d2d6d292e945a51211d3d4",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-step-preflight-2026-10-17/probe-protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 5088,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "1b4817dca0caf034a3824fb2b90e658ef9bf1fe9283b2b9eb52250c7c11eff89",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-recovery-step-preflight-2026-10-17/reference-protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 18390,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "366e95b58dc1be2d17462cc0e5011725fcff975b9350be9e370d03e8899a30b7",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-2026-10-17/build.log.gz",
+      "excluded": true,
+      "bytes": 3158,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "8c6238b4029e3eb20501d584755a6dce85828f4568e858dba07226b8ee62a108",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-2026-10-17/npm-test.log.gz",
+      "excluded": true,
+      "bytes": 2919,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "d74cd4ab02d968c4fc04dc8d6d79026053191bac1983551310208937158793c0",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-2026-10-17/protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 221347,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "8da9c9127fdaaf9b5c4639f99ef1a6c5ae53d4d8d8c3c987d2cdc27807ad6627",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-2026-10-17/rust-test.log.gz",
+      "excluded": true,
+      "bytes": 1044,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "adf2c6d786d9e214488139193bc721008ebcbc37ba2f166ca31439f3f93ff35c",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-2026-10-17/seed-getup-checkpoint.bin.gz",
+      "excluded": true,
+      "bytes": 1805686,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "75339ae68a4bef5210ab86fe83893c8e729cad1f4c32d270ad2592c6f772dfa8",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-2026-10-17/wasm-check.log.gz",
+      "excluded": true,
+      "bytes": 3796,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "48d04bcd9cc217f4c58d18a80e99aa8b1596483e7524be20d00fa159849bae56",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/baseline-backward.json.gz",
+      "excluded": true,
+      "bytes": 334607,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "5b4402d7738b45ffd73089b14d3cb5488866049544ce1d06fc75f8a7daf951dd",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/baseline-forward.json.gz",
+      "excluded": true,
+      "bytes": 335309,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "7b4d2c99d6fb6ea40f2f76368c5c71a987866ea381cb69b779fbd734cefa2a45",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/baseline-left.json.gz",
+      "excluded": true,
+      "bytes": 334207,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "abc4b8d4d2b820a58d883478ba8c2ef5de82673dd0412f0a27713b1dba7d6fc4",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/baseline-metrics.json.gz",
+      "excluded": true,
+      "bytes": 7084,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "6373325a0945e9019c35007e9f2e25e16932ea12040ab139d6ce184e33a2d065",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/baseline-right.json.gz",
+      "excluded": true,
+      "bytes": 335347,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "63063cbe9e58516ca6f5ab43be5a2c5792e5f81b96eff9c023a11d47279d76e1",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/build.log.gz",
+      "excluded": true,
+      "bytes": 3158,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "e7e692538585932126df119718160c647f05be172e3fe9a7370eda3112039023",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/candidate-backward.json.gz",
+      "excluded": true,
+      "bytes": 208859,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "494d5264c86f92c601c8d8660563525863a90827f25cf0f93861c843688e4bba",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/candidate-forward.json.gz",
+      "excluded": true,
+      "bytes": 137810,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "771e38ba24e6ae5e9f3c221feae163644ca70645a51815cb05e58b79e692ffed",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/candidate-left.json.gz",
+      "excluded": true,
+      "bytes": 175657,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "d6c6a4cda7cae525136882da76b48e3da8c846b22b0a2db222d5bbe69f9558cd",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/candidate-metrics.json.gz",
+      "excluded": true,
+      "bytes": 6970,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "ace44b14ea64167f5209bd08ef076e318a66503df6e321b37287fcc933d64908",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/candidate-right.json.gz",
+      "excluded": true,
+      "bytes": 200629,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "cc898509a3b7d3b199f4df45ddad425e4d0e351f33fb33052f4fe0ae25641394",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/experimental-candidate-actor.bin.gz",
+      "excluded": true,
+      "bytes": 4518013,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "019def1910884d147c506601e253b014412de3b14dc223ec57290be5ea5be0e3",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/install.log.gz",
+      "excluded": true,
+      "bytes": 918,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "8048d8425ca6e0bb99634b179eb958c1f975cc5b06c0a8891725a57ef9a8e410",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/native-protocol.ndjson.gz",
+      "excluded": true,
+      "bytes": 8359837,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "e34615b0438d8be89592a88889a29bbd70bde4de1c8e74592153b8e90e5d557e",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/npm-test.log.gz",
+      "excluded": true,
+      "bytes": 2923,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "aca102f2bb65de5846d910833954f0d05b5b277957015360c8b0a0bfd4bb0ad8",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/run.log.gz",
+      "excluded": true,
+      "bytes": 749,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "c121c0140ce0cf0649c23915342cc95cf88f1bcdb82f7ad78e01a8d00ee22670",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/rust-test.log.gz",
+      "excluded": true,
+      "bytes": 1043,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "c934696433425c3905b447eadb83d2d94ecbdb228a97c5e9d2f7f8a6d4a1cdae",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/training.ndjson.gz",
+      "excluded": true,
+      "bytes": 271484,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "bea6f021dae26d525ba6ab4ee2c4fe670d4f5abf2a28e522932e375e3dafa839",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/validation.log.gz",
+      "excluded": true,
+      "bytes": 596,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "b7d36fee0edea08a826444a058b8324452fd9836714c1fdc0b4869a897cd52c5",
+      "raw": [],
+      "inGzip": []
+    },
+    {
+      "manifest": "19de0040e04d34d4eb7432093f361fa53625e254",
+      "path": "docs/evidence/getup-stationary-balance-pilot-2026-10-17/wasm-check.log.gz",
+      "excluded": true,
+      "bytes": 3172,
+      "present": false,
+      "intake": false,
+      "sameName": false,
+      "expected": "52066a59241f1babd250e89988f8aa90281fe73ce91aadbe23ce205dc0a690b7",
+      "raw": [],
+      "inGzip": []
+    }
+  ],
+  "external": {
+    "R26": {
+      "count": 407,
+      "distinct": 325,
+      "entriesSHA256": "3311061bb193b11b3642541c41f217c97bf95dcf8955eb5481a4f2ca7d33aafa",
+      "found": [
+        {
+          "path": "F01/controller.js",
+          "expected": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "raw": [
+            "693b80fa7b6d096bd2faaf91085895b7a0c234e7"
+          ],
+          "inGzip": []
+        },
+        {
+          "path": "F02/controller.js",
+          "expected": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "raw": [
+            "693b80fa7b6d096bd2faaf91085895b7a0c234e7"
+          ],
+          "inGzip": []
+        },
+        {
+          "path": "F03/controller.js",
+          "expected": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "raw": [
+            "693b80fa7b6d096bd2faaf91085895b7a0c234e7"
+          ],
+          "inGzip": []
+        },
+        {
+          "path": "F04/controller.js",
+          "expected": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "raw": [
+            "693b80fa7b6d096bd2faaf91085895b7a0c234e7"
+          ],
+          "inGzip": []
+        },
+        {
+          "path": "F04-reprise/controller.js",
+          "expected": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "raw": [
+            "693b80fa7b6d096bd2faaf91085895b7a0c234e7"
+          ],
+          "inGzip": []
+        },
+        {
+          "path": "F05/controller.js",
+          "expected": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "raw": [
+            "693b80fa7b6d096bd2faaf91085895b7a0c234e7"
+          ],
+          "inGzip": []
+        },
+        {
+          "path": "F06/controller.js",
+          "expected": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "raw": [
+            "693b80fa7b6d096bd2faaf91085895b7a0c234e7"
+          ],
+          "inGzip": []
+        },
+        {
+          "path": "F07/controller.js",
+          "expected": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "raw": [
+            "693b80fa7b6d096bd2faaf91085895b7a0c234e7"
+          ],
+          "inGzip": []
+        },
+        {
+          "path": "F08/controller.js",
+          "expected": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+          "raw": [
+            "693b80fa7b6d096bd2faaf91085895b7a0c234e7"
+          ],
+          "inGzip": []
+        },
+        {
+          "path": "R0-main/controller.js",
+          "expected": "981b030b23c93f5e7e454d2e10c99e8bc6cdd3c9f5fb237266e62882d176856b",
+          "raw": [
+            "3f1df9797d88621e5f6f71f930e038b95f633eb7"
+          ],
+          "inGzip": []
+        },
+        {
+          "path": "R0-tight/controller.js",
+          "expected": "981b030b23c93f5e7e454d2e10c99e8bc6cdd3c9f5fb237266e62882d176856b",
+          "raw": [
+            "3f1df9797d88621e5f6f71f930e038b95f633eb7"
+          ],
+          "inGzip": []
+        }
+      ]
+    },
+    "R28": {
+      "count": 293,
+      "distinct": 293,
+      "entriesSHA256": "920f367e7c16b2e7c11b952d19e0986422a388c32c2731d7a5ff171ab8e57bd5",
+      "found": []
+    },
+    "delivery28": {
+      "count": 19,
+      "distinct": 19,
+      "entriesSHA256": "6a006e61ce612229f824171301f6ca32ab277fcd18b3f35bbc768f2b208ba28b",
+      "found": []
+    },
+    "R29": {
+      "count": 173,
+      "distinct": 173,
+      "entriesSHA256": "12b74a5524396b9cad39307f42ede89b2fc77ab83502071fd58837e17841351b",
+      "found": []
+    },
+    "built29": {
+      "count": 4,
+      "distinct": 4,
+      "entriesSHA256": "54b47b7e9808790b0cdcff6cf65ce41d96003ec3c95b2e402fc1b3df9d458dc8",
+      "found": [
+        {
+          "path": "web/dist/engine.js",
+          "expected": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+          "raw": [
+            "f14f95d4888a2062e050aab480b3807f0fa08ed4"
+          ],
+          "inGzip": []
+        }
+      ]
+    }
+  },
+  "algebra": {
+    "repair": "4f02fe27ae6c093191354912b6e104932b1ae3ed",
+    "main": "6746d862d44f3379a041f855c8debf16bce18db2",
+    "intake": "71bf8bf1921e10b3c657ef7014461a8245bd165a",
+    "checks": [
+      {
+        "path": "scripts/pull-horizon-contract.mjs",
+        "expected": "9f8885a7d6a899411f85450f2aca272b25d91c55040671217ab43ff4ba6f5702",
+        "repair": "9f8885a7d6a899411f85450f2aca272b25d91c55040671217ab43ff4ba6f5702",
+        "main": "9f8885a7d6a899411f85450f2aca272b25d91c55040671217ab43ff4ba6f5702",
+        "intake": "9f8885a7d6a899411f85450f2aca272b25d91c55040671217ab43ff4ba6f5702"
+      },
+      {
+        "path": "scripts/verify-pull-horizon-contract.mjs",
+        "expected": "f96beda668c594ed4b157b0a8de6d80aa63bea7c1385f23384c6586e7dde3080",
+        "repair": "f96beda668c594ed4b157b0a8de6d80aa63bea7c1385f23384c6586e7dde3080",
+        "main": "f96beda668c594ed4b157b0a8de6d80aa63bea7c1385f23384c6586e7dde3080",
+        "intake": "8badecf7383ab0399e81ebc05cff358eb04de61e4a81bef437847e4d643ea78a"
+      },
+      {
+        "path": "scripts/evaluate-pull-native-horizon.mjs",
+        "expected": "1a35145472ebe079a4c6e23bbcafa095edcc10f0f5f40b58103ca0adad10c345",
+        "repair": "1a35145472ebe079a4c6e23bbcafa095edcc10f0f5f40b58103ca0adad10c345",
+        "main": "1a35145472ebe079a4c6e23bbcafa095edcc10f0f5f40b58103ca0adad10c345",
+        "intake": "a03769b76b9b8fa5357a5538fb1eb1cb4283f0e1bae533609a8c50b472fccc2e"
+      },
+      {
+        "path": "scripts/run-pull-native-horizon.py",
+        "expected": "66eb33e3c929db367732659e1d5cde136eef6506d6a6065472fff413c9873452",
+        "repair": "66eb33e3c929db367732659e1d5cde136eef6506d6a6065472fff413c9873452",
+        "main": "66eb33e3c929db367732659e1d5cde136eef6506d6a6065472fff413c9873452",
+        "intake": "db7008687d15cfa1bf65d318eb3a184f4f645843f900457ed1bd0d1e1208997c"
+      },
+      {
+        "path": "scripts/pull-native-horizon.mjs",
+        "expected": "ade735e357d4187e57f1d46b8343fc60d1748b0d361857348e3ea84c846f8e0c",
+        "repair": "ade735e357d4187e57f1d46b8343fc60d1748b0d361857348e3ea84c846f8e0c",
+        "main": "ade735e357d4187e57f1d46b8343fc60d1748b0d361857348e3ea84c846f8e0c",
+        "intake": "aaa93d625738b406583050fedbca160d602b45e10f61bb30c649ef49d4a87134"
+      },
+      {
+        "path": "web/mujoco/pull-step.md",
+        "expected": "9d1499e120dd1d33f6b13a5fe6a7ff2f6192de927bce665b78cf303fd84ce652",
+        "repair": "9d1499e120dd1d33f6b13a5fe6a7ff2f6192de927bce665b78cf303fd84ce652",
+        "main": "9d1499e120dd1d33f6b13a5fe6a7ff2f6192de927bce665b78cf303fd84ce652",
+        "intake": "9d1499e120dd1d33f6b13a5fe6a7ff2f6192de927bce665b78cf303fd84ce652"
+      }
+    ]
+  },
+  "pull": [
+    {
+      "path": "web/proofs/pull-gravity-frame-001/final.json.gz",
+      "expected": "3bf174a791649512792b8dea38acbacb54094e509d75b526d26ea43dc1311304",
+      "raw": [],
+      "inGzip": [],
+      "local": null,
+      "byName": [],
+      "available": false
+    },
+    {
+      "path": "web/proofs/pull-native-horizon-001-qualified/executed-sources.json",
+      "expected": null,
+      "raw": [],
+      "inGzip": [],
+      "local": null,
+      "byName": [],
+      "available": false
+    },
+    {
+      "path": "web/proofs/pull-native-horizon-001-qualified/closure.json",
+      "expected": null,
+      "raw": [],
+      "inGzip": [],
+      "local": null,
+      "byName": [],
+      "available": false
+    }
+  ],
+  "candidates": [
+    {
+      "id": "25d6fef8318de4f514412a21f6b3c3d60d3ccc59",
+      "format": "raw",
+      "sha256": "f96beda668c594ed4b157b0a8de6d80aa63bea7c1385f23384c6586e7dde3080",
+      "bytes": 9144,
+      "paths": [
+        "scripts/verify-pull-horizon-contract.mjs"
+      ],
+      "counters": true,
+      "plausibleClosure": false,
+      "plausibleManifest": false
+    },
+    {
+      "id": "5c913841dd9241cad05ce68bee3d57abddabf3bd",
+      "format": "raw",
+      "sha256": "699234398bae9c38237cbc5240fed3b93d6abd16326b29489802a15a88ac31c8",
+      "bytes": 4588,
+      "paths": [
+        "scripts/audit-archives.mjs"
+      ],
+      "counters": true,
+      "plausibleClosure": false,
+      "plausibleManifest": false
+    },
+    {
+      "id": "d23e402beef8b391ac1b2317bba7cd1a97973d8a",
+      "format": "raw",
+      "sha256": "8badecf7383ab0399e81ebc05cff358eb04de61e4a81bef437847e4d643ea78a",
+      "bytes": 10576,
+      "paths": [
+        "scripts/verify-pull-horizon-contract.mjs"
+      ],
+      "counters": true,
+      "plausibleClosure": false,
+      "plausibleManifest": false
+    }
+  ]
+}

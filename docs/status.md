@@ -1,8 +1,8 @@
-# État du projet au 20 décembre 2026
+# État du projet au 21 décembre 2026
 
 [Acquis](#domaines-bien-implémentés) · [Limites](#limites-et-travaux-en-cours) · [À démarrer](#chantiers-à-démarrer) · [Contrôles de cette révision](#contrôles-de-cette-révision) · [Reproduction](reproduction.md) · [Liste des tâches](../TODO.md)
 
-**L’atelier MuJoCo permet de provoquer, mesurer et rejouer un déséquilibre.** Les campagnes sur sol plat couvrent la marche et le freinage dans toutes les directions. Certains virages brusques provoquent encore des chutes. Sur relief, seuls quelques parcours ont été vérifiés. La ressemblance avec la marche et la course humaines reste à établir.
+**L’atelier MuJoCo permet de provoquer, mesurer et rejouer un déséquilibre.** La [validation P1](evidence/p1/README.md) étend les mesures aux reliefs, à la symétrie des pas et aux reprises après chute. Le guidage améliore les huit mesures de marche du protocole CMU. Les contacts entre segments augmentent sur les 27 tractions. La course manque encore de sujets comparables.
 
 Cette fiche décrit le simulateur de la [révision `31ea198`](https://github.com/berenif/LaboratoireHumain/commit/31ea198b69312db7a9661d52d0de8e89d6c337e5) et les contrôles ajoutés depuis. Le navigateur démarre en pause, en **Équilibre 360° · GetUp**, sur sol plat à adhérence normale. L’assistance du disque, le rattrapage adaptatif et la coordination humaine expérimentale sont cochés. Le [guide des réglages](mujoco/atelier.md#choisir-les-réglages-de-départ) indique comment isoler chaque effet. Les anciennes campagnes gardent les commandes et verdicts de leur époque.
 
@@ -22,12 +22,12 @@ Chaque constat vaut pour le modèle, les entrées et les critères indiqués dan
 
 | Domaine | Résultat et limite observée | Ce qui manque |
 |---|---|---|
-| Coordination humaine | [L’exemple A/B](mujoco/coordination.md#exemple-mesuré-le-20-décembre-2026) réduit l’erreur angulaire de marche de 17,62° à 14,04°. L’asymétrie et la saturation augmentent. En course, seuls cinq cycles d’un sujet sont comparables. | Obtenir la couverture requise par allure et publier les résultats détaillés du [protocole CMU](evidence/README.md#coordination-humaine). L’activation par défaut ne qualifie pas la fidélité humaine. |
+| Coordination humaine | Sur les [30 gestes du protocole](evidence/p1/similarite.md), l’erreur angulaire de marche passe de 17,63° à 14,29°. En course, seul le sujet 111 fournit des cycles compatibles dans la banque initiale. | Obtenir des cycles de course indépendants à vitesse comparable. Même le [complément exploratoire](evidence/p1/cmu.md#recherche-de-course-lente) n’atteint que deux sujets sur les trois requis. |
 | Virages directs | Sur [574 entrées inédites](#rattraper-un-virage-sous-poussée-continue), V2 passe de 179 à 504 réussites. Il reste 65 chutes, dont [trois nouvelles](evidence/mouvement/README.md#trois-chutes-nouvelles). | Tester la relève du pied porteur et la marge de 65 ms sur de nouveaux gestes, en conservant les dégradations de qualité. |
-| Terrain | Le [menu](mujoco/atelier.md#changer-de-terrain) propose six terrains et trois adhérences. Les [tests de parcours](../tests/terrain-walk.test.mjs) couvrent notamment les pentes ±4°, cinq marches de 5 cm et trois haies de 10 cm. À 24 cm, le test attend un choc et une chute ou une progression limitée. | La poutre, les dalles, les extrêmes des réglages et l’adhérence réduite n’ont pas de validation de marche équivalente. Les critères d’arrêt et la glisse horizontale restent à vérifier sur relief. |
-| Relevage libre | GetUp peut repartir de certaines chutes dans le même monde après le lâcher. Les [16 reprises de marche](reproduction.md#repartir-et-prolonger-une-marche) attendent le calme. Une chute reste comptée. | Caractériser les sollicitations précoces et la reprise sur un sol différent. Distinguer une tentative avortée d’une rechute. |
+| Terrain | [432 essais](evidence/p1/terrain.md) dont 54 refus dès la préparation. Les 68 essais avec cible et arrêt ont tous lieu à adhérence normale. Sur pente, la glisse tangentielle cumulée dépasse la glisse horizontale de 0,30 %. | Comprendre les échecs de préparation et de franchissement sur surfaces étroites ou glissantes. Les écarts de glisse dépendent de la pente. |
+| Relevage libre | Sur [16 reprises après GetUp](evidence/p1/restart.md), pousser dès la variation de charge de cinq points entraîne 16 rechutes. Les 16 séquences réussissent dès 250 ms de calme, après au moins quatre secondes depuis le premier lâcher. | Tester d’autres angles et sols avant de généraliser ce délai. |
 | Décision de pas | [R30 sur B](#lâcher-r30) récupère 32 fois sur 32 à cible imposée. Sur C, à force imposée, le maintien réussit 20 fois sur 20 et R30 seulement 14. [F06](#témoins-r26) reste non concluant. | Établir quand le pas devient nécessaire avec des témoins à force égale. Étendre le contrôle numérique au-delà de l’impact local. |
-| Reproduction et diffusion | Le [workflow MuJoCo](reproduction.md#accessible-après-installation) vérifie la coordination et le parcours A/B avant publication. Les [originaux historiques](evidence/README.md#ce-qui-reste-accessible) ne sont pas tous dans Git. Les [droits de redistribution des poids GetUp](../ASSET_CREDITS.md) restent à établir. | Compléter les journaux de qualification CMU, distinguer les archives externes des fichiers perdus et clarifier les droits de redistribution. |
+| Reproduction et diffusion | Le [workflow MuJoCo](reproduction.md#accessible-après-installation) relit les mesures P1 et teste le [rapport autonome](evidence/p1/reproduction.md). L’[audit Git](evidence/p1/archives.md) retrouve 30 chemins sur empreintes. | Six comparaisons historiques du [disque](evidence/p1/qualification.md) et les trois originaux de traction d’octobre restent indisponibles. Les [droits de redistribution des poids GetUp](../ASSET_CREDITS.md) restent à établir. |
 
 ## Chantiers à démarrer
 
@@ -38,6 +38,16 @@ Chaque constat vaut pour le modèle, les entrées et les critères indiqués dan
 La [liste des tâches](../TODO.md) propose un ordre et des critères de fin.
 
 ## Contrôles de cette révision
+
+### Validation P1 du 21 décembre 2026
+
+Les [sept études](evidence/p1/README.md) utilisent les mêmes sources de simulation que `cbb0c30`. Les résultats distinguent les entrées prévues, les contrôles historiques et les [analyses complémentaires](evidence/p1/supplements.md). Les [31 tests P1](evidence/p1/reproduction.md#contrôle-local-rapide) passent sous Linux x64 avec Node 22.13.0 et 24.22.3. Les deux versions retrouvent les mêmes banques et le même profil à partir des 286 premiers BVH. Le contrôle de 24 prises supplémentaires donne aussi un journal identique.
+
+La [répétition technique](evidence/p1/reproduction.md#résultat-de-la-répétition-technique) donne neuf journaux identiques, soit 4 011 lignes. Les 133 verdicts par contrôleur, le bilan et les dix CSV concordent. Les [contrôles historiques](evidence/p1/reproduction.md#refaire-les-contrôles-externes) retrouvent les 30 chemins et les mêmes événements pour les treize versions à 94°.
+
+Sous Chromium 156.0.8078.79, le [test du rapport](../scripts/p1/test-report.mjs) consulte les huit sections aux largeurs de 320, 390 et 1 320 pixels. Il vérifie la navigation au clavier, la largeur des tableaux à l’impression et les dix téléchargements CSV hors ligne. Ces essais utilisent des fenêtres redimensionnées sur ordinateur.
+
+### Contrôles de `31ea198`
 
 Vérifications locales du 20 décembre 2026 sur `31ea198`, sous Linux x64 avec Node 24.22.3, npm 11.19.1 et Chromium 156.0.8078.79. Les [commandes de reproduction](reproduction.md#accessible-après-installation) distinguent les contrôles locaux de ceux lancés par GitHub.
 
@@ -188,6 +198,8 @@ Les demi-degrés, l’orientation initiale et les instants de coupure de cette r
 
 Les 180 couples en miroir reçoivent les mêmes intensités pendant les mêmes durées. Pour chaque version, 173 couples commencent par des pieds opposés. L’écart absolu médian entre les pics d’un couple passe de 1,355 à 1,364 mm, le plus grand de 10,325 à 6,698 mm. Sur la révision, ce dernier correspond à `142.6544/0/40/12929` et `217.3456/0/40/12929`.
 
+La [réflexion complète P1](evidence/p1/symetrie.md) explique les sept départs du même pied. L’échange des poses et des charges conserve la préférence gauche en cas d’égalité. Inverser aussi cette préférence dans le banc donne 180 premiers pieds opposés et reproduit les trois dates des 10 358 poses. L’écart maximal entre pics tombe sous 3 × 10⁻¹⁰ mm. Le [banc du second pas](evidence/p1/second.md) utilise d’autres impulsions. Sur 64 premières réceptions identiques, autoriser une nouvelle commande fait passer les arrêts stricts de 35 à 59 et les chutes de 23 à 4.
+
 | Entrée | Ce que montre le contact |
 |---|---|
 | `155.7006/0/45/13509` | Le pic le plus élevé de la référence passe de 39,37 à 27,07 mm (−31,24 %). La semelle gauche touche à 789 au lieu de 917 mm/s. Le trajet sur les 100 premières ms chargées passe de 9,41 à 7,63 mm. La dérive maximale passe de 42,66 à 31,08 mm. Le cumul des deux pieds diminue de 117,30 mm sur 65 pas. |
@@ -336,7 +348,7 @@ Réserver 360 autres essais pour comparer la version initiale et la commande ret
 
 **Rotation du geste.** Sous 45 N pendant 20 s, le [contrôle à quatre orientations](reproduction.md#tourner-le-mannequin-et-la-poussée-ensemble) donne huit marches et huit arrêts validés. Aux orientations 0°, 37°, 90° et 180°, les instants coïncident au pas de 1,25 ms pour une même direction relative. Le premier décollage est à 58,75 ms. À 1°, le deuxième est à 391,25 ms et le dernier à 901,25 ms après la coupure. À 359°, ces deux délais sont de 396,25 et 941,25 ms. La rotation commune et la réflexion gauche-droite sont deux contrôles différents.
 
-**Repartir après GetUp.** À 94°, la référence compte une seconde chute pendant la remise en appui. La commande révisée retrouve la station en un seul relevage comptabilisé. GetUp conserve deux tentatives internes avant de rendre la commande. Le [test de reprise](reproduction.md#repartir-et-prolonger-une-marche) vérifie ensuite huit directions de marche à partir de cette chute et huit autres couples chute-marche. Dans ces 16 enchaînements, les 16 marches sont continues, les 16 arrêts sont validés et aucune seconde chute ne survient. La poussée suivante commence après le retour au calme. Ces essais ne mesurent pas la réponse à une perturbation pendant le relevage.
+**Repartir après GetUp.** À 94°, la référence `b9745a2` compte deux chutes et trois tentatives. La version `2942724` compte un relevage et deux tentatives. Dès `1fb3f71`, une seule tentative suffit. Le [rejeu de treize révisions](evidence/p1/restart.md#pourquoi-deux-tentatives-à-94-dans-le-bilan-antérieur) date cette évolution. Dans les [16 séquences de référence](reproduction.md#repartir-et-prolonger-une-marche), la poussée suivante commence après une seconde calme. Les 16 marches sont continues, les 16 arrêts sont validés et aucune seconde chute ne survient. Le [contrôle de 160 départs](evidence/p1/restart.md#résultats-par-instant) avance la poussée jusqu’au relais, sans réinitialiser.
 
 ### Journal des essais
 
@@ -375,6 +387,7 @@ Réserver 360 autres essais pour comparer la version initiale et la commande ret
 | Terrain · 17 décembre | La surface peut changer de hauteur entre le pied porteur et le prochain appui. | [Adapter la garde et la cible du pas](https://github.com/berenif/LaboratoireHumain/commit/e8ce5f6a98fced269247fb87c0c8957579a3023d). Garder le sol plat pour les scénarios de référence. |
 | Disque et profil CMU · 18 décembre | Lors d’un quart de tour à 35 N, retirer le guidage au changement de direction n’a pas suffi à éviter une [nouvelle chute](evidence/coordination/steering-protocol.json). | Réserver la commande témoin dès la prise du disque sans aide. [Tester la trajectoire entière](../tests/coordination-replay.test.mjs). |
 | Coordination · 20 décembre | Le [profil expérimental](mujoco/coordination.md) et la relecture A/B sont disponibles. La couverture humaine dépend de l’allure et de la vitesse observées. | [Activer le profil au démarrage](https://github.com/berenif/LaboratoireHumain/commit/31ea198b69312db7a9661d52d0de8e89d6c337e5) et vérifier le retour à `Balance` sans déplacer le mannequin. |
+| Validation P1 · 21 décembre | Les huit critères de marche sont atteints. La [course](evidence/p1/similarite.md) ne réunit que deux sujets compatibles, même avec les compléments. Les contacts entre segments augmentent sur les 27 tractions. | [Conserver le statut expérimental](evidence/p1/qualification.md). La campagne ne change ni la commande ni les options de départ. |
 
 Ces observations de développement ne modifient aucun verdict historique. Les essais à cible de main identique peuvent exercer des forces différentes. Les essais de poussée utilisent la même force prescrite.
 

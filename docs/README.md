@@ -1,6 +1,6 @@
 # Laboratoire Humain
 
-[État du projet au 20 décembre 2026](status.md) · [Liste des tâches](../TODO.md) · [Feuille de route](mujoco/roadmap.md) · [Vérifications](reproduction.md) · [Registre des preuves](evidence/README.md)
+[État du projet au 21 décembre 2026](status.md) · [Liste des tâches](../TODO.md) · [Feuille de route](mujoco/roadmap.md) · [Vérifications](reproduction.md) · [Registre des preuves](evidence/README.md)
 
 La [fiche d’état](status.md) distingue les [domaines bien implémentés](status.md#domaines-bien-implémentés), les [limites observées](status.md#limites-et-travaux-en-cours) et les [chantiers à démarrer](status.md#chantiers-à-démarrer). Les rapports d’expérience conservent les réglages et résultats de leur version.
 
@@ -22,8 +22,9 @@ La [fiche d’état](status.md) distingue les modes disponibles, les essais loca
 
 | Série | Question | Rapports et données |
 |---|---|---|
-| Coordination CMU | Quelles foulées sont comparables aux captures humaines ? | [Exemple A/B et seuils](mujoco/coordination.md#lire-les-écarts-aux-captures-cmu), [profil et banque indépendante](evidence/README.md#coordination-humaine), [reproduction d’une paire](reproduction.md#vérifier-la-coordination) |
-| Marche et course sur relief | Quels obstacles ont été franchis dans les tests ? | [Préparation du prochain appui](mujoco/architecture.md#appuis-sur-un-relief), [parcours et limites vérifiés](../tests/terrain-walk.test.mjs), [contrôles sur sol plat](evidence/mouvement/terrain.json) |
+| [Validation P1](evidence/p1/README.md) | Comment contrôler les sept études et les résultats négatifs ? | [Relecture et rapport hors ligne](evidence/p1/reproduction.md), [symétrie](evidence/p1/symetrie.md), [second pas](evidence/p1/second.md), [reprise après GetUp](evidence/p1/restart.md), [archives](evidence/p1/archives.md) |
+| Coordination CMU | Quelles foulées sont comparables aux captures humaines ? | [Exemple A/B](mujoco/coordination.md#lire-les-écarts-aux-captures-cmu), [conversion BVH](evidence/p1/cmu.md), [critères et effets du guidage](evidence/p1/similarite.md), [qualification](evidence/p1/qualification.md) |
+| Marche et course sur relief | Quels obstacles ont été franchis dans les tests ? | [Préparation du prochain appui](mujoco/architecture.md#appuis-sur-un-relief), [parcours témoins](../tests/terrain-walk.test.mjs), [grille de 432 essais et deux témoins](evidence/p1/terrain.md) |
 | Virages sous effort | Quand le rattrapage adaptatif évite-t-il une chute ? | [Paires, pertes et limites](evidence/mouvement/README.md), [observateur, références et banc de validation](mujoco/mouvement.md) |
 | Équilibre 360° | Pourquoi certains arrêts sont-ils refusés malgré le retour au calme ? | [Quatre séries à 360 directions](status.md#contrôle-des-directions-intermédiaires), [critères de marche et d’arrêt](mujoco/mesures.md#lire-une-marche-en-mode-360), [journal des essais](status.md#journal-des-essais) |
 | R30 | Que change l’adaptation du pas avant le lâcher ? | [Bilan des trois séries](mujoco/r30.md), [protocole A et B](experiments/r30-protocole.md), [résultats](evidence/README.md#lâchers-r30), [plan C à force imposée](experiments/r30-efforts.md) |

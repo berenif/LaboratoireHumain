@@ -1,6 +1,6 @@
 # Laboratoire Humain
 
-[Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Essayer en local](#essayer-en-local) · [Documentation](docs/README.md) · [État du projet](docs/status.md) · [Tâches prioritaires](TODO.md)
+[Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Rapport interactif P1](https://berenif.github.io/LaboratoireHumain/p1.html) · [Essayer en local](#essayer-en-local) · [Documentation](docs/README.md) · [État du projet](docs/status.md) · [Tâches prioritaires](TODO.md)
 
 Poussez le mannequin, tirez une main ou changez le sol pour observer comment il retrouve ses appuis. **MuJoCo 3.17.0 WASM** simule dans le navigateur un corps articulé de 16 segments et 21 moteurs. En **Équilibre 360° · GetUp**, la commande et les mesures avancent à 800 Hz.
 
@@ -8,10 +8,10 @@ L’atelier démarre en pause, sur sol plat à adhérence normale. Cliquer sur *
 
 ## Où en est le projet ?
 
-| Au 20 décembre 2026 | État observé |
+| Au 21 décembre 2026 | État observé |
 |---|---|
 | [Bien implémenté](docs/status.md#domaines-bien-implémentés) | Manipulation, marche et freinage sur sol plat, relecture, mesures et exports. Les deux versions de la campagne de réception réussissent chacune les 2 160 marches et arrêts prescrits. |
-| [À consolider](docs/status.md#limites-et-travaux-en-cours) | Les virages brusques causent encore des chutes. Les parcours sur relief couvrent quelques réglages. La comparaison humaine manque de cycles de course à vitesse comparable. |
+| [À consolider](docs/status.md#limites-et-travaux-en-cours) | Les virages brusques causent encore des chutes. Sur [432 parcours](docs/evidence/p1/terrain.md), 68 atteignent la cible et s’arrêtent. La [comparaison CMU](docs/evidence/p1/similarite.md) manque de sujets de course à vitesse comparable. |
 | [À démarrer](docs/status.md#chantiers-à-démarrer) | Mesures sur téléphones physiques, essais sur d’autres morphologies, puis travaux sur les corrections apprises et les intentions du mouvement. |
 
 La [feuille de route](docs/mujoco/roadmap.md) explique les étapes de recherche. La [liste des tâches](TODO.md) donne les priorités et les critères de fin. Les résultats actuels concernent un seul modèle simulé.
@@ -77,10 +77,14 @@ Après `npm ci`, contrôler les documents, construire le paquet et tester les co
 npm run docs:check
 npm run test:portable
 npm run test:coordination
+npm run test:p1
+npm run verify:p1
 npm run verify:movement
 ```
 
 Le contrôle portable construit le paquet et teste le terrain, l’équilibre et les témoins physiques R29/R30. `test:coordination` vérifie ensuite le guidage et le retour au témoin. Avec Chromium installé, `npm run test:coordination-ui` rejoue la [comparaison A/B](docs/reproduction.md#vérifier-la-coordination) et contrôle l’export puis la réimportation. Ces deux vérifications de coordination précèdent la publication sur GitHub Pages.
+
+**[Validation P1](docs/evidence/p1/README.md).** La marche satisfait les huit critères de comparaison aux captures CMU. La course manque encore de sujets comparables. `verify:p1` recalcule ce bilan, les mesures sur relief, les appuis et les reprises après chute. Pour explorer les essais et télécharger les tableaux sans connexion, lancer `npm run reports:p1` puis ouvrir `outputs/p1.html`.
 
 `verify:movement` relit les journaux V1/V2. Pour les autres essais Chromium, les campagnes complètes et les archives externes, suivre le [guide de reproduction](docs/reproduction.md).
 

@@ -1,0 +1,349 @@
+{
+  "primary": {
+    "metadata": {
+      "fixed": {
+        "node": "v24.22.3",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "5f3290939865225628dc5452c0f3cd0293c6edb8",
+        "inputsSHA256": "e9b9351b67b882fb25288a069912107aac2755d615b15a15529ad6b2e80f38fe",
+        "sourcesSHA256": "6e68fa3c4c5aaf2523a3a92db7378630c914a4ecd2a437687213d892dc47d44b"
+      },
+      "pad": {
+        "node": "v24.22.3",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "5f3290939865225628dc5452c0f3cd0293c6edb8",
+        "inputsSHA256": "87ba48a5b69d3ee57a97bb3ec0554ec1dd41f12dfd9d11a9663dc0592af6b9e2",
+        "sourcesSHA256": "6e68fa3c4c5aaf2523a3a92db7378630c914a4ecd2a437687213d892dc47d44b"
+      },
+      "getUp": {
+        "node": "v24.22.3",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "5f3290939865225628dc5452c0f3cd0293c6edb8",
+        "inputsSHA256": "2d751c666513038f7559b68a87f5f9d05d042fedfbfaa905e30aa61ba262dd9c",
+        "sourcesSHA256": "6e68fa3c4c5aaf2523a3a92db7378630c914a4ecd2a437687213d892dc47d44b"
+      },
+      "similarity": {
+        "node": "v24.22.3",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "303442929460e758050e144bfc105ee26a632240",
+        "inputsSHA256": "7e2015dda72514df66f7c3e2e70fdbae015c95bc6057427006a761f1bad5863e",
+        "sourcesSHA256": "cb633b654970202bb84c940cc55e8540bea2d6be63e2c18c0d97b346c61e9fc3"
+      },
+      "terrain": {
+        "node": "v24.22.3",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "bd98f45488d623a2c29741319a5dfc883a0fcead",
+        "inputsSHA256": "44225ee2c47d3c96a02c008ac4fbf7152e28c580851d8e514bf31dc15dedf0d4",
+        "sourcesSHA256": "b0d36dac54db79c871660689cde7d0aa31e1efc8a858ed9e195ec8f2cb74188c"
+      },
+      "symmetry": {
+        "node": "v24.22.3",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "afa1f792c62a0afd194482fa15cbb89c04bb365a",
+        "inputsSHA256": "5121d75bc4cd28772660347bed8c2119da0daf7ca4b695797f26a235387ec066",
+        "sourcesSHA256": "82f351e7e9f8da0db156323510b9b60a0460d7d95e41e8d7aeeac5c2c71fc652"
+      },
+      "second": {
+        "node": "v24.22.3",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "f4dffab2519801b0514e2063419968fd4f8e7d41",
+        "inputsSHA256": "0995c4cc6aa093198e1a307a196070df2aa75139d71ab34168b62ca0e0d4a839",
+        "sourcesSHA256": "9a77b4f10dca039bd83fa6fb95e6bcfbea1aca6eebcea175bb18bba6a0f2151b"
+      },
+      "flights": {
+        "node": "v24.22.3",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "1501688722239da5b25ada652b5fb4b5e5fcbb3a",
+        "inputsSHA256": "3221dad83f237f03995d3fbf1db6d1e55514a9a1aa999f43883989191fca7353",
+        "sourcesSHA256": "a9d8c3e290614de8eb887f4c9fa457ea9d7347769766525c8dea0776c13a8601"
+      },
+      "restart": {
+        "node": "v24.22.3",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "c70c92e249700c58e62274b56f8dcfb9ec121be0",
+        "inputsSHA256": "e7dfafff6e9f51a6d0306df1a7acf48efd802799b138fdb6d2e5ef912284576f",
+        "sourcesSHA256": "d213af7792af27b6c42a189192310cbf986d535517cbe6fe98c8ead9737a7165"
+      },
+      "qualification": {
+        "node": "v24.22.3",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "4dfa51b132e45cce4d7f413f86f927c82a9881e2",
+        "inputsSHA256": "f94adf138593deb311e1dfdf054c771b45ca9c55f14cc51568649b6d9e3d1213",
+        "sourcesSHA256": "abbe70757d37438082acb0346b9f27ed799bd73a2c9fb3b657f4e26fd10483eb"
+      }
+    },
+    "data": {
+      "fixed": {
+        "count": 2160,
+        "sha256": "38477adc4e487e0e09b7641e3897c374647cd4164d66cbec470b85559b2ac750"
+      },
+      "pad": {
+        "count": 1054,
+        "sha256": "a624e201d5eedc088271999b4b97dd108d3e2012122fbedec15003ecaadc1c81"
+      },
+      "getUp": {
+        "count": 4,
+        "sha256": "4f1dd2f579f4718a9c9a5c8da90eef60982a23de804873ee73325f4f3f674b08"
+      },
+      "similarity": {
+        "count": 35,
+        "sha256": "60a06c78438e47302c1c39c24d37fef1d90e56214d3db53399d7855b1f545657"
+      },
+      "terrain": {
+        "count": 434,
+        "sha256": "2b8ef28c5de96e01098d8385c8aac73a85d95b1b286fad53fed31820ab824916"
+      },
+      "symmetry": {
+        "count": 180,
+        "sha256": "26eefa713984ce5933950967bccf1548370faa28d5340418c5765f1ab83dcd05"
+      },
+      "second": {
+        "count": 64,
+        "sha256": "71416db2acf1d69520cc67e0d7b5322acd56547c0aada4b7b60b3dd43787cf48"
+      },
+      "flights": {
+        "count": 64,
+        "sha256": "506355605befb60e1566b125817ff715fafc07d255f2d412a05d8781c0f74a7d"
+      },
+      "restart": {
+        "count": 16,
+        "sha256": "1321845b711a5b65a3d01708a9f6681f6f43cc32b8f6053784e9a6bcf03325c6"
+      }
+    },
+    "gzip": {
+      "fixed": "e31b7fdf2390966b9b69d8b59f867bfd8d317fb942e8937aae5a0db55fdbad7e",
+      "pad": "b9b732762b3daa2c4d60d8734714a6d2ac83143790eac3fa9a9bef068da5abf0",
+      "getUp": "87f25c6ad1baf6bf32acb4c9fba68aee514f2de385e558eadaf193c22e07647a",
+      "similarity": "b08c6c04603678070dfc5c8997df6f4c1b587f21f7d36087d9662fd80d45f095",
+      "terrain": "a6285d3fa5f992a2582f4390b0c7572dd97f122fe4c4efc2a6c8e637ef7f8620",
+      "symmetry": "327bca65373ab4a7a014ef12f36158581d0bc8d8d503a9969ec676ab75f599cf",
+      "second": "49bd0d8c91fc6bf82156fbe78b5fef97d0f4e1f1ccb676645cda618acdab7c34",
+      "flights": "e2fbe3f2640f7e240be08bd9e78066632e69fefd85c8ed45b49c8b0ea28204a2",
+      "restart": "177fd61d055c3f52363aac177546205c3613b849491640aaed83fdc9d3c37f84"
+    },
+    "tests": {
+      "Balance": {
+        "counts": {
+          "tests": 133,
+          "pass": 133,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "sha256": "ce344378586454480fc5003300d42cd1a7e789bc05c603c894fbde9bf3ac9def"
+      },
+      "GuidedBalance": {
+        "counts": {
+          "tests": 133,
+          "pass": 133,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "sha256": "ce344378586454480fc5003300d42cd1a7e789bc05c603c894fbde9bf3ac9def"
+      }
+    },
+    "products": {
+      "results.json": "ea5939ff2d9971b3494f6173adfa94a02f7729c1a0727131ed99cd885221fc20",
+      "terrain.csv": "e457137aef589f970748ed58c90a24085ee416ae07f0742e7639c997097807eb",
+      "symmetry.csv": "334260c09e0a20ac7df87940fd4f0443496793b9a18ab0dcc254055584267737",
+      "placements.csv": "c7c0e49314705132909383d58ab757b78cb1856f57e7828cd2cd833a81e71b18",
+      "second.csv": "609b35086e1ac42ae8549d50c6dc7aca436d4f304563e536fa9d2c71e7f98945",
+      "flights.csv": "c70f74cb88d477143a8979aeb93f3a0c2a40c7ddbc687a547a1ae4a7c050f96a",
+      "restart.csv": "1f3bab21669fd117e5ac24a3a1d471c054539577d8ec50b1b8a4055218dd6f4e",
+      "pairs.csv": "1e656506f38491b13149434f83514a64b56149dce1241a51dcc12fc882a5efc6",
+      "example.csv": "3fbdeb3be38f27dc0f7842ef304d1cd281d6306559cea1dc7316d7df4c0f2638",
+      "commands.csv": "a672536305f59fc7016e5d46c6cf5132f0eb9577b9d50804255242a79c5cd25d",
+      "physics.csv": "8872f28868fc6d918e894d6a34850e635a38de56366b701cb33f40a44d9efe5e"
+    }
+  },
+  "repeat": {
+    "metadata": {
+      "fixed": {
+        "node": "v22.13.0",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "6b3fb6f43fc5ca77851174cb1e742d3ea8e67104",
+        "inputsSHA256": "e9b9351b67b882fb25288a069912107aac2755d615b15a15529ad6b2e80f38fe",
+        "sourcesSHA256": "6e68fa3c4c5aaf2523a3a92db7378630c914a4ecd2a437687213d892dc47d44b"
+      },
+      "pad": {
+        "node": "v22.13.0",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "84c174b26135e820de98a933ed01e9a00e591b6e",
+        "inputsSHA256": "87ba48a5b69d3ee57a97bb3ec0554ec1dd41f12dfd9d11a9663dc0592af6b9e2",
+        "sourcesSHA256": "6e68fa3c4c5aaf2523a3a92db7378630c914a4ecd2a437687213d892dc47d44b"
+      },
+      "getUp": {
+        "node": "v22.13.0",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "8987bac82b65bb1f816a50ec5f1e2f1d298b75b9",
+        "inputsSHA256": "2d751c666513038f7559b68a87f5f9d05d042fedfbfaa905e30aa61ba262dd9c",
+        "sourcesSHA256": "6e68fa3c4c5aaf2523a3a92db7378630c914a4ecd2a437687213d892dc47d44b"
+      },
+      "similarity": {
+        "node": "v22.13.0",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "8987bac82b65bb1f816a50ec5f1e2f1d298b75b9",
+        "inputsSHA256": "7e2015dda72514df66f7c3e2e70fdbae015c95bc6057427006a761f1bad5863e",
+        "sourcesSHA256": "cb633b654970202bb84c940cc55e8540bea2d6be63e2c18c0d97b346c61e9fc3"
+      },
+      "terrain": {
+        "node": "v22.13.0",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "84c174b26135e820de98a933ed01e9a00e591b6e",
+        "inputsSHA256": "44225ee2c47d3c96a02c008ac4fbf7152e28c580851d8e514bf31dc15dedf0d4",
+        "sourcesSHA256": "b0d36dac54db79c871660689cde7d0aa31e1efc8a858ed9e195ec8f2cb74188c"
+      },
+      "symmetry": {
+        "node": "v22.13.0",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "1bf7f23279b2aed5cdf7f97a0fa08e2dd09af82b",
+        "inputsSHA256": "5121d75bc4cd28772660347bed8c2119da0daf7ca4b695797f26a235387ec066",
+        "sourcesSHA256": "82f351e7e9f8da0db156323510b9b60a0460d7d95e41e8d7aeeac5c2c71fc652"
+      },
+      "second": {
+        "node": "v22.13.0",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "ff03982a7ff4e38ea3528123576f7af09099d957",
+        "inputsSHA256": "0995c4cc6aa093198e1a307a196070df2aa75139d71ab34168b62ca0e0d4a839",
+        "sourcesSHA256": "9a77b4f10dca039bd83fa6fb95e6bcfbea1aca6eebcea175bb18bba6a0f2151b"
+      },
+      "flights": {
+        "node": "v22.13.0",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "1bf7f23279b2aed5cdf7f97a0fa08e2dd09af82b",
+        "inputsSHA256": "3221dad83f237f03995d3fbf1db6d1e55514a9a1aa999f43883989191fca7353",
+        "sourcesSHA256": "a9d8c3e290614de8eb887f4c9fa457ea9d7347769766525c8dea0776c13a8601"
+      },
+      "restart": {
+        "node": "v22.13.0",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "47699d2e474d353de87440bde309ab0b330011c6",
+        "inputsSHA256": "e7dfafff6e9f51a6d0306df1a7acf48efd802799b138fdb6d2e5ef912284576f",
+        "sourcesSHA256": "d213af7792af27b6c42a189192310cbf986d535517cbe6fe98c8ead9737a7165"
+      },
+      "qualification": {
+        "node": "v22.13.0",
+        "platform": "linux",
+        "arch": "x64",
+        "revision": "5a4348999cee5ded440204014b1c6421a40e3eac",
+        "inputsSHA256": "f94adf138593deb311e1dfdf054c771b45ca9c55f14cc51568649b6d9e3d1213",
+        "sourcesSHA256": "abbe70757d37438082acb0346b9f27ed799bd73a2c9fb3b657f4e26fd10483eb"
+      }
+    },
+    "data": {
+      "fixed": {
+        "count": 2160,
+        "sha256": "38477adc4e487e0e09b7641e3897c374647cd4164d66cbec470b85559b2ac750"
+      },
+      "pad": {
+        "count": 1054,
+        "sha256": "a624e201d5eedc088271999b4b97dd108d3e2012122fbedec15003ecaadc1c81"
+      },
+      "getUp": {
+        "count": 4,
+        "sha256": "4f1dd2f579f4718a9c9a5c8da90eef60982a23de804873ee73325f4f3f674b08"
+      },
+      "similarity": {
+        "count": 35,
+        "sha256": "60a06c78438e47302c1c39c24d37fef1d90e56214d3db53399d7855b1f545657"
+      },
+      "terrain": {
+        "count": 434,
+        "sha256": "2b8ef28c5de96e01098d8385c8aac73a85d95b1b286fad53fed31820ab824916"
+      },
+      "symmetry": {
+        "count": 180,
+        "sha256": "26eefa713984ce5933950967bccf1548370faa28d5340418c5765f1ab83dcd05"
+      },
+      "second": {
+        "count": 64,
+        "sha256": "71416db2acf1d69520cc67e0d7b5322acd56547c0aada4b7b60b3dd43787cf48"
+      },
+      "flights": {
+        "count": 64,
+        "sha256": "506355605befb60e1566b125817ff715fafc07d255f2d412a05d8781c0f74a7d"
+      },
+      "restart": {
+        "count": 16,
+        "sha256": "1321845b711a5b65a3d01708a9f6681f6f43cc32b8f6053784e9a6bcf03325c6"
+      }
+    },
+    "gzip": {
+      "fixed": "e31b7fdf2390966b9b69d8b59f867bfd8d317fb942e8937aae5a0db55fdbad7e",
+      "pad": "b9b732762b3daa2c4d60d8734714a6d2ac83143790eac3fa9a9bef068da5abf0",
+      "getUp": "87f25c6ad1baf6bf32acb4c9fba68aee514f2de385e558eadaf193c22e07647a",
+      "similarity": "b08c6c04603678070dfc5c8997df6f4c1b587f21f7d36087d9662fd80d45f095",
+      "terrain": "a6285d3fa5f992a2582f4390b0c7572dd97f122fe4c4efc2a6c8e637ef7f8620",
+      "symmetry": "327bca65373ab4a7a014ef12f36158581d0bc8d8d503a9969ec676ab75f599cf",
+      "second": "49bd0d8c91fc6bf82156fbe78b5fef97d0f4e1f1ccb676645cda618acdab7c34",
+      "flights": "e2fbe3f2640f7e240be08bd9e78066632e69fefd85c8ed45b49c8b0ea28204a2",
+      "restart": "177fd61d055c3f52363aac177546205c3613b849491640aaed83fdc9d3c37f84"
+    },
+    "tests": {
+      "Balance": {
+        "counts": {
+          "tests": 133,
+          "pass": 133,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "sha256": "ce344378586454480fc5003300d42cd1a7e789bc05c603c894fbde9bf3ac9def"
+      },
+      "GuidedBalance": {
+        "counts": {
+          "tests": 133,
+          "pass": 133,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "sha256": "ce344378586454480fc5003300d42cd1a7e789bc05c603c894fbde9bf3ac9def"
+      }
+    },
+    "products": {
+      "results.json": "ea5939ff2d9971b3494f6173adfa94a02f7729c1a0727131ed99cd885221fc20",
+      "terrain.csv": "e457137aef589f970748ed58c90a24085ee416ae07f0742e7639c997097807eb",
+      "symmetry.csv": "334260c09e0a20ac7df87940fd4f0443496793b9a18ab0dcc254055584267737",
+      "placements.csv": "c7c0e49314705132909383d58ab757b78cb1856f57e7828cd2cd833a81e71b18",
+      "second.csv": "609b35086e1ac42ae8549d50c6dc7aca436d4f304563e536fa9d2c71e7f98945",
+      "flights.csv": "c70f74cb88d477143a8979aeb93f3a0c2a40c7ddbc687a547a1ae4a7c050f96a",
+      "restart.csv": "1f3bab21669fd117e5ac24a3a1d471c054539577d8ec50b1b8a4055218dd6f4e",
+      "pairs.csv": "1e656506f38491b13149434f83514a64b56149dce1241a51dcc12fc882a5efc6",
+      "example.csv": "3fbdeb3be38f27dc0f7842ef304d1cd281d6306559cea1dc7316d7df4c0f2638",
+      "commands.csv": "a672536305f59fc7016e5d46c6cf5132f0eb9577b9d50804255242a79c5cd25d",
+      "physics.csv": "8872f28868fc6d918e894d6a34850e635a38de56366b701cb33f40a44d9efe5e"
+    }
+  },
+  "delta": {
+    "metadata": [],
+    "data": [],
+    "gzip": [],
+    "tests": [],
+    "products": []
+  }
+}

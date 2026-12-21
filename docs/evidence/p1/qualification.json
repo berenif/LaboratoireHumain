@@ -1,0 +1,1468 @@
+{
+  "revision": "4dfa51b132e45cce4d7f413f86f927c82a9881e2",
+  "node": "v24.22.3",
+  "platform": "linux",
+  "arch": "x64",
+  "inputsSHA256": "f94adf138593deb311e1dfdf054c771b45ca9c55f14cc51568649b6d9e3d1213",
+  "sourcesSHA256": "abbe70757d37438082acb0346b9f27ed799bd73a2c9fb3b657f4e26fd10483eb",
+  "sources": {
+    "package-lock.json": "fd960ba45f8006c5dfa817d1dcd6282b37d8e4a08a244b5e45e5ddb6f4af14f0",
+    "scripts/check-balance.mjs": "e1779834c01d57f2d31611753d09befec3fa4da33783c5eba358e1b8bae56870",
+    "scripts/check-pad.mjs": "cd87885b5afbe0e9a37f56c77820f5b3c0685681d7b4e80acfb563027f2ffb56",
+    "scripts/balance-slip.mjs": "5dd4ab8c1924bcda30a746a62fd4e3ed1f5141553f67c7971f52a324787e1066",
+    "scripts/pad-cases.mjs": "c9f261278ec9875dd427e184d762f1265ffd44d9bde26678111b7fd03c2af82b",
+    "scripts/movement-report.mjs": "80f5673998b6b58daa60dc71fab14981f5100a043263b1c2718416c7af494c0c",
+    "scripts/r30-observer.mjs": "16cf8ab85bd59e7c7263b1f63e47c9b4e06c5f1d069ab86f6cdfa57e92b8575b",
+    "scripts/reprise-numeric.mjs": "d68d44056abd2f389c20c4e5b9942029aa0765789c1864306669bca695580c5b",
+    "web/dist/balance.js": "7cbb5fd54c26f786f6218242146ad5cd3f43efb8c567f11fe667ba827406096d",
+    "web/dist/balance-dynamics.js": "f6bb9d0ad0f6be23f311607596fe1808d3cb661b0080f3a796a8558c93e35995",
+    "web/dist/balance-getup.js": "d0d83af370f10771b58b60ad32afe61f9584953c905434208df3075b04bd89e5",
+    "web/dist/pull-gait.js": "8c26d69c1dfc1535f19d27e75d4b244bda9fe7c39692d554fe226912de5a325a",
+    "web/dist/turn-recovery.js": "d3b63985e9059d4e63a0813033da401e996dd10da38a7da2867e691cfcbacb71",
+    "web/dist/engine.js": "8e6f0383161a0506f510b236b1d1e262be8efef327710d3d6ea441aea02d7d40",
+    "web/dist/recovery.js": "a5d5b9f55d69f01203b27206558343baee51536825afac9c8ad7d8477865ada2",
+    "web/dist/r28.js": "102bbdb6f3d6c03253e0a4f9c80f32294ea9eb8644b1b77a157384f3eae14d7a",
+    "web/dist/r29.js": "d4a22584eedf4ce57823b86e328542e40a2cf24f8601451dbcb374b9217d3f77",
+    "web/dist/r28-inverse.js": "7914e169db0b64131e8364010f5499540900cbea9799c705d62e049b64004602",
+    "web/dist/push-pad.js": "6ab2d02d05a42b6a6e1da55bca902642fb7f0586c3f1fe83db028ee73586457b",
+    "web/dist/balance-meter.js": "2ac87707c756ed2e948faba5b53e8c4ae45745d04a365f40e94cd9c54c467d33",
+    "web/dist/plantar-motion.js": "01b296fd218b18d90e41c588658287b089ff8fe42aedbd61974b6712559537c1",
+    "web/dist/motion-reference.js": "7f92fe79756b10e7cbf85384f756cbe6bf42958a31feb649c9d01c69d82bd87b",
+    "web/dist/movement-observer.js": "aa37fa43e1191a4f53ba019bee193fbf337c98202e178d62ffb83a01c5556c97",
+    "web/dist/movement-state.js": "9047eb9841a12b27ee6f53bbb63bf0f188f12fbe64ecfcb9c0f173acd6579baf",
+    "web/dist/local-getup/slow.js": "069f5cf1222e93f2ce7c06a8133b4764ec98c2ec142cbe2a24ff4f418e2bde81",
+    "web/dist/vendor/mujoco.js": "b4012b5ca6a8910bc4118321d57a335c04d9ae05b7bec2c08db2ee0fa1c83186",
+    "web/dist/vendor/mujoco.wasm": "d0a496a9b0d1cc780857fdf5026980ae653da850e840919ca58ac0cfbb248889",
+    "web/dist/humanoid.xml": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+    "web/dist/getup-assets/student.bin": "c489faed55bdab1669c51dab71a102db91ff2a55143789f682e45cd8169d6dbb",
+    "web/dist/getup-assets/reference.json": "ef1aaae307153c55afd9f8da37d63999e65ee06f51e1e694e12e7badbc436dee",
+    "web/dist/getup-assets/getup-v1.json": "1611ec8c988c1006b0a819ab21e2b7c410adaaf512080be425d6d6e235a8926a",
+    "tests/balance.test.mjs": "3a6fd618ccb77b4c0f18fa3c05d2d5febac321b41eea58418252d9bbb5864860",
+    "tests/balance-getup.test.mjs": "117e9023ad0fa1e5376a5d763af8a417c42c850e48d78ded0804a226ed768208",
+    "tests/balance-slip.test.mjs": "aabd122f49586b9f7ec2d75ed9eb7dfde89526e0278ef683eb7b85f9eb8414ad",
+    "tests/push-pad.test.mjs": "225eab8a8384efb8eb740b3b540003062f9290435fdb559df6679c0adae8c208",
+    "tests/pull-gait.test.mjs": "41d02cb6703ea28c702750a247e2fbd5a22c60e850f666e476e92d5ca8d91e08",
+    "tests/balance-meter.test.mjs": "35bfb2b4462b7c9de075a4b02e35ad1703694fc61b98b33852ce01e72aaeda18",
+    "tests/balance-evidence.test.mjs": "f30e0e91346382ea367cc1af8925ef58bd1d6eb313dcaaf65bceab907efddf3b",
+    "scripts/p1/qualification.mjs": "cfe17927ae497697f4f1e44c7bea62b02e5eb03af802a0a10dfe68e9aa7c6e46",
+    "scripts/p1/test-guided.mjs": "21a4e71479096900ee32049e9f5867dcb7763112e316b439a57c011b41952ef5",
+    "scripts/p1/test-resolution.mjs": "1d356e02eefe0369539c73d6c5762e7fbd27ad56aa1e5f86b634ac98b276e26f",
+    "scripts/p1/plan.mjs": "ba76201dee5223c13c29abaeeca506aec87f072425a1925f45ec6b9bdb4dce6c",
+    "scripts/compare-balance-stops.mjs": "282a0263a13cc61dd5f2032c3b140280045e4b32bcb4148db91b3f0ecacb0ede",
+    "scripts/balance-cases.mjs": "94a58a61622faf0a0c0f2d8abd758e86c173efd42a41fb1c354a8b023d94590f",
+    "scripts/verify-balance-evidence.mjs": "8eacb9e45e687ea4fa164a7b7bf30c2a4f4704adc9a02622ddfeb88a5531786c",
+    "web/mujoco/balance-getup.js": "d0d83af370f10771b58b60ad32afe61f9584953c905434208df3075b04bd89e5",
+    "web/mujoco/local-getup/slow.js": "069f5cf1222e93f2ce7c06a8133b4764ec98c2ec142cbe2a24ff4f418e2bde81",
+    "web/dist/walk-trial.js": "b7fd4981580dccee68f8d811aaab362dd12757e371d9afcc0b7c3a106b439074",
+    "web/dist/terrain.js": "5a941884c65673a612298e6f73f7bc54335cad3859c8b41a7f6bba24d2db7c86",
+    "web/dist/terrain-walk.js": "58c9954a9a9feafbb793b2a875a90f4a5fefdcf66a7b6807054ec076b14a758b",
+    "web/dist/guided-balance.js": "08079faf9962f7e4d44bd6e0a32b1a5523ab0c73c5d33cde5503011b928ea145",
+    "web/dist/cmu-profile.js": "f76576dea796c4d4481e655b46a8af6839ec84554e8a8fefef59966f56fbb719",
+    "web/dist/coordination.js": "195c8063c8d7c6ac6ebeacbdc7543d53482b1f8afb2265065e884f59bbe392e2",
+    "web/dist/gait-profile.js": "76393f20dbf6d3eff4880d8bf7d3a0ae3552cdf4712066126df9e5373cca2c7a"
+  },
+  "physics": {
+    "engine": "MuJoCo WASM",
+    "version": "3.17.0",
+    "hz": 800,
+    "timestep": 0.00125,
+    "gravity": [
+      0,
+      0,
+      -9.81
+    ],
+    "tolerance": 1e-14,
+    "iterations": 100,
+    "integrator": 0,
+    "solver": 2
+  },
+  "command": "node --test tests/balance.test.mjs tests/balance-getup.test.mjs tests/balance-slip.test.mjs tests/push-pad.test.mjs tests/pull-gait.test.mjs tests/balance-meter.test.mjs tests/balance-evidence.test.mjs",
+  "suites": [
+    {
+      "controller": "Balance",
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "tests/balance.test.mjs",
+        "tests/balance-getup.test.mjs",
+        "tests/balance-slip.test.mjs",
+        "tests/push-pad.test.mjs",
+        "tests/pull-gait.test.mjs",
+        "tests/balance-meter.test.mjs",
+        "tests/balance-evidence.test.mjs"
+      ],
+      "status": 0,
+      "counts": {
+        "tests": 133,
+        "pass": 133,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "cases": [
+        {
+          "id": 1,
+          "name": "La relecture refuse une trace incomplète et les contradictions entre mesures",
+          "passed": true
+        },
+        {
+          "id": 2,
+          "name": "Le bilan de groupe signe la physique seule et garde les arrêts refusés",
+          "passed": true
+        },
+        {
+          "id": 3,
+          "name": "Le relevage en direct charge uniquement sa politique, sa référence et sa pose finale",
+          "passed": true
+        },
+        {
+          "id": 4,
+          "name": "Le relevage refuse un fichier modifié, getup-v1.json",
+          "passed": true
+        },
+        {
+          "id": 5,
+          "name": "Le relevage refuse un fichier modifié, reference.json",
+          "passed": true
+        },
+        {
+          "id": 6,
+          "name": "Le relevage refuse un fichier modifié, student.bin",
+          "passed": true
+        },
+        {
+          "id": 7,
+          "name": "Le relevage signale la ressource absente",
+          "passed": true
+        },
+        {
+          "id": 8,
+          "name": "Sans Web Crypto, le relevage signale le besoin de HTTPS avant tout téléchargement",
+          "passed": true
+        },
+        {
+          "id": 9,
+          "name": "GetUp après une chute vers l’avant",
+          "passed": true
+        },
+        {
+          "id": 10,
+          "name": "GetUp après une chute vers l’arrière",
+          "passed": true
+        },
+        {
+          "id": 11,
+          "name": "GetUp après une chute sur le côté",
+          "passed": true
+        },
+        {
+          "id": 12,
+          "name": "Une prise suspend le départ, puis une interruption permet un nouveau relevage",
+          "passed": true
+        },
+        {
+          "id": 13,
+          "name": "Une poussée maintenue retarde le relevage et la reprise de l’équilibre",
+          "passed": true
+        },
+        {
+          "id": 14,
+          "name": "Chaque identifiant du banc donne le même geste sur le même pas de temps",
+          "passed": true
+        },
+        {
+          "id": 15,
+          "name": "Un lâcher anticipé conserve sa durée exacte et le départ ne peut tourner en cours de marche",
+          "passed": true
+        },
+        {
+          "id": 16,
+          "name": "Mesures en direct et banc indépendant, 152° · 45 N · 5 s",
+          "passed": true
+        },
+        {
+          "id": 17,
+          "name": "Mesures en direct et banc indépendant, 168° · 35 N · 20 s",
+          "passed": true
+        },
+        {
+          "id": 18,
+          "name": "Mesures en direct et banc indépendant, 24° · 45 N · 5 s",
+          "passed": true
+        },
+        {
+          "id": 19,
+          "name": "Mesures en direct et banc indépendant, 90° · 40 N · 0.25 s",
+          "passed": true
+        },
+        {
+          "id": 20,
+          "name": "Mesures en direct et banc indépendant, 225° · 120 N · 0.4 s",
+          "passed": true
+        },
+        {
+          "id": 21,
+          "name": "Le point sur un pivot reste fixe, les autres comptent suivant leur charge",
+          "passed": true
+        },
+        {
+          "id": 22,
+          "name": "Aller-retour, décharge à 30 N et lâcher dans une même fenêtre de 400 intervalles",
+          "passed": true
+        },
+        {
+          "id": 23,
+          "name": "Distinguer le toucher, la prise de charge et les 100 premières ms, même en fin de trace",
+          "passed": true
+        },
+        {
+          "id": 24,
+          "name": "Entrées fixées avant comparaison, sans doublons entre grille et séries réservées",
+          "passed": true
+        },
+        {
+          "id": 25,
+          "name": "Classer les glissements dans chaque série, sans arrondir les mesures",
+          "passed": true
+        },
+        {
+          "id": 26,
+          "name": "Appuis en miroir à 336° sous 35N-5s",
+          "passed": true
+        },
+        {
+          "id": 27,
+          "name": "Appuis en miroir à 208° sous 35N-5s",
+          "passed": true
+        },
+        {
+          "id": 28,
+          "name": "Appuis en miroir à 192° sous 35N-5s",
+          "passed": true
+        },
+        {
+          "id": 29,
+          "name": "Appuis en miroir à 336° sous 35N-20s",
+          "passed": true
+        },
+        {
+          "id": 30,
+          "name": "Appuis en miroir à 208° sous 35N-20s",
+          "passed": true
+        },
+        {
+          "id": 31,
+          "name": "Appuis en miroir à 192° sous 35N-20s",
+          "passed": true
+        },
+        {
+          "id": 32,
+          "name": "Appuis en miroir à 336° sous 45N-5s",
+          "passed": true
+        },
+        {
+          "id": 33,
+          "name": "Appuis en miroir à 208° sous 45N-5s",
+          "passed": true
+        },
+        {
+          "id": 34,
+          "name": "Appuis en miroir à 192° sous 45N-5s",
+          "passed": true
+        },
+        {
+          "id": 35,
+          "name": "Appuis en miroir à 336° sous 45N-20s",
+          "passed": true
+        },
+        {
+          "id": 36,
+          "name": "Appuis en miroir à 208° sous 45N-20s",
+          "passed": true
+        },
+        {
+          "id": 37,
+          "name": "Appuis en miroir à 192° sous 45N-20s",
+          "passed": true
+        },
+        {
+          "id": 38,
+          "name": "Un faible déséquilibre latéral se résorbe sans pas",
+          "passed": true
+        },
+        {
+          "id": 39,
+          "name": "Pas arrière puis avant sans réinitialiser la simulation",
+          "passed": true
+        },
+        {
+          "id": 40,
+          "name": "À gauche et à droite, le pied du côté de la poussée se déplace et se recharge",
+          "passed": true
+        },
+        {
+          "id": 41,
+          "name": "La diagonale arrière droite fonctionne aussi en tournant le mannequin de 37°",
+          "passed": true
+        },
+        {
+          "id": 42,
+          "name": "Tourner ensemble le corps et la poussée conserve les deux premiers appuis",
+          "passed": true
+        },
+        {
+          "id": 43,
+          "name": "Si la poussée dure encore à la réception, le second pied prend le relais",
+          "passed": true
+        },
+        {
+          "id": 44,
+          "name": "Une cible fixe permet de tenir la prise sans continuer à marcher",
+          "passed": true
+        },
+        {
+          "id": 45,
+          "name": "Une traction presque axiale de la main droite est rattrapée du bon côté",
+          "passed": true
+        },
+        {
+          "id": 46,
+          "name": "Chute réelle, GetUp et retour au contrôle des appuis dans le même monde",
+          "passed": true
+        },
+        {
+          "id": 47,
+          "name": "Une poussée maintenue jusqu’à la chute interrompt la marche et permet le relevage au lâcher",
+          "passed": true
+        },
+        {
+          "id": 48,
+          "name": "À 94°, stabiliser le transfert après GetUp sans rechute puis repartir",
+          "passed": true
+        },
+        {
+          "id": 49,
+          "name": "Après GetUp, rapprocher les pieds pour pouvoir marcher de nouveau",
+          "passed": true
+        },
+        {
+          "id": 50,
+          "name": "Poussée diagonale arrière · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 51,
+          "name": "Poussée soutenue en reculant · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 52,
+          "name": "Réception du premier pas en diagonale · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 53,
+          "name": "Pied déjà en charge au lâcher · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 54,
+          "name": "Freinage près des talons · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 55,
+          "name": "Lâcher en cours de transfert · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 56,
+          "name": "Traction prolongée de la main vers l’avant · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 57,
+          "name": "Traction latérale du torse · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 58,
+          "name": "Traction diagonale sans dérive du torse · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 59,
+          "name": "Disque · demi-tour sans interrompre la poussée",
+          "passed": true
+        },
+        {
+          "id": 60,
+          "name": "Disque · poussée latérale de 6 à 45 N en 700 ms",
+          "passed": true
+        },
+        {
+          "id": 61,
+          "name": "Disque · hausse de 20 N en 60 ms",
+          "passed": true
+        },
+        {
+          "id": 62,
+          "name": "Disque · changement de cap pendant le transfert",
+          "passed": true
+        },
+        {
+          "id": 63,
+          "name": "Disque · glissement du centre au bord à 30 Hz",
+          "passed": true
+        },
+        {
+          "id": 64,
+          "name": "Disque · lâcher en virage à 60 Hz",
+          "passed": true
+        },
+        {
+          "id": 65,
+          "name": "En station, soulager les jambes sans décoller les pieds ni s’appuyer sur une force extérieure",
+          "passed": true
+        },
+        {
+          "id": 66,
+          "name": "Les mains accompagnent le pied opposé et les épaules tournent à l’inverse du bassin",
+          "passed": true
+        },
+        {
+          "id": 67,
+          "name": "À poussée axiale identique, la jambe allégée part la première",
+          "passed": true
+        },
+        {
+          "id": 68,
+          "name": "Ouvrir le pas quand la poussée latérale arrive du côté déjà chargé",
+          "passed": true
+        },
+        {
+          "id": 69,
+          "name": "Main saisie en hauteur avant le premier contact puis tirée vers l’arrière",
+          "passed": true
+        },
+        {
+          "id": 70,
+          "name": "Changer la poussée en plein pas modifie la pose du pied avant le prochain appui",
+          "passed": true
+        },
+        {
+          "id": 71,
+          "name": "Adapter le premier appui à une impulsion prolongée à 20°",
+          "passed": true
+        },
+        {
+          "id": 72,
+          "name": "Adapter le premier appui à une impulsion prolongée à 104°",
+          "passed": true
+        },
+        {
+          "id": 73,
+          "name": "Adapter le premier appui à une impulsion prolongée à 145°",
+          "passed": true
+        },
+        {
+          "id": 74,
+          "name": "Freiner sur des appuis décalés à 129° après 5 s",
+          "passed": true
+        },
+        {
+          "id": 75,
+          "name": "Freiner sur des appuis décalés à 176° après 5 s",
+          "passed": true
+        },
+        {
+          "id": 76,
+          "name": "Freiner sur des appuis décalés à 183° après 5 s",
+          "passed": true
+        },
+        {
+          "id": 77,
+          "name": "Freiner sur des appuis décalés à 233° après 5 s",
+          "passed": true
+        },
+        {
+          "id": 78,
+          "name": "Freiner sur des appuis décalés à 65° après 19.875 s",
+          "passed": true
+        },
+        {
+          "id": 79,
+          "name": "Freiner sur des appuis décalés à 69° après 20 s",
+          "passed": true
+        },
+        {
+          "id": 80,
+          "name": "Freiner sur des appuis décalés à 291° après 19.8 s",
+          "passed": true
+        },
+        {
+          "id": 81,
+          "name": "Freiner sur des appuis décalés à 291° après 20.05 s",
+          "passed": true
+        },
+        {
+          "id": 82,
+          "name": "Freiner sur des appuis décalés à 143° après 19.725 s",
+          "passed": true
+        },
+        {
+          "id": 83,
+          "name": "Freiner sur des appuis décalés à 214° après 20.125 s",
+          "passed": true
+        },
+        {
+          "id": 84,
+          "name": "Freiner sur des appuis décalés à 208° après 4.75 s",
+          "passed": true
+        },
+        {
+          "id": 85,
+          "name": "Freiner sur des appuis décalés à 111° après 4.125 s",
+          "passed": true
+        },
+        {
+          "id": 86,
+          "name": "Freiner sur des appuis décalés à 187° après 4.575 s",
+          "passed": true
+        },
+        {
+          "id": 87,
+          "name": "Freiner sur des appuis décalés à 214° après 4.35 s",
+          "passed": true
+        },
+        {
+          "id": 88,
+          "name": "Freiner sur des appuis décalés à 217° après 4.35 s",
+          "passed": true
+        },
+        {
+          "id": 89,
+          "name": "Dérouler les deux pieds dans le sens de la marche à 0°",
+          "passed": true
+        },
+        {
+          "id": 90,
+          "name": "Dérouler les deux pieds dans le sens de la marche à 180°",
+          "passed": true
+        },
+        {
+          "id": 91,
+          "name": "Ralentir la semelle avant le premier contact à 152°",
+          "passed": true
+        },
+        {
+          "id": 92,
+          "name": "Ralentir la semelle avant le premier contact à 208°",
+          "passed": true
+        },
+        {
+          "id": 93,
+          "name": "Charger les deux premiers appuis à 97° sous 35 N",
+          "passed": true
+        },
+        {
+          "id": 94,
+          "name": "Charger les deux premiers appuis à 55° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 95,
+          "name": "Charger les deux premiers appuis à 285° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 96,
+          "name": "Charger les deux premiers appuis à 213° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 97,
+          "name": "Charger les deux premiers appuis à 214° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 98,
+          "name": "Charger les deux premiers appuis à 161° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 99,
+          "name": "Charger les deux premiers appuis à 163° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 100,
+          "name": "Charger les deux premiers appuis à 164° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 101,
+          "name": "Charger les deux premiers appuis à 68° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 102,
+          "name": "Charger les deux premiers appuis à 69° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 103,
+          "name": "Charger les deux premiers appuis à 72° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 104,
+          "name": "Préparer la réception dès le vol initial sous une poussée maintenue",
+          "passed": true
+        },
+        {
+          "id": 105,
+          "name": "Pendant une impulsion oblique, conserver une semelle en charge au premier pas",
+          "passed": true
+        },
+        {
+          "id": 106,
+          "name": "Sous un effort léger, raccourcir les pas sans interrompre la marche",
+          "passed": true
+        },
+        {
+          "id": 107,
+          "name": "Sous une longue impulsion latérale, garder le porteur au sol pour ramener le pied libre",
+          "passed": true
+        },
+        {
+          "id": 108,
+          "name": "Lâcher juste avant la correction, en vol et après le retour de la charge",
+          "passed": true
+        },
+        {
+          "id": 109,
+          "name": "Lâcher dans le dernier centimètre interrompt le freinage de la semelle dès le même intervalle",
+          "passed": true
+        },
+        {
+          "id": 110,
+          "name": "Reprendre la consigne initiale à la même intégration si le solveur refuse le raccord",
+          "passed": true
+        },
+        {
+          "id": 111,
+          "name": "Reprendre la consigne initiale à la même intégration si le solveur refuse le freinage de la semelle",
+          "passed": true
+        },
+        {
+          "id": 112,
+          "name": "La prise libre distingue un petit geste, une traction verticale et une allure plafonnée",
+          "passed": true
+        },
+        {
+          "id": 113,
+          "name": "Sans lâcher la main, accélérer de la marche à la course puis revenir au calme",
+          "passed": true
+        },
+        {
+          "id": 114,
+          "name": "Depuis la pose initiale, tourner avec la main droite, courir et freiner au lâcher",
+          "passed": true
+        },
+        {
+          "id": 115,
+          "name": "Un demi-tour à la prise fait freiner puis repartir en sens inverse",
+          "passed": true
+        },
+        {
+          "id": 116,
+          "name": "Un quart de tour en pleine course permet de rattraper la dérive latérale",
+          "passed": true
+        },
+        {
+          "id": 117,
+          "name": "Disque de poussée horizontal, relatif à la caméra et limité à 45 N",
+          "passed": true
+        },
+        {
+          "id": 118,
+          "name": "Glisser, réorienter, revenir au centre et lâcher hors du disque",
+          "passed": true
+        },
+        {
+          "id": 119,
+          "name": "La relecture montre la demande et la force réelle sans appliquer de poussée",
+          "passed": true
+        },
+        {
+          "id": 120,
+          "name": "Annulation et perte de capture ne laissent aucune poussée active",
+          "passed": true
+        },
+        {
+          "id": 121,
+          "name": "Les flèches simultanées tournent la force et gardent 35 N",
+          "passed": true
+        },
+        {
+          "id": 122,
+          "name": "Refaire un geste conserve la demande à chaque intervalle, même pendant une reprise d’appui",
+          "passed": true
+        },
+        {
+          "id": 123,
+          "name": "Le fichier du disque garde exactement les forces, les intervalles et aucun état physique",
+          "passed": true
+        },
+        {
+          "id": 124,
+          "name": "Départ du disque au bon intervalle, y compris dès la première intégration",
+          "passed": true
+        },
+        {
+          "id": 125,
+          "name": "Une nouvelle mise en charge sépare les comparaisons du disque",
+          "passed": true
+        },
+        {
+          "id": 126,
+          "name": "Comparer seulement deux reprises complètes des mêmes commandes à 800 Hz",
+          "passed": true
+        },
+        {
+          "id": 127,
+          "name": "L’assistance attend une station sur les deux pieds. Le lâcher supprime aussi toute attente.",
+          "passed": true
+        },
+        {
+          "id": 128,
+          "name": "Deux appuis chargés ne suffisent pas pendant un transfert latéral",
+          "passed": true
+        },
+        {
+          "id": 129,
+          "name": "Un virage progressif garde la même poussée, y compris au passage de ±π",
+          "passed": true
+        },
+        {
+          "id": 130,
+          "name": "La montée reste progressive, la baisse et le lâcher sont immédiats",
+          "passed": true
+        },
+        {
+          "id": 131,
+          "name": "Une hausse brusque attend la fin du rapprochement et une intensité stable",
+          "passed": true
+        },
+        {
+          "id": 132,
+          "name": "Un demi-tour coupe la force jusqu’au retour des appuis et à une direction stable",
+          "passed": true
+        },
+        {
+          "id": 133,
+          "name": "Sans assistance, aucune attente, aucune modification du geste",
+          "passed": true
+        }
+      ],
+      "sha256": "ce344378586454480fc5003300d42cd1a7e789bc05c603c894fbde9bf3ac9def"
+    },
+    {
+      "controller": "GuidedBalance",
+      "args": [
+        "--import",
+        "./scripts/p1/test-guided.mjs",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "tests/balance.test.mjs",
+        "tests/balance-getup.test.mjs",
+        "tests/balance-slip.test.mjs",
+        "tests/push-pad.test.mjs",
+        "tests/pull-gait.test.mjs",
+        "tests/balance-meter.test.mjs",
+        "tests/balance-evidence.test.mjs"
+      ],
+      "status": 0,
+      "counts": {
+        "tests": 133,
+        "pass": 133,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "cases": [
+        {
+          "id": 1,
+          "name": "La relecture refuse une trace incomplète et les contradictions entre mesures",
+          "passed": true
+        },
+        {
+          "id": 2,
+          "name": "Le bilan de groupe signe la physique seule et garde les arrêts refusés",
+          "passed": true
+        },
+        {
+          "id": 3,
+          "name": "Le relevage en direct charge uniquement sa politique, sa référence et sa pose finale",
+          "passed": true
+        },
+        {
+          "id": 4,
+          "name": "Le relevage refuse un fichier modifié, getup-v1.json",
+          "passed": true
+        },
+        {
+          "id": 5,
+          "name": "Le relevage refuse un fichier modifié, reference.json",
+          "passed": true
+        },
+        {
+          "id": 6,
+          "name": "Le relevage refuse un fichier modifié, student.bin",
+          "passed": true
+        },
+        {
+          "id": 7,
+          "name": "Le relevage signale la ressource absente",
+          "passed": true
+        },
+        {
+          "id": 8,
+          "name": "Sans Web Crypto, le relevage signale le besoin de HTTPS avant tout téléchargement",
+          "passed": true
+        },
+        {
+          "id": 9,
+          "name": "GetUp après une chute vers l’avant",
+          "passed": true
+        },
+        {
+          "id": 10,
+          "name": "GetUp après une chute vers l’arrière",
+          "passed": true
+        },
+        {
+          "id": 11,
+          "name": "GetUp après une chute sur le côté",
+          "passed": true
+        },
+        {
+          "id": 12,
+          "name": "Une prise suspend le départ, puis une interruption permet un nouveau relevage",
+          "passed": true
+        },
+        {
+          "id": 13,
+          "name": "Une poussée maintenue retarde le relevage et la reprise de l’équilibre",
+          "passed": true
+        },
+        {
+          "id": 14,
+          "name": "Chaque identifiant du banc donne le même geste sur le même pas de temps",
+          "passed": true
+        },
+        {
+          "id": 15,
+          "name": "Un lâcher anticipé conserve sa durée exacte et le départ ne peut tourner en cours de marche",
+          "passed": true
+        },
+        {
+          "id": 16,
+          "name": "Mesures en direct et banc indépendant, 152° · 45 N · 5 s",
+          "passed": true
+        },
+        {
+          "id": 17,
+          "name": "Mesures en direct et banc indépendant, 168° · 35 N · 20 s",
+          "passed": true
+        },
+        {
+          "id": 18,
+          "name": "Mesures en direct et banc indépendant, 24° · 45 N · 5 s",
+          "passed": true
+        },
+        {
+          "id": 19,
+          "name": "Mesures en direct et banc indépendant, 90° · 40 N · 0.25 s",
+          "passed": true
+        },
+        {
+          "id": 20,
+          "name": "Mesures en direct et banc indépendant, 225° · 120 N · 0.4 s",
+          "passed": true
+        },
+        {
+          "id": 21,
+          "name": "Le point sur un pivot reste fixe, les autres comptent suivant leur charge",
+          "passed": true
+        },
+        {
+          "id": 22,
+          "name": "Aller-retour, décharge à 30 N et lâcher dans une même fenêtre de 400 intervalles",
+          "passed": true
+        },
+        {
+          "id": 23,
+          "name": "Distinguer le toucher, la prise de charge et les 100 premières ms, même en fin de trace",
+          "passed": true
+        },
+        {
+          "id": 24,
+          "name": "Entrées fixées avant comparaison, sans doublons entre grille et séries réservées",
+          "passed": true
+        },
+        {
+          "id": 25,
+          "name": "Classer les glissements dans chaque série, sans arrondir les mesures",
+          "passed": true
+        },
+        {
+          "id": 26,
+          "name": "Appuis en miroir à 336° sous 35N-5s",
+          "passed": true
+        },
+        {
+          "id": 27,
+          "name": "Appuis en miroir à 208° sous 35N-5s",
+          "passed": true
+        },
+        {
+          "id": 28,
+          "name": "Appuis en miroir à 192° sous 35N-5s",
+          "passed": true
+        },
+        {
+          "id": 29,
+          "name": "Appuis en miroir à 336° sous 35N-20s",
+          "passed": true
+        },
+        {
+          "id": 30,
+          "name": "Appuis en miroir à 208° sous 35N-20s",
+          "passed": true
+        },
+        {
+          "id": 31,
+          "name": "Appuis en miroir à 192° sous 35N-20s",
+          "passed": true
+        },
+        {
+          "id": 32,
+          "name": "Appuis en miroir à 336° sous 45N-5s",
+          "passed": true
+        },
+        {
+          "id": 33,
+          "name": "Appuis en miroir à 208° sous 45N-5s",
+          "passed": true
+        },
+        {
+          "id": 34,
+          "name": "Appuis en miroir à 192° sous 45N-5s",
+          "passed": true
+        },
+        {
+          "id": 35,
+          "name": "Appuis en miroir à 336° sous 45N-20s",
+          "passed": true
+        },
+        {
+          "id": 36,
+          "name": "Appuis en miroir à 208° sous 45N-20s",
+          "passed": true
+        },
+        {
+          "id": 37,
+          "name": "Appuis en miroir à 192° sous 45N-20s",
+          "passed": true
+        },
+        {
+          "id": 38,
+          "name": "Un faible déséquilibre latéral se résorbe sans pas",
+          "passed": true
+        },
+        {
+          "id": 39,
+          "name": "Pas arrière puis avant sans réinitialiser la simulation",
+          "passed": true
+        },
+        {
+          "id": 40,
+          "name": "À gauche et à droite, le pied du côté de la poussée se déplace et se recharge",
+          "passed": true
+        },
+        {
+          "id": 41,
+          "name": "La diagonale arrière droite fonctionne aussi en tournant le mannequin de 37°",
+          "passed": true
+        },
+        {
+          "id": 42,
+          "name": "Tourner ensemble le corps et la poussée conserve les deux premiers appuis",
+          "passed": true
+        },
+        {
+          "id": 43,
+          "name": "Si la poussée dure encore à la réception, le second pied prend le relais",
+          "passed": true
+        },
+        {
+          "id": 44,
+          "name": "Une cible fixe permet de tenir la prise sans continuer à marcher",
+          "passed": true
+        },
+        {
+          "id": 45,
+          "name": "Une traction presque axiale de la main droite est rattrapée du bon côté",
+          "passed": true
+        },
+        {
+          "id": 46,
+          "name": "Chute réelle, GetUp et retour au contrôle des appuis dans le même monde",
+          "passed": true
+        },
+        {
+          "id": 47,
+          "name": "Une poussée maintenue jusqu’à la chute interrompt la marche et permet le relevage au lâcher",
+          "passed": true
+        },
+        {
+          "id": 48,
+          "name": "À 94°, stabiliser le transfert après GetUp sans rechute puis repartir",
+          "passed": true
+        },
+        {
+          "id": 49,
+          "name": "Après GetUp, rapprocher les pieds pour pouvoir marcher de nouveau",
+          "passed": true
+        },
+        {
+          "id": 50,
+          "name": "Poussée diagonale arrière · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 51,
+          "name": "Poussée soutenue en reculant · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 52,
+          "name": "Réception du premier pas en diagonale · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 53,
+          "name": "Pied déjà en charge au lâcher · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 54,
+          "name": "Freinage près des talons · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 55,
+          "name": "Lâcher en cours de transfert · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 56,
+          "name": "Traction prolongée de la main vers l’avant · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 57,
+          "name": "Traction latérale du torse · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 58,
+          "name": "Traction diagonale sans dérive du torse · alterner les pieds jusqu’au lâcher puis s’arrêter",
+          "passed": true
+        },
+        {
+          "id": 59,
+          "name": "Disque · demi-tour sans interrompre la poussée",
+          "passed": true
+        },
+        {
+          "id": 60,
+          "name": "Disque · poussée latérale de 6 à 45 N en 700 ms",
+          "passed": true
+        },
+        {
+          "id": 61,
+          "name": "Disque · hausse de 20 N en 60 ms",
+          "passed": true
+        },
+        {
+          "id": 62,
+          "name": "Disque · changement de cap pendant le transfert",
+          "passed": true
+        },
+        {
+          "id": 63,
+          "name": "Disque · glissement du centre au bord à 30 Hz",
+          "passed": true
+        },
+        {
+          "id": 64,
+          "name": "Disque · lâcher en virage à 60 Hz",
+          "passed": true
+        },
+        {
+          "id": 65,
+          "name": "En station, soulager les jambes sans décoller les pieds ni s’appuyer sur une force extérieure",
+          "passed": true
+        },
+        {
+          "id": 66,
+          "name": "Les mains accompagnent le pied opposé et les épaules tournent à l’inverse du bassin",
+          "passed": true
+        },
+        {
+          "id": 67,
+          "name": "À poussée axiale identique, la jambe allégée part la première",
+          "passed": true
+        },
+        {
+          "id": 68,
+          "name": "Ouvrir le pas quand la poussée latérale arrive du côté déjà chargé",
+          "passed": true
+        },
+        {
+          "id": 69,
+          "name": "Main saisie en hauteur avant le premier contact puis tirée vers l’arrière",
+          "passed": true
+        },
+        {
+          "id": 70,
+          "name": "Changer la poussée en plein pas modifie la pose du pied avant le prochain appui",
+          "passed": true
+        },
+        {
+          "id": 71,
+          "name": "Adapter le premier appui à une impulsion prolongée à 20°",
+          "passed": true
+        },
+        {
+          "id": 72,
+          "name": "Adapter le premier appui à une impulsion prolongée à 104°",
+          "passed": true
+        },
+        {
+          "id": 73,
+          "name": "Adapter le premier appui à une impulsion prolongée à 145°",
+          "passed": true
+        },
+        {
+          "id": 74,
+          "name": "Freiner sur des appuis décalés à 129° après 5 s",
+          "passed": true
+        },
+        {
+          "id": 75,
+          "name": "Freiner sur des appuis décalés à 176° après 5 s",
+          "passed": true
+        },
+        {
+          "id": 76,
+          "name": "Freiner sur des appuis décalés à 183° après 5 s",
+          "passed": true
+        },
+        {
+          "id": 77,
+          "name": "Freiner sur des appuis décalés à 233° après 5 s",
+          "passed": true
+        },
+        {
+          "id": 78,
+          "name": "Freiner sur des appuis décalés à 65° après 19.875 s",
+          "passed": true
+        },
+        {
+          "id": 79,
+          "name": "Freiner sur des appuis décalés à 69° après 20 s",
+          "passed": true
+        },
+        {
+          "id": 80,
+          "name": "Freiner sur des appuis décalés à 291° après 19.8 s",
+          "passed": true
+        },
+        {
+          "id": 81,
+          "name": "Freiner sur des appuis décalés à 291° après 20.05 s",
+          "passed": true
+        },
+        {
+          "id": 82,
+          "name": "Freiner sur des appuis décalés à 143° après 19.725 s",
+          "passed": true
+        },
+        {
+          "id": 83,
+          "name": "Freiner sur des appuis décalés à 214° après 20.125 s",
+          "passed": true
+        },
+        {
+          "id": 84,
+          "name": "Freiner sur des appuis décalés à 208° après 4.75 s",
+          "passed": true
+        },
+        {
+          "id": 85,
+          "name": "Freiner sur des appuis décalés à 111° après 4.125 s",
+          "passed": true
+        },
+        {
+          "id": 86,
+          "name": "Freiner sur des appuis décalés à 187° après 4.575 s",
+          "passed": true
+        },
+        {
+          "id": 87,
+          "name": "Freiner sur des appuis décalés à 214° après 4.35 s",
+          "passed": true
+        },
+        {
+          "id": 88,
+          "name": "Freiner sur des appuis décalés à 217° après 4.35 s",
+          "passed": true
+        },
+        {
+          "id": 89,
+          "name": "Dérouler les deux pieds dans le sens de la marche à 0°",
+          "passed": true
+        },
+        {
+          "id": 90,
+          "name": "Dérouler les deux pieds dans le sens de la marche à 180°",
+          "passed": true
+        },
+        {
+          "id": 91,
+          "name": "Ralentir la semelle avant le premier contact à 152°",
+          "passed": true
+        },
+        {
+          "id": 92,
+          "name": "Ralentir la semelle avant le premier contact à 208°",
+          "passed": true
+        },
+        {
+          "id": 93,
+          "name": "Charger les deux premiers appuis à 97° sous 35 N",
+          "passed": true
+        },
+        {
+          "id": 94,
+          "name": "Charger les deux premiers appuis à 55° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 95,
+          "name": "Charger les deux premiers appuis à 285° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 96,
+          "name": "Charger les deux premiers appuis à 213° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 97,
+          "name": "Charger les deux premiers appuis à 214° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 98,
+          "name": "Charger les deux premiers appuis à 161° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 99,
+          "name": "Charger les deux premiers appuis à 163° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 100,
+          "name": "Charger les deux premiers appuis à 164° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 101,
+          "name": "Charger les deux premiers appuis à 68° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 102,
+          "name": "Charger les deux premiers appuis à 69° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 103,
+          "name": "Charger les deux premiers appuis à 72° sous 45 N",
+          "passed": true
+        },
+        {
+          "id": 104,
+          "name": "Préparer la réception dès le vol initial sous une poussée maintenue",
+          "passed": true
+        },
+        {
+          "id": 105,
+          "name": "Pendant une impulsion oblique, conserver une semelle en charge au premier pas",
+          "passed": true
+        },
+        {
+          "id": 106,
+          "name": "Sous un effort léger, raccourcir les pas sans interrompre la marche",
+          "passed": true
+        },
+        {
+          "id": 107,
+          "name": "Sous une longue impulsion latérale, garder le porteur au sol pour ramener le pied libre",
+          "passed": true
+        },
+        {
+          "id": 108,
+          "name": "Lâcher juste avant la correction, en vol et après le retour de la charge",
+          "passed": true
+        },
+        {
+          "id": 109,
+          "name": "Lâcher dans le dernier centimètre interrompt le freinage de la semelle dès le même intervalle",
+          "passed": true
+        },
+        {
+          "id": 110,
+          "name": "Reprendre la consigne initiale à la même intégration si le solveur refuse le raccord",
+          "passed": true
+        },
+        {
+          "id": 111,
+          "name": "Reprendre la consigne initiale à la même intégration si le solveur refuse le freinage de la semelle",
+          "passed": true
+        },
+        {
+          "id": 112,
+          "name": "La prise libre distingue un petit geste, une traction verticale et une allure plafonnée",
+          "passed": true
+        },
+        {
+          "id": 113,
+          "name": "Sans lâcher la main, accélérer de la marche à la course puis revenir au calme",
+          "passed": true
+        },
+        {
+          "id": 114,
+          "name": "Depuis la pose initiale, tourner avec la main droite, courir et freiner au lâcher",
+          "passed": true
+        },
+        {
+          "id": 115,
+          "name": "Un demi-tour à la prise fait freiner puis repartir en sens inverse",
+          "passed": true
+        },
+        {
+          "id": 116,
+          "name": "Un quart de tour en pleine course permet de rattraper la dérive latérale",
+          "passed": true
+        },
+        {
+          "id": 117,
+          "name": "Disque de poussée horizontal, relatif à la caméra et limité à 45 N",
+          "passed": true
+        },
+        {
+          "id": 118,
+          "name": "Glisser, réorienter, revenir au centre et lâcher hors du disque",
+          "passed": true
+        },
+        {
+          "id": 119,
+          "name": "La relecture montre la demande et la force réelle sans appliquer de poussée",
+          "passed": true
+        },
+        {
+          "id": 120,
+          "name": "Annulation et perte de capture ne laissent aucune poussée active",
+          "passed": true
+        },
+        {
+          "id": 121,
+          "name": "Les flèches simultanées tournent la force et gardent 35 N",
+          "passed": true
+        },
+        {
+          "id": 122,
+          "name": "Refaire un geste conserve la demande à chaque intervalle, même pendant une reprise d’appui",
+          "passed": true
+        },
+        {
+          "id": 123,
+          "name": "Le fichier du disque garde exactement les forces, les intervalles et aucun état physique",
+          "passed": true
+        },
+        {
+          "id": 124,
+          "name": "Départ du disque au bon intervalle, y compris dès la première intégration",
+          "passed": true
+        },
+        {
+          "id": 125,
+          "name": "Une nouvelle mise en charge sépare les comparaisons du disque",
+          "passed": true
+        },
+        {
+          "id": 126,
+          "name": "Comparer seulement deux reprises complètes des mêmes commandes à 800 Hz",
+          "passed": true
+        },
+        {
+          "id": 127,
+          "name": "L’assistance attend une station sur les deux pieds. Le lâcher supprime aussi toute attente.",
+          "passed": true
+        },
+        {
+          "id": 128,
+          "name": "Deux appuis chargés ne suffisent pas pendant un transfert latéral",
+          "passed": true
+        },
+        {
+          "id": 129,
+          "name": "Un virage progressif garde la même poussée, y compris au passage de ±π",
+          "passed": true
+        },
+        {
+          "id": 130,
+          "name": "La montée reste progressive, la baisse et le lâcher sont immédiats",
+          "passed": true
+        },
+        {
+          "id": 131,
+          "name": "Une hausse brusque attend la fin du rapprochement et une intensité stable",
+          "passed": true
+        },
+        {
+          "id": 132,
+          "name": "Un demi-tour coupe la force jusqu’au retour des appuis et à une direction stable",
+          "passed": true
+        },
+        {
+          "id": 133,
+          "name": "Sans assistance, aucune attente, aucune modification du geste",
+          "passed": true
+        }
+      ],
+      "sha256": "ce344378586454480fc5003300d42cd1a7e789bc05c603c894fbde9bf3ac9def"
+    }
+  ]
+}
