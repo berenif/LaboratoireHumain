@@ -20,7 +20,8 @@ const paths=[
     'morphology','arm-correction','adaptive-balance','hand-trial','hand-intent'].map(n=>'web/dist/'+n+'.js'),
   'scripts/check-balance.mjs',
   ...['trial','worker','study','learn'].map(n=>'scripts/p2/'+n+'.mjs'),
-  ...['protocol',...keys].map(n=>directory+'/'+n+'.json')
+  ...['protocol',...keys].map(n=>directory+'/'+n+'.json'),
+  'scripts/p2/transfer.mjs',directory+'/transfer.json'
 ];
 export const signatures=()=>Object.fromEntries(paths.map(path=>[path,sha(readFileSync(path))]));
 const read=(dir,key)=>JSON.parse(readFileSync(join(dir,key+'.json')));
@@ -122,20 +123,37 @@ export function verify(data){
     worseSlip:base.filter((r,i)=>candidate[i].peakMM>r.peakMM).length};
 }
 
+// Garder le complément sur les six autres corps à part. Il ne participe
+// ni à la sélection du gain ni aux 48 cas de validation du corps original.
+export function checkTransfer(data,series){
+  const ids=plan.walk.bodies.slice(1);
+  assert.deepEqual(Object.keys(series),ids);
+  return Object.fromEntries(ids.map(id=>{
+    const start=data.bodies[id].find(r=>r.settings.yaw===0).start;
+    return [id,checkHands(series[id],'development',start)];
+  }));
+}
+
 export function verifiedStudy(){
   assert.equal(sha(readFileSync('web/dist/humanoid.xml')),plan.modelSHA256);
   const manifest=read(directory,'manifest');
   assert.deepEqual(signatures(),manifest.sha256);
   const data=readStudy();
-  return {data,...verify(data),mobile:mobileEvidence(directory)};
+  return {data,...verify(data),mobile:mobileEvidence(directory),
+    transfer:checkTransfer(data,read(directory,'transfer'))};
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
-  const {data,summary,hands,validation,reduction,worseSlip,gain,mobile}=verifiedStudy();
-  if(process.argv[2])assert.deepEqual(readStudy(process.argv[2]),data,'Les trajectoires diffèrent');
+  const {data,summary,hands,validation,reduction,worseSlip,gain,mobile,transfer}=verifiedStudy();
+  if(process.argv[2]==='--transfer'){
+    const repeat=read(process.argv[3],'transfer');
+    assert.deepEqual(repeat,read(directory,'transfer'),'Les tractions sur les variantes diffèrent');
+  }else if(process.argv[2])assert.deepEqual(readStudy(process.argv[2]),data,'Les trajectoires diffèrent');
   console.table(summary.map(({id,walking,stops,successes,total,falls})=>({id,walking,stops,successes,total,falls})));
   console.log('V4 · gain',gain,'· baisse du coût',100*reduction,'% · pics en hausse',worseSlip,validation);
   for(const [split,rows] of Object.entries(hands))
     console.log('V5 ·',split,rows.filter(r=>r.passed).length+'/'+rows.length);
+  for(const [id,rows] of Object.entries(transfer))
+    console.log('V5 · transfert ·',id,rows.filter(r=>r.passed).length+'/'+rows.length);
   console.log('Mobile ·',mobile.pairs.length,'marches et',mobile.samples.length,'relevés hors ligne');
 }

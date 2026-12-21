@@ -15,9 +15,11 @@
 
 Pour essayer le lecteur sans appareil, utiliser **Voir les quatre relevés hors ligne**. Choisir ensuite **Effacer les relevés** avant d’ouvrir les mesures d’un téléphone.
 
+Garder la même étiquette pour les passages à comparer et importer chaque fichier une seule fois. Le lecteur calcule les médianes à partir de trois passages complets et réussis avec la même étiquette, le même navigateur, le même contrôleur, les mêmes conditions de départ et la même suite de types d’entrée. Il vérifie la durée et le nombre d’intégrations du parcours. Les autres passages restent visibles dans le tableau et le CSV. Un relevé sans étiquette est traité séparément.
+
 Un essai complet et comparable a `complete=true`, `failed=false`, `interrupted=false`, `benchmark.issues=[]` et aucun échantillon omis. Les changements de fenêtre, de connexion, les pauses ou le lâcher anticipé sont signalés. Comparer aussi les conditions de début et de fin. Ne pas traiter une mesure interrompue comme une réussite. Une interruption système brutale peut empêcher le téléchargement.
 
-Le [relevé](../../../web/mujoco/mobile-performance.js) reste dans la page jusqu’à son export. Il conserve les 4 096 dernières images et jusqu’à 2 048 entrées associées, avec les compteurs d’omission. Le fichier contient l’agent utilisateur du navigateur, la langue, les dimensions, le scénario, la configuration, les temps, le type d’événement et l’étiquette facultative. Il ne stocke ni coordonnées du doigt ni caractères saisis. L’import du rapport est local.
+Le [relevé](../../../web/mujoco/mobile-performance.js) reste dans la page jusqu’à son export. Il conserve les 4 096 dernières images et jusqu’à 2 048 entrées associées, avec les compteurs d’omission. Une entrée sans horodatage utilisable, au-delà de 256 événements en attente ou sans rendu avant une pause compte aussi comme omise. Le fichier contient l’agent utilisateur du navigateur, la langue, les dimensions, le scénario, la configuration, les temps, le type d’événement et l’étiquette facultative. Il ne stocke ni coordonnées du doigt ni caractères saisis. L’import du rapport est local.
 
 ## Lire les chiffres
 
@@ -45,6 +47,8 @@ Les médianes du temps réel passent de 0,37× à 0,48×, celles du p95 de boucl
 ## Deux parcours hors ligne
 
 Un passage par parcours et par navigateur sur le même hôte. Les liens donnent les quatre exports directement lisibles dans le rapport. Le [banc tactile](../../../scripts/p2/bench.mjs) déclenche les touchers dès le démarrage de l’essai. Sa mesure interne et son calendrier sont différents de ceux de la sonde extérieure. Les séries se lisent séparément.
+
+Le nom du document autonome chronométré porte le préfixe d’empreinte `be46e899852c`. Les ajustements ultérieurs du panneau sur écran étroit et du compteur d’entrées omises changent cette empreinte. Les quatre relevés ci-dessous conservent leurs douze entrées prévues.
 
 | Moteur et scénario | Images | Images/s | Temps réel | Intervalle p95 / p99 | Boucle p95 / p99 | Entrée p95 / p99 |
 |---|---:|---:|---:|---:|---:|---:|

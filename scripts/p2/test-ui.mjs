@@ -186,6 +186,24 @@ try{
   const short=await finish();
   assert(short.measurement.hand.interrupted);
   assert.equal(short.measurement.hand.passed,null);
+
+  // Un arrêt correct ne doit pas masquer un objectif manqué.
+  for(const [body,intent,limit] of [['short','crouch','4 cm'],['tall','follow','20 cm']]){
+    await adapt();
+    await page.selectOption('#body-type',body);
+    await page.selectOption('#response',intent);
+    await page.selectOption('#test-force','8');
+    await page.selectOption('#test-hand','16');
+    await taps('#try-hand');
+    const {measurement:m}=await finish();
+    assert(m.stop&&!m.fall);
+    assert.equal(m.hand.passed,false);
+    await taps('#balance-result');
+    assert.equal(await page.textContent('#verdict-title'),'Objectif manqué');
+    assert((await page.textContent('#verdict-note')).includes(limit));
+    await screenshot('objectif-'+body);
+    await taps('#balance-report .close');
+  }
   await taps('[data-mobile=setup]','#leave-adapt');
   await page.waitForFunction(()=>window.__lhMujoco.state.adaptation===null);
   const last=await state();

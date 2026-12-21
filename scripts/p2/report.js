@@ -100,11 +100,11 @@ const walkId=r=>[r.settings.degrees,r.settings.yaw,r.settings.newtons,Math.round
 function morphology(){
   const {summary,comparisons}=study;
   const n=key=>summary.reduce((s,r)=>s+r[key],0);
-  heading('01 · Sept corps simulés','Que change la morphologie ?',
+  heading('01 · Sept corps simulés','Que change la morphologie ?',
     'Chaque corps reçoit les mêmes douze poussées. La taille, la masse ou les proportions varient. Les pieds, les limites des articulations et les moteurs restent identiques.');
   metrics([['Marche et arrêt',n('successes')+' / '+n('total')],['Chutes',n('falls')],['Autres échecs',n('total')-n('successes')-n('falls')]]);
   const s=section('Réponses aux douze poussées');
-  const body=table(s,'Morphologies',['Corps','Taille (cm)','Masse (kg)','Marche','Arrêt','Les deux','Chutes','Pic moyen (mm)'],
+  const body=table(s,'Morphologies',['Corps','Marche et arrêt','Chutes','Taille (cm)','Masse (kg)','Marche','Arrêt','Pic moyen (mm)'],
     summary.map(({id,walking,stops,successes,total,falls,meanSlip},i)=>{
       const b=study.bodies[i];
       const bars=cell=>{
@@ -116,7 +116,7 @@ function morphology(){
         }
         add(rail,'b',successes+' / '+total);
       };
-      return [b.label,f(b.heightM*100,1),f(b.massKG),walking,stops,bars,falls,f(meanSlip)];
+      return [b.label,bars,falls,f(b.heightM*100,1),f(b.massKG),walking,stops,f(meanSlip)];
     }));
   note(s,'Une barre courte indique un échec. La hauteur de tête exigée à l’arrêt reste fixée à 1,40 m, y compris pour le petit modèle. Les pics sur 0,5 s incluent les échecs.');
   const detail=section('Examiner les poussées');
@@ -180,41 +180,66 @@ function v4(){
 
 function v5(){
   heading('03 · V5 · Tractions de la main','Six réponses à la même traction',
-    'Les deux mains reçoivent chacune quatre tractions de validation. Un ressort applique la force mesurée. L’intention agit sur le choix du pas ou de la posture, sans imposer de pose.');
-  const valid=study.hands.validation;
-  metrics([['Objectif et arrêt',valid.filter(r=>r.passed).length+' / '+valid.length],
-    ['Tractions distinctes',valid.length/6],['Tolérance de force','10⁻⁹ N']]);
+    'Sur le corps de référence, chaque main reçoit quatre tractions de validation. Un ressort applique la force mesurée. Pour comparer les morphologies à 8 ou 12 N, choisissez la série Atelier.');
+  const valid=study.hands.validation,other=Object.values(study.transfer).flat();
+  metrics([['Validation sur la référence',valid.filter(r=>r.passed).length+' / '+valid.length],
+    ['Objectif sur les variantes',other.filter(r=>r.passed).length+' / '+other.length],
+    ['Arrêt sur les variantes',other.filter(r=>r.stop).length+' / '+other.length]]);
   const s=section('Comparer les réponses');
   const tools=add(s,'div',null,'tools');
-  const split=menu(tools,'split','Série',[['validation','Validation'],['development','Développement']]);
+  const split=menu(tools,'split','Série',[['validation','Validation'],['development','Atelier · sept corps']]);
   const hand=menu(tools,'hand','Main',[[13,'Droite'],[16,'Gauche']]);
   const load=menu(tools,'pull','Traction',[]);
+  const model=menu(tools,'variant','Détail du corps',study.bodies.map(b=>[b.id,b.label]));
   const group=add(s,'div');
   const show=()=>{
     group.replaceChildren();
-    const rows=study.hands[split.value].filter(r=>r.settings.body===+hand.value&&r.settings.newtons===+load.value);
+    const variants=split.value==='development';
+    const series={reference:study.hands[split.value],...(variants?study.transfer:{})};
+    const selection=Object.entries(series).map(([id,trials])=>[id,trials.filter(r=>
+      r.settings.body===+hand.value&&r.settings.newtons===+load.value)]);
+    const rows=selection.find(([id])=>id===model.value)[1];
     const duration=rows[0].settings.ticks/800;
     note(group,'2 s sans effort, puis '+f(duration,2)+' s de traction dont 0,4 s de montée en force et 4 s d’observation après le lâcher.');
-    table(group,'Intentions V5',['Intention','Pas','Excursion (cm)','Avance (cm)','Gain de portée (cm)','Descente (cm)','Arrêt','Objectif'],
-      rows.map(r=>[study.intentions[r.settings.intent],r.steps,f(r.radiusM*100,1),f(r.progressM*100,1),f(r.reachM*100,1),
-        f(r.dropM*100,1),tag(r.stop),tag(r.passed,'Atteint','Manqué')]));
+    if(variants){
+      note(group,'Comparaison exploratoire. Les 24 tractions de développement sur la référence sont réutilisées face aux 144 tractions supplémentaires. Un objectif manqué est signalé même si le mannequin reste debout.');
+      const result=(r,value)=>tag(r.passed,value,value+' · manqué');
+      table(group,'Même main et même force sur les sept corps',
+        ['Corps','Résister · excursion','Suivre · pas et avance','Atteindre · gain','S’accroupir · descente','Reprendre appui · arrêt','Auto · pas'],
+        selection.map(([id,trials])=>{
+          const {resist,follow,reach,crouch,recover,auto}=Object.fromEntries(trials.map(r=>[r.settings.intent,r]));
+          return [label(id),result(resist,f(resist.radiusM*100)+' cm'),
+            result(follow,follow.steps+' pas · '+f(follow.progressM*100)+' cm'),
+            result(reach,f(reach.reachM*100)+' cm'),result(crouch,f(crouch.dropM*100)+' cm'),
+            tag(recover.stop),result(auto,auto.steps)];
+        }));
+      note(group,'Le CSV contient les 42 essais pour cette main et cette force. Choisissez un corps pour en consulter les six réponses ci-dessous.');
+      add(group,'h3',label(model.value));
+    }
+    table(group,'Intentions V5',['Intention','Objectif','Arrêt','Pas','Excursion (cm)','Avance (cm)','Gain de portée (cm)','Descente (cm)'],
+      rows.map(r=>[study.intentions[r.settings.intent],tag(r.passed,'Atteint','Manqué'),tag(r.stop),
+        r.steps,f(r.radiusM*100,1),f(r.progressM*100,1),f(r.reachM*100,1),f(r.dropM*100,1)]));
     const actions=rows.find(r=>r.settings.intent==='auto').actions;
     add(group,'h3','Temps par réponse en choix automatique');
     note(group,Object.entries(actions).map(([id,ticks])=>study.intentions[id]+' '+f(ticks/800,3)+' s').join(' · '));
-    output('v5',rows.map(r=>({series:split.value,...r.settings,stop:r.stop,passed:r.passed,steps:r.steps,
-      radiusM:r.radiusM,progressM:r.progressM,reachM:r.reachM,dropM:r.dropM,maxErrorN:r.maxError,
-      actions:JSON.stringify(r.actions),trace:r.trace})));
+    output('v5',selection.flatMap(([id,trials])=>trials.map(r=>({
+      series:id==='reference'?split.value:'transfer',morphology:id,...r.settings,
+      stop:r.stop,passed:r.passed,steps:r.steps,fall:r.fall,other:r.other,radiusM:r.radiusM,
+      progressM:r.progressM,reachM:r.reachM,dropM:r.dropM,maxErrorN:r.maxError,
+      actions:JSON.stringify(r.actions),trace:r.trace}))));
   };
   split.onchange=()=>{
+    model.disabled=split.value==='validation';
+    if(model.disabled)model.value='reference';
     load.replaceChildren();
     for(const {settings:r} of study.hands[split.value].filter(r=>r.settings.body===13&&r.settings.intent==='auto'))
       load.add(new Option(r.newtons+' N · '+r.degrees+'°',r.newtons));
     show();
   };
-  hand.onchange=load.onchange=show;
+  hand.onchange=load.onchange=model.onchange=show;
   split.onchange();
   const t=section('Lire les objectifs');
-  note(t,'Résister exige zéro pas et une excursion horizontale du centre de masse de 5 cm au plus. Suivre exige une marche continue. Atteindre demande au moins 10 cm de portée de plus par rapport à l’épaule. S’accroupir demande une descente du centre de masse d’au moins 4 cm.');
+  note(t,'Résister exige zéro pas et une excursion horizontale du centre de masse de 5 cm au plus. Suivre exige une marche continue, dont au moins 20 cm d’avance du centre de masse. Atteindre demande au moins 10 cm de portée de plus par rapport à l’épaule. S’accroupir demande une descente du centre de masse d’au moins 4 cm.');
   note(t,'Les six réponses exigent un arrêt stable. Pour reprendre appui et le choix automatique, seul cet arrêt est jugé. Le choix automatique suit des règles de force, de durée et d’équilibre.');
 }
 
@@ -233,17 +258,34 @@ function readRun(report,index){
   for(const e of inputs)if(!valid(e.submissionMS)||!valid(e.dispatchMS)||e.dispatchMS>e.submissionMS)
     throw Error('Mesure de saisie invalide.');
   const total=key=>frames.reduce((n,r)=>n+r[key],0);
-  const wallS=total('intervalMS')/1000,simS=total('simS');
-  if(!wallS||!Number.isFinite(wallS+simS))throw Error('Durée invalide.');
+  const wallS=total('intervalMS')/1000,simS=total('simS'),steps=total('steps');
+  if(!wallS||!Number.isFinite(wallS+simS)||!Number.isSafeInteger(steps))throw Error('Durée invalide.');
   const text=(x,initial)=>typeof x==='string'&&x.trim()?x.trim().slice(0,120):initial;
-  const name=text(report.device,'Appareil '+index);
+  const name=text(report.device,'Appareil '+index),view=report.viewport;
+  const viewport=view&&[view.width,view.height,view.dpr].every(valid)?
+    view.width+' × '+view.height+' · densité '+f(view.dpr,2):null;
+  const {benchmark}=report;
+  const walk=benchmark?.type==='walk',rise=benchmark?.type==='rise';
+  const durationOK=walk?steps===8800&&Math.abs(simS-11)<1e-8:
+    rise?steps===10200&&Math.abs(simS-14.25)<1e-8:false;
+  const changed=frames.some(f=>f.speed!==1)||benchmark?.issues?.length||
+    JSON.stringify(benchmark?.start)!==JSON.stringify(benchmark?.end);
   const stats=(key,values=frames)=>distribution(values.map(r=>r[key]));
   const issue=report.failed?'Erreur':report.interrupted?'Interrompu':
     !report.complete?'En cours':report.omittedFrames||report.omittedInputs?'Extrait':
-    frames.some(f=>f.speed!==1)||report.benchmark?.issues?.length?'Modifié':
+    changed?'Modifié':benchmark&&!durationOK?'Durée à vérifier':
     report.getup?report.getup.observedHold?'Maintien':'Non confirmé':
-    report.measurement?.stop?'Arrêt stable':'À vérifier';
-  return {name,scenario:text(report.scenario,'Prise libre'),issue,wallS,simS,
+    report.measurement?.stop&&(!walk||report.measurement.walk)?'Arrêt stable':'À vérifier';
+  // Ne rapprocher que des parcours identifiés sur le même appareil, dans
+  // les mêmes conditions. Ne jamais agréger les pauses ou les extraits.
+  const conditions=durationOK&&!changed&&benchmark?.end&&viewport&&text(report.device,'')&&
+    (issue==='Maintien'||issue==='Arrêt stable')?JSON.stringify([name,report.browser,
+      report.version,report.controller,report.adaptiveRecovery,benchmark.type,benchmark.start,
+      report.embedded,inputs.map(e=>[e.type,e.pointer])]):null;
+  return {name,scenario:text(report.scenario,'Prise libre'),issue,wallS,simS,conditions,
+    viewport,hz:steps/wallS,controller:text(report.controller,''),
+    readyMS:valid(report.readyMS)?report.readyMS:null,
+    prepareMS:valid(benchmark?.prepareMS)?benchmark.prepareMS:null,
     fps:frames.length/wallS,realTime:simS/wallS,offline:report.offline===true,embedded:report.embedded===true,
     renderer:text(report.renderer,'Inconnu'),frames,stats:{
       'Entre images':stats('intervalMS'),'Boucle entière':stats('loopMS'),
@@ -286,7 +328,10 @@ function mobile(){
   note(panel,'Comparez les mêmes parcours et les mêmes vitesses. Le temps réel vaut 1× si une seconde simulée dure une seconde. Entrée → image s’arrête à la soumission du rendu. Le délai d’affichage de la dalle reste inconnu.');
   const examples=section('Mesures en émulation tactile');
   note(examples,'Aucun téléphone physique testé. Trois marches par version dans Chromium sous Linux avec rendu logiciel, à 390 × 844 et densité 3. Chaque marche termine les 8 800 intégrations avec le même pic de glissement et un arrêt stable.');
-  const median=(runs,key)=>distribution(runs.map(key)).p50;
+  const median=(runs,key)=>{
+    const values=runs.map(key).sort((a,b)=>a-b),mid=Math.floor(values.length/2);
+    return values.length%2?values[mid]:(values[mid-1]+values[mid])/2;
+  };
   const groups=['old','after'].map(key=>study.mobile.pairs.filter(r=>r.id.startsWith(key)));
   table(examples,'Médianes des trois passages',['Version','Images/s','Temps réel','Intervalle p95','Boucle p95','Entrée p95'],
     groups.map((runs,i)=>[i?'P2':'a646e68',f(median(runs,r=>r.fps)),f(median(runs,r=>r.realTime))+' ×',
@@ -300,6 +345,7 @@ function mobile(){
     load.disabled=!!deviceRuns.length;
     const rows=deviceRuns.flatMap(r=>Object.entries(r.stats).map(([measure,s])=>({
       device:r.name,scenario:r.scenario,status:r.issue,renderer:r.renderer,embedded:r.embedded,offline:r.offline,
+      viewport:r.viewport,controller:r.controller,physicsHz:r.hz,readyMS:r.readyMS,prepareMS:r.prepareMS,
       simS:r.simS,wallS:r.wallS,fps:r.fps,realTime:r.realTime,measure,n:s.n,p50MS:s.p50,p95MS:s.p95,p99MS:s.p99,maxMS:s.max
     })));
     output('mobile',rows);
@@ -307,6 +353,22 @@ function mobile(){
     table(comparison,'Appareils',['Appareil','Scénario','Images/s','Temps réel','Boucle p95','Entrée p95','État'],
       deviceRuns.map(r=>[r.name,r.scenario,f(r.fps,1),f(r.realTime)+' ×',f(r.stats['Boucle entière'].p95,1)+' ms',
         r.stats['Entrée → image'].n?f(r.stats['Entrée → image'].p95,1)+' ms':'—',r.issue]));
+    const sets=new Map();
+    for(const [i,r] of deviceRuns.entries()){
+      if(!r.conditions)continue;
+      if(!sets.has(r.conditions))sets.set(r.conditions,[]);
+      sets.get(r.conditions).push({...r,index:i+1});
+    }
+    const repeated=[...sets.values()].filter(runs=>runs.length>=3);
+    if(repeated.length){
+      add(comparison,'h3','Médianes des passages comparables');
+      table(comparison,'Médianes',['Relevés','Appareil','Scénario','Images/s','Temps réel','Boucle p95','Entrée p95'],
+        repeated.map(runs=>[runs.map(r=>r.index).join(', '),runs[0].name,runs[0].scenario,
+          f(median(runs,r=>r.fps),1),f(median(runs,r=>r.realTime))+' ×',
+          f(median(runs,r=>r.stats['Boucle entière'].p95),1)+' ms',
+          runs[0].stats['Entrée → image'].n?f(median(runs,r=>r.stats['Entrée → image'].p95),1)+' ms':'—']));
+      note(comparison,'Au moins trois passages complets et réussis avec la même étiquette, la même configuration et la même suite de saisies. Importez chaque passage une seule fois. Le CSV conserve aussi les passages exclus.');
+    }
     const s=section('Détail du relevé',detail);
     const choice=menu(add(s,'div',null,'tools'),'run','Relevé',
       deviceRuns.map((r,i)=>[i,(i+1)+' · '+r.name+' · '+r.scenario]));
@@ -316,6 +378,9 @@ function mobile(){
       focus.replaceChildren();
       note(focus,[r.renderer,r.embedded?'HTML autonome':'Site',r.offline?'Hors ligne':'En ligne',
         f(r.simS)+' s simulées en '+f(r.wallS)+' s'].join(' · '));
+      note(focus,[r.viewport,r.controller,f(r.hz,1)+' Hz',
+        r.readyMS!==null?'Ouverture '+f(r.readyMS,1)+' ms':'',
+        r.prepareMS!==null?'Préparation '+f(r.prepareMS,1)+' ms':''].filter(Boolean).join(' · '));
       trace(focus,r);
       table(focus,'Temps en millisecondes',['Mesure (ms)','Nombre','p50','p95','p99','Maximum'],
         Object.entries(r.stats).map(([name,s])=>[name,s.n,...[s.p50,s.p95,s.p99,s.max].map(n=>f(n,1))]));

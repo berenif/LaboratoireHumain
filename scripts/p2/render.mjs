@@ -6,8 +6,8 @@ import {intentions} from '../../web/dist/hand-intent.js';
 import {distribution} from '../../web/dist/mobile-performance.js';
 
 const source=file=>readFileSync(new URL(file,import.meta.url),'utf8');
-const {data,summary,base,validation,reduction,worseSlip,gain,hands,mobile}=verifiedStudy();
-const results={bodies,intentions,summary,base,validation,reduction,worseSlip,gain,hands,mobile,
+const {data,summary,base,validation,reduction,worseSlip,gain,hands,mobile,transfer}=verifiedStudy();
+const results={bodies,intentions,summary,base,validation,reduction,worseSlip,gain,hands,mobile,transfer,
   comparisons:{reference:data.reference,...data.bodies},
   development:data.model.scores,pairs:data.validation};
 const json=JSON.stringify(results).replaceAll('<','\\u003c');

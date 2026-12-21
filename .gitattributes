@@ -87,3 +87,4 @@ docs/evidence/p2/training.json linguist-generated=true
 docs/evidence/p2/validation.json linguist-generated=true
 docs/evidence/p2/hands-*.json linguist-generated=true
 docs/evidence/p2/mobile/*.json text eol=lf linguist-generated=true
+docs/evidence/p2/transfer.json linguist-generated=true

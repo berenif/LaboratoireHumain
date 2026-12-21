@@ -4,7 +4,7 @@
 
 **La morphologie change le résultat à effort égal.** La même poussée à 45 N fait tomber quatre des six variantes et laisse le témoin debout. Sur le corps de référence, une petite correction apprise réduit le coût des bras de 3,01 % sur les marches de validation. À force égale sur la main, résister donne zéro pas et suivre en donne huit à dix.
 
-Ces résultats concernent 264 simulations indépendantes. Les sept corps sont des variations d’un modèle mécanique. Les valeurs ne permettent aucune conclusion clinique ni recommandation pour une personne.
+Le protocole initial couvre 264 simulations. Un [complément exploratoire](#tractions-sur-les-autres-corps) ajoute 144 tractions à réglage inchangé. Les sept corps sont des variations d’un modèle mécanique. Les valeurs ne permettent aucune conclusion clinique ni recommandation pour une personne.
 
 ## Méthode
 
@@ -70,3 +70,26 @@ Les 24 essais de [développement](hands-development.json) couvrent 8 et 12 N ver
 | Choix automatique | Arrêt seul, publier les choix | Résister puis atteindre puis suivre, 7 à 9 pas |
 
 **48 objectifs atteints sur 48.** Dans les huit paires résister et suivre, les réponses diffèrent sous la même traction et finissent toutes deux en équilibre. Ces résultats ne démontrent ni la nécessité d’un pas ni une intention humaine. Le sélecteur automatique applique des règles causales avec 100 ms de confirmation, sauf danger. Les tractions fortes, verticales, sur relief et les gestes libres ne sont pas couverts par cette validation. Les six corps modifiés restent exploratoires pour V5.
+
+## Tractions sur les autres corps
+
+**Les six variantes s’arrêtent dans les 144 essais, mais atteignent 138 objectifs.** Le [protocole complémentaire](../../experiments/p2-transfert.md) reprend les deux forces de l’atelier sur les deux mains, avec les six réponses. Les [résultats supplémentaires](transfer.json) conservent les mêmes contraintes mécaniques et les mêmes critères. Les 24 tractions de développement sur la référence sont réutilisées pour comparaison. La validation de V5 reste limitée aux 48 tractions réservées sur le corps de référence.
+
+Les quatre colonnes de distances sont des moyennes sur quatre gestes par intention, échecs compris. L’excursion et l’avance portent sur le centre de masse. La portée est relative à l’épaule. La descente est mesurée par rapport à la hauteur juste avant la prise.
+
+| Corps | Objectifs sur 24 | Résister · excursion (cm) | Suivre · avance (m) | Atteindre · gain (cm) | S’accroupir · descente (cm) |
+|---|---:|---:|---:|---:|---:|
+| Référence · développement | 24 | 1,579 | 0,674 | 20,371 | 6,746 |
+| Petite taille | 20 | 1,482 | 0,723 | 20,314 | 3,654 |
+| Grande taille | 22 | 1,606 | 0,193 | 20,431 | 7,376 |
+| Masse −10 % | 24 | 1,717 | 0,672 | 20,366 | 6,754 |
+| Masse +10 % | 24 | 1,467 | 0,674 | 20,376 | 6,737 |
+| Bras +12 % | 24 | 1,608 | 0,664 | 20,583 | 6,877 |
+| Jambes +5 % | 24 | 1,570 | 0,680 | 20,372 | 5,786 |
+
+- **Petite taille.** Les quatre flexions font descendre le centre de masse d’environ 3,65 cm. Elles manquent le seuil de 4 cm. V5 emploie la même cible verticale absolue pour tous les corps.
+- **Grande taille.** Sous 8 N, le mannequin fait neuf pas de chaque côté testé, mais avance de 11,44 cm à droite et de 11,55 cm à gauche. Le minimum est de 20 cm. À 12 N, l’avance dépasse 27 cm sur les deux mains.
+
+Les poses et vitesses à la prise retrouvent celles du témoin de marche de même morphologie orienté à 0°. Aucun essai ne présente de chute, d’appui hors pied ou d’indisponibilité du solveur. Sur une composante de la force reçue, l’écart maximal est inférieur à 1,6 × 10⁻¹⁴ N. Les échecs restent visibles dans le [rapport autonome](../../reproduction.md#refaire-les-expériences-p2) sous **Intentions V5 → Atelier · sept corps**. La commande et les seuils sont restés figés.
+
+Les deux exécutions du complément sous Linux x64, avec Node 24.22.3 puis 22.13.0, donnent un fichier `transfer.json` identique octet par octet. La relecture dans Chromium retrouve aussi les deux types d’objectif manqué à 8 N sur la main gauche et les quatre chutes sous la poussée à 66,3125°.

@@ -40,6 +40,8 @@ La [liste des tâches](../TODO.md) propose un ordre et des critères de fin.
 
 ### Adaptabilité P2 du 21 décembre 2026
 
+Sur les [144 tractions complémentaires](evidence/p2/README.md#tractions-sur-les-autres-corps), toutes les variantes s’arrêtent. Le petit modèle manque les quatre objectifs de flexion et le grand avance trop peu sous 8 N dans deux essais. Ces résultats sont exploratoires.
+
 Le [protocole P2](experiments/p2-protocole.md) et les [264 résultats reproduits](evidence/p2/README.md) couvrent trois expériences. Les sept corps réussissent 76 marches avec arrêt sur 84. La correction V4 baisse de 3,01 % le coût des bras dans la réserve de 24 paires. Huit pics de glissement augmentent. Sous une même traction, résister donne zéro pas et suivre en donne huit à dix. Les 48 essais de validation V5 atteignent leur objectif et l’arrêt.
 
 Les [options de l’atelier](mujoco/atelier.md#adaptabilité-p2) restent séparées de la commande de démarrage. La [mesure mobile](evidence/p2/mobile.md) fonctionne dans les parcours tactiles émulés. Aucun téléphone physique n’a été mesuré.

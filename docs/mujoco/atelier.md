@@ -46,7 +46,7 @@ Ouvrir **Simulation → Adaptabilité**. Le panneau met la prise en pause. Le bo
 
 Les essais P2 utilisent le rattrapage V2, sans guidage CMU. Les variantes physiques désactivent aussi le relevage automatique. **R** conserve les réglages de l’expérience. **Quitter P2 et réinitialiser** restaure le corps de référence et les options de commande précédentes. Les scénarios historiques, le relief et la comparaison de coordination redeviennent disponibles.
 
-Le [bilan des expériences](../evidence/p2/README.md) détaille les objectifs. Un lâcher anticipé conserve la prise et signale l’interruption. La comparaison à force égale exige le même corps, la même main, la même intensité et la durée entière.
+Le [bilan des expériences](../evidence/p2/README.md) détaille les objectifs. Un lâcher anticipé conserve la prise et signale l’interruption. Pour isoler l’intention, garder le même corps, la même main, la même intensité et la durée entière. Pour isoler la morphologie, conserver aussi l’intention et changer uniquement le corps. Dans le [rapport autonome](../reproduction.md#refaire-les-expériences-p2), **Intentions V5 → Atelier · sept corps** montre les 42 essais pour la main et la force choisies.
 
 ## Changer de terrain
 

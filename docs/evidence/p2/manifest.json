@@ -42,6 +42,8 @@
     "docs/evidence/p2/model.json": "05d9b120977bf3893d35c08c7f635b0cb7e118b48c91378047f13aec618732e6",
     "docs/evidence/p2/validation.json": "a1ebd2cbc18ebc600e97402545dbcd04d459777767fb14fc5cb209de17fac049",
     "docs/evidence/p2/hands-development.json": "b1f0e1a1830be325f92d20c644a81fc51bf58c76dc9037b66ef8cacb063b1297",
-    "docs/evidence/p2/hands-validation.json": "463ebf097bee6c74034275f2e8854632bc3a96ae2d206deb63dab86a1a0b62e5"
+    "docs/evidence/p2/hands-validation.json": "463ebf097bee6c74034275f2e8854632bc3a96ae2d206deb63dab86a1a0b62e5",
+    "scripts/p2/transfer.mjs": "9ef386e54360182368b920ff8c0dd5165ca669784f2918418f31b7c1e0f4dcc0",
+    "docs/evidence/p2/transfer.json": "b9f652ff951ec42d4830bdadad6cb2a8dc4292ad1dd36d5b9e75da538abc5caf"
   }
 }

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fit,qualify,requireReference} from '../scripts/p2/learn.mjs';
-import {readStudy,verifiedStudy,verify} from '../scripts/p2/verify.mjs';
-import {plan,walks,pulls} from '../scripts/p2/trial.mjs';
+import {readFileSync} from 'node:fs';
+import {readStudy,verifiedStudy,verify,checkTransfer} from '../scripts/p2/verify.mjs';
+import {directory,plan,walks,pulls} from '../scripts/p2/trial.mjs';
 
 test('La campagne conserve les échecs et sépare développement et validation',()=>{
   const {summary,hands,base,validation,gain,worseSlip,reduction}=verifiedStudy();
@@ -24,6 +25,25 @@ test('La campagne conserve les échecs et sépare développement et validation',
   }
   const known=new Set(pulls('development').map(s=>JSON.stringify(s)));
   assert(!pulls('validation').some(s=>known.has(JSON.stringify(s))));
+});
+
+test('Le complément croise seulement les deux forces de l’atelier et les six variantes',()=>{
+  const data=readStudy();
+  const series=JSON.parse(readFileSync(directory+'/transfer.json'));
+  const groups=checkTransfer(data,series);
+  assert.equal(Object.values(groups).flat().length,144);
+  assert(Object.values(groups).flat().every(r=>r.stop&&!r.fall&&!r.other));
+  assert.deepEqual(Object.values(groups).map(rows=>rows.filter(r=>r.passed).length),
+    [20,22,24,24,24,24]);
+  for(const rows of Object.values(groups)){
+    assert.deepEqual(rows.map(r=>r.settings),pulls('development'));
+    assert.equal(rows.length,24);
+  }
+  // Le même geste sur un autre corps ne constitue pas un témoin valide.
+  const mixed={...series,short:series.tall};
+  assert.throws(()=>checkTransfer(data,mixed));
+  series.light.pop();
+  assert.throws(()=>checkTransfer(data,series));
 });
 
 test('Les réserves ne participent pas à la sélection et toute régression bloquante donne zéro',()=>{

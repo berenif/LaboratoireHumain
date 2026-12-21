@@ -28,6 +28,7 @@
     "test:p2": "npm run build && node --test --experimental-test-isolation=none tests/p2-controller.test.mjs tests/p2-mobile.test.mjs tests/p2-evidence.test.mjs",
     "verify:p2": "npm run build && node scripts/p2/verify.mjs",
     "study:p2": "npm run build && node scripts/p2/study.mjs",
+    "transfer:p2": "npm run build && node scripts/p2/transfer.mjs",
     "reports:p2": "npm run build && node scripts/p2/render.mjs",
     "test:p2-ui": "npm run reports:p2 && node scripts/p2/test-report.mjs && node scripts/p2/test-ui.mjs",
     "bench:p2": "npm run build && node scripts/p2/bench.mjs",

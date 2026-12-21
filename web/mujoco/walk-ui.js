@@ -287,6 +287,19 @@ function showGestures(m,gesture){
  }
 }
 
+function missedHandGoal(m){
+ if(!m.stop||m.hand?.passed!==false)return null;
+ switch(m.hand.intent){
+  case 'crouch':return 'Arrêt stable. Le centre de masse est descendu de moins de 4 cm.';
+  case 'reach':return 'Arrêt stable. La main a gagné moins de 10 cm par rapport à l’épaule.';
+  case 'resist':return m.steps?'Arrêt stable. Le mannequin a dû faire un pas.':
+   'Arrêt stable. Le centre de masse s’est écarté de plus de 5 cm.';
+  case 'follow':return m.progress<.20?'Arrêt stable. Le centre de masse a avancé de moins de 20 cm.':
+   'Arrêt stable. La marche sous traction a perdu sa continuité.';
+ }
+ return null;
+}
+
 export function showReport(m,firstTime,gesture=null){
  if(!m)return;
  put('verdict-title',headline(m));
@@ -302,7 +315,8 @@ export function showReport(m,firstTime,gesture=null){
   m.excursion>.35?'Déplacement du centre de masse au-delà de 35 cm.':
   m.lastLift>1.5?'Dernier pas engagé après 1,5 s.':
   m.walk?'Marche continue et arrêt dans les limites.':'Une seconde de calme confirmée sur deux pieds.';
- put('verdict-note',m.hand?.interrupted?'Lâcher anticipé. Cet essai ne fait pas partie de la comparaison.':reason);
+ put('verdict-note',m.hand?.interrupted?'Lâcher anticipé. Cet essai ne fait pas partie de la comparaison.':
+  !m.solver.unavailable&&missedHandGoal(m)||reason);
  $('verdict').dataset.state=$('balance-result').dataset.state;
  const body=$('measures');
  body.replaceChildren();
@@ -326,9 +340,9 @@ export function showReport(m,firstTime,gesture=null){
   const {intent,body,newtons,radiusM,reachM,dropM}=m.hand;
   row('Intention',intentions[intent]);
   row('Traction',newtons+' N · main '+(body===13?'droite':'gauche'));
-  row('Excursion pendant la traction',dec(100*radiusM,1)+' cm');
-  row('Gain de portée de la main',dec(100*reachM,1)+' cm');
-  row('Descente du centre de masse',dec(100*dropM,1)+' cm');
+  row('Excursion pendant la traction',dec(100*radiusM,2)+' cm');
+  row('Gain de portée de la main',dec(100*reachM,2)+' cm');
+  row('Descente du centre de masse',dec(100*dropM,2)+' cm');
  }
  if(m.release!=null)row('Durée de l’effort',dec(m.release-m.start-m.waitingTime,2)+' s');
  if(m.waitingTime>0)row('Pause entre poussées',dec(m.waitingTime,2)+' s');

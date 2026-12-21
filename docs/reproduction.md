@@ -31,7 +31,7 @@ Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 
 | [`npm run test:p1` et `npm run verify:p1`](evidence/p1/reproduction.md) | Conversion sur deux BVH, observateurs, critères et relecture des 4 011 lignes des neuf journaux P1 | Oui |
 | [`npm run test:p1-report`](../scripts/p1/test-report.mjs) | Rapport hors ligne, navigation clavier et dix téléchargements CSV | Oui |
 | [`npm run replay:p1 -- boundary/0`](evidence/p1/reproduction.md#rejouer-une-entrée) | Recalcul d’essais désignés par identifiant et comparaison des lignes aux journaux | Un témoin dans `test:p1` |
-| [`npm run test:p2` et `npm run verify:p2`](#refaire-les-expériences-p2) | Corps, correction V4, intentions V5, comparaison de trajectoires, lecture des 264 simulations et des relevés mobiles | Oui |
+| [`npm run test:p2` et `npm run verify:p2`](#refaire-les-expériences-p2) | Corps, correction V4, intentions V5, comparaison de trajectoires, lecture des 264 simulations, des 144 tractions complémentaires et des relevés mobiles | Oui |
 | [`npm run test:p2-ui`](../scripts/p2/test-ui.mjs) | Rapport autonome, atelier tactile, commandes et téléchargements | Oui |
 | [`npm run bench:p2`](../scripts/p2/bench.mjs) | Marche, arrêt et GetUp avec relevé des images et des entrées | Chromium à densité 1 |
 | `npm run verify:observer` et `npm run verify:movement` | Construction et relecture des [journaux V1 et V2](evidence/mouvement/README.md), sans nouvelle simulation | Non |
@@ -55,14 +55,24 @@ npm run study:p2 -- outputs/p2-repeat
 npm run verify:p2 -- outputs/p2-repeat
 ```
 
+Le [complément exploratoire](experiments/p2-transfert.md) garde la commande figée et combine les six autres morphologies avec les deux mains, les six réponses et les deux forces de l’atelier. Les 144 essais s’exécutent en série. Les fichiers de la campagne initiale restent indépendants.
+
+```sh
+npm run transfer:p2 -- outputs/p2-transfer
+npm run verify:p2 -- --transfer outputs/p2-transfer
+```
+
 Les contrôles suivants nécessitent Playwright. Exécuter chaque mesure seule et garder les réglages de la machine constants. Le banc construit le fichier HTML autonome, actionne les boutons de l’atelier, contrôle le résultat physique et écrit les JSON et les captures dans le dossier indiqué. L’option `--online` sert le paquet construit depuis un serveur local. `--only walk` et `--only rise` isolent un scénario.
 
 ```sh
 npx playwright install --with-deps chromium webkit
 npm run test:p2-ui
+node scripts/p2/test-ui.mjs --offline --all-bodies --out outputs/p2-corps
 npm run bench:p2 -- --browser chromium --dpr 3 --out outputs/p2-chromium
 npm run bench:p2 -- --browser webkit --dpr 3 --out outputs/p2-webkit
 ```
+
+L’option `--all-bodies` rejoue sur les sept corps à 320 × 568 pixels la poussée qui provoque quatre chutes. La suite ordinaire rejoue ce cas sur la petite taille. Les deux vérifient les verdicts, la durée, le coût des bras et le pic de glissement.
 
 Pour la [comparaison avec a646e68](evidence/p2/mobile.md#comparaison-de-la-marche-dans-chromium), construire séparément cette révision avec `npm ci` et `npm run build` dans un second dossier. Copier son `web/dist` dans `outputs/p2-before` de la version courante. Lancer la même [sonde](../scripts/p2/compare-mobile.mjs) depuis la version courante après `npm run build`. Utiliser des noms neufs à chaque passage. Inverser l’ordre pour la deuxième paire.
 

@@ -42,6 +42,7 @@ try{
   await csv(8);
   await page.click('[href="#v5"]');
   await page.waitForSelector('#hand');
+  assert(await page.isDisabled('#variant'));
   await check('v5');
   await page.selectOption('#hand','16');
   await page.selectOption('#pull','13');
@@ -49,7 +50,18 @@ try{
   await page.setViewportSize({width:360,height:780});
   await check('petit');
   await page.selectOption('#split','development');
-  assert.match(await csv(6),/8,0,2400,16/);
+  await page.selectOption('#variant','short');
+  await check('transfert');
+  assert.match(await page.textContent('#results'),/3,65 cm · manqué/);
+  assert.match(await page.textContent('#results'),/9 pas · 11,55 cm · manqué/);
+  const comparison=await csv(42);
+  assert.match(comparison,/8,0,2400,16/);
+  assert.match(comparison,/"transfer","legs"/);
+  await page.selectOption('#pull','12');
+  assert.equal(await page.locator('table[aria-label^="Même main"] .warn').count(),1);
+  await page.selectOption('#split','validation');
+  assert.equal(await page.inputValue('#variant'),'reference');
+  await csv(6);
   await page.click('[href="#mobile"]');
   await page.waitForSelector('#files');
   assert(await page.isDisabled('#save'));
@@ -67,6 +79,25 @@ try{
   await page.waitForSelector('#run');
   assert.equal(await page.locator('#run option').count(),2);
   await csv(12);
+  await page.click('#clear');
+  // Intervalles modifiés uniquement dans ce test. Les deux relevés incomplets
+  // et celui d'une autre commande restent visibles, hors de la médiane.
+  const sample=JSON.parse(readFileSync('docs/evidence/p2/mobile/chromium-walk.json'));
+  const batch=[1,1.6,1.2,2,2.1,2.2].map((scale,i)=>{
+    const r=structuredClone(sample);
+    for(const frame of r.frames)frame.intervalMS*=scale;
+    if(i===3)r.omittedInputs++;
+    if(i===4)r.controller='Balance';
+    if(i===5)r.benchmark.issues.push('pause');
+    return {name:'passage-'+i+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(r))};
+  });
+  await page.setInputFiles('#files',batch);
+  const medians=page.locator('table[aria-label="Médianes"] tbody');
+  await medians.waitFor();
+  assert.equal(await medians.locator('tr').count(),1);
+  assert.equal(await medians.locator('th').textContent(),'1, 2, 3');
+  assert.equal(await medians.locator('td').nth(2).textContent(),'8,7');
+  assert.match(await csv(36),/physicsHz,readyMS,prepareMS/);
   await page.click('#clear');
   // Une petite fixture synthétique vérifie le recalcul, jamais le débit d'une machine.
   const log=new PerformanceLog(0);
@@ -90,6 +121,9 @@ try{
   assert(await page.isDisabled('#save'));
   await page.click('[href="#corps"]');
   await page.waitForSelector('#body');
+  await page.setViewportSize({width:320,height:640});
   await check('petit-corps');
+  assert(await page.locator('.rail').first().evaluate(rail=>
+    rail.getBoundingClientRect().right<=rail.closest('.scroller').getBoundingClientRect().right));
   console.log('Rapport P2 hors ligne · filtres, exports et import mobile vérifiés');
 }finally{await browser.close()}
