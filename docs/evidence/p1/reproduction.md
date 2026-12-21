@@ -30,6 +30,16 @@ npx playwright install --only-shell chromium
 npm run test:p1-report
 ```
 
+## Résultat de la répétition technique
+
+Les neuf séries et les deux suites d’équilibre ont été **exécutées à nouveau** sous Node 22.13.0 après leur calcul sous Node 24.22.3. Les deux calculs utilisent Linux x64, les mêmes entrées et les mêmes sources de simulation, de mesure et de test. Chaque série conserve sa révision de départ. Le [reçu comparatif](repetition.json) distingue les deux exécutions. Ses cinq listes `delta` sont vides.
+
+- Les 4 011 lignes JSONL et les neuf fichiers gzip concordent octet par octet. Les 2 160 marches et les 1 054 gestes du disque figurent dans ces effectifs.
+- Pour chaque contrôleur, les 133 intitulés et verdicts correspondent dans l’ordre. Le temps d’exécution et le texte de diagnostic des tests restent hors comparaison.
+- La relecture des deux jeux de journaux donne le même `results.json` et les dix mêmes CSV. Le [lecteur](../../../scripts/p1/verify.mjs) contrôle notamment l’unicité des [clés de ligne](tableaux.md) après conversion en texte. Les 44 empreintes des données et des produits figurent dans [hashes.json](hashes.json).
+
+Cette répétition vérifie le calcul sur deux versions de Node avec le même moteur WASM. Elle ne modifie ni les effectifs du protocole, ni les réserves, ni la couverture humaine. Les six comparaisons historiques indisponibles restent distinctes de ce contrôle.
+
 ## Rejouer une entrée
 
 Après `npm ci`, on peut recalculer une entrée précise et en vérifier chaque mesure sans relancer la série. Utiliser l’identifiant exact, en respectant les majuscules. Le rapport donne la commande associée au parcours, au couple ou à la séquence sélectionnée. L’onglet « Contrôles A/B » l’affiche pour une recherche exacte ou un résultat unique.

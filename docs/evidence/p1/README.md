@@ -18,6 +18,8 @@
 
 Ces résultats proviennent de **nouvelles exécutions**. Le [plan](plan.md) précède les mesures. Les [analyses complémentaires](supplements.md), décidées après des premières observations, gardent leurs propres témoins. Chacun des deux contrôleurs passe les 133 tests d’équilibre, les 2 160 marches et arrêts fixes et les 376 gestes assistés. Sur les 678 gestes directs, les 89 chutes et les six autres échecs d’arrêt sont communs aux deux contrôleurs. La [qualification](qualification.md) explique pourquoi ces contrôles physiques ne permettent pas de conclure à une fidélité générale du mouvement.
 
+La [répétition complète](reproduction.md#résultat-de-la-répétition-technique) sous Node 22.13.0 retrouve les 4 011 lignes des neuf journaux de Node 24.22.3, les verdicts des tests et les dix CSV, sans ajouter d’essai indépendant.
+
 ## Vérifier et explorer
 
 Depuis la racine du dépôt, avec Node 22.13.0 ou 24.22.3 et les dépendances installées par `npm ci`.
