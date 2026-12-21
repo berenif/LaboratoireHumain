@@ -1,6 +1,6 @@
 # Validation P1 du Laboratoire Humain
 
-[État du projet](../../status.md) · [Critères de qualification](qualification.md) · [Reproduction](reproduction.md) · [Résultats JSON](results.json) · [Empreintes SHA-256](hashes.json)
+[Rapport interactif](https://berenif.github.io/LaboratoireHumain/p1.html) · [État du projet](../../status.md) · [Critères de qualification](qualification.md) · [Reproduction](reproduction.md) · [Résultats JSON](results.json) · [Empreintes SHA-256](hashes.json)
 
 **Le guidage satisfait les huit critères de marche. La couverture de course reste insuffisante.** Les 30 commandes du protocole réduisent l’erreur angulaire de marche de 17,63° à 14,29°. Les contacts entre segments augmentent sur les 27 tractions. Le profil garde son statut expérimental. Cette campagne ne modifie ni les réglages ni le code du simulateur de `cbb0c30`.
 

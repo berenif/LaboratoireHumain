@@ -39,6 +39,10 @@ jobs:
         run: npm run test:coordination-ui
       - name: Contrôler le rapport P1 hors ligne et ses exports CSV
         run: npm run test:p1-report
+      - name: Inclure le rapport P1 vérifié dans le site
+        run: |
+          cp outputs/p1.html web/dist/p1.html
+          cmp outputs/p1.html web/dist/p1.html
       - name: Conserver le seul paquet Web vérifié
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

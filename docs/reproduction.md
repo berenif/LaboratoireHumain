@@ -18,7 +18,7 @@ npm run test:r29
 
 Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il rejoue les deux mains de R29 et R30 à 33 cm et leurs témoins de maintien. Il omet explicitement l’audit d’octobre exigeant des archives.
 
-Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 sous Ubuntu. Il exécute les commandes ci-dessus puis `node --test tests/studio-recorder.test.mjs tests/challenge.test.mjs`. Il installe ensuite Chromium et lance `npm run test:coordination-ui` et `npm run test:p1-report`. Les suites utilisent les modules construits dans `web/dist`. Une demande de fusion exécute les tests. Sur `main`, après réussite et hors demande de fusion, seul ce paquet est publié via GitHub Pages. Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
+Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 sous Ubuntu. Il exécute les commandes ci-dessus puis `node --test tests/studio-recorder.test.mjs tests/challenge.test.mjs`. Il installe ensuite Chromium et lance `npm run test:coordination-ui` et `npm run test:p1-report`. Les suites utilisent les modules construits dans `web/dist`. Le workflow y copie le [rapport P1](https://berenif.github.io/LaboratoireHumain/p1.html) et vérifie que la copie est identique à `outputs/p1.html`. Les demandes de fusion exécutent ces contrôles. Sur `main`, après réussite et hors demande de fusion, GitHub Pages publie le contenu de `web/dist`. Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
 
 | Vérification locale | Ce qu’elle couvre | Dans le workflow MuJoCo |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Laboratoire Humain
 
-[Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Essayer en local](#essayer-en-local) · [Documentation](docs/README.md) · [État du projet](docs/status.md) · [Tâches prioritaires](TODO.md)
+[Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Rapport interactif P1](https://berenif.github.io/LaboratoireHumain/p1.html) · [Essayer en local](#essayer-en-local) · [Documentation](docs/README.md) · [État du projet](docs/status.md) · [Tâches prioritaires](TODO.md)
 
 Poussez le mannequin, tirez une main ou changez le sol pour observer comment il retrouve ses appuis. **MuJoCo 3.17.0 WASM** simule dans le navigateur un corps articulé de 16 segments et 21 moteurs. En **Équilibre 360° · GetUp**, la commande et les mesures avancent à 800 Hz.
 
