@@ -121,6 +121,14 @@ export class PresenceAttention {
       pitch=e.pitch;
     }else if(visitor||hand){
       [yaw,pitch]=direction(frame,visitor?eye:xpos.subarray(3*hand,3*hand+3));
+      // Près de la verticale, un faible écart latéral de la main ferait
+      // pivoter toute la tête. Garder les pupilles visibles de trois quarts
+      // en partageant le regard vers le bas entre les yeux et la nuque.
+      if(hand&&pitch>.45){
+        const facing=clamp(direction(frame,eye)[0],-.55,.55);
+        yaw+=.56*ease((pitch-.45)/.48)*(facing-yaw);
+        pitch=Math.min(.68,pitch);
+      }
     }else if(f.scan){
       const arc=f.scan*ease((age-.37)/(f.until-f.since-.37));
       yaw+=arc;

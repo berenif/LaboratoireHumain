@@ -182,8 +182,13 @@ async function desktop(){
   const notice=await focus(page,'notice');
   assert.equal(notice.focus.body,16);
   const looking=await wait(page,notice.t+.48);
-  assert(looking.expression.turn>.36&&looking.expression.nod>.4);
+  // La main gauche est de l'autre côté du corps. Le regard descend bien
+  // vers elle sans que les pupilles disparaissent derrière le profil.
+  const {turn,nod,gaze,liftEyes}=looking.expression;
+  assert(turn>0&&turn<.3&&nod>.38&&nod<.61);
+  assert(gaze>0&&gaze<.85&&liftEyes<-.35);
   assert(!looking.grab);
+  await shot(page,'attention-main-gauche');
   await page.mouse.move(other.x,other.y);
   await page.mouse.down();
   await page.mouse.move(other.x-90,other.y);
