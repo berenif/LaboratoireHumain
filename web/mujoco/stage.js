@@ -343,6 +343,11 @@ function drawRig(rig,stage,frame,{raw,hover,selected}){
   }
   for(let i=1;i<=16;i++){
     const m=segments[i-1];
+    if(m.userData.raw&&m.userData.body!==frame.morphology?.id){
+      m.userData.raw.dispose();
+      m.userData.raw=null;
+    }
+    m.userData.body=frame.morphology?.id;
     m.geometry=raw?(m.userData.raw??=collision(frame,i)):m.userData.shell;
     m.material.uniforms.focus.value=selected===i?2:hover===i?1:0;
     if(pose)m.matrix.copy(pose.matrices[i]);

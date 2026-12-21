@@ -60,6 +60,7 @@ function meetEyes(head,e,eye){
 
 export function mannequin(frame,{expressive=true,eye,com=displayCom(frame)}={}){
   const matrices=[],maps=[],radii=[];
+  const {spine=1,legs=1,arms=1}=frame.morphology??{};
   const origin=id=>V().fromArray(frame.xpos,3*id);
   const floor=p=>heightAt(frame.terrain,p.x,p.y);
   const body=id=>bodyMatrix(new Matrix4(),frame,id);
@@ -109,7 +110,7 @@ export function mannequin(frame,{expressive=true,eye,com=displayCom(frame)}={}){
   }
   for(const thigh of [5,8]){
     const shin=thigh+1,foot=thigh+2;
-    const hip=origin(thigh),knee=V(0,0,.02).applyMatrix4(body(shin));
+    const hip=origin(thigh),knee=V(0,0,.02*legs).applyMatrix4(body(shin));
     const ankle=V(0,0,ankleHeight).applyMatrix4(body(foot));
     const top=hip.clone().add(shift);
     // Share the reach from hip to planted ankle between thigh and shin.
@@ -122,7 +123,7 @@ export function mannequin(frame,{expressive=true,eye,com=displayCom(frame)}={}){
   }
 
   for(const upper of [11,14]){
-    const shoulder=V(0,upper===11?-shoulderOffset:shoulderOffset,shoulderHeight).applyMatrix4(torso);
+    const shoulder=V(0,upper===11?-shoulderOffset:shoulderOffset,shoulderHeight).multiplyScalar(spine).applyMatrix4(torso);
     const root=origin(upper),bend=origin(upper+1),tip=origin(upper+2);
     const elbow=bend.clone().sub(root).multiplyScalar(armScale).add(shoulder);
     const hand=tip.clone().sub(root).multiplyScalar(armScale).add(shoulder);
@@ -133,6 +134,15 @@ export function mannequin(frame,{expressive=true,eye,com=displayCom(frame)}={}){
     link(upper,root,bend,shoulder,elbow,armScale,1.43);
     link(upper+1,bend,tip,elbow,hand,armScale,1.55);
     place(upper+2,body(upper+2).setPosition(hand).scale(V(1.38,1.38,1.38)),1.38);
+  }
+  // Les coques sont dessinées aux cotes d'origine. Leurs articulations
+  // et les volumes de sélection suivent déjà les nouveaux repères physiques.
+  if(frame.morphology){
+    for(let id=1;id<=16;id++){
+      if(id===7||id===10)continue;
+      const factor=id<5?spine:id<11?legs:arms;
+      matrices[id].scale(V(factor,factor,factor));
+    }
   }
   const point=(id,p)=>maps[id]?V(...p).applyMatrix4(maps[id]).toArray():p;
   const geometries=frame.geometries.map(g=>maps[g.body]?{
