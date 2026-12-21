@@ -37,7 +37,8 @@ export function mannequin(frame,{expressive=true,eye}={}){
   const origin=id=>V().fromArray(frame.xpos,3*id);
   const place=(id,m)=>{
     if(m.equals(matrices[id]))return;
-    maps[id]=m.clone().multiply(matrices[id].invert());
+    // Both shoulders still need the original torso transform below.
+    maps[id]=matrices[id].clone().invert().premultiply(m);
     matrices[id]=m;
   };
   let e=expressive&&frame.expression;

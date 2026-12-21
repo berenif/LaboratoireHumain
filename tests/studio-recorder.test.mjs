@@ -5,6 +5,8 @@ import {createHash} from 'node:crypto';
 import load from '../web/dist/vendor/mujoco.js';
 import {Physics} from '../web/dist/engine.js';
 import {Balance} from '../web/dist/balance.js';
+import {GuidedBalance} from '../web/dist/guided-balance.js';
+import {startWaiting,captureGreeting} from '../web/dist/waiting.js';
 import {mannequin,bodyMatrix} from '../web/dist/mannequin.js';
 import {humanGeometry} from '../web/dist/human.js';
 import {humanRig,pivots} from '../web/dist/human-rig.js';
@@ -458,6 +460,36 @@ test('Le torse, la tête et le bassin reprennent le mouvement sans saut au lâch
   }finally{p.dispose()}
 });
 
+function checkArms(frame,pose){
+  const measured=id=>new Vector3().fromArray(frame.xpos,3*id);
+  const drawn=id=>new Vector3().setFromMatrixPosition(pose.matrices[id]);
+  for(const upper of [11,14]){
+    const socket=new Vector3(...pose.point(1,measured(upper).toArray()));
+    // Le haussement animé déplace l'épaule de 17 mm, plus 6 mm de transfert.
+    const delta=drawn(upper).distanceTo(socket);
+    assert(delta<.024,`Épaule ${upper} à ${delta} m du torse à t=${frame.t}`);
+    for(const id of [upper,upper+1])
+      near(drawn(id).distanceTo(drawn(id+1)),measured(id).distanceTo(measured(id+1)));
+  }
+}
+
+test('Les deux épaules restent attachées au torse pendant le salut et la respiration',()=>{
+  const p=new Physics(mj,xml),rec=new Recorder();
+  p.setMode('balance');
+  const controller=new GuidedBalance(p,{assets:loadBalanceAssets()});
+  try{
+    startWaiting(controller);
+    for(let i=0;i<=2000;i++){
+      if(i)controller.step();
+      if(i%16)continue;
+      rec.capture(p,'omni',controller);
+      const frame=captureGreeting(rec,controller);
+      checkArms(frame,mannequin(frame));
+    }
+    assert(!controller.waiting&&!p.fallen);
+  }finally{controller.dispose();p.dispose()}
+});
+
 test('Marche de côté, tête et épaules suivent les appuis sans modifier la pose enregistrée',()=>{
   const p=new Physics(mj,xml),rec=new Recorder();
   p.setMode('balance');
@@ -474,6 +506,7 @@ test('Marche de côté, tête et épaules suivent les appuis sans modifier la po
       const frame=rec.capture(p,'omni',controller);
       const pose=mannequin(frame);
       checkSupports(frame,pose);
+      checkArms(frame,pose);
       assert(!frame.fallen);
       assert.deepEqual(frame.xpos,p.data.xpos);
       assert.deepEqual(frame.xmat,p.data.xmat);
