@@ -13,7 +13,9 @@ Le [banc de mesure](../../../scripts/p1/measure.mjs) exécute trois mondes pour 
 - [Tractions, poussées et transitions](commands.csv). Les 30 commandes principales déterminent la similarité. Les quatre transitions évaluent les chutes nouvelles. Les arrêts des 35 gestes, exemple compris, figurent [à part](similarite.md#arrêts-et-chutes). Le seuil de 2 160 marches et arrêts concerne uniquement la grille fixe et ses deux réserves.
 - [Tests d’équilibre](qualification.json). Les 133 tests passent sous chacun des deux contrôleurs, sans exclusion. Le [lanceur](../../../scripts/p1/qualification.mjs) utilise les sept fichiers de `test:balance`. Le second passage redirige l’import de `Balance` du banc et des tests vers `GuidedBalance`. Le module guidé conserve sa classe de base d’origine. La liste des 133 intitulés est identique. Un test de régression réussi peut exiger la reproduction d’une chute connue.
 
-## Les 582 quarts de tour directs
+## Les 678 gestes directs
+
+### Les 582 quarts de tour de validation
 
 Dans les trois modes, on compte **512 réussites, 65 chutes et cinq autres échecs d’arrêt**. Les 582 signatures de trajectoire et verdicts de A retrouvent les [lignes archivées du rattrapage adaptatif](../mouvement/validation-apres.jsonl.gz). B et guidage désactivé reproduisent toutes les mesures de A, avec zéro intervalle guidé sur 4 795 680 intervalles chacun, préparation et arrêt compris. Les 2 002 080 intervalles d’effort sont tous appliqués. La fenêtre contient 55 relevages achevés après les 65 chutes.
 
@@ -28,6 +30,21 @@ Pour les cinq essais sans chute ni arrêt strict, la relecture des mesures archi
 | `validation/560` | 61,00 | 2,27750 |
 
 Les [trois chutes de V2](../mouvement/README.md#trois-chutes-nouvelles) à `validation/176`, `267` et `360` restent présentes dans les trois modes. « Aucune chute nouvelle » compare ici le guidage à A sur le même rattrapage adaptatif. Le problème de V2 par rapport à V1 reste ouvert. Pour le constater, utiliser `npm run replay:p1 -- validation/176 validation/267 validation/360`.
+
+### Les 96 nouveaux virages directs
+
+Les 96 commandes donnent **71 réussites, 24 chutes et un échec d’arrêt sans chute** dans chaque mode. Avec ou sans guidage, les trajectoires restent identiques. Les 710 768 intervalles d’effort sont appliqués et aucun des 1 171 568 intervalles simulés n’est guidé.
+
+| Effort | +60° | −60° | +120° | −120° | Total des réussites |
+|---|---:|---:|---:|---:|---:|
+| 29 N | 5 / 6 | 3 / 6 | 5 / 6 | 3 / 6 | 16 / 24 |
+| 34 N | 6 / 6 | 6 / 6 | 6 / 6 | 3 / 6 | 21 / 24 |
+| 39 N | 6 / 6 | 6 / 6 | 6 / 6 | 5 / 6 | 23 / 24 |
+| 44 N | 4 / 6 | 3 / 6 | 2 / 6 | 2 / 6 | 11 / 24 |
+
+Chaque case regroupe les six délais du [complément](../coordination/steering-protocol.json). Dans `fresh-direct/45`, le virage de −120° survient après 6,72375 s à 34 N. Le mannequin reste debout et finit par 2,38375 s de calme. La dérive sous charge atteint 81,93 mm, au-delà de 50 mm. Celle qui suit le lâcher reste à 2,11 mm. Seul le critère de dérive maximale échoue.
+
+Pour vérifier les six arrêts manqués sans chute parmi les 678 commandes directes, lancer `node scripts/p1/direct-stops.mjs` après `npm run build`. Ce [diagnostic](../../../scripts/p1/direct-stops.mjs) réintègre le témoin et exige la même signature de trajectoire dans les trois modes. Pour les cinq cas de validation, il compare également la totalité des mesures à l’archive. Ces relectures ne modifient aucun effectif.
 
 ## Les quatre relevages du protocole
 
@@ -55,6 +72,6 @@ Le délai est mesuré depuis le lâcher correspondant jusqu’au début de la de
 | `preserveBaselineDirect.replication` | 80 | Liste ordonnée des entrées de réplication |
 | `preservePullTurns` | 16 | Entrées et signatures attendues des virages en traction |
 
-La révision `11a34a5a019f14d21cc3be19a4e520abfed506d9` indiquée par le complément ne figure pas dans l’[historique accessible](archives.md). Son identifiant et l’empreinte de son fichier de verrouillage ne permettent pas d’en reconstruire l’exécution. Le [lecteur](../../../scripts/p1/criteria.mjs) laisse les six valeurs mesurées à `null`. Le nombre de réussites actuel ne peut pas démontrer une identité avec cette première version.
+La révision `11a34a5a019f14d21cc3be19a4e520abfed506d9` indiquée par le complément ne figure pas dans l’[historique accessible](archives.md). Le 20 décembre 2026 à 22 h 49 UTC, une demande directe de cet objet au serveur Git du projet renvoie `upload-pack: not our ref`. Son identifiant et l’empreinte de son fichier de verrouillage ne permettent pas d’en reconstruire l’exécution. Le [lecteur](../../../scripts/p1/criteria.mjs) laisse les six valeurs mesurées à `null`. Le nombre de réussites actuel ne peut pas démontrer une identité avec cette première version.
 
 Deux contrôles isolés restent exécutables avec `npm run test:coordination`. Les [tests de relecture](../../../tests/coordination-replay.test.mjs) retrouvent les trajectoires du témoin au [virage tardif de 31 N](../coordination/late-turn-diagnostic.json) et au [quart de tour de 35 N](../coordination/steering-fall.geste.json). Les deux mondes restent debout, s’arrêtent et comptent zéro intervalle guidé. Ces essais ne reconstituent pas les deux lots complets.
