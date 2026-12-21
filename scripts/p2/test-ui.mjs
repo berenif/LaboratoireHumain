@@ -5,9 +5,11 @@ import {readStudy} from './verify.mjs';
 import {bodies} from '../../web/dist/morphology.js';
 
 const {values}=parseArgs({options:{
-  browser:{type:'string',default:'chromium'},out:{type:'string'},offline:{type:'boolean'}
+  browser:{type:'string',default:'chromium'},out:{type:'string'},offline:{type:'boolean'},
+  'all-bodies':{type:'boolean'}
 }});
 const engine=values.browser;
+const study=readStudy();
 const ui=await mobilePage({engine,out:values.out,offline:values.offline});
 const {page,open,check,taps,download,finish,state,screenshot}=ui;
 const adapt=()=>taps('[data-mobile=setup]','#adapt');
@@ -65,6 +67,32 @@ async function fit(){
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 }
 
+// Une poussée pour laquelle quatre morphologies chutent. Reprendre le
+// même identifiant dans le formulaire et comparer le résultat au banc.
+async function difficultPush(initial){
+  const {body}=initial;
+  const proof=(body==='reference'?study.reference:study.bodies[body])
+    .find(r=>r.settings.degrees===66.3125);
+  const id='66.3125/90/45/3487';
+  await taps('#walk','#walk-extra summary');
+  await page.fill('#walk-id',id);
+  await taps('#walk-start');
+  const end=await finish();
+  const m=end.measurement;
+  assert.equal(m.trialId,id);
+  assert.equal(m.experiment.body,body);
+  assert.equal(end.steps-initial.steps,8287);
+  for(const key of ['walk','stop','fall'])assert.equal(m[key],proof[key]);
+  near(m.peak,proof.peakMM,1e-6);
+  near(m.experiment.armEffort,proof.armEffort,1e-9);
+  await screenshot('poussee-'+body);
+  await taps('#balance-result');
+  if(m.fall)assert.match(await page.textContent('#balance-report'),/Chute/);
+  await screenshot('bilan-'+body);
+  await taps('#balance-report .close');
+  console.log({body,id,walk:m.walk,stop:m.stop,fall:m.fall,peakMM:m.peak});
+}
+
 try{
   await open();
   const first=await state();
@@ -78,6 +106,7 @@ try{
     await fit();
     await taps('#body-page');
   }
+  if(values['all-bodies'])await page.setViewportSize({width:320,height:568});
   for(const b of bodies){
     await page.selectOption('#body-type',b.id);
     assert.equal(await page.isEnabled('#learned'),b.id==='reference');
@@ -90,11 +119,13 @@ try{
     near(s.qpos[2],b.rootZ);
     assert(await page.isDisabled('#terrain'));
     assert(await page.isDisabled('#getup-start'));
+    if(b.id==='short'||values['all-bodies'])await difficultPush(s);
     await taps('#reset');
     assert.equal((await state()).body,b.id);
     if(b.id==='tall'||b.id==='arms')await screenshot(b.id);
     await adapt();
   }
+  if(values['all-bodies'])await page.setViewportSize({width:390,height:844});
   await page.selectOption('#body-type','reference');
   await applyBody();
   await dragHand(13,.14,0,'follow');
@@ -109,7 +140,7 @@ try{
   assert.equal(m.experiment.ticks,2400);
   assert.equal(m.experiment.actions.reach,2400);
   assert.equal(m.walk,null);
-  const proof=readStudy()['hands-development'].find(r=>
+  const proof=study['hands-development'].find(r=>
     r.settings.intent==='reach'&&r.settings.body===16&&r.settings.newtons===8);
   near(m.hand.reachM,proof.reachM);
   await taps('#balance-result');

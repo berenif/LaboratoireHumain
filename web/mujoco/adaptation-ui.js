@@ -23,7 +23,7 @@ function displayPerformance(report){
   const {fps,realTime,hz,scenario,simS,inputSubmissionMS}=report;
   const summary=$('perf-summary');
   summary.replaceChildren();
-  for(const [name,value] of [['Images / s',dec(fps,1)],['Pas / s',dec(hz)],['Temps réel',dec(realTime,2)+' ×']]){
+  for(const [name,value] of [['Images / s',dec(fps,1)],['Physique (Hz)',dec(hz)],['Temps réel',dec(realTime,2)+' ×']]){
     const cell=document.createElement('span'),number=document.createElement('strong');
     number.textContent=value;
     cell.append(name,number);summary.append(cell);
@@ -45,7 +45,8 @@ function displayPerformance(report){
     report.benchmark&&!report.complete?'Essai en pause. ':'';
   put('perf-quality',warning+status+(inputSubmissionMS.n?'Le p95 couvre 95 % des observations, le p99 en couvre 99 %.':
     'Aucune saisie mesurée. Glissez sur le fond pendant l’essai.')+
-    (report.omittedFrames?' Début sorti de la fenêtre.':''));
+    (report.omittedFrames?' Début sorti de la fenêtre.':'')+
+    (report.omittedInputs?' Entrées sans mesure · '+report.omittedInputs+'.':''));
 }
 
 export function setupAdaptation({open,apply,benchmark,report,save}){

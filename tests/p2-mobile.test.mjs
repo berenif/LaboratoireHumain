@@ -71,6 +71,7 @@ test('Les percentiles prennent le rang supérieur et les pauses sont exclues',()
   assert.equal(r.hz,800);
   assert.equal(r.realTime,1);
   assert.equal(r.inputSubmissionMS.n,2);
+  assert.equal(r.omittedInputs,1);
   assert.equal(r.inputSubmissionMS.p95,18);
   assert.equal(r.inputDispatchMS.p95,3);
   assert.equal(r.physicsMS.p99,9);
@@ -81,8 +82,20 @@ test('Les percentiles prennent le rang supérieur et les pauses sont exclues',()
   const tail=log.report();
   assert.equal(tail.frames.length,4096);
   assert.equal(tail.omittedFrames,6);
-  assert.equal(tail.omittedInputs,2);
+  assert.equal(tail.omittedInputs,3);
   assert.equal(tail.inputSubmissionMS.n,0);
+});
+
+test('Les entrées hors horloge ou en surnombre restent comptées dans les omissions',()=>{
+  const log=new PerformanceLog(0);
+  const event={type:'pointerdown',isTrusted:true,timeStamp:1,pointerType:'touch'};
+  for(let i=0;i<257;i++)log.input(event,2,0);
+  log.input({...event,timeStamp:20},2,0);
+  log.record(3,5,8,2,.0025,1,1);
+  const r=log.report();
+  assert.equal(r.omittedInputs,2);
+  assert.equal(r.inputSubmissionMS.n,256);
+  assert.equal(r.inputSubmissionMS.max,7);
 });
 
 test('Le temps de travail entre images entre une seule fois dans la boucle',()=>{

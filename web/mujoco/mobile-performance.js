@@ -48,6 +48,7 @@ class Ring {
 export class PerformanceLog {
   frames=new Ring(4096);
   inputs=new Ring(2048);
+  received=0;
   pending=[];
   constructor(now=performance.now()){this.resume(now)}
   resume(now){
@@ -56,6 +57,9 @@ export class PerformanceLog {
   }
   input(event,now,origin){
     if(!event.isTrusted||event.type==='pointermove'&&!event.buttons)return;
+    // Compter aussi une horloge incompatible, une file pleine ou un geste
+    // resté sans rendu à la pause. Ils n'ont pas de latence mesurable.
+    this.received++;
     const time=event.timeStamp>1e12?event.timeStamp-origin:event.timeStamp;
     if(!Number.isFinite(time)||time<=0||time>now+1||this.pending.length>=256)return;
     this.pending.push({type:event.type,pointer:event.pointerType||'keyboard',time,
@@ -85,7 +89,7 @@ export class PerformanceLog {
       intervalMS:collect(frames,'intervalMS'),loopMS:collect(frames,'loopMS'),
       physicsMS:collect(frames,'physicsMS'),renderMS:collect(frames,'renderMS'),
       inputDispatchMS:collect(events,'dispatchMS'),inputSubmissionMS:collect(events,'submissionMS'),
-      omittedFrames:first-1,omittedInputs:this.inputs.count-events.length,frames,inputs:events
+      omittedFrames:first-1,omittedInputs:this.received-events.length,frames,inputs:events
     };
   }
 }
