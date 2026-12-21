@@ -8,6 +8,26 @@ const url='http://localhost/p1.html';
 const errors=[];
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
 
+async function matrixKeys(page,total){
+  const matrix=page.locator('.matrix'),selected=matrix.locator('button[aria-pressed=true]');
+  assert.equal(await matrix.locator('button[aria-pressed=false]').count(),total-1);
+  const cols=await matrix.locator('tbody tr').first().locator('button').count();
+  for(const [key,expected] of [
+    ['Control+End',total-1],['Home',total-cols],['ArrowLeft',total-cols],
+    ['Control+Home',0],['End',cols-1],['ArrowRight',cols-1],['Home',0]
+  ]){
+    await selected.press(key);
+    const state=await selected.evaluate(button=>{
+      const box=button.getBoundingClientRect();
+      const label=button.closest('tr').cells[0].getBoundingClientRect();
+      const viewport=button.closest('.scroll').getBoundingClientRect();
+      return [Number(button.dataset.index),document.activeElement===button,
+        box.left>=label.right&&box.right<=viewport.right];
+    });
+    assert.deepEqual(state,[expected,true,true],key);
+  }
+}
+
 async function view(page,width){
   await page.setViewportSize({width,height:800});
   const go=async key=>{
@@ -51,6 +71,7 @@ async function view(page,width){
 
   await go('terrain');
   assert.equal(await page.locator('#terrainMatrix button').count(),144);
+  if(width===320)await matrixKeys(page,144);
   await current('terrainMatrix').press('ArrowRight');
   assert.match(await page.innerText('#terrainMatrix .detail'),/Main G 24/);
   await replay(await page.innerText('#terrainMatrix .detail .mono'));
@@ -92,6 +113,7 @@ async function view(page,width){
   assert.match(await page.innerText('#contrast'),/0 gains et 0 pertes/);
   await current('secondMatrix').press('ArrowLeft');
   assert.equal(await current('secondMatrix').count(),1);
+  if(width===320)await matrixKeys(page,64);
 
   await go('reprise');
   assert.equal(await page.locator('#restartMatrix button').count(),160);
@@ -99,6 +121,7 @@ async function view(page,width){
   await replay('restart/94-0');
   await page.locator('#restartMatrix button[aria-label*=" · 1 s · "]').first().click();
   assert.match(await page.innerText('#restartMatrix .detail'),/Marche et arrêt/);
+  if(width===320)await matrixKeys(page,160);
 
   await go('controles');
   assert.equal(await total('timing'),2);
@@ -132,6 +155,26 @@ async function view(page,width){
   console.log('Rapport hors ligne · huit rubriques, clavier et filtres · largeur',width);
 }
 
+async function printLayout(page){
+  await page.setViewportSize({width:734,height:1040});
+  await page.emulateMedia({media:'print'});
+  const links=await page.locator('#nav a').evaluateAll(all=>all.map(a=>a.hash));
+  for(const hash of links){
+    await page.evaluate(h=>{location.hash=h},hash);
+    await page.locator('#nav a[aria-current][href="'+hash+'"]').waitFor({state:'attached'});
+    const issues=await page.evaluate(()=>{
+      document.querySelectorAll('details').forEach(el=>{el.open=true});
+      const page=document.documentElement;
+      return [page.scrollWidth>page.clientWidth,
+        [...document.querySelectorAll('.scroll')].some(el=>el.scrollWidth>el.clientWidth+1),
+        [...document.querySelectorAll('.matrix button')].some(el=>!el.clientHeight)];
+    });
+    assert.deepEqual(issues,[false,false,false],'Impression · '+hash);
+  }
+  await page.emulateMedia({media:'screen'});
+  console.log('Impression · largeur des tableaux et visibilité des grilles vérifiées');
+}
+
 async function downloads(page){
   const hashes=read(directory+'/hashes.json');
   const names=await page.locator('#csv option').evaluateAll(options=>options.map(o=>o.value+'.csv'));
@@ -162,6 +205,7 @@ try{
   assert.equal(await page.locator('#nav a[aria-current]').getAttribute('href'),'#controles');
   for(const width of [1320,390,320])await view(page,width);
   await downloads(page);
+  await printLayout(page);
   assert.deepEqual(requests,[url,url]);
   assert.deepEqual(errors,[]);
 }finally{

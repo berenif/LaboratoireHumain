@@ -79,14 +79,16 @@ tbody tr:last-child>*{border-bottom:0}
 tbody tr:hover{background:#f1f8f6}
 td code{white-space:normal}
 .tall th:first-child{padding-left:6px}
-.stack table,.stack tbody{display:block}
-.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.stack tr{display:block;padding:10px 0}
-.stack tr+tr{border-top:1px solid var(--rule)}
-.stack tr th,.stack tr td{display:flex;align-items:center;justify-content:space-between;gap:8px;
-  white-space:normal;overflow-wrap:anywhere;border-bottom:0;padding:3px 0}
-.stack tr th{color:#193f46;font-weight:690}
-.stack tr td:before{content:attr(data-label);font-size:.84rem;text-align:left;color:var(--dim)}
+@media screen{
+  .stack table,.stack tbody{display:block}
+  .stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .stack tr{display:block;padding:10px 0}
+  .stack tr+tr{border-top:1px solid var(--rule)}
+  .stack tr th,.stack tr td{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    white-space:normal;overflow-wrap:anywhere;border-bottom:0;padding:3px 0}
+  .stack tr th{color:#193f46;font-weight:690}
+  .stack tr td:before{content:attr(data-label);font-size:.84rem;text-align:left;color:var(--dim)}
+}
 .criteria table th,.criteria table td{padding-inline:6px}
 .criteria table th:first-child{padding-left:0}
 .criteria table td:last-child{padding-right:0}
@@ -175,11 +177,16 @@ footer{padding:18px 0 25px;border-top:1px solid var(--rule);flex-wrap:wrap}
 }
 @media print{
   :root{background:white}
-  nav,.export,.skip,button:not([aria-pressed]),input[type=range]{display:none}
+  nav,.export,.skip,button:not([aria-pressed]),.group button[aria-pressed=false],input[type=range]{display:none}
   .page{width:100%}
-  .brand{color:#102e36;padding:0}
-  .panel,.detail,.kpis{box-shadow:none;break-inside:avoid}
+  header,.brand,.lab,.group button[aria-pressed=true]{color:var(--ink);background:white;padding:0}
+  .panel,.detail,.kpis{box-shadow:none}
+  .detail,.kpis,tr,figure{break-inside:avoid}
+  h1,h2,h3{break-after:avoid}
   .scroll,.scroll.tall{max-height:none;overflow:visible}
-  .matrix button{min-width:19px;min-height:24px}
-  table{font-size:8pt}
+  .matrix td button{min-width:19px;min-height:24px}
+  .matrix th[scope=row],thead th{position:static}
+  table,thead th,.data td span{font-size:8pt}
+  .scroll.data th,.scroll.data td{white-space:normal;padding:4px 3px}
+  .data td span{padding:1px 3px}
 }

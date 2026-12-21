@@ -277,14 +277,24 @@ function matrix(target,headers,lines,initial,describe){
   const width=lines[0].length-1;
   const matrix=lines.flatMap(([, ...data])=>data);
   const root=byId(target);
-  const cell=([value,k,tooltip],index)=>h`<td><button class="${k.style}" tabindex="-1" data-index="${index}"
+  const cell=([value,k,tooltip],index)=>h`<td><button class="${k.style}" tabindex="-1" aria-pressed="false" data-index="${index}"
     title="${tooltip} · ${k.label}" aria-label="${tooltip} · ${k.label}">${k.symbol}</button></td>`;
   mount(root,h`<div class="scroll"><table class="matrix"><thead>${headers.map(values=>
     h`<tr>${values.map(([label,span=1])=>h`<th scope="${span>1?'colgroup':'col'}" colspan="${span}">${label}</th>`)}</tr>`)}</thead>
     <tbody>${lines.map(([label,...data],i)=>h`<tr><th scope="row">${label}</th>${data.map((v,j)=>cell(v,width*i+j))}</tr>`)}</tbody></table></div>
     <div class="detail" aria-live="polite"></div>`);
   const cells=root.querySelectorAll('button'),detail=root.querySelector('.detail');
+  const viewport=root.querySelector('.scroll');
   let chosen=null;
+  // Le défilement natif au focus ignore la largeur de l’en-tête fixe.
+  function reveal(button){
+    if(viewport.scrollWidth<=viewport.clientWidth)return;
+    const box=button.getBoundingClientRect();
+    const left=button.closest('tr').cells[0].getBoundingClientRect().right+1;
+    const right=viewport.getBoundingClientRect().left+viewport.clientWidth-1;
+    if(box.left<left)viewport.scrollLeft+=Math.floor(box.left-left);
+    else if(box.right>right)viewport.scrollLeft+=Math.ceil(box.right-right);
+  }
   function show(index,focus){
     if(!cells[index])return;
     if(chosen){
@@ -295,17 +305,27 @@ function matrix(target,headers,lines,initial,describe){
     chosen.setAttribute('aria-pressed','true');
     chosen.tabIndex=0;
     if(focus)chosen.focus();
+    reveal(chosen);
     mount(detail,describe(matrix[index][0]));
   }
+  viewport.addEventListener('focusin',e=>{
+    if(e.target.matches('button:focus-visible'))reveal(e.target);
+  });
   root.onclick=e=>{
     const b=e.target.closest('button');
     if(b)show(Number(b.dataset.index),false);
   };
   root.onkeydown=e=>{
-    const offset={ArrowLeft:-1,ArrowRight:1,ArrowDown:width,ArrowUp:-width}[e.key];
-    if(!offset||!e.target.matches('button'))return;
+    if(!e.target.matches('button'))return;
+    const i=Number(e.target.dataset.index),column=i%width;
+    const positions={
+      ArrowLeft:column?i-1:i,ArrowRight:column<width-1?i+1:i,
+      ArrowDown:i+width,ArrowUp:i-width,
+      Home:e.ctrlKey?0:i-column,End:e.ctrlKey?cells.length-1:i-column+width-1
+    };
+    if(!Object.hasOwn(positions,e.key))return;
     e.preventDefault();
-    show(Number(e.target.dataset.index)+offset,true);
+    if(positions[e.key]!==i)show(positions[e.key],true);
   };
   show(initial,false);
 }
