@@ -11,7 +11,7 @@ const output=process.env.MUJOCO_PROOFS??'.sites-runtime/browser-'+Date.now();awa
 try{
  page=await browser.newPage({viewport:{width:1280,height:850}});page.on('pageerror',e=>errors.push(String(e)));
  const state=()=>page.evaluate(()=>window.__lhMujoco.state);
- await page.goto(`http://127.0.0.1:${port}/`);await page.waitForFunction(()=>window.__lhMujoco?.state?.engine);
+ await page.goto(`http://127.0.0.1:${port}/#pause=1`);await page.waitForFunction(()=>window.__lhMujoco?.state?.engine);
  await page.waitForSelector('#pad:enabled');
  const guidance=page.locator('#human-coordination'),startup=await state();
  assert(await guidance.isChecked());assert.equal(startup.controller,'GuidedBalance');assert(startup.profile);

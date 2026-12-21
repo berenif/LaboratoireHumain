@@ -1,4 +1,4 @@
-import {mannequin,displayCom} from './mannequin.js';
+import {mannequin} from './mannequin.js';
 import {heightAt} from './terrain.js';
 
 const blue='#2356de',green='#008775',amber='#da570c',purple='#8246bc',slate='#566981';
@@ -96,7 +96,7 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference)
  }
  if(l.trace){
   c.beginPath();
-  for(const a of frames)if(a.t<=f.t&&a.t>=f.t-4){const p=proj(pose?displayCom(a):a.com);c.lineTo(p.x,p.y)}
+  for(const a of frames)if(a.t<=f.t&&a.t>=f.t-4){const p=proj(a.com);c.lineTo(p.x,p.y)}
   c.strokeStyle=amber;c.lineWidth=2;c.stroke();
  }
  plantar(c,proj,f,l);

@@ -232,9 +232,11 @@ async function exercise(page,url,run) {
       return canvas.toDataURL();
     });
     const raw=page.locator('#all-layers [data-layer=raw]');
-    const face=await image();
+    // Le reset change l'état avant le prochain rendu. Relever les points
+    // sur l'image peinte, une fois le cadrage de l'atelier rétabli.
+    const face=await image(),displayed=await state();
     await expression.uncheck();
-    assert((await image())!==face,'Les expressions changent la coque');
+    assert((await image())!==face,'Les expressions animent le visage');
     await raw.check();
     const capsules=await image();
     // Corriger le recadrage avec l'échelle projetée du pied.
@@ -242,7 +244,13 @@ async function exercise(page,url,run) {
       const foot=screen.find(p=>p.body===7),head=screen.find(p=>p.body===2);
       return (foot.y-head.y)/foot.scale;
     };
-    assert(stature(initial)<.8*stature(await state()),'La silhouette est plus courte à échelle égale');
+    const physical=await state();
+    assert(Math.abs(stature(displayed)-stature(physical))<.015,'Même stature à échelle égale');
+    for(const [i,g] of displayed.screen.entries())if([7,10,13,16].includes(g.body)){
+      const p=physical.screen[i];
+      const gap=Math.hypot(g.x-p.x,g.y-p.y);
+      assert(gap<2,`${g.name} · décalage à l’écran de ${gap.toFixed(2)} px`);
+    }
     await expression.check();
     assert((await image())===capsules,'Les expressions ne changent pas les capsules');
     await raw.uncheck();

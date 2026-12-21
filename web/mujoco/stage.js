@@ -1,289 +1,61 @@
-// Studio Z-up. The compact rig and the measured collision view share a camera.
+// Both the humanoid and the measured collision view share a Z-up camera.
 import * as THREE from './vendor/three.module.min.js';
-import {bodyMatrix,displayCom,mannequin} from './mannequin.js';
+import {mannequin} from './mannequin.js';
+import {humanGeometry} from './human.js';
+import {canvasHuman} from './human-canvas.js';
+import {humanRig} from './human-rig.js';
 import {blockCenter,heightAt} from './terrain.js';
 import {drawTerrain} from './terrain-view.js';
 
 const TAU=2*Math.PI;
 const V=(...xyz)=>new THREE.Vector3(...xyz);
-const ZERO=[0,0,0], Z=[0,0,1];
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-const blue=0x2353cf, black=0x192539, steel=0x8190a8, ice=0xe1eafa, navy=0x0c2870;
 
-class Shell {
-  constructor(lod){this.lod=lod}
-  positions=[];
-  tints=[];
-  indices=[];
-
-  // Lathe in millimetres. Each profile row describes height, two radii,
-  // optional offset along local X, and occlusion at an overlapping seam.
-  loft(color,profile,origin=ZERO,axis=Z,sides=24,exponent=1){
-    if(this.lod)sides=Math.max(6,Math.ceil(sides*.5));
-    const W=V(...axis).normalize();
-    const U=(Math.abs(W.x)>.95?V(0,1,0):V(1,0,0)).projectOnPlane(W).normalize();
-    const B=V().crossVectors(W,U);
-    const pow=x=>Math.sign(x)*Math.abs(x)**exponent;
-    const c=[color>>16,(color>>8)&255,color&255];
-    let row=0;
-    for(const [z,rx,ry=rx,off=0,ao=1] of profile){
-      const base=this.positions.length/3;
-      for(let j=0;j<sides;j++){
-        const a=TAU*j/sides,x=off+rx*pow(Math.cos(a)),y=ry*pow(Math.sin(a));
-        this.positions.push((origin[0]+W.x*z+U.x*x+B.x*y)/1000,
-          (origin[1]+W.y*z+U.y*x+B.y*y)/1000,(origin[2]+W.z*z+U.z*x+B.z*y)/1000);
-        this.tints.push(c[0]*ao/255,c[1]*ao/255,c[2]*ao/255);
-        if(row){
-          const i=base+j,k=base+(j+1)%sides;
-          this.indices.push(i-sides,k-sides,i,k-sides,k,i);
-        }
-      }
-      row++;
-    }
-  }
-  band(color,o,axis,r,lo,hi){
-    if(this.lod)return this.loft(color,[[lo,0],[lo,r],[hi,r],[hi,0]],o,axis,14);
-    const d=Math.min(2,(hi-lo)/3);
-    this.loft(color,[[lo,0],[lo,r-d],[lo+d,r],[hi-d,r],[hi,r-d],[hi,0]],o,axis,14);
-  }
-  capsule(color,a,b,r){
-    const dir=V(...b).sub(V(...a)),l=dir.length(),rows=[];
-    const arcs=r<5?2:this.lod?3:5;
-    for(let i=-arcs;i<=arcs;i++){
-      const angle=Math.PI*i/(2*arcs);
-      rows.push([(i>0?l:0)+r*Math.sin(angle),r*Math.cos(angle)]);
-      if(i===0&&l)rows.push([l,r]);
-    }
-    this.loft(color,rows,a,l?dir.toArray():Z,r<5?8:l?24:16);
-  }
-  hinge(o,axis,r){
-    this.capsule(black,o,o,r);
-    for(const s of [-1,1]){
-      const ax=axis.map(v=>s*v);
-      this.band(steel,o,ax,.71*r,.62*r,.92*r);
-      this.band(black,o,ax,.58*r,.9*r,1.01*r);
-      this.band(ice,o,ax,.22*r,r,1.05*r);
-    }
-  }
-  bake(){
-    const geo=new THREE.BufferGeometry();
-    geo.setIndex(this.indices);
-    geo.setAttribute('position',new THREE.Float32BufferAttribute(this.positions,3));
-    geo.setAttribute('tint',new THREE.Float32BufferAttribute(this.tints,3));
-    geo.computeVertexNormals();
-    return geo;
-  }
-}
-
-// Sleeves start at the joint centre. The side-specific axes follow the two
-// elbow, knee and ankle joint orientations.
-function shell(id,expressive=false,lod=false){
-  const m=new Shell(lod),s=id<=7||id===11||id===12||id===13?-1:1;
-  const side=[0,s,0];
-  switch(id){
-    case 1:
-      m.band(black,ZERO,Z,42,37,155);
-      m.band(steel,ZERO,Z,44,84,98);
-      m.band(black,ZERO,Z,52,-206,-138);
-      m.loft(blue,[[-179,0],[-177,50,91,-7,.6],[-160,61,103,-7,.9],
-        [-104,66,117,-5],[-10,84,150,0],[22,81,161,0],[44,73,159],
-        [60,64,127],[74,47,63],[76,0]],ZERO,Z,32,.81);
-      m.loft(ice,[[-157,62.5,105,-7],[-149,63.2,107,-6.6]],ZERO,Z,32,.81);
-      // Small registration mark, matching the LH monogram on the toolbar.
-      for(const [a,b] of [
-        [[-13,6],[-13,-20]],[[-13,-20],[1,-20]],[[1,6],[1,-5]],
-        [[1,-5],[13,-5]],[[13,6],[13,-20]],[[1,-13],[1,-13]]
-      ])m.capsule(ice,[84,a[0],1.5*a[1]],[84,b[0],1.5*b[1]],3.2);
-      break;
-    case 2:
-      m.loft(blue,[[-104,0],[-101,37,39,19,.58],[-83,58,56,12],[-40,81,81,4],
-        [6,91,88],[40,85,81,-2],[67,66,64,-4],[83,45,43,-5],[92,21,21,-4],[93,0]],ZERO,Z,32,.90);
-      if(expressive){
-        // The visor is a rounded rectangle lofted forwards along X.
-        const centre=[0,0,-6],front=[1,0,0];
-        m.loft(steel,[[14,72,29],[22,86,36],[28,88,39],[32,84,36]],centre,front,48,.62);
-        const start=m.positions.length/3;
-        m.loft(black,[[22,78,32],[29,86,38],[38,87,41],[52,84,43],[69,78,43],
-          [84,66,42],[94,53,40],[100,39,36],[103,22,25],[104,0,0]],centre,front,48,.58);
-        m.visor=[start,m.positions.length/3];
-      }else{
-        m.loft(black,[[-39,20,47,42],[-24,47,78,43],[0,52,80,42],[13,50,72,41],[15,26,54,32]],ZERO,Z,32,.68);
-        m.loft(ice,[[13,47,68,43],[18,46,68,43]],ZERO,Z,32,.7);
-      }
-      for(const j of [-1,1]){
-        m.band(steel,[0,0,-12],[0,j,0],27,74,89);
-        m.band(navy,[0,0,-12],[0,j,0],20,88,92);
-      }
-      break;
-    case 3:
-      // The waist sockets are visible when the chest rises or twists.
-      m.loft(black,[[-120,0],[-120,42,68],[-92,51,84],[-40,55,93],[65,52,88],[94,48,68],[94,0]]);
-      for(const z of [-75,-55,45,66])
-        m.loft(steel,[[z,54,90],[z+5,55,93],[z+8,55,90]]);
-      m.loft(blue,[[-53,43,78,0,.4],[-44,58,105,0,.7],[-18,65,112],[21,66,111],[39,58,104],[50,44,78,0,.5]],ZERO,Z,24,.82);
-      break;
-    case 4:
-      m.loft(blue,[[-91,13,51,-13,.48],[-72,61,102,-14,.72],[-30,84,137,-13],
-        [5,86,148,-11],[51,72,137,-9],[66,67,113,-7],[69,53,87,-6]],ZERO,Z,32,.84);
-      m.loft(black,[[48,74,138,-10],[64,72,134,-9],[76,63,106,-6]],ZERO,Z,32,.84);
-      break;
-    case 5: case 8:
-      m.hinge(ZERO,side,68);
-      m.loft(blue,[[-218,33,32,0,.5],[-207,54,55,1,.78],[-190,61,61,3],[-132,73,69,2],
-        [-82,79,73,-3],[-62,74,69,-4,.85],[-41,58,56,-2,.54],[-40,0]],ZERO,Z,28,.84);
-      m.loft(ice,[[-197,59.5,60,2.2],[-190,62.4,62.4,3]],ZERO,Z,28,.84);
-      break;
-    case 6: case 9:
-      m.hinge(ZERO,side,60);
-      m.band(black,ZERO,Z,36,-220,-166);
-      m.loft(blue,[[-194,31,31,0,.42],[-184,46,45,1,.8],[-148,54,53,-3],
-        [-100,62,62,-6],[-71,65,64,-6],[-51,59,58,0,.95],[-37,45,45,0,.62],[-36,0]],ZERO,Z,28,.86);
-      m.band(steel,ZERO,Z,41,-202,-190);
-      m.loft(ice,[[-184,47.4,46.4,1],[-176,49.2,48.2,.1]],ZERO,Z,28,.86);
-      break;
-    case 7: case 10: {
-      const shoe=[0,10*s,0];
-      m.hinge([0,0,54],side,42);
-      m.band(black,ZERO,Z,28,12,66);
-      // The boot flares above the two original load-bearing capsules.
-      m.capsule(black,[-70,20*s,0],[140,40*s,0],27);
-      m.capsule(black,[-70,0,0],[140,-20*s,0],27);
-      m.loft(black,[[-14,0],[-14,118,44,35,.6],[-8,134,59,35],[0,138,62,35],
-        [11,137,61,35],[17,130,57,35],[17,0]],shoe,Z,40,.44);
-      m.loft(steel,[[10,138,62,35],[15,135,60,35]],shoe,Z,40,.44);
-      m.loft(blue,[[15,133,58,35,.76],[27,129,57,35],[40,115,53,30],[49,86,47,19],
-        [58,56,41,3],[60,0]],shoe,Z,40,.49);
-      break;
-    }
-    case 11: case 14: {
-      const arm=[1,s,-1];
-      m.hinge(ZERO,side,66);
-      m.band(black,ZERO,arm,30,160,197);
-      m.loft(blue,[[34,0],[42,46,46,0,.55],[64,59],[93,59],[147,51],[169,47],
-        [181,36,36,0,.65],[182,0]],ZERO,arm,24,.87);
-      m.loft(ice,[[151,52],[159,50]],ZERO,arm,24,.87);
-      break;
-    }
-    case 12: case 15: {
-      const forearm=[1,-s,1];
-      m.hinge(ZERO,[0,-1,-s],50);
-      m.loft(blue,[[27,0],[34,42,42,0,.62],[58,54],[93,55],[141,48],[157,44],
-        [168,34,34,0,.56],[169,0]],ZERO,forearm,24,.85);
-      m.band(black,ZERO,forearm,32,159,192);
-      m.loft(ice,[[151,47],[159,44]],ZERO,forearm,24,.85);
-      break;
-    }
-    case 13: case 16:
-      m.capsule(blue,ZERO,ZERO,41);
-      m.band(black,ZERO,side,22,32,40);
-      m.band(ice,ZERO,side,12,39,42);
-      break;
-  }
-  const geometry=m.bake();
-  if(m.visor){
-    // Map a 200 mm square over the glass. Leave (0,0) for the opaque shell.
-    const p=geometry.getAttribute('position');
-    const uv=new THREE.BufferAttribute(new Float32Array(2*p.count),2);
-    for(let i=m.visor[0];i<m.visor[1];i++)uv.setXY(i,.5+p.getY(i)/.2,.5+p.getZ(i)/.2);
-    geometry.setAttribute('uv',uv);
-  }
-  return geometry;
-}
-
-
-// The collision view is generated once from MuJoCo's actual capsule endpoints,
-// transformed back into local body axes. The geometry is invariant during a run.
-function collision(frame,id){
-  const m=new Shell(),k=id*9;
-  const local=p=>{
-    const d=p.map((v,i)=>v-frame.xpos[3*id+i]),r=frame.xmat;
-    return [0,1,2].map(j=>1000*(d[0]*r[k+j]+d[1]*r[k+3+j]+d[2]*r[k+6+j]));
-  };
-  for(const g of frame.geometries) if(g.body===id)
-    m.capsule(id===7||id===10?black:blue,local(g.a),local(g.b),g.radius*1000);
-  return m.bake();
-}
-
-// Studio light rig, camera-relative in view space. tint is authored in display
-// values. The large softboxes and edge light are analytical, no environment map.
+// All vertices have at most two influences. Bind space is world space.
 const vertexShader=`
+  #include <skinning_pars_vertex>
   attribute vec3 tint;
+  attribute float part;
+  uniform float floorZ;
+  uniform float hover;
+  uniform float selected;
   varying vec3 n;
   varying vec3 c;
   varying vec3 eye;
-  #ifdef HELMET
-    varying vec2 visor;
-  #endif
   void main(){
-    vec4 p=modelViewMatrix*vec4(position,1.0);
+    mat4 skin=skinWeight.x*getBoneMatrix(skinIndex.x)+skinWeight.y*getBoneMatrix(skinIndex.y);
+    vec4 world=skin*vec4(position,1.);
+    world.z=max(world.z,floorZ);
+    vec4 p=modelViewMatrix*world;
+    n=normalMatrix*mat3(skin)*normal;
     eye=-p.xyz;
-    n=normalMatrix*normal;
     c=tint;
-    #ifdef HELMET
-      visor=uv;
-    #endif
+    if(part==hover)c=mix(c,vec3(.14,.80,.99),.65);
+    if(part==selected)c=mix(tint,vec3(1.,.51,.10),.77);
     gl_Position=projectionMatrix*p;
   }
 `;
+
+// A broad key, mint bounce and a narrow ink-coloured edge keep the
+// rubbery silhouette legible against the grid at phone size.
 const fragmentShader=`
-  uniform float focus;
   varying vec3 n;
   varying vec3 c;
   varying vec3 eye;
-  #ifdef HELMET
-    varying vec2 visor;
-    uniform vec3 expression;
-    uniform vec4 reaction;
-    float ink(float distanceToEdge){
-      float aa=max(.02,.55*fwidth(distanceToEdge));
-      return 1.-smoothstep(-aa,aa,distanceToEdge);
-    }
-    vec3 face(vec3 glass){
-      float gaze=expression.x,open=expression.y,worry=expression.z;
-      float surprise=reaction.x,ready=reaction.y*(1.-surprise),relief=reaction.z;
-      vec2 p=(visor-.5)*200.-vec2(6.*gaze,-12.);
-      vec2 q=vec2(abs(p.x)-31.,p.y);
-      // Round startled eyes, a forward squint, then soft crescent lids.
-      float lift=27.+3.*worry+5.*surprise-4.*ready-3.*relief;
-      float slope=.28+.23*worry-.38*surprise-.49*ready-.25*relief;
-      float brow=q.y-lift+slope*q.x+(.01+.011*surprise)*q.x*q.x;
-      float arch=length(vec2(max(0.,abs(q.x)-13.),brow))-2.8;
-      float smile=smoothstep(.35,.68,relief);
-      float h=mix(2.,16.,open)*(1.-.65*smile);
-      float curve=max(0.,1.-open)*(.02*q.x*q.x+2.)+smile*(.03*q.x*q.x-3.);
-      float outline=length(vec2(q.x,q.y+curve)/vec2(14.5+3.5*surprise,h))-1.;
-      vec2 pupil=vec2(p.x-sign(p.x)*31.-3.5*gaze,q.y-1.5-4.*reaction.w);
-      pupil*=1.+.23*surprise;
-      vec3 iris=mix(vec3(.36,.86,1.),vec3(.94,1.,1.),smoothstep(-15.,10.,q.y));
-      vec3 core=mix(vec3(.015,.07,.17),vec3(.09,.42,.71),smoothstep(0.,9.,-pupil.y));
-      core=mix(core,vec3(1.),ink(length(pupil-vec2(-3.,4.))-4.));
-      core=mix(core,vec3(.9,1.,1.),ink(length(pupil-vec2(3.5,-5.))-1.8));
-      iris=mix(iris,core,ink(length(pupil/vec2(9.5,11.6))-1.)*smoothstep(.2,.8,open)*(1.-smile));
-      vec3 screen=glass*.56+vec3(.01,.12,.17)*exp(-1.6*max(0.,outline));
-      screen=mix(screen,iris,ink(outline));
-      return mix(screen,vec3(.65,.94,1.),ink(arch));
-    }
-  #endif
   void main(){
     vec3 N=normalize(n),V=normalize(eye);
-    vec3 R=reflect(-V,N);
-    float edge=pow(max(0.,1.0-abs(dot(N,V))),3.0);
-    float key=clamp(dot(N,vec3(-.57,.79,.38)),0.0,1.0);
-    float rim=max(dot(N,vec3(.85,.28,-.48)),0.0);
-    float broad=pow(max(0.0,dot(R,vec3(-.69,.67,.27))),5.0);
-    float strip=pow(max(0.0,dot(R,vec3(.87,.41,-.27))),14.0);
-    float sheen=smoothstep(.70,.77,R.y)*(1.0-smoothstep(.83,.95,R.y))*.18;
-    vec3 base=c;
-    if(focus==1.0) base=mix(c,vec3(.14,.80,.99),.65);
-    if(focus==2.0) base=mix(c,vec3(1.,.51,.10),.77);
-    vec3 color=base*(.49+.62*key+.15*N.y+.18*rim)+vec3(.01,.015,.04);
-    color+=vec3(.46,.51,.58)*(broad*.8+strip*.77+sheen+edge*.55);
-    color+=vec3(.27,.40,.56)*pow(rim,2.0);
-    color+=vec3(.08,.10,.13)*max(0.,-N.y);
-    #ifdef HELMET
-      if(expression.y>=0. && visor.x>0.)color=face(color);
-    #endif
+    vec3 L=normalize(vec3(-.50,.72,.56));
+    float light=dot(N,L);
+    float facing=clamp(dot(N,V),0.,1.);
+    float key=smoothstep(-.46,.92,light);
+    float rim=max(dot(N,vec3(.86,.34,-.37)),0.);
+    float shine=pow(max(0.,dot(N,normalize(V+L))),32.);
+    float value=max(c.r,max(c.g,c.b));
+    vec3 color=c*mix(vec3(.45,.64,.78),vec3(1.09,1.08,1.04),key);
+    color+=value*(vec3(.18,.19,.16)*shine+vec3(.13,.21,.23)*rim*rim);
+    color+=vec3(.00,.065,.09)*max(0.,-N.y)*value;
+    color=mix(color,vec3(.045,.15,.22),.68*(1.-smoothstep(.0,.24,facing)));
     gl_FragColor=vec4(color,1.);
   }
 `;
@@ -295,35 +67,52 @@ function rig(){
   const renderer=new THREE.WebGLRenderer({canvas:target,context:gl,alpha:true,antialias:false});
   renderer.setClearColor(0,0);
   const scene=new THREE.Scene();
-  const segments=Array.from({length:16},(_,i)=>{
-    const mesh=new THREE.Mesh(shell(i+1),new THREE.ShaderMaterial({
-      defines:i===1?{HELMET:1}:{},
-      vertexShader,fragmentShader,uniforms:{focus:{value:0},expression:{value:V()},reaction:{value:new THREE.Vector4()}}
-    }));
-    mesh.matrixAutoUpdate=false;
-    mesh.userData.shell=mesh.geometry;
-    if(i===1)mesh.userData.helmet=shell(2,true);
-    scene.add(mesh);
-    return mesh;
-  });
+  const uniforms={floorZ:{value:0},hover:{value:0},selected:{value:0}};
+  const detailed=humanGeometry();
+  const human=humanRig(detailed,new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms}));
+  const capsules=new THREE.Group(),light=new THREE.DirectionalLight(0xfffaff,2.2);
+  light.position.set(1,-2,3);
+  scene.add(human.mesh,capsules,new THREE.HemisphereLight(0xffffff,0xacc6fa,1.8),light);
   const camera=new THREE.PerspectiveCamera(26,1,.05,60);
   camera.up.set(0,0,1);
-  // Crop the WebGL framebuffer to the moving subject, keeping the expensive
-  // antialiasing local to it even on a large display or a software GPU.
-  // Le dessin du sol est déjà dans le fond 2D. Dans le cadre WebGL du
-  // mannequin, masquer aussi les membres qui passent derrière un obstacle.
+  // Hide limbs behind obstacles already drawn on the 2D background.
   const masks=new THREE.Group();
   scene.add(masks);
-  return {renderer,scene,segments,camera,target,gl,masks,box:new THREE.BoxGeometry(),
+  return {renderer,scene,human,detailed,capsules,camera,target,gl,masks,box:new THREE.BoxGeometry(),
     depth:new THREE.MeshBasicMaterial({colorWrite:false})};
 }
 
+// The G view uses exactly the recorded capsules, including both per foot.
+// Reuse the geometry while lengths and radii are invariant within a run.
+function collision(rig,frame,hover,selected){
+  const group=rig.capsules;
+  if(rig.body!==frame.morphology?.id){
+    for(const m of group.children){m.geometry.dispose();m.material.dispose()}
+    group.clear();
+    rig.body=frame.morphology?.id;
+  }
+  const up=V(0,1,0),axis=V(),start=V();
+  for(const [i,{a,b,body,radius}] of frame.geometries.entries()){
+    axis.fromArray(b).sub(start.fromArray(a));
+    const length=axis.length();
+    let m=group.children[i];
+    if(!m){
+      const shape=length?new THREE.CapsuleGeometry(radius,length,6,20):new THREE.SphereGeometry(radius,24,16);
+      m=new THREE.Mesh(shape,new THREE.MeshLambertMaterial());
+      group.add(m);
+    }
+    m.position.fromArray(a).addScaledVector(axis,.5);
+    if(length)m.quaternion.setFromUnitVectors(up,axis.normalize());
+    m.material.color.setHex(body===selected?0xff932d:body===hover?0x00b8ed:body===7||body===10?0x253654:0x2353cf);
+  }
+}
+
 function drawRig(rig,stage,frame,{raw,hover,selected}){
-  const {target,camera,renderer,scene,segments}=rig;
+  const {target,camera,renderer,scene,human}=rig;
   const {w,h,eye,center,ctx,focal,pose}=stage;
   let minX=w,minY=h,maxX=0,maxY=0;
   for(const g of pose?.geometries??frame.geometries)for(const xyz of [g.a,g.b]){
-    const {x,y,scale}=stage.project(xyz),rad=(g.radius+.055)*scale*1.14;
+    const {x,y,scale}=stage.project(xyz),rad=(g.radius+(g.body===2?.095:.055))*scale*1.14;
     minX=Math.min(minX,x-rad); minY=Math.min(minY,y-rad);
     maxX=Math.max(maxX,x+rad); maxY=Math.max(maxY,y+rad);
   }
@@ -332,7 +121,7 @@ function drawRig(rig,stage,frame,{raw,hover,selected}){
   if(width<=0||height<=0)return;
   // Bucket the backing resolution to avoid allocating a new depth buffer
   // for every small motion. View offsets stay in unrounded CSS coordinates.
-  const scale=Math.min(stage.maxRatio,Math.sqrt([590000,305000,152000][stage.tier]/(width*height)));
+  const scale=Math.min(stage.maxRatio,Math.sqrt([720000,305000,152000][stage.tier]/(width*height)));
   const bw=Math.ceil(width*scale/96)*96,bh=Math.ceil(height*scale/96)*96;
   if(target.width!==bw||target.height!==bh)renderer.setSize(bw,bh,false);
   camera.position.fromArray(eye);
@@ -351,101 +140,25 @@ function drawRig(rig,stage,frame,{raw,hover,selected}){
       rig.masks.add(mesh);
     }
   }
-  for(let i=1;i<=16;i++){
-    const m=segments[i-1];
-    if(m.userData.raw&&m.userData.body!==frame.morphology?.id){
-      m.userData.raw.dispose();
-      m.userData.raw=null;
-    }
-    m.userData.body=frame.morphology?.id;
-    m.geometry=raw?(m.userData.raw??=collision(frame,i)):stage.tier===2?(m.userData.simple??=shell(i,false,true)):m.userData.shell;
-    m.material.uniforms.focus.value=selected===i?2:hover===i?1:0;
-    if(pose)m.matrix.copy(pose.matrices[i]);
-    else bodyMatrix(m.matrix,frame,i);
-    if(i===2){
-      const eyes=m.material.uniforms.expression.value;
-      if(pose?.expression){
-        const {gaze,open,worry,surprise,anticipation,relief,liftEyes}=pose.expression;
-        m.geometry=stage.tier===2?(m.userData.simpleHead??=shell(2,true,true)):m.userData.helmet;
-        eyes.set(gaze,open,worry);
-        m.material.uniforms.reaction.value.set(surprise,anticipation,relief,liftEyes);
-      }else eyes.set(0,-1,0);
-    }
-    m.matrixWorldNeedsUpdate=true;
+  rig.capsules.visible=!!raw;
+  human.mesh.visible=!raw;
+  if(raw)collision(rig,frame,hover,selected);
+  else{
+    human.mesh.geometry=stage.tier===2?(rig.simple??=humanGeometry(true)):rig.detailed;
+    human.update(pose,frame.morphology);
+    stage.fingers=human.fingers;
+    const u=human.mesh.material.uniforms;
+    u.floorZ.value=frame.terrain?.base??0;
+    u.hover.value=hover??0;
+    u.selected.value=selected??0;
   }
   renderer.render(scene,camera);
   ctx.drawImage(target,minX,minY,bw/scale,bh/scale);
 }
 
-// Canvas fallback. Project a strip around the sphere and stop at its visible
-// horizon, so the far eye disappears when the player looks over a shoulder.
-function drawVisor(stage,head,{gaze,open,worry,surprise,anticipation,relief,liftEyes}){
-  const {ctx}=stage,eye=V(...stage.eye).applyMatrix4(head.clone().invert());
-  const azimuth=Math.atan2(eye.y,eye.x);
-  const lo=Math.max(-1.32,azimuth-Math.PI/2),hi=Math.min(1.32,azimuth+Math.PI/2);
-  if(lo>=hi)return;
-  const project=(angle,z)=>{
-    const radius=Math.sqrt(.09**2-z*z);
-    return stage.project(V(radius*Math.cos(angle),radius*Math.sin(angle),z).applyMatrix4(head).toArray());
-  };
-  ctx.save();
-  ctx.beginPath();
-  for(const sign of [1,-1])for(let i=0;i<=16;i++){
-    const a=lo+(hi-lo)*(sign>0?i:16-i)/16;
-    const p=project(a,sign*(.04-.012*(a/1.32)**8)-.006);
-    ctx.lineTo(p.x,p.y);
-  }
-  ctx.fillStyle='#101e32';ctx.fill();ctx.clip();
-  for(const sign of [-1,1]){
-    const a=sign*.35+.07*gaze;
-    if(a<=lo||a>=hi)continue;
-    const o=project(a,-.012),u=project(a+.15,-.012),v=project(a,.004);
-    ctx.save();
-    ctx.transform(u.x-o.x,u.y-o.y,v.x-o.x,v.y-o.y,o.x,o.y);
-    ctx.strokeStyle=ctx.fillStyle='#a5efff';ctx.lineWidth=.34;
-    const ready=anticipation*(1-surprise);
-    const top=1.64+.16*worry+.3*surprise-.25*ready-.2*relief;
-    const slope=.24+.2*worry-.33*surprise-.43*ready-.22*relief;
-    ctx.beginPath();ctx.moveTo(-sign,top+slope);
-    ctx.quadraticCurveTo(0,top+.22+.26*surprise,sign,top-slope);ctx.stroke();
-    const smile=THREE.MathUtils.smoothstep(relief,.35,.68);
-    const h=(.14+.86*open)*(1-.65*smile);
-    ctx.beginPath();
-    for(let i=0;i<=32;i++){
-      const angle=TAU*i/32,x=Math.cos(angle);
-      ctx.lineTo((1+.24*surprise)*x,h*Math.sin(angle)+smile*(.15-.52*x*x));
-    }
-    ctx.fill();ctx.clip();
-    if(open>.45){
-      ctx.globalAlpha=1-smile;
-      ctx.translate(.24*gaze,.09+.25*liftEyes);
-      const size=1/(1+.23*surprise);
-      ctx.scale(size,size);
-      ctx.fillStyle='#122952';ctx.beginPath();ctx.ellipse(0,0,.65,.72,0,0,TAU);ctx.fill();
-      ctx.fillStyle='white';ctx.beginPath();ctx.arc(-.2,.22,.27,0,TAU);ctx.fill();
-    }
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
 // Painter order is an approximation in this fallback only.
 function drawCapsules(stage,geometries,{hover,selected}){
-  const {ctx,pose}=stage;
-  if(pose){
-    // Keep the neck, spine and shoulder joints connected behind the
-    // capsules, including at the highest point of a step.
-    const scale=stage.project(pose.com).scale;
-    ctx.strokeStyle='#253654';
-    for(const [width,...ids] of [[.10,2,1,3,4],[.076,11,1,14]]){
-      ctx.beginPath();
-      for(const id of ids){
-        const p=stage.project(V().setFromMatrixPosition(pose.matrices[id]).toArray());
-        ctx.lineTo(p.x,p.y);
-      }
-      ctx.lineWidth=width*scale;ctx.stroke();
-    }
-  }
+  const {ctx}=stage;
   const parts=geometries.map(g=>{
     const a=stage.project(g.a),b=stage.project(g.b);
     return {a,b,id:g.body,r:g.radius*(a.scale+b.scale)*.5,d:a.depth+b.depth};
@@ -462,7 +175,6 @@ function drawCapsules(stage,geometries,{hover,selected}){
     for(const [t,i] of [[0,0],[.4,1],[.78,2],[1,1]])g.addColorStop(t,colors[i]);
     ctx.strokeStyle=g;ctx.lineWidth=r*2;ctx.beginPath();
     ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+.001,b.y);ctx.stroke();
-    if(pose?.expression&&id===2)drawVisor(stage,pose.matrices[2],pose.expression);
   }
 }
 
@@ -604,7 +316,7 @@ export class Stage {
     this.stamp=penumbra();
     try { this.rig=rig(); }
     catch(error){
-      console.warn('WebGL indisponible, projection des capsules en 2D.',error);
+      console.warn('WebGL indisponible, rendu du personnage en 2D.',error);
       this.rig=null;
     }
     // The camera follows the walker, so the floor is repainted every frame.
@@ -681,7 +393,7 @@ export class Stage {
     // Keep the grid still during quiet stance. Outside the central zone,
     // follow the mass and fit all projected endpoints (also in replay).
     // Manual pan/zoom are offsets from this framing, never pose changes.
-    const com=options.raw?frame.com:displayCom(frame);
+    const com=frame.com;
     const [cx,cy,cz]=com,drift=Math.hypot(cx,cy);
     // Keep an outstretched hand and the leading foot clear of the mobile
     // controls when a pull accelerates into a run.
@@ -694,11 +406,11 @@ export class Stage {
     // Ignore small contact deflections so a stationary figure can reuse the floor.
     const base=frame.terrain?.blocks.length?
       clamp(Math.min(frame.xpos[23],frame.xpos[32])-.027+.005,frame.terrain.base,0):0;
-    const centerZ=base+(options.raw ? .837-.67*Math.max(0,.68-cz+base) : .67-.67*Math.max(0,.48-cz+base));
+    const centerZ=base+.854-.67*Math.max(0,.68-cz+base);
     const center=feet?feet.center:[offset+follow*cx,follow*cy,centerZ];
     this.center=center.map((v,i)=>v+this.shift[i]);
     this.eye=this.center.map((v,i)=>v+5*this.back[i]);
-    this.pose=options.raw?null:mannequin(frame,{expressive:options.expressive,eye:this.eye,com});
+    this.pose=options.raw?null:mannequin(frame,{expressive:options.expressive,eye:this.eye});
     const geometries=this.pose?.geometries??frame.geometries;
     // Fit the lower edge of the body above the load display. Reuse the
     // natural margin on tall screens and keep one projection for picking,
@@ -707,12 +419,13 @@ export class Stage {
     const viewHeight=clamp((h-(options.bottomSpace||0))/(.5+halfHeight),h*.8,h);
     if(viewHeight!==this.viewHeight)this.background=null;
     this.viewHeight=viewHeight;
-    let focal=feet?5*Math.min(viewHeight/.58,w/.80):5*Math.min(viewHeight/(this.pose?1.94:2.245),w/1.26);
+    let focal=feet?5*Math.min(viewHeight/.58,w/.80):5*Math.min(viewHeight/2.09,w/1.26);
     const du=dot(center,this.u),dv=dot(center,this.v),depth=5+dot(center,this.back);
     for(const g of feet?feet.soles:geometries)for(const p of [g.a,g.b]){
       const d=depth-dot(p,this.back);
-      focal=Math.min(focal,(feet ? .37 : .425)*w*d/(Math.abs(dot(p,this.u)-du)+g.radius),
-        halfHeight*viewHeight*d/(Math.abs(dot(p,this.v)-dv)+g.radius));
+      const radius=g.body===2?.203*(frame.morphology?.spine??1):g.radius+([13,16].includes(g.body)?.056:0);
+      focal=Math.min(focal,(feet ? .37 : .425)*w*d/(Math.abs(dot(p,this.u)-du)+radius),
+        halfHeight*viewHeight*d/(Math.abs(dot(p,this.v)-dv)+radius));
     }
     this.focal=focal*this.zoom;
     if(this.lastFocal!==this.focal||this.center.some((v,i)=>v!==this.lastCenter[i])){
@@ -740,7 +453,9 @@ export class Stage {
       }
       ctx.restore();
     }
+    this.fingers=null;
     if(this.backend==='WebGL2')drawRig(this.rig,this,frame,options);
-    else drawCapsules(this,geometries,options);
+    else if(options.raw)drawCapsules(this,geometries,options);
+    else (this.drawHuman??=canvasHuman())(this,frame,options);
   }
 }

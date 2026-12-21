@@ -16,11 +16,11 @@ Dans **Analyse → Qualité du mouvement**, suivre la charge des pieds et la rep
 
 Une nouvelle réinitialisation remplace la référence précédente. Exporter le CSV avant de perdre la prise souhaitée. Un clic sur la courbe ne change aucun état physique.
 
-Au départ, le mannequin vous regarde, la tête légèrement inclinée. Au repos, il respire et regarde parfois de côté. Poussez-le pour voir ses yeux s’ouvrir et ses bras s’écarter. Tirez une main pour observer le bras libre qui fait contrepoids. En marche, les épaules tournent à l’inverse du bassin. De profil, on voit le casque suivre le rebond du torse avec un léger retard, puis se stabiliser au lâcher.
+Au départ, l’humanoïde vert regarde son poignet, puis vous remarque. Ses antennes accompagnent le mouvement et son sourire change sous l’effort. Au repos, il respire et regarde parfois de côté. Poussez-le pour voir ses yeux s’ouvrir et ses bras s’écarter. Tirez une main pour observer le bras libre qui fait contrepoids. En marche, les épaules tournent à l’inverse du bassin. De profil, on voit la tête suivre le rebond du torse avec un léger retard, puis se stabiliser au lâcher.
 
 La pause fige le mouvement et la relecture retrouve l’expression de chaque image. Dans **Couches** (L), désactivez **Expressions du mannequin** pour comparer la même pose sans les mouvements ajoutés. Les mesures restent identiques. La couche se désactive aussi lorsque le système demande de réduire les animations.
 
-Le mannequin a des membres courts et épais. Ses semelles suivent exactement les pieds du modèle physique. Pour tirer une main, saisir la main visible. La touche **G** montre les volumes de collision aux dimensions du modèle, avec la tête solidaire du torse. Les mesures et le CSV utilisent toujours les données de MuJoCo.
+Les bras et les jambes suivent les articulations du modèle physique. Les doigts et les antennes sont animés sans ajouter de contacts physiques. Pour tirer une main, saisir la paume ou les doigts. La touche **G** montre les volumes de collision aux dimensions du modèle, avec la tête solidaire du torse. Les mesures et le CSV utilisent toujours les données de MuJoCo.
 
 ## Choisir les réglages de départ
 
@@ -212,7 +212,7 @@ Les valeurs communes sont définies à la racine de [mvp.css](../../web/mujoco/m
 | Mesures | Traits continus pour les forces, pointillés pour les estimations. La phase du contrôleur exprime son intention. L’étiquette d’appui dépend de la charge mesurée à partir de 3 N. |
 | Mouvement | Les poses proviennent des corps simulés. La couche d’expression suit le temps de simulation et les appuis enregistrés, y compris en relecture. |
 
-Le rendu Three.js WebGL 2 associe les éléments de surface à chaque corps et conserve un sol fixe. Une projection Canvas de secours simplifie le volume si WebGL est indisponible. Le calcul du ressort, les contacts et les contrôleurs restent indépendants de ce choix. Le rendu peut ralentir sur un appareil peu puissant. Observer les fréquences réelles avant de confondre une cadence visuelle faible avec un déplacement ralenti.
+Le rendu Three.js WebGL 2 associe les éléments de surface à chaque corps et conserve un sol fixe. Si WebGL est indisponible, le [rendu Canvas](../../web/mujoco/human-canvas.js) projette le maillage mobile du même personnage. Le calcul du ressort, les contacts et les contrôleurs restent indépendants de ce choix. Le rendu peut ralentir sur un appareil peu puissant. Observer les fréquences réelles avant de confondre une cadence visuelle faible avec un déplacement ralenti.
 
 ## Ce que l’on peut conclure
 

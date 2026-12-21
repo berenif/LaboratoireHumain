@@ -17,12 +17,13 @@ export function attachPointer(canvas,stage,hooks){
   if(!frame||!stage.center)return;
   const hits=[];
   for(const g of projected(stage,frame)){
-   const a=g.pa,b=g.pb,dx=b.x-a.x,dy=b.y-a.y;
+   const tip=stage.fingers?.[g.body];
+   const a=g.pa,b=tip?stage.project(tip):g.pb,dx=b.x-a.x,dy=b.y-a.y;
    const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));
    const dist=Math.hypot(x-a.x-t*dx,y-a.y-t*dy),r=g.radius*g.scale;
    if(dist>Math.max(touch?21:10,r+(touch?9:5)))continue;
-   // Pick the visible sleeve, apply the spring at the same fraction of
-   // the original capsule. A hand is always grabbed through its centre.
+   // Apply the spring at the corresponding point on the physical capsule.
+   // The two endpoints coincide for hands, even when picking a finger.
    const physical=g.physical,point=add(physical.a,mul(sub(physical.b,physical.a),t)),isHand=g.body===13||g.body===16;
    hits.push({body:g.body,point:isHand?point:add(point,mul(stage.back,physical.radius)),
      score:(isHand&&dist<=r+4?-100:0)+Math.max(dist-r,0)+g.depth,scale:g.scale});

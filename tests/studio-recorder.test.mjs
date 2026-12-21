@@ -5,7 +5,11 @@ import {createHash} from 'node:crypto';
 import load from '../web/dist/vendor/mujoco.js';
 import {Physics} from '../web/dist/engine.js';
 import {Balance} from '../web/dist/balance.js';
-import {mannequin} from '../web/dist/mannequin.js';
+import {mannequin,bodyMatrix} from '../web/dist/mannequin.js';
+import {humanGeometry} from '../web/dist/human.js';
+import {humanRig,pivots} from '../web/dist/human-rig.js';
+import {Matrix4,Vector3} from '../web/dist/vendor/three.module.min.js';
+import {bodies,bodyXML} from '../web/dist/morphology.js';
 import {loadBalanceAssets} from '../scripts/check-balance.mjs';
 import {sampleExpression} from '../web/dist/expression.js';
 import {orientStart} from '../web/dist/walk-trial.js';
@@ -14,6 +18,7 @@ import {GetUpCycle} from '../web/mujoco/local-getup/cycle.js';
 import {DenseActor,target} from '../web/mujoco/local-getup/slow.js';
 import {Recorder,supportHull,signedMargin} from '../web/mujoco/recorder.js';
 import {footFraming} from '../web/dist/stage.js';
+import {attachPointer} from '../web/dist/pointer.js';
 
 const mj=await load(), xml=read('web/dist/humanoid.xml','utf8');
 const near=(x,y,tol=1e-10)=>assert(Math.abs(x-y)<tol,x+' ≠ '+y);
@@ -79,39 +84,142 @@ function checkSupports(frame,pose){
   }
 }
 
-test('La silhouette compacte raccourcit et épaissit les membres sans déplacer les appuis',()=>{
-  const p=new Physics(mj,xml);
-  try {
-    const frame=new Recorder().capture(p,'passive'),copy=structuredClone(frame);
-    const height=gs=>Math.max(...gs.map(g=>Math.max(g.a[2],g.b[2])+g.radius))
-      -Math.min(...gs.map(g=>Math.min(g.a[2],g.b[2])-g.radius));
-    const length=g=>Math.hypot(...g.a.map((x,i)=>x-g.b[i]));
-    for(const expressive of [false,true]){
-      const pose=mannequin(frame,{expressive});
-      checkSupports(frame,pose);
-      const ratio=height(pose.geometries)/height(frame.geometries);
-      assert(ratio>.72&&ratio<.82);
-      for(const [i,g] of frame.geometries.entries()){
-        const shown=pose.geometries[i];
-        assert.equal(shown.body,g.body);
-        if([5,6,8,9,11,12,14,15].includes(g.body)){
-          assert(length(shown)<.75*length(g));
-          assert(shown.radius>g.radius);
+test('Les seize segments suivent les mesures des sept morphologies, y compris les prises et semelles',()=>{
+  const rig=humanRig(humanGeometry());
+  for(const body of bodies){
+    const p=new Physics(mj,bodyXML(xml,body.id));
+    try {
+      const frame={...new Recorder().capture(p,'passive'),morphology:body},copy=structuredClone(frame);
+      for(const expressive of [false,true]){
+        const pose=mannequin(frame,{expressive});
+        checkSupports(frame,pose);
+        assert.deepEqual(pose.com,frame.com);
+        rig.update(pose,body);
+        for(let id=1;id<=16;id++){
+          if(!expressive||id!==2)assert.deepEqual(pose.matrices[id],bodyMatrix(new Matrix4(),frame,id));
+          const center=new Vector3(...pivots[id]).multiplyScalar(.001)
+            .applyMatrix4(rig.mesh.skeleton.bones[id].matrixWorld);
+          center.toArray().forEach((v,j)=>near(v,pose.matrices[id].elements[12+j],1e-10));
         }
-        if(g.body===13||g.body===16){
-          const center=pose.matrices[g.body].elements.slice(12,15);
-          pose.point(g.body,g.a).forEach((x,j)=>near(x,center[j]));
+        for(const [i,g] of frame.geometries.entries()){
+          const shown=pose.geometries[i];
+          assert.equal(shown.body,g.body);
+          assert.deepEqual(shown.a,pose.point(g.body,g.a));
+          assert.deepEqual(shown.b,pose.point(g.body,g.b));
+          if(g.body!==2)assert.deepEqual([shown.a,shown.b],[g.a,g.b]);
         }
       }
+      assert.deepEqual(frame,copy);
+    } finally { p.dispose(); }
+  }
+});
+
+test('Les deux maillages relient les articulations et posent chaque semelle sur ses capsules',()=>{
+  const p=new Physics(mj,xml);
+  try{
+    const frame=new Recorder().capture(p,'passive');
+    const pose=mannequin(frame);
+    let count=Infinity;
+    for(const simple of [false,true]){
+      const g=humanGeometry(simple),rig=humanRig(g);
+      rig.update(pose);
+      assert(g.index.count<count);
+      count=g.index.count;
+      const {skinWeight,skinIndex,part,position}=g.attributes;
+      const blended=new Set(),soles={7:Infinity,10:Infinity};
+      const world=new Vector3();
+      for(let i=0;i<position.count;i++){
+        near(skinWeight.getX(i)+skinWeight.getY(i),1,1e-6);
+        if(skinWeight.getX(i)>0&&skinWeight.getY(i)>0){
+          blended.add(skinIndex.getX(i));
+          blended.add(skinIndex.getY(i));
+        }
+        rig.mesh.getVertexPosition(i,world);
+        assert(Number.isFinite(world.lengthSq()));
+        const id=part.getX(i);
+        if(id===7||id===10)soles[id]=Math.min(soles[id],world.z);
+      }
+      // Each bend needs shared triangles as well as blend weights. A pair
+      // of overlapping rigid caps would leave no edges between the bodies.
+      const linked=new Set();
+      for(let i=0;i<g.index.count;i+=3)for(let k=0;k<3;k++){
+        const a=part.getX(g.index.getX(i+k)),b=part.getX(g.index.getX(i+(k+1)%3));
+        if(a!==b)linked.add(a+'-'+b);
+      }
+      for(const [a,b] of [[1,11],[1,14],[11,12],[14,15],[4,5],[4,8],[5,6],[8,9]]){
+        assert(blended.has(a)&&blended.has(b));
+        assert(linked.has(a+'-'+b)&&linked.has(b+'-'+a));
+      }
+      for(const id of [7,10]){
+        const lowest=Math.min(...frame.geometries.filter(g=>g.body===id).flatMap(g=>[g.a[2]-g.radius,g.b[2]-g.radius]));
+        near(soles[id],lowest,.001);
+      }
     }
-    assert.deepEqual(frame,copy);
-  } finally { p.dispose(); }
+  }finally{p.dispose()}
+});
+
+test('Les expressions de l’humanoïde restent locales et identiques en relecture dans les deux résolutions',()=>{
+  const p=new Physics(mj,xml);
+  try{
+    const frame=new Recorder().capture(p,'passive');
+    const pose=mannequin(frame);
+    for(const simple of [false,true]){
+      const geometry=humanGeometry(simple),rig=humanRig(geometry);
+      const {part,position}=geometry.attributes;
+      const neutral=position.array.slice();
+      for(const expression of [{open:0},{gaze:1},{worry:.8,flinch:.9},{step:.8,bob:.1}]){
+        const sample={...pose,expression:{...pose.expression,...expression}};
+        rig.update(sample);
+        const first=position.array.slice();
+        assert(first.every(Number.isFinite));
+        const changed=first.findIndex((v,i)=>v!==neutral[i]);
+        assert(changed>=0);
+        for(let i=changed;i<first.length;i++)if(first[i]!==neutral[i])
+          assert.equal(part.getX(Math.floor(i/3)),2);
+        rig.update({...pose,expression:false});
+        assert.deepEqual(position.array,neutral);
+        rig.update(sample);
+        assert.deepEqual(position.array,first);
+      }
+    }
+  }finally{p.dispose()}
+});
+
+test('Au zoom, saisir les doigts applique le ressort au centre de la bonne paume',()=>{
+  const p=new Physics(mj,xml);
+  try{
+    const frame=new Recorder().capture(p,'passive'),pose=mannequin(frame);
+    const rig=humanRig(humanGeometry(true));
+    rig.update(pose);
+    const project=([x,y,z])=>({x:1000*y,y:1000*z,depth:5-x,scale:1000});
+    const stage={center:[0,0,0],back:[1,0,0],right:[0,1,0],up:[0,0,1],pose,project,fingers:rig.fingers};
+    const canvas=Object.assign(new EventTarget(),{style:{},focus(){},setPointerCapture(){},
+      getBoundingClientRect:()=>({left:0,top:0})});
+    let grab;
+    attachPointer(canvas,stage,{frame:()=>frame,allowed:()=>true,redraw(){},select(){},release(){},move(){},
+      grab(body,local){grab={body,local};return [0,0,0]}});
+    for(const id of [13,16]){
+      const {x,y}=project(rig.fingers[id]);
+      const dispatch=(type,dx=0)=>canvas.dispatchEvent(Object.assign(new Event(type),{
+        pointerId:1,pointerType:'mouse',clientX:x+dx,clientY:y
+      }));
+      grab=null;
+      dispatch('pointerdown');
+      assert.equal(grab,null);
+      dispatch('pointermove',8);
+      assert.equal(grab.body,id);
+      near(Math.hypot(...grab.local),0);
+      dispatch('pointerup');
+    }
+  }finally{p.dispose()}
 });
 
 test('Les mains rejoignent le sol pendant le relevage et les deux pieds reprennent la charge',()=>{
   const p=new Physics(mj,xml),rec=new Recorder();
   p.setMode('balance');
   const controller=new Balance(p,{assets:loadBalanceAssets()});
+  const rig=humanRig(humanGeometry(true)),vertex=new Vector3();
+  const {part}=rig.mesh.geometry.attributes;
   try {
     const touched=new Set();
     for(let i=0;i<6400;i++){
@@ -125,10 +233,27 @@ test('Les mains rejoignent le sol pendant le relevage et les deux pieds reprenne
         near(frame.expression.available,0);
         assert.deepEqual(pose.matrices,mannequin(frame,{expressive:false}).matrices);
       }
+      rig.update(pose);
+      for(const bone of rig.mesh.skeleton.bones)assert(bone.matrixWorld.elements.every(Number.isFinite));
+      for(const foot of [7,10]){
+        if(frame.xmat[9*foot+8]<.95)continue;
+        const soles=frame.geometries.filter(g=>g.body===foot);
+        const physical=Math.min(...soles.flatMap(g=>[g.a[2]-g.radius,g.b[2]-g.radius]));
+        if(physical>.01)continue;
+        let low=Infinity;
+        for(let j=0;j<part.count;j++)if(part.getX(j)===foot)
+          low=Math.min(low,rig.mesh.getVertexPosition(j,vertex).z);
+        near(low,physical,.003);
+      }
       for(const [index,g] of frame.geometries.entries()){
         if((g.body===13||g.body===16)&&g.a[2]<=g.radius){
           const hand=pose.geometries[index];
-          near(hand.a[2],hand.radius,.002);
+          near(hand.a[2],g.a[2]);
+          near(hand.radius,g.radius);
+          let low=Infinity;
+          for(let j=0;j<part.count;j++)if(part.getX(j)===g.body)
+            low=Math.min(low,rig.mesh.getVertexPosition(j,vertex).z);
+          near(low,0,.003);
           touched.add(g.body);
         }
       }
@@ -150,10 +275,11 @@ test('À l’arrivée le regard rencontre la caméra, puis cède la place au mou
       const pose=mannequin(start,{eye}),head=pose.matrices[2].elements;
       const target=eye.map((v,i)=>v-head[12+i]),forward=head.slice(0,3);
       const dot=forward.reduce((sum,v,i)=>sum+v*target[i],0);
-      assert(dot/(Math.hypot(...target)*Math.hypot(...forward))>.99999);
-      near(pose.expression.gaze,0);
-      assert(pose.expression.open>.95&&pose.expression.worry>.8);
-      assert(pose.expression.tilt>.1&&pose.expression.tilt<.22);
+      assert(dot/(Math.hypot(...target)*Math.hypot(...forward))>.985);
+      const {turn,gaze,open,worry,tilt}=pose.expression;
+      near(turn+.32*gaze,Math.atan2(eye[1],eye[0]));
+      assert(open>.95&&worry<.25);
+      assert(tilt>0&&tilt<.05);
       checkSupports(start,pose);
       assert(!mannequin(start,{eye,expressive:false}).expression);
     }
@@ -279,7 +405,7 @@ test('Le coude suit le bras avec retard, même à faible cadence de capture',()=
   }finally{p.dispose()}
 });
 
-test('Les coques gardent leurs dimensions et les prises hors centre restent fixes',()=>{
+test('Les segments gardent leurs dimensions et les prises hors centre restent fixes',()=>{
   const p=new Physics(mj,xml);
   try{
     const initial=new Recorder().capture(p,'passive');
@@ -309,7 +435,7 @@ test('Les coques gardent leurs dimensions et les prises hors centre restent fixe
   }finally{p.dispose()}
 });
 
-test('Le torse, le casque et le bassin reprennent le mouvement sans saut au lâcher',()=>{
+test('Le torse, la tête et le bassin reprennent le mouvement sans saut au lâcher',()=>{
   const p=new Physics(mj,xml);
   try{
     const seed=new Recorder().capture(p,'passive');
@@ -327,12 +453,12 @@ test('Le torse, le casque et le bassin reprennent le mouvement sans saut au lâc
       }
       for(let i=1;i<=25;i++)near(advance(.01*i,{body}),0);
       assert(advance(.25+p.dt)<.005,'Le premier pas reste proche de la prise');
-      assert(advance(.55)>.01,'La coque accompagne à nouveau la foulée');
+      assert(advance(.55)>.01,'Le segment accompagne à nouveau la foulée');
     }
   }finally{p.dispose()}
 });
 
-test('Marche de côté, casque et épaules suivent les appuis sans modifier la pose enregistrée',()=>{
+test('Marche de côté, tête et épaules suivent les appuis sans modifier la pose enregistrée',()=>{
   const p=new Physics(mj,xml),rec=new Recorder();
   p.setMode('balance');
   orientStart(p,90);

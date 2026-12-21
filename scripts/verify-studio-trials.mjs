@@ -25,8 +25,15 @@ try{
  for(const [button,key] of [['decide','S'],['step-test','S-step'],['release-test','F-step']]){
   const original=await state();
   await page.click('#scenarios');await page.click('#'+button);
-  await wait(11.9);await page.click('#pause');
+  // F-step lâche la main à 12,20 s. Déclencher le bouton dans l'image qui
+  // atteint 11,90 s, avant l'attente de stabilité du clic de Playwright.
+  await page.waitForFunction(()=>{
+   if(window.__lhMujoco.state.time<11.9)return false;
+   document.querySelector('#pause').click();
+   return true;
+  },null,{timeout:55000});
   const held=await state();
+  assert(held.time>=11.9&&held.time<12.2);
   assert(held.paused&&held.grab&&held.force>0);
   await photo(key+'-pause');
   await page.locator('#scrub').press('Home');
