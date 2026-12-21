@@ -16,7 +16,7 @@
 | [6. Avancer le départ après GetUp](restart.md) | 16 rechutes sur 16 au premier transfert mesuré. Les 16 séquences passent avec 250 ms de calme et au moins quatre secondes après le lâcher initial. Ce délai reste à éprouver sur d’autres gestes. |
 | [7. Chercher les originaux](archives.md) | L’audit de 530 révisions retrouve 30 chemins correspondant à 21 contenus distincts. Aucune des trois pièces de traction d’octobre n’est authentifiée. |
 
-Ces résultats proviennent de **nouvelles exécutions**. Le [plan](plan.md) précède les mesures. Les [analyses complémentaires](supplements.md), décidées après des premières observations, gardent leurs propres témoins. Les comparaisons historiques impossibles sont distinguées des critères manqués. Les 133 tests d’équilibre passent pour chacun des deux contrôleurs. La [qualification](qualification.md) explique pourquoi ces réussites seules ne permettent pas de conclure à une fidélité générale du mouvement.
+Ces résultats proviennent de **nouvelles exécutions**. Le [plan](plan.md) précède les mesures. Les [analyses complémentaires](supplements.md), décidées après des premières observations, gardent leurs propres témoins. Chacun des deux contrôleurs passe les 133 tests d’équilibre, les 2 160 marches et arrêts fixes et les 376 gestes assistés. Sur les 678 gestes directs, les 89 chutes et les six autres échecs d’arrêt sont communs aux deux contrôleurs. La [qualification](qualification.md) explique pourquoi ces contrôles physiques ne permettent pas de conclure à une fidélité générale du mouvement.
 
 ## Vérifier et explorer
 

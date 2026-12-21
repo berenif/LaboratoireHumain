@@ -4,6 +4,16 @@
 
 **Le profil reste expérimental.** La [marche](similarite.md) satisfait les seuils de vitesse, de couverture et les huit critères de comparaison aux captures humaines. La course manque encore de sujets indépendants à vitesse comparable. Six comparaisons du complément demandent des pièces historiques indisponibles. Les nouvelles exécutions conservent les groupes du protocole et les réglages du simulateur de `cbb0c30`. Elles ne constituent pas les journaux originaux de décembre.
 
+| Domaine | Résultat | Décision |
+|---|---|---|
+| Physique | 133 tests, 2 160 marches et arrêts, aucune nouvelle chute en virage ou en transition, aucune réussite de virage perdue, retour au témoin à la désactivation | Six critères atteints |
+| Disque et historiques | Signatures préservées sur 582 + 96 gestes directs, zéro intervalle guidé en direct, 133 tests par contrôleur. Six comparaisons sans pièces d’origine | Qualification incomplète |
+| Assistance | 280 gestes historiques réussis, aucune chute nouvelle ni réussite perdue sur 96 nouveaux gestes, guidage actif sur 108 gestes au total | Quatre critères atteints |
+| Marche | 11 sujets, 69 cycles humains et 340 foulées appariées dans le groupe initial | Couverture et huit critères atteints |
+| Course | Un sujet et sept cycles humains dans le groupe initial, 189 foulées appariées. Un deuxième sujet dans le complément | Couverture insuffisante |
+
+Sur **3 253 entrées**, les 3 218 du [tableau physique](physics.csv) et les 35 [commandes de coordination](commands.csv), le guidage désactivé reproduit toutes les signatures de trajectoire de A. B active le guidage sur 573 entrées et 3 838 039 intervalles. Ces effectifs comprennent les transitions, les quatre chutes imposées et l’exemple. Ils ne décrivent pas 3 253 gestes indépendants.
+
 ## Ce qui est comparé
 
 Le [banc de mesure](../../../scripts/p1/measure.mjs) exécute trois mondes pour chaque entrée. A utilise `Balance`, B utilise `GuidedBalance` et le troisième instancie `GuidedBalance` avec guidage désactivé. Le rattrapage adaptatif reste actif dans les trois mondes. Le contrôle de désactivation exige l’identité avec A dès le premier intervalle de préparation. Une signature de trajectoire différente entre A et B est attendue quand le guidage intervient. Une différence de verdict se compte séparément.
@@ -12,6 +22,24 @@ Le [banc de mesure](../../../scripts/p1/measure.mjs) exécute trois mondes pour 
 - [Disque](pad.jsonl.gz). Le [manifeste](pad.json) distingue 582 gestes directs, 280 gestes assistés historiques et deux séries de 96 nouveaux gestes. Les 582 entrées incluent les huit recoupements signalés dans la [campagne adaptative](../mouvement/README.md). L’empreinte de A et le verdict sont comparés aux journaux [validation-apres](../mouvement/validation-apres.json) et [apres](../mouvement/apres.json). Le [banc du disque](../../../scripts/check-pad.mjs) exige un arrêt, la réponse à la direction demandée, aucune chute, aucun relevage et aucun intervalle d’appui indisponible. Le lecteur exploite le succès enregistré par ce banc. Les trajectoires restent distinctes des verdicts. L’aide peut limiter ou interrompre la force. Les comparaisons A/B conservent toujours le même réglage d’aide.
 - [Tractions, poussées et transitions](commands.csv). Les 30 commandes principales déterminent la similarité. Les quatre transitions évaluent les chutes nouvelles. Les arrêts des 35 gestes, exemple compris, figurent [à part](similarite.md#arrêts-et-chutes). Le seuil de 2 160 marches et arrêts concerne uniquement la grille fixe et ses deux réserves.
 - [Tests d’équilibre](qualification.json). Les 133 tests passent sous chacun des deux contrôleurs, sans exclusion. Le [lanceur](../../../scripts/p1/qualification.mjs) utilise les sept fichiers de `test:balance`. Le second passage redirige l’import de `Balance` du banc et des tests vers `GuidedBalance`. Le module guidé conserve sa classe de base d’origine. La liste des 133 intitulés est identique. Un test de régression réussi peut exiger la reproduction d’une chute connue.
+
+## Les 2 160 poussées fixes
+
+Toutes les marches passent les critères de continuité et d’arrêt strict dans les trois modes, sans chute. A reproduit l’empreinte des **2 160 bilans archivés**. Les trajectoires de B diffèrent de celles de A sur les 429 essais où le guidage intervient. Ces écarts ne coûtent aucune réussite sur cette grille.
+
+| Poussées | Essais | Réussites A et B | Trajectoires identiques A/B | Guidés | Intervalles guidés | Pas A | Pas B |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 35 N · 5 s | 360 | 360 | 287 | 73 | 142 542 | 5 860 | 5 856 |
+| 35 N · 20 s | 360 | 360 | 287 | 73 | 1 018 492 | 21 926 | 21 949 |
+| 45 N · 5 s | 360 | 360 | 289 | 71 | 152 514 | 6 367 | 6 368 |
+| 45 N · 20 s | 360 | 360 | 289 | 71 | 1 003 216 | 23 877 | 23 877 |
+| Réserve courte | 360 | 360 | 289 | 71 | 118 467 | 5 575 | 5 575 |
+| Réserve longue | 360 | 360 | 290 | 70 | 878 354 | 20 742 | 20 762 |
+| **Ensemble** | **2 160** | **2 160** | **1 731** | **429** | **3 313 585** | **84 347** | **84 387** |
+
+Sur 31 246 954 intervalles par contrôleur, le nombre de pas diffère sur 79 commandes. B effectue un pas de moins dans 27 cas, un de plus dans 38 cas, deux de plus dans 13 et trois de plus dans un seul. Les maxima d’arrêt sont les mêmes pour A et B. La dérive sous charge atteint 33,28 mm (`grid/876`), la dérive après lâcher 23,33 mm (`grid/1226`) et l’excursion 221,51 mm (`grid/830`). La dernière levée la plus tardive se produit 1,255 s après le lâcher (`long/305`).
+
+La signature historique d’un bilan de marche porte sur les mesures sauvegardées. La signature de trajectoire des nouveaux essais couvre chaque intervalle de calcul. Comparer les bilans à l’archive ne permet pas de retrouver la signature de trajectoire du premier guidage.
 
 ## Résultats du disque
 
