@@ -13,6 +13,20 @@ Le [banc de mesure](../../../scripts/p1/measure.mjs) exécute trois mondes pour 
 - [Tractions, poussées et transitions](commands.csv). Les 30 commandes principales déterminent la similarité. Les quatre transitions évaluent les chutes nouvelles. Les arrêts des 35 gestes, exemple compris, figurent [à part](similarite.md#arrêts-et-chutes). Le seuil de 2 160 marches et arrêts concerne uniquement la grille fixe et ses deux réserves.
 - [Tests d’équilibre](qualification.json). Les 133 tests passent sous chacun des deux contrôleurs, sans exclusion. Le [lanceur](../../../scripts/p1/qualification.mjs) utilise les sept fichiers de `test:balance`. Le second passage redirige l’import de `Balance` du banc et des tests vers `GuidedBalance`. Le module guidé conserve sa classe de base d’origine. La liste des 133 intitulés est identique. Un test de régression réussi peut exiger la reproduction d’une chute connue.
 
+## Résultats du disque
+
+Les **1 054 gestes** donnent 959 réussites et 89 chutes sous chacun des trois contrôleurs. Les six échecs restants sont des dépassements de dérive sans chute. Les 862 gestes disposant d’une référence historique retrouvent tous la signature et le verdict de A. La désactivation du guidage reproduit A sur les 1 054 gestes. Le [tableau physique](physics.csv) donne les signatures et les durées pour chaque entrée.
+
+| Série | Gestes | Réussites A | Réussites B | Chutes A | Chutes B | Identiques A/B | Guidés | Intervalles guidés |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Validation directe | 582 | 512 | 512 | 65 | 65 | 582 | 0 | 0 |
+| Historique assisté | 280 | 280 | 280 | 0 | 0 | 268 | 12 | 15 135 |
+| Nouveaux directs | 96 | 71 | 71 | 24 | 24 | 96 | 0 | 0 |
+| Nouveaux assistés | 96 | 96 | 96 | 0 | 0 | 0 | 96 | 272 396 |
+| **Ensemble** | **1 054** | **959** | **959** | **89** | **89** | **946** | **108** | **287 531** |
+
+Aucun passage de A à B ne change le verdict de réussite ou de chute. Les **678 trajectoires directes** sont identiques, avec zéro intervalle guidé. Les **376 gestes assistés** réussissent. Les quatre contrôles propres à l’assistance passent. Le guidage intervient sur 108 gestes assistés dont les trajectoires changent. La [qualification historique de l’ensemble du disque](#six-comparaisons-historiques-indisponibles) reste incomplète.
+
 ## Les 678 gestes directs
 
 ### Les 582 quarts de tour de validation
@@ -45,6 +59,19 @@ Les 96 commandes donnent **71 réussites, 24 chutes et un échec d’arrêt sans
 Chaque case regroupe les six délais du [complément](../coordination/steering-protocol.json). Dans `fresh-direct/45`, le virage de −120° survient après 6,72375 s à 34 N. Le mannequin reste debout et finit par 2,38375 s de calme. La dérive sous charge atteint 81,93 mm, au-delà de 50 mm. Celle qui suit le lâcher reste à 2,11 mm. Seul le critère de dérive maximale échoue.
 
 Pour vérifier les six arrêts manqués sans chute parmi les 678 commandes directes, lancer `node scripts/p1/direct-stops.mjs` après `npm run build`. Ce [diagnostic](../../../scripts/p1/direct-stops.mjs) réintègre le témoin et exige la même signature de trajectoire dans les trois modes. Pour les cinq cas de validation, il compare également la totalité des mesures à l’archive. Ces relectures ne modifient aucun effectif.
+
+## Les 376 gestes assistés
+
+Le [disque assisté](../../../web/mujoco/push-pad.js) peut suspendre la poussée lors d’un virage brusque puis attendre le retour d’un appui stable. A et B reçoivent les mêmes gestes. Une différence de posture peut cependant modifier la durée et les instants d’application de l’effort. Le protocole compare le fonctionnement avec assistance. Il ne permet pas d’attribuer un écart de glissement au seul guidage à force réalisée identique.
+
+| Série | Demandé (s) | Appliqué A (s) | Appliqué B (s) | B plus court | Même durée | B plus long | Écart maximal absolu (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Historique assisté | 1 062,8975 | 874,960 | 874,960 | 0 | 280 | 0 | 0 |
+| Nouveaux assistés | 888,460 | 750,455 | 753,580 | 32 | 0 | 64 | 491,25 |
+
+Les trois premières durées cumulent les gestes de chaque série. Dans les 280 gestes historiques, les durées appliquées et les pics de glissement sont identiques pour A et B, y compris les douze trajectoires modifiées. Dans les 96 nouveaux gestes, l’écart médian en valeur absolue atteint **73,125 ms**. Les durées de B diminuent au maximum de 418,75 ms (`fresh-assisted/25`) et augmentent au maximum de 491,25 ms (`fresh-assisted/53`). Le cumul des durées appliquées augmente de 3,125 s.
+
+Dans ces 96 gestes, le pic de glisse de B diminue 44 fois, reste inchangé 21 fois et augmente 31 fois. L’écart B moins A va de −9,040 mm (`fresh-assisted/84`) à +8,258 mm (`fresh-assisted/70`). Utiliser le filtre « Durées de poussée distinctes » du [rapport](reproduction.md), ou comparer `appliedTicksA`, `appliedTicksB` et les deux colonnes `peakMm` du CSV. Une égalité de temps ne démontre pas à elle seule une égalité des forces à chaque instant.
 
 ## Les quatre relevages du protocole
 
