@@ -10,7 +10,7 @@ import {parseTap} from '../scripts/p1/qualification.mjs';
 import {Flights} from '../scripts/p1/flights.mjs';
 import {refusals} from '../scripts/p1/flight-report.mjs';
 import {physics,csv,tableCSV} from '../scripts/p1/verify.mjs';
-import {differences} from '../scripts/p1/repetition.mjs';
+import {differences} from '../scripts/p1/repeat-report.mjs';
 import {checkPairs,pairErrors,checkMeans,cohorts} from '../scripts/p1/pair-audit.mjs';
 
 test('La campagne rejette sous-ensemble, permutation, doublon et changement de consigne',()=>{

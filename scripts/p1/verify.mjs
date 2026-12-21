@@ -17,7 +17,7 @@ import {symmetryResults} from './symmetry-report.mjs';
 import {secondResults} from './second-report.mjs';
 import {flightResults} from './flight-report.mjs';
 import {restartResults,historyResults} from './restart-report.mjs';
-import {journals,verifyRepeat} from './repetition.mjs';
+import {journals,verifyRepeat} from './repeat-report.mjs';
 
 const published=['plan.json','scope.json','archives.json','history94.json','references-node22.json',
   'second-supplement.json','restart-supplement.json','running-labels.json','running-screen.json'];

@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {balanceLab} from '../check-balance.mjs';
 import {fingerprint} from '../movement-report.mjs';
 import {definition,load} from './read.mjs';
-import {journals} from './repetition.mjs';
+import {journals} from './repeat-report.mjs';
 
 export async function selection(ids){
   assert(ids.length,'Usage · npm run replay:p1 -- long/4-5 [autres identifiants]');
