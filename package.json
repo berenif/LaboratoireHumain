@@ -58,6 +58,7 @@
     "test:legacy": "node --test tests/rust-*.test.mjs",
     "test:studio": "npm run build && node --test tests/studio-recorder.test.mjs && node scripts/verify-studio.mjs && node scripts/verify-studio-getup.mjs && node scripts/verify-studio-trials.mjs",
     "test:interaction": "npm run build && node scripts/verify-balance-ui.mjs",
+    "test:presence": "npm run build && node --test --experimental-test-isolation=none tests/presence.test.mjs && node scripts/verify-presence.mjs",
     "test:offline": "npm run build && node scripts/verify-offline.mjs",
     "test:game": "npm run build && node --test tests/challenge.test.mjs && node scripts/verify-game.mjs",
     "test:physics": "npm run build && node scripts/check-studio-physics.mjs",
