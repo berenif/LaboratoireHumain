@@ -121,7 +121,7 @@ test('Les mains rejoignent le sol pendant le relevage et les deux pieds reprenne
       const frame=rec.capture(p,'omni',controller),pose=mannequin(frame);
       checkSupports(frame,pose);
       assert(pose.matrices.every(m=>m.elements.every(Number.isFinite)));
-      if(frame.fallen||frame.bodyContact){
+      if(frame.fallen||frame.support==='Autre appui'){
         near(frame.expression.available,0);
         assert.deepEqual(pose.matrices,mannequin(frame,{expressive:false}).matrices);
       }
@@ -242,6 +242,11 @@ test('Regard curieux, anticipation, compression puis détente à la fin de la po
     assert(e(421).anticipation>.8&&e(421).open>1.2);
     assert(e(428).chest<-.01&&e(428).rise>.008);
     assert(e(440).spread>.2&&e(440).spread>e(428).spread);
+    // Un appui hors des pieds coupe le geste même avant la détection d’une chute.
+    const supported={...frames[440],support:'Autre appui',fallen:false};
+    supported.expression=sampleExpression(supported,frames[439]);
+    near(supported.expression.available,0);
+    assert.deepEqual(mannequin(supported).matrices,mannequin(supported,{expressive:false}).matrices);
     assert(e(452).relief>.5&&e(452).open<.8);
     assert(e(460).spread<0,'Le bras dépasse brièvement sa position de repos');
     assert(Math.abs(e(600).spread)<.001&&e(600).relief<.03);

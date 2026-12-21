@@ -29,7 +29,8 @@ export function sampleExpression(frame,previous){
   // Release the display rig before a fall, and let it come back gradually
   // after GetUp. A flight phase between running steps is still expressive.
   const height=xpos[5]-heightAt(frame.terrain,xpos[3],xpos[4]);
-  const upright=frame.fallen||frame.bodyContact?0:smooth(.76,1.19,height)*smooth(.62,.95,r[17]);
+  // The recorder marks loads of at least 3 N outside the feet as “Autre appui”.
+  const upright=frame.fallen||frame.support==='Autre appui'?0:smooth(.76,1.19,height)*smooth(.62,.95,r[17]);
   const available=Math.min(upright,follow(last?.available??upright,upright,.18));
   const id=grab?.body,leg=id>=5&&id<=10;
   const sign=id>=14||id>=8&&id<=10?1:id>=5?-1:0;
