@@ -34,6 +34,20 @@ L’atelier démarre en pause, sur **Sol plat** avec adhérence **Normale**. Les
 
 Pour retrouver les [gestes historiques du disque](../status.md#pousser-le-torse-avec-le-disque) et les réglages du [banc de marche](../reproduction.md#équilibre-à-360), décocher **Coordination humaine expérimentale** et **Rattrapage adaptatif · essai** sur sol plat normal. Les scénarios R26 à R30 gardent leur propre commande.
 
+## Adaptabilité P2
+
+Ouvrir **Simulation → Adaptabilité**. Le panneau met la prise en pause. Le bouton de fermeture conserve la prise. **Appliquer et réinitialiser** installe les réglages sur un sol plat normal. Les boutons d’essai réinitialisent et démarrent immédiatement. Un deuxième essai remplace la prise de comparaison précédente.
+
+1. **Comparer deux intentions.** Garder le corps de référence. Choisir **Résister**, **Main gauche**, **8 N**, puis **Essayer**. Après deux secondes de mise en charge, la traction monte en 0,4 s, dure trois secondes au total et cesse. Le bilan s’arrête quatre secondes plus tard. Refaire le même essai en choisissant **Suivre**. Dans **Analyse**, superposer les prises. Avec **Atteindre**, regarder le gain de portée par rapport à l’épaule. Avec **S’accroupir**, regarder la descente du centre de masse. **Reprendre appui** donne la priorité à l’équilibre.
+2. **Tirer soi-même.** Choisir **Choix automatique** puis **Appliquer et réinitialiser**. Cliquer sur **Poser les pieds** avant de saisir une main. Essayer une petite traction, maintenir un geste horizontal ou tirer vers le bas. L’intention affichée peut changer avec l’effort, sa durée et les appuis. Relâcher pour observer le freinage. Une traction libre ne reproduit pas la force imposée de l’essai.
+3. **Changer de corps.** Garder V4 décoché et choisir **Essayer en marche · 35 N** sur deux morphologies. Ce bouton rejoue la première entrée de comparaison, `6.3125/0/35/3213`. Pour retrouver un cas difficile, appliquer la morphologie puis ouvrir **Marche et arrêt** et reprendre `66.3125/90/45/3487`. Les dimensions concernent les géométries physiques visibles avec **G**. La longueur de jambe est mesurée de la hanche à la cheville et celle du bras de l’épaule au centre de la main.
+4. **Mesurer la correction des bras.** Sur le corps de référence, refaire la marche à 35 N avec V4. Dans le bilan, comparer le coût moyen des commandes des bras et le temps de correction. La correction est inactive sur les tractions, les gestes au disque et les autres morphologies. Elle reste désactivée à l’ouverture.
+5. **Mesurer sur téléphone.** Ouvrir **Mesure mobile** et suivre le [parcours de mesure](../evidence/p2/mobile.md). Les deux boutons de mesure reviennent au corps de référence et quittent P2.
+
+Les essais P2 utilisent le rattrapage V2, sans guidage CMU. Les variantes physiques désactivent aussi le relevage automatique. **R** conserve les réglages de l’expérience. **Quitter P2 et réinitialiser** restaure le corps de référence et les options de commande précédentes. Les scénarios historiques, le relief et la comparaison de coordination redeviennent disponibles.
+
+Le [bilan des expériences](../evidence/p2/README.md) détaille les objectifs. Un lâcher anticipé conserve la prise et signale l’interruption. La comparaison à force égale exige le même corps, la même main, la même intensité et la durée entière.
+
 ## Changer de terrain
 
 Ouvrir **Terrain** (T) à côté de la caméra, ou toucher la montagne sur téléphone. L’atelier se met en pause. Choisir le relief et l’adhérence, puis **Appliquer et réinitialiser**. **Échap** ferme le menu en conservant la prise. **R** replace le mannequin au départ sur le terrain choisi.

@@ -31,9 +31,10 @@ Pour les nouvelles expériences, fixer les entrées, les témoins, le budget et 
 - [x] **Avancer la sollicitation après [GetUp](docs/evidence/p1/restart.md).** Dix départs pour chacune des 16 séquences, sans remise à zéro. Le transfert mesuré donne 16 rechutes, le départ après 250 ms de calme donne 16 réussites avec au moins quatre secondes depuis le premier lâcher.
 - [x] **Compléter l’[inventaire des archives](docs/evidence/p1/archives.md).** 30 chemins retrouvés et vérifiés sur empreintes, soit 21 contenus distincts. Les trois originaux de traction d’octobre restent explicitement indisponibles.
 
-## P2 · Démarrer de nouveaux travaux
+## P2 · Adaptabilité, apprentissage et intentions
 
-- [ ] **Mesurer l’atelier sur téléphones physiques.** Décrire appareil, navigateur et parcours. Relever latence de saisie, coût de la boucle aux percentiles 95 et 99, cadence de rendu et fonctionnement hors ligne avec GetUp.
-- [ ] **Éprouver d’autres [morphologies](docs/mujoco/biomecanique.md).** Définir les variations de masses et de proportions, puis documenter la compatibilité du profil, le retour au témoin et les résultats des mêmes marches et arrêts.
-- [ ] **Préparer V4 après validation du témoin.** Fixer les bornes des corrections apprises, la règle de retrait et le protocole de comparaison à force égale avant tout entraînement de locomotion.
-- [ ] **Définir un premier essai V5.** Sous une même traction, distinguer les intentions de résister et de suivre. Fixer un critère observable pour chaque intention et conserver les [critères d’équilibre communs](docs/mujoco/roadmap.md#après-la-validation-du-rattrapage).
+- [x] **Préparer et tester la [mesure mobile](docs/evidence/p2/mobile.md).** Cadence, boucle complète, entrées, percentiles 95 et 99, marche et GetUp hors ligne dans les navigateurs. Export JSON local.
+- [ ] **Mesurer sur appareils physiques.** Conserver modèle, système, navigateur et relevés des deux parcours. Les essais tactiles émulés ne qualifient aucun téléphone.
+- [x] **Éprouver d’autres [morphologies](docs/evidence/p2/README.md#effet-de-la-morphologie).** Sept corps, 76 marches avec arrêt sur 84, cinq chutes. Vérification du profil et retrait des aides propres au modèle d’origine.
+- [x] **Préparer [V4](docs/evidence/p2/README.md#v4--apprentissage-sous-contraintes) après validation du témoin.** Correction bornée, retrait et comparaison à force égale. Coût des bras en baisse de 3,01 % sur les 24 paires réservées.
+- [x] **Distinguer [les intentions de V5](docs/evidence/p2/README.md#v5--intentions-de-la-main).** Huit contrastes résister et suivre à force égale, avec vérification de l’arrêt. Les six réponses atteignent les objectifs des 48 essais réservés.

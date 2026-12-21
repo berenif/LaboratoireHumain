@@ -8,6 +8,20 @@ Le [mannequin compact](../../web/mujoco/mannequin.js) reconstruit sa silhouette 
 
 L’[expression du mannequin](../../web/mujoco/expression.js) est calculée à chaque capture, à partir de la vitesse du centre de masse, de l’effort appliqué et des appuis. Le regard initial vise la caméra dans le repère du casque. Son influence décroît dès la première sollicitation ou après la réception. À caméra identique, la relecture retrouve le même regard et le même rebond, même en remontant le temps. Les mesures et la vue **Géométries physiques** conservent les poses d’origine.
 
+## Temps de calcul et affichage mobile
+
+Sur écran étroit ou pointeur grossier, le [budget par image](../../web/mujoco/mobile-performance.js) ajuste la densité de pixels du fond, du mannequin et des calques. Après cinq images lentes, le dernier niveau réduit aussi le nombre de triangles des coques. Le rendu revient progressivement au niveau supérieur après 90 images rapides. À l’arrêt, le rendu détaillé reprend. Ni les capsules, ni la géométrie des contacts, ni le pas de temps ne dépendent de ce réglage.
+
+En surcharge, la boucle limite les groupes de calcul. Entre deux images, elle peut consommer une partie du retard déjà dû par tranches de 16 pas au plus. Une pause, une perte de visibilité ou une remise à zéro annule la tâche en attente. La fin de l’essai reste dans la boucle d’affichage. Les mesures de la boucle et de la physique incluent les tranches intermédiaires. Le temps simulé peut avancer plus lentement que le temps mural.
+
+Les [vues des tableaux fixes](../../web/mujoco/wasm-views.js) sont réutilisées pendant la vie du modèle ou de ses données. Une extension de la mémoire recrée les vues détachées. Le bilan et l’observateur partagent la lecture des points de contact pendant un intervalle, avec des accumulateurs distincts. Le [contrôle de parité](../../tests/p2-mobile.test.mjs) compare les empreintes des commandes et des poses et le bilan de glissement.
+
+## Extension P2
+
+Un changement de [morphologie](../../web/mujoco/morphology.js) compile un nouveau MJCF avant de libérer l’ancien monde. Les poses de la relecture conservent leurs proportions. Le mode [AdaptiveBalance](../../web/mujoco/adaptive-balance.js) délègue à Balance la dynamique inverse, le suivi des pieds et le traitement de la chute. V4 ne propose que des angles de bras. V5 sélectionne une préférence de vitesse ou des tâches souples de posture. Le solveur peut les refuser. Le contrôleur ne reçoit ni la durée ni la date du lâcher de l’essai.
+
+Le [compteur P2](../../web/mujoco/adaptation-meter.js) lit les commandes à chaque intervalle sous effort et sépare le coût moteur du temps de calcul. La [qualification](../evidence/p2/README.md) compare les états et les forces effectivement reçues.
+
 ## Données et construction
 
 Le [constructeur](../../scripts/build-mujoco-mvp.mjs) copie le moteur officiel épinglé par [npm](../../package-lock.json) et les modules dans `web/dist`. Il enlève du [MJCF GetUp](../../rust/crates/model/data/getup-humanoid.xml) les inclusions visuelles et attributs de matériau. Le modèle dynamique conserve la racine libre, 21 pivots, 16 corps massifs et les contacts. Les longueurs et masses sont en mètres et kilogrammes. Les angles des plages XML sont en degrés, les états moteurs en radians. La construction ne compile aucun crate Rust.

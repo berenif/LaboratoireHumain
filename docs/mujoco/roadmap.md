@@ -10,7 +10,7 @@ La [fiche d’état du 21 décembre 2026](../status.md) distingue les résultats
 | V2 · Rattrapage | [Activé par défaut](mouvement.md#v2--rattrapage-adaptatif), avec trois réussites perdues sur les 574 nouveaux gestes directs. | Tester séparément la marge avant contact et le choix du pied de relais. |
 | V3 · Références humaines | [Conversion BVH reproduite](../evidence/p1/cmu.md), huit critères de marche atteints. | Garder le profil expérimental. La [course à vitesse comparable](../evidence/p1/similarite.md) manque encore de sujets et les contacts entre segments augmentent. |
 | Marche sur relief | [432 essais, deux témoins à 24 cm](../evidence/p1/terrain.md). Les 68 succès avec arrêt exigent tous une adhérence normale dans cette grille. | Séparer la stabilité avant effort du franchissement et de l’arrêt sur de nouveaux parcours. |
-| V4 et V5 | Pistes de recherche pour la locomotion et les intentions. | Définir les expériences après validation du contrôleur de référence sur de nouvelles entrées. |
+| V4 et V5 | [Correction des bras et intentions](../evidence/p2/README.md) après 12 nouvelles marches de référence réussies. | Garder les options expérimentales pendant l’extension des essais. |
 
 Les étapes V1 à V5 structurent le travail sur le mouvement. Les séries R26 à R30 étudient une autre question, la décision de changer d’appui sous traction. Le [relevage SLOW](architecture.md#deux-chemins-de-relevage) utilise déjà un réseau distinct.
 
@@ -35,12 +35,12 @@ Après tout changement, reprendre les quatre séries de marche et vérifier les 
 
 ## Après la validation du rattrapage
 
-- **V4 · Corrections motrices apprises et bornées.** Une fois les mesures reproductibles et le contrôle adaptatif validé sur une nouvelle réserve, définir les bornes, le retour au témoin et la comparaison à force égale avec la commande figée. Aucun entraînement de locomotion n’a été lancé pour V1 ou V2.
-- **V5 · Intentions.** Séparer les intentions de résister, suivre, relâcher, récupérer, atteindre et s’accroupir des mécanismes de maintien de l’équilibre. Commencer par comparer les réponses à une même traction avec deux intentions explicites.
+- **V4 · Corrections motrices apprises et bornées.** La [première correction](../evidence/p2/README.md#v4--apprentissage-sous-contraintes) concerne six articulations des bras. Conserver le retour au témoin dans les cas de perte d’appui ou de refus du solveur. Avant d’élargir son domaine, réserver de nouveaux efforts et mesurer les dégradations locales de glissement.
+- **V5 · Intentions.** Les [premières tractions comparables](../evidence/p2/README.md#v5--intentions-de-la-main) séparent résister et suivre, avec arrêt strict dans les deux cas. Étudier d’autres directions, la décision de relâcher et les conditions où un pas devient nécessaire.
 
 ## Portée et diffusion
 
-Mesurer le coût de la boucle entière sur appareils physiques, puis les effets de changements de proportions et de masses. Les profils actuels vérifient les dimensions du mannequin. Un autre modèle peut donc conduire à un retour au témoin. En parallèle, clarifier les droits de redistribution des poids GetUp et conserver la [provenance des expériences](../evidence/README.md#ce-qui-reste-accessible).
+Mesurer le coût de la boucle entière sur [appareils physiques](../evidence/p2/mobile.md). Les [changements de proportions et de masses](../evidence/p2/README.md#effet-de-la-morphologie) entraînent cinq chutes sur cette série. Tester la compatibilité des aides sur chaque nouveau modèle. En parallèle, clarifier les droits de redistribution des poids GetUp et conserver la [provenance des expériences](../evidence/README.md#ce-qui-reste-accessible).
 
 ## Traction de la main et nécessité du pas
 

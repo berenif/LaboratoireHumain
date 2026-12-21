@@ -1,6 +1,6 @@
 # Laboratoire Humain
 
-[Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Rapport interactif P1](https://berenif.github.io/LaboratoireHumain/p1.html) · [Essayer en local](#essayer-en-local) · [Documentation](docs/README.md) · [État du projet](docs/status.md) · [Tâches prioritaires](TODO.md)
+[Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Rapport P1](https://berenif.github.io/LaboratoireHumain/p1.html) · [Rapport P2](https://berenif.github.io/LaboratoireHumain/p2.html) · [Essayer en local](#essayer-en-local) · [Documentation](docs/README.md) · [État du projet](docs/status.md) · [Tâches prioritaires](TODO.md)
 
 Poussez le mannequin, tirez une main ou changez le sol pour observer comment il retrouve ses appuis. **MuJoCo 3.17.0 WASM** simule dans le navigateur un corps articulé de 16 segments et 21 moteurs. En **Équilibre 360° · GetUp**, la commande et les mesures avancent à 800 Hz.
 
@@ -12,9 +12,15 @@ L’atelier démarre en pause, sur sol plat à adhérence normale. Cliquer sur *
 |---|---|
 | [Bien implémenté](docs/status.md#domaines-bien-implémentés) | Manipulation, marche et freinage sur sol plat, relecture, mesures et exports. Les deux versions de la campagne de réception réussissent chacune les 2 160 marches et arrêts prescrits. |
 | [À consolider](docs/status.md#limites-et-travaux-en-cours) | Les virages brusques causent encore des chutes. Sur [432 parcours](docs/evidence/p1/terrain.md), 68 atteignent la cible et s’arrêtent. La [comparaison CMU](docs/evidence/p1/similarite.md) manque de sujets de course à vitesse comparable. |
-| [À démarrer](docs/status.md#chantiers-à-démarrer) | Mesures sur téléphones physiques, essais sur d’autres morphologies, puis travaux sur les corrections apprises et les intentions du mouvement. |
+| [Adaptabilité P2](docs/evidence/p2/README.md) | Sept corps, une correction des bras apprise hors ligne et cinq réponses à la traction, avec choix automatique. Les mesures sur téléphone physique restent à faire. |
 
-La [feuille de route](docs/mujoco/roadmap.md) explique les étapes de recherche. La [liste des tâches](TODO.md) donne les priorités et les critères de fin. Les résultats actuels concernent un seul modèle simulé.
+La [feuille de route](docs/mujoco/roadmap.md) explique les étapes de recherche. La [liste des tâches](TODO.md) donne les priorités et les critères de fin.
+
+## Essayer P2
+
+Dans **Simulation → Adaptabilité**, choisir **Résister** puis **Essayer**. Refaire la traction à la même main et à la même force avec **Suivre**. Le [bilan](docs/mujoco/atelier.md#adaptabilité-p2) indique les pas, l’avance, la portée et l’arrêt. Pour tirer vous-même, sélectionner **Choix automatique**, puis **Appliquer et réinitialiser**.
+
+**Essayer en marche · 35 N** rejoue la même poussée sur le corps choisi. Sur le corps de référence, comparer le coût des bras avec et sans V4. Les expériences sont facultatives. **Mesure mobile** propose une marche et un relevage avec [export local sur téléphone](docs/evidence/p2/mobile.md). Pour consulter les résultats hors ligne, `npm run reports:p2` produit `outputs/p2.html`.
 
 ## Essayer en local
 

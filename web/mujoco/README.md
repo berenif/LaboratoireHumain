@@ -6,6 +6,8 @@ Le paquet autonome combine les modules de commande et les entrées GetUp locales
 
 ## Équilibre et marche
 
+Le panneau facultatif [Adaptabilité P2](../../docs/mujoco/atelier.md#adaptabilité-p2) permet de changer de corps, de rejouer une marche avec ou sans correction des bras et de comparer les réponses à une traction de la main. Il contient aussi les [parcours de mesure mobile](../../docs/evidence/p2/mobile.md).
+
 La simulation démarre en **Équilibre 360° · GetUp**, en pause sur sol plat normal. [`app.js`](app.js) choisit [`GuidedBalance`](guided-balance.js) par défaut. Décocher **Coordination humaine expérimentale** entre deux efforts rétablit [`Balance`](balance.js). L’assistance du disque et le rattrapage adaptatif ont leurs [propres réglages](../../docs/mujoco/atelier.md#choisir-les-réglages-de-départ).
 
 La [comparaison A/B](../../docs/mujoco/coordination.md) réintègre les commandes dans deux mondes. Le [profil moteur](cmu-profile.js) et la [banque de validation](reference-bank.js) sont indépendants. Sur le disque sans aide ou un [terrain modifié](../../docs/mujoco/atelier.md#changer-de-terrain), le profil ne guide pas le mouvement. Les [tests de coordination](../../docs/reproduction.md#vérifier-la-coordination) utilisent les fichiers générés dans `web/dist`.

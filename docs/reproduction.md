@@ -13,12 +13,14 @@ npm run test:portable
 npm run test:coordination
 npm run test:p1
 npm run verify:p1
+npm run test:p2
+npm run verify:p2
 npm run test:r29
 ```
 
 Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il rejoue les deux mains de R29 et R30 à 33 cm et leurs témoins de maintien. Il omet explicitement l’audit d’octobre exigeant des archives.
 
-Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 sous Ubuntu. Il exécute les commandes ci-dessus puis `node --test tests/studio-recorder.test.mjs tests/challenge.test.mjs`. Il installe ensuite Chromium et lance `npm run test:coordination-ui` et `npm run test:p1-report`. Les suites utilisent les modules construits dans `web/dist`. Le workflow y copie le [rapport P1](https://berenif.github.io/LaboratoireHumain/p1.html) et vérifie que la copie est identique à `outputs/p1.html`. Les demandes de fusion exécutent ces contrôles. Sur `main`, après réussite et hors demande de fusion, GitHub Pages publie le contenu de `web/dist`. Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
+Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 sous Ubuntu. Il exécute les commandes ci-dessus puis `node --test tests/studio-recorder.test.mjs tests/challenge.test.mjs`. Il installe Chromium, vérifie la coordination, les rapports P1 et P2, les essais tactiles et les deux mesures hors ligne à densité 1. Les suites utilisent les modules construits dans `web/dist`. Le workflow y copie les deux rapports et compare chaque copie au fichier de `outputs/`. Les demandes de fusion exécutent ces contrôles. Sur `main`, après réussite et hors demande de fusion, GitHub Pages publie le contenu de `web/dist`. Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
 
 | Vérification locale | Ce qu’elle couvre | Dans le workflow MuJoCo |
 |---|---|---|
@@ -29,6 +31,9 @@ Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 
 | [`npm run test:p1` et `npm run verify:p1`](evidence/p1/reproduction.md) | Conversion sur deux BVH, observateurs, critères et relecture des 4 011 lignes des neuf journaux P1 | Oui |
 | [`npm run test:p1-report`](../scripts/p1/test-report.mjs) | Rapport hors ligne, navigation clavier et dix téléchargements CSV | Oui |
 | [`npm run replay:p1 -- boundary/0`](evidence/p1/reproduction.md#rejouer-une-entrée) | Recalcul d’essais désignés par identifiant et comparaison des lignes aux journaux | Un témoin dans `test:p1` |
+| [`npm run test:p2` et `npm run verify:p2`](#refaire-les-expériences-p2) | Corps, correction V4, intentions V5, comparaison de trajectoires, lecture des 264 simulations et des relevés mobiles | Oui |
+| [`npm run test:p2-ui`](../scripts/p2/test-ui.mjs) | Rapport autonome, atelier tactile, commandes et téléchargements | Oui |
+| [`npm run bench:p2`](../scripts/p2/bench.mjs) | Marche, arrêt et GetUp avec relevé des images et des entrées | Chromium à densité 1 |
 | `npm run verify:observer` et `npm run verify:movement` | Construction et relecture des [journaux V1 et V2](evidence/mouvement/README.md), sans nouvelle simulation | Non |
 | `npm run test:movement` et `npm run test:adaptive` | Tests de l’observateur, de la référence et des virages, avec de nouvelles intégrations | Non |
 | `npm test` et [suites de l’atelier](#atelier-interactif) | Parcours dans le navigateur, dont le démarrage guidé et le retour au témoin pour `npm test` | Non |
@@ -36,6 +41,35 @@ Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 
 ### Refaire la validation P1
 
 Le [guide de reproduction P1](evidence/p1/reproduction.md) sépare la relecture locale, la conversion CMU et l’examen des 24 prises supplémentaires, les simulations et l’audit de l’historique Git. Pour parcourir les résultats avec les données incluses dans le dépôt, lancer `npm run reports:p1` et ouvrir `outputs/p1.html`. Les résultats restent distincts des originaux historiques.
+
+### Refaire les expériences P2
+
+Consulter le [protocole](experiments/p2-protocole.md), les [résultats](evidence/p2/README.md) et le [parcours sur téléphone](evidence/p2/mobile.md). Les mesures navigateur et les simulations à pas fixe ont des journaux séparés.
+
+1. `npm run verify:p2` relit les fichiers avec leurs empreintes, recalcule chaque critère, la sélection du gain V4 et la validation sur les cas réservés. `npm run test:p2` refait aussi des simulations témoins et vérifie la cohérence des mesures navigateur.
+2. `npm run reports:p2` produit le rapport autonome `outputs/p2.html`. Ouvrir ce fichier dans un navigateur. Les trois études y sont incluses. Dans **Mesure mobile**, importer les exports d’un appareil ou les quatre exemples du [banc hors ligne](evidence/p2/mobile.md#deux-parcours-hors-ligne). Pour conserver plusieurs versions du rapport, indiquer un fichier neuf, par exemple `npm run reports:p2 -- outputs/p2-bis.html`.
+3. Pour répéter les 264 simulations, choisir un dossier neuf. La [campagne](../scripts/p2/study.mjs) utilise jusqu’à trois travailleurs. Elle vérifie d’abord les 12 témoins, ajuste le gain sur le développement, puis écrit le modèle avant la validation. Le contrôle final exige les mêmes valeurs et empreintes de trajectoires, jusqu’au dernier bit. Les originaux ont été calculés sous Linux x64 avec Node 24.22.3.
+
+```sh
+npm run study:p2 -- outputs/p2-repeat
+npm run verify:p2 -- outputs/p2-repeat
+```
+
+Les contrôles suivants nécessitent Playwright. Exécuter chaque mesure seule et garder les réglages de la machine constants. Le banc construit le fichier HTML autonome, actionne les boutons de l’atelier, contrôle le résultat physique et écrit les JSON et les captures dans le dossier indiqué. L’option `--online` sert le paquet construit depuis un serveur local. `--only walk` et `--only rise` isolent un scénario.
+
+```sh
+npx playwright install --with-deps chromium webkit
+npm run test:p2-ui
+npm run bench:p2 -- --browser chromium --dpr 3 --out outputs/p2-chromium
+npm run bench:p2 -- --browser webkit --dpr 3 --out outputs/p2-webkit
+```
+
+Pour la [comparaison avec a646e68](evidence/p2/mobile.md#comparaison-de-la-marche-dans-chromium), construire séparément cette révision avec `npm ci` et `npm run build` dans un second dossier. Copier son `web/dist` dans `outputs/p2-before` de la version courante. Lancer la même [sonde](../scripts/p2/compare-mobile.mjs) depuis la version courante après `npm run build`. Utiliser des noms neufs à chaque passage. Inverser l’ordre pour la deuxième paire.
+
+```sh
+node scripts/p2/compare-mobile.mjs --dist outputs/p2-before --out outputs/avant-1.json
+node scripts/p2/compare-mobile.mjs --dist web/dist --out outputs/apres-1.json
+```
 
 ### Vérifier la coordination
 
