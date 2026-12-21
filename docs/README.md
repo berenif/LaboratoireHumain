@@ -1,6 +1,6 @@
 # Laboratoire Humain
 
-[État du projet au 20 décembre 2026](status.md) · [Liste des tâches](../TODO.md) · [Feuille de route](mujoco/roadmap.md) · [Vérifications](reproduction.md) · [Registre des preuves](evidence/README.md)
+[État du projet au 21 décembre 2026](status.md) · [Liste des tâches](../TODO.md) · [Feuille de route](mujoco/roadmap.md) · [Vérifications](reproduction.md) · [Registre des preuves](evidence/README.md)
 
 La [fiche d’état](status.md) distingue les [domaines bien implémentés](status.md#domaines-bien-implémentés), les [limites observées](status.md#limites-et-travaux-en-cours) et les [chantiers à démarrer](status.md#chantiers-à-démarrer). Les rapports d’expérience conservent les réglages et résultats de leur version.
 

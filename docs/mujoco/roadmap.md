@@ -1,6 +1,6 @@
 # Feuille de route de la simulation MuJoCo
 
-La [fiche d’état du 20 décembre 2026](../status.md) distingue les résultats acquis, les limites et les travaux à démarrer. Les [tâches prioritaires](../../TODO.md) proposent les prochaines actions. Pour chaque campagne, fixer les entrées, les cas réservés, les critères et le budget avant de modifier la commande. Conserver les résultats négatifs et le [journal des décisions](../status.md#journal-des-essais).
+La [fiche d’état du 21 décembre 2026](../status.md) distingue les résultats acquis, les limites et les travaux à démarrer. Les [tâches prioritaires](../../TODO.md) proposent les prochaines actions. Pour chaque campagne, fixer les entrées, les cas réservés, les critères et le budget avant de modifier la commande. Conserver les résultats négatifs et le [journal des décisions](../status.md#journal-des-essais).
 
 ## Jalons et décisions
 

@@ -1,4 +1,4 @@
-# État du projet au 20 décembre 2026
+# État du projet au 21 décembre 2026
 
 [Acquis](#domaines-bien-implémentés) · [Limites](#limites-et-travaux-en-cours) · [À démarrer](#chantiers-à-démarrer) · [Contrôles de cette révision](#contrôles-de-cette-révision) · [Reproduction](reproduction.md) · [Liste des tâches](../TODO.md)
 
@@ -38,6 +38,14 @@ Chaque constat vaut pour le modèle, les entrées et les critères indiqués dan
 La [liste des tâches](../TODO.md) propose un ordre et des critères de fin.
 
 ## Contrôles de cette révision
+
+### Validation P1 du 21 décembre 2026
+
+Les [sept études](evidence/p1/README.md) utilisent les mêmes sources de simulation que `cbb0c30`. Les résultats distinguent les entrées prévues, les contrôles historiques et les [analyses complémentaires](evidence/p1/supplements.md). Les [30 tests P1](evidence/p1/reproduction.md#contrôle-local-rapide) passent sous Linux x64 avec Node 22.13.0 et 24.22.3. Les deux versions retrouvent les mêmes banques et le même profil à partir des 286 premiers BVH. Le contrôle de 24 prises supplémentaires donne aussi un journal identique.
+
+Sous Chromium 156.0.8078.79, le [test du rapport](../scripts/p1/test-report.mjs) consulte les huit sections aux largeurs de 320, 390 et 1 320 pixels. Il vérifie la navigation au clavier et les dix téléchargements CSV hors ligne. Ces essais utilisent des fenêtres redimensionnées sur ordinateur.
+
+### Contrôles de `31ea198`
 
 Vérifications locales du 20 décembre 2026 sur `31ea198`, sous Linux x64 avec Node 24.22.3, npm 11.19.1 et Chromium 156.0.8078.79. Les [commandes de reproduction](reproduction.md#accessible-après-installation) distinguent les contrôles locaux de ceux lancés par GitHub.
 
@@ -377,6 +385,7 @@ Réserver 360 autres essais pour comparer la version initiale et la commande ret
 | Terrain · 17 décembre | La surface peut changer de hauteur entre le pied porteur et le prochain appui. | [Adapter la garde et la cible du pas](https://github.com/berenif/LaboratoireHumain/commit/e8ce5f6a98fced269247fb87c0c8957579a3023d). Garder le sol plat pour les scénarios de référence. |
 | Disque et profil CMU · 18 décembre | Lors d’un quart de tour à 35 N, retirer le guidage au changement de direction n’a pas suffi à éviter une [nouvelle chute](evidence/coordination/steering-protocol.json). | Réserver la commande témoin dès la prise du disque sans aide. [Tester la trajectoire entière](../tests/coordination-replay.test.mjs). |
 | Coordination · 20 décembre | Le [profil expérimental](mujoco/coordination.md) et la relecture A/B sont disponibles. La couverture humaine dépend de l’allure et de la vitesse observées. | [Activer le profil au démarrage](https://github.com/berenif/LaboratoireHumain/commit/31ea198b69312db7a9661d52d0de8e89d6c337e5) et vérifier le retour à `Balance` sans déplacer le mannequin. |
+| Validation P1 · 21 décembre | Les huit critères de marche sont atteints. La [course](evidence/p1/similarite.md) ne réunit que deux sujets compatibles, même avec les compléments. Les contacts entre segments augmentent sur les 27 tractions. | [Conserver le statut expérimental](evidence/p1/qualification.md). La campagne ne change ni la commande ni les options de départ. |
 
 Ces observations de développement ne modifient aucun verdict historique. Les essais à cible de main identique peuvent exercer des forces différentes. Les essais de poussée utilisent la même force prescrite.
 

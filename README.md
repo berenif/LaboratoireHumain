@@ -8,10 +8,10 @@ L’atelier démarre en pause, sur sol plat à adhérence normale. Cliquer sur *
 
 ## Où en est le projet ?
 
-| Au 20 décembre 2026 | État observé |
+| Au 21 décembre 2026 | État observé |
 |---|---|
 | [Bien implémenté](docs/status.md#domaines-bien-implémentés) | Manipulation, marche et freinage sur sol plat, relecture, mesures et exports. Les deux versions de la campagne de réception réussissent chacune les 2 160 marches et arrêts prescrits. |
-| [À consolider](docs/status.md#limites-et-travaux-en-cours) | Les virages brusques causent encore des chutes. Les parcours sur relief couvrent quelques réglages. La comparaison humaine manque de cycles de course à vitesse comparable. |
+| [À consolider](docs/status.md#limites-et-travaux-en-cours) | Les virages brusques causent encore des chutes. Sur [432 parcours](docs/evidence/p1/terrain.md), 68 atteignent la cible et s’arrêtent. La [comparaison CMU](docs/evidence/p1/similarite.md) manque de sujets de course à vitesse comparable. |
 | [À démarrer](docs/status.md#chantiers-à-démarrer) | Mesures sur téléphones physiques, essais sur d’autres morphologies, puis travaux sur les corrections apprises et les intentions du mouvement. |
 
 La [feuille de route](docs/mujoco/roadmap.md) explique les étapes de recherche. La [liste des tâches](TODO.md) donne les priorités et les critères de fin. Les résultats actuels concernent un seul modèle simulé.

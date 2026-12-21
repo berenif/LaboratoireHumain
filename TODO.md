@@ -1,6 +1,6 @@
 # Travaux ouverts
 
-[État au 20 décembre 2026](docs/status.md) · [Feuille de route](docs/mujoco/roadmap.md) · [Reproduction](docs/reproduction.md) · [Registre des preuves](docs/evidence/README.md)
+[État au 21 décembre 2026](docs/status.md) · [Feuille de route](docs/mujoco/roadmap.md) · [Reproduction](docs/reproduction.md) · [Registre des preuves](docs/evidence/README.md)
 
 Le [bilan P1](docs/evidence/p1/README.md) distingue les résultats du protocole, les compléments exploratoires et les pièces manquantes. La [qualification du guidage](docs/evidence/p1/qualification.md) reste limitée par la couverture de course et six comparaisons historiques indisponibles. Le profil de coordination demeure expérimental.
 
