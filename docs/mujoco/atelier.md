@@ -87,7 +87,11 @@ Pour une impulsion reproductible, attendre deux secondes puis essayer **100 N pe
 
 Pour faire marcher le mannequin, choisir le torse et **25 N**. Garder **Maintenir la poussée** enfoncé, puis relâcher le bouton. Au clavier, placer le focus sur ce bouton et maintenir **Espace** ou **Entrée**. **Échap** coupe la poussée maintenue. Le réglage de durée ne concerne que **Appliquer la poussée**.
 
-**Pour courir**, saisir une main ou le torse et tirer horizontalement, à la souris ou au doigt. Dès 8 cm dans la scène, maintenir le geste fait marcher le mannequin. Éloigner le pointeur accélère et allonge les pas jusqu’à la course. La consigne atteint son maximum de **1,7 m/s à 50 cm**. Pour voir la suspension entre deux appuis, essayer la vue de profil et le ralenti. La vitesse affichée en m/s indique le déplacement horizontal du centre de masse par seconde simulée.
+**Pour guider un membre**, poser les pieds puis tirer doucement une main ou un pied, à la souris ou au doigt. Observer le regard et le bras libre. Le mouvement visé avant résistance est d’environ **22 cm pour la main** par rapport à l’épaule et **15 cm pour le pied** par rapport à la hanche. La posture, les butées et le sol peuvent réduire cette amplitude. Un geste brusque provoque une réaction plus rapide. Pour lever un pied, le mannequin charge d’abord l’autre jambe. Il cherche ensuite à reposer le pied, même si on le tient encore.
+
+**Pour marcher**, maintenir le pointeur à **28 cm** au moins du départ dans le plan horizontal en tenant un bras. La prise du torse garde le seuil de **8 cm**. Une traction surtout verticale ou une prise de jambe laisse au mannequin le choix du pas de rattrapage. Les essais de main du panneau **Adaptabilité** gardent la réponse P2 sélectionnée.
+
+**Pour courir**, continuer à tirer horizontalement. Éloigner le pointeur accélère et allonge les pas jusqu’à la course. La consigne atteint son maximum de **1,7 m/s à 50 cm**. Pour voir la suspension entre deux appuis, essayer la vue de profil et le ralenti. La vitesse affichée en m/s indique le déplacement horizontal du centre de masse par seconde simulée.
 
 Ramener le pointeur vers le point de départ pour ralentir sans lâcher la prise. Relâcher pour couper le ressort. Le mannequin peut encore faire plusieurs pas pour freiner. Après une course, il peut retrouver son équilibre tout en dépassant la limite de 35 cm du bilan d’arrêt. Les tractions programmées conservent leur distance fixe.
 

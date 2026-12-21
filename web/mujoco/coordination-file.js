@@ -48,6 +48,10 @@ function commands(data){
   if(tick>release)check(released&&kind==='idle'&&!start&&prev.adaptive!==adaptive);
   const action={tick,kind,adaptive,vector};
   if(start!==undefined)action.start=start;
+  if(entry.interaction!==undefined){
+   check(entry.interaction==='limb-v1'&&kind==='drag'&&start&&entry.body>=5&&entry.body<=16);
+   action.interaction=entry.interaction;
+  }
   if(kind==='idle'){
    check(vector===null);
   }else{

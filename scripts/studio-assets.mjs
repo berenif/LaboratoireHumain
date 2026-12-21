@@ -2,7 +2,7 @@ import {copyFile,readFile,writeFile} from 'node:fs/promises';
 
 export const studio=['stage.js','challenge.js','game-ui.js','recorder.js','plot.js','overlay.js','pointer.js','push-pad.js','inspector.js','r30.js','mark.svg','credits.txt',
  'balance.js','balance-meter.js','plantar-motion.js','movement-state.js','movement-observer.js','motion-reference.js','gait-analysis.js',
- 'guided-balance.js','coordination.js','gait-profile.js','cmu-profile.js','coordination-ui.js','command-replay.js',
+ 'guided-balance.js','coordination.js','gait-profile.js','cmu-profile.js','coordination-ui.js','command-replay.js','manual-interaction.js','manual-replay.js',
  'reference-bank.js','cmu-validation.json.gz','coordination-player.js','coordination-file.js',
  'walk-trial.js','walk-ui.js','balance-dynamics.js','balance-getup.js','pull-gait.js','turn-recovery.js','r28-inverse.js',
  'gesture-ui.js','courbe.geste.json','quart-de-tour.geste.json','virage-45.geste.json','expression.js','mannequin.js',

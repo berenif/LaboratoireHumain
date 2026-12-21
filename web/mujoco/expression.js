@@ -37,11 +37,25 @@ export function sampleExpression(frame,previous){
     const shoulder=Math.abs(prior)>.10?prior:Math.abs(side)>-.16*forward?side:-1;
     heading=Math.sign(shoulder)*Math.PI;
   }
-  const hand=grab?.body===16?1:grab?.body===13?-1:0;
-  const glance=follow(last?.glance,hand*(1-moving),.09);
+  // Aim at the recorded grip in the head frame. Keep the eyes forward
+  // once running and ease out of the glance after release.
+  const id=grab?.body,leg=id>=5&&id<=10;
+  const sign=id>=14||id>=8&&id<=10?1:id>=5?-1:0;
+  let yaw=.60*sign,pitch=leg ? .61 : sign ? .15 : 0;
+  if(sign&&grab.point){
+    const [x,y,z]=grab.point.map((v,k)=>v-xpos[6+k]);
+    const local=k=>r[18+k]*x+r[21+k]*y+r[24+k]*z;
+    const ahead=local(0),across=local(1);
+    yaw=clamp(Math.atan2(across,Math.max(.16,ahead)),-.98,.98);
+    pitch=clamp(-Math.atan2(local(2),Math.hypot(ahead,across))*.46,-.39,.65);
+  }
+  const attention=sign ? 1-smooth(.20,.75,Math.hypot(...velocity)) : 0;
+  const focus=follow(last?.focus,attention,.09);
+  const glance=follow(last?.glance,yaw*attention,.09);
+  const downward=follow(last?.downward,pitch*attention,.12);
   // Eyes move first. Limit neck rotation and angular speed separately so a
   // sudden reversal of the disk cannot whip the head from side to side.
-  const aim=clamp(heading,-1.16,1.16)*moving+.60*glance;
+  const aim=clamp(heading,-1.16,1.16)*moving*(1-focus)+glance;
   const target=available*clamp(aim,-1.16,1.16);
   const turn=clamp(follow(prior,target,.115),prior-5*dt,prior+5*dt);
 
@@ -64,8 +78,8 @@ export function sampleExpression(frame,previous){
   const lids=1-.5*smooth(.14,.55,sigh);
   const eyes=clamp((target-turn)*1.6+.5*target+.12*breath,-1,1);
   return {
-    dx,dy,pace,glance,step,bob,weight,effort,flinch,free,turn,lookAway,eyeContact,
-    nod:available*(.14-.09*pace+.15*Math.abs(glance)+.20*sigh+.23*flinch-.095*bob-.032*breath),
+    dx,dy,pace,focus,glance,downward,step,bob,weight,effort,flinch,free,turn,lookAway,eyeContact,
+    nod:available*(.14-.09*pace+downward+.20*sigh+.23*flinch-.095*bob-.032*breath),
     tilt:available*(.095*(1-pace)+.04*Math.sin(t*1.35)-.09*weight-.075*turn),
     chest:available*(.010*step+.0035*breath-.005*sigh-.006*flinch),
     rise:available*(.011*bob-.003-.004*sigh-.005*flinch),

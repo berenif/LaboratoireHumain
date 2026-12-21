@@ -25,7 +25,14 @@ async function checkPull(page,cdp,state,wait){
  if(cdp)await touch('touchStart',x);
  else{await move(0);await page.mouse.down()}
  await move(.14);
- await wait(initial.time+3);
+ await wait(initial.time+1.25);
+ const yieldArm=await state();
+ assert.equal(yieldArm.grab?.body,13);
+ assert(!yieldArm.measurement.pull&&yieldArm.measurement.steps===0);
+ assert.equal(yieldArm.recovery.phase,'Accompagnement');
+ assert(Math.abs(yieldArm.qpos[23]-initial.qpos[23])>.1);
+ await move(.33);
+ await wait(yieldArm.time+3);
  const walk=await state();
  assert.equal(walk.grab?.body,13);
  assert.equal(walk.recovery.phase,'Marche');
@@ -44,6 +51,45 @@ async function checkPull(page,cdp,state,wait){
  assert(!rest.grab&&!rest.failed&&rest.recovery.falls===0&&rest.measurement.calm>=1);
  assert.equal(rest.resets,initial.resets);
  await page.click('#reset');
+}
+
+async function checkLeg(page,cdp,state,wait){
+ const press=selector=>cdp?page.tap(selector):page.click(selector);
+ await press('#stance');
+ await page.waitForFunction(()=>window.__lhMujoco.state.paused&&window.__lhMujoco.state.time>1);
+ const start=await state(),foot=start.screen.find(g=>g.body===7);
+ const box=await page.locator('#simulation').boundingBox();
+ const x=box.x+foot.x,y=box.y+foot.y;
+ if(cdp){
+  const touch=(type,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:[{x,y,id:3}]});
+  await touch('touchStart',y);
+  await touch('touchMove',y-.15*foot.scale);
+ }else{
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x,y-.15*foot.scale);
+ }
+ await wait(start.time+.99);
+ const raised=await state();
+ assert.equal(raised.grab?.body,7);
+ assert(!raised.measurement.pull&&raised.reactions.normalLoads[10]>250);
+ assert((raised.reactions.normalLoads[7]??0)<1&&raised.qpos[13]<start.qpos[13]-.25);
+ if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ else await page.mouse.up();
+ await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.complete);
+ await press('#pause');
+ const rest=await state();
+ assert(!rest.grab&&!rest.failed&&rest.force===0&&rest.measurement.stop);
+ assert(rest.reactions.normalLoads[7]>30&&rest.reactions.normalLoads[10]>30);
+ await press('#balance-result');
+ await press('#review-release');
+ await page.waitForFunction(()=>window.__lhMujoco.state.replay);
+ const view=await state();
+ assert(view.shownTime<rest.time&&view.steps===rest.steps);
+ assert.deepEqual(view.qpos,rest.qpos);
+ await press('#live');
+ await press('#reset');
+ console.log(cdp?'Tactile':'Souris','· jambe droite, transfert, flexion, retour et relecture');
 }
 
 // Le sol et le mannequin traversent l'arrière-plan pendant une rotation.
@@ -787,6 +833,7 @@ try{
   }
   console.log(touch?'Tactile':'Souris et clavier',turned.recovery.stepsTaken,'pas en marche, arrêt debout');
   await checkPull(page,cdp,state,wait);
+  await checkLeg(page,cdp,state,wait);
   if(cdp)await cdp.detach();
   await guided(page,touch,state,wait);
   if(!touch){

@@ -41,7 +41,8 @@ Ouvrir [127.0.0.1:5185](http://127.0.0.1:5185/). `npm run dev` construit puis se
 |---|---|
 | Station debout | Laisser tourner dix secondes. Suivre le transfert de poids dans **Analyse → Charges plantaires**. |
 | Pas de rattrapage | Dans **Simulation**, pousser le torse vers **Arrière droite** à **100 N pendant 100 ms**. Observer le pied droit puis le retour du gauche. |
-| Marche et course | Tirer horizontalement une main ou le torse. Éloigner le pointeur pour accélérer, le ramener vers le départ pour ralentir et relâcher pour freiner. La vitesse affichée est celle du centre de masse. |
+| Prise libre | Tirer doucement une main ou un pied. Observer le regard, puis la charge de l’autre pied avant la flexion du genou. |
+| Marche et course | Maintenir une traction horizontale d’environ 28 cm sur un bras ou de 8 cm sur le torse. Éloigner le pointeur pour accélérer, le ramener vers le départ pour ralentir et relâcher pour freiner. La vitesse affichée est celle du centre de masse. |
 | Effort imposé | Choisir le torse, **Avant (+X)** et **25 N**, puis garder **Maintenir la poussée** enfoncé. |
 | Chute et relevage | Essayer **Arrière droite**, **120 N pendant 400 ms**. Relâcher toute prise pour laisser GetUp tenter le relevage depuis la chute réelle. |
 | [Terrain](docs/mujoco/atelier.md#changer-de-terrain) | Appuyer sur **T**, choisir **Haies** à **10 cm**, puis **Appliquer et réinitialiser**. En **Profil droit**, poser les pieds et pousser le disque bleu vers la droite (+X). Essayer aussi l’escalier à 5 cm ou la pente à ±4°. |

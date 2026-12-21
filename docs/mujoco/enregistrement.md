@@ -31,6 +31,8 @@ Le [format `laboratoire-humain/coordination-v1`](../../web/mujoco/coordination-f
 - `terrain` vaut `null` sur le sol de référence. Sinon, le lecteur régénère les volumes à partir de `id`, `value` et `surface`. Les formes éventuelles fournies par le fichier sont ignorées.
 - `results` conserve les rapports A et B pour consultation. À l’import, le lecteur recalcule les deux essais avec le moteur et les profils installés. Conserver la révision du dépôt avec le fichier pour comparer des résultats dans le temps.
 
+Le début d’une prise libre de membre porte le champ `interaction` de valeur `limb-v1` sur la commande `drag`. Le [lecteur](../../web/mujoco/manual-replay.js) réapplique les positions du pointeur au contrôleur de chaque monde. Seuls les gestes ainsi marqués utilisent la nouvelle réponse. Les anciennes paires, les exemples de marche et les tractions programmées conservent leurs commandes d’origine.
+
 Le dialogue A/B accepte aussi un `.geste.json`. Dans ce cas, il conserve la date du geste, utilise le sol plat normal, le **disque sans aide** et le rattrapage choisi lors de l’import. B revient alors au témoin. Pour étudier l’effet de l’assistance, rouvrir ce même fichier dans **Marche et arrêt**.
 
 ## Mesures sur un relief

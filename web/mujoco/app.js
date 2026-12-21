@@ -15,11 +15,12 @@ import {setupAdaptation,experimentLabel} from './adaptation-ui.js';
 import {AdaptationMeter,experimentCSV} from './adaptation-meter.js';
 import {FrameBudget,PerformanceLog} from './mobile-performance.js';
 import {reuseViews,inspectContacts} from './wasm-views.js';
-import {PullDrive} from './pull-gait.js';
+import {beginDrag} from './manual-interaction.js';
+import {InteractionTape} from './manual-replay.js';
 import {BalanceMeter} from './balance-meter.js';
 import {GuidedBalance} from './guided-balance.js';
 import {GaitObserver} from './gait-analysis.js';
-import {CommandTape,selectPadMode,assistedGuidance} from './command-replay.js';
+import {selectPadMode,assistedGuidance} from './command-replay.js';
 import {showCoordination,setupComparison} from './coordination-ui.js';
 import {humanBank} from './reference-bank.js';
 import {MotionReference} from './motion-reference.js';
@@ -118,7 +119,9 @@ const pointer=attachPointer(canvas,stage,{
  grab(id,local){
   const p=physics.worldPoint(id,local);
   physics.beginGrab(id,p);
-  heldDrag=mode==='omni'?new PullDrive(physics,p):null;
+  // Les expériences P2 conservent leur propre réponse aux prises de main.
+  const p2Hand=experiment&&(id===13||id===16);
+  heldDrag=mode==='omni'?beginDrag(recovery,p,!p2Hand):null;
   return p;
  },
  move(p,moved){
@@ -193,7 +196,7 @@ function setMode(reset=false,yaw=0){
   if(yaw)orientStart(physics,yaw);
  }
  if(Controller)recovery=new Controller(physics,mode==='omni'?balanceOptions():{action:mode==='r29-step'?'step':'auto'});
- tape=mode==='omni'&&!experiment&&physics.data.time===0?new CommandTape(yaw):null;
+ tape=mode==='omni'&&!experiment&&physics.data.time===0?new InteractionTape(yaw):null;
  if(physics.data.time===0){rec.title=experiment?experimentLabel(experiment):title();take()}
  else{rec.title='Commandes multiples';toast('Commande sélectionnée pour la reprise. La pose est conservée.')}
  invalidate();
@@ -679,7 +682,7 @@ async function advanceGetup(){
  }finally{busy=false}
 }
 const notes={
- omni:'Glissez le disque bleu ou tirez une main. Tirez plus loin pour courir. Relâchez pour freiner.',
+ omni:'Tirez doucement un membre. Maintenez la traction sur un bras pour marcher, puis tirez plus loin pour courir.',
  r29:'Le mannequin tente de garder l’équilibre et peut décider de faire un pas.',
  'r29-step':'Le contrôleur prépare un pas sous traction. Le pied reste libre de prendre ou de perdre appui.',
  r30:'Expérimental. La posture s’adapte à la traction de la main. Le pied peut finir son pas après le lâcher.',

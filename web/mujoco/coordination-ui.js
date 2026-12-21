@@ -1,5 +1,6 @@
 import {CoordinationPlayer} from './coordination-player.js';
-import {ReplayPair,exampleTape,lateTurnTape,padFallback} from './command-replay.js';
+import {InteractionPair} from './manual-replay.js';
+import {exampleTape,lateTurnTape,padFallback} from './command-replay.js';
 import {comparisonFile,readComparison} from './coordination-file.js';
 import {$,dec,put} from './inspector.js';
 
@@ -262,7 +263,7 @@ export function setupComparison({pause,environment,recorded,adaptive,save}){
    const lab=await environment(choice==='recorded'?undefined:choice==='file'?file.terrain:null);
    if(own!==token||!dialog.open)return;
    terrain=lab.terrain;
-   session=new ReplayPair(lab,tape);
+   session=new InteractionPair(lab,tape);
    const first=effort(tape);
    const reserved=first?.kind==='pad'&&padFallback(first.assist);
    put('ab-label-b',session.worlds[1].controller.fallback?'B · Profil indisponible':
