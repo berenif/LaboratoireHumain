@@ -21,7 +21,7 @@ Une sortie de code zéro indique que le bilan vérifié correspond aux mesures. 
 
 Ouvrir `outputs/p1.html` directement dans un navigateur. Les données et les dix téléchargements sont embarqués. La génération vérifie un fichier déjà présent et refuse de le remplacer s’il est différent. Pour choisir une autre destination, utiliser `node scripts/p1/render.mjs outputs/autre-bilan.html` après construction.
 
-Le contrôle du rapport dans Chromium est facultatif en local. Utiliser le navigateur de Playwright ou fournir `CHROMIUM_PATH` pointant vers un exécutable local.
+Le contrôle du rapport dans Chromium est facultatif en local. Utiliser le navigateur de Playwright ou fournir `CHROMIUM_PATH` pointant vers un exécutable local. Le test fournit uniquement le fichier HTML à Chromium déconnecté, comme pour le contrôle de l’atelier autonome. Il ouvre directement la rubrique « Contrôles A/B », la recharge, parcourt les huit rubriques à trois largeurs et compare les dix exports aux empreintes publiées. Toute autre ressource demandée fait échouer le contrôle.
 
 ```sh
 npx playwright install --only-shell chromium

@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {directory,read,sha} from './plan.mjs';
 
 const file=process.argv[2]??'outputs/p1.html';
-const html=await readFile(file,'utf8');
+const url='http://localhost/p1.html';
 const errors=[];
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
 
@@ -149,10 +149,20 @@ try{
   const page=await browser.newPage({offline:true,locale:'fr-FR'});
   page.on('pageerror',err=>errors.push(err.message));
   page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});
-  page.on('request',req=>errors.push(req.url()));
-  await page.setContent(html);
+  // Comme pour l’atelier hors ligne, fournir uniquement le document HTML
+  // initial à chaque ouverture et refuser tout chargement annexe.
+  const requests=[];
+  page.on('request',req=>requests.push(req.url()));
+  await page.route(/^https?:/,route=>route.request().url()===url
+    ?route.fulfill({path:file,contentType:'text/html;charset=utf-8'}):route.abort());
+  await page.goto(url+'#controles');
+  assert.equal(await page.evaluate(()=>navigator.onLine),false);
+  assert.equal(await page.inputValue('#csv'),'physics');
+  await page.reload();
+  assert.equal(await page.locator('#nav a[aria-current]').getAttribute('href'),'#controles');
   for(const width of [1320,390,320])await view(page,width);
   await downloads(page);
+  assert.deepEqual(requests,[url,url]);
   assert.deepEqual(errors,[]);
 }finally{
   await browser.close();
