@@ -189,15 +189,16 @@ function shadows(scene,disk){
 export class PresenceRoom {
   tile=plaster();
   disk=softDisk();
+  resize(canvas,width,height){
+    if(this.wall?.width===width&&this.wall.height===height)return;
+    this.wall?.remove();
+    this.wall=backdrop(width,height,this.tile);
+    this.wall.className='plaster';
+    this.wall.setAttribute('aria-hidden','true');
+    canvas.before(this.wall);
+  }
   draw(scene){
-    const {ctx,canvas,w,h}=scene;
-    if(this.wall?.width!==canvas.width||this.wall.height!==canvas.height){
-      this.wall?.remove();
-      this.wall=backdrop(canvas.width,canvas.height,this.tile);
-      this.wall.className='plaster';
-      this.wall.setAttribute('aria-hidden','true');
-      canvas.before(this.wall);
-    }
+    const {ctx,w,h}=scene;
     ctx.clearRect(0,0,w,h);
     floor(scene,this.pattern??=ctx.createPattern(this.tile,'repeat'));
     circle(scene);

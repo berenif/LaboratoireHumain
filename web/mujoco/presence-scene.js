@@ -173,7 +173,13 @@ export class PresenceScene {
     const bottom=controls.left>w*.64?.055*h:Math.max(h*.1,h-controls.top+6);
     this.cy=(h+top-bottom)/2;
     this.span=Math.min((h-top-bottom)/1.84,w/.96);
-    const ratio=Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)));
+    const wall=Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)));
+    this.room.resize(canvas,Math.round(w*wall),Math.round(h*wall));
+    // Garder le détail de l'enduit fixe. Sur les appareils lents, limiter
+    // la surface repeinte pour les ombres, sauf si elle porte aussi le corps.
+    const ratio=this.useWebGL
+      ?Math.min(wall,[2,1.5,1][this.tier],Math.sqrt([3000000,1200000,400000][this.tier]/(w*h)))
+      :wall;
     const width=Math.round(w*ratio),height=Math.round(h*ratio);
     if(canvas.width!==width||canvas.height!==height){
       canvas.width=width;canvas.height=height;
@@ -199,14 +205,17 @@ export class PresenceScene {
     return [w/2+(left-w/2)*z,cy+(top-cy)*z,(right-left)*z,(bottom-top)*z];
   }
   render(frame,tier){
-    if(!this.w||!this.h||this.dpr!==devicePixelRatio)this.layout();
-    if(!this.w||!this.h)return;
+    const useWebGL=this.rig&&!this.rig.gl.isContextLost();
+    const changed=this.tier!==tier||this.useWebGL!==useWebGL;
+    this.useWebGL=useWebGL;
     this.tier=tier;
-    this.maxRatio=[2,1.65,1.18][tier];
+    if(changed||!this.w||!this.h||this.dpr!==devicePixelRatio)this.layout();
+    if(!this.w||!this.h)return;
+    this.maxRatio=[2,1.65,1][tier];
     this.pose=displayPose(frame);
     const bounds=this.fit(frame);
     this.room.draw(this);
-    if(this.rig&&!this.rig.gl.isContextLost()){
+    if(useWebGL){
       if(this.canvas.style.filter)this.canvas.style.filter='';
       drawSkin(this,frame,bounds);
     }else{
