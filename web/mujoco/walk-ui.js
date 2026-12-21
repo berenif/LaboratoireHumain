@@ -2,6 +2,8 @@ import {$,dec,put} from './inspector.js';
 import {parseWalkId,walkId} from './walk-trial.js';
 import {setupGestures} from './gesture-ui.js';
 import {balanceCriteria} from './balance-meter.js';
+import {intentions} from './hand-intent.js';
+import {morphology} from './morphology.js';
 
 const headings=['Avant','Avant gauche','Gauche','Arrière gauche','Arrière','Arrière droite','Droite','Avant droite'];
 const decimal=n=>String(n).replace('.',',');
@@ -111,6 +113,10 @@ function headline(m){
  if(m.solver.unavailable)return 'Appui indisponible';
  if(m.waiting)return 'Reprise d’appui';
  if(m.release==null)return 'Effort en cours';
+ if(m.complete&&m.hand){
+  if(m.hand.interrupted)return 'Essai interrompu';
+  return m.hand.passed?'Objectif atteint':'Objectif manqué';
+ }
  if(m.complete&&m.walk===false)return 'Marche incomplète';
  if(m.complete&&m.pull&&m.calm>=1&&m.excursion>.35&&m.drift<=.05&&m.postDrift<=.05)
   return 'Freinage long';
@@ -155,7 +161,7 @@ export function showResult(current,clip,replay,unapplied=false){
  }else put('balance-score',m.steps+' pas'+(peak==null?'':' · pic '+dec(peak,1)+' mm'));
  button.setAttribute('aria-label','Bilan de l’effort. '+title+'. '+m.steps+' pas'+
   (peak==null?'':'. Pic de glissement de '+dec(peak,2)+' mm'));
- button.dataset.state=m.fall||m.other||m.solver.unavailable||m.walk===false||m.stop===false?'warn':m.complete?'ok':'pending';
+ button.dataset.state=m.fall||m.other||m.solver.unavailable||m.walk===false||m.stop===false||m.hand?.passed===false?'warn':m.complete?'ok':'pending';
 }
 
 function showCriteria(m){
@@ -184,7 +190,15 @@ function showCriteria(m){
  };
  const yes=b=>b?'Oui':'Non',cm=v=>dec(v*100,2)+' cm',mm=v=>dec(v*1000,2)+' mm';
  const w=m.walking;
- if(walk)group('Marche sous poussée',[
+ if(m.hand){
+  const {intent,interrupted,radiusM,reachM,dropM}=m.hand;
+  const rows=[[!interrupted,'Traction complète',yes(!interrupted)]];
+  if(intent==='resist')rows.push([m.steps===0,'Aucun pas',m.steps],[radiusM<=.05,'Excursion ≤ 5 cm',cm(radiusM)]);
+  if(intent==='reach')rows.push([reachM>=.1,'Gain de portée ≥ 10 cm',cm(reachM)]);
+  if(intent==='crouch')rows.push([dropM>=.04,'Descente ≥ 4 cm',cm(dropM)]);
+  group(intentions[intent],rows);
+ }
+ if(walk)group(m.hand?'Marche sous traction':'Marche sous poussée',[
   [walk.uninterrupted,'Sans chute ni appui hors pieds',yes(walk.uninterrupted)],
   [walk.advancing,'Au moins 4 pas avançant de 2 cm',w.advancing],
   [walk.alternating,'Alternance des pieds',yes(walk.alternating)],
@@ -273,6 +287,19 @@ function showGestures(m,gesture){
  }
 }
 
+function missedHandGoal(m){
+ if(!m.stop||m.hand?.passed!==false)return null;
+ switch(m.hand.intent){
+  case 'crouch':return 'Arrêt stable. Le centre de masse est descendu de moins de 4 cm.';
+  case 'reach':return 'Arrêt stable. La main a gagné moins de 10 cm par rapport à l’épaule.';
+  case 'resist':return m.steps?'Arrêt stable. Le mannequin a dû faire un pas.':
+   'Arrêt stable. Le centre de masse s’est écarté de plus de 5 cm.';
+  case 'follow':return m.progress<.20?'Arrêt stable. Le centre de masse a avancé de moins de 20 cm.':
+   'Arrêt stable. La marche sous traction a perdu sa continuité.';
+ }
+ return null;
+}
+
 export function showReport(m,firstTime,gesture=null){
  if(!m)return;
  put('verdict-title',headline(m));
@@ -288,7 +315,8 @@ export function showReport(m,firstTime,gesture=null){
   m.excursion>.35?'Déplacement du centre de masse au-delà de 35 cm.':
   m.lastLift>1.5?'Dernier pas engagé après 1,5 s.':
   m.walk?'Marche continue et arrêt dans les limites.':'Une seconde de calme confirmée sur deux pieds.';
- put('verdict-note',reason);
+ put('verdict-note',m.hand?.interrupted?'Lâcher anticipé. Cet essai ne fait pas partie de la comparaison.':
+  !m.solver.unavailable&&missedHandGoal(m)||reason);
  $('verdict').dataset.state=$('balance-result').dataset.state;
  const body=$('measures');
  body.replaceChildren();
@@ -298,6 +326,24 @@ export function showReport(m,firstTime,gesture=null){
   body.append(label,data);
  };
  if(m.assist!=null)row('Disque',m.assist?'Avec assistance':'Direct');
+ if(m.experiment){
+  const {body,ticks,activeTicks,actions,armEffort,learned}=m.experiment;
+  row('Morphologie',morphology(body).label);
+  if(!m.hand&&ticks){
+   row('Coût moyen des bras (Σ u²)',dec(armEffort,4));
+   row('Correction V4 active',learned?dec(activeTicks/800,3)+' s':'Désactivée');
+  }
+  if(Object.keys(actions).length)row('Réponses observées',Object.entries(actions)
+   .map(([action,n])=>intentions[action]+' · '+dec(n/800,2)+' s').join(' / '));
+ }
+ if(m.hand){
+  const {intent,body,newtons,radiusM,reachM,dropM}=m.hand;
+  row('Intention',intentions[intent]);
+  row('Traction',newtons+' N · main '+(body===13?'droite':'gauche'));
+  row('Excursion pendant la traction',dec(100*radiusM,2)+' cm');
+  row('Gain de portée de la main',dec(100*reachM,2)+' cm');
+  row('Descente du centre de masse',dec(100*dropM,2)+' cm');
+ }
  if(m.release!=null)row('Durée de l’effort',dec(m.release-m.start-m.waitingTime,2)+' s');
  if(m.waitingTime>0)row('Pause entre poussées',dec(m.waitingTime,2)+' s');
  row('Pas confirmés',m.steps);

@@ -31,13 +31,20 @@ Chaque constat vaut pour le modèle, les entrées et les critères indiqués dan
 
 ## Chantiers à démarrer
 
-- **Mesurer sur appareils physiques.** Compléter les parcours Chromium à taille mobile par des mesures de latence, de cadence, de coût et d’ouverture hors ligne sur téléphone.
-- **Tester d’autres morphologies.** Définir les variations de masses et de proportions, puis vérifier les [limites du modèle](mujoco/biomecanique.md) et la compatibilité des profils avant toute généralisation.
-- **Préparer les étapes V4 et V5.** La [feuille de route](mujoco/roadmap.md#après-la-validation-du-rattrapage) réserve les corrections motrices apprises et bornées à une étape ultérieure. Elle propose aussi de distinguer les intentions de résister, suivre ou atteindre une cible.
+- **Mesurer sur appareils physiques.** Utiliser les [deux parcours mobiles](evidence/p2/mobile.md) et vérifier l’ouverture hors ligne sur téléphone.
+- **Étendre la validation.** Réserver d’autres angles et intensités sur les morphologies où la marche échoue. Vérifier la robustesse de V4 et V5 avant tout changement des options par défaut.
 
 La [liste des tâches](../TODO.md) propose un ordre et des critères de fin.
 
 ## Contrôles de cette révision
+
+### Adaptabilité P2 du 21 décembre 2026
+
+Sur les [144 tractions complémentaires](evidence/p2/README.md#tractions-sur-les-autres-corps), toutes les variantes s’arrêtent. Le petit modèle manque les quatre objectifs de flexion et le grand avance trop peu sous 8 N dans deux essais. Ces résultats sont exploratoires.
+
+Le [protocole P2](experiments/p2-protocole.md) et les [264 résultats reproduits](evidence/p2/README.md) couvrent trois expériences. Les sept corps réussissent 76 marches avec arrêt sur 84. La correction V4 baisse de 3,01 % le coût des bras dans la réserve de 24 paires. Huit pics de glissement augmentent. Sous une même traction, résister donne zéro pas et suivre en donne huit à dix. Les 48 essais de validation V5 atteignent leur objectif et l’arrêt.
+
+Les [options de l’atelier](mujoco/atelier.md#adaptabilité-p2) restent séparées de la commande de démarrage. La [mesure mobile](evidence/p2/mobile.md) fonctionne dans les parcours tactiles émulés. Aucun téléphone physique n’a été mesuré.
 
 ### Validation P1 du 21 décembre 2026
 

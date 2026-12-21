@@ -4,6 +4,8 @@
 
 ## Validation étendue
 
+Le [bilan P2](p2/README.md) compare sept morphologies, une correction des bras et six réponses à la traction. Le [plan](p2/protocol.json) précède le réglage. Le [lecteur](../../scripts/p2/verify.mjs) vérifie les empreintes et les critères des 264 résultats initiaux et des [144 tractions complémentaires](../experiments/p2-transfert.md). Les [mesures mobiles](p2/mobile.md) restent séparées des verdicts physiques.
+
 Le [bilan P1](p1/README.md) réunit les [références CMU](p1/cmu.md), la [couverture par allure](p1/similarite.md), les [parcours sur terrain](p1/terrain.md), les [180 couples en miroir](p1/symetrie.md), le [second pas](p1/second.md), les [sollicitations après GetUp](p1/restart.md) et l’[inventaire des archives](p1/archives.md). Les [commandes de reproduction](p1/reproduction.md) séparent l’examen des pièces publiées du recalcul complet.
 
 ## Coordination humaine

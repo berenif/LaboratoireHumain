@@ -12,6 +12,7 @@ La [fiche d’état](status.md) distingue les [domaines bien implémentés](stat
 - **Coordination humaine** · [Choisir les trois réglages de départ](mujoco/atelier.md#choisir-les-réglages-de-départ), [simuler une paire A/B](mujoco/coordination.md) et [conserver ses commandes](mujoco/enregistrement.md#conserver-une-paire-ab).
 - **Terrain** · [Régler la pente, les obstacles et l’adhérence](mujoco/atelier.md#changer-de-terrain). [Lire les mesures sur un relief](mujoco/enregistrement.md#mesures-sur-un-relief).
 - **Qualité du mouvement** · [Observer un virage, comparer des cycles et reproduire les mesures](mujoco/mouvement.md).
+- **Adaptabilité P2** · [Changer de corps, tester V4 et choisir une intention](mujoco/atelier.md#adaptabilité-p2), [lire les résultats](evidence/p2/README.md) et [mesurer sur téléphone](evidence/p2/mobile.md).
 - **Défi** · [Lâcher après réception](mujoco/jeu.md) avec R29.
 - **Scénarios** · [Comparer deux lâchers précoces](mujoco/atelier.md#comparer-deux-lâchers-précoces) au même instant.
 - **GetUp · Départ connu** · [Restaurer une entrée enregistrée](../web/mujoco/local-getup/README.md) puis poursuivre avec SLOW. En manipulation libre, le relevage part de la chute qui vient de se produire.

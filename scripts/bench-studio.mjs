@@ -11,8 +11,8 @@ try{
  // Instrument synchronous rendering only, never touch a controller or its clock.
  await page.route('**/app.js',async route=>{
   const response=await route.fetch(),src=await response.text();
-  const marker=src.includes('function draw(){')?'  draw();':'  paintFrame();';
-  if(!src.includes(marker))throw Error('Missing draw hook');
+  const marker=src.match(/^  (?:draw\(\)|paintFrame\((?:tier)?\));$/m)?.[0];
+  if(!marker)throw Error('Missing draw hook');
   await route.fulfill({response,body:src.replace(marker,'{ const beginDraw=performance.now();'+marker+'if(window.samples)window.samples.push([beginDraw,performance.now()-beginDraw]); }')});
  });
  await page.addInitScript(()=>{

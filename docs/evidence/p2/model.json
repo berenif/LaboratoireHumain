@@ -1,0 +1,95 @@
+{
+  "gain": 0.25,
+  "scores": [
+    {
+      "gain": 0,
+      "checks": {
+        "reference": true,
+        "all": true,
+        "effort": false,
+        "meanSlip": true,
+        "worstSlip": true,
+        "saturation": true
+      },
+      "passed": false,
+      "successes": 12,
+      "effort": 0.2728806299554316,
+      "saturation": 0.4021839954600554,
+      "meanSlip": 16.85407535798161,
+      "worstSlip": 25.448643390320704,
+      "activeTicks": 0
+    },
+    {
+      "gain": 0.1,
+      "checks": {
+        "reference": true,
+        "all": true,
+        "effort": true,
+        "meanSlip": true,
+        "worstSlip": true,
+        "saturation": true
+      },
+      "passed": true,
+      "successes": 12,
+      "effort": 0.267069490517785,
+      "saturation": 0.4010682193540807,
+      "meanSlip": 16.802143023809677,
+      "worstSlip": 25.02005903504739,
+      "activeTicks": 42669
+    },
+    {
+      "gain": 0.25,
+      "checks": {
+        "reference": true,
+        "all": true,
+        "effort": true,
+        "meanSlip": true,
+        "worstSlip": true,
+        "saturation": true
+      },
+      "passed": true,
+      "successes": 12,
+      "effort": 0.26430850414871915,
+      "saturation": 0.3999094755024754,
+      "meanSlip": 16.821421562970617,
+      "worstSlip": 25.300156499802508,
+      "activeTicks": 42669
+    },
+    {
+      "gain": 0.4,
+      "checks": {
+        "reference": true,
+        "all": true,
+        "effort": true,
+        "meanSlip": true,
+        "worstSlip": true,
+        "saturation": true
+      },
+      "passed": true,
+      "successes": 12,
+      "effort": 0.2649485299259335,
+      "saturation": 0.3994845684436931,
+      "meanSlip": 16.85547793977522,
+      "worstSlip": 25.701211210215906,
+      "activeTicks": 42669
+    },
+    {
+      "gain": 0.55,
+      "checks": {
+        "reference": true,
+        "all": true,
+        "effort": true,
+        "meanSlip": true,
+        "worstSlip": true,
+        "saturation": true
+      },
+      "passed": true,
+      "successes": 12,
+      "effort": 0.26610944804319253,
+      "saturation": 0.3997597845830752,
+      "meanSlip": 16.79698081071958,
+      "worstSlip": 25.261164159185935,
+      "activeTicks": 42669
+    }
+  ]
+}

@@ -15,6 +15,12 @@ Les repères temporels signalent la première **image observée** après un chan
 | Varier l’assistance ou le départ | **Exporter → Dernier geste du disque · JSON** | [Demandes du disque](#conserver-un-geste-du-disque). Choisir à nouveau terrain, assistance et contrôleur dans **Marche et arrêt**. |
 | Comparer deux contrôleurs sur les mêmes commandes | **Analyse → Comparer la coordination A/B → Exporter la paire · JSON** | Terrain, journal des commandes et deux bilans. Le dialogue A/B sait recalculer la paire. |
 
+## Exporter une expérience P2
+
+Le CSV d’une [prise P2](atelier.md#adaptabilité-p2) ajoute le corps, la taille et la masse, l’option V4, son activation à l’image, l’intention choisie, la réponse observée et, pendant les essais de main, le gain de portée et la descente du centre de masse. Le CSV d’une prise ordinaire conserve ses colonnes.
+
+Le JSON **Qualité du dernier effort** ajoute `experiment` pour ces prises. Les durées de `actions`, `ticks` et `activeTicks` sont des nombres d’intervalles à 800 Hz pendant l’effort. Le coût `armEffort` utilise les six commandes des bras. Les résultats de la traction imposée figurent dans `hand`. Les valeurs de `hand.passed` restent nulles jusqu’à la fin ou en cas d’interruption. Le [relevé de performance](../evidence/p2/mobile.md) est un fichier distinct.
+
 ## Conserver une paire A/B
 
 Après [simulation des deux essais](coordination.md#faire-une-comparaison), exporter la paire avant de fermer la fenêtre. Pour la rouvrir dans **Comparer la coordination A/B**, choisir **Fichier de commandes…** puis un fichier local de 16 Mio au plus. Vérifier la durée et les réglages affichés, puis cliquer sur **Simuler les deux essais**.

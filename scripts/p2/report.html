@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Adaptabilité P2 · Laboratoire Humain</title>
+  <style>/*STYLE*/</style>
+</head>
+<body>
+  <a class="skip" href="#results">Aller aux mesures</a>
+  <header>
+    <div class="wrap top">
+      <svg width="48" height="46" viewBox="0 0 48 46" fill="none" stroke="#77dec3" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="30" cy="7" r="4" fill="currentColor" stroke="none"/>
+        <path d="M7 22L17 13L27 15L33 23L41 18 M27 15L19 27L30 31L36 42 M19 27L13 37L3 36"/>
+      </svg>
+      <div><p class="over">Laboratoire Humain</p><h1>Adaptabilité P2</h1></div>
+      <button id="save">Exporter le CSV</button>
+    </div>
+    <nav aria-label="Résultats P2"><div class="wrap" id="nav">
+      <a href="#corps">Morphologies</a><a href="#v4">Correction V4</a>
+      <a href="#v5">Intentions V5</a><a href="#mobile">Mesure mobile</a>
+    </div></nav>
+  </header>
+  <main class="wrap" id="results" tabindex="-1">
+    <noscript>Activez JavaScript pour consulter le rapport hors ligne.</noscript>
+  </main>
+  <footer class="wrap"><span>MuJoCo WASM 3.17.0</span><span id="conditions"></span></footer>
+  <script type="application/json" id="data">/*DATA*/</script>
+  <script>/*APPLICATION*/</script>
+</body>
+</html>

@@ -6,6 +6,8 @@
 
 ## Objet et reproduction
 
+Les valeurs de cette page décrivent le modèle d’origine. La [comparaison P2](../evidence/p2/README.md#effet-de-la-morphologie) modifie séparément les dimensions des segments, les proportions ou la masse avant compilation. Les poids GetUp et le guidage CMU restent désactivés pour les variantes.
+
 Le [constructeur du paquet](../../scripts/build-mujoco-mvp.mjs) retire des inclusions et matériaux de présentation. L’audit porte sur le XML ainsi produit et les tableaux effectivement compilés par MuJoCo WASM 3.17.0, avec gravité de 9,81 m/s² vers −Z, intégrateur Euler, période de 1,25 ms. La racine du torse est libre et les 21 pivots commandés occupent les vitesses 6 à 26. Les 28 coordonnées comprennent un quaternion. Les paramètres des anciennes variantes Rapier ou des essais natifs de marche ne participent pas au calcul.
 
 Depuis la racine, après installation des dépendances, la deuxième commande suffit pour le contrôle statique. La troisième ajoute le diagnostic des sept blocs de fin de F04 si la série locale est présente. Un autre répertoire F04 peut lui être substitué.

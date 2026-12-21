@@ -75,3 +75,16 @@ docs/evidence/archives.json text eol=lf
 docs/evidence/r26-sha256.csv text eol=lf
 docs/evidence/registre.json text eol=lf
 docs/experiments/pull-horizon-contract-pure.json text eol=lf
+scripts/p2/*.mjs text eol=lf
+scripts/p2/*.js text eol=lf
+scripts/p2/*.html text eol=lf
+scripts/p2/*.css text eol=lf
+tests/p2*.test.mjs text eol=lf
+docs/evidence/p2/*.json text eol=lf
+docs/evidence/p2/reference.json linguist-generated=true
+docs/evidence/p2/bodies.json linguist-generated=true
+docs/evidence/p2/training.json linguist-generated=true
+docs/evidence/p2/validation.json linguist-generated=true
+docs/evidence/p2/hands-*.json linguist-generated=true
+docs/evidence/p2/mobile/*.json text eol=lf linguist-generated=true
+docs/evidence/p2/transfer.json linguist-generated=true
