@@ -16,7 +16,12 @@ test('interactive session on the packaged app, zero integrated steps',async t=>{
   const ids=[...doc.querySelectorAll('[id]')].map(e=>e.id);
   assert.equal(new Set(ids).size,ids.length,'duplicate ID');
   // Seul le dessin est neutralisé. Garder les vrais contrôles, événements et données MuJoCo.
-  const context=new Proxy({measureText:()=>({width:75}),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},
+  let painted;
+  const context=new Proxy({
+    measureText:()=>({width:75}),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),
+    createImageData:(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4)}),
+    putImageData:image=>{painted=image}
+  },
    {get:(target,k)=>target[k]??(()=>{})});
   win.HTMLCanvasElement.prototype.getContext=function(type){return type==='2d'?context:null};
   win.HTMLDialogElement.prototype.close=function(){this.open=false};
@@ -42,6 +47,8 @@ test('interactive session on the packaged app, zero integrated steps',async t=>{
   const physics=await create.mock.calls[0].result;
   const state=()=>win.__lhMujoco.state;
   assert(!state().failed,el('error').textContent);
+  assert.equal(state().renderer,'Canvas 2D');
+  assert(painted?.data.some((value,i)=>i%4===3&&value>0),'Le rendu de secours dessine le personnage');
   const reset=()=>el('reset').onclick();
   const start=()=>el('getup-start').onclick();
   const mode=()=>el('mode').onchange();
