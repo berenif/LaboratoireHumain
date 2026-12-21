@@ -10,6 +10,46 @@ import {checkRecoveryPair} from './verify-turn-pair.mjs';
 
 const near=(x,y,tolerance=1e-8)=>assert(Math.abs(x-y)<tolerance,x+' au lieu de '+y);
 
+// Relire la course en vue de face, avec et sans mouvement décoratif. Corriger
+// le recadrage automatique avant de comparer les points de prise à l'écran.
+async function checkExpressionReplay(page,state,walk,run){
+ const painted=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+ const seek=async time=>{
+  await page.locator('#scrub').evaluate((slider,t)=>{
+   slider.value=t;
+   slider.dispatchEvent(new Event('input',{bubbles:true}));
+  },time);
+  await painted();
+  return state();
+ };
+ const motion=async reduced=>{
+  await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
+  await page.waitForFunction(on=>document.querySelector('[data-layer=expressive]').checked===on,!reduced);
+  await painted();
+  return state();
+ };
+ await page.selectOption('#view','front');
+ const running=await seek(run);
+ assert(running.paused&&running.replay);
+ const quiet=await motion(true);
+ const center=await page.locator('#simulation').evaluate(c=>c.clientWidth/2);
+ const horizontal=p=>(p.x-center)/p.scale;
+ for(const [i,p] of running.screen.entries()){
+  const x=horizontal(p),rest=horizontal(quiet.screen[i]);
+  if([7,10,11,12,13].includes(p.body))near(x,rest);
+  if(p.body===16)assert(Math.abs(x-rest)>.01,'Le bras libre garde son contrepoids');
+ }
+ assert.deepEqual((await motion(false)).screen,running.screen);
+ assert((await seek(walk)).shownTime<running.shownTime);
+ const again=await seek(run);
+ assert.equal(again.shownTime,running.shownTime);
+ assert.deepEqual(again.screen,running.screen);
+ assert.equal(again.steps,running.steps);
+ assert.deepEqual(again.qpos,running.qpos);
+ await page.click('#live');
+ await page.selectOption('#view','side');
+}
+
 async function checkPull(page,cdp,state,wait){
  await page.click('#stance');
  await page.waitForFunction(()=>window.__lhMujoco.state.paused&&window.__lhMujoco.state.time>1);
@@ -50,6 +90,7 @@ async function checkPull(page,cdp,state,wait){
  const rest=await state();
  assert(!rest.grab&&!rest.failed&&rest.recovery.falls===0&&rest.measurement.calm>=1);
  assert.equal(rest.resets,initial.resets);
+ await checkExpressionReplay(page,state,walk.time-.1,run.time-.1);
  await page.click('#reset');
 }
 
@@ -768,7 +809,9 @@ try{
    const before=await state();
    await pad.focus();
    await page.keyboard.down('ArrowLeft');
-   await wait(before.time+.25);
+   // La simulation continue pendant la prise de focus. Mesurer les 250 ms
+   // à partir de la touche, comme pour le déplacement du disque à la souris.
+   await wait((await state()).time+.25);
    const backwards=await state();
    assert.equal(backwards.camera.yaw,before.camera.yaw);
    assert(Math.abs(backwards.recovery.force[0]+35)<1e-8);

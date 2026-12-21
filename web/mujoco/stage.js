@@ -117,7 +117,8 @@ function shell(id,expressive=false,lod=false){
       }
       break;
     case 3:
-      m.loft(black,[[-120,42,68],[-92,51,84],[-40,55,93],[65,52,88],[94,48,68]]);
+      // The waist sockets are visible when the chest rises or twists.
+      m.loft(black,[[-120,0],[-120,42,68],[-92,51,84],[-40,55,93],[65,52,88],[94,48,68],[94,0]]);
       for(const z of [-75,-55,45,66])
         m.loft(steel,[[z,54,90],[z+5,55,93],[z+8,55,90]]);
       m.loft(blue,[[-53,43,78,0,.4],[-44,58,105,0,.7],[-18,65,112],[21,66,111],[39,58,104],[50,44,78,0,.5]],ZERO,Z,24,.82);
@@ -233,26 +234,32 @@ const fragmentShader=`
   #ifdef HELMET
     varying vec2 visor;
     uniform vec3 expression;
+    uniform vec4 reaction;
     float ink(float distanceToEdge){
       float aa=max(.02,.55*fwidth(distanceToEdge));
       return 1.-smoothstep(-aa,aa,distanceToEdge);
     }
     vec3 face(vec3 glass){
       float gaze=expression.x,open=expression.y,worry=expression.z;
+      float surprise=reaction.x,ready=reaction.y*(1.-surprise),relief=reaction.z;
       vec2 p=(visor-.5)*200.-vec2(6.*gaze,-12.);
       vec2 q=vec2(abs(p.x)-31.,p.y);
-      // Raised inner brows, liquid blue eyes and a pinprick of light.
-      float brow=q.y-27.-3.*worry+(.28+.23*worry)*q.x+.01*q.x*q.x;
+      // Round startled eyes, a forward squint, then soft crescent lids.
+      float lift=27.+3.*worry+5.*surprise-4.*ready-3.*relief;
+      float slope=.28+.23*worry-.38*surprise-.49*ready-.25*relief;
+      float brow=q.y-lift+slope*q.x+(.01+.011*surprise)*q.x*q.x;
       float arch=length(vec2(max(0.,abs(q.x)-13.),brow))-2.8;
-      float h=mix(2.,16.,open);
-      vec2 lid=vec2(q.x,q.y+(1.-open)*(.02*q.x*q.x+2.));
-      float outline=length(lid/vec2(14.5,h))-1.;
-      vec2 pupil=vec2(p.x-sign(p.x)*31.-3.5*gaze,q.y-1.5);
+      float smile=smoothstep(.35,.68,relief);
+      float h=mix(2.,16.,open)*(1.-.65*smile);
+      float curve=max(0.,1.-open)*(.02*q.x*q.x+2.)+smile*(.03*q.x*q.x-3.);
+      float outline=length(vec2(q.x,q.y+curve)/vec2(14.5+3.5*surprise,h))-1.;
+      vec2 pupil=vec2(p.x-sign(p.x)*31.-3.5*gaze,q.y-1.5-4.*reaction.w);
+      pupil*=1.+.23*surprise;
       vec3 iris=mix(vec3(.36,.86,1.),vec3(.94,1.,1.),smoothstep(-15.,10.,q.y));
       vec3 core=mix(vec3(.015,.07,.17),vec3(.09,.42,.71),smoothstep(0.,9.,-pupil.y));
       core=mix(core,vec3(1.),ink(length(pupil-vec2(-3.,4.))-4.));
       core=mix(core,vec3(.9,1.,1.),ink(length(pupil-vec2(3.5,-5.))-1.8));
-      iris=mix(iris,core,ink(length(pupil/vec2(9.5,11.6))-1.)*smoothstep(.2,.8,open));
+      iris=mix(iris,core,ink(length(pupil/vec2(9.5,11.6))-1.)*smoothstep(.2,.8,open)*(1.-smile));
       vec3 screen=glass*.56+vec3(.01,.12,.17)*exp(-1.6*max(0.,outline));
       screen=mix(screen,iris,ink(outline));
       return mix(screen,vec3(.65,.94,1.),ink(arch));
@@ -291,7 +298,7 @@ function rig(){
   const segments=Array.from({length:16},(_,i)=>{
     const mesh=new THREE.Mesh(shell(i+1),new THREE.ShaderMaterial({
       defines:i===1?{HELMET:1}:{},
-      vertexShader,fragmentShader,uniforms:{focus:{value:0},expression:{value:V()}}
+      vertexShader,fragmentShader,uniforms:{focus:{value:0},expression:{value:V()},reaction:{value:new THREE.Vector4()}}
     }));
     mesh.matrixAutoUpdate=false;
     mesh.userData.shell=mesh.geometry;
@@ -358,9 +365,10 @@ function drawRig(rig,stage,frame,{raw,hover,selected}){
     if(i===2){
       const eyes=m.material.uniforms.expression.value;
       if(pose?.expression){
-        const {gaze,open,worry}=pose.expression;
+        const {gaze,open,worry,surprise,anticipation,relief,liftEyes}=pose.expression;
         m.geometry=stage.tier===2?(m.userData.simpleHead??=shell(2,true,true)):m.userData.helmet;
         eyes.set(gaze,open,worry);
+        m.material.uniforms.reaction.value.set(surprise,anticipation,relief,liftEyes);
       }else eyes.set(0,-1,0);
     }
     m.matrixWorldNeedsUpdate=true;
@@ -371,7 +379,7 @@ function drawRig(rig,stage,frame,{raw,hover,selected}){
 
 // Canvas fallback. Project a strip around the sphere and stop at its visible
 // horizon, so the far eye disappears when the player looks over a shoulder.
-function drawVisor(stage,head,{gaze,open,worry}){
+function drawVisor(stage,head,{gaze,open,worry,surprise,anticipation,relief,liftEyes}){
   const {ctx}=stage,eye=V(...stage.eye).applyMatrix4(head.clone().invert());
   const azimuth=Math.atan2(eye.y,eye.x);
   const lo=Math.max(-1.32,azimuth-Math.PI/2),hi=Math.min(1.32,azimuth+Math.PI/2);
@@ -395,11 +403,26 @@ function drawVisor(stage,head,{gaze,open,worry}){
     ctx.save();
     ctx.transform(u.x-o.x,u.y-o.y,v.x-o.x,v.y-o.y,o.x,o.y);
     ctx.strokeStyle=ctx.fillStyle='#a5efff';ctx.lineWidth=.34;
-    ctx.beginPath();ctx.moveTo(-sign,1.9+.3*worry);ctx.lineTo(sign,1.4-.1*worry);ctx.stroke();
-    ctx.beginPath();ctx.ellipse(0,0,1,.14+.86*open,0,0,TAU);ctx.fill();
+    const ready=anticipation*(1-surprise);
+    const top=1.64+.16*worry+.3*surprise-.25*ready-.2*relief;
+    const slope=.24+.2*worry-.33*surprise-.43*ready-.22*relief;
+    ctx.beginPath();ctx.moveTo(-sign,top+slope);
+    ctx.quadraticCurveTo(0,top+.22+.26*surprise,sign,top-slope);ctx.stroke();
+    const smile=THREE.MathUtils.smoothstep(relief,.35,.68);
+    const h=(.14+.86*open)*(1-.65*smile);
+    ctx.beginPath();
+    for(let i=0;i<=32;i++){
+      const angle=TAU*i/32,x=Math.cos(angle);
+      ctx.lineTo((1+.24*surprise)*x,h*Math.sin(angle)+smile*(.15-.52*x*x));
+    }
+    ctx.fill();ctx.clip();
     if(open>.45){
-      ctx.fillStyle='#122952';ctx.beginPath();ctx.ellipse(.24*gaze,.06,.65,.72*open,0,0,TAU);ctx.fill();
-      ctx.fillStyle='white';ctx.beginPath();ctx.arc(.24*gaze-.2,.28,.27,0,TAU);ctx.fill();
+      ctx.globalAlpha=1-smile;
+      ctx.translate(.24*gaze,.09+.25*liftEyes);
+      const size=1/(1+.23*surprise);
+      ctx.scale(size,size);
+      ctx.fillStyle='#122952';ctx.beginPath();ctx.ellipse(0,0,.65,.72,0,0,TAU);ctx.fill();
+      ctx.fillStyle='white';ctx.beginPath();ctx.arc(-.2,.22,.27,0,TAU);ctx.fill();
     }
     ctx.restore();
   }

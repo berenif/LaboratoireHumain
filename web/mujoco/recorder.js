@@ -105,9 +105,9 @@ function appliedForces(p,getup) {
   return result;
 }
 
-function footSupport(loads,left,right) {
+function footSupport(bodyContact,left,right) {
   if (left == null || right == null) return '—';
-  if (Object.entries(loads).some(([b,n]) => !isFoot(+b) && n>=3)) return 'Autre appui';
+  if (bodyContact) return 'Autre appui';
   if (left>=3) return right>=3 ? 'Deux pieds' : 'Pied gauche';
   return right>=3 ? 'Pied droit' : 'Pieds déchargés';
 }
@@ -126,6 +126,7 @@ function sample(p,mode,recovery,getup,solved) {
   const com=vec(d.subtree_com,3), velocity=vec(d.subtree_linvel,3);
   const measured=(!!getup || p.reactions.atTime>0 || !!solved) && Object.values(loads).every(n=>Number.isFinite(n)&&n>=0);
   const left=measured ? loads[LEFT]??0 : null, right=measured ? loads[RIGHT]??0 : null;
+  const bodyContact=measured && Object.entries(loads).some(([b,n]) => !isFoot(+b) && n>=3);
   const geometries=p.geometries(), points=solved?.points??[], hull=supportHull(points);
   const dcm=solved ? solved.dcm : divergent(com,velocity,p.terrain);
   const external=solved?.external??appliedForces(p,getup);
@@ -147,7 +148,7 @@ function sample(p,mode,recovery,getup,solved) {
     mode, terrain:p.terrain, geometries, xpos:d.xpos.slice(), xmat:d.xmat.slice(),
     qpos:d.qpos.slice(), qvel:d.qvel.slice(),
     com, velocity, momentum:vec(d.subtree_angmom,3), tilt:tilt(p),
-    left, right, leftClear, rightClear, support:footSupport(loads,left,right),
+    left, right, leftClear, rightClear, bodyContact, support:footSupport(bodyContact,left,right),
     leftSeparated:left!=null && left<1 && (solved?.leftClear??leftClear)>0,
     rightSeparated:right!=null && right<1 && (solved?.rightClear??rightClear)>0,
     contacts:solved?.contacts??d.ncon, points, hull, reactions:solved?.reactions??[],

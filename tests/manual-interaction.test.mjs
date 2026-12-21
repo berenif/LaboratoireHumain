@@ -9,6 +9,7 @@ import {origin,sole} from '../web/dist/recovery.js';
 import {GuidedBalance} from '../web/dist/guided-balance.js';
 import {BalanceMeter} from '../web/dist/balance-meter.js';
 import {Recorder} from '../web/dist/recorder.js';
+import {mannequin} from '../web/dist/mannequin.js';
 import {beginDrag} from '../web/dist/manual-interaction.js';
 import {InteractionTape,InteractionPair} from '../web/dist/manual-replay.js';
 import {comparisonFile,readComparison} from '../web/dist/coordination-file.js';
@@ -29,6 +30,17 @@ function grab(c,id,local=zero){
   const p=c.p,point=p.worldPoint(id,local);
   p.beginGrab(id,point);
   return beginDrag(c,point);
+}
+
+function checkGrip(frame){
+  const {body,point}=frame.grab;
+  const shown=mannequin(frame),plain=mannequin(frame,{expressive:false});
+  const root=5+3*Math.floor((body-5)/3);
+  for(const id of [root,root+1,root+2,7,10])
+    assert.deepEqual(shown.matrices[id],plain.matrices[id]);
+  assert.deepEqual(shown.point(body,point),plain.point(body,point));
+  const free=body===13?16:13;
+  return Math.hypot(...sub(shown.matrices[free].elements.slice(12,15),plain.matrices[free].elements.slice(12,15)));
 }
 
 function pull(c,id,vector,ramp,duration){
@@ -58,7 +70,10 @@ function pull(c,id,vector,ramp,duration){
     meter.after(p,c);
     if(i%16===0){
       const frame=rec.capture(p,'omni',c);
-      if(i===Math.round(.56*hz))look=frame.expression;
+      if(i===Math.round(.56*hz)){
+        look=frame.expression;
+        if(frame.grab)assert(checkGrip(frame)>.02,'Le bras libre accompagne la prise');
+      }
     }
     assert(!p.fallen&&!c.memory.gait);
     assert(p.data.ctrl.every(u=>Math.abs(u)<=1));
@@ -132,16 +147,23 @@ test('Lâcher pendant le transfert · conserver les deux appuis',()=>simulate((p
 
 test('Bras gauche · seuil, délai, marche, course et freinage',()=>simulate((p,c)=>{
   for(let i=0;i<2*hz;i++)c.step();
-  const drag=grab(c,16),meter=new BalanceMeter(p);
+  const drag=grab(c,16),meter=new BalanceMeter(p),rec=new Recorder();
   function hold(x,seconds){
     drag.point=add(drag.origin,[x,0,0]);
+    const samples=[];
     for(let i=0;i<Math.round(seconds*hz);i++){
       if(p.grab)drag.step(p);
       meter.before(p);
       c.step(()=>meter.inspect(p));
       meter.after(p,c);
+      if(i%16===0){
+        const frame=rec.capture(p,'omni',c);
+        if(frame.grab)checkGrip(frame);
+        samples.push(frame.expression);
+      }
       assert(!p.fallen);
     }
+    return samples;
   }
   hold(.27,1);
   assert(!c.memory.gait&&!meter.pull&&drag.tension>.45);
@@ -149,14 +171,23 @@ test('Bras gauche · seuil, délai, marche, course et freinage',()=>simulate((p,
   assert(!c.memory.gait&&!meter.pull);
   hold(.28,.06);
   assert(c.memory.gait&&meter.pull);
-  hold(.34,2);
+  const walk=hold(.34,2).slice(-50);
   assert(meter.steps>=2&&meter.pull.flights===0);
-  hold(.5,3);
+  const run=hold(.5,3).slice(-50);
   assert(meter.pull.peakSpeed>1&&meter.pull.flights>=3);
+  const peak=(samples,key)=>Math.max(...samples.map(e=>Math.abs(e[key])));
+  assert(peak(run,'lean')>peak(walk,'lean'));
+  assert(peak(run,'swing')>peak(walk,'swing'));
+  assert(run.every(e=>e.leftFree===0&&e.rightFree===1));
+  assert(run.some(e=>e.chest<-.005)&&run.some(e=>e.chest>.01));
+  assert(run.some(e=>e.twist*e.hips<-.003));
   hold(0,1);
   assert.equal(Math.hypot(...p.grab.pace),0);
   p.release();
-  hold(0,4);
+  const release=hold(0,4);
+  assert(release[0].leftFree<.3&&release[10].leftFree>.8);
+  assert(peak(release,'relief')>.5&&release.at(-1).relief<.02);
+  assert(Math.abs(release.at(-1).swing)<.01);
   assert(!c.memory.gait&&!c.manualDrive.active&&meter.snapshot().calm>=1);
 }));
 

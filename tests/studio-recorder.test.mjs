@@ -121,6 +121,10 @@ test('Les mains rejoignent le sol pendant le relevage et les deux pieds reprenne
       const frame=rec.capture(p,'omni',controller),pose=mannequin(frame);
       checkSupports(frame,pose);
       assert(pose.matrices.every(m=>m.elements.every(Number.isFinite)));
+      if(frame.fallen||frame.bodyContact){
+        near(frame.expression.available,0);
+        assert.deepEqual(pose.matrices,mannequin(frame,{expressive:false}).matrices);
+      }
       for(const [index,g] of frame.geometries.entries()){
         if((g.body===13||g.body===16)&&g.a[2]<=g.radius){
           const hand=pose.geometries[index];
@@ -219,6 +223,110 @@ test('Le regard anticipe la poussée et suit la main saisie au repos',()=>{
   } finally { p.dispose(); }
 });
 
+test('Regard curieux, anticipation, compression puis détente à la fin de la poussée',()=>{
+  const p=new Physics(mj,xml);
+  try{
+    const seed=new Recorder().capture(p,'passive');
+    const frames=[];
+    for(let i=0;i<=600;i++){
+      const frame={...seed,t:i/100,left:200,right:200,leftClear:0,rightClear:0,
+        forceVector:[0,i>420&&i<=432?95:0,0]};
+      frame.expression=sampleExpression(frame,frames.at(-1));
+      frames.push(frame);
+    }
+    const e=i=>frames[i].expression;
+    near(e(132).open,0);
+    const startled=sampleExpression({...frames[132],forceVector:[0,95,0]},frames[131]);
+    assert(startled.open>1.2,'Une poussée interrompt le clignement');
+    assert(e(328).gaze>e(328).turn&&e(370).turn>.3);
+    assert(e(421).anticipation>.8&&e(421).open>1.2);
+    assert(e(428).chest<-.01&&e(428).rise>.008);
+    assert(e(440).spread>.2&&e(440).spread>e(428).spread);
+    assert(e(452).relief>.5&&e(452).open<.8);
+    assert(e(460).spread<0,'Le bras dépasse brièvement sa position de repos');
+    assert(Math.abs(e(600).spread)<.001&&e(600).relief<.03);
+    // Un changement de vitesse seul provoque aussi une réponse inertielle.
+    const impulse=v=>sampleExpression({...frames[420],t:4.22,velocity:[v,0,0]},frames[420]);
+    assert(impulse(.4).lean>impulse(0).lean&&impulse(-.4).lean<impulse(0).lean);
+  }finally{p.dispose()}
+});
+
+test('Le coude suit le bras avec retard, même à faible cadence de capture',()=>{
+  const p=new Physics(mj,xml);
+  try{
+    const seed=new Recorder().capture(p,'passive');
+    for(const dt of [.01,.02,.04,.07]){
+      const delay=Math.round(.07/dt),angles=[];
+      let prior=seed,lagged=0,together=0;
+      for(let i=1;i*dt<3;i++){
+        const t=i*dt,frame={...seed,t,xpos:seed.xpos.slice(),velocity:[1.05,0,0]};
+        frame.xpos[30]+=.22*Math.sin(2*Math.PI*1.1*t);
+        const e=frame.expression=sampleExpression(frame,prior);
+        if(t>.8){
+          together+=(e.trail-e.swing)**2;
+          lagged+=(e.trail-angles.at(-delay))**2;
+        }
+        angles.push(e.swing);
+        prior=frame;
+      }
+      assert(lagged<.35*together,'Retard du coude à '+dt*1000+' ms par image');
+    }
+  }finally{p.dispose()}
+});
+
+test('Les coques gardent leurs dimensions et les prises hors centre restent fixes',()=>{
+  const p=new Physics(mj,xml);
+  try{
+    const initial=new Recorder().capture(p,'passive');
+    const frame={...initial,t:.1,forceVector:[60,-40,0],velocity:[.4,.15,0]};
+    frame.expression=sampleExpression(frame,initial);
+    const plain=mannequin(frame,{expressive:false});
+    for(let body=1;body<=16;body++){
+      const grab={body,point:p.worldPoint(body,[.012,.025,-.03])};
+      const held={...frame,grab};
+      held.expression=sampleExpression(held,initial);
+      const pose=mannequin(held,{eye:[4,-2,1.3]});
+      checkSupports(held,pose);
+      assert.deepEqual(pose.point(body,grab.point),plain.point(body,grab.point));
+      assert.deepEqual(pose.matrices[body],plain.matrices[body]);
+      if(body>=11){
+        const upper=body<14?11:14;
+        for(let id=upper;id<=upper+2;id++)assert.deepEqual(pose.matrices[id],plain.matrices[id]);
+      }
+      // Les produits scalaires des trois axes ne changent ni sous une
+      // translation ni sous une rotation, mais révèlent échelle et cisaillement.
+      for(let id=1;id<=16;id++){
+        const dot=(m,j,k)=>[0,1,2].reduce((s,i)=>s+m.elements[i+j]*m.elements[i+k],0);
+        for(const j of [0,4,8])for(const k of [0,4,8])
+          near(dot(pose.matrices[id],j,k),dot(plain.matrices[id],j,k));
+      }
+    }
+  }finally{p.dispose()}
+});
+
+test('Le torse, le casque et le bassin reprennent le mouvement sans saut au lâcher',()=>{
+  const p=new Physics(mj,xml);
+  try{
+    const seed=new Recorder().capture(p,'passive');
+    const stride={...seed,xpos:seed.xpos.slice(),velocity:[1.2,.1,.1],left:420,right:0,rightClear:.04};
+    stride.xpos[30]+=.22;
+    for(const body of [1,2,3,4]){
+      let prior=seed;
+      function advance(t,grab=null){
+        const frame={...stride,t,grab};
+        frame.expression=sampleExpression(frame,prior);
+        prior=frame;
+        const m=mannequin(frame).matrices[body].elements;
+        const rest=mannequin(frame,{expressive:false}).matrices[body].elements;
+        return Math.max(...m.map((v,i)=>Math.abs(v-rest[i])));
+      }
+      for(let i=1;i<=25;i++)near(advance(.01*i,{body}),0);
+      assert(advance(.25+p.dt)<.005,'Le premier pas reste proche de la prise');
+      assert(advance(.55)>.01,'La coque accompagne à nouveau la foulée');
+    }
+  }finally{p.dispose()}
+});
+
 test('Marche de côté, casque et épaules suivent les appuis sans modifier la pose enregistrée',()=>{
   const p=new Physics(mj,xml),rec=new Recorder();
   p.setMode('balance');
@@ -248,6 +356,14 @@ test('Marche de côté, casque et épaules suivent les appuis sans modifier la p
     assert(walk.some(f=>f.expression.rise>0));
     assert(Math.abs(rec.at(5).expression.turn)<.03);
     assert.deepEqual(rec.at(peak.t).expression,peak.expression);
+    assert.deepEqual(mannequin(rec.at(peak.t)).matrices,peak.matrices);
+    // Relire à rebours, puis reconstruire un échantillon à partir du seul
+    // état conservé dans la prise, y compris les vitesses des ressorts.
+    const index=rec.frames.findIndex(f=>f.t===peak.t);
+    const before=structuredClone(rec.frames[index-1]);
+    const replay=structuredClone(rec.frames[index]);
+    for(const t of [4,3.8,1,0,2])mannequin(rec.at(t));
+    assert.deepEqual(sampleExpression(replay,before),peak.expression);
     assert.deepEqual(mannequin(rec.at(peak.t)).matrices,peak.matrices);
     near(rec.at(1.32).expression.open,0);
     assert(rec.at(1.6).expression.open>.95);

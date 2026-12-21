@@ -16,9 +16,9 @@ Dans **Analyse → Qualité du mouvement**, suivre la charge des pieds et la rep
 
 Une nouvelle réinitialisation remplace la référence précédente. Exporter le CSV avant de perdre la prise souhaitée. Un clic sur la courbe ne change aucun état physique.
 
-Au départ, le mannequin vous regarde, la tête légèrement inclinée et les sourcils relevés. Il garde ce regard pendant la réception. Après deux secondes ou dès la première sollicitation, il tourne progressivement la tête pour suivre le mouvement. Il accompagne le pas d’un léger rebond et baisse le menton au repos.
+Au départ, le mannequin vous regarde, la tête légèrement inclinée. Au repos, il respire et regarde parfois de côté. Poussez-le pour voir ses yeux s’ouvrir et ses bras s’écarter. Tirez une main pour observer le bras libre qui fait contrepoids. En marche, les épaules tournent à l’inverse du bassin. De profil, on voit le casque suivre le rebond du torse avec un léger retard, puis se stabiliser au lâcher.
 
-La pause fige le déroulement de l’expression. Au départ, le regard suit la caméra tant qu’elle reste devant le mannequin. Dans **Couches** (L), désactiver **Expressions du mannequin** pour retrouver les coques rigides. Cette couche est désactivée au démarrage si le système demande de réduire les animations.
+La pause fige le mouvement et la relecture retrouve l’expression de chaque image. Dans **Couches** (L), désactivez **Expressions du mannequin** pour comparer la même pose sans les mouvements ajoutés. Les mesures restent identiques. La couche se désactive aussi lorsque le système demande de réduire les animations.
 
 Le mannequin a des membres courts et épais. Ses semelles suivent exactement les pieds du modèle physique. Pour tirer une main, saisir la main visible. La touche **G** montre les volumes de collision aux dimensions du modèle, avec la tête solidaire du torse. Les mesures et le CSV utilisent toujours les données de MuJoCo.
 

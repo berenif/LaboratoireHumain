@@ -24,14 +24,17 @@ export function setup(redraw){
  }
  for(const button of all('[data-open]'))button.addEventListener('click',()=>$(button.dataset.open).showModal());
  const options={};
- function change(key,value){
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let expressions=true;
+ function change(key,value,manual=true){
+  if(manual&&key==='expressive')expressions=value;
   options[key]=value;
   for(const box of all('[data-layer="'+key+'"]'))box.checked=value;
   if(key==='raw')pressed($('raw'),value);
   redraw();
  }
  layers.forEach(([key,name,color,shape,on=false],i)=>{
-  if(key==='expressive'&&matchMedia('(prefers-reduced-motion: reduce)').matches)on=false;
+  if(key==='expressive'&&reduced.matches)on=false;
   options[key]=on;
   for(const panel of i<3?['all-layers','quick-layers']:['all-layers']){
    const label=document.createElement('label');
@@ -41,6 +44,7 @@ export function setup(redraw){
    $(panel).append(label);
   }
  });
+ reduced.addEventListener('change',()=>change('expressive',expressions&&!reduced.matches,false));
  $('clear').onclick=()=>Object.keys(options).forEach(key=>change(key,false));
  $('raw').onclick=()=>change('raw',!options.raw);
  return options;

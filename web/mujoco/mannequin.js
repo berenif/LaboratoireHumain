@@ -55,7 +55,7 @@ function meetEyes(head,e,eye){
   const blend=(from,to)=>MathUtils.lerp(from,to,amount);
   return {...e,turn:blend(e.turn,MathUtils.clamp(yaw,-1.16,1.16)),
     nod:blend(e.nod,MathUtils.clamp(pitch,-.46,.46)),tilt:blend(e.tilt,.16),
-    gaze:blend(e.gaze,0),worry:blend(e.worry,.95)};
+    gaze:blend(e.gaze,e.gaze*Math.max(e.anticipation,e.surprise)),worry:blend(e.worry,.95)};
 }
 
 export function mannequin(frame,{expressive=true,eye,com=displayCom(frame)}={}){
@@ -77,21 +77,42 @@ export function mannequin(frame,{expressive=true,eye,com=displayCom(frame)}={}){
   shift.z=Math.max(com[2]-frame.com[2],base+.068-Math.min(origin(5).z,origin(8).z));
   const waist=pelvis.clone().lerp(origin(3),spineScale).add(shift);
   const chest=pelvis.clone().lerp(origin(1),spineScale).add(shift);
-  let e=expressive&&frame.expression;
-  if(e)chest.add(V(0,e.sway,e.chest).applyMatrix4(body(1)).sub(origin(1)));
   const neck=origin(2).sub(origin(1));
   const shoulderZ=shoulderHeight*frame.xmat[17]-shoulderOffset*Math.abs(frame.xmat[16]);
   chest.z=Math.max(chest.z,floor(chest)+.066-shoulderZ,floor(chest.clone().add(neck))+.12-neck.z);
-  const torso=body(1).setPosition(chest);
-  place(4,body(4).setPosition(pelvis.add(shift)).scale(V(1.13,1.10,.88)),1.08);
-  place(3,body(3).setPosition(waist).scale(V(1.2,1.16,spineScale)),1.22);
-  place(1,torso.clone().scale(V(1.20,1.13,spineScale)),1.22);
+  const rest=body(1).setPosition(chest);
+  const abdomen=body(3).setPosition(waist),hips=body(4).setPosition(pelvis.add(shift));
+  let torso=rest,ribcage=rest;
+  let e=expressive&&frame.expression;
+  const motion=e?.available??0,held=frame.grab?.body;
+  const lean=motion?motion*e.lean:0,roll=motion?motion*e.roll:0;
+  // Slide the sockets within the overlapping waist and neck bands. Rotations
+  // precede the fixed shell proportions so they never shear the hard parts.
+  if(motion){
+    const offset=V(.135*lean,e.sway,e.chest).multiplyScalar(spine);
+    const chestPose=k=>rest.clone()
+      .multiply(new Matrix4().makeTranslation(offset.x*k,offset.y*k,offset.z*k))
+      .multiply(new Matrix4().makeRotationFromEuler(new Euler(roll*k,lean*k,motion*e.twist*k,'ZYX')));
+    // Keep the shoulder sockets active even during a direct chest grab.
+    torso=chestPose(1);
+    ribcage=held===1?rest:e.chestFree<1?chestPose(e.chestFree):torso;
+    const k=e.waistFree;
+    if(held!==3)abdomen.multiply(new Matrix4().makeTranslation(.4*offset.x*k,.4*offset.y*k,.44*offset.z*k))
+      .multiply(new Matrix4().makeRotationFromEuler(new Euler(.45*roll*k,.5*lean*k,motion*e.hips*k,'ZYX')));
+    if(held!==4)hips.multiply(new Matrix4().makeRotationZ(motion*e.hips*e.hipFree));
+  }
+  place(4,hips.scale(V(1.13,1.10,.88)),1.08);
+  place(3,abdomen.scale(V(1.2,1.16,spineScale)),1.22);
+  place(1,ribcage.clone().scale(V(1.20,1.13,spineScale)),1.22);
 
   // Turn the whole helmet (including its visor) about the neck socket.
-  const head=body(2).setPosition(chest.clone().add(neck));
-  if(e){
+  const neckBase=V().setFromMatrixPosition(held===2?rest:torso);
+  if(motion&&e.free<1)neckBase.lerp(chest,1-e.free);
+  const head=body(2).setPosition(neckBase.add(neck));
+  if(motion&&held!==2){
+    head.multiply(new Matrix4().makeTranslation(.10*lean*e.free,-.10*roll*e.free,e.rise));
     e=meetEyes(head,e,eye);
-    head.multiply(new Matrix4().makeTranslation(0,0,e.rise-.065))
+    head.multiply(new Matrix4().makeTranslation(0,0,-.065))
       .multiply(new Matrix4().makeRotationFromEuler(new Euler(e.tilt,e.nod,e.turn,'ZYX')))
       .multiply(new Matrix4().makeTranslation(0,0,.065));
   }
@@ -122,18 +143,41 @@ export function mannequin(frame,{expressive=true,eye,com=displayCom(frame)}={}){
     matrices[foot]=body(foot);
   }
 
+  const basis=new Quaternion().setFromRotationMatrix(rest),inverse=basis.clone().invert();
   for(const upper of [11,14]){
-    const shoulder=V(0,upper===11?-shoulderOffset:shoulderOffset,shoulderHeight).multiplyScalar(spine).applyMatrix4(torso);
+    const side=upper===11?-1:1;
+    const socket=V(0,side*shoulderOffset,shoulderHeight).multiplyScalar(spine);
+    const shoulder=socket.clone().applyMatrix4(rest);
     const root=origin(upper),bend=origin(upper+1),tip=origin(upper+2);
-    const elbow=bend.clone().sub(root).multiplyScalar(armScale).add(shoulder);
-    const hand=tip.clone().sub(root).multiplyScalar(armScale).add(shoulder);
+    const elbow=bend.clone().sub(root).multiplyScalar(armScale);
+    const hand=tip.clone().sub(bend).multiplyScalar(armScale);
+    const wrist=body(upper+2);
+    // Keep the entire held chain on its unanimated compact pivots. On the
+    // free side, rotate the two measured bones separately in torso axes.
+    const clearance=Math.min(bend.z-.035-floor(bend),tip.z-.04-floor(tip));
+    const freedom=motion?(side<0?e.rightFree:e.leftFree)*MathUtils.smoothstep(clearance,.18,.32):0;
+    if(motion&&freedom&&!(held>=upper&&held<=upper+2)){
+      const gain=motion*freedom;
+      shoulder.lerp(socket.applyMatrix4(torso),freedom);
+      shoulder.z+=gain*(.017*e.brace+.006*side*e.weight);
+      const out=gain*(side*e.spread-.036*e.sideAccel);
+      const rotate=angle=>basis.clone().multiply(new Quaternion().setFromEuler(
+        new Euler(out,-gain*angle,0,'YXZ'))).multiply(inverse);
+      const relaxed=1-e.pace;
+      elbow.applyQuaternion(rotate(e.drag-side*e.swing-.052*relaxed));
+      const bendRotation=rotate(e.drag-side*e.trail+.108*relaxed+.09*e.run+.16*e.brace);
+      hand.applyQuaternion(bendRotation);
+      wrist.premultiply(new Matrix4().makeRotationFromQuaternion(bendRotation));
+    }
+    elbow.add(shoulder);
+    hand.add(elbow);
     const z=hand.z;
     groundJoint(hand,tip.z-.04,.056,armScale,floor(tip));
     elbow.z+=(hand.z-z)*.5;
     groundJoint(elbow,bend.z-.035,.05,armScale,floor(bend));
     link(upper,root,bend,shoulder,elbow,armScale,1.43);
     link(upper+1,bend,tip,elbow,hand,armScale,1.55);
-    place(upper+2,body(upper+2).setPosition(hand).scale(V(1.38,1.38,1.38)),1.38);
+    place(upper+2,wrist.setPosition(hand).scale(V(1.38,1.38,1.38)),1.38);
   }
   // Les coques sont dessinées aux cotes d'origine. Leurs articulations
   // et les volumes de sélection suivent déjà les nouveaux repères physiques.

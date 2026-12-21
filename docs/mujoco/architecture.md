@@ -6,7 +6,9 @@ Les modules de l’[atelier](atelier.md) séparent le rendu et la projection (`s
 
 Le [mannequin compact](../../web/mujoco/mannequin.js) reconstruit sa silhouette à partir de chaque pose enregistrée. Les bras et les jambes mesurent environ deux tiers de leur longueur d’origine. Les semelles gardent la position et l’orientation des pieds de MuJoCo. Le repère du centre de masse descend avec le bassin et sa projection au sol reste inchangée. Le pointeur sélectionne le membre affiché et transmet la prise au point correspondant de la capsule physique.
 
-L’[expression du mannequin](../../web/mujoco/expression.js) est calculée à chaque capture, à partir de la vitesse du centre de masse, de l’effort appliqué et des appuis. Le regard initial vise la caméra dans le repère du casque. Son influence décroît dès la première sollicitation ou après la réception. À caméra identique, la relecture retrouve le même regard et le même rebond, même en remontant le temps. Les mesures et la vue **Géométries physiques** conservent les poses d’origine.
+À chaque capture, l’[expression du mannequin](../../web/mujoco/expression.js) combine la vitesse et l’accélération du centre de masse, la charge et la position des pieds et l’effort appliqué. L’écart entre les pieds dans l’axe du torse rythme les rotations opposées du bassin et des épaules. La reprise de charge après un lever de pied amortit la réception. Les ressorts visuels du torse, des bras et du casque ont des temps de réponse différents.
+
+Chaque image conserve les positions et les vitesses de ces ressorts. Seule la capture les fait évoluer, selon le temps simulé. Le regard initial vise la caméra dans le repère du casque. À caméra identique, la relecture retrouve la même pose et la même expression, même en remontant le temps. Les mesures et la vue **Géométries physiques** conservent les poses d’origine.
 
 ## Temps de calcul et affichage mobile
 
@@ -40,7 +42,7 @@ Pour une jambe, la pression se déplace vers le pied opposé. Le pied tenu reste
 
 Pendant la manipulation, une demande de vitesse nulle empêche le contrôleur de déduire une marche du mouvement du ressort. Un déplacement à dominante horizontale d’au moins 28 cm maintenu dans une même direction pendant 180 ms sur un bras engage le [pilote de marche](../../web/mujoco/pull-gait.js). La prise du torse conserve son seuil de 8 cm. L’ancre accompagne ensuite le déplacement du corps. Le bras reste sensible au ressort, avec plus de liberté pour le balancement en course. Le choix du pas tient compte de l’élan mesuré et du point de capture. Avec la vitesse, le double appui raccourcit puis la jambe porteuse décolle avant la pose de l’autre pied. Le solveur ne compte aucun appui pendant cette suspension. Les essais à cible programmée gardent leur propre trajectoire.
 
-Le casque est solidaire du torse dans le modèle physique. Le regard vers la prise et la rotation visuelle du casque utilisent les mesures de chaque image. Pendant la prise, les décalages décoratifs des épaules s’estompent pour laisser apparaître le mouvement du tronc mesuré.
+Le casque reste solidaire du torse dans le modèle physique. À l’écran, il suit le regard vers la prise avec un léger retard. Le membre tenu garde ses pivots de référence sur le mannequin compact, tandis que le bras libre fait contrepoids. Les mouvements ajoutés s’atténuent pendant la chute et disparaissent quand une autre partie du corps prend appui au sol.
 
 Le [disque](../../web/mujoco/push-pad.js) transforme le geste selon l’azimut de la caméra. Le mode direct transmet chaque variation au torse. Avec l’assistance, le corps doit d’abord rester 80 ms sur les deux pieds chargés à plus de 30 N. La tête dépasse 1,4 m, la vitesse du centre de masse reste sous 2 cm/s et sa projection est à moins de 25 mm du milieu des pieds. Les pieds sont à moins de 26 cm l’un de l’autre.
 
