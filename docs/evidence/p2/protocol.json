@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "reference": "a646e68ad58cc2ffde8689108d4654a4f89ba631",
+  "modelSHA256": "7a6e3dfc83a9e30bebe81e3e8c6e6b146f8447d1dbfaacd83de90f4937ea5765",
+  "hz": 800,
+  "settleTicks": 1600,
+  "afterTicks": 3200,
+  "walk": {
+    "forcesN": [35, 40, 45],
+    "yaw": [0, 37, 90, 180],
+    "reference": {"n": 12, "first": 6.3125, "step": 30, "tickOffset": 13},
+    "training": {"n": 12, "first": 14.8125, "step": 30, "tickOffset": 109},
+    "validation": {"n": 24, "first": 3.4375, "step": 15, "tickOffset": 271},
+    "bodies": ["reference", "short", "tall", "light", "heavy", "arms", "legs"]
+  },
+  "v4": {
+    "gains": [0, 0.1, 0.25, 0.4, 0.55],
+    "maxRad": 0.05, "slewRadS": 0.5,
+    "maxMeanSlipRatio": 1.05, "maxWorstSlipRatio": 1.1,
+    "maxSaturationIncrease": 0.01, "minEffortReduction": 0.01
+  },
+  "v5": {
+    "hands": [13, 16],
+    "development": [[8, 0, 2400], [12, 0, 2400]],
+    "validation": [[7, -6, 2240], [9, 6, 2480], [11, -4, 2320], [13, 4, 2560]],
+    "intentions": ["resist", "follow", "reach", "recover", "crouch", "auto"],
+    "rampTicks": 320, "maxForceErrorN": 1e-9,
+    "resistRadiusM": 0.05, "reachM": 0.1, "crouchM": 0.04
+  }
+}
