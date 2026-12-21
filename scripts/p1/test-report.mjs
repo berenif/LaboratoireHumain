@@ -155,8 +155,8 @@ async function view(page,width){
   console.log('Rapport hors ligne · huit rubriques, clavier et filtres · largeur',width);
 }
 
-async function printLayout(page){
-  await page.setViewportSize({width:734,height:1040});
+async function printLayout(page,width){
+  await page.setViewportSize({width,height:1040});
   await page.emulateMedia({media:'print'});
   const links=await page.locator('#nav a').evaluateAll(all=>all.map(a=>a.hash));
   for(const hash of links){
@@ -169,10 +169,10 @@ async function printLayout(page){
         [...document.querySelectorAll('.scroll')].some(el=>el.scrollWidth>el.clientWidth+1),
         [...document.querySelectorAll('.matrix button')].some(el=>!el.clientHeight)];
     });
-    assert.deepEqual(issues,[false,false,false],'Impression · '+hash);
+    assert.deepEqual(issues,[false,false,false],'Impression · '+hash+' · largeur '+width);
   }
   await page.emulateMedia({media:'screen'});
-  console.log('Impression · largeur des tableaux et visibilité des grilles vérifiées');
+  console.log('Impression · largeur des tableaux et visibilité des grilles vérifiées · largeur',width);
 }
 
 async function downloads(page){
@@ -205,7 +205,8 @@ try{
   assert.equal(await page.locator('#nav a[aria-current]').getAttribute('href'),'#controles');
   for(const width of [1320,390,320])await view(page,width);
   await downloads(page);
-  await printLayout(page);
+  // Largeurs utiles A4 avec des marges de 8 et 20 mm de chaque côté.
+  for(const width of [734,643])await printLayout(page,width);
   assert.deepEqual(requests,[url,url]);
   assert.deepEqual(errors,[]);
 }finally{

@@ -185,6 +185,7 @@ footer{padding:18px 0 25px;border-top:1px solid var(--rule);flex-wrap:wrap}
   h1,h2,h3{break-after:avoid}
   .scroll,.scroll.tall{max-height:none;overflow:visible}
   .matrix td button{min-width:19px;min-height:24px}
+  .matrix thead th{white-space:normal;padding-inline:2px}
   .matrix th[scope=row],thead th{position:static}
   table,thead th,.data td span{font-size:8pt}
   .scroll.data th,.scroll.data td{white-space:normal;padding:4px 3px}
