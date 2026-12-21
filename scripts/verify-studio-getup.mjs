@@ -145,7 +145,7 @@ try {
     assert(await page.isDisabled('#mode') && await page.isDisabled('#apply'));
     return s.getup;
   };
-  await page.goto(url);
+  await page.goto(url+'#pause=1');
   await page.waitForSelector('#pause:enabled');
   assert(!resources.some(s=>s.includes('getup-assets')));
   const initial=await state();

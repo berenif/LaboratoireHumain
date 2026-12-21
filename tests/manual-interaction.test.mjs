@@ -1,4 +1,5 @@
 // npm run build && node --test tests/manual-interaction.test.mjs
+import {startWaiting,captureGreeting} from '../web/dist/waiting.js';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -403,3 +404,45 @@ test('Prise continue · garder les appuis vers l’intérieur puis céder vers l
   const m=meter.snapshot();
   assert(m.drift<.018&&m.peak<12&&!m.pull);
 }));
+
+test('Le saluer · le regard précède le bras, sans perdre les appuis',()=>{
+  simulate((p,c)=>{
+    startWaiting(c);
+    const rec=new Recorder();
+    for(const id of [7,10])assert(Math.abs(sole(p,id))<1e-6);
+    rec.capture(p,'omni',c);
+    const first=captureGreeting(rec,c);
+    assert(first.expression.nod>.5&&first.expression.eyeContact===0);
+    for(let i=1;i<=1600;i++){
+      c.step();
+      const loads=p.reactions.normalLoads;
+      assert(loads[7]>0&&loads[10]>0);
+      if(i===480){
+        rec.capture(p,'omni',c);
+        const glance=captureGreeting(rec,c);
+        assert(glance.expression.eyeContact>.95&&p.data.xpos[41]>1.1);
+      }
+    }
+    assert(!p.fallen&&!c.waiting&&c.stepsTaken===0);
+    assert(p.data.xpos[41]<.85);
+  });
+});
+
+test('Le saluer · interruption et reprise de la pose par le journal A/B',()=>{
+  simulate((p,c)=>{
+    const tape=new InteractionTape(),pad=new PadDrive();
+    startWaiting(c);
+    tape.waiting=true;
+    for(let i=0;i<80;i++){tape.record(p,pad,null,true);c.step()}
+    p.push={body:1,remaining:Infinity,force:[10,0,0],held:true};
+    tape.record(p,pad,null,true);
+    c.step();
+    assert(!c.waiting);
+    const saved=readComparison(comparisonFile(tape.finish(),null,[])).tape;
+    const pair=new InteractionPair(lab,saved);
+    try{
+      for(let i=0;i<81;i++)pair.advance();
+      assert.deepEqual(Array.from(pair.worlds[1].p.data.qpos),Array.from(p.data.qpos));
+    }finally{pair.dispose()}
+  });
+});

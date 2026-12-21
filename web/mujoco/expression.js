@@ -119,7 +119,10 @@ export function sampleExpression(frame,previous){
   // excursion, so scrubbing or pausing never rolls a new random direction.
   const interrupted=grab||force||frame.fallen;
   const lookAway=Math.min(last?.lookAway??2.05,interrupted?t:Infinity);
-  const eyeContact=neck*(1-smooth(lookAway,lookAway+.65,t));
+  // Leave the wrist before lowering the arm. Release the glance smoothly on input.
+  const wrist=frame.waiting&&!interrupted?1-smooth(.22,.58,t):
+    last?.wrist ? follow(last.wrist,0,.065) : 0;
+  const eyeContact=(1-wrist)*neck*(1-smooth(lookAway,lookAway+.65,t));
   const beat=t%8.6;
   const peek=(at,duration)=>smooth(0,.15,beat-at)*(1-smooth(duration,duration+.23,beat-at));
   const resting=idle*smooth(30,180,load)*(1-smooth(.03,.25,effort));
@@ -151,7 +154,7 @@ export function sampleExpression(frame,previous){
   const aim=clamp(heading,-1.16,1.16)*moving*(1-focus)+glance+curious;
   const target=neck*clamp(aim,-1.16,1.16);
   const yaw=clamp(follow(prior,target,.115),prior-5*dt,prior+5*dt);
-  const turn=neck*yaw;
+  const turn=neck*(yaw-.12*wrist);
   const cue=anticipation*(r[9]*fy-r[12]*fx)/Math.max(12,horizontal);
   const eyes=clamp((target-turn)*1.6+.5*target+cue+.10*breath,-1,1);
   const nod=move('pitch',.14-.09*pace+downward+.19*relief+.23*flinch-.08*surprise
@@ -165,7 +168,8 @@ export function sampleExpression(frame,previous){
     ...state,available,free,chestFree,waistFree,hipFree,rightFree,leftFree,
     forwardAccel,sideAccel,speed,pace,run,drive,effort,
     step,weight,leftAir,rightAir,dx,dy,focus,glance,downward,flinch,yaw,turn,lookAway,eyeContact,
-    nod:neck*nod,tilt:neck*tilt,
+    ...(wrist>.001?{wrist}:{}),
+    nod:neck*(nod+.55*wrist),tilt:neck*tilt,
     chest:neck*clamp(bounce,-.038,.036),
     rise:neck*clamp(.005+bob-bounce,-.009,.024),
     sway:available*(.013*balance+.011*weight-.009*sign*pull),

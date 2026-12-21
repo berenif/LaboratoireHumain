@@ -2,6 +2,7 @@
 import {Physics,add,mul} from './engine.js';
 import {flat,terrainXML,observeTerrain} from './terrain.js';
 import {setupTerrain} from './terrain-ui.js';
+import {startWaiting,attachGreeting,captureGreeting} from './waiting.js';
 import {Recovery} from './recovery.js';
 import {AdaptiveRecovery} from './r28.js';
 import {Decision} from './r29.js';
@@ -98,6 +99,7 @@ function take(){
   m.leftSlip=m.rightSlip=m.feet[7].copX=m.feet[10].copX=null;
  }
  const frame=rec.capture(physics,getup?(getup.continuation?'SLOW':'GetUp'):mode,recovery,getup,m);
+ if(tape?.waiting)captureGreeting(rec,recovery);
  if(experiment){
   frame.morphology=physics.morphology;
   const action=recovery.intent?.action,correcting=!!recovery.correction?.active;
@@ -183,7 +185,8 @@ async function prepareGetUp(){
   invalidate();
  }
 }
-function setMode(reset=false,yaw=0){
+function setMode(reset=false,yaw=0,free=true){
+ const restoreModel=!reset&&physics.data.time===0&&recovery?.waiting;
  drive=new PadDrive();
  recording=null;
  meter=source=adaptationMeter=null;
@@ -191,17 +194,21 @@ function setMode(reset=false,yaw=0){
  recovery?.dispose();recovery=null;mode=$('mode').value;
  const Controller=mode==='omni'?balanceController():mode==='r30'?AdaptedStep:mode.startsWith('r29')?Decision:mode==='r28'?AdaptiveRecovery:mode==='recovery'?Recovery:null;
  physics.setMode(Controller?'balance':mode);
- if(reset){
+ if(reset||restoreModel){
   physics.reset();
   if(yaw)orientStart(physics,yaw);
  }
  if(Controller)recovery=new Controller(physics,mode==='omni'?balanceOptions():{action:mode==='r29-step'?'step':'auto'});
  tape=mode==='omni'&&!experiment&&physics.data.time===0?new InteractionTape(yaw):null;
+ if(tape&&free&&!physics.terrain){
+  startWaiting(recovery);
+  tape.waiting=true;
+ }
  if(physics.data.time===0){rec.title=experiment?experimentLabel(experiment):title();take()}
  else{rec.title='Commandes multiples';toast('Commande sélectionnée pour la reprise. La pose est conservée.')}
  invalidate();
 }
-function reset(capacity,yaw=0,terrain=physics?.terrain,nextExperiment=experiment){
+function reset(capacity,yaw=0,terrain=physics?.terrain,nextExperiment=experiment,free=true){
  if(!physics||busy)return;
  // Compiler avant de libérer l’ancien monde. Une erreur laisse la prise intacte.
  let next;
@@ -237,7 +244,7 @@ function reset(capacity,yaw=0,terrain=physics?.terrain,nextExperiment=experiment
   if(['iso','course'].includes($('view').value))view(defaultView());
  }
  physics.release();perf=null;failed=false;$('error').hidden=true;
- try{setMode(true,yaw);resetStats();refresh()}catch(e){fail(e)}
+ try{setMode(true,yaw,free);resetStats();refresh()}catch(e){fail(e)}
  return !failed;
 }
 async function loadModel(){
@@ -319,7 +326,7 @@ $('speed').onchange=e=>{
 $('reset').onclick=()=>reset();
 $('stance').onclick=()=>{
  if(!allowed()||mode!=='omni'||!paused||physics.data.time!==0)return;
- // Les mêmes deux secondes qu'en marche guidée, visibles et enregistrées.
+ // Deux secondes visibles et enregistrées.
  // Une intervention libre rend aussitôt la main à l'utilisateur.
  pointer.deselect();
  canvas.focus({preventScroll:true});
@@ -355,8 +362,8 @@ function startGame(side){
  if(!physics||busy)return;
  $('challenge-intro').close();
  closePanel();
- if(physics.terrain){if(!reset(undefined,0,flat))return}
- else if(!paused||physics.data.time!==0||game||getup||trial||rec.walk||pull||failed||finished||physics.push)reset();
+ if(physics.terrain){if(!reset(undefined,0,flat,experiment,false))return}
+ else if(!paused||physics.data.time!==0||game||getup||trial||rec.walk||pull||failed||finished||physics.push)reset(undefined,0,flat,experiment,false);
  if(failed)return;
  if(!mobile())tab('setup');
  pointer.deselect();$('mode').value='r29-step';setMode();
@@ -418,7 +425,7 @@ function startTrial(settings,gesture,assisted){
  // conserver la fin du film sans limiter la durée de l’effort.
  const seconds=gesture?gesture.ticks/800:settings.seconds;
  const delay=gesture?gesture.startTick/800:2;
- if(!reset(Math.min(3602,Math.ceil((seconds+delay+4)*100)+2),settings?.yaw))return;
+ if(!reset(Math.min(3602,Math.ceil((seconds+delay+4)*100)+2),settings?.yaw,physics.terrain,experiment,false))return;
  launchTrial(settings,gesture,assisted);
 }
 function launchTrial(settings,gesture,assisted){
@@ -486,7 +493,7 @@ const tests={
 };
 for(const [id,[value,distance,release,name]] of Object.entries(tests))$(id).onclick=()=>{
  if(!allowed()||physics.data.time!==0||!paused)return;
- if(physics.terrain&&!reset(undefined,0,flat))return;
+ if(physics.terrain&&!reset(undefined,0,flat,experiment,false))return;
  $('library').close();pointer.deselect();$('mode').value=value;setMode();
  rec.title=name;
  showSchedule([[0,'Station','Entrée debout, sans saisie'],[10,'Traction','Main gauche · cible à '+Math.round(distance*100)+' cm'],[10+release/800,'Lâcher','Observation de la récupération'],[16,'Fin de l’essai','Arrêt de l’intégration']]);
@@ -549,6 +556,7 @@ guidance.onchange=()=>{
   prev.dispose();
   recovery=new Controller(physics,liveBalance);
   for(const field of ['memory','state','stepsTaken','falls','rises'])recovery[field]=prev[field];
+  if(prev.waiting)attachGreeting(recovery);
   if(recovery.fallback)toast('Profil indisponible. Équilibre 360° reste actif.');
  }
  invalidate();
@@ -713,6 +721,7 @@ function refresh(){
  let detail=trial&&f.t<onset?'Traction dans '+dec(onset-f.t,1)+' s':f.t>0||mode==='r28'?phase:'';
  if(rec.walk&&f.t<rec.walk.onset-1e-8)detail=(rec.walk instanceof HandTrial?'Traction':'Poussée')+' dans '+dec(rec.walk.onset-f.t,1)+' s';
  if(unapplied)detail='Geste terminé avant l’appui';
+ if(tape?.waiting&&!review&&paused&&!meter&&Math.abs(f.t-2)<1e-8&&f.left>30&&f.right>30&&!f.fallen)detail='Équilibre acquis';
  if(pauseAtRest!==null)detail='Pause dans '+dec(2-f.t,1)+' s';
  if(drive.active&&!physics.push)detail=(drive.turn?'Freinage':'Mise en appui')+' · 0 N';
  if(review&&f.measurement?.waiting)detail='Reprise d’appui · 0 N';
@@ -773,6 +782,12 @@ function refresh(){
  }
  const start=allowed()&&f.t===0&&paused;
  $('stance').hidden=!start||mode!=='omni';
+ if(!$('stance').hidden){
+  put('stance-label',recovery?.waiting?'Le saluer':'Poser les pieds');
+  const label=recovery?.waiting?'Le saluer et faire une pause après deux secondes':'Poser les pieds et faire une pause après deux secondes';
+  $('stance').title=label;
+  $('stance').setAttribute('aria-label',label);
+ }
  for(const id of Object.keys(tests))$(id).disabled=!start||!!experiment;
  $('scenarios').disabled=!!game;
  $('push').disabled=!allowed();
@@ -814,7 +829,7 @@ function refresh(){
   put('left-load',load(f.left));put('right-load',load(f.right));put('support',f.support);
   $('balance-bar').parentElement.style.visibility=f.left+f.right>0?'visible':'hidden';
   $('balance-bar').style.width=100*f.left/(f.left+f.right||1)+'%';
- }else put('hint-text',review?'Relecture de la pose initiale':dragging()&&paused?'Cible du ressort · aucune intégration':experiment?experimentLabel(experiment):mode==='omni'?'Tirez une main plus loin pour courir':mobile()?'Démarrez pour poser les pieds':'Glissez un membre ou démarrez pour poser les pieds');
+ }else put('hint-text',review?'Relecture de la pose initiale':dragging()&&paused?'Cible du ressort · aucune intégration':experiment?experimentLabel(experiment):recovery?.waiting&&!paused?'Il vous remarque':recovery?.waiting?'Il vous attend · '+(mobile()?'Touchez Le saluer':'Espace pour démarrer'):mode==='omni'?'Tirez une main plus loin pour courir':mobile()?'Démarrez pour poser les pieds':'Glissez un membre ou démarrez pour poser les pieds');
  const id=pointer.hover||pointer.selected;
  $('pick-label').hidden=!id;
  if(id)put('pick-label',bodies[id]+(dragging()?' · '+dec(physics.lastForce,1)+' N':''));
@@ -1181,8 +1196,13 @@ try{
   invalidate();
   return refs;
  });
- setMode();resetStats();paintFrame();$('loading').hidden=true;readyMS=performance.now();
- walkUI.fromLink(new URLSearchParams(location.hash.slice(1)));
+ const link=new URLSearchParams(location.hash.slice(1));
+ setMode();
+ // Les essais préconfigurés attendent leur validation à t = 0.
+ if(checkpoint||link.has('marche')||link.has('geste')||link.get('pause')==='1')resetStats();
+ else run();
+ paintFrame();$('loading').hidden=true;readyMS=performance.now();
+ walkUI.fromLink(link);
  document.fonts.ready.then(invalidate);
  requestAnimationFrame(tick);
 }catch(e){fail(e)}

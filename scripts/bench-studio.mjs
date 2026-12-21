@@ -21,7 +21,7 @@ try{
   function watch(){if(window.__lhMujoco?.state)window.readyTime=performance.now();else requestAnimationFrame(watch)}
   requestAnimationFrame(watch);
  });
- await page.goto(url);
+ await page.goto(url+'#pause=1');
  await page.waitForFunction(()=>window.readyTime);
  const measure=()=>page.evaluate(()=>performance.memory?.usedJSHeapSize/1048576);
  const init=await measure();

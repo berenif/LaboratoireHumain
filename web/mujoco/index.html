@@ -38,7 +38,7 @@
    <div class="state"><span id="status" role="status">Chargement…</span><span id="session">Manipulation libre</span></div>
    <div id="progress"></div>
    <button id="stance" hidden title="Laisser le mannequin prendre appui puis faire une pause à 2 s" aria-label="Poser les pieds et mettre en pause à deux secondes">
-    <i data-i="footprints"></i>Poser les pieds<small>2 s</small>
+    <i data-i="footprints"></i><span id="stance-label">Le saluer</span><small>2 s</small>
    </button>
    <button id="balance-result" hidden aria-haspopup="dialog" aria-keyshortcuts="B" title="Voir le bilan de l’effort (B)">
     <i data-i="footprints"></i><span><strong id="balance-state"></strong><small id="balance-score"></small></span><i data-i="chevron-right"></i>
@@ -532,7 +532,7 @@
 </dialog>
 <dialog id="guide"><h1>Prendre en main le laboratoire</h1>
  <p>Ouvrez <b>Terrain</b> (T) à côté de la caméra pour choisir la pente, les obstacles et l’adhérence. Réinitialiser conserve ce choix. Les essais de référence se déroulent sur sol plat.</p>
- <p>Choisissez <b>Poser les pieds</b> pour partir au repos. Glissez le disque bleu pour pousser le torse. Tournez doucement pour changer de cap. Relâchez pour freiner. Au clavier, sélectionnez le disque avec Tab puis maintenez les flèches.</p>
+ <p>Choisissez <b>Le saluer</b> (ou <b>Poser les pieds</b> sur un relief) pour partir au repos. Glissez le disque bleu pour pousser le torse. Tournez doucement pour changer de cap. Relâchez pour freiner. Au clavier, sélectionnez le disque avec Tab puis maintenez les flèches.</p>
  <p>Le disque peut suspendre la poussée pendant un virage brusque. Dans <b>Marche et arrêt → Geste du disque</b>, essayez <b>Quart de tour</b> avec aide. Ouvrez le bilan puis <b>Refaire le geste</b> pour essayer sans aide et comparer la poussée reçue.</p>
  <p>Glissez un membre pour le tirer. En pause, maintenez Ctrl pendant le geste pour examiner la cible sans démarrer. Relâchez le membre ou appuyez sur Échap pour interrompre la prise.</p>
  <p>En Équilibre 360°, la <b>Coordination humaine expérimentale</b> est activée au démarrage. Décochez-la entre deux efforts pour revenir au contrôleur témoin. Le bras tenu reste disponible pour la traction. Dans <b>Analyse → Comparer la coordination A/B</b>, rejouez le dernier effort ou l’exemple avec les deux contrôleurs. Les références humaines à vitesse comparable restent insuffisantes pour évaluer la course.</p>

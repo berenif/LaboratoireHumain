@@ -1,5 +1,6 @@
 // Le banc de similarité P1 conserve son journal et son lecteur d'origine.
 // Le marqueur du début de prise détermine la version du contrôleur.
+import {startWaiting} from './waiting.js';
 import {CommandTape,ReplayPair} from './command-replay.js';
 import {beginDrag,ManualInteraction} from './manual-interaction.js';
 import {ManualInteraction as LegacyLimb} from './manual-interaction-v1.js';
@@ -12,6 +13,11 @@ class LimbV2 extends ManualInteraction {
 const responses={'limb-v1':LegacyLimb,'limb-v2':LimbV2,'limb-v3':ManualInteraction};
 
 export class InteractionTape extends CommandTape {
+  finish(){
+    const tape=super.finish();
+    if(tape&&this.waiting)tape.waiting=true;
+    return tape;
+  }
   record(p,pad,drag,adaptive){
     super.record(p,pad,drag,adaptive);
     const entry=this.changes.at(-1);
@@ -21,6 +27,10 @@ export class InteractionTape extends CommandTape {
 }
 
 export class InteractionPair extends ReplayPair {
+  constructor(lab,tape){
+    super(lab,tape);
+    if(tape.waiting)for(const world of this.worlds)startWaiting(world.controller);
+  }
   advance(){
     for(const world of this.worlds){
       const entry=this.tape.changes[world.index];

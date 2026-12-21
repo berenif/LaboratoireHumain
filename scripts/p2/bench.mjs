@@ -41,7 +41,7 @@ async function measure(type){
   await taps('#adaptation .close');
 }
 try{
-  await open();
+  await open('#pause=1');
   if(offline)assert.equal(await page.evaluate(()=>navigator.onLine),false);
   for(const type of values.only?[values.only]:['walk','rise'])await measure(type);
 }catch(error){

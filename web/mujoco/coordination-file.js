@@ -83,6 +83,10 @@ function commands(data){
  check(lastStart===onset&&released,
   'Le début de l’effort ou les quatre secondes après le lâcher manquent.');
  const tape={hz,yaw,onset,end,changes:clean};
+ if(data.waiting===true){
+  check(yaw===0&&!relative);
+  tape.waiting=true;
+ }
  if(relative!==undefined)tape.relative=relative;
  return tape;
 }
@@ -105,5 +109,6 @@ export function readComparison(text,adaptive=true){
   terrain=makeTerrain(t.id,t.value,t.surface);
   if(!terrain.blocks.length&&terrain.surface==='normal')terrain=null;
  }
+ check(!tape.waiting||!terrain);
  return {tape,terrain,gesture:false};
 }

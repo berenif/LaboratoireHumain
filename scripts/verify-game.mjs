@@ -129,7 +129,7 @@ async function exercise(page,width,height,mobile){
   page.setDefaultTimeout(25000);
   page.on('pageerror',err=>report.errors.push(err.message));
   page.on('response',r=>{if(r.status()>=400)report.errors.push(r.url()+' '+r.status())});
-  await page.goto(report.url);
+  await page.goto(report.url+'#pause=1');
   await page.waitForFunction(()=>window.__lhMujoco?.state&&!document.querySelector('#pause').disabled);
   await page.evaluate(()=>document.fonts.ready);
   const start=await state();

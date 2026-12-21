@@ -725,6 +725,21 @@ export class Stage {
     this.grid=grid;
     ctx.drawImage(this.background,0,0,w,h);
     shadows(this,geometries);
+    if(frame.waiting){
+      ctx.save();
+      for(const [id,load] of [[7,frame.right],[10,frame.left]]){
+        if(!(load>0))continue;
+        const p=this.project([frame.xpos[id*3],frame.xpos[id*3+1],0]);
+        const pulse=Math.sin(Math.PI*Math.min(1,frame.t/1.35));
+        ctx.globalAlpha=.24*pulse*Math.min(1,load/220);
+        ctx.fillStyle='#00bdd6';
+        const radius=p.scale*(.12+.05*pulse);
+        ctx.beginPath();
+        ctx.ellipse(p.x,p.y,radius,radius*Math.max(.06,this.eye[2]/p.depth),0,0,Math.PI*2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
     if(this.backend==='WebGL2')drawRig(this.rig,this,frame,options);
     else drawCapsules(this,geometries,options);
   }

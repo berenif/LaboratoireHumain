@@ -173,6 +173,11 @@ async function exercise(page,url,run) {
     await document.fonts.ready;
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   });
+  // L'accueil doit continuer après le salut sans attendre de clic.
+  await page.waitForFunction(()=>window.__lhMujoco.state.time>2);
+  const live=await state();
+  assert(!live.paused&&!live.failed&&!live.fallen);
+  await click('#reset');
   const initial=await state();
   run.renderer=initial.renderer;
   assert(initial.paused && !initial.failed && initial.time===0 && !initial.replay);

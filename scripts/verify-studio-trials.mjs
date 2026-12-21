@@ -19,7 +19,7 @@ try{
  const state=()=>page.evaluate(()=>window.__lhMujoco.state);
  const wait=t=>page.waitForFunction(t=>window.__lhMujoco.state.time>=t,t,{timeout:55000});
  const photo=async file=>{await page.mouse.move(400,60);await page.waitForTimeout(140);await page.screenshot({path:out+'/'+file+'.png'})};
- await page.goto(url);await page.waitForSelector('#mode:enabled');
+ await page.goto(url+'#pause=1');await page.waitForSelector('#mode:enabled');
  report.renderer=(await state()).renderer;
  await page.click('#scenarios');await photo('scenarios');await page.keyboard.press('Escape');
  for(const [button,key] of [['decide','S'],['step-test','S-step'],['release-test','F-step']]){

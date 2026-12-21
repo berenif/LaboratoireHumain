@@ -141,7 +141,7 @@ try{
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   page.on('response',response=>{if(response.status()>=400)errors.push(response.status()+' '+response.url())});
-  await page.goto(url);
+  await page.goto(url+'#pause=1');
   await page.locator('#pad:enabled').waitFor();
   const profile=await checkSwitch(page);
   await checkPair(page,profile);

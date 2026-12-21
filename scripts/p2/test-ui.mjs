@@ -94,7 +94,7 @@ async function difficultPush(initial){
 }
 
 try{
-  await open();
+  await open('#pause=1');
   const first=await state();
   assert(first.paused&&!first.failed&&!first.adaptation);
   await adapt();

@@ -4,7 +4,7 @@
 
 Poussez le mannequin, tirez une main ou changez le sol pour observer comment il retrouve ses appuis. **MuJoCo 3.17.0 WASM** simule dans le navigateur un corps articulé de 16 segments et 21 moteurs. En **Équilibre 360° · GetUp**, la commande et les mesures avancent à 800 Hz.
 
-L’atelier démarre en pause, sur sol plat à adhérence normale. Cliquer sur **Poser les pieds** pour simuler deux secondes et s’arrêter sur les deux appuis. **Espace** lance la simulation ou la met en pause. **R** réinitialise le mannequin sur le terrain choisi.
+L’atelier démarre automatiquement. Le mannequin regarde son poignet, lève les yeux et baisse le bras. **Espace** met la simulation en pause ou la reprend. **R** revient en pause au début sur le terrain choisi.
 
 ## Où en est le projet ?
 
