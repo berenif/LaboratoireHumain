@@ -28,9 +28,11 @@ async function measure(type){
   // Touchers du fond, à l'écart de la prise, des commandes et du mannequin.
   for(let i=0;i<6;i++)await page.touchscreen.tap(66,195+4*i);
   await page.waitForSelector('#adaptation[open] #perf-export',{timeout:240000});
+  assert.match(await page.textContent('#perf-quality'),/6 touchers sur 6 prévus/);
   await page.fill('#device-name','Playwright · '+engine+' '+suite.version+' · émulation tactile');
   await screenshot(type);
-  const text=await download('#perf-export'),r=JSON.parse(text);
+  const filename=type==='rise'?/performance-getup-.*Z\.json$/:/performance-marche-.*Z\.json$/;
+  const text=await download('#perf-export',filename),r=JSON.parse(text);
   check();
   writeFileSync(join(out,type+'.json'),text,{flag:'wx'});
   checkMobile(r,type,dpr,offline);

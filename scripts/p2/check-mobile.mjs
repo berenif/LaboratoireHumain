@@ -32,7 +32,10 @@ export function checkMobile(r,type,dpr,offline){
   }
   assert.equal(r.inputs.length,12);
   assert(r.inputs.every(e=>e.pointer==='touch'));
-  for(const e of r.inputs)assert(e.submissionMS>=e.dispatchMS&&e.frame>0);
+  for(const [i,e] of r.inputs.entries()){
+    assert.equal(e.type,i%2?'pointerup':'pointerdown');
+    assert(e.submissionMS>=e.dispatchMS&&e.frame>0&&e.frame<=r.frames.length);
+  }
   assert.deepEqual(r.inputSubmissionMS,distribution(r.inputs.map(e=>e.submissionMS)));
   assert.deepEqual(r.inputDispatchMS,distribution(r.inputs.map(e=>e.dispatchMS)));
   if(walk){

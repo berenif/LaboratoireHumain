@@ -21,6 +21,9 @@ test('Les relevés rejettent la perte de temps de simulation ou la disparition d
   const other=archive('webkit-rise');
   other.inputs.pop();
   assert.throws(()=>checkMobile(other,'rise',3,true));
+  const held=archive('webkit-walk');
+  held.inputs[1].type='pointermove';
+  assert.throws(()=>checkMobile(held,'walk',3,true));
 });
 
 test('Le contrôle des paires refuse un changement du verdict physique ou du coût',()=>{

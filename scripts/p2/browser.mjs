@@ -58,8 +58,9 @@ export async function mobilePage({engine='chromium',dist='web/dist',offline=fals
     const screenshot=async name=>{
       if(out)await page.screenshot({path:join(out,name+'.png'),scale:'css',animations:'disabled'});
     };
-    const download=async selector=>{
+    const download=async (selector,expectedName)=>{
       const [file]=await Promise.all([page.waitForEvent('download'),page.tap(selector)]);
+      if(expectedName)assert.match(file.suggestedFilename(),expectedName);
       return readFileSync(await file.path(),'utf8');
     };
     const state=()=>page.evaluate(()=>window.__lhMujoco.state);

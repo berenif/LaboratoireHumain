@@ -98,6 +98,16 @@ try{
   assert.equal(await medians.locator('th').textContent(),'1, 2, 3');
   assert.equal(await medians.locator('td').nth(2).textContent(),'8,7');
   assert.match(await csv(36),/physicsHz,readyMS,prepareMS/);
+  // Réimporter sous un autre nom ne change ni l'effectif ni la médiane.
+  await page.setInputFiles('#files',{...batch[0],name:'copie.json'});
+  await page.getByText('Doublon du relevé 1',{exact:true}).waitFor();
+  assert.equal(await medians.locator('th').textContent(),'1, 2, 3');
+  assert.equal(await medians.locator('td').nth(2).textContent(),'8,7');
+  assert.match(await csv(42),/7,.*Doublon du relevé 1/);
+  await page.click('#clear');
+  await page.setInputFiles('#files',[batch[0],{...batch[0],name:'copie.json'},batch[1]]);
+  await page.getByText('Doublon du relevé 1',{exact:true}).waitFor();
+  assert.equal(await medians.count(),0);
   await page.click('#clear');
   // Une petite fixture synthétique vérifie le recalcul, jamais le débit d'une machine.
   const log=new PerformanceLog(0);
@@ -117,6 +127,9 @@ try{
   await upload({...fixture,frames:[{simS:-1}]});
   await page.waitForSelector('#problem:not(:empty)');
   assert.match(await page.textContent('#problem'),/refusé/);
+  await upload({...fixture,inputs:[{frame:3,dispatchMS:2,submissionMS:3}]});
+  await page.getByText(/Mesure de saisie invalide/).waitFor();
+  assert.equal(await page.locator('#run option').count(),1);
   await page.click('#clear');
   assert(await page.isDisabled('#save'));
   await page.click('[href="#corps"]');

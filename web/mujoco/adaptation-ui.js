@@ -43,8 +43,11 @@ function displayPerformance(report){
   const warning=report.failed?'Erreur pendant l’essai. ':report.interrupted?'Traction ou poussée interrompue. ':
     report.benchmark?.issues.length?'Conditions modifiées pendant l’essai. ':
     report.benchmark&&!report.complete?'Essai en pause. ':'';
-  put('perf-quality',warning+status+(inputSubmissionMS.n?'Le p95 couvre 95 % des observations, le p99 en couvre 99 %.':
-    'Aucune saisie mesurée. Glissez sur le fond pendant l’essai.')+
+  const touches=report.inputs.filter(e=>e.pointer==='touch'&&e.type==='pointerdown').length;
+  const count=report.benchmark&&touches?
+    touches+(touches===1?' toucher':' touchers')+' sur 6 prévus. ':'';
+  put('perf-quality',warning+status+count+(inputSubmissionMS.n?'Le p95 couvre 95 % des observations, le p99 en couvre 99 %.':
+    'Aucune saisie mesurée. Touchez six fois le fond sans glisser pendant l’essai.')+
     (report.omittedFrames?' Début sorti de la fenêtre.':'')+
     (report.omittedInputs?' Entrées sans mesure · '+report.omittedInputs+'.':''));
 }
@@ -118,7 +121,11 @@ export function setupAdaptation({open,apply,benchmark,report,save}){
   }
   $('perf-export').onclick=()=>{
     const device=$('device-name').value.trim()||null;
-    save(new Blob([JSON.stringify({...report(),device},null,2)+'\n'],{type:'application/json'}),'performance.json');
+    const data=report();
+    const type={walk:'marche',rise:'getup'}[data.benchmark?.type]??'libre';
+    const stamp=new Date().toISOString().replaceAll(':','-');
+    save(new Blob([JSON.stringify({...data,device},null,2)+'\n'],{type:'application/json'}),
+      'performance-'+type+'-'+stamp+'.json');
   };
   return {show};
 }

@@ -247,7 +247,9 @@ function readRun(report,index){
   const {format,frames,inputs}=report;
   const valid=x=>Number.isFinite(x)&&x>=0;
   if(format!=='laboratoire-humain/performance-v1'||!Array.isArray(frames)||!frames.length||
-     frames.length>4096||!Array.isArray(inputs)||inputs.length>2048)throw Error('Format de relevé invalide.');
+     frames.length>4096||!Array.isArray(inputs)||inputs.length>2048||
+     ![report.omittedFrames,report.omittedInputs].every(n=>Number.isSafeInteger(n)&&n>=0))
+    throw Error('Format de relevé invalide.');
   const fields=['intervalMS','loopMS','physicsMS','renderMS','steps','simS'];
   for(const frame of frames){
     if(!fields.every(key=>valid(frame[key]))||!Number.isInteger(frame.steps)||
@@ -255,7 +257,9 @@ function readRun(report,index){
        Math.abs(frame.loopMS-frame.physicsMS-frame.renderMS)>1e-5)
       throw Error('Mesure d’image invalide.');
   }
-  for(const e of inputs)if(!valid(e.submissionMS)||!valid(e.dispatchMS)||e.dispatchMS>e.submissionMS)
+  for(const e of inputs)if(!valid(e.submissionMS)||!valid(e.dispatchMS)||e.dispatchMS>e.submissionMS||
+    !Number.isSafeInteger(e.frame)||e.frame<=report.omittedFrames||
+    e.frame>report.omittedFrames+frames.length)
     throw Error('Mesure de saisie invalide.');
   const total=key=>frames.reduce((n,r)=>n+r[key],0);
   const wallS=total('intervalMS')/1000,simS=total('simS'),steps=total('steps');
@@ -282,7 +286,7 @@ function readRun(report,index){
     (issue==='Maintien'||issue==='Arrêt stable')?JSON.stringify([name,report.browser,
       report.version,report.controller,report.adaptiveRecovery,benchmark.type,benchmark.start,
       report.embedded,inputs.map(e=>[e.type,e.pointer])]):null;
-  return {name,scenario:text(report.scenario,'Prise libre'),issue,wallS,simS,conditions,
+  return {name,scenario:text(report.scenario,'Prise libre'),issue,wallS,simS,conditions,inputs,
     viewport,hz:steps/wallS,controller:text(report.controller,''),
     readyMS:valid(report.readyMS)?report.readyMS:null,
     prepareMS:valid(benchmark?.prepareMS)?benchmark.prepareMS:null,
@@ -292,6 +296,23 @@ function readRun(report,index){
       'Simulation':stats('physicsMS'),'Rendu et interface':stats('renderMS'),
       'Entrée → écoute':stats('dispatchMS',inputs),'Entrée → image':stats('submissionMS',inputs)
     }};
+}
+
+// Une deuxième copie du même passage n'est pas une nouvelle observation.
+// Comparer les échantillons, indépendamment du nom du fichier et de l'ordre des clés.
+function markDuplicates(runs){
+  const same=(a,b,fields)=>a.length===b.length&&a.every((sample,i)=>
+    fields.every(key=>sample[key]===b[i][key]));
+  for(const [i,run] of runs.entries()){
+    if(!run.conditions)continue;
+    const first=runs.findIndex((previous,j)=>j<i&&previous.conditions===run.conditions&&
+      same(previous.frames,run.frames,['intervalMS','physicsMS','renderMS','betweenMS','steps','simS','tier','speed'])&&
+      same(previous.inputs,run.inputs,['frame','type','pointer','dispatchMS','submissionMS']));
+    if(first>=0){
+      run.issue='Doublon du relevé '+(first+1);
+      run.conditions=null;
+    }
+  }
 }
 
 function trace(container,{frames}){
@@ -316,7 +337,7 @@ function trace(container,{frames}){
 
 function mobile(){
   heading('04 · Lecture locale','Comparer des relevés sur téléphone',
-    'Dans Simulation → Adaptabilité → Mesure mobile, lancez la marche ou GetUp. Glissez sur le fond, puis enregistrez le JSON. Ouvrez ici un ou plusieurs relevés. Ils restent dans cette page.');
+    'Dans Simulation → Adaptabilité → Mesure mobile, lancez la marche ou GetUp. Touchez six fois le fond sans glisser, puis enregistrez le JSON. Ouvrez ici un ou plusieurs relevés. Ils restent dans cette page.');
   const panel=section('Relevés de l’atelier');
   const tools=add(panel,'div',null,'tools');
   const file=add(tools,'label','Ouvrir des JSON','file');
@@ -343,15 +364,15 @@ function mobile(){
     comparison.replaceChildren();detail.replaceChildren();
     clear.disabled=!deviceRuns.length;
     load.disabled=!!deviceRuns.length;
-    const rows=deviceRuns.flatMap(r=>Object.entries(r.stats).map(([measure,s])=>({
-      device:r.name,scenario:r.scenario,status:r.issue,renderer:r.renderer,embedded:r.embedded,offline:r.offline,
+    const rows=deviceRuns.flatMap((r,i)=>Object.entries(r.stats).map(([measure,s])=>({
+      run:i+1,device:r.name,scenario:r.scenario,status:r.issue,renderer:r.renderer,embedded:r.embedded,offline:r.offline,
       viewport:r.viewport,controller:r.controller,physicsHz:r.hz,readyMS:r.readyMS,prepareMS:r.prepareMS,
       simS:r.simS,wallS:r.wallS,fps:r.fps,realTime:r.realTime,measure,n:s.n,p50MS:s.p50,p95MS:s.p95,p99MS:s.p99,maxMS:s.max
     })));
     output('mobile',rows);
     if(!deviceRuns.length)return;
     table(comparison,'Appareils',['Appareil','Scénario','Images/s','Temps réel','Boucle p95','Entrée p95','État'],
-      deviceRuns.map(r=>[r.name,r.scenario,f(r.fps,1),f(r.realTime)+' ×',f(r.stats['Boucle entière'].p95,1)+' ms',
+      deviceRuns.map((r,i)=>[(i+1)+' · '+r.name,r.scenario,f(r.fps,1),f(r.realTime)+' ×',f(r.stats['Boucle entière'].p95,1)+' ms',
         r.stats['Entrée → image'].n?f(r.stats['Entrée → image'].p95,1)+' ms':'—',r.issue]));
     const sets=new Map();
     for(const [i,r] of deviceRuns.entries()){
@@ -367,7 +388,7 @@ function mobile(){
           f(median(runs,r=>r.fps),1),f(median(runs,r=>r.realTime))+' ×',
           f(median(runs,r=>r.stats['Boucle entière'].p95),1)+' ms',
           runs[0].stats['Entrée → image'].n?f(median(runs,r=>r.stats['Entrée → image'].p95),1)+' ms':'—']));
-      note(comparison,'Au moins trois passages complets et réussis avec la même étiquette, la même configuration et la même suite de saisies. Importez chaque passage une seule fois. Le CSV conserve aussi les passages exclus.');
+      note(comparison,'Au moins trois passages distincts, complets et réussis avec la même étiquette, la même configuration et la même suite de saisies. Le CSV conserve aussi les passages exclus.');
     }
     const s=section('Détail du relevé',detail);
     const choice=menu(add(s,'div',null,'tools'),'run','Relevé',
@@ -400,6 +421,7 @@ function mobile(){
         if(file.size>5*1024*1024)throw Error('Limite de 5 Mo par fichier.');
         batch.push(readRun(JSON.parse(await file.text()),1+batch.length+deviceRuns.length));
       }
+      markDuplicates([...deviceRuns,...batch]);
       deviceRuns.push(...batch);
     }catch(error){message.textContent='Import refusé. '+(error instanceof SyntaxError||error instanceof TypeError?'Vérifiez le fichier JSON.':error.message)}
     finally{
