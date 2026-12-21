@@ -633,11 +633,17 @@ function physicsPage(){
         [['Fixes',fixed],...Object.entries(turns.series).map(([k,t])=>[labels[k],t]),['Relevages',recovery]].map(summary))}
       ${note('¹ Nombre d’essais avec une chute nouvelle ou davantage de chutes. « Identiques » désigne les signatures de trajectoire A et B sur tous les intervalles. Les 4 relevages incluent chacun une chute imposée.')}
       ${table(['Contrôleur','Réussis','Tests','Échecs','Tests rejetés'],['Balance','GuidedBalance'].map(mode))}`)}
+    ${panel('Temps de poussée avec assistance',h`
+      ${note('Pour un même geste, le disque peut interrompre la poussée et la reprendre à des instants différents. Les durées cumulent uniquement les intervalles avec force.')}
+      <div id="timing">${table(['Famille','Demandé','Appliqué A','Appliqué B','B plus court','Même durée','B plus long','Écart maximal'],
+        Object.entries(turns.timing).map(([k,t])=>[labels[k],sec(t.requestedTicks),sec(t.appliedTicksA),sec(t.appliedTicksB),
+          t.shorter,t.same,t.longer,sec(t.absoluteTicks.max)]))}</div>
+      ${note('Le temps demandé et les deux temps appliqués sont cumulés par famille. L’écart maximal est pris en valeur absolue sur un même essai. Deux durées égales ne garantissent pas des forces identiques.')}`)}
     ${panel('Rechercher une commande physique',h`
       <div class="toolbar gap">
         ${select('family','Famille',{all:'Toutes',...labels})}
         ${select('issue','Issue',{all:'Toutes',failed:'Échec A ou B',lost:'Réussite perdue',gain:'Réussite gagnée',
-          falls:'Au moins une chute',active:'Guidage actif',different:'Trajectoires distinctes'})}
+          falls:'Au moins une chute',active:'Guidage actif',different:'Trajectoires distinctes',timing:'Durées de poussée distinctes'})}
         <label>Identifiant<input id="physId" type="search" placeholder="validation/176"></label>
       </div>
       <div id="physRows"></div>
@@ -648,7 +654,7 @@ function physicsPage(){
   function show(){
     const family=byId('family').value,issue=byId('issue').value,q=byId('physId').value.trim().toLowerCase();
     const filter={all:()=>true,failed:t=>!t.passA||!t.passB,lost:t=>t.passA&&!t.passB,gain:t=>t.passB&&!t.passA,
-      falls:t=>t.fallsA+t.fallsB>0,active:t=>t.guidedTicks>0,different:t=>!t.sameAB};
+      falls:t=>t.fallsA+t.fallsB>0,active:t=>t.guidedTicks>0,different:t=>!t.sameAB,timing:t=>t.appliedDeltaTicks!=null&&t.appliedDeltaTicks!==0};
     const shown=all.filter(t=>(family==='all'||selectGroup(t)===family)&&filter[issue](t)&&t.id.toLowerCase().includes(q));
     const selected=shown.find(t=>t.id.toLowerCase()===q)??(shown.length===1?shown[0]:null);
     const first=page*20,values=shown.slice(first,first+20);
@@ -657,6 +663,7 @@ function physicsPage(){
     byId('prev').disabled=!page;
     byId('next').disabled=first+20>=shown.length;
     mount('physRows',h`<p aria-live="polite" class="note">${shown.length?`${fmt(first+1)} – ${fmt(first+values.length)} sur ${fmt(shown.length)} essais`:'Aucun essai'}</p>
+      ${selected?.requestedTicks!=null?h`<p id="applied" class="note">Poussée demandée ${sec(selected.requestedTicks)} · A ${sec(selected.appliedTicksA)} · B ${sec(selected.appliedTicksB)} · écart B − A ${fmt(1000*selected.appliedDeltaTicks/hz,3)} ms</p>`:''}
       ${selected?replay(selected.id):''}
       ${table(['Identifiant','N','Direction','Durée · s','A','B','Chutes A','Chutes B','Int. guidés','A = B','Inactif = A'],values.map(line),true)}`);
   }

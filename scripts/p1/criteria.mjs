@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readReport,fingerprint} from '../movement-report.mjs';
 import {protocol,steering,plan,sha,directory,read} from './plan.mjs';
 import {command,extra,tests} from './qualification.mjs';
-import {checkProvenance,rule,decisions,groups,sum,count,flag,integer,magnitude,hashPattern} from './read.mjs';
+import {checkProvenance,rule,decisions,groups,sum,count,flag,integer,magnitude,hashPattern,distribution} from './read.mjs';
 
 const {hz,require:primary}=protocol;
 const {require:pad}=steering;
@@ -94,6 +94,25 @@ export function fixedResults(rows,prior=readReport(history+'marches').rows){
     series:groups(rows,r=>r.job.group,part=>comparisons(part,strict))};
 }
 
+// L'assistance réagit au mouvement. Les deux mondes reçoivent la même
+// consigne, mais peuvent suspendre la poussée pendant des durées différentes.
+export function assistedTiming(rows){
+  assert(rows.length>0&&rows.every(t=>t.assist));
+  const requested=rows.map(t=>Math.round(t.job.duration*hz));
+  const active=mode=>rows.map((t,i)=>{
+    const n=t.result[mode].applied;
+    integer(n,1,requested[i]);
+    return n;
+  });
+  const a=active(0),b=active(1);
+  const delta=b.map((value,i)=>value-a[i]);
+  const abs=delta.map(Math.abs);
+  return {n:rows.length,requestedTicks:sum(requested),appliedTicksA:sum(a),appliedTicksB:sum(b),
+    shorter:count(delta,d=>d<0),same:count(delta,d=>d===0),longer:count(delta,d=>d>0),
+    deltaTicks:distribution(delta),absoluteTicks:distribution(abs),
+    largest:rows[abs.indexOf(Math.max(...abs))].id};
+}
+
 export function padResults(rows,prior=[
   ...readReport(history+'validation-apres').rows,...readReport(steering.assistedHistory.baseline).rows.filter(r=>r.assist)
 ]){
@@ -120,7 +139,7 @@ export function padResults(rows,prior=[
   assert.deepEqual(Object.keys(series),plan.coordination.pad);
   const direct=rows.filter(r=>!r.assist);
   const assisted=rows.filter(r=>r.assist);
-  return {series,archiveDifferences:differences,direct:comparisons(direct,r=>r.ok),
+  return {series,archiveDifferences:differences,timing:groups(assisted,group,assistedTiming),direct:comparisons(direct,r=>r.ok),
     assisted:comparisons(assisted,r=>r.ok),all:comparisons(rows,r=>r.ok)};
 }
 

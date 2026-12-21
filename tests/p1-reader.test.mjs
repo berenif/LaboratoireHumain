@@ -5,7 +5,7 @@ import {checkRows,rule,decisions,load} from '../scripts/p1/read.mjs';
 import {match} from '../scripts/p1/archives.mjs';
 import {recoverable} from '../scripts/p1/restore.mjs';
 import {gaitCriteria,ranges} from '../scripts/p1/compare.mjs';
-import {checkStop,recoveryResults} from '../scripts/p1/criteria.mjs';
+import {assistedTiming,checkStop,recoveryResults} from '../scripts/p1/criteria.mjs';
 import {parseTap} from '../scripts/p1/qualification.mjs';
 import {Flights} from '../scripts/p1/flights.mjs';
 import {refusals} from '../scripts/p1/flight-report.mjs';
@@ -28,6 +28,18 @@ test('La campagne rejette sous-ensemble, permutation, doublon et changement de c
   const copy=structuredClone(rows);
   copy[1].job.seconds+=1/plan.hz;
   assert.throws(()=>checkRows(copy,jobs));
+});
+
+test('À geste identique, la durée de poussée assistée peut changer avec le contrôleur',()=>{
+  const rows=[[91,95],[80,80],[90,84],[100,91]].map(([a,b],id)=>({
+    id:String(id),job:{duration:100/plan.hz},assist:true,result:[{applied:a},{applied:b}]
+  }));
+  const s=assistedTiming(rows);
+  assert.deepEqual([s.requestedTicks,s.appliedTicksA,s.appliedTicksB],[400,361,350]);
+  assert.deepEqual([s.shorter,s.same,s.longer],[2,1,1]);
+  assert.deepEqual([s.deltaTicks.median,s.absoluteTicks.median,s.largest],[-3,5,'3']);
+  rows[2].result[1].applied=101;
+  assert.throws(()=>assistedTiming(rows),/hors limites/);
 });
 
 test('La répétition distingue provenance, lignes, compression, tests et produits',()=>{
@@ -149,11 +161,12 @@ test('La pose indépendante conserve les refus simultanés et les bornes des tro
 test('Les tableaux distinguent une chute voulue, une rechute et les unités du cap',()=>{
   const a={falls:1,rises:1,walk:true,stop:true,recovery:{fall:true,getup:true,steady:true,falls:1,rises:1}};
   const [getUp,fixed,pad]=physics([{id:'getUp/0',degrees:0,result:[a,{...a,falls:2},a]},
-    {...fixedJobs()[0],result:[a,a,a]},{...padJobs()[0],result:[a,a,a]}]);
+    {...fixedJobs()[0],result:[a,a,a]},{...padJobs()[0],result:[a,a,a].map(t=>({...t,applied:2480}))}]);
   assert.equal(getUp.passA,true);
   assert.equal(getUp.passB,false);
   assert.equal(getUp.recoveryFallsA,1);
   assert.equal(getUp.fallsB,2);
+  assert.deepEqual([getUp.requestedTicks,fixed.requestedTicks,pad.requestedTicks,pad.appliedDeltaTicks],[null,null,2480,0]);
   assert.deepEqual([fixed.yawDeg,fixed.yawRad,pad.yawDeg,pad.yawRad],[0,null,null,0]);
   assert.equal(csv([{a:null,b:'test,"1"'},{b:false,c:2}]),'a,b,c\n,"test,""1""",\n,false,2\n');
 });

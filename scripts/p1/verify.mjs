@@ -71,6 +71,8 @@ export function physics(rows){
     preparationS:job?.start??2,initialN:job?.initial,rateHz:job?.rate,
     passA:pass(a),passB:pass(b),fallsA:a.falls,fallsB:b.falls,risesA:a.rises,risesB:b.rises,
     stopA:a.stop,stopB:b.stop,guidedTicks:b.active,ticksA:a.ticks,ticksB:b.ticks,
+    requestedTicks:assist==null?null:Math.round(job.duration*plan.hz),
+    appliedDeltaTicks:assist==null?null:b.applied-a.applied,
     ...details(a,'A'),...details(b,'B'),
     sameAB:a.trajectory===b.trajectory,disabledIdentical:a.trajectory===d.trajectory,
     trajectoryA:a.trajectory,trajectoryB:b.trajectory,trajectoryOff:d.trajectory

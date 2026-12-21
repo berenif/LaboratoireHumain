@@ -70,6 +70,8 @@ Les mesures complémentaires du second pas et de la reprise incluent leurs témo
 
 ## Lire les journaux
 
+Pour le disque, `physics.csv` distingue `requestedTicks` (durée demandée), `appliedTicksA`, `appliedTicksB` et `appliedDeltaTicks` (B moins A). Diviser les intervalles par 800 pour obtenir des secondes. Le filtre « Durées de poussée distinctes » affiche les gestes pour lesquels l’assistance a laissé la poussée active pendant des durées différentes. La recherche d’un identifiant exact affiche les deux temps appliqués et l’écart en millisecondes. Aucun de ces compteurs ne donne à lui seul l’impulsion mécanique.
+
 Chaque ligne de `<série>.jsonl.gz` contient l’identifiant, l’entrée et `result`. Les fichiers `<série>.json` enregistrent la configuration MuJoCo, les sources et les empreintes. `records.sha256` porte sur le JSONL décompressé, avec fin de ligne LF après chaque enregistrement. [hashes.json](hashes.json) donne aussi la somme des fichiers compressés et des produits publiés. Les chemins de ce fichier sont relatifs au dossier du bilan.
 
 | Série | Lignes | Contenu et lecture |

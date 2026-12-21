@@ -101,6 +101,7 @@ async function view(page,width){
   assert.match(await page.innerText('#restartMatrix .detail'),/Marche et arrêt/);
 
   await go('controles');
+  assert.equal(await total('timing'),2);
   assert.equal(await page.locator('.gates li').count(),5);
   assert.match(await page.innerText('.gates'),/Couverture insuffisante/);
   assert.match(await page.innerText('.gates'),/Indisponible/);
@@ -116,6 +117,14 @@ async function view(page,width){
   await page.selectOption('#issue','different');
   assert.equal(await total('physRows'),0);
   assert.equal(await page.locator('.replay').count(),0);
+  await page.selectOption('#family','fresh-assisted');
+  await page.selectOption('#issue','timing');
+  await page.fill('#physId','fresh-assisted/25');
+  await replay('fresh-assisted/25');
+  assert.match(await page.innerText('#applied'),/-418,75 ms/);
+  await page.selectOption('#family','history');
+  await page.fill('#physId','');
+  assert.equal(await total('physRows'),0);
 
   await go('archives');
   assert.equal(await page.locator('.detail .muted').count(),3);

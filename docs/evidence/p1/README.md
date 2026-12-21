@@ -35,7 +35,7 @@ Ouvrir `outputs/p1.html` directement. Le rapport fonctionne hors ligne. Il perme
 
 | Fichier | Unité d’une ligne |
 |---|---|
-| [physics.csv](physics.csv) | Une entrée des 2 160 marches, 1 054 gestes du disque ou quatre relevages. Les colonnes A, B et guidage désactivé portent sur la même entrée. |
+| [physics.csv](physics.csv) | Une entrée des 2 160 marches, 1 054 gestes du disque ou quatre relevages. Les colonnes A, B et guidage désactivé portent sur la même entrée. Pour le disque, les temps de poussée demandés et appliqués figurent en intervalles à 800 Hz. |
 | [commands.csv](commands.csv) | Une des 35 commandes de coordination et une allure. Les mesures physiques sont communes aux deux allures. |
 | [pairs.csv](pairs.csv) | Une foulée A/B comparée à un cycle humain. Filtrer `sample` pour distinguer groupe initial et complément. |
 | [example.csv](example.csv) | Une plage de contact ou de saturation de l’exemple. Les plages peuvent se chevaucher. |
