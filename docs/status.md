@@ -41,7 +41,7 @@ La [liste des tâches](../TODO.md) propose un ordre et des critères de fin.
 
 ### Validation P1 du 21 décembre 2026
 
-Les [sept études](evidence/p1/README.md) utilisent les mêmes sources de simulation que `cbb0c30`. Les résultats distinguent les entrées prévues, les contrôles historiques et les [analyses complémentaires](evidence/p1/supplements.md). Les [30 tests P1](evidence/p1/reproduction.md#contrôle-local-rapide) passent sous Linux x64 avec Node 22.13.0 et 24.22.3. Les deux versions retrouvent les mêmes banques et le même profil à partir des 286 premiers BVH. Le contrôle de 24 prises supplémentaires donne aussi un journal identique.
+Les [sept études](evidence/p1/README.md) utilisent les mêmes sources de simulation que `cbb0c30`. Les résultats distinguent les entrées prévues, les contrôles historiques et les [analyses complémentaires](evidence/p1/supplements.md). Les [31 tests P1](evidence/p1/reproduction.md#contrôle-local-rapide) passent sous Linux x64 avec Node 22.13.0 et 24.22.3. Les deux versions retrouvent les mêmes banques et le même profil à partir des 286 premiers BVH. Le contrôle de 24 prises supplémentaires donne aussi un journal identique.
 
 Sous Chromium 156.0.8078.79, le [test du rapport](../scripts/p1/test-report.mjs) consulte les huit sections aux largeurs de 320, 390 et 1 320 pixels. Il vérifie la navigation au clavier, la largeur des tableaux à l’impression et les dix téléchargements CSV hors ligne. Ces essais utilisent des fenêtres redimensionnées sur ordinateur.
 

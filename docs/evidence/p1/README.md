@@ -33,6 +33,8 @@ Ouvrir `outputs/p1.html` directement. Le rapport fonctionne hors ligne. Il perme
 
 ## Dix tableaux à consulter ou à télécharger
 
+Le [guide des colonnes et des jointures](tableaux.md) indique les clés de ligne, les unités et les origines temporelles. Il explique notamment comment retrouver les effectifs de marche, les contacts simultanés et les gains sans deuxième pose confirmée.
+
 | Fichier | Unité d’une ligne |
 |---|---|
 | [physics.csv](physics.csv) | Une entrée des 2 160 marches, 1 054 gestes du disque ou quatre relevages. Les colonnes A, B et guidage désactivé portent sur la même entrée. Pour le disque, les temps de poussée demandés et appliqués figurent en intervalles à 800 Hz. |

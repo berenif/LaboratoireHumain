@@ -36,6 +36,27 @@ export function csv(rows){
   return keys.join(',')+'\n'+rows.map(r=>keys.map(k=>cell(r[k])).join(',')+'\n').join('');
 }
 
+// Une même commande peut donner plusieurs allures, références ou poses.
+// Contrôler la clé telle qu’elle sera lue dans le CSV, après conversion en texte.
+const tableKeys={
+  physics:['id'],commands:['id','gait'],pairs:['sample','id','gait','foot','index','subject'],
+  example:['controller','kind','key','start'],terrain:['id'],symmetry:['id','condition'],
+  placements:['id','condition','rank'],second:['id','condition'],flights:['id','foot','lift'],
+  restart:['id','condition']
+};
+export function tableCSV(name,rows){
+  assert(Object.hasOwn(tableKeys,name),'Tableau inconnu · '+name);
+  const seen=new Set();
+  for(const row of rows){
+    const values=tableKeys[name].map(k=>cell(row[k]));
+    assert(!values.includes(''),'Clé de ligne incomplète · '+name);
+    const key=values.join(',');
+    assert(!seen.has(key),'Clé de ligne répétée · '+name+' · '+key);
+    seen.add(key);
+  }
+  return csv(rows);
+}
+
 export function measurements(trials){
   const result=[];
   for(const t of trials){
@@ -100,7 +121,7 @@ export async function collect(logs=directory,cmu=directory,repeat=logs===directo
     physics:physics([...fixed,...pad,...getUp])};
   const files={
     'results.json':JSON.stringify(results,null,2)+'\n',
-    ...Object.fromEntries(Object.entries(tables).map(([k,rows])=>[k+'.csv',csv(rows)]))
+    ...Object.fromEntries(Object.entries(tables).map(([k,rows])=>[k+'.csv',tableCSV(k,rows)]))
   };
   const input=(folder,name)=>[name,sha(readFileSync(join(folder,name)))];
   const hashes=Object.fromEntries([

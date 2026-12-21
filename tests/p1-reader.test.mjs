@@ -9,7 +9,7 @@ import {assistedTiming,checkStop,recoveryResults} from '../scripts/p1/criteria.m
 import {parseTap} from '../scripts/p1/qualification.mjs';
 import {Flights} from '../scripts/p1/flights.mjs';
 import {refusals} from '../scripts/p1/flight-report.mjs';
-import {physics,csv} from '../scripts/p1/verify.mjs';
+import {physics,csv,tableCSV} from '../scripts/p1/verify.mjs';
 import {differences} from '../scripts/p1/repetition.mjs';
 import {checkPairs,pairErrors,checkMeans,cohorts} from '../scripts/p1/pair-audit.mjs';
 
@@ -169,6 +169,16 @@ test('Les tableaux distinguent une chute voulue, une rechute et les unités du c
   assert.deepEqual([getUp.requestedTicks,fixed.requestedTicks,pad.requestedTicks,pad.appliedDeltaTicks],[null,null,2480,0]);
   assert.deepEqual([fixed.yawDeg,fixed.yawRad,pad.yawDeg,pad.yawRad],[0,null,null,0]);
   assert.equal(csv([{a:null,b:'test,"1"'},{b:false,c:2}]),'a,b,c\n,"test,""1""",\n,false,2\n');
+});
+
+test('Les clés CSV distinguent les sujets et refusent les doublons après conversion en texte',()=>{
+  const row={sample:'primary',id:'pull/1/0.4',gait:'walk',foot:'left',index:0,subject:26};
+  const pairs=[row,{...row,subject:32}];
+  assert.equal(tableCSV('pairs',pairs),csv(pairs));
+  assert.throws(()=>tableCSV('pairs',[...pairs,{...row,subject:'26'}]),/répétée/);
+  for(const subject of [null,undefined,'']){
+    assert.throws(()=>tableCSV('pairs',[{...row,subject}]),/incomplète/);
+  }
 });
 
 test('Les quatre chutes imposées restent comptées quand la marche suivante réussit',async()=>{
