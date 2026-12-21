@@ -34,6 +34,8 @@ dd{font-size:clamp(1.35rem,3.8vw,2rem);font-weight:680;letter-spacing:-.04em;mar
 section{margin-top:20px;min-width:0}
 .tools{font-size:.9rem;gap:14px;margin:12px 0 16px}
 .tools label{display:flex;gap:8px;align-items:center;max-width:100%;flex-wrap:wrap}
+/* Les intitulés de relevés longs dépassent le menu natif dans WebKit. */
+.tools select{contain:paint}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok)}
 .scroller{overflow:auto;max-height:34rem;margin-top:12px;border-top:1px solid var(--rule)}
 .scroller+h3{margin-top:20px}

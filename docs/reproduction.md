@@ -67,12 +67,15 @@ Les contrôles suivants nécessitent Playwright. Exécuter chaque mesure seule e
 ```sh
 npx playwright install --with-deps chromium webkit
 npm run test:p2-ui
+node scripts/p2/test-report.mjs --browser webkit
 node scripts/p2/test-ui.mjs --offline --all-bodies --out outputs/p2-corps
 npm run bench:p2 -- --browser chromium --dpr 3 --out outputs/p2-chromium
 npm run bench:p2 -- --browser webkit --dpr 3 --out outputs/p2-webkit
 ```
 
 L’option `--all-bodies` rejoue sur les sept corps à 320 × 568 pixels la poussée qui provoque quatre chutes. La suite ordinaire rejoue ce cas sur la petite taille. Les deux vérifient les verdicts, la durée, le coût des bras et le pic de glissement.
+
+Le [test du rapport P2](../scripts/p2/test-report.mjs) télécharge les huit CSV des études, puis vérifie l’accès direct à `#mobile` et cinq autres exports dans une page neuve. Chromium fonctionne avec le réseau désactivé. Sous WebKit 26.0 Linux, le mode hors ligne forcé de Playwright empêche même la lecture des fichiers locaux sélectionnés. Le banc ouvre donc le rapport sur disque, bloque les requêtes HTTP et vérifie que le seul chargement est celui du HTML. Les tests de marche et de relevage de l’atelier conservent le mode hors ligne forcé.
 
 Pour la [comparaison avec a646e68](evidence/p2/mobile.md#comparaison-de-la-marche-dans-chromium), construire séparément cette révision avec `npm ci` et `npm run build` dans un second dossier. Copier son `web/dist` dans `outputs/p2-before` de la version courante. Lancer la même [sonde](../scripts/p2/compare-mobile.mjs) depuis la version courante après `npm run build`. Utiliser des noms neufs à chaque passage. Inverser l’ordre pour la deuxième paire.
 

@@ -1,19 +1,36 @@
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
+import {chromium,webkit} from 'playwright';
 import {mkdirSync,readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {parseArgs} from 'node:util';
 import {PerformanceLog} from '../../web/dist/mobile-performance.js';
 
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+const {values,positionals}=parseArgs({allowPositionals:true,options:{
+  browser:{type:'string',default:'chromium'}
+}});
+assert(['chromium','webkit'].includes(values.browser));
+const disk=values.browser==='webkit';
+const browser=disk?await webkit.launch({executablePath:webkit.executablePath()}):
+  await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
 try{
-  const path=process.argv[2]??'outputs/p2.html',out=process.argv[3];
+  const [path='outputs/p2.html',out]=positionals;
   if(out)mkdirSync(out,{recursive:true});
-  const page=await browser.newPage({offline:true,viewport:{width:1366,height:900}});
-  const url='http://localhost/p2.html',requests=[],errors=[];
-  page.on('pageerror',err=>errors.push(err.message));
-  page.on('request',req=>requests.push(req.url()));
-  await page.route(/.*/,r=>r.request().url()===url?
-    r.fulfill({path,contentType:'text/html;charset=utf-8'}):r.abort());
-  await page.goto(url);
+  const url=disk?pathToFileURL(resolve(path)).href:'http://localhost/p2.html';
+  const requests=[],errors=[];
+  async function openReport(width,height,hash=''){
+    // Dans WebKit, setOffline bloque aussi File.text() sur les fichiers
+    // choisis. Ouvrir le HTML sur disque et interdire tout accès HTTP.
+    const tab=await browser.newPage({offline:!disk,viewport:{width,height}});
+    requests.length=0;
+    tab.on('pageerror',err=>errors.push(err.message));
+    tab.on('request',req=>requests.push(req.url().split('#')[0]));
+    await tab.route(/^https?:/,r=>!disk&&r.request().url()===url?
+      r.fulfill({path,contentType:'text/html;charset=utf-8'}):r.abort());
+    await tab.goto(url+hash);
+    return tab;
+  }
+  let page=await openReport(1366,900);
   const check=async name=>{
     assert.deepEqual(errors,[]);
     assert.deepEqual(requests,[url]);
@@ -67,9 +84,17 @@ try{
   assert(await page.isDisabled('#save'));
   await check('emulation');
   assert.match(await page.textContent('#results'),/9,02/);
+  // Chromium limite les téléchargements en rafale dans une même page.
+  // Après les huit CSV des études, vérifier l'accès direct aux relevés
+  // dans une page neuve et y télécharger les cinq CSV de la mesure mobile.
+  await page.close();
+  page=await openReport(360,780,'#mobile');
+  await page.waitForSelector('#files');
+  assert(await page.isDisabled('#save'));
   await page.click('#examples');
   assert.equal(await page.locator('#run option').count(),4);
   await page.selectOption('#run','0');
+  await page.setViewportSize({width:320,height:640});
   await check('exemples');
   assert.match(await page.textContent('#results'),/550,7/);
   assert.match(await csv(24),/émulation tactile/);
@@ -138,5 +163,5 @@ try{
   await check('petit-corps');
   assert(await page.locator('.rail').first().evaluate(rail=>
     rail.getBoundingClientRect().right<=rail.closest('.scroller').getBoundingClientRect().right));
-  console.log('Rapport P2 hors ligne · filtres, exports et import mobile vérifiés');
+  console.log('Rapport P2 ·',values.browser,'· filtres, 13 exports et import local vérifiés');
 }finally{await browser.close()}
