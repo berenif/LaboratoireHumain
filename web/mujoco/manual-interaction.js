@@ -179,6 +179,20 @@ export class ManualInteraction {
       tasks.row(M,j.v,torque,44*this.weight/Math.sqrt(inertia));
     }
     this.room=norm(this.applied)>.5?smooth(.006,.085,available):1;
+    if(c.memory.swing)this.catching=true;
+    if(this.catching&&!c.memory.gait)this.brakeJoints(p,tasks);
+  }
+  // Pendant le rattrapage et la reprise de charge, anticiper de 60 ms
+  // les butées des chevilles, des hanches et des autres articulations.
+  // Balance conserve le choix des appuis et de la portée de chaque pas.
+  brakeJoints(p,tasks){
+    const {model:m,data:d}=p;
+    for(const j of p.joints){
+      const q=d.qpos[j.q],v=d.qvel[j.v],future=q+.06*v;
+      const edge=clamp(future,m.jnt_range[2*j.j]+.035,m.jnt_range[2*j.j+1]-.035);
+      const error=Math.abs(future-edge);
+      if(error>0)tasks.joint(j.v,1400*(edge-q)-72*v,6*Math.min(1,error/.05));
+    }
   }
   leg(c,ref,held){
     const {p,memory:a}=c,{feet,axis,left,xi,beta,world}=ref;

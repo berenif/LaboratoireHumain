@@ -49,7 +49,7 @@ function commands(data){
   const action={tick,kind,adaptive,vector};
   if(start!==undefined)action.start=start;
   if(entry.interaction!==undefined){
-   check(['limb-v1','limb-v2'].includes(entry.interaction)&&kind==='drag'&&start&&entry.body>=5&&entry.body<=16);
+   check(['limb-v1','limb-v2','limb-v3'].includes(entry.interaction)&&kind==='drag'&&start&&entry.body>=5&&entry.body<=16);
    action.interaction=entry.interaction;
   }
   if(kind==='idle'){

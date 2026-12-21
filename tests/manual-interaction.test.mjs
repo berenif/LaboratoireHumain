@@ -216,7 +216,7 @@ test('Relecture 800 Hz · jambe, bras, marche puis lâcher dans le même monde',
   });
   const commands=tape.finish();
   assert.equal(commands.end,end);
-  assert.equal(commands.changes.filter(e=>e.interaction==='limb-v2').length,2);
+  assert.equal(commands.changes.filter(e=>e.interaction==='limb-v3').length,2);
   const {tape:saved}=readComparison(comparisonFile(commands,null,[]));
   assert.deepEqual(saved,JSON.parse(JSON.stringify(commands)));
   const pair=new InteractionPair(lab,saved),replay=createHash('sha256');
@@ -268,36 +268,60 @@ for(const id of [13,7])test('Prise '+id+' · sans tension le même geste ne dép
   if(id===7)assert(ordinary.lift>.03&&slack.lift<.002);
 });
 
-test('Inversion brusque · inertie du bras et absence de marche sur deux à-coups opposés',()=>simulate((p,c)=>{
+for(const [id,distance] of [[13,.33],[16,.33],[13,.25]])test('Inversion brusque · bras '+id+' · '+distance+' m, inertie et butées',()=>simulate((p,c)=>{
   for(let i=0;i<2*hz;i++)c.step();
-  const drag=grab(c,13);
+  const drag=grab(c,id);
+  let protective=false;
   function advance(x,n){
     drag.point=add(drag.origin,[x,0,0]);
     for(let i=0;i<n;i++){
-      drag.step(p);
+      if(p.grab)drag.step(p);
       c.step();
-      assert(!c.memory.gait&&!p.grab.pace);
+      assert(!c.memory.gait&&!p.grab?.pace&&!p.fallen);
+      protective||=!!c.memory.swing;
+      for(const j of p.joints){
+        const q=p.data.qpos[j.q],range=p.model.jnt_range;
+        assert(q>=range[2*j.j]&&q<=range[2*j.j+1],j.name);
+      }
     }
-    return origin(p,13)[0]-origin(p,11)[0];
+    return origin(p,id)[0]-origin(p,id-2)[0];
   }
-  const before=advance(.33,80);
-  const after=advance(-.33,4);
-  const turned=advance(-.33,80);
+  const before=advance(distance,80);
+  const after=advance(-distance,4);
+  const turned=advance(-distance,80);
   assert(after>before&&turned<before-.02);
+  p.release();
+  advance(0,2*hz);
+  assert(protective&&!c.memory.swing&&p.reactions.normalLoads[7]>30&&p.reactions.normalLoads[10]>30);
 }));
 
-test('Archive limb-v1 · positions, vitesses, moteurs et efforts inchangés à chaque pas',()=>{
-  const file=readFileSync(new URL('./fixtures/coordination/limb-v1.json',import.meta.url),'utf8');
-  const {tape}=readComparison(file);
+function verifyArchive(tape,expected){
   const pair=new InteractionPair(lab,tape),h=createHash('sha256');
   try{
     while(pair.tick<tape.end){
       pair.advance();
       trace(h,pair.worlds[1].p);
     }
-    // Mesuré avec la prise libre publiée dans a93ea78.
-    assert.equal(h.digest('hex'),'cf49578fcf54fd7787ee8227484e16c4c4db18e9f54214c6aeeb63df57c9a8fe');
+    assert.equal(h.digest('hex'),expected);
   }finally{pair.dispose()}
+}
+
+test('Archive limb-v1 · positions, vitesses, moteurs et efforts inchangés à chaque pas',()=>{
+  const file=readFileSync(new URL('./fixtures/coordination/limb-v1.json',import.meta.url),'utf8');
+  // Mesuré avec la prise libre publiée dans a93ea78.
+  verifyArchive(readComparison(file).tape,'cf49578fcf54fd7787ee8227484e16c4c4db18e9f54214c6aeeb63df57c9a8fe');
+});
+
+test('Archive limb-v2 · inversion et pas de rattrapage de 0538440',()=>{
+  const adaptive=true;
+  const tape={hz,yaw:0,onset:1600,end:4964,relative:true,changes:[
+    {tick:0,kind:'idle',start:true,adaptive,vector:null},
+    {tick:1600,kind:'drag',start:true,adaptive,vector:[.33,0,0],body:13,local:zero,interaction:'limb-v2'},
+    {tick:1680,kind:'drag',start:false,adaptive,vector:[-.33,0,0]},
+    {tick:1764,kind:'idle',start:true,adaptive,vector:null}
+  ]};
+  verifyArchive(readComparison(comparisonFile(tape,null,[])).tape,
+    'c0c562488642215f6f7c63c7de6433f68b3afa912e58b83e44a97dd1eb9ac0da');
 });
 
 test('Pied libre · hauteur et durée de décharge varient avec l’effort maintenu',t=>{
