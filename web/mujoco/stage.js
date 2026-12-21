@@ -12,6 +12,7 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const blue=0x2353cf, black=0x192539, steel=0x8190a8, ice=0xe1eafa, navy=0x0c2870;
 
 class Shell {
+  constructor(lod){this.lod=lod}
   positions=[];
   tints=[];
   indices=[];
@@ -19,6 +20,7 @@ class Shell {
   // Lathe in millimetres. Each profile row describes height, two radii,
   // optional offset along local X, and occlusion at an overlapping seam.
   loft(color,profile,origin=ZERO,axis=Z,sides=24,exponent=1){
+    if(this.lod)sides=Math.max(6,Math.ceil(sides*.5));
     const W=V(...axis).normalize();
     const U=(Math.abs(W.x)>.95?V(0,1,0):V(1,0,0)).projectOnPlane(W).normalize();
     const B=V().crossVectors(W,U);
@@ -41,12 +43,13 @@ class Shell {
     }
   }
   band(color,o,axis,r,lo,hi){
+    if(this.lod)return this.loft(color,[[lo,0],[lo,r],[hi,r],[hi,0]],o,axis,14);
     const d=Math.min(2,(hi-lo)/3);
     this.loft(color,[[lo,0],[lo,r-d],[lo+d,r],[hi-d,r],[hi,r-d],[hi,0]],o,axis,14);
   }
   capsule(color,a,b,r){
     const dir=V(...b).sub(V(...a)),l=dir.length(),rows=[];
-    const arcs=r<5?2:5;
+    const arcs=r<5?2:this.lod?3:5;
     for(let i=-arcs;i<=arcs;i++){
       const angle=Math.PI*i/(2*arcs);
       rows.push([(i>0?l:0)+r*Math.sin(angle),r*Math.cos(angle)]);
@@ -75,8 +78,8 @@ class Shell {
 
 // Sleeves start at the joint centre. The side-specific axes follow the two
 // elbow, knee and ankle joint orientations.
-function shell(id,expressive=false){
-  const m=new Shell(),s=id<=7||id===11||id===12||id===13?-1:1;
+function shell(id,expressive=false,lod=false){
+  const m=new Shell(lod),s=id<=7||id===11||id===12||id===13?-1:1;
   const side=[0,s,0];
   switch(id){
     case 1:
@@ -322,7 +325,7 @@ function drawRig(rig,stage,frame,{raw,hover,selected}){
   if(width<=0||height<=0)return;
   // Bucket the backing resolution to avoid allocating a new depth buffer
   // for every small motion. View offsets stay in unrounded CSS coordinates.
-  const scale=Math.min(2,Math.sqrt(590000/(width*height)));
+  const scale=Math.min(stage.maxRatio,Math.sqrt([590000,305000,152000][stage.tier]/(width*height)));
   const bw=Math.ceil(width*scale/96)*96,bh=Math.ceil(height*scale/96)*96;
   if(target.width!==bw||target.height!==bh)renderer.setSize(bw,bh,false);
   camera.position.fromArray(eye);
@@ -348,7 +351,7 @@ function drawRig(rig,stage,frame,{raw,hover,selected}){
       m.userData.raw=null;
     }
     m.userData.body=frame.morphology?.id;
-    m.geometry=raw?(m.userData.raw??=collision(frame,i)):m.userData.shell;
+    m.geometry=raw?(m.userData.raw??=collision(frame,i)):stage.tier===2?(m.userData.simple??=shell(i,false,true)):m.userData.shell;
     m.material.uniforms.focus.value=selected===i?2:hover===i?1:0;
     if(pose)m.matrix.copy(pose.matrices[i]);
     else bodyMatrix(m.matrix,frame,i);
@@ -356,7 +359,7 @@ function drawRig(rig,stage,frame,{raw,hover,selected}){
       const eyes=m.material.uniforms.expression.value;
       if(pose?.expression){
         const {gaze,open,worry}=pose.expression;
-        m.geometry=m.userData.helmet;
+        m.geometry=stage.tier===2?(m.userData.simpleHead??=shell(2,true,true)):m.userData.helmet;
         eyes.set(gaze,open,worry);
       }else eyes.set(0,-1,0);
     }
@@ -639,7 +642,9 @@ export class Stage {
     const {canvas,ctx}=this;
     const w=canvas.clientWidth,h=canvas.clientHeight,grid=options.grid!==false;
     if(!w||!h||!frame)return;
-    const ratio=Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)));
+    this.tier=options.tier??0;
+    this.maxRatio=[2,1.5,1][this.tier];
+    const ratio=Math.min(devicePixelRatio,this.maxRatio,Math.sqrt(3000000/(w*h)));
     const width=Math.round(w*ratio),height=Math.round(h*ratio);
     if(canvas.width!==width||canvas.height!==height){
       canvas.width=width;canvas.height=height;

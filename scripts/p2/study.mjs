@@ -1,6 +1,6 @@
 import {Worker} from 'node:worker_threads';
 import {availableParallelism} from 'node:os';
-import {mkdirSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {walks,pulls,plan} from './trial.mjs';
@@ -43,6 +43,7 @@ export async function train(reference,save){
 }
 
 export function writer(folder){
+  if(existsSync(join(folder,'reference.json')))throw Error('Choisir un nouveau répertoire pour la répétition');
   mkdirSync(folder,{recursive:true});
   return (key,data)=>writeFileSync(join(folder,key+'.json'),JSON.stringify(data,null,2)+'\n',{flag:'wx'});
 }
@@ -61,7 +62,7 @@ export async function compareHands(split,save){
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
-  const save=writer(process.argv[2]??'outputs/p2');
+  const save=writer(process.argv[2]??'outputs/p2-study');
   const reference=await run(walks('reference').map(settings=>({settings})));
   save('reference',reference);
   await train(reference,save);

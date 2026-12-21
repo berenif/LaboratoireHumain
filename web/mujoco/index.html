@@ -105,6 +105,10 @@
     <option value="passive">Passif</option>
    </select></label>
    <p id="mode-note">Le mannequin tente de garder l’équilibre et peut décider de faire un pas.</p>
+   <button id="adapt" class="outline" aria-haspopup="dialog" disabled>
+    <i data-i="person-standing"></i><span>Adaptabilité<small id="adapt-summary">Morphologie, intentions et mesure mobile</small></span><i data-i="chevron-right"></i>
+   </button>
+   <button id="leave-adapt" class="text-btn" hidden>Quitter P2 et réinitialiser</button>
    <label class="layer" hidden><span>Assistance du disque</span><input id="pad-assist" type="checkbox" role="switch" aria-describedby="assist-note" checked></label>
    <p id="assist-note" hidden>Au départ et après un virage brusque, le disque attend que le corps se recentre sur ses deux appuis.</p>
    <label class="layer" hidden><span>Rattrapage adaptatif · essai</span><input id="adaptive-recovery" type="checkbox" role="switch" aria-describedby="adaptive-note" checked></label>
@@ -230,13 +234,67 @@
  <button id="live" disabled>Direct</button>
 </section>
 </main>
-<footer><span class="engine"><i data-i="cpu"></i>MuJoCo 3.17.0</span><span>40,844 kg</span><span>16 corps</span><span>21 moteurs</span>
+<footer><span class="engine"><i data-i="cpu"></i>MuJoCo 3.17.0</span><span id="model-mass">40,844 kg</span><span>16 corps</span><span>21 moteurs</span>
  <b></b><span id="perf-label" hidden>Dernier relevé</span><span id="hz" title="Intégrations par seconde réelle">— Hz</span><span id="fps">— FPS</span><span id="rtf" title="Temps simulé / temps réel">— ×</span></footer>
 <div id="mobile-nav">
  <button data-mobile="setup"><i data-i="sliders-horizontal"></i>Simulation</button>
  <button data-mobile="analysis"><i data-i="chart-no-axes-combined"></i>Analyse</button>
  <button data-open="layers"><i data-i="layers"></i>Couches</button>
 </div>
+<dialog id="adaptation">
+ <h1>Adaptabilité <small>P2</small></h1>
+ <div class="seg" role="group" aria-label="Expériences P2">
+  <button id="body-page" aria-pressed="true" aria-controls="body-panel">Mannequin</button>
+  <button id="perf-page" aria-pressed="false" aria-controls="perf-panel">Mesure mobile</button>
+ </div>
+ <div id="body-panel">
+  <label class="line" for="body-type">Morphologie<select id="body-type"></select></label>
+  <div id="body-specs">
+   <span>Taille au repos<strong id="body-height"></strong></span>
+   <span>Masse<strong id="body-mass"></strong></span>
+   <span>Jambes / bras<strong id="body-limbs"></strong></span>
+  </div>
+  <label class="layer"><span>Correction des bras · V4</span><input id="learned" type="checkbox" role="switch" aria-describedby="learned-note"></label>
+  <p id="learned-note"></p>
+  <button id="try-p2-walk" class="outline"><i data-i="footprints"></i>Essayer en marche · 35 N</button>
+  <label class="line" for="response">Intention · V5<select id="response" aria-describedby="response-note"></select></label>
+  <p id="response-note"></p>
+  <div id="hand-test">
+   <h2>Traction à force égale</h2>
+   <div>
+    <select id="test-hand" aria-label="Main sollicitée"><option value="16">Main gauche</option><option value="13">Main droite</option></select>
+    <select id="test-force" aria-label="Force de traction"><option value="8">8 N</option><option value="12">12 N</option></select>
+    <button id="try-hand" class="primary"><i data-i="play"></i>Essayer</button>
+   </div>
+   <p>2 s de mise en charge, 3 s de traction et 4 s d’arrêt. Changez l’intention et comparez les prises dans Analyse.</p>
+  </div>
+  <p id="body-limits"></p>
+ </div>
+ <div id="adapt-confirm">
+  <button class="primary" id="apply-adapt"><i data-i="rotate-ccw"></i>Appliquer et réinitialiser</button>
+  <p id="adapt-error" role="alert" hidden></p>
+ </div>
+ <div id="perf-panel" hidden>
+  <div id="perf-data" hidden>
+   <div id="perf-summary"></div>
+   <p id="perf-context"></p>
+   <table>
+    <caption class="sr-only">Temps en millisecondes</caption>
+    <thead><tr><th>Temps en ms</th><th>Nombre</th><th>p95</th><th>p99</th></tr></thead>
+    <tbody id="perf-rows"></tbody>
+   </table>
+   <p id="perf-quality"></p>
+   <label for="device-name">Appareil et système <small>(facultatif)</small></label>
+   <input id="device-name" type="text" maxlength="96" autocomplete="off" placeholder="Modèle et version du système">
+   <button class="outline" id="perf-export"><i data-i="download"></i>Télécharger le relevé JSON</button>
+  </div>
+  <h2>Mesurer sur cet appareil</h2>
+  <p>Les essais repartent à 1× sur sol plat avec le corps de référence. Glissez sur le fond pour mesurer la saisie. Téléchargez le relevé avant l’essai suivant.</p>
+  <button id="perf-walk" class="primary"><i data-i="footprints"></i>Marche et arrêt · 11 s</button>
+  <button id="perf-rise" class="outline"><i data-i="person-standing"></i>GetUp · 14,25 s</button>
+  <p>La boucle inclut la simulation, les mesures et la préparation de l’image. Le délai de saisie va de l’événement à la soumission du rendu. Le temps d’affichage de l’écran reste inconnu.</p>
+ </div>
+</dialog>
 <dialog id="terrain-setup">
  <h1>Environnement</h1>
  <form id="terrain-form">
@@ -436,6 +494,7 @@
 </dialog>
 <dialog id="library">
  <h1>Scénarios</h1>
+ <p id="p2-scenario" hidden>Quittez P2 dans Simulation pour retrouver les scénarios du corps de référence.</p>
  <p id="scenario-terrain" hidden>Les scénarios de référence et le défi rétablissent le sol plat et son adhérence normale. Seule l’impulsion au torse conserve le terrain choisi.</p>
  <p id="restart-tip">Les essais démarrent dès la sélection. La traction intervient après 10 s de station, puis le ressort est relâché après 3,8 s, sauf lâcher précoce.</p>
  <div id="choices">

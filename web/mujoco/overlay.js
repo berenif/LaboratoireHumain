@@ -17,8 +17,8 @@ export const layers=[
  ['raw','Géométries physiques',slate,'dash'],
  ['axes','Axes du monde',slate,'line',true],
 ];
-function context(canvas){
- const dpr=Math.min(devicePixelRatio,2),w=canvas.clientWidth,h=canvas.clientHeight;
+function context(canvas,maxRatio=2){
+ const dpr=Math.min(devicePixelRatio,maxRatio),w=canvas.clientWidth,h=canvas.clientHeight;
  const width=Math.round(w*dpr),height=Math.round(h*dpr);
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
  const ctx=canvas.getContext('2d');
@@ -65,7 +65,7 @@ function plantar(c,proj,f,l){
 export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference){
  // Une trace de comparaison est une projection, sans profondeur ni interpolation.
  if(reference&&reference.t>f.t+1e-8)reference=null;
- const c=context(canvas),proj=p=>stage.project(p),w=canvas.clientWidth,h=canvas.clientHeight;
+ const c=context(canvas,stage.maxRatio),proj=p=>stage.project(p),w=canvas.clientWidth,h=canvas.clientHeight;
  const {pose}=stage,com=pose?.com??f.com;
  const anchor=({body,point})=>pose?pose.point(body,point):point;
  if(reference){

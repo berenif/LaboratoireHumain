@@ -798,3 +798,67 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  #ab-view{grid-column:2/-1;margin-left:20px;min-width:0}
  #coordination-ab table{font-size:11px}
 }
+
+/* Options P2 et mesure de la boucle, également accessibles depuis la feuille mobile. */
+#adapt{width:100%;margin:12px 0 5px;padding:10px 12px;text-align:left;white-space:normal;color:var(--blue)}
+#adapt span{flex:1;font-weight:625}
+#adapt-summary{display:block;color:var(--muted);font-weight:450;margin-top:3px;font-size:12px}
+#adapt[data-active=true]{background:var(--tint);border-color:#cddcff}
+#leave-adapt{width:100%;margin-bottom:4px}
+#adaptation{width:min(485px,94vw);padding:22px}
+#adaptation h1 small{font-size:12px;margin-left:10px;color:var(--blue);background:var(--tint);padding:3px 8px;border-radius:6px;letter-spacing:0}
+#adaptation button,#adaptation select{min-height:44px}
+#adaptation .close{min-width:44px}
+#adapt-confirm{border-top:1px solid var(--line);padding-top:5px}
+@media(min-height:520px){
+ #adaptation[open]{display:flex;flex-direction:column}
+ #adaptation :is(h1,.seg,#adapt-confirm){flex:none}
+ #adaptation :is(#body-panel,#perf-panel){min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px;margin:0 -4px}
+}
+#adaptation .line{gap:8px}
+#adaptation .line select{width:60%;font-size:13px}
+#adaptation h2{margin-bottom:7px}
+#adaptation p{line-height:1.45;margin:7px 0 14px;font-size:12.5px}
+#adaptation .layer{margin-top:5px}
+#adaptation .layer+p{margin-top:0}
+#adaptation .primary:not(#try-hand),#adaptation .outline{width:100%;margin-top:7px;white-space:normal}
+#adaptation #try-p2-walk{color:var(--blue);margin:-4px 0 16px}
+#body-specs,#perf-summary{display:grid;grid-template-columns:repeat(3,1fr);background:#f3f6fb;border:1px solid #e6ecf5;border-radius:10px;margin-top:12px}
+#body-specs span,#perf-summary span{font-size:12px;text-align:center;padding:11px 1px;color:var(--muted)}
+#body-specs span+span,#perf-summary span+span{border-left:1px solid #e1e8f0}
+#body-specs strong,#perf-summary strong{display:block;font-size:14px;font-weight:630;line-height:1.65;color:var(--ink)}
+#hand-test{border-block:1px solid var(--line);padding:13px 0 0}
+#hand-test>div{display:grid;grid-template-columns:1.3fr .8fr 1fr;gap:8px}
+#hand-test select{min-width:0;width:100%;font-size:13px}
+#adapt-error{color:#982d13}
+#perf-panel label{display:block;font-size:13px;font-weight:550;margin-top:12px}
+#perf-panel label small{font-weight:450;color:var(--muted)}
+#device-name{border:1px solid #d6dde7;border-radius:var(--radius);width:100%;padding:11px;font-size:14px;margin-top:6px;cursor:text}
+#perf-data{padding-bottom:15px;margin-bottom:15px;border-bottom:1px solid var(--line)}
+#perf-data table{border-collapse:collapse;font-size:12px;width:100%}
+#perf-data td,#perf-data th{padding:7px 2px;text-align:right;border-bottom:1px solid #e6ebf0}
+#perf-data :is(td,th):first-child{text-align:left}
+#perf-data th{font-weight:580;color:var(--muted)}
+#perf-quality{color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+@media(max-width:500px){
+ #adaptation{padding:16px;max-height:95dvh}
+ #adaptation h1{font-size:18px}
+ #adaptation .seg button{padding-inline:6px;white-space:normal}
+ #adaptation .line select{width:59%}
+ #adaptation .line{font-size:12px}
+ #body-specs strong,#perf-summary strong{font-size:13px}
+ #device-name{font-size:16px}
+ #hand-test>div{grid-template-columns:1.3fr .75fr;gap:7px}
+ #try-hand{grid-column:1/-1}
+}
+@media(min-width:380px) and (max-width:500px){
+ #adaptation p{line-height:1.35;margin:5px 0 12px}
+ #hand-test>div{grid-template-columns:1.35fr .75fr 1fr}
+ #try-hand{grid-column:auto;padding-inline:5px}
+ #hand-test select{padding-left:8px;padding-right:24px;background-position:right 5px center}
+}
+@media(max-width:360px){
+ #adaptation .line select{width:63%;padding-inline:7px 23px;background-position:right 4px center}
+ #body-specs{grid-template-columns:1fr .83fr 1.17fr}
+}

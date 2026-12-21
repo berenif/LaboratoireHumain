@@ -18,11 +18,19 @@ const packed=archive.map(name=>{
  return '<script id="lh-'+name+'" type="application/octet-stream">'+content+'</script>';
 });
 const imports={'lh/assets':dataModule(`
+function decode(text){
+ // Éviter la création d’un tableau de plusieurs millions de caractères
+ // lors du premier mouvement. Garder le repli pour les anciens mobiles.
+ if(Uint8Array.fromBase64)return Uint8Array.fromBase64(text);
+ const raw=atob(text),bytes=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ return bytes;
+}
 export async function resource(url){
  const id='lh-'+new URL(url,'lh:///').pathname.slice(1);
  const el=document.getElementById(id);
  if(!el)throw Error('Ressource absente du fichier · '+id);
- const compressed=Uint8Array.from(atob(el.textContent),ch=>ch.charCodeAt(0));
+ const compressed=decode(el.textContent);
  // WebKit peut refuser la lecture d’un Blob quand le réseau est coupé.
  const stream=new Response(compressed).body.pipeThrough(new DecompressionStream('gzip'));
  return new Response(stream);

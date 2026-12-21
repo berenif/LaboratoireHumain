@@ -146,7 +146,7 @@ export function events(onSeek,redraw){
 }
 export function analyze(frame,rec,reference,previous,joints,force=false,coordination){
  const now=performance.now();
- if(!$('analysis').getClientRects().length||(!force&&now-lastRefresh<90))return;
+ if($('analysis').hidden||(!force&&now-lastRefresh<90)||!$('analysis').getClientRects().length)return;
  lastRefresh=now;
  showMovement(frame.movement);
  coordination?.(frame.movement);

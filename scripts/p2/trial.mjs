@@ -81,13 +81,23 @@ export function simulateTrial({mj,xml,Controller=Balance,options={},body},settin
     const trace=createHash('sha256'),forces=createHash('sha256');
     const duration=program.cut-settleTicks;
     let effort=0,saturated=0,maxError=0,activeTicks=0,rejected=0;
-    const actions={};
+    const actions={},prior=new Float64Array(6);
+    let maxArmRad=0,maxSlewRadS=0;
     for(let i=0;i<duration+afterTicks;i++){
       const active=i<duration;
       const done=program.prepare(p);
       const error=checkedStep(p,c,q,active?program.force:null,program.body??1,meter);
       maxError=Math.max(maxError,error);
       assert.equal(done,i+1===duration+afterTicks);
+      if(c.correction?.active){
+        assert(active,'Correction après la coupure');
+        c.correction.delta.forEach((value,k)=>{
+          maxArmRad=Math.max(maxArmRad,Math.abs(value));
+          maxSlewRadS=Math.max(maxSlewRadS,hz*Math.abs(value-prior[k]));
+          prior[k]=value;
+        });
+        assert(maxArmRad<=plan.v4.maxRad&&maxSlewRadS<=plan.v4.slewRadS+1e-12);
+      }else prior.fill(0);
       if(active){
         for(let j=15;j<21;j++)effort+=d.ctrl[j]**2;
         if(p.balance?.saturated.length)saturated++;
@@ -109,7 +119,9 @@ export function simulateTrial({mj,xml,Controller=Balance,options={},body},settin
       steps:m.steps,progressM:m.progress,driftM:m.drift,peakMM:m.peak,
       quietS:m.calm,fall:m.fall,other:m.other,unavailable:m.solver.unavailable,
       saturation:saturated/duration,armEffort:effort/duration,
-      activeTicks,rejected,...(makeProgram?{actions,...program.measures}:{}),
+      activeTicks,rejected,maxArmRad,maxSlewRadS,
+      walking:m.walking,postDriftM:m.postDrift,excursionM:m.excursion,lastLiftS:m.lastLift,
+      ...(makeProgram?{actions,...program.measures}:{}),
     };
   }finally{q.delete();c.dispose();p.dispose()}
 }

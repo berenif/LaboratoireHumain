@@ -26,6 +26,7 @@ export class ArmCorrection {
     const {push,reactions,data,model,joints}=p;
     if(!push?.held||push.pad||push.body!==1||p.grab||!ref.walking||ref.gait||p.fallen)
       return this.withdraw('idle');
+    if(!push.force||!ref.posture?.arms||ref.posture.arms.length!==6)return this.withdraw('model');
     const [x,y,z]=push.force,n=Math.hypot(x,y);
     if(!(n>=35-1e-8&&n<=45+1e-8&&z===0))return this.withdraw('force');
     const loads=reactions.normalLoads;
@@ -52,13 +53,15 @@ export class ArmCorrection {
 // Le solveur garde les contraintes de pression, de frottement et de couple.
 // Sur refus, il reconstruit le problème d'origine avant le même mj_step.
 export class CorrectedDrive {
-  constructor(drive,p,policy){
+  constructor(drive,p,policy,options={}){
     this.drive=drive;
     this.p=p;
     this.policy=policy;
+    this.options=options;
   }
   solve(ref){
-    const candidate=this.policy.propose(this.p,ref);
+    const candidate=this.options.adaptiveRecovery===false?
+      this.policy.withdraw('domain'):this.policy.propose(this.p,ref);
     if(candidate){
       if(this.drive.solve(candidate))return true;
       this.policy.withdraw('solver');

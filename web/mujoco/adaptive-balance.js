@@ -11,7 +11,7 @@ export class AdaptiveBalance extends Balance {
     if(options.armGain&&options.adaptiveRecovery!==false){
       this.controllerName='Balance · V4';
       this.correction=new ArmCorrection(options.armGain);
-      this.drive=new CorrectedDrive(this.drive,p,this.correction);
+      this.drive=new CorrectedDrive(this.drive,p,this.correction,options);
     }
     if(options.intent&&options.intent!=='standard'){
       this.controllerName+=' · V5';

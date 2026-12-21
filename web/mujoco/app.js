@@ -6,6 +6,15 @@ import {Recovery} from './recovery.js';
 import {AdaptiveRecovery} from './r28.js';
 import {Decision} from './r29.js';
 import {Balance,adaptiveRecoveryDefault} from './balance.js';
+import {AdaptiveBalance} from './adaptive-balance.js';
+import {approvedArmGain} from './arm-correction.js';
+import {bodyXML,morphology} from './morphology.js';
+import {intentions} from './hand-intent.js';
+import {HandTrial,intentionalSuccess} from './hand-trial.js';
+import {setupAdaptation,experimentLabel} from './adaptation-ui.js';
+import {AdaptationMeter,experimentCSV} from './adaptation-meter.js';
+import {FrameBudget,PerformanceLog} from './mobile-performance.js';
+import {reuseViews,inspectContacts} from './wasm-views.js';
 import {PullDrive} from './pull-gait.js';
 import {BalanceMeter} from './balance-meter.js';
 import {GuidedBalance} from './guided-balance.js';
@@ -34,7 +43,20 @@ let physics,modelXML,recovery,getup,trial,pull,game=null,failed=false,busy=false
 let rec=new Recorder(),previous=null,compare=false,replay=null,playing=false,mode='omni';
 const guidance=$('human-coordination');
 const liveBalance={assets:null,loading:false,error:null,adaptiveRecovery:adaptiveRecoveryDefault,guided:guidance.defaultChecked};
-const balanceController=()=>liveBalance.guided?GuidedBalance:Balance;
+let experiment=null,adaptationMeter=null;
+const balanceController=()=>experiment?AdaptiveBalance:liveBalance.guided?GuidedBalance:Balance;
+function balanceOptions(){
+ if(!experiment)return liveBalance;
+ return {adaptiveRecovery:true,intent:experiment.intent,armGain:experiment.learned?approvedArmGain:0,
+  get assets(){return physics.morphology?null:liveBalance.assets},
+  get loading(){return !physics.morphology&&liveBalance.loading}};
+}
+const constrainedDisplay=matchMedia('(max-width:960px), (pointer:coarse)');
+const budget=new FrameBudget();
+let timing=new PerformanceLog(),benchmark=null,readyMS=null,catchUpTimer,between=null;
+const markBenchmark=issue=>{
+ if(benchmark&&!benchmark.end&&!benchmark.issues.includes(issue))benchmark.issues.push(issue);
+};
 let tape=null,bank=null,bankReady;
 let last=0,acc=0,speed=1,dirty=true,action='push',pendingFrame=false,auditStarted=false,auditContinued=false;
 let perf=null,stats=null,meter=null,source=null,clip=null;
@@ -42,6 +64,8 @@ let drive=new PadDrive(),recording=null;
 let movement=null,movementSource=null,motionReference=null,movementAdaptive=false;
 function movementReport(detail){
  const report={...movement.snapshot(detail),adaptiveRecovery:movementAdaptive};
+ if(experiment)report.experiment={...experiment,model:morphology(experiment.body),...adaptationMeter?.snapshot(),
+  armGain:recovery.correction?.gain??0,hand:rec.walk instanceof HandTrial?handReport(meter.snapshot()):null};
  if(physics.terrain){
   const {id,value,surface}=physics.terrain;
   report.terrain={id,value,surface};
@@ -53,8 +77,18 @@ const invalidate=()=>{dirty=true};
 const layers=setup(invalidate);
 const shown=()=>replay===null?rec.frames.at(-1):rec.at(replay);
 const allowed=()=>physics&&!trial&&!rec.walk&&!pull&&!drive.active&&!physics.push&&!physics.grab&&!getup&&!failed&&!busy&&replay===null&&!finished;
+function handReport(m){
+ const {intent,measures,body,newtons,interrupted=false}=rec.walk;
+ return {intent,...measures,body,newtons,interrupted,
+  passed:m.complete&&!interrupted?intentionalSuccess(intent,{...m,...measures}):null};
+}
 function take(){
  const m=meter?.snapshot();
+ if(m&&experiment)m.experiment={...experiment,...adaptationMeter.snapshot()};
+ if(m&&rec.walk instanceof HandTrial){
+  m.hand=handReport(m);
+  if(m.hand.intent!=='follow')m.walk=m.walking=null;
+ }
  if(m?.release!=null&&rec.walk?.id)m.trialId=rec.walk.id;
  if(m?.assist!=null&&drive.source)m.intent=drive.target.slice(0,2);
  // Conserver le dernier bilan sans prolonger les courbes après les quatre
@@ -63,6 +97,13 @@ function take(){
   m.leftSlip=m.rightSlip=m.feet[7].copX=m.feet[10].copX=null;
  }
  const frame=rec.capture(physics,getup?(getup.continuation?'SLOW':'GetUp'):mode,recovery,getup,m);
+ if(experiment){
+  frame.morphology=physics.morphology;
+  const action=recovery.intent?.action,correcting=!!recovery.correction?.active;
+  frame.adaptation={...experiment,action,correcting};
+  if(action)frame.decision=intentions[action];
+  if(correcting)frame.decision='V4 · '+frame.phase;
+ }
  if(movement)frame.movement=movementReport(false);
  if(m?.complete&&rec.walk?.gesture)rec.walk.finish(recording,m,frame.movement);
 }
@@ -90,7 +131,9 @@ const pointer=attachPointer(canvas,stage,{
 });
 
 function resetStats(){
+ clearTimeout(catchUpTimer);
  stats={frames:0,wall:0,steps:0,cost:0,sim:0};last=performance.now();acc=0;
+ if(!between)timing.resume(last);
 }
 function sampleStats(wall,ms,n,t){
  const s=stats;
@@ -101,6 +144,8 @@ function sampleStats(wall,ms,n,t){
  }
 }
 function stop(){
+ clearTimeout(catchUpTimer);
+ if(!paused)markBenchmark('pause');
  pauseAtRest=null;
  pad.cancel();releasePush();
  if(game&&!game.done)game.assisted=true;
@@ -138,7 +183,7 @@ async function prepareGetUp(){
 function setMode(reset=false,yaw=0){
  drive=new PadDrive();
  recording=null;
- meter=source=null;
+ meter=source=adaptationMeter=null;
  movement=movementSource=null;
  recovery?.dispose();recovery=null;mode=$('mode').value;
  const Controller=mode==='omni'?balanceController():mode==='r30'?AdaptedStep:mode.startsWith('r29')?Decision:mode==='r28'?AdaptiveRecovery:mode==='recovery'?Recovery:null;
@@ -147,21 +192,30 @@ function setMode(reset=false,yaw=0){
   physics.reset();
   if(yaw)orientStart(physics,yaw);
  }
- if(Controller)recovery=new Controller(physics,mode==='omni'?liveBalance:{action:mode==='r29-step'?'step':'auto'});
- tape=mode==='omni'&&physics.data.time===0?new CommandTape(yaw):null;
- if(physics.data.time===0){rec.title=title();take()}
+ if(Controller)recovery=new Controller(physics,mode==='omni'?balanceOptions():{action:mode==='r29-step'?'step':'auto'});
+ tape=mode==='omni'&&!experiment&&physics.data.time===0?new CommandTape(yaw):null;
+ if(physics.data.time===0){rec.title=experiment?experimentLabel(experiment):title();take()}
  else{rec.title='Commandes multiples';toast('Commande sélectionnée pour la reprise. La pose est conservée.')}
  invalidate();
 }
-function reset(capacity,yaw=0,terrain=physics?.terrain){
+function reset(capacity,yaw=0,terrain=physics?.terrain,nextExperiment=experiment){
  if(!physics||busy)return;
  // Compiler avant de libérer l’ancien monde. Une erreur laisse la prise intacte.
  let next;
- if(terrain!==physics.terrain){
+ const body=nextExperiment?.body??'reference';
+ if((terrain??flat)!==(physics.terrain??flat)||body!==(physics.morphology?.id??'reference')){
   try{
-   next=new Physics(physics.mj,terrainXML(modelXML,terrain));
-   if(terrain.blocks.length||terrain.surface!=='normal')next.terrain=terrain;
-  }catch(error){toast('Terrain indisponible. '+error.message);return}
+   next=reuseViews(new Physics(physics.mj,terrainXML(bodyXML(modelXML,body),terrain??flat)));
+   if(body!=='reference')next.morphology=morphology(body);
+   if(terrain&&(terrain.blocks.length||terrain.surface!=='normal'))next.terrain=terrain;
+  }catch(error){toast('Modèle indisponible. '+error.message);return}
+ }
+ experiment=nextExperiment;
+ timing=new PerformanceLog();benchmark=between=null;
+ guidance.checked=!experiment&&liveBalance.guided;
+ for(const field of switches){
+  field.checked=!!experiment||liveBalance.adaptiveRecovery;
+  field.disabled=!!experiment;
  }
  liveBalance.error=null;
  endGame();
@@ -255,6 +309,7 @@ $('step').onclick=()=>{
 $('step').title='Image suivante · 20 ms en direct, 25 ms pour GetUp (.)';
 $('speed').onchange=e=>{
  speed=+e.target.value;resetStats();
+ if(speed!==1)markBenchmark('speed');
  if(clip)clip.originalSpeed=null;
  if(game&&!game.done&&speed!==1)game.assisted=true;
 };
@@ -348,7 +403,8 @@ function showSchedule(rows){
  }));
 }
 function releaseWalk(){
- if(!rec.walk||replay!==null||!physics.push&&!drive.active)return;
+ if(!rec.walk||replay!==null||!physics.push&&!drive.active&&!physics.grab)return;
+ markBenchmark('release');
  rec.walk.release(physics,drive);
  showSchedule(rec.walk.schedule);
  invalidate();
@@ -359,8 +415,10 @@ function startTrial(settings,gesture,assisted){
  // conserver la fin du film sans limiter la durée de l’effort.
  const seconds=gesture?gesture.ticks/800:settings.seconds;
  const delay=gesture?gesture.startTick/800:2;
- reset(Math.min(3602,Math.ceil((seconds+delay+4)*100)+2),settings?.yaw);
- if(failed)return;
+ if(!reset(Math.min(3602,Math.ceil((seconds+delay+4)*100)+2),settings?.yaw))return;
+ launchTrial(settings,gesture,assisted);
+}
+function launchTrial(settings,gesture,assisted){
  if(gesture){
   recording=new PadGesture(gesture.startTick);
   // Même si le geste finit pendant la première mise en charge, garder
@@ -368,7 +426,7 @@ function startTrial(settings,gesture,assisted){
   rec.gesture={start:null,input:recording};
   rec.walk=new GestureTrial(physics,gesture,assisted);
  }else rec.walk=new WalkTrial(physics,settings);
- rec.title=rec.walk.title;
+ rec.title=rec.walk.title+(experiment?' · '+experimentLabel(experiment):'');
  showSchedule(rec.walk.schedule);
  if(!mobile())tab('setup');
  canvas.focus({preventScroll:true});
@@ -575,7 +633,7 @@ $('push').onclick=()=>{
 };
 
 async function startGetup(continuation){
- if(!physics||failed||busy||replay!==null||trial||rec.walk||pull)return;
+ if(!physics||experiment||failed||busy||replay!==null||trial||rec.walk||pull)return;
  if(continuation?auditContinued||!(checkpoint&&!getup||getup?.done&&!getup.continuation&&getup.summary().observedHold):auditStarted||getup||physics.data.time!==0)return;
  $('library').close();closePanel();stop();pointer.deselect();busy=true;
  recovery?.dispose();recovery=null;refresh();
@@ -600,6 +658,7 @@ async function startGetup(continuation){
   getup?.dispose();getup=cycle;
   rec.title=continuation?'GetUp · Suite SLOW':'GetUp · Départ connu';
   await window.__lhGetupAudit?.({kind:'start',row:cycle.last,summary:cycle.summary(),identities:identity,initialState:cycle.initialState});
+  timing=new PerformanceLog();benchmark=between=null;
   take();busy=false;finished=cycle.done;perf=null;
   if(!finished)run();refresh();
  }catch(e){if(next!==physics)next.dispose();fail(e);refresh()}
@@ -639,16 +698,17 @@ function refresh(){
  $('scene').classList.toggle('pulling',!!(dragging()&&f.measurement?.pull));
  const status=failed?'Arrêt sur erreur':busy?'Chargement…':review?'Relecture':finished?'Essai terminé':paused?'En pause':'En cours';
  put('status',status);
- put('session',getup||trial||rec.walk||finished?rec.title:mode==='omni'?'Équilibre 360°':'Manipulation libre');
- $('challenge').disabled=$('walk').disabled=!physics||busy||!!game;
- $('release-walk').hidden=!rec.walk||review||!physics.push&&!drive.active;
+ put('session',getup||trial||rec.walk||finished||experiment?rec.title:mode==='omni'?'Équilibre 360°':'Manipulation libre');
+ $('adapt').disabled=$('walk').disabled=!physics||busy||!!game;
+ $('challenge').disabled=$('walk').disabled||!!experiment;
+ $('release-walk').hidden=!rec.walk||review||!physics.push&&!drive.active&&!physics.grab;
  const unapplied=!!(finished&&!review&&rec.walk?.gesture&&!meter);
  showResult(f.measurement,clip,replay,unapplied);
  gameUI(game,f,{paused,playing,review});
  const phase=f.fallen&&f.mode!=='omni'?'Chute détectée':f.decision||f.phase;
  const onset=trial?trial.delay/800:0;
  let detail=trial&&f.t<onset?'Traction dans '+dec(onset-f.t,1)+' s':f.t>0||mode==='r28'?phase:'';
- if(rec.walk&&f.t<rec.walk.onset-1e-8)detail='Poussée dans '+dec(rec.walk.onset-f.t,1)+' s';
+ if(rec.walk&&f.t<rec.walk.onset-1e-8)detail=(rec.walk instanceof HandTrial?'Traction':'Poussée')+' dans '+dec(rec.walk.onset-f.t,1)+' s';
  if(unapplied)detail='Geste terminé avant l’appui';
  if(pauseAtRest!==null)detail='Pause dans '+dec(2-f.t,1)+' s';
  if(drive.active&&!physics.push)detail=(drive.turn?'Freinage':'Mise en appui')+' · 0 N';
@@ -670,9 +730,15 @@ function refresh(){
  pause.disabled=failed||busy;
  $('step').disabled=active||busy||failed||(review?replay>=(clip?.end??rec.frames.at(-1).t)-1e-8:finished);
  $('reset').disabled=busy;
- $('terrain').disabled=busy||!!game;
+ $('terrain').disabled=busy||!!game||!!experiment;
  updateTerrain(physics.terrain);
- $('mode').disabled=!allowed();
+ $('mode').disabled=!allowed()||!!experiment;
+ $('adapt').dataset.active=!!experiment;
+ $('leave-adapt').hidden=!experiment;
+ $('leave-adapt').disabled=busy;
+ $('p2-scenario').hidden=!experiment;
+ put('adapt-summary',experiment?experimentLabel(experiment):'Morphologie, intentions et mesure mobile');
+ put('model-mass',dec(physics.model.body_subtreemass[1],3)+' kg');
  const displayed=review&&!getup?f.mode:mode;
  if($('mode').value!==displayed)$('mode').value=displayed;
  $('mode').parentElement.hidden=!!getup;
@@ -682,7 +748,11 @@ function refresh(){
   const n=rec.schedule.findLastIndex(([t])=>t<=f.t+1e-8);
   Array.from($('milestones').children).forEach((el,i)=>el.className=i===n?'active':i<n?'done':'');
  }
- const note=rec.walk?'La poussée cesse au lâcher. Sélectionnez le bilan sur la scène pour revoir le pic de glissement.':displayed==='omni'&&liveBalance.error?'Relevage indisponible. Réinitialisez pour réessayer.':notes[displayed];
+ const note=rec.walk instanceof HandTrial?'La même force est appliquée au centre de la main. Ouvrez le bilan pour vérifier l’intention.':
+  rec.walk?'La poussée cesse au lâcher. Sélectionnez le bilan sur la scène pour revoir le pic de glissement.':
+  experiment?'Balance · V2 sur sol plat, sans guidage CMU.'+(physics.morphology?' GetUp désactivé sur cette morphologie.':'')+
+    (experiment.intent!=='standard'?' Tirez une main pour observer la réponse.':''):
+  displayed==='omni'&&liveBalance.error?'Relevage indisponible. Réinitialisez pour réessayer.':notes[displayed];
  put('mode-note',getup?'GetUp utilise une entrée connue et sa propre commande.':note);
  $('getup-panel').hidden=!getup&&!checkpoint;
  $('getup-result').hidden=!getup;
@@ -700,10 +770,10 @@ function refresh(){
  }
  const start=allowed()&&f.t===0&&paused;
  $('stance').hidden=!start||mode!=='omni';
- for(const id of Object.keys(tests))$(id).disabled=!start;
+ for(const id of Object.keys(tests))$(id).disabled=!start||!!experiment;
  $('scenarios').disabled=!!game;
  $('push').disabled=!allowed();
- $('getup-start').disabled=!start||auditStarted||checkpoint;
+ $('getup-start').disabled=!start||auditStarted||checkpoint||!!experiment;
  $('reset-note').hidden=$('new-run').hidden=start;
  $('new-run').disabled=busy;
  $('options').disabled=!allowed();
@@ -716,8 +786,8 @@ function refresh(){
  assist.disabled=pad.active();
  put('assist-note',assist.checked?'Le disque accompagne la montée en force et les virages. Un geste brusque attend la reprise des appuis.':'Le disque applique immédiatement la force demandée. Un geste brusque peut provoquer une chute.');
  assist.parentElement.title=$('assist-note').textContent;
- adaptive.parentElement.hidden=displayed!=='omni'||review||!!game||!!getup||!!trial;
- adaptive.disabled=busy||failed||!finished&&!allowed();
+ adaptive.parentElement.hidden=displayed!=='omni'||review||!!game||!!getup||!!trial||!!experiment;
+ adaptive.disabled=!!experiment||busy||failed||!finished&&!allowed();
  adaptive.parentElement.title=$('adaptive-note').textContent;
  $('adaptive-note').hidden=adaptive.parentElement.hidden||!adaptive.checked;
  guidance.parentElement.hidden=adaptive.parentElement.hidden;
@@ -728,7 +798,7 @@ function refresh(){
   physics.terrain?'Le terrain conserve sa commande spécifique, sans influence CMU.':
   assistedGuidance?'Le profil guide les marches, les tractions et le disque assisté. Sans aide du disque, le témoin reste actif.':
   'Le profil guide les marches à cap fixe et les tractions. Le disque conserve la commande témoin.');
- $('compare-coordination').disabled=busy||failed||!!getup||!!game||!!trial||!!pull||!!physics.push||!!physics.grab||drive.active;
+ $('compare-coordination').disabled=!!experiment||busy||failed||!!getup||!!game||!!trial||!!pull||!!physics.push||!!physics.grab||drive.active;
  const intent=scheduled?drive.target:gesture&&f.measurement?.start===clip.measurement.start?f.measurement.intent:null;
  pad.display(gesture?f.forceVector:physics.push?.pad?physics.push.force:null,gesture||scheduled?{intent}:null);
  for(const button of all('[data-action]'))button.disabled=!allowed();
@@ -741,7 +811,7 @@ function refresh(){
   put('left-load',load(f.left));put('right-load',load(f.right));put('support',f.support);
   $('balance-bar').parentElement.style.visibility=f.left+f.right>0?'visible':'hidden';
   $('balance-bar').style.width=100*f.left/(f.left+f.right||1)+'%';
- }else put('hint-text',review?'Relecture de la pose initiale':dragging()&&paused?'Cible du ressort · aucune intégration':mode==='omni'?'Tirez une main plus loin pour courir':mobile()?'Démarrez pour poser les pieds':'Glissez un membre ou démarrez pour poser les pieds');
+ }else put('hint-text',review?'Relecture de la pose initiale':dragging()&&paused?'Cible du ressort · aucune intégration':experiment?experimentLabel(experiment):mode==='omni'?'Tirez une main plus loin pour courir':mobile()?'Démarrez pour poser les pieds':'Glissez un membre ou démarrez pour poser les pieds');
  const id=pointer.hover||pointer.selected;
  $('pick-label').hidden=!id;
  if(id)put('pick-label',bodies[id]+(dragging()?' · '+dec(physics.lastForce,1)+' N':''));
@@ -753,13 +823,13 @@ function refresh(){
  timeline(f,rec,rec.walk?rec.walk.end/800:rec.schedule?16:getup?rec.frames[0].t+(getup.continuation?19.25:14.25):0,replay,clip);
  analyze(f,rec,compare?previous:null,previous,physics.joints,dirty||!active,showCoordination);
 }
-function paintFrame(){
+function paintFrame(tier=0){
  const f=shown();if(!f)return;
  const grab=dragging()?{body:physics.grab.body,point:physics.worldPoint(physics.grab.body,physics.grab.local),target:physics.grab.target}:replay!==null||trial||pull?f.grab:null;
  const selected=grab?.body??pointer.selected;
  // Réserver la bande des charges dès le départ, sans recadrer au premier contact.
  const bottomSpace=centeredLoads.matches?(innerWidth<=650?52:64):0;
- stage.render(f,{...layers,hover:pointer.hover,selected:clip?.foot??selected,framing:clip?.framing,bottomSpace});
+ stage.render(f,{...layers,tier,hover:pointer.hover,selected:clip?.foot??selected,framing:clip?.framing,bottomSpace});
  const ref=compare&&replay!==null&&f.t>=previous.frames[0].t&&f.t<=previous.frames.at(-1).t+1e-9?previous.at(f.t):null;
  paintOverlay($('overlay'),stage,f,layers,rec.frames,grab,allowed()&&!layers.raw&&(!f.t||!!pointer.hover),ref);
  refresh();dirty=false;
@@ -772,9 +842,10 @@ function stepBalance(inspect){
  // Inclure l’attente initiale du disque, même avant le premier effort livré.
  const intent=drive.request??physics.grab??physics.push;
  if(intent&&intent!==movementSource){
-  movement=observeTerrain(physics,new GaitObserver(physics,{reference:motionReference,controller:recovery,bank}));
+  movement=observeTerrain(physics,new GaitObserver(physics,{controller:recovery,
+    reference:physics.morphology?null:motionReference,bank:physics.morphology?null:bank}));
   if(fallback)movement.fallback=fallback;
-  movementAdaptive=liveBalance.adaptiveRecovery;
+  movementAdaptive=!!experiment||liveBalance.adaptiveRecovery;
  }
  movementSource=intent;
  const observing=movement&&!movement.complete;
@@ -784,25 +855,90 @@ function stepBalance(inspect){
  const input=drive.source??physics.grab??physics.push;
  if(input&&input!==source){
   meter=observeTerrain(physics,new BalanceMeter(physics,rec.walk?.axis,drive.active?drive.assist:null));
+  if(experiment)adaptationMeter=new AdaptationMeter();
   if(drive.active)rec.gesture={start:meter.start,input:recording};
  }
  source=input;
  const measuring=meter&&!meter.complete;
  if(measuring)meter.before(physics,!!input);
  recovery.step(measuring||observing||inspect?()=>{
-  if(measuring)meter.inspect(physics);
-  if(observing)movement.inspect(physics);
+  inspectContacts(physics,observing&&movement,measuring&&meter);
   if(inspect)rec.inspect(physics);
  }:null);
  if(measuring)meter.after(physics,recovery);
+ if(measuring&&input)adaptationMeter?.observe(physics,recovery);
  if(observing)movement.after(physics,recovery);
+ if(rec.walk instanceof HandTrial)rec.walk.observe(physics);
+}
+
+
+function advanceWorld(start,steps,limited,between=false){
+ const dt=physics.dt;
+ while(acc>=dt-1e-12){
+  if(game)game.prepare(physics);
+  if(trial)driveSpring(trial);
+  if(pull)driveSpring(pull);
+  heldDrag?.step(physics);
+  const final=rec.walk?rec.walk.prepare(physics,drive):trial&&physics.steps-trial.start===(game?game.stop:12800)-1;
+  if(mode==='omni'){
+   const push=drive.step(physics);
+   if(drive.active){
+    recording.sample(drive.target,push?.force??null);
+    physics.push=push;
+   }
+  }
+  // Un écran lent ne doit pas réduire le ralenti d'un contact à quelques
+  // images. Garder un échantillon intermédiaire tous les 16 pas au besoin.
+  const yieldFrame=limited&&budget.lastStep(physics.steps-steps+1,performance.now()-start,between);
+  const extra=!yieldFrame&&mode==='omni'&&(physics.grab||physics.push||meter&&!meter.complete)
+   &&(physics.steps+1)%16===0&&acc>=2*dt-1e-12&&!final;
+  const resting=physics.steps+1===pauseAtRest;
+  const inspect=yieldFrame||acc<2*dt-1e-12||final||extra||resting;
+  if(mode==='omni')stepBalance(inspect);
+  else if(recovery)recovery.step(inspect?()=>rec.inspect(physics):null);
+  else{physics.step();if(inspect)rec.inspect(physics)}
+  if(extra)take();
+  if(game){game.observe(physics);if(game.done)recordResult(game)}
+  acc=Math.max(0,acc-dt);
+  if(resting){pauseAtRest=null;paused=true;acc=0;break}
+  if(final){trial=null;paused=finished=true;acc=0;break}
+  if(yieldFrame)break;
+ }
+ if(!recovery&&physics.steps!==steps)physics.forward();
+ if(physics.steps!==steps)take();
+}
+
+// Un écran lent peut laisser du temps entre deux images. Consommer
+// seulement le retard déjà accumulé, par tranches de 16 pas au plus.
+// La dernière intégration d’un essai reste dans la boucle d’affichage.
+function queueCatchUp(){
+ if(!paused&&!failed&&!busy&&!document.hidden&&mode==='omni'&&!getup&&!game&&!trial&&!pull&&
+    pauseAtRest===null&&acc>=.005&&(!rec.walk||rec.walk.start+rec.walk.end-physics.steps>16))
+  catchUpTimer=setTimeout(catchUp,0);
+}
+function catchUp(){
+ if(paused||failed||busy||document.hidden||getup||game||trial||pull||pauseAtRest!==null)return;
+ // Un lâcher ou une nouvelle prise peut avoir déplacé la borne.
+ if(rec.walk&&rec.walk.start+rec.walk.end-physics.steps<=16)return;
+ const start=performance.now(),steps=physics.steps,before=physics.data.time;
+ try{
+  advanceWorld(start,steps,true,true);
+  between??={ms:0,n:0,elapsed:0};
+  between.ms+=performance.now()-start;
+  between.n+=physics.steps-steps;
+  between.elapsed+=physics.data.time-before;
+  queueCatchUp();
+ }catch(error){fail(error)}
 }
 
 async function tick(now){
+ clearTimeout(catchUpTimer);
  const wall=Math.max(0,(now-last)/1000);last=now;
  try{
   if(!physics||busy||document.hidden)return;
   if(failed){if(dirty){refresh();dirty=false}return}
+  const limited=constrainedDisplay.matches;
+  let sample;
   if(playing){
    const end=clip?.end??rec.frames.at(-1).t;
    replay=Math.min(end,replay+wall*speed);
@@ -817,45 +953,39 @@ async function tick(now){
     // Même cadence de décision à faible FPS. Conserver chaque observation à 40 Hz.
     while(acc>=.025-1e-10&&!getup.done&&(!paused||single)){
      acc=Math.max(0,acc-.025);await advanceGetup();take();
+     if(limited&&performance.now()-start>=19)break;
     }
    }else{
-    if(mode==='omni'&&!liveBalance.assets&&!liveBalance.loading&&!liveBalance.error)prepareGetUp();
-    const dt=physics.dt;
-    while(acc>=dt-1e-12){
-     if(game)game.prepare(physics);
-     if(trial)driveSpring(trial);
-     if(pull)driveSpring(pull);
-     heldDrag?.step(physics);
-     const final=rec.walk?rec.walk.prepare(physics,drive):trial&&physics.steps-trial.start===(game?game.stop:12800)-1;
-     if(mode==='omni'){
-      const push=drive.step(physics);
-      if(drive.active){
-       recording.sample(drive.target,push?.force??null);
-       physics.push=push;
-      }
-     }
-     // Un écran lent ne doit pas réduire le ralenti d'un contact à quelques
-     // images. Garder un échantillon intermédiaire tous les 16 pas au besoin.
-     const extra=mode==='omni'&&(physics.grab||physics.push||meter&&!meter.complete)
-      &&(physics.steps+1)%16===0&&acc>=2*dt-1e-12&&!final;
-     const resting=physics.steps+1===pauseAtRest;
-     const inspect=acc<2*dt-1e-12||final||extra||resting;
-     if(mode==='omni')stepBalance(inspect);
-     else if(recovery)recovery.step(inspect?()=>rec.inspect(physics):null);
-     else{physics.step();if(inspect)rec.inspect(physics)}
-     if(extra)take();
-     if(game){game.observe(physics);if(game.done)recordResult(game)}
-     acc=Math.max(0,acc-dt);
-     if(resting){pauseAtRest=null;paused=true;acc=0;break}
-     if(final){trial=null;paused=finished=true;acc=0;break}
-    }
-    if(!recovery&&physics.steps!==steps)physics.forward();
+    if(mode==='omni'&&!physics.morphology&&!liveBalance.assets&&!liveBalance.loading&&!liveBalance.error)prepareGetUp();
+    advanceWorld(start,steps,limited&&!single);
    }
    if(single)acc=0;
-   if(!getup&&physics.steps!==steps)take();
-   if(!single)sampleStats(wall,performance.now()-start,physics.steps-steps,physics.data.time-before);
-  }else if(!dirty)return;
-  paintFrame();
+   if(!single){
+    const end=performance.now(),n=physics.steps-steps,elapsed=physics.data.time-before;
+    sample={start,end,n,elapsed};
+   }
+  }else if(!dirty&&!between)return;
+  if(between&&!sample){
+   const start=performance.now();
+   sample={start,end:start,n:0,elapsed:0};
+  }
+  const tier=limited&&(!paused||playing)?budget.tier:0;
+  paintFrame(tier);
+  if(sample){
+   const {start,end}=sample,submitted=performance.now(),ms=between?.ms??0;
+   const n=sample.n+(between?.n??0),elapsed=sample.elapsed+(between?.elapsed??0);
+   between=null;
+   sampleStats(wall,end-start+ms,n,elapsed);
+   timing.record(start,end,submitted,n,elapsed,tier,speed,ms);
+   if(limited){
+    budget.sample(wall*1000,submitted-start+ms);
+    if(budget.tier===2)queueCatchUp();
+   }
+   if(benchmark&&!benchmark.end&&finished){
+    benchmark.end=environment();
+    adaptation.show(true);
+   }
+  }
  }catch(e){fail(e);refresh()}
  finally{requestAnimationFrame(tick)}
 }
@@ -922,6 +1052,74 @@ function save(blob,ext){
  link.download='Laboratoire-Humain-'+(replay===null?'direct':'relecture')+'-'+Math.round(shown().t*1000)+'ms.'+ext;
  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
+// Les expériences changent de monde uniquement après compilation du modèle.
+// Les commandes historiques restent disponibles en quittant P2.
+async function applyExperiment(config,hand,walk=false){
+ if(busy||!physics)throw Error('Simulation occupée');
+ stop();
+ if(!modelXML){
+  busy=true;
+  try{await loadModel()}finally{busy=false;invalidate()}
+ }
+ const previousMode=mode;
+ mode='omni';
+ if(!reset(undefined,0,flat,config)){
+  mode=previousMode;
+  throw Error('Impossible de préparer le mannequin.');
+ }
+ if(walk){
+  // Première entrée du plan de comparaison des sept morphologies.
+  launchTrial({degrees:6.3125,newtons:35,seconds:3213/800});
+ }else if(hand){
+  rec.walk=new HandTrial(physics,hand);
+  rec.title=rec.walk.title+' · '+morphology(config.body).label;
+  showSchedule(rec.walk.schedule);
+  run();
+ }
+ refresh();
+}
+$('leave-adapt').onclick=()=>applyExperiment(null).then(closePanel).catch(e=>toast(e.message));
+function environment(){
+ return {renderer:stage.backend,viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio},
+  offline:!navigator.onLine,view:$('view').value,layers:{...layers}};
+}
+window.addEventListener('online',()=>markBenchmark('network'));
+window.addEventListener('offline',()=>markBenchmark('network'));
+window.addEventListener('resize',()=>markBenchmark('resize'));
+function performanceReport(){
+ const current=rec.frames.at(-1),summary=getup?.summary();
+ return {...timing.report(),scenario:rec.title,version:physics.mj.mj_versionString(),
+  browser:navigator.userAgent,language:navigator.language,readyMS,
+  ...(benchmark?.start??environment()),embedded:!!$('lh-vendor/mujoco.wasm'),benchmark,
+  getup:summary?{ticks:getup.ticks,observedHold:summary.observedHold,done:getup.done}:null,
+  controller:getup?'GetUp':recovery?.controllerName??mode,adaptiveRecovery:!!experiment||liveBalance.adaptiveRecovery,
+  experiment,terrain:current.terrain??flat,measurement:current.measurement,complete:finished,
+  interrupted:!!(rec.walk?.interrupted||benchmark?.issues.includes('release')),failed};
+}
+async function startBenchmark(type){
+ const begin=performance.now();
+ try{
+  await applyExperiment(null);
+  speed=1;$('speed').value='1';
+  view('iso');
+  if(type==='walk')launchTrial({degrees:152,newtons:45,seconds:5});
+  else await startGetup(false);
+  if(failed)return;
+  if(paused)throw Error('Essai indisponible sur cette page.');
+  benchmark={type,start:environment(),prepareMS:performance.now()-begin,issues:[]};
+ }catch(error){toast(error.message)}
+}
+const adaptation=setupAdaptation({
+ open(){stop();return experiment},
+ apply:applyExperiment,benchmark:startBenchmark,report:performanceReport,save
+});
+for(const name of ['pointerdown','pointermove','pointerup','pointercancel','keydown']){
+ document.addEventListener(name,e=>{
+  if(paused||failed||busy||replay!==null||!$('scene').contains(e.target)&&
+    !$('perturb').contains(e.target))return;
+  timing.input(e,performance.now(),performance.timeOrigin);
+ },{passive:true,capture:true});
+}
 function exportSummary(){
  if(!physics)return;
  put('extent',rec.title+(physics.terrain?' · '+physics.terrain.label:'')+' · '+rec.frames.length+' images de '+dec(rec.frames[0].t,3)+' à '+dec(rec.frames.at(-1).t,3)+' s.'+(rec.truncated?' Début sorti de la fenêtre.':''));
@@ -950,7 +1148,7 @@ $('remove-motion').onclick=()=>{
  $('remove-motion').hidden=true;
  put('motion-next','Aucune référence sélectionnée.');
 };
-$('csv').onclick=()=>{save(new Blob([rec.csv()],{type:'text/csv;charset=utf-8'}),'csv');$('exports').close()};
+$('csv').onclick=()=>{save(new Blob([experimentCSV(rec)],{type:'text/csv;charset=utf-8'}),'csv');$('exports').close()};
 $('export-gesture').onclick=()=>{
  save(new Blob([rec.gesture.input.serialize()],{type:'application/json'}),'geste.json');
  $('exports').close();
@@ -973,14 +1171,14 @@ setupComparison({
  }
 });
 try{
- physics=await Physics.create();
+ physics=reuseViews(await Physics.create());
  bankReady=humanBank(physics.joints.map(j=>j.name)).then(refs=>{
   bank=refs;
-  if(movement&&!movement.complete)movement.bank=refs;
+  if(movement&&!physics.morphology&&!movement.complete)movement.bank=refs;
   invalidate();
   return refs;
  });
- setMode();resetStats();paintFrame();$('loading').hidden=true;
+ setMode();resetStats();paintFrame();$('loading').hidden=true;readyMS=performance.now();
  walkUI.fromLink(new URLSearchParams(location.hash.slice(1)));
  document.fonts.ready.then(invalidate);
  requestAnimationFrame(tick);
@@ -989,6 +1187,7 @@ window.__lhMujoco={get state(){
  if(!physics||!shown())return null;
  return {...physics.state(),terrain:structuredClone(physics.terrain??flat),paused,failed,camera:stage.camera,geometries:physics.geometries(),getup:getup?.summary()||null,
  controller:getup?'GetUp':mode==='omni'?(recovery?.controllerName??'Balance'):mode,profile:recovery?.profileId??null,
+ adaptation:shown().adaptation??null,body:physics.morphology?.id??'reference',renderTier:stage.tier,
  recovery:recovery?.state??null,perf:perf&&{...perf},renderer:stage.backend,replay:replay!==null,shownTime:shown().t,
  measurement:shown().measurement??null,movement:shown().movement??null,game:game?.snapshot()??null,screen:projected(stage,shown()).map(({body,name,scale,x,y})=>({body,name,scale,x,y}))};
 }};
