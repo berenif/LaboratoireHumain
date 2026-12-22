@@ -55,6 +55,14 @@ test('Contact · contour ouvert, prise immobile et flèche proportionnée à la 
   const edge=contactGeometry({...cue,x:42,y:140},390,844);
   assert(edge.behind);
   assert.equal(edge.angle,load.angle);
+  const diagonal={...cue,x:284,y:86,dx:-32,dy:27,force:13};
+  const normal=contactGeometry(diagonal,568,173);
+  const masked=contactGeometry({...diagonal,finger:{x:252,y:109}},568,173);
+  assert(!normal.behind&&masked.behind);
+  assert.equal(masked.angle,normal.angle);
+  assert.equal(masked.length,normal.length);
+  const center=contactGeometry({...diagonal,finger:{x:284,y:86}},568,173);
+  assert.deepEqual(center,normal);
   const panel={top:190,bottom:225,left:50,right:170};
   const foot={...cue,x:100,y:140,kind:'limb',dx:0,dy:1,reserved:[panel]};
   assert(contactGeometry(foot,390,844).behind);

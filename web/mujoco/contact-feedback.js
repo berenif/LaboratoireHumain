@@ -1,7 +1,7 @@
 // Géométrie en pixels CSS, commune aux deux salles. La longueur représente
 // l'effort mesuré, indépendamment du zoom et de la distance au pointeur.
 const ink='#102e46',light='#fff475';
-export function contactGeometry({kind,radius=0,active,force=0,dx=0,dy=0,vector=true,x,y,face,reserved=[]},
+export function contactGeometry({kind,radius=0,active,force=0,dx=0,dy=0,vector=true,x,y,face,finger,reserved=[]},
   width=Infinity,height=Infinity){
   const round=kind==='ball'||kind==='head';
   const mask=face&&kind!=='head'?face.radius*.82:0;
@@ -14,9 +14,13 @@ export function contactGeometry({kind,radius=0,active,force=0,dx=0,dy=0,vector=t
   // pousse depuis l'autre bord du cercle, dans le même sens physique.
   const angle=Math.atan2(dy,dx);
   const tx=x+(r+length)*Math.cos(angle),ty=y+(r+length)*Math.sin(angle);
-  const behind=length>0&&(tx<8||ty<8||tx>width-8||ty>height-8||
-    !!mask&&Math.hypot(tx-face.x,ty-face.y)<mask+8||
-    reserved.some(b=>tx>b.left-10&&tx<b.right+10&&ty>b.top-10&&ty<b.bottom+10));
+  const blocked=(px,py)=>px<8||py<8||px>width-8||py>height-8||
+    !!mask&&Math.hypot(px-face.x,py-face.y)<mask+8||
+    reserved.some(b=>px>b.left-10&&px<b.right+10&&py>b.top-10&&py<b.bottom+10);
+  // Sur un petit geste, le doigt peut recouvrir exactement la pointe.
+  // Placer alors le trait de l'autre côté si l'espace y est libre.
+  const covered=finger&&Math.hypot(tx-finger.x,ty-finger.y)<26;
+  const behind=length>0&&(blocked(tx,ty)||!!covered&&!blocked(2*x-tx,2*y-ty));
   // Sur une scène basse, dégager le tronc en rejoignant le côté de
   // l'anneau. La direction et la longueur de la charge restent intactes.
   const offset=behind&&height<265&&kind==='head'&&dy<-Math.abs(dx)?

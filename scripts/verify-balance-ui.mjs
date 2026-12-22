@@ -108,6 +108,7 @@ async function checkPull(page,cdp,state,wait){
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:2},{x:x+52,y,id:3}]});
   assert.equal((await handCue(page,false)).feedback,null);
   await touch('touchEnd');
+  assert.equal((await handCue(page,false)).selected,initial.selected,'Le pincement conserve la sélection');
  }else{
   await move(0);
   const hover=await handCue(page,false);

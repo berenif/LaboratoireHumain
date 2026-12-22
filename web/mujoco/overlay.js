@@ -67,7 +67,7 @@ function tag(ctx,p,text,color,head,mark,direction){
  ctx.fillStyle='#fffffff5';ctx.fill();ctx.strokeStyle='#1f34571c';ctx.lineWidth=1;ctx.stroke();
  ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(text,p.x-extra/2,p.y+.5);
  if(extra){
-  // Sur une relecture miniature, reprendre le sens à côté des newtons.
+  // Sur une scène miniature, reprendre le sens à côté des newtons.
   // Le vecteur dans la scène garde sa longueur mesurée.
   ctx.save();
   ctx.translate(p.x+width/2-15,p.y);ctx.rotate(direction);
@@ -107,7 +107,7 @@ function vector(ctx,proj,p,v,k,color,unit,head,mark,name=''){
   if(color===blue&&d<75)mark.boxes.push({left:Math.min(a.x,b.x)-5,right:Math.max(a.x,b.x)+5,
    top:Math.min(a.y,b.y)-5,bottom:Math.max(a.y,b.y)+5});
   const text=(name?name+' · ':'')+n.toFixed(unit==='N'?0:2).replace('.',',')+' '+unit;
-  const tiny=name&&mark.recorded&&d<20&&d>.1*n*a.scale*k;
+  const tiny=name&&d<20&&d>.1*n*a.scale*k;
   const edge=Math.max(37,ctx.measureText(text).width/2+12+(tiny?11:0));
   tag(ctx,{x:Math.min(ctx.canvas.clientWidth-edge,Math.max(edge,b.x)),y:Math.max(18,Math.min(ctx.canvas.clientHeight-18,b.y-19))},text,color,head,mark,tiny?theta:undefined);
  }
@@ -227,10 +227,14 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference,
   const radius=parts.find(g=>g.body===body).radius*a.scale;
   const dx=b.x-a.x,dy=b.y-a.y;
   const vector=Math.hypot(dx,dy)>.1*force*a.scale*forceScale;
-  cue={body,kind,active,armed:!!contact.armed,force,x:a.x,y:a.y,radius,dx,dy,vector};
+  cue={body,kind,active,armed:!!contact.armed,force,x:a.x,y:a.y,radius,dx,dy,vector,finger:contact.finger};
  }
  const mark={face:cue?.active?face:null,recorded:!!drag&&!cue?.active,boxes:[...reserved]};
  if(cue?.active)mark.boxes.push(markBounds({...cue,face,reserved},w,h));
+ if(cue?.finger){
+  const {x,y}=cue.finger;
+  mark.boxes.push({left:x-20,right:x+20,top:y-20,bottom:y+20});
+ }
  if(drag){
   const start=anchor(drag);
   const a=proj(start),b=proj(pose?start.map((x,i)=>x+(drag.target[i]-drag.point[i])):drag.target);

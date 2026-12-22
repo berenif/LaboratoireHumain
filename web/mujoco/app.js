@@ -891,7 +891,7 @@ function paintFrame(tier=0){
  if(grab){
   const {body,local,target}=grab;
   const force=physics.lastForce>0?f.external.find(r=>r.body===body)?.force:null;
-  contact={body,point:physics.worldPoint(body,local),force,active:!paused};
+  contact={body,point:physics.worldPoint(body,local),force,active:!paused,finger:pointer.finger};
   if(paused)spring={...contact,target}; // aperçu de la cible avec Ctrl
  }else if(replay===null&&!paused&&!rec.walk&&physics.push?.held){
   const applied=f.external.find(r=>r.body===physics.push.body);

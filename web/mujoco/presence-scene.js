@@ -327,7 +327,8 @@ export class PresenceScene {
       // deux tenir dans le même anneau. Préciser la paume effectivement prise.
       const precise=kind==='hand'&&radius<10&&this.contacts.some(a=>
         a.kind==='torso'&&Math.hypot(a.x-x,a.y-y)<23+a.radius);
-      drawContact(c,{...this.feedback,face,pointer,precise});
+      const finger=anchor?.touch?anchor.pointer:null;
+      drawContact(c,{...this.feedback,face,pointer,finger,precise});
       return;
     }
     const available=hit=>{

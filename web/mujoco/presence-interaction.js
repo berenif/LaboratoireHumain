@@ -305,7 +305,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
     active={id:e.pointerId,x:e.clientX,y:e.clientY,scale:hit.scale,geom:hit.geom,k:hit.k,
-      pointer:{x:e.clientX,y:e.clientY}};
+      touch:e.pointerType==='touch',pointer:{x:e.clientX,y:e.clientY}};
     world().contact.begin(hit.kind,hit.body,scene);
     shortcut=null;
     paint();

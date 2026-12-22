@@ -33,6 +33,12 @@ export function attachPointer(canvas,stage,hooks){
  function cursor(){
   canvas.style.cursor=active?'grabbing':tool==='pan'?'move':hover?'pointer':'grab';
  }
+ // Le premier doigt indique une cible provisoire. Ne modifier la sélection
+ // et la cible du panneau qu'après un clic ou au début de la traction.
+ function select(){
+  selected=active.body;
+  hooks.select(selected);
+ }
  // Refaire le test après le rendu. Le membre peut avoir quitté un
  // pointeur immobile. Une fois armé, suivre le même point local.
  function hint(){
@@ -71,14 +77,13 @@ export function attachPointer(canvas,stage,hooks){
    const kind=e.button>0||e.shiftKey?'pan':tool;
    const canPick=kind==='pick'&&hooks.allowed();
    const h=canPick&&hit(pos,e.pointerType!=='mouse');
-   if(canPick)selected=h?.body??null;
    if(h){
-    hooks.select(h.body);
     // Un simple clic ou le premier doigt d’un pincement ne crée aucune force.
     const f=hooks.frame(),id=h.body;
     const local=inverseRotate(f.xmat.subarray(id*9,id*9+9),sub(h.point,Array.from(f.xpos.subarray(id*3,id*3+3))));
-    active={kind:'armed',x,y,...h,local,preview:e.ctrlKey,threshold:e.pointerType==='touch'?6:3};
-   }else active={kind:kind==='pan'?'pan':'orbit',x,y};
+    active={kind:'armed',x,y,...h,local,preview:e.ctrlKey,threshold:e.pointerType==='touch'?6:3,
+      touchId:e.pointerType==='touch'?e.pointerId:null};
+   }else active={kind:kind==='pan'?'pan':'orbit',x,y,deselect:canPick};
   }
   cursor();hooks.redraw();
  });
@@ -101,6 +106,7 @@ export function attachPointer(canvas,stage,hooks){
    const [x,y]=pos,dx=x-active.x,dy=y-active.y;
    if(active.kind==='armed'){
     if(Math.hypot(dx,dy)<=active.threshold||!hooks.allowed())return;
+    select();
     active.point=hooks.grab(active.body,active.local);
     active.kind='drag';
    }
@@ -115,6 +121,10 @@ export function attachPointer(canvas,stage,hooks){
  });
  for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{
   if(!pointers.delete(e.pointerId))return;
+  if(event==='pointerup'){
+   if(active?.kind==='armed')select();
+   else if(active?.deselect)selected=null;
+  }
   if(active?.kind==='drag')hooks.release();
   if(pointers.size){const [[x,y]]=pointers.values();active={kind:'orbit',x,y}}
   else active=null;
@@ -125,6 +135,11 @@ export function attachPointer(canvas,stage,hooks){
   e.preventDefault();stage.magnify(Math.exp(-e.deltaY*.0012));hooks.redraw();
  },{passive:false});
  return {clear,hint,get mode(){return tool},tool(value){clear();tool=value;cursor()},deselect(){selected=null;clear()},
+   get finger(){
+    const p=pointers.get(active?.touchId);
+    return p?{x:p[0],y:p[1]}:null;
+   },
    get discover(){return tool==='pick'&&!active&&!selected&&!hover&&hooks.allowed()},
-   get hover(){return hover},get selected(){return selected},get dragging(){return active?.kind==='drag'}};
+   get hover(){return hover},get selected(){return active?.kind==='armed'?active.body:selected},
+   get dragging(){return active?.kind==='drag'}};
 }
