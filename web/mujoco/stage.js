@@ -2,6 +2,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import {mannequin} from './mannequin.js';
 import {humanSkins} from './human.js';
+import {humanMaterial,crownRadius,coatRadius} from './human-material.js';
 import {canvasHuman} from './human-canvas.js';
 import {blockCenter,heightAt} from './terrain.js';
 import {drawTerrain} from './terrain-view.js';
@@ -11,54 +12,6 @@ const V=(...xyz)=>new THREE.Vector3(...xyz);
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 
-// All vertices have at most two influences. Bind space is world space.
-const vertexShader=`
-  #include <skinning_pars_vertex>
-  attribute vec3 tint;
-  attribute float part;
-  uniform float floorZ;
-  uniform float selected;
-  uniform float highlight;
-  varying vec3 n;
-  varying vec3 c;
-  varying vec3 eye;
-  void main(){
-    mat4 skin=skinWeight.x*getBoneMatrix(skinIndex.x)+skinWeight.y*getBoneMatrix(skinIndex.y);
-    vec4 world=skin*vec4(position,1.);
-    world.z=max(world.z,floorZ);
-    vec4 p=modelViewMatrix*world;
-    n=normalMatrix*mat3(skin)*normal;
-    eye=-p.xyz;
-    c=tint;
-    if(part==selected)c=mix(c,vec3(.14,.80,.99),.65);
-    if(part==highlight)c=mix(tint,vec3(1.,.51,.10),.77);
-    gl_Position=projectionMatrix*p;
-  }
-`;
-
-// A broad key, mint bounce and a narrow ink-coloured edge keep the
-// rubbery silhouette legible against the grid at phone size.
-const fragmentShader=`
-  varying vec3 n;
-  varying vec3 c;
-  varying vec3 eye;
-  void main(){
-    vec3 N=normalize(n),V=normalize(eye);
-    vec3 L=normalize(vec3(-.50,.72,.56));
-    float light=dot(N,L);
-    float facing=clamp(dot(N,V),0.,1.);
-    float key=smoothstep(-.46,.92,light);
-    float rim=max(dot(N,vec3(.86,.34,-.37)),0.);
-    float shine=pow(max(0.,dot(N,normalize(V+L))),32.);
-    float value=max(c.r,max(c.g,c.b));
-    vec3 color=c*mix(vec3(.45,.64,.78),vec3(1.09,1.08,1.04),key);
-    color+=value*(vec3(.18,.19,.16)*shine+vec3(.13,.21,.23)*rim*rim);
-    color+=vec3(.00,.065,.09)*max(0.,-N.y)*value;
-    color=mix(color,vec3(.045,.15,.22),.68*(1.-smoothstep(.0,.24,facing)));
-    gl_FragColor=vec4(color,1.);
-  }
-`;
-
 function rig(){
   const target=document.createElement('canvas');
   const gl=target.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'low-power'});
@@ -66,8 +19,7 @@ function rig(){
   const renderer=new THREE.WebGLRenderer({canvas:target,context:gl,alpha:true,antialias:false});
   renderer.setClearColor(0,0);
   const scene=new THREE.Scene();
-  const uniforms={floorZ:{value:0},selected:{value:0},highlight:{value:0}};
-  const human=humanSkins(new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms}));
+  const human=humanSkins(humanMaterial());
   const capsules=new THREE.Group(),light=new THREE.DirectionalLight(0xfffaff,2.2);
   light.position.set(1,-2,3);
   scene.add(human.mesh,capsules,new THREE.HemisphereLight(0xffffff,0xacc6fa,1.8),light);
@@ -110,7 +62,9 @@ function drawRig(rig,stage,frame,{raw,selected,highlight}){
   const {w,h,eye,center,ctx,focal,pose}=stage;
   let minX=w,minY=h,maxX=0,maxY=0;
   for(const g of pose?.geometries??frame.geometries)for(const xyz of [g.a,g.b]){
-    const {x,y,scale}=stage.project(xyz),rad=(g.radius+(g.body===2?.095:.055))*scale*1.14;
+    const radius=g.radius+(g.body===2?.095:.055);
+    const extent=!raw&&frame.morphology?.id==='compact'?coatRadius(g.body,radius):radius;
+    const {x,y,scale}=stage.project(xyz),rad=extent*scale*1.14;
     minX=Math.min(minX,x-rad); minY=Math.min(minY,y-rad);
     maxX=Math.max(maxX,x+rad); maxY=Math.max(maxY,y+rad);
   }
@@ -425,7 +379,7 @@ export class Stage {
     const du=dot(center,this.u),dv=dot(center,this.v),depth=5+dot(center,this.back);
     for(const g of feet?feet.soles:geometries)for(const p of [g.a,g.b]){
       const d=depth-dot(p,this.back);
-      const radius=g.body===2?(compact?.218:.203*(frame.morphology?.spine??1)):g.radius+([13,16].includes(g.body)?.056:0);
+      const radius=g.body===2?(compact?crownRadius:.203*(frame.morphology?.spine??1)):g.radius+([13,16].includes(g.body)?.056:0);
       if(short&&!feet&&[2,7,10].includes(g.body)){
         const margin=Math.min(29,.18*viewHeight);
         focal=Math.min(focal,(viewHeight*.5-margin)*d/Math.abs(dot(p,this.v)-dv));

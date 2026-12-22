@@ -1,13 +1,20 @@
 // The mesh is drawn in millimetres, facing +X with the arms at the sides.
 // These are the bind pivots relative to the chest, in MuJoCo body order.
 import {heightAt} from './terrain.js';
-import {Bone,BufferGeometry,Float32BufferAttribute,Matrix4,Quaternion,Skeleton,
+import {Bone,BufferGeometry,Float32BufferAttribute,Uint8BufferAttribute,Matrix4,Quaternion,Skeleton,
   SkinnedMesh,Uint16BufferAttribute,Vector3} from './vendor/three.module.min.js';
 
 export const armLength=180*Math.sqrt(3);
 export const pivots=[null,[0,0,0],[0,0,190],[-10,0,-260],[-10,0,-425]];
 for(const s of [-1,1])pivots.push([-10,100*s,-465],[-10,90*s,-868],[-10,90*s,-1258]);
 for(const s of [-1,1])for(let i=0;i<3;i++)pivots.push([0,170*s,60-i*armLength]);
+
+// The outer padding and the curled fingertips sit just beyond the
+// measured palm. Reuse this mapping for the secondary pick target.
+export function pawPoint(id,x,y,z){
+  const [,y0,z0]=pivots[id];
+  return [1.45*x+49,y0-Math.sign(y0)*(1.45*y-84),z0+1.39*z];
+}
 
 // Rotate the bind arm onto each diagonal MJCF axis. Local +X is the inside
 // of the elbow. Both halves share the same hinge axis (local Y).
@@ -20,6 +27,8 @@ function inverseBind([x,y,z],id){
   return m.premultiply(new Matrix4().makeBasis(forward,hinge,new Vector3().crossVectors(forward,hinge)));
 }
 const inverse=pivots.map((p,id)=>p&&inverseBind(p,id));
+// Lower the fluffy crown over the shoulders, keeping the head pivot.
+const compactHead=inverseBind([0,0,pivots[2][2]+24],2);
 
 // The middle row at a deep bend must rotate, not collapse onto the hinge.
 // Each auxiliary skin transform bisects the two measured rotations about
@@ -67,15 +76,19 @@ export class Surface {
   weights=[];
   parts=[];
   features=[];
+  finishes=[];
 
-  feature(color,sample){
-    const i=this.vertex(sample({}),color,2);
+  feature(color,sample,finish=2){
+    const i=this.vertex(sample({}),color,2,finish);
     this.features.push([i,sample]);
     return i;
   }
 
-  vertex(p,color,skin){
+  // A single byte distinguishes the original material (0), coat (1),
+  // smooth features (2) and lights (3) without extra draw calls.
+  vertex(p,color,skin,finish=1){
     const i=this.positions.length/3;
+    this.finishes.push(this.compact?finish:0);
     this.positions.push(p[0]/1000,p[1]/1000,p[2]/1000);
     this.tints.push(...color);
     let [a,b,t]=typeof skin==='number'?[skin,skin,0]:skin;
@@ -138,6 +151,7 @@ export class Surface {
       ['part',this.parts,1],['skinWeight',this.weights,4]])
       g.setAttribute(name,new Float32BufferAttribute(list,width));
     g.setAttribute('skinIndex',new Uint16BufferAttribute(this.joints,4));
+    g.setAttribute('finish',new Uint8BufferAttribute(this.finishes,1));
     g.computeVertexNormals();
     expressions.set(g,this.features);
     return g;
@@ -195,17 +209,20 @@ export function humanRig(geometry,material){
     for(let id=1;id<=16;id++){
       const m=matrices[id].copy(pose.matrices[id]);
       const k=id<=4?spine:id===7||id===10?1:id<=10?legs:arms;
-      // Grow the cheeks around the measured head centre, leaving the
-      // bind pivot and the vertical placement of the neck unchanged.
-      if(compact&&id===2)scale.set(1.46*k,1.56*k,1.42*k);
+      const head=compact&&id===2;
+      if(head)scale.set(2.87*k,3.37*k,2.95*k);
       else scale.setScalar(k);
-      m.scale(scale).multiply(inverse[id]);
+      m.scale(scale).multiply(head?compactHead:inverse[id]);
     }
     for(const id of [13,16]){
       fitPalm(matrices[id],id,pose,mesh.geometry,arms);
       // A second pick target covers the curled fingers at high zoom.
       const [x,y,z]=pivots[id];
-      fingers[id]=p.set(x,y-Math.sign(y)*(compact?26:34),z-(compact?57:55)).multiplyScalar(.001).applyMatrix4(matrices[id]).toArray();
+      // Aim at the inside of the curled pad. The hit radius already
+      // includes its outer padding, where a near miss should stay free.
+      if(compact)p.fromArray(pawPoint(id,0,24,-68));
+      else p.set(x,y-Math.sign(y)*34,z-55);
+      fingers[id]=p.multiplyScalar(.001).applyMatrix4(matrices[id]).toArray();
     }
     for(const [i,[a,b]] of bends.entries()){
       const pivot=hinges[i],out=matrices[17+i];

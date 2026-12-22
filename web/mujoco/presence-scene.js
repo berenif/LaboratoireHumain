@@ -1,6 +1,7 @@
 import {Matrix4,Mesh,PerspectiveCamera,Scene,ShaderMaterial,SphereGeometry,Vector3,WebGLRenderer} from './vendor/three.module.min.js';
 import {mannequin} from './mannequin.js';
 import {humanSkins} from './human.js';
+import {humanMaterial,coatRadius} from './human-material.js';
 import {canvasHuman} from './human-canvas.js';
 import {PresenceRoom} from './presence-room.js';
 import {drawContact} from './contact-feedback.js';
@@ -10,44 +11,6 @@ const distance=5,pitch=.165,cp=Math.cos(pitch),sp=Math.sin(pitch);
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 
-const vertexShader=`
-  #include <skinning_pars_vertex>
-  attribute vec3 tint;
-  varying vec3 base, surface, eye;
-  varying float height;
-  void main(){
-    mat4 skin=skinWeight.x*getBoneMatrix(skinIndex.x)+skinWeight.y*getBoneMatrix(skinIndex.y);
-    vec4 world=skin*vec4(position,1.);
-    height=world.z=max(world.z,0.);
-    vec4 view=modelViewMatrix*world;
-    eye=-view.xyz;
-    surface=normalMatrix*mat3(skin)*normal;
-    base=tint;
-    gl_Position=projectionMatrix*view;
-  }
-`;
-
-// Un grand reflet doux du jour, une lisière satinée, un peu de lumière
-// chaude renvoyée par le sol. La palette du maillage est déjà en sRGB.
-const fragmentShader=`
-  varying vec3 base, surface, eye;
-  varying float height;
-  void main(){
-    vec3 n=normalize(surface), v=normalize(eye);
-    vec3 light=normalize(vec3(-.84,.77,.44));
-    float key=smoothstep(-.48,1.,dot(n,light));
-    float gloss=pow(max(0.,dot(n,normalize(light+v))),16.);
-    float edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
-    float fill=max(0.,dot(n,vec3(.79,.28,-.48)));
-    float value=max(base.r,max(base.g,base.b));
-    vec3 color=base*mix(vec3(.48,.54,.67),vec3(1.15,1.14,1.07),key);
-    color+=value*(vec3(.20,.19,.175)*gloss+vec3(.115,.085,.056)*max(0.,-n.y));
-    color+=value*(vec3(.20,.24,.29)*fill*fill+vec3(.33,.31,.25)*edge*(.29+key));
-    color*=mix(.48,1.,smoothstep(-.012,.05,height));
-    gl_FragColor=vec4(color,1.);
-  }
-`;
-
 function renderer(){
   const target=document.createElement('canvas');
   const gl=target.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
@@ -55,7 +18,7 @@ function renderer(){
   const webgl=new WebGLRenderer({canvas:target,context:gl,alpha:true,antialias:true});
   const scene=new Scene(),camera=new PerspectiveCamera(24,1,.05,30);
   camera.up.set(0,0,1);
-  const human=humanSkins(new ShaderMaterial({vertexShader,fragmentShader}));
+  const human=humanSkins(humanMaterial());
   const ball=new Mesh(new SphereGeometry(1,48,32),new ShaderMaterial({
     vertexShader:`
       varying vec3 surface, local;
@@ -246,15 +209,16 @@ export class PresenceScene {
     // Sur les écrans étroits, le bord intérieur de Souvenirs ou
     // d’Atelier peut passer devant une antenne. Réserver la place des
     // boutons dès le cadrage initial, sans suivre chaque hochement.
-    const span=Math.min((h-top-bottom)/1.84,w/1.22);
-    const crown=(h+top-bottom)/2-.94*span;
+    const available=()=>Math.min((h-top-bottom)/2.26,w/1.22);
+    const span=available();
+    const crown=(h+top-bottom)/2-1.04*span;
     for(const button of this.corners){
-      if(button.right<w/2-.25*span||button.left>w/2+.25*span)continue;
+      if(button.right<w/2-.32*span||button.left>w/2+.32*span)continue;
       if(button.bottom+6>crown)top=Math.max(top,button.bottom+6);
     }
     this.cy=this.restCy=(h+top-bottom)/2;
     this.floorLimit=h-bottom;
-    this.span=Math.min((h-top-bottom)/1.84,w/1.22);
+    this.span=available();
     const wall=Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)));
     // Réserver le sol sous les pieds quand les commandes sont empilées
     // en bas d'un petit écran. La limite reste fixe si le texte change.
@@ -309,7 +273,7 @@ export class PresenceScene {
     const cy=this.cy;
     for(const g of pose.geometries)for(const p of [g.a,g.b]){
       const {x,y,scale}=this.project(p);
-      const r=(g.body===2?.218:g.radius+.058)*scale;
+      const r=coatRadius(g.body,g.radius+.058)*scale;
       left=Math.min(left,x-r);top=Math.min(top,y-r);
       right=Math.max(right,x+r);bottom=Math.max(bottom,y+r);
     }

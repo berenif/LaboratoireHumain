@@ -6,14 +6,15 @@ import {humanSkins} from './human.js';
 export function canvasHuman(){
   const rig=humanSkins();
   let vertices;
-  const p=new Vector3(),n=new Vector3(),v=new Vector3();
+  const p=new Vector3(),n=new Vector3(),v=new Vector3(),view=new Vector3();
   const layer=document.createElement('canvas'),ctx=layer.getContext('2d');
   let pixels,depth;
 
   function project(stage,scale,{selected,highlight}){
-    const {part,position,normal,tint,skinWeight,skinIndex}=rig.mesh.geometry.attributes;
+    const {part,position,normal,tint,skinWeight,skinIndex,finish}=rig.mesh.geometry.attributes;
     if(!vertices||vertices.length<6*position.count)vertices=new Float32Array(6*position.count);
     const bones=rig.mesh.skeleton.bones;
+    view.fromArray(stage.back);
     const light=new Vector3().fromArray(stage.u).multiplyScalar(-.5)
       .addScaledVector(v.fromArray(stage.v),.68).addScaledVector(v.fromArray(stage.back),.54);
     for(let i=0;i<position.count;i++){
@@ -25,12 +26,16 @@ export function canvasHuman(){
       p.z=Math.max(p.z,stage.terrain?.base??0);
       n.fromBufferAttribute(normal,i).transformDirection(a).lerp(v.fromBufferAttribute(normal,i).transformDirection(b),t);
       const {x,y,depth:z}=stage.project(p.toArray());
-      const k=6*i,shade=255*(.56+.58*Math.max(0,.24+.78*n.dot(light)));
+      const k=6*i,material=finish.getX(i);
+      const key=Math.max(0,.24+.78*n.dot(light));
+      const shade=255*(material===3?1:material===2?.82+.2*key:.56+.58*key);
+      // Approximate the soft edge light once per vertex in software.
+      const rim=material===1?52*(1-Math.abs(n.dot(view)))**2:0;
       vertices[k]=x*scale;
       vertices[k+1]=y*scale;
       vertices[k+2]=z;
       const color=id===highlight?[1,.51,.10]:id===selected?[.14,.80,.99]:null;
-      for(let j=0;j<3;j++)vertices[k+3+j]=shade*(color?color[j]:tint.array[3*i+j])+6;
+      for(let j=0;j<3;j++)vertices[k+3+j]=shade*(color?color[j]:tint.array[3*i+j])+6+rim;
     }
   }
 

@@ -59,8 +59,45 @@ test('Compact · une peau par résolution, semelles mesurées et antennes expres
     assert.deepEqual(position.array,neutral);
     rig.update(pose,undefined,simple);
     assert.notEqual(rig.mesh.geometry,geometry);
+    assert(rig.mesh.geometry.attributes.finish.array.every(value=>value===0));
     update({});
     assert.equal(rig.mesh.geometry,geometry);
+  }
+});
+
+test('Compact · le regard, le clignement et le sourire suivent la pose sans déplacer le pelage',()=>{
+  const pose=mannequin(standing()),rig=humanSkins();
+  for(const simple of [true,false]){
+    const show=expression=>rig.update({...pose,expression},compact,simple);
+    show({});
+    const {position,finish,part,tint}=rig.mesh.geometry.attributes;
+    const coat=[],iris=[],tongue=[],freckles=[];
+    for(let i=0;i<position.count;i++){
+      const r=tint.getX(i),g=tint.getY(i),b=tint.getZ(i);
+      if(finish.getX(i)===1)coat.push(i);
+      if(finish.getX(i)===3&&position.getZ(i)<.19)freckles.push(i);
+      if(finish.getX(i)!==2)continue;
+      if(r<.2&&b>.4&&b>g)iris.push(i);
+      if(r>.8&&g<.6&&b<.7)tongue.push(i);
+    }
+    assert(iris.length&&tongue.length&&freckles.length);
+    assert(coat.some(i=>part.getX(i)===4&&tint.getX(i)>.9),'ventre blanc');
+    const original=position.array.slice();
+    const meanY=()=>iris.reduce((sum,i)=>sum+position.getY(i),0)/iris.length;
+    const lowest=()=>Math.min(...tongue.map(i=>position.getZ(i)));
+    show({gaze:-.6});
+    const left=meanY(),rest=lowest();
+    show({gaze:.6,interest:1});
+    assert(meanY()>left+.01);
+    show({open:0,comfort:1});
+    assert(iris.every(i=>position.getY(i)===0),'iris rétractés');
+    assert(lowest()>rest,'sourire au repos');
+    show({joy:1,open:.92});
+    assert(lowest()<rest,'sourire ouvert');
+    for(const i of [...coat,...freckles])for(let j=3*i;j<3*i+3;j++)
+      assert.equal(position.array[j],original[j]);
+    show({});
+    assert.deepEqual(position.array,original);
   }
 });
 
