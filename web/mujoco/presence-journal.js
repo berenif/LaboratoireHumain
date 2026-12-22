@@ -1,4 +1,7 @@
+import {guide} from './presence-guide.js';
+
 const $=id=>document.getElementById(id);
+const coarse=globalThis.matchMedia?.('(pointer: coarse)');
 const hand=body=>body===13?'droite':'gauche';
 const marks={swing:'orbit',return:'sparkles',stroke:'heart',push:'move-right',startle:'zap',
   fall:'move-down',rise:'person-standing',walk:'footprints',palm:'hand',handshake:'handshake',lift:'hand',bend:'move-down'};
@@ -120,6 +123,21 @@ function hint(c){
   const recent=r&&t-r.at<4.2;
   const held=contact.current;
   if(c.p.fallen)return 'Il essaie de se relever.';
+  const game=c.activities.current;
+  if(game){
+    if(c.keyboard||!coarse?.matches)return game.hint;
+    return game.hint.replace(/ \([^)]*\)/g,'').replace(' Maj pour la gauche.','').replace(' Flèches et Entrée au clavier.','');
+  }
+  const pat=c.activities.patReaction;
+  if(pat&&t-pat.at<1.6){
+    if(pat.kind==='playful')return 'Ces petits tapotements l’amusent.';
+    if(pat.kind==='enough')return 'Il en a assez. Laissez-lui un peu de temps.';
+  }
+  if(held?.limb){
+    if(held.raised)return 'Le pied est levé. Lâchez-le pour le voir tenir seul.';
+    if(!held.pull.arm)return 'Il transfère son poids sur l’autre pied.';
+    return held.pull.tension>.52?'Il résiste. Relâchez doucement.':'Il accompagne votre main.';
+  }
   if(held?.kind==='hand'){
     if(held.guided)return 'Relâchez sa main pour vous arrêter.';
     if(!held.moved&&held.replied)return 'Il vous serre la main.';
@@ -171,18 +189,20 @@ function hint(c){
   return suggestion(c);
 }
 
-export function journal(life,{clear,forget}){
-  const dialog=$('notebook');
+export function journal(life,{clear,forget,start,signal}){
+  const dialog=$('notebook'),games=guide({start,signal});
+  let shared;
   let shown,reflectionShown,found,previousEntries,lastHint,lastMood,lastLine,stored;
   let hintSince=0;
   function entriesChanged(){
-    if(shown===life.moments[0]&&reflectionShown===life.thought&&found===life.discovery)return false;
+    if(shown===life.moments[0]&&reflectionShown===life.thought&&found===life.discovery&&shared===life.recent)return false;
+    shared=life.recent;
     shown=life.moments[0];
     reflectionShown=life.thought;
     found=life.discovery;
     // Une sauvegarde de l'humeur dans un autre onglet recrée les objets,
     // mais ne doit ni rallumer le point orange, ni déplacer la lecture.
-    const content=JSON.stringify([life.moments,life.thought,life.discovery]);
+    const content=JSON.stringify([life.moments,life.thought,life.discovery,life.routines,life.achievements,life.recent]);
     if(previousEntries===content)return false;
     previousEntries=content;
     return true;
@@ -206,8 +226,9 @@ export function journal(life,{clear,forget}){
   };
   function render(){
     feeling();
-    $('empty').hidden=!!life.moments.length||!!life.thought||!!life.discovery;
-    $('forget').disabled=!$('empty').hidden&&!life.goal;
+    games.memories(life);
+    $('empty').hidden=!!life.moments.length||!!life.thought||!!life.discovery||!!$('shared').childElementCount;
+    $('forget').disabled=!$('empty').hidden&&!life.goal&&!life.proposals.length&&!Object.keys(life.familiarity).length;
     if($('forget').disabled)confirm(false);
     const entries=[...life.moments];
     if(life.thought)entries.push(life.thought);
@@ -232,10 +253,12 @@ export function journal(life,{clear,forget}){
     clear();
     confirm(false);
     $('heading').textContent=memories?'Ses souvenirs':'Les gestes';
+    dialog.classList.toggle('guide-open',!memories);
     $('gestures').hidden=memories;
     $('memories').hidden=!memories;
     if(memories)render();
     if(!dialog.open)dialog.showModal();
+    if(!memories)games.show();
     dialog.scrollTop=0;
     $('close').focus();
   }
@@ -257,12 +280,14 @@ export function journal(life,{clear,forget}){
   };
   return {
     get open(){return dialog.open},
+    get guiding(){return dialog.open&&!$('gestures').hidden},
     update(controller,paused){
       const reading=dialog.open&&!$('memories').hidden;
+      games.update(controller.activities.current,paused);
       if(reading)feeling();
       if(entriesChanged()){
         if(reading)render();
-        else $('journal').classList.toggle('new',!!shown||!!reflectionShown||!!found);
+        else $('journal').classList.toggle('new',!!shown||!!reflectionShown||!!found||!!shared.length);
       }
       const recall=$('recall');
       const hide=paused||!controller.canRecall;
@@ -273,7 +298,7 @@ export function journal(life,{clear,forget}){
       if(text!==lastHint||controller.time<hintSince)hintSince=controller.time;
       // Une invitation peut arriver longtemps après la disparition des
       // commandes. Elle reste lisible tant que la main est tendue.
-      const active=controller.contact.current||controller.ball.carriage||
+      const active=controller.activities.current||controller.contact.current||controller.ball.carriage||
         controller.route||controller.pending?.task||controller.wary&&controller.time-controller.lastInput<10||
         !life.lesson&&controller.time<15||
         ['guard','echo','wake','offer','greet','play','doze','ask','stretch'].includes(controller.gesture?.kind);

@@ -123,16 +123,17 @@ export class PresenceAttention {
     this.time=t;
     this.update(frame,controller);
     const f=this.focus,age=t-f.since;
-    const recovering=f.kind==='recover'&&!controller.route;
+    const activity=controller.activities?.occupied?controller.activities.current:null;
+    const recovering=f.kind==='recover'&&!controller.route&&!activity?.navigation;
     let visitor=f.kind==='visitor'||f.subject==='visitor',hand=f.body;
     let {yaw,pitch}=f;
     const action=controller.gesture,contact=controller.contact?.current;
     const busy=recovering||frame.grab||f.kind==='release'||f.kind==='notice';
     // Une intention peut détourner le regard en cours. Les appuis et les
     // mains en train de reprendre l'équilibre gardent la priorité.
-    const inviting=!busy&&['invite','rally','return'].includes(controller.reaction?.kind)&&
+    const inviting=!activity&&!busy&&['invite','rally','return'].includes(controller.reaction?.kind)&&
       t-controller.reaction.at>.58&&t-controller.reaction.at<2.8&&!contact;
-    const ball=!busy&&!inviting&&controller.attending;
+    const ball=!busy&&!inviting&&(activity?!!activity.target?.hand:controller.attending);
     if(inviting){visitor=true;hand=null}
     if(contact?.replied&&!contact.moved&&!recovering){
       visitor=true;
@@ -153,9 +154,28 @@ export class PresenceAttention {
         visitor=true;hand=null;
       }
     }
+    // Au début d'une invitation, désigner la cible du regard puis
+    // chercher les yeux du visiteur. La main reste libre de répondre.
+    let subject;
+    if(activity&&!recovering&&!frame.grab&&!ball){
+      const {target,look,age}=activity;
+      hand=null;
+      visitor=true;
+      if(look&&t<look.until)hand=look.body;
+      else if(activity.navigation)subject=[...activity.navigation.point,0];
+      else if(target?.placing)subject=[...target.cursor,0];
+      else if(activity.state!=='invitation'||age%3.8<1.1){
+        if(target?.body===0)subject=controller.ball.point;
+        else if(target?.body>2&&(activity.stage!=='five'||age<1.2))hand=target.body;
+      }
+      if(subject||hand)visitor=false;
+    }
     if(recovering){
       yaw=clamp(e.yaw-e.glance,-.68,.68);
       pitch=e.pitch;
+    }else if(subject){
+      [yaw,pitch]=direction(frame,subject);
+      pitch=Math.min(.65,pitch);
     }else if(ball){
       visitor=false;hand=null;
       [yaw,pitch]=direction(frame,controller.ball.point);
@@ -210,7 +230,17 @@ export class PresenceAttention {
     // Torsion légère de la paume libre. Pas de geste si la main est
     // tenue, près du sol, ou susceptible de servir de point d'appui.
     let wrist=null;
-    if(hand&&hand===f.body&&idle&&xpos[hand*3+2]>.23){
+    const showing=controller.activities?.lowering??activity?.motion;
+    if(showing?.high&&idle){
+      const body=showing.body;
+      const open=ease((xpos[body*3+2]-1.08)/.31);
+      // Présenter la paume au visiteur même si le dernier échange de
+      // balle a déplacé le point de vue de l'autre côté du mannequin.
+      const [a,b]=controller.memory.frame??[1,0];
+      const x=eye[0]-xpos[3],y=eye[1]-xpos[4];
+      const facing=Math.atan2(a*y-b*x,a*x+b*y);
+      wrist={body,angle:clamp(facing+(body===13?.36:-.36),-1,1)*open,open};
+    }else if((hand===13||hand===16)&&hand===f.body&&idle&&xpos[hand*3+2]>.23){
       const duration=f.until-f.since;
       const amount=f.kind==='wrist'?.17:f.kind==='release'?.43:.22*interest;
       const angle=amount*ease((age-.15)/.48)*ease((duration-age)/.57);
@@ -230,7 +260,11 @@ export class PresenceAttention {
     const easeIn=move('comfort',comfort?1:0,comfort?.11:.56)*safe;
     const heavy=move('tired',c.resting?1:clamp((.36-t.energy)*1.5,0,.49),.43)*safe;
     const alarm=move('alarm',alert?1:Math.max(t.alarm,.56-t.trust),.075);
-    const joy=move('joy',clamp(1.7*(t.joy-.36)+.74*easeIn-.95*alarm+(handshake?.64:0),-1,1),.2);
+    const pat=c.activities?.patReaction;
+    const playful=pat?.kind==='playful'&&this.time-pat.at<.85;
+    const shared=changed&&c.reaction.kind==='success';
+    const joy=move('joy',clamp(1.7*(t.joy-.36)+.74*easeIn-.95*alarm+
+      (handshake||shared||playful?.64:0),-1,1),.2);
     e.joy=joy;
     e.tired=heavy;
     e.alarm=alarm;
@@ -239,6 +273,7 @@ export class PresenceAttention {
     e.worry=clamp(e.worry+.75*alarm-.41*Math.max(0,joy),0,1);
     e.open*=clamp(1-.96*easeIn-.93*heavy+.2*alarm-.15*Math.max(0,joy),.025,1.14);
     if(idle){
+      if(playful)e.nod+=.095*Math.sin((this.time-pat.at)*15)*ease((pat.at+.85-this.time)/.52);
       e.tilt+=.115*easeIn-.08*heavy;
       e.nod+=-.15*easeIn+.21*heavy+.085*alarm;
       e.chest*=1+.5*alarm-.36*heavy;

@@ -23,12 +23,30 @@ let scene,physics,balance,attention,interaction,samples,frame,preparing;
 let paused=false,failed=false,away=false,here=true,acc=0,last,timer,catchUpTimer,navigating=false;
 const book=journal(life,{
   clear:()=>interaction?.clear(),
+  start(id,routine){
+    if(!balance||failed||away)return;
+    if(paused)pause.click();
+    interaction.clear();
+    balance.activities.start(id,routine);
+    wake();
+    canvas.focus({preventScroll:true});
+    sample();
+  },
+  signal,
   forget:()=>{
     const ok=life.forget();
     if(balance)resetWorld();
     return ok;
   }
 });
+
+function signal(action){
+  if(!balance||failed||away||paused&&action!=='quit')return;
+  balance.activities.signal(action);
+  if(action==='quit'||action==='stop')interaction.clear();
+  canvas.focus({preventScroll:true});
+  sample();
+}
 
 function icon(button,name,label){
   button.querySelector('use').setAttribute('href','icons.svg#'+name);
@@ -94,8 +112,13 @@ function sample(){
   const playing=!carriage&&(target?!!balance.contact.current?.moved:
     balance.gesture?.kind==='play'||balance.pending?.kind==='play'||
     balance.ball.speed>.16&&physics.data.time-balance.ball.lastHit<3);
-  const eye=scene.track(source,balance.memory.frame,!!carriage||!!balance.route,playing,!!target);
+  const activity=balance.activities.current?.observe()??null;
+  const game=balance.activities.occupied&&!!activity?.target?.hand;
+  const eye=scene.track(source,balance.memory.frame,!!carriage||!!balance.route,game||playing,!!target,balance.activities.hand,game);
   frame=attention.sample(source,balance,eye);
+  frame.activity=activity;
+  frame.bracing=!activity&&['push','startle'].includes(balance.reaction?.kind)&&
+    source.t-balance.reaction.at<1.6;
   frame.ball={point:[...point],target:target&&[...target],anchor:[...anchor],radius,length,reeling:!!carriage};
   if((life.changed||life.now()-life.saved>=10000)&&save()==='erased'){
     resetWorld();
@@ -184,7 +207,11 @@ $('recall').onclick=()=>{
 };
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||book.open)return;
-  if(e.key==='Escape')interaction?.clear();
+  if(e.key==='Escape'){
+    if(interaction?.active)interaction.clear();
+    else if(balance?.activities.current)signal('quit');
+    return;
+  }
   // Après un clic sur Replacer ou Souvenirs, Espace doit encore suspendre
   // la scène. Avec Tab il active le bouton qui porte le focus visible.
   if(e.code==='Space'&&(!navigating||!(e.target instanceof HTMLButtonElement))){
@@ -212,6 +239,7 @@ async function resume(){
   if(life.sync()==='erased')resetWorld();
   const arrival=life.resume(paused);
   if(arrival.seconds>=30){
+    balance.activities.clear();
     try{
       // Même amortissement au retour d'un autre onglet ou de l'atelier
       // qu'après une fermeture. Le corps conserve tous ses appuis.
@@ -268,7 +296,7 @@ function advance(start,between=false){
   if(acc>=.005)catchUpTimer=setTimeout(catchUp,0);
 }
 function catchUp(){
-  if(preparing||away||document.hidden||paused||failed)return;
+  if(preparing||away||document.hidden||paused||failed||book.guiding)return;
   try{
     advance(performance.now(),true);
     // Une pression peut finir entre deux rendus, même doigt immobile.
@@ -280,6 +308,9 @@ function tick(now,between=false){
   if(!between)requestAnimationFrame(tick);
   clearTimeout(catchUpTimer);
   if(preparing||away||document.hidden||paused||failed||now<=last)return;
+  // Le temps de consulter la démonstration n'entame pas le délai
+  // pour répondre. Conserver le choix de pause du visiteur.
+  if(book.guiding){last=now;return}
   const wall=now-last;
   last=now;
   acc=Math.min(.1,acc+wall/1000);
@@ -298,10 +329,17 @@ try{
   interaction=presenceInteraction(canvas,scene,{
     enabled:()=>!!frame&&!paused&&!failed&&!away&&!book.open,
     world:()=>balance,
+    signal,
     approach:body=>attention.approach(body,balance),
     flush:()=>tick(performance.now(),true),
     release:body=>attention.release(body)
   });
+  const resizeTray=new ResizeObserver(()=>{
+    if(!frame||failed)return;
+    scene.layout();
+    paint();
+  });
+  resizeTray.observe($('tray'));
   await resetWorld(life.arrival);
   save();
   if(document.hidden||!here)leave();
@@ -318,16 +356,28 @@ try{
 window.__lhPresence={get state(){
   if(!frame||!scene.pose)return null;
   const {t,expression,wrist,grab,com,velocity,left,right,phase}=frame;
+  const activity=balance.activities.current?.observe()??null;
+  const target=activity?.target,g=balance.contact.current;
+  const floor=p=>scene.project([...p,0]);
   return structuredClone({
+    activity,progress:activity?.progress??null,
+    target:target?{...target,screen:target.hoop?scene.hoop:target.cursor?floor(target.cursor):
+      target.point?floor(target.point):undefined,badge:scene.cursor,markersScreen:target.markers?.map(floor)}:null,
+    limbs:scene.limbs,patReaction:balance.activities.patReaction,
     t,paused,failed,steps:physics.steps,dt:physics.dt,phase,com,velocity,left,right,
     fallen:physics.fallen,falls:balance.falls,walked:balance.stepsTaken,action:balance.intent.action,
     grab:physics.grab&&{body:physics.grab.body,pace:physics.grab.pace,point:grab?.point,
       screen:grab&&scene.project(grab.point)},
     force:frame.force,expression,wrist,focus:attention.focus,approach:attention.lastApproach,
+    contactDetail:g?{body:g.body,kind:g.kind,impulse:g.impulse,peak:g.peak,
+      transferred:g.transferred,raised:g.raised,clearance:g.clearance,displacement:g.displacement,
+      braced:g.braced,tension:g.tension,guided:g.guided,lift:g.lift,bent:g.bent}:null,
     gesture:balance.gesture,contact:balance.contact.current?.kind,feedback:scene.feedback,
     reaction:balance.reaction,route:balance.route,
     ball:{...frame.ball,velocity:balance.ball.velocity,screen:scene.ball,hits:balance.ball.hits},
     life:{traits:life.traits,mood:life.mood,moments:life.moments,lesson:life.lesson,repertoire:life.repertoire,
+      routines:life.routines,favorites:life.favorites,familiarity:life.familiarity,recent:life.recent,
+      achievements:life.achievements,proposals:life.proposals,
       visits:life.visits,arrival:life.arrival,thought:life.thought,goal:life.goal,
       discovery:life.discovery,persistent:life.persistent,rally:life.rally},
     torso:scene.project(frame.xpos.subarray(3,6)),

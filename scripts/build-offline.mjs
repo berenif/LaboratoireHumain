@@ -50,7 +50,7 @@ function transform(file,source){
   assert(source.includes(target));
   source=source.replace(target,"new URL('lh:///getup-assets/')");
  }
- if(['inspector.js','presence.js','presence-journal.js'].includes(file)){
+ if(['inspector.js','presence.js','presence-journal.js','presence-guide.js'].includes(file)){
   assert(source.includes('icons.svg#'));
   source=source.replaceAll('icons.svg#','#lh-');
  }

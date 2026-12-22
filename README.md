@@ -41,7 +41,9 @@ Ouvrir [127.0.0.1:5185](http://127.0.0.1:5185/). `npm run dev` construit puis se
 
 Une fois le serveur lancé, [ouvrez Présence](http://127.0.0.1:5185/presence.html). Laissez-lui le temps de vous remarquer. Tirez la balle sur le côté et lâchez-la. Il peut anticiper son passage et la renvoyer. Tirez une main pour marcher ensemble, poussez son torse ou posez votre doigt sur sa tête pour l’apaiser. Dans **Gestes** (G), retrouvez les [commandes et leur effet physique](docs/mujoco/presence.md).
 
-**Souvenirs** (J) raconte vos rencontres. Il retient jusqu’à trois gestes dans ce navigateur. Touchez sa paume pour lui en rappeler un. Laissez-le se débrouiller après une courte marche. Il peut revenir vers la balle et vous la lancer. Au retour, le temps écoulé fait évoluer sa fatigue, ses envies et sa familiarité avec les gestes appris. Il peut reprendre une partie ou essayer votre geste de l’autre main.
+Dans **Gestes**, choisissez parmi **36 activités et cinq défis à deux**. Ouvrez la fiche pour voir le geste, puis choisissez **Commencer**. Essayez **La poignée de main secrète**. Levez sa main droite, tapotez sa paume gauche et attendez qu’il présente sa main droite pour la dernière tape. **Échap** ou la croix de l’activité vous rend la main pour explorer librement.
+
+**Souvenirs** (J) raconte vos rencontres. Il retient dans ce navigateur douze moments, trois gestes et six suites de deux à quatre signes. Vous pouvez lui proposer de revoir, d’inverser ou de finir une suite. Sa confiance, sa fatigue et ses habitudes influencent ses invitations. Il peut aussi revenir vers la balle et vous la lancer de lui-même.
 
 **Espace** suspend ou reprend la scène, **R** le recentre en conservant ses souvenirs et **F** bascule en plein écran. Le lien **Atelier** retrouve votre séance. Les deux pièces partagent le modèle à 800 Hz. Les essais de l’atelier restent indépendants de sa mémoire.
 
@@ -101,7 +103,7 @@ npm run verify:movement
 
 Le contrôle portable construit le paquet et teste le terrain, l’équilibre et les témoins physiques R29/R30. `test:coordination` vérifie ensuite le guidage et le retour au témoin. Avec Chromium installé, `npm run test:coordination-ui` rejoue la [comparaison A/B](docs/reproduction.md#vérifier-la-coordination) et contrôle l’export puis la réimportation. Ces deux vérifications de coordination précèdent la publication sur GitHub Pages.
 
-Avec Chromium installé (`npx playwright install chromium`), `npm run test:presence` vérifie aussi l’apprentissage, la balle, les appuis, les retrouvailles, l’effacement et la navigation. Pour contrôler deux minutes de simulation sans intervention dans le navigateur, lancer `npm run test:presence -- --observe`.
+Avec Chromium installé (`npx playwright install chromium`), `npm run test:presence` vérifie aussi l’apprentissage, la balle, les appuis, les retrouvailles, l’effacement et la navigation. Pour contrôler deux minutes de simulation sans intervention dans le navigateur, lancer `npm run test:presence -- --observe`. Les [36 activités et cinq défis](docs/mujoco/presence.md#essayer-les-36-activités) ont leurs propres vérifications physiques et parcours au clavier, à la souris et au toucher dans `npm run test:presence:activities`. La commande `npm run test:presence:offline` rejoue les parcours sur le fichier autonome.
 
 **[Validation P1](docs/evidence/p1/README.md).** La marche satisfait les huit critères de comparaison aux captures CMU. La course manque encore de sujets comparables. `verify:p1` recalcule ce bilan, les mesures sur relief, les appuis et les reprises après chute. Pour explorer les essais et télécharger les tableaux sans connexion, lancer `npm run reports:p1` puis ouvrir `outputs/p1.html`.
 

@@ -41,10 +41,33 @@ function paceToBall(c){
 // fournit uniquement une allure. Aucune prise ni force dans Physics.
 // En fin de trajet le contrôleur normal freine sur les appuis obtenus.
 export function walkToBall(c){
-  const {p,memory:a,route}=c,{data:d,dt,model,reactions}=p;
+  const {p,route}=c,{data:d}=p;
   if(p.grab||p.push||p.fallen||p.balance?.tilt>.30||d.xpos[5]<1.05||d.time-route.start>13)return false;
   const pace=paceToBall(c);
-  if(!pace)return false;
+  return !!pace&&walk(c,pace);
+}
+
+// Une destination fixe dans la pièce. Ralentir à l'approche en tenant
+// compte de la vitesse réellement acquise. Le freinage et le comptage du
+// dernier pas sont assurés par Balance, comme après un lâcher de main.
+export function walkToPoint(c,route){
+  const {p,memory:a}=c,{data:d}=p;
+  if(route.braking||!a.frame||d.time<.66||p.grab||p.push||p.fallen||a.swing||
+    p.balance?.tilt>.30||d.xpos[5]<1.05)return false;
+  const dx=route.point[0]-d.subtree_com[3],dy=route.point[1]-d.subtree_com[4];
+  const distance=Math.hypot(dx,dy);
+  const approach=(dx*d.subtree_linvel[3]+dy*d.subtree_linvel[4])/Math.max(distance,.01);
+  if(distance<.071+.18*Math.max(0,approach)){
+    route.braking=true;
+    return false;
+  }
+  const along=(dx*a.frame[0]+dy*a.frame[1])/distance;
+  const speed=Math.min(along<.48?.115:.46,Math.max(.09,1.22*(distance-.035)));
+  return walk(c,[dx*speed/distance,dy*speed/distance]);
+}
+
+function walk(c,pace){
+  const {p,memory:a}=c,{data:d,dt,model,reactions}=p;
   const feet={7:origin(p,7),10:origin(p,10)};
   const axis=a.frame,left=[-axis[1],axis[0]];
   const center=vec(d.subtree_com,3),v=vec(d.subtree_linvel,3);

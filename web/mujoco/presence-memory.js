@@ -1,6 +1,7 @@
 // Les souvenirs décrivent des contacts et des gestes mesurés. Ni positions
 // du pointeur, ni identifiant, ni texte libre ne quittent la scène.
 import {readPlace} from './presence-ball.js';
+import {favorites,readExperience,relaxActivities,rememberActivity} from './presence-experience.js';
 
 export const memoryKey='laboratoire-humain/presence-v1';
 const events=['palm','handshake','walk','lift','bend','stroke','push','startle','fall','rise','swing','return'];
@@ -13,7 +14,7 @@ const relax=(x,target,seconds,tau)=>target+(x-target)*Math.exp(-seconds/tau);
 const initial={trust:.46,joy:.38,alarm:0,energy:.86,play:.28,preference:0};
 const between=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
 const bounds=(body,i)=>i===2?[-90,50]:body===13?[-85,60]:[-60,85];
-const limitArm=(body,angles)=>angles.map((x,i)=>{
+export const limitArm=(body,angles)=>angles.map((x,i)=>{
   const [lo,hi]=bounds(body,i);
   return Math.min(hi*Math.PI/180,Math.max(lo*Math.PI/180,x));
 });
@@ -49,9 +50,10 @@ function logMoment(history,event){
 }
 
 function decode(string){
-  if(!string||string.length>8192)return;
+  if(!string||string.length>24576)return;
   try{
-    const {saved,paused,traits,lesson,older=[],moments,visits,thought,goal,discovery,place}=JSON.parse(string);
+    const data=JSON.parse(string);
+    const {saved,paused,traits,lesson,older=[],moments,visits,thought,goal,discovery,place}=data;
     if(!stamp(saved)||typeof paused!=='boolean'||!Number.isSafeInteger(visits)||visits<1)return;
     const values={};
     for(const key of Object.keys(initial)){
@@ -101,7 +103,7 @@ function decode(string){
       if(kind==='play'&&Number.isInteger(discovery.steps)&&between(discovery.steps,1,80))result.steps=discovery.steps;
     }
     return {saved,paused,visits,place:readPlace(place),traits:values,moments:history,goal:plan,discovery:result,
-      thought:reflection,lesson:latest,older:past};
+      thought:reflection,lesson:latest,older:past,experience:readExperience(data,decodeLesson)};
   }catch{return}
 }
 
@@ -135,6 +137,7 @@ export class PresenceMemory {
     this.lesson=this.arrival=this.thought=null;
     this.goal=this.discovery=this.place=null;
     this.older=[];
+    Object.assign(this,readExperience());
     this.visits=1;
     this.moments=[];
     this.changed=false;
@@ -147,6 +150,7 @@ export class PresenceMemory {
     this.traits=data.traits;
     this.lesson=data.lesson;
     this.older=data.older;
+    Object.assign(this,data.experience);
     this.thought=data.thought;
     this.goal=data.goal;
     this.discovery=data.discovery;
@@ -155,6 +159,7 @@ export class PresenceMemory {
     this.visits=data.visits;
     this.saved=data.saved;
   }
+  get favorites(){return favorites(this)}
   get favorite(){
     return this.traits.preference<0?16:13;
   }
@@ -221,6 +226,7 @@ export class PresenceMemory {
     t.play=relax(t.play,initial.play,seconds,12*day);
     t.preference*=Math.exp(-seconds/(30*day));
     t.energy=unit(relax(t.energy,.96,seconds,300)-seconds*effort*.034);
+    relaxActivities(this,seconds);
   }
   resume(paused=false){
     const now=this.now();
@@ -328,7 +334,9 @@ export class PresenceMemory {
     this.erased=false;
     this.apply(event);
   }
-  apply({kind,at,body=0,steps=0,arm,tempo=.76}){
+  apply(event){
+    const {kind,at,body=0,steps=0,arm,tempo=.76}=event;
+    if(kind==='activity'||kind==='proposal')return rememberActivity(this,event);
     const t=this.traits;
     // Une caresse interrompt le mouvement en cours, mais il garde la
     // seconde moitié d'un enchaînement qu'il a effectivement commencé.
@@ -363,7 +371,10 @@ export class PresenceMemory {
       const soft=kind==='stroke',game=kind==='swing'||kind==='return';
       t.alarm*=soft?.28:game?.92:.65;
       t.joy=unit(t.joy+(game?.21:.25)*fresh);
-      t.trust=unit(t.trust+(soft?.105:game?.025:.08)*fresh);
+      // Une vraie caresse ou un salut espacé demandé pour se réconcilier
+      // reste utile même si le carnet fusionne les lignes voisines.
+      const comfort=event.soothing&&t.trust<.4?Math.max(.45,fresh):fresh;
+      t.trust=unit(t.trust+(soft?.105:game?.025:.08)*comfort);
       if(game)t.play=unit(t.play+.18*fresh);
     }
     // Regrouper les contacts rapprochés sans évincer les autres rencontres.
@@ -416,7 +427,9 @@ export class PresenceMemory {
     try{
       if(room&&!change)this.place=readPlace(room);
       const {saved,traits,lesson,older,moments,visits,thought,goal,discovery,place}=this;
-      const raw=JSON.stringify({saved,paused,traits,lesson,older,moments,visits,thought,goal,discovery,place});
+      const {routines,familiarity,recent,proposals,achievements}=this;
+      const raw=JSON.stringify({saved,paused,traits,lesson,older,moments,visits,thought,goal,discovery,place,
+        routines,familiarity,recent,proposals,achievements});
       this.storage().setItem(memoryKey,raw);
       this.raw=raw;
       this.pending=[];

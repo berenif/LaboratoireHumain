@@ -60,6 +60,8 @@
     "test:studio": "npm run build && node --test tests/studio-recorder.test.mjs && node scripts/verify-studio.mjs && node scripts/verify-studio-getup.mjs && node scripts/verify-studio-trials.mjs",
     "test:interaction": "npm run build && node scripts/verify-balance-ui.mjs",
     "test:presence": "npm run build && node --test --experimental-test-isolation=none tests/presence.test.mjs tests/presence-life.test.mjs && node scripts/verify-presence.mjs",
+    "test:presence:activities": "npm run build && node --test --experimental-test-isolation=none tests/presence-activities.test.mjs tests/presence-experience.test.mjs && node scripts/verify-presence-activities.mjs",
+    "test:presence:offline": "npm run build && node scripts/verify-presence-activities.mjs --presence",
     "test:offline": "npm run build && node scripts/verify-offline.mjs",
     "test:game": "npm run build && node --test tests/challenge.test.mjs && node scripts/verify-game.mjs",
     "test:physics": "npm run build && node scripts/check-studio-physics.mjs",

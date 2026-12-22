@@ -1,10 +1,11 @@
 import {PullDrive} from './pull-gait.js';
 import {origin} from './recovery.js';
+import {limbPoint,measureLimb,takeLimb} from './presence-limbs.js';
 
 // Conserver le repère du geste même si la caméra suit ensuite plusieurs
 // mètres de marche. Seule la consigne de déplacement est bornée. PullDrive
 // transporte le ressort et AdaptiveBalance choisit la réponse à chaque pas.
-export function pullHand(p,body,right){
+export function pullHand(p,body,right,destination){
   const point=origin(p,body);
   p.beginGrab(body,point);
   const drive=new PullDrive(p,point);
@@ -12,6 +13,12 @@ export function pullHand(p,body,right){
   let height=0,lifting=false,lowering=false;
   return {
     move(dx,dz){
+      if(destination){
+        // Une cible dans l'axe du regard peut imposer un glissement
+        // presque vertical à l'écran. Sa longueur règle alors la marche.
+        dx=Math.hypot(dx,dz);
+        dz=0;
+      }
       // 22 cm correspondent à une allure d'environ 0,66 m/s, sans course.
       const vertical=Math.abs(dz)>Math.abs(dx);
       lifting=vertical&&dz>.035;
@@ -25,6 +32,16 @@ export function pullHand(p,body,right){
       drive.point=[point[0]+right[0]*distance,point[1]+right[1]*distance,drive.point[2]];
     },
     step(){
+      if(destination){
+        const com=p.data.subtree_com;
+        const x=destination[0]-com[3],y=destination[1]-com[4];
+        const radius=Math.hypot(x,y);
+        const reach=Math.hypot(drive.point[0]-point[0],drive.point[1]-point[1]);
+        if(reach>=.08){
+          const gain=radius<.135?0:Math.min(reach,.082+radius*.12)/radius;
+          drive.point=[point[0]+x*gain,point[1]+y*gain,drive.point[2]];
+        }
+      }
       // Sur un petit geste, laisser HandIntent lire la direction de la
       // force et allonger le bras. Puis demander la station avant que
       // le recul du ressort puisse guider les pas dans le sens opposé.
@@ -92,7 +109,7 @@ export class PresenceContact {
     if(kind==='ball'){
       if(!ball.target)return null;
       load=ball.userForce;
-    }else if(kind==='hand'){
+    }else if(kind==='hand'||g.limb){
       if(g.pull&&this.p.grab?.body!==body)return null;
       const f=this.p.data.xfrc_applied;
       load=g.pull&&(g.moved||g.dx||g.dz)&&this.p.lastForce?
@@ -100,15 +117,25 @@ export class PresenceContact {
     }
     return {kind,body,load:load??[0,0,0]};
   }
-  begin(kind,body,{u,back}){
-    this.end(true);
+  begin(kind,body,{u,back},fraction=.55){
+    const previous=this.current;
+    // Deux tapes très rapprochées ne se chevauchent pas. Finaliser la
+    // première avec l'impulsion déjà mesurée, même avant les 120 ms.
+    if(previous)this.end(!previous.ended&&!previous.until,true);
     const {p,controller:c}=this;
     this.finishWalk();
-    const start=kind==='ball'?[...c.ball.point]:origin(p,body);
-    this.current={kind,body,u,back,start,begin:p.data.time,steps:c.stepsTaken,height:p.data.subtree_com[5],
+    const start=kind==='ball'?[...c.ball.point]:body>=5?limbPoint(p,body,fraction):origin(p,body);
+    const g=this.current={kind,body,u,back,start,begin:p.data.time,steps:c.stepsTaken,height:p.data.subtree_com[5],
       dx:0,dz:0,impulse:0,peak:0,lift:0,load:{body,force:[0,0,0]}};
-    if(kind==='hand')this.current.initialArm=armAngles(p,body);
-    if(kind==='ball')c.ball.hold();
+    if(kind==='hand'){
+      g.initialArm=armAngles(p,body);
+      g.five=c.activities?.highFive(body);
+    }else if(kind==='ball')c.ball.hold();
+    else if(body>=5){
+      g.other=armAngles(p,body<14?16:13);
+      if(kind!=='shoulder')takeLimb(c,g);
+    }
+    c.activities?.begin(g);
   }
   move(dx,dz){
     const g=this.current;
@@ -120,39 +147,58 @@ export class PresenceContact {
       const gain=Math.min(1,.92/Math.hypot(dx,dz));
       this.controller.ball.target=g.start.map((x,k)=>x+gain*(k===2?dz:g.u[k]*dx));
     }else if(g.kind==='hand'){
-      g.pull??=pullHand(this.p,g.body,g.u);
-      g.pull.move(dx,dz);
+      g.pull??=pullHand(this.p,g.body,g.u,this.controller.activities?.guidance);
+      // Une traction dans le sens opposé au repère n'ordonne pas un
+      // départ automatique. L'effort reprend si la main change de sens.
+      g.away=g.towards&&dx*g.towards[0]+dz*g.towards[1]<-.45*Math.hypot(dx,dz);
+      if(g.away)g.pull.move(0,0);
+      else g.pull.move(dx,dz);
+    }else if(g.limb||g.kind==='shoulder'&&g.moved){
+      if(!g.limb)takeLimb(this.controller,g);
+      g.pull.point=g.start.map((v,k)=>v+(k===2?dz:g.u[k]*dx));
     }
   }
   // Même un tap entre deux images dure plusieurs pas du solveur. Une
   // annulation, en revanche, coupe immédiatement tout effort en attente.
-  end(cancel=false){
+  end(cancel=false,immediate=false){
     const g=this.current;
     if(!g)return;
     const {p,controller:c}=this;
     if(g.pull)p.release();
     else if(g.kind==='ball')c.ball.release();
-    else if(!cancel&&p.data.time-g.begin<.12){
+    else if(!cancel&&!immediate&&p.data.time-g.begin<.12){
       g.ended=true;
       return;
     }
     this.current=null;
     if(cancel||p.fallen)return;
+    g.duration=p.data.time-g.begin;
+    if(g.raised&&g.pull)g.pull.balance=true;
+    // Un événement par contact physique, avant regroupement dans le carnet.
+    c.activities?.contact(g);
     const {body,peak,impulse,arm}=g;
+    if(g.limb||g.kind==='shoulder'){
+      if(peak>45)c.experience('startle');
+      return;
+    }
     if(g.kind==='ball'){
       if(g.travel>.055&&g.excursion>.055){
         c.ball.lastTouch=p.data.time;
         c.experience('swing');
       }
     }else if(g.kind==='hand'){
-      if(g.guided)this.walk={body,start:g.steps,released:p.data.time};
+      // Seuls les pas terminés main dans la main appartiennent à cette
+      // prise. Les pas suivants vers un repère sont autonomes.
+      if(g.guideFrom){
+        if(g.guidedSteps)c.experience('walk',{body,steps:g.guidedSteps});
+      }else if(g.guided)this.walk={body,start:g.steps,released:p.data.time};
       else if(impulse>.04&&g.lift>.075&&arm)c.experience('lift',{body,arm,tempo:g.tempo});
       else if(impulse>.04&&g.bent)c.experience('bend',{body});
-      else if(g.replied)c.experience('handshake',{body});
-      else if(impulse>.04)c.experience(peak>38?'startle':'palm',{body});
+      else if(g.replied)c.experience('handshake',{body,soothing:g.soothing});
+      else if(impulse>.04)c.experience(peak>38?'startle':'palm',{body,soothing:g.soothing});
     }else if(impulse>.04){
-      if(g.kind==='head')c.experience('stroke');
-      else c.experience(peak>56||impulse>6?'startle':'push');
+      if(g.kind==='head')c.experience(g.excess?'startle':'stroke',{soothing:g.soothing});
+      else if(!g.soft)c.experience(peak>56||impulse>6?'startle':'push');
     }
   }
   finishWalk(){
@@ -172,6 +218,7 @@ export class PresenceContact {
     if(g.ended&&age>=.12){this.end();return}
     if(kind==='ball')return;
     if(p.fallen){this.end(true);return}
+    if(g.limb){g.pull.step(p);return}
     if(kind==='hand'){
       if(!g.ended&&!g.pull&&age>=.24)this.move(0,0);
       if(g.pull){g.pull.step();return}
@@ -180,8 +227,9 @@ export class PresenceContact {
     // Ressort tangentiel mesuré par rapport au corps, et pression normale.
     // La main glisse sur le crâne. Sur le torse, elle perd le contact au
     // bout d'une poussée, même si le pointeur reste enfoncé.
-    const head=kind==='head',palm=kind==='hand';
-    if(head&&Math.hypot(dx,dz)>.21||!head&&!palm&&(age>.38||g.impulse>=10)){
+    const head=kind==='head',palm=kind==='hand',shoulder=kind==='shoulder';
+    const soft=g.soft=kind==='torso'&&this.controller.activities?.gentlePressure&&Math.abs(dx)<.185;
+    if(head&&Math.hypot(dx,dz)>.21||!head&&!palm&&(soft?age>1.1:age>.38||g.impulse>=10)){
       this.end();return;
     }
     const pos=p.data.xpos,k=3*g.body;
@@ -189,9 +237,9 @@ export class PresenceContact {
     const rate=(along-(g.previous??along))/p.dt;
     g.previous=along;
     const tangent=palm?0:head?clamp(34*(dx-along)-1.4*rate,2.4):
-      clamp(380*(dx-along)-9*rate,92);
+      soft?clamp(170*(dx-along)-7*rate,16):clamp(380*(dx-along)-9*rate,92);
     const vertical=head?clamp(24*dz,2.4)-3.4:palm?1:clamp(190*dz,25);
-    const normal=head?1.1:palm?2+6*Math.max(0,clamp((.15-age)/.03,1)):17;
+    const normal=head?1.1:shoulder?6:soft?2:palm?2+(g.five?12:6)*Math.max(0,clamp((.15-age)/.03,1)):17;
     const ramp=Math.min(1,(age+p.dt)/.027);
     for(let i=0;i<3;i++)load.force[i]=ramp*(tangent*u[i]-normal*back[i]+(i===2?vertical:0));
     load.remaining=p.dt;
@@ -213,9 +261,14 @@ export class PresenceContact {
       return;
     }
     const f=p.data.xfrc_applied,k=6*g.body;
-    const force=Math.hypot(f[k],f[k+1],f[k+2]);
+    const force=g.pull?p.lastForce:Math.hypot(f[k],f[k+1],f[k+2]);
     g.impulse+=force*p.dt;
     g.peak=Math.max(g.peak,force);
+    if(g.limb){measureLimb(c,g);return}
+    if(g.kind==='torso'){
+      const [x,y]=c.memory.frame??[1,0];
+      g.lateral=(g.lateral??0)+(x*f[k+1]-y*f[k])*p.dt;
+    }
     // Sa paume doit avoir soulevé la nôtre contre la tension du ressort.
     // L'intention seule ne suffit pas pour inscrire une poignée de main.
     if(g.pull&&!g.moved&&g.offered!==undefined&&f[k+2]<-1.6&&
@@ -245,16 +298,32 @@ export function hitTest(scene,x,y,touch){
   const onBall=ball&&Math.hypot(x-ball.x,y-ball.y)<=Math.max(touch?22:12,ball.radius+3);
   if(onBall&&(!hand?.hit||ball.depth<hand.depth))return {...ball,kind:'ball',body:0};
   if(hand?.hit)return {...hand,kind:'hand'};
-  for(const area of scene.contacts){
+  let selected,score=Infinity;
+  for(const area of [...scene.contacts,...(scene.limbs??[])]){
     const dx=area.tip.x-area.x,dy=area.tip.y-area.y;
     const u=((x-area.x)*dx+(y-area.y)*dy)/(dx*dx+dy*dy||1);
     const k=Math.max(0,Math.min(1,u));
-    if(Math.hypot(x-area.x-k*dx,y-area.y-k*dy)<=area.radius+(touch?6:1))return {...area,k};
+    const distance=Math.hypot(x-area.x-k*dx,y-area.y-k*dy);
+    const radius=Math.max(touch?14:7,area.radius+(touch?6:1));
+    const merit=distance/radius+.12*(area.depth-5);
+    if(distance<=radius&&merit<score){
+      selected={...area,k,fraction:area.from==null?undefined:area.from+(area.to-area.from)*k};
+      score=merit;
+    }
   }
-  return hand;
+  if(!selected&&touch&&!scene.activity&&scene.recentHands?.length){
+    for(const entry of scene.recentHands){
+      const recent=nearest(entry.hands,x,y,true);
+      if(!recent?.hit)continue;
+      const now=scene.hands.find(h=>h.body===recent.body);
+      if(now&&Math.hypot(now.x-x,now.y-y)<Math.min(56,.18*now.scale))
+        return {...now,kind:'hand'};
+    }
+  }
+  return selected??hand;
 }
 
-export function presenceInteraction(canvas,scene,{enabled,world,approach,release,flush}){
+export function presenceInteraction(canvas,scene,{enabled,world,approach,release,flush,signal}){
   let near,active,key,shortcut,hover,discoverUntil;
   function paint(){
     // Seules les commandes encore tenues peuvent fermer le contour. Relire
@@ -263,7 +332,9 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     const live=ready&&(active||key||shortcut)&&world().contact.feedback;
     if(discoverUntil===undefined)discoverUntil=matchMedia('(pointer: coarse)').matches?scene.time+1.65:0;
     const hint=ready&&!live&&hover&&hitTest(scene,hover.x,hover.y,false);
-    const cursor=active&&live?'grabbing':hint?.kind?['ball','hand'].includes(hint.kind)?'grab':'pointer':'';
+    const cursor=active&&(live||active.hoop)?'grabbing':hint?.kind?
+      ['head','torso','shoulder'].includes(hint.kind)?'pointer':'grab':
+      ready&&world().activities.current?.target?.placing?'crosshair':'';
     if(canvas.style.cursor!==cursor)canvas.style.cursor=cursor;
     scene.drawFeedback(live,active,hint,ready&&scene.time<discoverUntil);
   }
@@ -289,7 +360,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     const x=e.clientX-rect.left,y=e.clientY-rect.top;
     const hit=hitTest(scene,x,y,e.pointerType!=='mouse');
     hover=e.type==='pointermove'&&!e.buttons&&e.pointerType!=='touch'?{x,y}:null;
-    const hand=hit?.body===13||hit?.body===16?hit.body:null;
+    const hand=nearest(scene.hands,x,y,e.pointerType!=='mouse')?.body;
     if(hand&&near!==hand)approach(hand);
     near=hand;
     return hit;
@@ -300,13 +371,37 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     if(!e.isPrimary||active){clear();return}
     if(key)clear();
     const hit=locate(e);
+    const game=world().activities.current,rect=canvas.getBoundingClientRect();
+    const x=e.clientX-rect.left,y=e.clientY-rect.top;
+    if(game?.target?.placing){
+      const point=scene.floorAt(x,y);
+      if(point){
+        e.preventDefault();
+        game.place(point);
+        return;
+      }
+    }
+    const hoop=scene.hoop;
+    if(game?.target?.movable&&hoop&&hit?.kind!=='ball'&&
+        Math.hypot(x-hoop.x,y-hoop.y)<hoop.radius+12){
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      active={id:e.pointerId,x:e.clientX,y:e.clientY,hoop:game,scale:hoop.scale};
+      return;
+    }
     discoverUntil=!hit?.kind&&e.pointerType==='touch'?scene.time+1.25:0;
     if(!hit?.kind){paint();return}
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
     active={id:e.pointerId,x:e.clientX,y:e.clientY,scale:hit.scale,geom:hit.geom,k:hit.k,
       touch:e.pointerType==='touch',pointer:{x:e.clientX,y:e.clientY}};
-    world().contact.begin(hit.kind,hit.body,scene);
+    world().contact.begin(hit.kind,hit.body,scene,hit.fraction);
+    const hand=world().contact.current;
+    if(hand?.guideFrom){
+      const goal=scene.project([...world().activities.guidance,0]);
+      const distance=Math.hypot(goal.x-x,goal.y-y);
+      if(distance>12)hand.towards=[(goal.x-x)/distance,(y-goal.y)/distance];
+    }
     shortcut=null;
     paint();
   });
@@ -316,6 +411,12 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     if(e.pointerId!==active.id)return;
     if(!(e.buttons&1)){clear();return}
     const dx=e.clientX-active.x,dy=e.clientY-active.y;
+    if(active.hoop){
+      active.hoop.adjust(dx/active.scale,-dy/active.scale);
+      active.x=e.clientX;
+      active.y=e.clientY;
+      return;
+    }
     if(!active.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?5:2))return;
     active.moved=true;
     active.pointer={x:e.clientX,y:e.clientY};
@@ -324,7 +425,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
   for(const event of ['pointerup','pointercancel','lostpointercapture']){
     canvas.addEventListener(event,e=>{
       if(!active||active.id!==e.pointerId)return;
-      if(event==='pointerup'&&active.moved)flush();
+      if(event==='pointerup'&&active.moved&&world().contact.current)flush();
       clear(event!=='pointerup');
     });
   }
@@ -333,29 +434,70 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
   window.addEventListener('blur',()=>clear());
   window.addEventListener('pagehide',()=>clear());
   window.addEventListener('keyup',e=>{
-    if(key&&key===e.key)clear(false);
+    if(key&&key===e.key.toLowerCase()){flush();clear(false)}
     // Les raccourcis ponctuels terminent leur geste à durée fixe, même
     // après le relâchement de la touche. Seul le repère s'arrête ici.
     if(shortcut===e.key.toLowerCase()){shortcut=null;paint()}
   });
   // Les raccourcis empruntent les mêmes ressorts que le toucher.
   function press(e){
-    if(!enabled()||active||key)return;
+    if(!enabled()||active)return;
     const c=world(),to=c.contact;
+    if(key){
+      if(c.activities.current?.id==='freeze'&&e.key==='Enter'){
+        e.preventDefault();
+        signal('stop');
+      }
+      return;
+    }
     // Garder les mêmes côtés après un apprentissage. Sa préférence
     // influence les initiatives, jamais le sens d'un raccourci.
     const side=e.shiftKey?16:13;
     const letter=e.key.toLowerCase();
-    if(['c','p','b','m'].includes(letter)){
+    const game=c.activities.current;
+    const cmd=game?.commands.find(item=>item.key.toLowerCase()===letter);
+    if(cmd&&!(letter==='enter'&&e.target?.closest?.('button,a'))){
+      e.preventDefault();
+      c.keyboard=true;
+      signal(cmd.action);
+      return;
+    }
+    if(e.key.startsWith('Arrow')&&(game?.target?.placing||game?.target?.movable)){
+      const dx=letter==='arrowleft'?-1:letter==='arrowright'?1:0;
+      const dz=letter==='arrowup'?1:letter==='arrowdown'?-1:0;
+      if(game.target.placing){
+        const [u,v]=scene.u;
+        game.moveCursor(.11*(dx*u-dz*v),.11*(dx*v+dz*u));
+      }else game.adjust(dx*.03,dz*.03);
+      e.preventDefault();
+      return;
+    }
+    if(['e','é','a','d','x','l','n','u','q','s','t'].includes(letter)){
+      c.keyboard=true;
+      const left=e.shiftKey,offset=left?3:0;
+      const contacts={
+        e:['shoulder',11,0,0,.14,.10],é:['shoulder',11,0,0,.14,.10],
+        a:['forearm',12,-.06,.105],d:['upper',11,-.10,.08,0,.90],
+        x:['forearm',12,-.216,.025],l:['foot',7,0,.17],n:['shin',6,0,.16],u:['thigh',5,0,.17],
+        q:['torso',1,-.085,0,game?.id==='weight'?.7:.23],
+        s:['torso',1,.085,0,game?.id==='weight'?.7:.23],
+        t:['head',2,0,0,.14]
+      };
+      const [kind,body,x,z,duration,fraction]=contacts[letter];
+      to.begin(kind,body+(body>=5?offset:0),scene,fraction);
+      if(x||z)to.move(left&&body>=5?-x:x,z);
+      if(duration)to.current.until=c.time+duration;
+      else key=letter;
+    }else if(['c','p','b','m'].includes(letter)){
       c.keyboard=true;
       if(letter==='m'){
         to.begin('hand',side,scene);
-        to.current.until=c.time+1.68;
+        to.current.until=c.time+(c.activities.occupied?.14:1.68);
       }else if(letter==='b'){
         if(c.canRecall){c.recall();e.preventDefault();return}
-        if(!scene.ball||c.ball.carriage)return;
-        to.begin('ball',0,scene);
-        to.move(.34,.09);
+        if(!scene.ball||c.ball.carriage||game?.ballHand&&game.stage!=='launch')return;
+        to.begin('ball',0,game?.ballHand?{u:game.launchAxis(),back:scene.back}:scene);
+        to.move(game?.ballHand===16?-.34:.34,.09);
         to.current.until=c.time+.36;
       }else{
         const head=letter==='c';
@@ -367,7 +509,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       c.keyboard=true;
       const direction=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
       const body=direction<0?13:direction>0?16:side;
-      key=e.key;
+      key=letter;
       approach(body);
       to.begin('hand',body,scene);
       to.move(.32*direction,direction?0:e.key==='ArrowUp'?.31:-.16);
@@ -378,5 +520,5 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     paint();
     e.preventDefault();
   }
-  return {clear,press,paint};
+  return {clear,press,paint,get active(){return !!(active||key||world()?.contact.current)}};
 }

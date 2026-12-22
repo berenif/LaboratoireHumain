@@ -1,0 +1,270 @@
+import {catalogue} from './presence-catalog.js';
+import {asSign,ease,mirror,offerArm,side,stable} from './presence-activity.js';
+import {BodyGame} from './presence-body-games.js';
+import {SequenceGame} from './presence-sequences.js';
+import {RouteGame} from './presence-routes.js';
+import {BallGame} from './presence-rally.js';
+import {confidence} from './presence-experience.js';
+
+const releaseTime=.42;
+const strength=(m,t,since)=>(m.peak??ease((t-(m.since??since))/m.rise))*
+  ease(((m.fall??Infinity)+releaseTime-t)/releaseTime);
+
+const quiet=['reconcile','pats','shoulder','greeting','practice','surprise'];
+const energetic=['rally','duel','obstacle','cooperative','oneLeg','path','stopGo','moving','squats'];
+function gameClass(id){
+  const family=catalogue.get(id).family;
+  if(family==='imitation'||['teach','practice','greeting','secret','duel'].includes(id))return SequenceGame;
+  if(family==='travel'||['tiles','obstacle'].includes(id))return RouteGame;
+  if(family==='objects'||id==='cooperative')return BallGame;
+  return BodyGame;
+}
+
+export function propose(life,random,ritual=false){
+  const {traits:t}=life;
+  const pool=life.wary?['reconcile','pats','shoulder']:
+    t.energy<.32?['pats','greeting','double','practice']:
+    ['highFive','double','mirror','leftBall','rhythm','squats','oneLeg','come','pats','greeting','target'];
+  const favorites=life.favorites.filter(id=>!['invite','ritual','surprise','reconcile'].includes(id)&&
+    (!life.wary||quiet.includes(id))&&(t.energy>=.32||!energetic.includes(id)));
+  if(ritual&&favorites.length)return favorites.find(id=>!life.proposals.includes(id))??
+    favorites.find(id=>id!==life.proposals[0])??favorites[0];
+  const choices=[...new Set([...pool,...favorites])].filter(id=>!life.proposals.includes(id));
+  if(!choices.length)return pool.find(id=>id!==life.proposals[0]);
+  const weights=choices.map(id=>{
+    const f=life.familiarity[id];
+    const play=catalogue.get(id).family==='objects'?t.play:0;
+    const favorite=life.recent.filter(item=>item===id).length;
+    return (.4+confidence(life,id)+play+.28*favorite)*(1-.88*(f?.fatigue??0));
+  });
+  let draw=random()*weights.reduce((s,n)=>s+n,0);
+  return choices.find((_,i)=>(draw-=weights[i])<=0)??choices.at(-1);
+}
+
+export class PresenceActivities {
+  current=null;
+  next=26;
+  pats=[];
+  constructor(c){
+    this.c=c;
+    this.reunion=!!c.life.arrival&&c.life.routines.some(r=>r.successes>=2);
+  }
+  get occupied(){return !!this.current&&!this.current.ended}
+  get guidance(){return this.occupied&&this.current.guidance||null}
+  get gentlePressure(){return this.occupied&&['weight','rock'].includes(this.current.id)}
+  get navigation(){return this.occupied&&this.current.navigation||null}
+  get hand(){return this.occupied&&this.current.ballHand||13}
+  highFive(body){
+    const game=this.current;
+    return game?.waitingFive===body&&game.readyFive();
+  }
+  // Une consigne interrompue ne doit pas laisser tomber la main sur
+  // la balle. Repartir de l'amplitude atteinte, même en pleine montée.
+  lowerHand(){
+    const {c,current:g}=this;
+    if(!g?.motion?.high||this.lowering||c.p.fallen||c.p.grab)return;
+    const peak=strength(g.motion,c.time,g.since);
+    if(peak>0)this.lowering={...g.motion,peak,fall:c.time,until:c.time+releaseTime};
+  }
+  clear(){
+    const {c}=this;
+    this.lowerHand();
+    this.reunion=false;
+    this.current=null;
+    this.next=c.time+28;
+    c.lastInput=c.time;
+    c.next=Math.max(c.next,c.time+3);
+  }
+  start(id,routine,automatic=false){
+    if(!catalogue.has(id))return;
+    this.lowerHand();
+    const {c}=this,{life}=c,{traits:t}=life;
+    this.reunion=false;
+    c.contact.end(true);
+    c.contact.finishWalk();
+    c.pending=c.gesture=c.route=c.strike=c.afterReel=null;
+    c.agenda=[];
+    c.ownsRoom=true;
+    c.lastInput=c.time;
+    c.departure=Infinity;
+    if(!automatic)life.goal=null;
+    const origin=id;
+    if(id==='invite'||id==='ritual')id=propose(life,c.random,id==='ritual');
+    const Game=gameClass(id);
+    const game=this.current=new Game(this,id,origin);
+    game.routine=routine;
+    game.automatic=automatic;
+    this.next=c.time+40;
+    if(c.p.fallen)return game.interrupt('Il cherche encore ses appuis.');
+    if(id!==origin){
+      life.remember('proposal',{id});
+      const line=origin==='ritual'&&life.familiarity[id]?.successes?'Il aimerait refaire':'Il propose';
+      game.set('invitation','ask',line+' « '+game.title+' ». On joue ?',automatic?9:24);
+      game.command('accept','Accepter');
+      game.command('other','Autre idée','v');
+      const body=id==='leftBall'?16:life.favorite;
+      game.invited=id;
+      game.motion={body,arm:side(body,offerArm),rise:.74};
+      game.target={body:catalogue.get(id).family==='objects'?0:body};
+      return;
+    }
+    const fatigue=life.familiarity[id]?.fatigue??0;
+    const tired=t.energy<.19&&energetic.includes(id);
+    if(!quiet.includes(id)&&(c.wary||tired||fatigue>.88&&t.energy<.5)){
+      game.set('declined','rest',c.wary?'Il retire ses mains. Une caresse le rassurerait.':
+        tired?'Il a besoin de souffler.':'Il préfère changer de jeu.',16);
+      game.command('quiet',c.wary?'Le rassurer':'Un jeu calme');
+      game.command('retry','Réessayer','v');
+      c.queue(c.wary?'guard':'bow');
+      return;
+    }
+    game.start(routine);
+  }
+  signal(action){
+    const game=this.current;
+    if(!game)return;
+    const {c}=this;
+    if(action==='quit')return this.clear();
+    if(action==='other')return this.start('invite');
+    if(action==='quiet')return this.start(c.wary?'reconcile':'pats');
+    if(action==='again')return this.start(game.origin,game.routine);
+    if(action==='next'&&game.next)return this.start(game.next.id,game.routine);
+    if(action==='retry'){
+      if(c.p.fallen)return;
+      if(game.resume){
+        const resume=game.resume;
+        game.resume=null;
+        c.gesture=c.pending=c.route=c.strike=null;
+        c.agenda=[];
+        return resume();
+      }
+      return this.start(game.id,game.routine);
+    }
+    if(action==='accept'&&game.state==='invitation'){
+      game.invited=null;
+      game.start();
+      return;
+    }
+    if(!game.ended||game.commands.some(command=>command.action===action))game.signal?.(action);
+  }
+  begin(g){
+    this.reunion=false;
+    const game=this.current;
+    if(game?.state==='invitation'){
+      if(g.body===game.target?.body){
+        g.invitation=game;
+        return;
+      }
+      this.clear();
+    }else if(game?.ended)this.clear();
+    if(this.occupied)this.current.begin?.(g);
+  }
+  contact(g){
+    const {c}=this;
+    this.next=c.time+26;
+    if(g.invitation){
+      if(this.current===g.invitation&&(g.impulse>.04||g.kind==='ball'))this.signal('accept');
+      return;
+    }
+    if(g.kind==='head'&&g.impulse>.04){
+      this.pats=g.duration>.34?[]:[...this.pats.filter(t=>c.time-t<3.2),c.time].slice(-6);
+      g.excess=this.pats.length>=5;
+      this.patReaction={kind:g.excess?'enough':this.pats.length>=2?'playful':'soft',at:c.time};
+    }
+    if(this.occupied)return this.current.contact?.(g);
+    // Exploration libre. Ne pas répéter le second contact quand le carnet
+    // rassemble deux tapes sur la même main.
+    if(g.kind==='shoulder'&&g.impulse>.04&&!g.moved){
+      this.start('shoulder');
+      return this.current.contact(g);
+    }
+    const sign=asSign(g);
+    if(sign?.kind==='tap'&&g.duration<.35&&!c.wary){
+      if(this.lastTap&&c.time-this.lastTap.time<1.4){
+        const first=this.lastTap;
+        this.lastTap=null;
+        this.start('double');
+        const game=this.current;
+        if(!game.ended){
+          game.signs=[first.sign,sign];
+          game.times=[first.time,c.time];
+          game.replay();
+        }
+      }else this.lastTap={sign,time:c.time};
+    }else this.lastTap=null;
+  }
+  tick(){
+    const {c,current:game}=this;
+    if(this.lowering&&(c.time>=this.lowering.until||c.p.grab||c.p.fallen))this.lowering=null;
+    if(!game){
+      const greeting=this.reunion&&c.time>1.5&&!c.wary&&c.life.proposals[0]!=='greeting';
+      if(!c.life.erased&&(greeting||c.time>=this.next&&c.time-c.lastInput>22)&&!c.gesture&&!c.pending&&!c.route&&
+        !c.ball.carriage&&!c.contact.walk&&!c.agenda.length&&!Number.isFinite(c.departure)&&(!c.life.goal||c.life.goal.stage===2)&&stable(c)){
+        const {life}=c,{routines,proposals,traits}=life;
+        const familiar=routines.some(r=>r.successes>=2);
+        const ritual=life.favorites.some(id=>life.familiarity[id].successes>=2&&!proposals.includes(id));
+        if(familiar&&!c.wary&&(greeting||!proposals.includes('greeting'))){
+          life.remember('proposal',{id:'greeting'});
+          this.start('greeting',null,true);
+        }else if(!c.wary&&traits.energy>.33&&routines.length&&!proposals.includes('practice')&&
+            (life.familiarity.practice?.fatigue??0)<.58&&c.random()<.46){
+          // Il peut s'exercer en votre présence, sans inscrire de nouveau
+          // contact ni compter cet essai comme un salut fait à deux.
+          life.remember('proposal',{id:'practice'});
+          this.start('practice',null,true);
+        }else this.start(ritual&&c.random()<.38?'ritual':'invite',null,true);
+      }
+      return;
+    }
+    if(c.time>=game.deadline){
+      if(game.ended||game.state==='invitation')return this.clear();
+      return game.timeout();
+    }
+    if(game.state==='retry'&&game.retryAt&&c.time>=game.retryAt&&stable(c)&&!c.wary)
+      return this.signal('retry');
+    if(game.ended||game.state==='invitation')return;
+    if(c.p.fallen||c.p.balance?.tilt>.48){
+      game.interrupt('Il a perdu l’équilibre. Laissez-le reprendre appui.');
+      return;
+    }
+    game.tick();
+  }
+  // Ces références s'ajoutent avant la résolution dynamique. Le contrôle
+  // des pas, la récupération et les gestes tenus restent prioritaires.
+  pose(ref){
+    const game=this.current;
+    if((!this.occupied&&!this.lowering)||ref.gait||ref.walking||ref.free||ref.airborne||!ref.posture||this.c.p.grab)return;
+    const m=this.lowering??game?.motion,pressure=game?.pressure;
+    if(!m&&!pressure)return;
+    const posture={...ref.posture,arms:ref.posture.arms.slice()};
+    const result={...ref,posture};
+    if(pressure){
+      result.target=ref.target.map((x,k)=>x+pressure*ref.left[k]);
+      result.cop=ref.cop.map((x,k)=>x-1.3*pressure*ref.left[k]);
+      posture.roll-=1.4*pressure;
+    }
+    if(m){
+      const k=strength(m,this.c.time,game?.since);
+      const arm=(index,angles)=>angles.forEach((v,i)=>{
+        const j=index+i;
+        posture.arms[j]+=k*(v-posture.arms[j]);
+      });
+      if(m.both){arm(0,m.both);arm(3,mirror(m.both))}
+      if(m.arm)arm(m.body===13?0:3,m.arm);
+      if(m.high){
+        // Amener d'abord la main devant soi pour dégager le pendule.
+        // La correction s'annule à la pose visée comme au repos.
+        const arc=4*k*(1-k);
+        const j=m.body===13?0:3;
+        const sign=j?-1:1;
+        posture.arms[j]-=sign*.19*arc;
+        posture.arms[j+1]+=sign*.36*arc;
+        posture.arms[j+2]+=.37*arc;
+      }
+      posture.lean+=k*(m.lean??0);
+      posture.knee+=k*(m.knee??0);
+      posture.twist+=k*(m.twist??0);
+    }
+    return result;
+  }
+}

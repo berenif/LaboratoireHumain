@@ -5,6 +5,7 @@ import {humanRig} from './human-rig.js';
 import {canvasHuman} from './human-canvas.js';
 import {PresenceRoom} from './presence-room.js';
 import {drawContact} from './contact-feedback.js';
+import {drawBadges,projectLimbs} from './presence-field.js';
 
 const distance=5,pitch=.165,cp=Math.cos(pitch),sp=Math.sin(pitch);
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
@@ -120,12 +121,22 @@ function displayPose(frame){
   const pose=mannequin(frame);
   // Rotation autour de l'axe de l'avant-bras, au centre de la paume.
   // Les matrices de MuJoCo et les coordonnées de prise restent intactes.
-  if(frame.wrist?.angle){
+  if(frame.wrist?.angle||frame.wrist?.open){
     const {body,angle}=frame.wrist;
     const hand=pose.matrices[body],pivot=new Vector3().setFromMatrixPosition(hand);
     const elbow=new Vector3().setFromMatrixPosition(pose.matrices[body-1]);
     const axis=pivot.clone().sub(elbow).normalize();
-    hand.premultiply(new Matrix4().makeRotationAxis(axis,angle)).setPosition(pivot);
+    hand.premultiply(new Matrix4().makeRotationAxis(axis,angle));
+    if(frame.wrist.open){
+      // La main est une sphère de contact. Ouvrir le poignet autour de
+      // ce centre fixe pour présenter les doigts vers le haut.
+      const bend=new Vector3(axis.y,-axis.x,0);
+      if(bend.lengthSq()>1e-6){
+        const tilt=Math.min(.99,Math.acos(clamp(axis.z,-1,1)))*frame.wrist.open;
+        hand.premultiply(new Matrix4().makeRotationAxis(bend.normalize(),tilt));
+      }
+    }
+    hand.setPosition(pivot);
   }
   return pose;
 }
@@ -149,6 +160,7 @@ export class PresenceScene {
     this.reset();
   }
   reset(place){
+    this.recentHands=[];
     this.yaw=(place?.yaw??0)-.52;
     this.follow=place?[...place.feet]:[0,0];
     this.time=0;
@@ -156,8 +168,10 @@ export class PresenceScene {
     this.zoom=1;
     this.playUntil=-Infinity;
     this.playView=0;
+    this.playSide=1;
   }
-  track(frame,axis,returning=false,playing=false,holdingBall=false){
+  track(frame,axis,returning=false,playing=false,holdingBall=false,hand=13,game=false){
+    const sign=hand===13?1:-1;
     const dt=frame.t-this.time;
     this.time=frame.t;
     // Suivre la direction des appuis, sans transmettre les oscillations
@@ -167,7 +181,8 @@ export class PresenceScene {
       const delta=Math.atan2(Math.sin(angle),Math.cos(angle));
       // Pendant le trajet du treuil, retrouver le trois-quarts qui
       // dégage la paume et la balle, même sur un écran très étroit.
-      this.yaw+=(delta-(returning?.52:clamp(delta,-.52,.52)))*-Math.expm1(-dt/(returning?.76:.22));
+      const face=returning||game;
+      this.yaw+=(delta-(face?sign*.52:clamp(delta,-.52,.52)))*-Math.expm1(-dt/(face?.76:.22));
     }
     const a=Math.cos(this.yaw),b=Math.sin(this.yaw);
     this.u=[-b,a,0];
@@ -185,11 +200,16 @@ export class PresenceScene {
     const margin=this.span?clamp((.96-.5*this.w/this.span)/.35,0,1):0;
     // Ne pas faire glisser la balle sous un doigt immobile. Pendant la
     // prise, élargir le cadre uniquement si elle atteint le bord gauche.
-    const keep=holdingBall&&(!playing||this.ball&&this.ball.x>this.ball.radius+16);
+    const keep=holdingBall&&(!playing||this.ball&&
+      (sign===1?this.ball.x:this.w-this.ball.x)>this.ball.radius+16);
     const amount=keep?this.playView:active?margin:0;
     this.playView+=(amount-this.playView)*-Math.expm1(-dt/(active?.155:.41));
     if(Math.abs(this.playView-amount)<.001)this.playView=amount;
-    const offset=-.19*this.playView;
+    // Le changement de côté se fait pendant le voyage du chariot. Après
+    // le dernier renvoi, garder le côté du tir jusqu'au retour du cadre.
+    if(!this.playView)this.playSide=sign;
+    else if(game)this.playSide+=(sign-this.playSide)*-Math.expm1(-dt/.24);
+    const offset=-this.playSide*.19*this.playView;
     this.center=[this.follow[0]+.035*a+offset*this.u[0],this.follow[1]+.035*b+offset*this.u[1],
       .817-.54*Math.max(0,.68-z)];
     this.eye=this.center.map((v,i)=>v+distance*this.back[i]);
@@ -201,22 +221,38 @@ export class PresenceScene {
     const scale=this.focal/Math.max(.05,depth);
     return {x:this.w/2+scale*dot(v,this.u),y:this.cy-scale*dot(v,this.v),depth,scale};
   }
+  floorAt(x,y){
+    // Le + flotte juste au-dessus du disque. Le toucher doit déposer le
+    // repère au centre du disque, même sur une vue très rasante.
+    const cursor=this.activity?.target?.cursor,badge=this.cursor;
+    if(cursor&&badge&&Math.hypot(x-badge.x,y-badge.y)<=17)return cursor.slice();
+    // Rayon de la caméra en perspective, intersection avec z = 0.
+    const ray=this.u.map((u,k)=>u*(x-this.w/2)+this.v[k]*(this.cy-y)-this.back[k]*this.focal);
+    if(ray[2]>=0||y<.56*this.h)return null;
+    return [0,1].map(k=>this.eye[k]-this.eye[2]*ray[k]/ray[2]);
+  }
   layout(){
     const {canvas}=this;
     const w=this.w=canvas.clientWidth,h=this.h=canvas.clientHeight;
     if(!w||!h)return;
+    this.recentHands=[];
     this.dpr=devicePixelRatio;
     const controls=this.controls.getBoundingClientRect();
+    this.corners=['atelier','journal'].map(id=>document.getElementById(id).getBoundingClientRect());
     const style=getComputedStyle(canvas);
     const inset=side=>parseFloat(style.getPropertyValue('--safe-'+side))||0;
     const top=Math.max(h*.035,inset('top')+8);
     // En paysage, la barre d'accueil reste sous les pieds même lorsque
     // les commandes sont décalées sur le côté.
     const bottom=controls.left>w*.64?Math.max(.055*h,inset('bottom')+8):Math.max(h*.1,h-controls.top+6);
-    this.cy=(h+top-bottom)/2;
+    this.cy=this.restCy=(h+top-bottom)/2;
+    this.floorLimit=h-bottom;
     this.span=Math.min((h-top-bottom)/1.84,w/1.22);
     const wall=Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)));
-    this.room.resize(canvas,Math.round(w*wall),Math.round(h*wall));
+    // Réserver le sol sous les pieds quand les commandes sont empilées
+    // en bas d'un petit écran. La limite reste fixe si le texte change.
+    const base=controls.left>w*.64?.605:clamp(1-245/h,.36,.605);
+    this.room.resize(canvas,Math.round(w*wall),Math.round(h*wall),base);
     const layer=this.overlay.canvas;
     layer.width=Math.round(w*wall);
     layer.height=Math.round(h*wall);
@@ -233,16 +269,58 @@ export class PresenceScene {
     }
   }
   fit(frame){
-    const {w,h,cy,pose}=this;
+    const {w,h,pose}=this;
     let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
-    this.focal=distance*this.span*(1-.185*this.playView);
+    const marker=frame.activity?.target;
+    const floor=!!marker?.markers;
+    const hoop=!!marker?.hoop;
+    const narrow=this.span>.56*w;
+    this.focal=distance*this.span*(1-.185*this.playView)*(floor?(narrow?.72:.90):hoop&&narrow?.80:1);
+    this.cy=this.restCy;
+    if(floor||hoop){
+      // Conserver dans le cadre le curseur et le point à atteindre. Au
+      // placement, inclure aussi les autres étapes, même en portrait.
+      const goals=hoop?[marker.hoop.center]:
+        (marker.placing?[...marker.markers,marker.cursor]:[marker.point]).map(q=>[...q,0]);
+      const margin=hoop?.15:marker.tiles?.21:.16;
+      let horizontal=1,vertical=1;
+      for(const point of goals){
+        const p=this.project(point);
+        if(p.depth<.5)continue;
+        horizontal=Math.max(horizontal,Math.abs(p.x-w/2)+margin*p.scale);
+        vertical=Math.max(vertical,p.y-this.cy+margin*p.scale*.4);
+      }
+      this.focal*=Math.min(1,(w*.5-10)/horizontal,Math.max(1,this.floorLimit-this.cy-5)/vertical);
+    }
+    if(marker&&(floor||hoop||marker.hand)){
+      // Sur un écran haut, le recul de la caméra ne doit pas faire
+      // remonter les appuis et les dalles au-dessus de la plinthe.
+      const base=this.project([...this.follow,0]);
+      const aim=Math.min(.71*h,this.floorLimit-35);
+      this.cy+=Math.max(0,aim-base.y);
+    }
+    const cy=this.cy;
     for(const g of pose.geometries)for(const p of [g.a,g.b]){
       const {x,y,scale}=this.project(p);
       const r=(g.body===2?.205:g.radius+.058)*scale;
       left=Math.min(left,x-r);top=Math.min(top,y-r);
       right=Math.max(right,x+r);bottom=Math.max(bottom,y+r);
     }
-    const fit=Math.min(1,.466*w/Math.max(w/2-left,right-w/2),.98*cy/(cy-top),.98*(h-cy)/(bottom-cy));
+    let fit=Math.min(1,.466*w/Math.max(w/2-left,right-w/2),.98*cy/(cy-top),.98*(h-cy)/(bottom-cy));
+    // Sur un écran court, les doigts tendus ne doivent pas passer sous
+    // Atelier ou Souvenirs. Ne reculer que si la main rejoint un bouton.
+    let lower=0;
+    if(frame.wrist?.open){
+      const p=this.project(frame.xpos.subarray(3*frame.wrist.body,3*frame.wrist.body+3));
+      const x=w/2+fit*(p.x-w/2),r=Math.max(18,.09*p.scale);
+      for(const button of this.corners){
+        if(x+r<button.left||x-r>button.right||p.y-r>button.bottom+5)continue;
+        const start=button.bottom+5;
+        fit=Math.min(fit,Math.max(.5,(this.floorLimit-start)/(bottom-p.y+r)));
+        lower=Math.max(lower,start-cy+fit*(cy-p.y+r));
+      }
+    }
+    this.cy+=lower;
     const dt=frame.t-(this.lastPaint??0);
     this.lastPaint=frame.t;
     this.zoom=dt<=0?fit:Math.min(fit,this.zoom+(fit-this.zoom)*-Math.expm1(-dt/.46));
@@ -250,8 +328,8 @@ export class PresenceScene {
     this.focal*=z;
     left=w/2+(left-w/2)*z;
     right=w/2+(right-w/2)*z;
-    top=cy+(top-cy)*z;
-    bottom=cy+(bottom-cy)*z;
+    top=this.cy+(top-cy)*z;
+    bottom=this.cy+(bottom-cy)*z;
     // Étendre le tampon de rendu à la balle, sans dézoomer pendant la
     // marche. Elle reste suspendue à son point de départ dans la pièce.
     const p=this.project(frame.ball.point),r=p.scale*frame.ball.radius;
@@ -273,6 +351,7 @@ export class PresenceScene {
     if(changed||!this.w||!this.h||this.dpr!==devicePixelRatio)this.layout();
     if(!this.w||!this.h)return;
     this.maxRatio=[2,1.65,1][tier];
+    this.activity=frame.activity;
     this.pose=displayPose(frame);
     const bounds=this.fit(frame);
     this.room.draw(this,frame);
@@ -288,6 +367,14 @@ export class PresenceScene {
     }
     this.hands=this.pose.geometries.filter(g=>g.body===13||g.body===16)
       .map(g=>({body:g.body,...this.project(g.a),tip:this.project(this.fingers[g.body])}));
+    // Au sortir d'une poussée, à faible cadence, une paume peut avoir
+    // traversé tout le doigt entre deux affichages. Garder brièvement la
+    // trace réellement dessinée. Jamais de tolérance pendant un jeu.
+    if(frame.bracing){
+      this.recentHands=this.recentHands.filter(entry=>frame.t-entry.t<.26&&entry.t<frame.t).slice(-16);
+      this.recentHands.push({t:frame.t,hands:this.hands});
+    }else if(this.recentHands.length)this.recentHands=[];
+    this.limbs=projectLimbs(this,frame);
     this.contacts=this.pose.geometries.filter(g=>[1,2,3].includes(g.body)).map(g=>{
       const p=this.project(g.a);
       return {...p,geom:g.id,body:g.body,kind:g.body===2?'head':'torso',tip:this.project(g.b),
@@ -302,15 +389,18 @@ export class PresenceScene {
       const p=this.hands.find(h=>h.body===body);
       return {...p,radius:.055*p.scale};
     }
-    const a=this.contacts.find(g=>geom!=null?g.geom===geom:g.body===body);
+    const a=(body>=5?this.limbs:this.contacts).find(g=>geom!=null?g.geom===geom:g.body===body&&g.kind===kind);
+    if(!a)return null;
     return {...a,x:a.x+k*(a.tip.x-a.x),y:a.y+k*(a.tip.y-a.y)};
   }
   drawFeedback(live,anchor,hint,discover){
     const c=this.overlay;
     if(this.marked)c.clearRect(0,0,this.w,this.h);
     this.feedback=null;
-    this.marked=!!(live||hint?.kind||discover);
+    const target=this.activity?.target;
+    this.marked=!!(live||hint?.kind||discover||target?.body!=null||target?.hands||this.badges?.length);
     if(!this.marked)return;
+    drawBadges(this);
     const face=this.contacts.find(g=>g.kind==='head');
     if(live){
       const point=this.contactPoint(live,anchor??{});
@@ -322,7 +412,7 @@ export class PresenceScene {
       const dx=dot(load,this.u)*scale/120,dy=-dot(load,this.v)*scale/120;
       const vector=kind!=='head'&&Math.hypot(dx,dy)>.1*force*scale/120;
       this.feedback={active:true,kind,body,x,y,radius,force,dx,dy,vector};
-      const pointer=kind==='hand'||kind==='ball'?anchor?.pointer:null;
+      const pointer=body>=5||kind==='ball'?anchor?.pointer:null;
       // À petite échelle, une main peut passer devant la poitrine et les
       // deux tenir dans le même anneau. Préciser la paume effectivement prise.
       const precise=kind==='hand'&&radius<10&&this.contacts.some(a=>
@@ -336,7 +426,19 @@ export class PresenceScene {
       if(point)drawContact(c,{...point,kind:hit.kind,active:false,face});
     };
     if(hint?.kind)available(hint);
-    else if(discover){
+    else if(target?.body!=null||target?.hands){
+      const body=target.body;
+      if(target.hands)for(const h of this.hands)available({kind:'hand',body:h.body});
+      else if(body===0)available({kind:'ball'});
+      else if([13,16].includes(body))available({kind:'hand',body});
+      else if(body===2)available(face);
+      else if(body===1)available({kind:'torso',body:1});
+      else{
+        const elbow=this.activity.id==='elbow';
+        const part=this.limbs.find(a=>a.body===body&&(!elbow||a.kind==='upper'));
+        if(part)available({...part,k:elbow?.86:.5});
+      }
+    }else if(discover){
       for(const {body} of this.hands)available({kind:'hand',body});
       available(face);
       // La main passe devant la poitrine à l'arrivée. Dégager son contour

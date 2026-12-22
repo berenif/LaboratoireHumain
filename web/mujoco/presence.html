@@ -12,13 +12,21 @@
 </head>
 <body>
   <main>
-    <canvas id="presence" aria-label="Présence. Un mannequin bleu observe la pièce. Touchez sa tête, ses mains, son torse ou la balle suspendue." aria-describedby="hint" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp Shift+ArrowUp ArrowDown Shift+ArrowDown M Shift+M B P C"></canvas>
+    <canvas id="presence" tabindex="-1" aria-label="Présence. Touchez sa tête, son torse, ses bras, ses jambes ou la balle. G ouvre le guide des gestes." aria-describedby="hint" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp Shift+ArrowUp ArrowDown Shift+ArrowDown M Shift+M B P C T E A D X U N L Q S H V Enter Backspace Escape"></canvas>
     <canvas id="contact-layer" aria-hidden="true"></canvas>
     <div id="tray">
       <div id="prompt">
         <p id="hint" role="status" aria-atomic="true">Il arrive…</p>
         <button id="recall" hidden aria-keyshortcuts="B">
           <svg aria-hidden="true"><use href="icons.svg#orbit"></use></svg>Rappeler la balle
+        </button>
+      </div>
+      <div id="play-bar" hidden role="group" aria-label="Activité en cours">
+        <span id="play-name"></span>
+        <span id="play-progress"></span>
+        <div id="play-commands"></div>
+        <button id="leave-game" title="Exploration libre" aria-keyshortcuts="Escape" aria-label="Quitter l’activité et explorer librement">
+          <svg aria-hidden="true"><use href="icons.svg#x"></use></svg>
         </button>
       </div>
       <div id="controls" role="group" aria-label="Commandes de Présence">
@@ -51,8 +59,12 @@
       <button id="close" aria-label="Fermer" autofocus><svg aria-hidden="true"><use href="icons.svg#x"></use></svg></button>
     </header>
     <div id="gestures">
-      <p>Le cercle jaune marque le contact. Le trait fin rejoint votre doigt. La flèche montre la force et peut s’inverser au freinage. Deux pointes face à face indiquent une pression. Les pointes se doublent quand l’effort augmente sur la même cible.</p>
+      <div id="families" role="group" aria-label="Familles de gestes"></div>
+      <div id="catalogue"></div>
       <p id="hands-help">Avec ↑, ↓ ou M, vous prenez sa main droite. Ajoutez <b>Maj</b> pour la gauche.</p>
+      <details id="free-help">
+      <summary>Explorer librement</summary>
+      <p>Le cercle jaune marque le contact. Le trait fin rejoint votre doigt. La flèche montre la force et peut s’inverser au freinage. Deux pointes face à face indiquent une pression. Les pointes se doublent quand l’effort augmente sur la même cible.</p>
       <ul>
         <li><svg aria-hidden="true"><use href="icons.svg#orbit"></use></svg>
           <div><strong>Jouer avec la balle</strong><kbd>B</kbd>
@@ -77,6 +89,8 @@
             <p>Abaissez une main et observez ses genoux. Laissez-lui le temps de se redresser.</p></div></li>
       </ul>
       <small id="keys">Maintenez les flèches pour guider ses mains. Essayez Maj + ↑ pour lever sa main gauche ou Maj + M pour la tenir. B rappelle ou lance la balle. Espace suspend la scène, R le recentre et F passe en plein écran. G ouvre ce guide et J ses souvenirs.</small>
+      <p>Glissez sur un bras ou une jambe pour le guider. Sur le clavier, utilisez A pour l’avant-bras, D pour le coude, U pour la cuisse, N pour le mollet et L pour le pied. Ajoutez Maj pour le côté gauche. Échap interrompt une prise ou quitte une activité.</p>
+      </details>
       <button id="to-journal" class="link">Voir ses souvenirs</button>
     </div>
     <div id="memories" hidden>
@@ -84,6 +98,7 @@
         <svg aria-hidden="true"><use href="icons.svg#heart"></use></svg>
         <div><strong id="mood"></strong><p id="familiar"></p></div>
       </section>
+      <div id="shared"></div>
       <ol id="moments"></ol>
       <p id="empty">Ici, il garde le souvenir de vos rencontres. Les essais de l’atelier restent à part. Touchez sa paume ou jouez avec la balle pour faire connaissance.</p>
       <small id="privacy"></small>
@@ -92,7 +107,7 @@
         <button class="link" id="forget">Effacer les souvenirs</button>
       </div>
       <section id="confirm" hidden>
-        <p>Effacer ses souvenirs, ses habitudes et les gestes appris sur cet appareil ?</p>
+        <p>Effacer ses souvenirs, ses habitudes, les gestes et les suites apprises sur cet appareil ?</p>
         <div class="foot">
           <button class="link" id="cancel">Annuler</button>
           <button class="link" id="erase">Tout effacer</button>

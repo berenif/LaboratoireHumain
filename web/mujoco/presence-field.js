@@ -1,0 +1,150 @@
+import {tileRadius} from './presence-routes.js';
+
+const tau=2*Math.PI;
+function circle(scene,center,radius,point,start=0,end=tau){
+  const c=scene.ctx;
+  c.beginPath();
+  for(let i=0;i<=64;i++){
+    const angle=start+(end-start)*i/64;
+    const world=point(radius*Math.cos(angle),radius*Math.sin(angle));
+    const {x,y}=scene.project(world.map((v,k)=>v+center[k]));
+    c.lineTo(x,y);
+  }
+}
+
+// Les cibles font partie de la pièce, sous le même éclairage et dans le
+// même repère que le cercle du départ. Le décor ne crée aucun contact.
+export function drawField(scene,activity){
+  const target=activity?.target;
+  scene.hoop=scene.cursor=null;
+  scene.badges=[];
+  if(!target)return;
+  const {ctx:c}=scene;
+  c.save();
+  c.lineJoin=c.lineCap='round';
+  if(target.markers){
+    const floor=(x,y)=>[x,y,0];
+    const index=target.index??0;
+    const markers=target.markers.map(point=>[...point,0]);
+    if(markers.length>1){
+      c.setLineDash([2,7]);
+      c.beginPath();
+      for(const point of markers){
+        const {x,y}=scene.project(point);
+        c.lineTo(x,y);
+      }
+      c.lineWidth=2;
+      c.strokeStyle='#5e493a78';
+      c.stroke();
+      c.setLineDash([]);
+    }
+    function marker(point,i,cursor=false){
+      const p=scene.project(point);
+      if(p.depth<.5)return;
+      const active=i===index&&!target.placing;
+      const lit=!cursor&&(i<index||active&&target.lit);
+      const color=lit?'#116954':cursor?'#204e8e':'#8c4b14';
+      const size=target.tiles?tileRadius:.155;
+      circle(scene,point,size,floor);
+      c.fillStyle=lit?'#8aebc4c9':cursor?'#d8ebff85':active?'#ffcd6dce':'#fff4ce99';
+      c.fill();
+      if(target.tiles&&lit){
+        c.shadowBlur=18;c.shadowColor='#65ffcd';
+      }
+      c.lineWidth=active?2.5:1.75;
+      if(cursor)c.setLineDash([4,4]);
+      c.strokeStyle=color;
+      c.stroke();
+      c.setLineDash([]);
+      c.shadowBlur=0;
+      const y=p.y-Math.max(13,size*p.scale*.4);
+      scene.badges.push({x:p.x,y,color,cursor,text:cursor?'+':lit?'✓':String(i+1)});
+    }
+    markers.forEach((point,i)=>marker(point,i));
+    if(target.placing)marker([...target.cursor,0],markers.length,true);
+  }
+  if(target.hoop){
+    const {center,normal,radius}=target.hoop;
+    const plane=(u,v)=>[-normal[1]*u,normal[0]*u,v];
+    const p=scene.project(center);
+    scene.hoop={...p,radius:p.scale*radius};
+    c.save();
+    circle(scene,center,radius,plane);
+    c.closePath();
+    c.shadowBlur=8;c.shadowColor='#88502155';c.shadowOffsetY=3;
+    c.lineWidth=Math.max(4,p.scale*.02);
+    c.strokeStyle='#125665';c.stroke();
+    c.shadowBlur=c.shadowOffsetY=0;
+    c.strokeStyle='#66dcce';c.lineWidth*=.56;c.stroke();
+    c.strokeStyle='#fff9d6';c.setLineDash([3,16]);c.lineWidth*=.55;c.stroke();
+    c.restore();
+    // Une poignée discrète permet de déplacer le centre au doigt.
+    if(target.movable){
+      c.fillStyle='#125665';c.beginPath();c.arc(p.x,p.y,7,0,tau);c.fill();
+      c.strokeStyle='#fffbea';c.lineWidth=1.5;
+      c.beginPath();c.moveTo(p.x-3,p.y);c.lineTo(p.x+3,p.y);
+      c.moveTo(p.x,p.y-3);c.lineTo(p.x,p.y+3);c.stroke();
+    }
+  }
+  c.restore();
+}
+
+// Les disques restent au sol, mais leur numéro doit pouvoir se lire
+// derrière une jambe. Écarter la pastille le long du disque si nécessaire.
+export function drawBadges(scene){
+  if(!scene.badges?.length)return;
+  const c=scene.overlay;
+  const legs=scene.limbs.filter(a=>a.kind==='foot'||a.kind==='shin');
+  const used=[];
+  c.save();
+  c.font='650 12px Inter, sans-serif';
+  c.textAlign='center';
+  c.textBaseline='middle';
+  for(const badge of scene.badges){
+    const {y,color,text,cursor}=badge;
+    let x=badge.x;
+    const free=px=>px>=12&&px<=scene.w-12&&
+      used.every(b=>Math.hypot(px-b.x,y-b.y)>22)&&legs.every(a=>{
+        const dy=a.tip.y-a.y;
+        const t=Math.max(0,Math.min(1,(y-a.y)/(dy||1)));
+        return Math.hypot(px-a.x-(a.tip.x-a.x)*t,y-a.y-dy*t)>a.radius+11;
+      });
+    if(!free(x)){
+      const dx=[-12,12,-22,22,-32,32].find(n=>free(x+n));
+      if(dx){
+        c.beginPath();c.moveTo(x,y+5);c.lineTo(x+dx,y);
+        c.strokeStyle=color;c.lineWidth=1.5;c.stroke();
+        x+=dx;
+      }
+    }
+    const point={x,y};
+    if(cursor)scene.cursor=point;
+    used.push(point);
+    c.beginPath();c.arc(x,y,10,0,tau);
+    c.fillStyle=color;c.fill();
+    c.strokeStyle='#fffcf5bd';c.lineWidth=1.25;c.stroke();
+    c.fillStyle='#fffcf5';
+    c.fillText(text,x,y+.6);
+  }
+  c.restore();
+}
+
+export function projectLimbs(scene,frame){
+  const parts=[];
+  for(const [kind,bodies,from,to,r] of [
+    ['shoulder',[11,14],0,.23,.053],['upper',[11,14],.27,.99,.043],
+    ['forearm',[12,15],.04,.84,.042],['thigh',[5,8],.05,.89,.059],
+    ['shin',[6,9],0,.83,.048],['foot',[7,10],0,1,.053]
+  ]){
+    for(const body of bodies){
+      const a=frame.xpos.slice(3*body,3*body+3);
+      const b=kind==='foot'?[a[0]+.10*frame.xmat[9*body],a[1]+.10*frame.xmat[9*body+3],a[2]]:
+        frame.xpos.slice(3*body+3,3*body+6);
+      const at=k=>scene.project(a.map((x,i)=>x+k*(b[i]-x)));
+      const start=at(from),tip=at(to);
+      const center=at(kind==='upper'?.86:(from+to)/2);
+      parts.push({...start,tip,center,radius:r*start.scale,body,kind,geom:kind+body,from,to});
+    }
+  }
+  return parts;
+}

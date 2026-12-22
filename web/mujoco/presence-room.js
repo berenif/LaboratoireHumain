@@ -1,3 +1,5 @@
+import {drawField} from './presence-field.js';
+
 // Le décor lointain est peint une fois par format. L'empreinte du cercle,
 // les appuis et les ombres sont reprojetés en mètres à chaque image.
 function layer(width,height=width){
@@ -10,7 +12,6 @@ function gradient(g,...stops){
   for(const [at,color] of stops)g.addColorStop(at,color);
   return g;
 }
-const corner=x=>.605-.034*x;
 
 // Plusieurs grains de chaux superposés. Un générateur local garde la même
 // matière au redimensionnement, indépendamment des choix du personnage.
@@ -34,7 +35,7 @@ function plaster(){
   return tile;
 }
 
-function backdrop(w,h,tile){
+function backdrop(w,h,tile,corner){
   const canvas=layer(w,h),c=canvas.getContext('2d',{willReadFrequently:true});
   const half=w/(2*h);
   c.translate(w/2,0);
@@ -53,8 +54,8 @@ function backdrop(w,h,tile){
   wash(gradient(c.createRadialGradient(-.21,.38,0,-.21,.38,.86),
     [0,'#fff5dc88'],[.56,'#ffeaca43'],[1,'#fff0d600']));
   // Lumière réfléchie du sol minéral et occlusion à la jonction.
-  const atBase=()=>c.createLinearGradient(0,corner(0),.034,.605+1);
-  wash(gradient(c.createLinearGradient(0,corner(0),-.034,.605-1),
+  const atBase=()=>c.createLinearGradient(0,corner(0),.034,corner(0)+1);
+  wash(gradient(c.createLinearGradient(0,corner(0),-.034,corner(0)-1),
     [0,'#7d5c3c4d'],[.008,'#815f4033'],[.045,'#a5846015'],[.154,'#bc9e7a00']));
   c.save();
   ground();
@@ -118,6 +119,7 @@ function softDisk(){
   return disk;
 }
 
+
 function circle(scene){
   const {ctx,focal}=scene;
   const center=scene.project([0,0,0]);
@@ -137,13 +139,13 @@ function circle(scene){
   ctx.globalAlpha=1;
 }
 
-const horizon=scene=>.61*scene.h;
+const horizon=scene=>(scene.room.base+.005)*scene.h;
 
 // Conserver le grain minéral sous les pas, même après la sortie du cercle.
 // Au voisinage des appuis, les deux tangentes de la projection donnent la
 // rotation et le raccourcissement du motif de 2 m posé dans le plan z = 0.
 function floor(scene,pattern){
-  const {ctx,center:[x,y],u,eye,w,h}=scene;
+  const {ctx,center:[x,y],u,eye,w,h,room:{corner}}=scene;
   const p=scene.project([x,y,0]);
   const k=p.scale*2/512,q=k*eye[2]/p.depth;
   const half=w/(2*h);
@@ -189,10 +191,12 @@ function shadows(scene,disk){
 export class PresenceRoom {
   tile=plaster();
   disk=softDisk();
-  resize(canvas,width,height){
-    if(this.wall?.width===width&&this.wall.height===height)return;
+  resize(canvas,width,height,base){
+    if(this.wall?.width===width&&this.wall.height===height&&this.base===base)return;
+    this.base=base;
+    this.corner=x=>base-.034*x;
     this.wall?.remove();
-    this.wall=backdrop(width,height,this.tile);
+    this.wall=backdrop(width,height,this.tile,this.corner);
     this.wall.className='plaster';
     this.wall.setAttribute('aria-hidden','true');
     canvas.before(this.wall);
@@ -202,6 +206,7 @@ export class PresenceRoom {
     ctx.clearRect(0,0,w,h);
     floor(scene,this.pattern??=ctx.createPattern(this.tile,'repeat'));
     circle(scene);
+    drawField(scene,frame.activity);
     shadows(scene,this.disk);
     if(scene.ball){
       const {x,y,radius}=scene.ball;
@@ -219,9 +224,16 @@ export class PresenceRoom {
       ctx.lineWidth=Math.max(1,radius*.047);
       const slack=Math.max(0,frame.ball.length-Math.hypot(...point.map((x,k)=>x-anchor[k])));
       ctx.beginPath();
-      ctx.moveTo(hook.x,hook.y);
+      ctx.moveTo(hook.x,Math.min(0,hook.y));
+      ctx.lineTo(hook.x,hook.y);
       ctx.quadraticCurveTo(.5*(x+hook.x)+slack*radius*4,.5*(y+hook.y)+slack*radius*10,x,y);
       ctx.stroke();
+      if(hook.y>0){
+        ctx.fillStyle='#755639';
+        ctx.beginPath();
+        ctx.arc(hook.x,hook.y,Math.max(2,radius*.14),0,2*Math.PI);
+        ctx.fill();
+      }
       ctx.restore();
     }
   }

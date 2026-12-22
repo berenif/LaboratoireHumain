@@ -22,13 +22,44 @@ Dans l’atelier, choisissez **Présence**. À votre retour, **Le retrouver** ra
 
 **Atelier** retrouve la simulation, la caméra et la relecture laissées dans l’autre pièce. La pièce masquée ne fait pas tourner un deuxième moteur. Après une fermeture complète, Présence reprend avec les pieds au sol là où vous vous êtes arrêtés, dans la même direction. La prise du visiteur est relâchée.
 
+## Essayer les 36 activités
+
+Ouvrez **Gestes** avec **G**, choisissez une famille et dépliez une fiche pour voir la démonstration. Pendant la consultation du guide, le jeu et ses délais restent en suspens. **Commencer** ramène dans la pièce. Les repères apparaissent seulement quand vous en avez besoin. La croix du jeu ou **Échap** permet de revenir à l’exploration libre. Si vous tenez une prise, le premier appui sur **Échap** la libère. Vous pouvez changer de famille ou essayer un défi dès la première visite.
+
+À la fin d’un jeu, **Entrée** propose de rejouer et **V** enchaîne avec l’activité suggérée. Vous pouvez aussi toucher directement le personnage. Si un essai échoue, **Reprendre** conserve la manche ou l’étape proposée. **Réessayer** recommence le jeu. Après une chute, attendez qu’il se relève.
+
+Un seul contact agit à la fois. Droite et gauche désignent celles du mannequin. Pour les mains, les bras et les jambes, **Maj** choisit le côté gauche. Dans une suite, une pression sur **M** produit une tape brève. En exploration libre, la même touche propose de tenir la main. Les flèches servent à déplacer le repère pendant un placement et redeviennent disponibles pour prendre sa main ensuite.
+
+| Famille | Six possibilités | Au clavier |
+|---|---|---|
+| Contact | Tape m’en cinq, épaule, avant-bras, coude, caresses et tapotements, balancement | **M** quand la paume est prête, **E**, maintenir **A** ou **D**, **C** puis **T** deux fois, **Q S Q** |
+| Équilibre | Lever un pied, tenir sur l’autre, changer d’appui, fléchir ensemble, résister, faire la statue | Maintenir **L** et lâcher au décollage, **Q** ou **S**, abaisser et relâcher **↓** deux fois, **X**, donner le signal avec **Entrée** pendant la marche |
+| Imitation | Double salut, miroir, rythme, suivre le guide, inverser, finir | **M** et **Maj + M** pour les paumes, maintenir **↑** ou **Maj + ↑** pour montrer une levée. **V** termine le rythme après trois à six tapes |
+| Marche | Viens ici, guider à la main, suivre un chemin, stop et encore, changer de direction, revenir au cercle | Flèches et **Entrée** pour poser un repère. **Retour arrière** retire le dernier, **V** lance le parcours. Maintenir **←** ou **→** pour guider. **Entrée** arrête ou relance la marche sur demande |
+| Objets | Main gauche, alternance, cerceau, renvoi doux, cible mobile, dalles | **B** lance la balle vers lui. Les flèches règlent le cerceau ou le point de pose d’une dalle. **Entrée** la dépose. Le renvoi doux vise 0,25 à 1,10 m/s |
+| Complicité | Invitation, salut personnel, apprentissage, entraînement, réconciliation, rituel | **Entrée** accepte, **V** change de proposition. Pour enseigner, alternez **↑**, **M** et **H** suivi de **M**. **V** termine la suite. **C** propose une caresse |
+
+Pour la marche, touchez le sol à l’endroit voulu ou posez le repère proposé en touchant son **+**. Pendant un guidage, tirez sa main vers le repère et relâchez au signal. Il attend un pas terminé qui le rapproche de la cible. Seuls les pas effectués avec vous entrent dans le carnet de cette prise. Pour un équilibre sur un pied, relâchez au décollage et laissez-le tenir au moins 0,85 s sans aide.
+
+Vous pouvez aussi guider la cuisse avec **U** ou le mollet avec **N**. À la souris ou au doigt, saisissez directement le segment. Une traction vers le haut transfère d’abord le poids sur l’autre jambe. Sur le torse, déplacez légèrement le doigt pour proposer un balancement. Si vous tirez brusquement, il peut se protéger et préférer un jeu calme.
+
+### Cinq défis à deux
+
+1. **La poignée de main secrète** commence par une levée à droite, une tape à gauche, puis une tape dans la paume droite levée. Laissez-le reproduire la suite. En cas d’erreur, il indique le geste attendu. Après plusieurs réussites, il peut commencer ce salut lui-même.
+2. **Le parcours d’équilibre** demande trois dalles. Tirez une main vers la première jusqu’à un pas complet. Lâchez et laissez-le rejoindre les deux suivantes. Sur la dernière, levez un pied puis relâchez. Une chute interrompt le parcours et laisse la priorité au relevage.
+3. **Ensemble au cerceau** permet de déplacer la cible puis de choisir où marcher. Guidez un premier pas, attendez le chariot, tirez la balle vers lui et lâchez-la. Chaque traversée réussie change la main de frappe et resserre le cerceau. Le troisième se déplace. Après un échec, réglez la cible et relancez.
+4. **Le duel d’imitation** commence par deux gestes de votre choix. Il les reprend et en ajoute un. Reproduisez la suite et ajoutez votre signe. Après une erreur, vous pouvez revoir la manche. La suite va jusqu’à six signes et reste propre à cette partie.
+5. **Une réaction inattendue** commence par deux poussées fortes. Laissez-le retrouver ses appuis. Une caresse lente, une pause et un salut l’aident à se détendre. Il peut demander davantage de temps si la confiance est basse.
+
 ## Ce qu’il garde d’une visite
 
 Le choix de la main, la fréquence des jeux et les contacts brusques ou rassurants influencent sa confiance et ses initiatives. Des caresses rapprochées le calment tout de suite. Elles ont moins d’effet sur la confiance que des gestes espacés. Une surprise isolée s’estompe plus vite que la méfiance après plusieurs poussées. Le carnet regroupe les contacts semblables rapprochés et garde jusqu’à douze moments, une pensée sur la dernière absence prolongée et sa dernière réussite personnelle.
 
 Il retient jusqu’à trois gestes. Pour chacun, il garde le côté, les angles atteints par son bras et le temps de montée. Refaire un geste le rend plus familier. Quand il en apprend un quatrième, il privilégie les gestes souvent répétés et en conserve un de chaque main si possible. Son énergie et son humeur font varier le rythme qu’il préfère retrouver. Après une nuit, il peut vous montrer le dernier geste appris puis en reprendre un plus ancien.
 
-Quand la page est masquée ou fermée, le navigateur conserve une date et l’état du personnage. Au retour, le modèle utilise le temps écoulé et l’heure locale pour calculer son repos et faire avancer un projet. Une sortie de moins de trente secondes ne déclenche pas de nouvelles retrouvailles. Après une nuit, il peut s’éveiller puis proposer un jeu familier. Après des semaines, il reprend contact plus prudemment. La pause suspend cette évolution.
+Le carnet accueille aussi **six suites de deux à quatre signes**. Il retient les angles et le rythme des levées réussies, la main des tapes et le nombre de réussites. Dans **Souvenirs**, choisissez **Revoir**, **Inverser** ou **Finir**. Les trois activités favorites ouvrent directement le jeu. Le carnet conserve jusqu’à huit réussites marquantes. Les huit succès récents et les trois dernières propositions influencent ses choix. Une activité faite sur invitation compte une seule fois. La familiarité et la fatigue de répétition sont conservées pour chaque activité.
+
+Quand la page est masquée ou fermée, le navigateur conserve une date et l’état du personnage. Au retour, le modèle utilise le temps écoulé et l’heure locale pour calculer son repos et faire avancer un projet. Une sortie de moins de trente secondes ne prépare pas de nouveau projet. Il peut déjà reconnaître une suite réussie plusieurs fois et commencer ce salut à votre retour. Quand vous restez en retrait, il lui arrive aussi de s’exercer seul. Il distingue cet entraînement d’une réussite à deux. Après une nuit, il peut s’éveiller puis proposer un jeu familier. Après des semaines, il reprend contact plus prudemment. La pause suspend cette évolution.
 
 Essayez de lui apprendre un geste de la main droite. Après une heure en journée, vous pouvez le retrouver en train de le refaire. S’il se sent en confiance, il tente ensuite de le reproduire à gauche ou de l’enchaîner avec un autre geste connu. Si vous quittez la pièce entre les deux, il garde sa progression. Un nouveau contact peut le faire changer d’idée.
 
@@ -38,6 +69,8 @@ La page fermée n’exécute aucun calcul physique. Au retour, le pendule et le 
 
 Les données sont locales au navigateur et à l’adresse de la page, sous la clé `laboratoire-humain/presence-v1`. Elles ne sont envoyées à aucun serveur. Les onglets de même origine relisent la mémoire commune. Si le navigateur refuse le stockage, le carnet l’indique et les souvenirs restent accessibles pendant la séance. **Souvenirs → Effacer les souvenirs → Tout effacer** supprime l’historique, les préférences et les gestes appris.
 
+Les anciennes sauvegardes restent lisibles. L’effacement comprend aussi les suites, les tentatives, les propositions et les réussites. Un défi en cours et les positions de ses repères restent limités à la séance.
+
 ## Ce que calcule la simulation
 
 - Le [contrôleur](../../web/mujoco/presence-behavior.js) demande des postures au solveur d’équilibre. Les gestes volontaires restent soumis aux couples des moteurs, à la gravité et aux contacts du sol. Les yeux, les traits du visage, les doigts et les antennes complètent la pose au rendu.
@@ -45,9 +78,16 @@ Les données sont locales au navigateur et à l’adresse de la page, sous la cl
 - Pendant sa [marche autonome](../../web/mujoco/presence-stride.js), il choisit la direction et l’allure en fonction de la distance à la balle. Il freine puis cherche à la frapper de la paume. Le carnet distingue les pas qu’il vient de faire seul de ceux que vous avez faits ensemble. Le pas demande un décollage du pied, plus de 3 cm de déplacement et une reprise de charge supérieure à 30 N pendant 50 ms.
 - La [balle](../../web/mujoco/presence-ball.js) de 160 g est suspendue par un fil extensible. Les contacts avec les sphères et capsules du mannequin exercent une force opposée au même point sur le corps. Le treuil déplace l’attache et modifie la longueur libre du fil.
 - La [mémoire](../../web/mujoco/presence-memory.js) et les décisions de jeu sont propres à cette pièce. Les essais, les enregistrements et les comparaisons de l’atelier restent indépendants de vos rencontres.
+- Le [contrôleur des activités](../../web/mujoco/presence-activities.js) reçoit chaque contact mesuré avant le regroupement dans le carnet. Démonstration, réponse, évaluation et nouvel essai utilisent le temps de MuJoCo. La [manipulation des membres](../../web/mujoco/presence-limbs.js) réutilise le contrôleur manuel de l’atelier.
+- Pour une [destination](../../web/mujoco/presence-routes.js), il faut un pas achevé, une distance réduite à la cible, le freinage et les deux pieds chargés. Une dalle de 21 cm de rayon s’allume quand des contacts au sol à l’intérieur du disque reçoivent plus de 30 N pendant au moins 60 ms.
+- Le [renvoi](../../web/mujoco/presence-rally.js) exige un impact de la bonne paume suivi d’un départ de la balle. À chaque pas de 1,25 ms, le passage dans le cerceau est interpolé entre les positions mesurées de la balle et celles du centre mobile. Le disque doit laisser passer la balle entière.
 
 ## Vérification
 
 Depuis la racine du dépôt, après installation des dépendances et de Chromium, lancez `npm run test:presence`. Les [tests du modèle](../../tests/presence-life.test.mjs) mesurent notamment le lever des deux bras, la flexion, les forces de contact et le déplacement de la balle. Le [parcours navigateur](../../scripts/verify-presence.mjs) utilise de vrais événements souris, doigt et clavier. Il avance uniquement l’horloge civile pour tester une nuit d’absence. Avec `npm run test:presence -- --observe`, une observation de deux minutes complète ces essais.
 
-Pour jouer sans réseau, `npm run build:presence:offline` produit un fichier HTML autonome qui ouvre Présence. `npm run build:offline` ouvre d’abord l’atelier. Les deux fichiers contiennent les deux pièces. Les règles de stockage des fichiers locaux varient selon le navigateur. Un serveur local avec une adresse stable facilite les retrouvailles.
+`npm run test:presence:activities` ajoute les [parcours physiques](../../tests/presence-activities.test.mjs), les [essais de mémoire](../../tests/presence-experience.test.mjs) et les [parcours dans Chromium](../../scripts/verify-presence-activities.mjs). Le témoin en lecture seule `window.__lhPresence.state` fournit notamment `activity`, `target`, `progress`, `contactDetail`, `limbs` et les souvenirs dans `life`. Une lecture renvoie une copie indépendante. Le champ `activity.automatic` indique une initiative du personnage. Pendant le parcours, `target.loads` fournit les charges en newtons de chaque pied à l’intérieur de la dalle, à droite puis à gauche. `progress.activations` conserve pour chaque dalle l’instant, la durée de l’appui et les charges au moment de l’allumage, même quand le pied a déjà quitté le disque.
+
+Pour jouer sans réseau, `npm run build:presence:offline` produit un fichier HTML autonome qui ouvre Présence. `npm run build:offline` ouvre d’abord l’atelier. Les deux fichiers contiennent les deux pièces. `npm run test:presence:offline` exerce le premier sans réseau. Les règles de stockage des fichiers locaux varient selon le navigateur. Un serveur local avec une adresse stable facilite les retrouvailles.
+
+Pour isoler un parcours après la construction, utilisez par exemple `node scripts/verify-presence-activities.mjs obstacle cooperative`. Avec Firefox fourni par Playwright, `node scripts/verify-presence-activities.mjs --presence --file --browser=firefox desk routine rooms` vérifie l’ouverture directe du fichier, le rechargement, l’effacement et la visite de l’atelier. Les glissés tactiles de précision utilisent le protocole de Chromium.

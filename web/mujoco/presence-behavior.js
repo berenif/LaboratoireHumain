@@ -2,7 +2,8 @@ import {AdaptiveBalance} from './adaptive-balance.js';
 import {HandIntent} from './hand-intent.js';
 import {PresenceBall} from './presence-ball.js';
 import {PresenceContact} from './presence-interaction.js';
-import {approachPossible,walkToBall} from './presence-stride.js';
+import {approachPossible,walkToBall,walkToPoint} from './presence-stride.js';
+import {PresenceActivities} from './presence-activities.js';
 
 const clamp=x=>Math.min(1,Math.max(0,x));
 const ease=x=>clamp(x)**2*(3-2*clamp(x));
@@ -31,6 +32,7 @@ export class PresenceBalance extends AdaptiveBalance {
     this.ball=new PresenceBall();
     this.ownsRoom=true;
     this.contact=new PresenceContact(this);
+    this.activities=new PresenceActivities(this);
     this.lastInput=this.quiet=0;
     this.askAfter=0;
     this.departure=Infinity;
@@ -56,16 +58,17 @@ export class PresenceBalance extends AdaptiveBalance {
   }
   get attending(){
     const {ball}=this;
-    return !!this.route||this.gesture?.kind==='play'||this.gesture?.kind==='ask'||ball.target||ball.carriage||this.time-ball.lastTouch<3||
+    return this.activities.occupied&&!!this.activities.current.target?.hand||!!this.route||this.gesture?.kind==='play'||this.gesture?.kind==='ask'||ball.target||ball.carriage||this.time-ball.lastTouch<3||
       this.time-ball.lastHit<1.6;
   }
-  get hook(){
-    const [a,b]=this.memory.frame??[1,0];
+  get hook(){return this.hookFor(this.activities.hand)}
+  hookFor(body){
+    const [a,b]=this.memory.frame??[1,0],offset=body===13?.575:-.575;
     const com=this.p.data.subtree_com;
-    return [com[3]+.18*a+.575*b,com[4]+.18*b-.575*a];
+    return [com[3]+.18*a+offset*b,com[4]+.18*b-offset*a];
   }
   get canRecall(){
-    if(this.route||this.p.fallen||this.ball.carriage||this.contact.current||this.quiet<.35)return false;
+    if(this.activities.occupied||this.route||this.p.fallen||this.ball.carriage||this.contact.current||this.quiet<.35)return false;
     const [x,y]=this.hook;
     return Math.hypot(x-this.ball.anchor[0],y-this.ball.anchor[1])>.074;
   }
@@ -154,15 +157,24 @@ export class PresenceBalance extends AdaptiveBalance {
     for(let i=0;i<steps;i++)this.step();
   }
   notice(body){
-    if(this.gesture?.task||this.pending?.task||this.agenda.length)return;
+    if(this.activities.occupied||this.gesture?.task||this.pending?.task||this.agenda.length)return;
     if(this.wary)this.queue('guard');
     else if(this.life.traits.trust>.51)this.queue('offer',body,.52);
   }
   experience(kind,detail={}){
     this.ownsRoom=true;
     this.life.remember(kind,detail);
-    this.reaction={kind,at:this.time,body:detail.body};
     this.lastInput=this.time;
+    // Le contact qui clôt une activité reste dans le carnet. Conserver
+    // sa réaction et ne pas programmer aussitôt un second salut libre.
+    const game=this.activities.current;
+    if(game?.ended&&game.since===this.time&&!['fall','startle'].includes(kind))return;
+    this.reaction={kind,at:this.time,body:detail.body};
+    if(this.activities.occupied){
+      if(kind==='fall')this.activities.current.interrupt('Il cherche à se relever. Reprenez après le retour des appuis.');
+      else if(kind==='startle'&&this.activities.current.id!=='surprise')this.activities.current.interrupt('Il a besoin de souffler.');
+      return;
+    }
     if(kind==='startle'||kind==='fall')this.queue('guard',0,.12);
     if(['push','rise','stroke','handshake'].includes(kind))this.queue('bow');
     if(kind==='stroke'&&this.life.goal?.stage===1&&!this.wary)this.agenda.push(this.continuation(.7));
@@ -177,7 +189,7 @@ export class PresenceBalance extends AdaptiveBalance {
       if(lesson)this.agenda.push(['echo',lesson.body,.55,lesson]);
     }
   }
-  reachable(){
+  reachable(body=13){
     // La balle reste sous son crochet, même après la marche. Ne pas
     // frapper dans le vide si l'épaule est trop loin ou tournée ailleurs.
     const {xpos:x,xmat:r}=this.p.data,q=this.ball.point;
@@ -186,7 +198,7 @@ export class PresenceBalance extends AdaptiveBalance {
     const [vx,vy]=this.ball.velocity,[ax,ay]=this.ball.anchor;
     const dx=ax+.13*(q[0]-ax)+.31*vx-x[3],dy=ay+.13*(q[1]-ay)+.31*vy-x[4];
     const front=r[9]*dx+r[12]*dy,side=r[10]*dx+r[13]*dy;
-    return Math.hypot(front-.18,side+.565,q[2]-x[5]+.255)<.074;
+    return Math.hypot(front-.18,side+(body===13?.565:-.565),q[2]-x[5]+.255)<.074;
   }
   approach(task){
     this.ball.lastTouch=-Infinity;
@@ -196,6 +208,12 @@ export class PresenceBalance extends AdaptiveBalance {
     this.ownsRoom=true;
   }
   decide(){
+    if(this.activities.occupied){
+      this.quiet=0;
+      this.next=this.time+4;
+      this.lastInput=this.time;
+      return;
+    }
     const {p,life,memory:a,time,contact,ball}=this;
     if(this.route&&(contact.current||p.fallen||this.wary||life.goal?.since!==this.route.task.since)){
       this.route=null;
@@ -337,6 +355,8 @@ export class PresenceBalance extends AdaptiveBalance {
     const {gesture:g,p,contact:{current:held}}=this;
     if(p.fallen||ref.free||ref.gait||ref.walking||ref.airborne||!ref.posture)
       return drive.solve(ref);
+    const play=this.activities.pose(ref);
+    if(play)return drive.solve(play)||drive.solve(ref);
     if(held?.kind==='hand'&&!held.moved){
       // Une paume immobile lui laisse l'initiative. Maintenir le bras
       // offert, puis répondre à la prise s'il se sent en confiance.
@@ -357,6 +377,7 @@ export class PresenceBalance extends AdaptiveBalance {
     }
     if(p.push)return drive.solve(ref);
     if(p.grab){
+      if(held?.limb)return drive.solve(ref);
       // La main est guidée vers le haut. Accompagner la traction du
       // ressort en fléchissant le coude, sans prescrire sa position.
       const recovering=this.intent.action==='recover';
@@ -443,23 +464,28 @@ export class PresenceBalance extends AdaptiveBalance {
         if(g.lesson)arm(body,g.lesson.arm);
         break;
       case 'play':
-        arm(13,[-.25,-.66,-.99]);
+        arm(body,body===16?mirror([-.25,-.66,-.99]):[-.25,-.66,-.99]);
         break;
     }
     return drive.solve({...ref,posture})||drive.solve(ref);
   }
   control(){
     if(this.route&&!this.route.braking)this.route.braking=!walkToBall(this);
-    if(!this.route||this.route.braking)super.control();
+    const navigation=this.activities.navigation;
+    if((!this.route||this.route.braking)&&(!navigation||!walkToPoint(this,navigation)))super.control();
     // Physics.step a effacé les forces du pas précédent. Appliquer la
     // réaction de la balle avant l'intégration, au point de contact réel.
     const hit=this.ball.step(this.p);
+    if(this.activities.occupied){
+      if(hit)this.activities.current.impact?.(hit);
+      return;
+    }
     if(this.strike&&this.time-this.strike.at>.055){
       const {normal}=this.strike;
       const departing=normal.reduce((sum,n,k)=>sum+n*this.ball.velocity[k],0);
       if(!this.ball.target&&departing>.16&&this.ball.speed>.24){
         if(this.strike.returning){
-          this.experience('return',{body:13});
+          this.experience('return',{body:this.strike.body});
           this.ball.lastTouch=-Infinity;
         }else if(this.strike.task){
           this.life.advanceGoal(this.strike.task);
@@ -469,12 +495,17 @@ export class PresenceBalance extends AdaptiveBalance {
       this.strike=null;
     }
     if(!hit)return;
-    if(hit.body===13&&hit.approach>.14&&this.gesture?.kind==='play'){
+    if(hit.body===this.gesture?.body&&hit.approach>.14&&this.gesture?.kind==='play'){
       const returning=this.life.moments[0]?.kind==='swing'&&this.time-this.ball.lastTouch<9;
-      this.strike={at:this.time,normal:hit.normal,task:this.gesture.task,returning};
-    }else if(hit.speed>1.3){
+      this.strike={at:this.time,body:hit.body,normal:hit.normal,task:this.gesture.task,returning};
+    }else{
+      // Une paume qui descend vite sur une balle presque immobile ne
+      // traduit pas un lancer brutal. Ne compter que la vitesse entrante
+      // de la balle, limitée à la vitesse de rapprochement mesurée.
+      const incoming=hit.speed-Math.max(0,hit.approach);
+      if(incoming<=1.3)return;
       this.reaction={kind:'impact',at:this.time,body:hit.body};
-      this.life.traits.alarm=Math.max(this.life.traits.alarm,Math.min(.8,.19*hit.speed));
+      this.life.traits.alarm=Math.max(this.life.traits.alarm,Math.min(.8,.19*incoming));
     }
   }
   checkGoal(){
@@ -494,13 +525,16 @@ export class PresenceBalance extends AdaptiveBalance {
     const wasDown=p.fallen;
     contact.before();
     this.decide();
-    super.step(inspect);
+    const measure=this.activities.occupied&&this.activities.current.inspect;
+    super.step(measure&&inspect?()=>{measure();inspect()}:measure||inspect);
     contact.after();
+    this.activities.tick();
     if(wasDown!==p.fallen)this.experience(p.fallen?'fall':'rise');
     if(p.steps%16===0){
       this.checkGoal();
       const speed=Math.hypot(...this.state.velocity);
-      const effort=p.fallen?1:Math.min(1,speed+.005*p.lastForce+(this.gesture&&!this.resting?.09:0));
+      const acting=this.gesture&&!this.resting||this.activities.occupied&&this.activities.current.motion;
+      const effort=p.fallen?1:Math.min(1,speed+.005*p.lastForce+(acting?.09:0));
       life.elapse(p.dt*16,effort);
     }
   }
