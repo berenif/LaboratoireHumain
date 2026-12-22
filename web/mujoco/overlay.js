@@ -80,7 +80,16 @@ function tag(ctx,p,text,color,head,mark,direction){
 function vector(ctx,proj,p,v,k,color,unit,head,mark,name=''){
  const a=proj(p),b=proj(p.map((n,i)=>n+k*v[i]));
  const d=Math.hypot(a.x-b.x,a.y-b.y),theta=Math.atan2(b.y-a.y,b.x-a.x);
- if(d>2){
+ if(name&&mark.recorded&&d>2&&d<14){
+  // Quand le trait et les deux branches feraient moins de trois
+  // pixels chacun, tracer une pointe pleine de la base jusqu'à b.
+  ctx.save();
+  ctx.translate(b.x,b.y);ctx.rotate(theta);
+  const half=Math.min(4.5,d*.65);
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-d,half);ctx.lineTo(-d,-half);ctx.closePath();
+  ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.stroke();
+  ctx.fillStyle=color;ctx.fill();ctx.restore();
+ }else if(d>2){
   ctx.save();
   if(color===blue&&mark?.face)protectFace(ctx,mark.face);
   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
@@ -225,7 +234,9 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference,
  if(drag){
   const start=anchor(drag);
   const a=proj(start),b=proj(pose?start.map((x,i)=>x+(drag.target[i]-drag.point[i])):drag.target);
-  line(c,a,b,'#223b64',1.5,[3,4]);dot(c,b,5,'#ffffff8a','#223b64',1.6);dot(c,a,4,blue);
+  line(c,a,b,'#223b64',1.5,[3,4]);dot(c,b,5,'#ffffff8a','#223b64',1.6);
+  const compact=h<265&&l.force&&f.external.some(r=>r.body===drag.body);
+  dot(c,a,compact?1.5:4,blue);
   mark.boxes.push({left:Math.min(a.x,b.x)-10,right:Math.max(a.x,b.x)+10,
    top:Math.min(a.y,b.y)-10,bottom:Math.max(a.y,b.y)+10});
  }else if(showHandles&&!stage.feet){

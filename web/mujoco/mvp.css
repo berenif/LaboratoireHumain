@@ -355,7 +355,7 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 @media(max-width:355px){
  .controls{gap:0}#pause{width:88px}#speed{width:62px}#clock{font-size:11px;margin:0}#transport{gap:0 2px}
 }
-@media(max-width:310px){
+@media(max-width:310px), (max-height:550px) and (min-width:516px) and (max-width:650px){
  #transport #pause{width:44px}
  #pause span{position:absolute;clip-path:inset(50%);width:1px}
  #pause svg{flex:none}
@@ -758,7 +758,8 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
    la piste sous le doigt, ni la prise enregistrée dans la scène. */
 @media(max-height:550px) and (min-width:516px) and (max-width:650px){
  main{grid-template-rows:minmax(0,1fr) 53px}
- #pause{width:93px;font-size:12px;padding:0 6px;gap:5px}
+ #pause{padding:0 6px}
+ #scrub{height:40px;top:5px}
  #history{height:48px}
  #clock{min-width:64px;font-variant-numeric:tabular-nums}
  #live{width:80px;padding-inline:4px}
@@ -766,7 +767,7 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  main:has(#interval:not([hidden])){grid-template-rows:minmax(0,1fr) 78px}
  #transport:has(#interval:not([hidden])){display:grid;grid-template-rows:28px 44px}
  #history:has(#interval:not([hidden])){margin-right:84px;height:28px}
- #history:has(#interval:not([hidden])) #scrub{top:3px}
+ #history:has(#interval:not([hidden])) #scrub{top:3px;height:28px}
  #history:has(#interval:not([hidden])) #ruler span{display:none}
  #history:has(#interval:not([hidden])) + #live{min-height:28px}
 }
