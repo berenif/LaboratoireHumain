@@ -831,14 +831,14 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  #tools button,#zoom button{padding-inline:6px}
  #loads,#hint,#release-walk,#release-walk:has(+#push-pad:not([hidden])){bottom:60px}
  #push-pad,#release-walk:not([hidden])+#push-pad{bottom:110px}
- #corner:has(#balance-result:not([hidden])){
-  display:grid;grid-template-columns:94px minmax(0,1fr);max-width:calc(100% - 142px)
- }
- #balance-result{grid-area:1/2/3/3;justify-self:start}
- #progress{grid-column:1;max-width:100%}
- #corner:has(#balance-result:not([hidden]))+.views label{padding:0}
- #corner:has(#balance-result:not([hidden]))+.views label svg{display:block;position:absolute;left:10px;pointer-events:none}
- #corner:has(#balance-result:not([hidden]))+.views #view{width:60px;color:transparent}
+ /* Dégager l'axe du regard, même après un pincement à deux doigts. */
+ #corner{max-width:29vw}
+ #progress,#balance-result{max-width:100%}
+ #balance-result{padding:7px;gap:2px}
+ #balance-result svg:last-child{display:none}
+ .views label{padding:0}
+ .views label svg{display:block;position:absolute;left:10px;pointer-events:none}
+ .views #view{width:60px;color:transparent}
 }
 
 /* Mesures de coordination et lecture A/B sur une horloge commune. */

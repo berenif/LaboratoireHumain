@@ -256,6 +256,13 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference,
   const {x}=proj(com);
   mark.boxes.push({left:x-45,right:x+45,top:0,bottom:h});
  }
+ // Une main libre peut passer entre la pointe et sa valeur en newtons.
+ if((cue?.active||drag)&&!stage.feet)for(const g of parts){
+  if(g.body!==13&&g.body!==16||g.body===cue?.body||g.body===drag?.body)continue;
+  const a=proj(g.a),tip=stage.fingers?.[g.body],b=tip?proj(tip):a,r=g.radius*a.scale;
+  mark.boxes.push({left:Math.min(a.x,b.x)-r,right:Math.max(a.x,b.x)+r,
+   top:Math.min(a.y,b.y)-r,bottom:Math.max(a.y,b.y)+r});
+ }
  if(l.velocity)vector(c,proj,com,f.velocity,.22,'#1c779b','m/s',head,mark);
  if(l.reaction)for(const r of f.reactions)vector(c,proj,r.point,r.force,.0016,green,'N',head,mark);
  if(selected&&!cue?.active)selection(c,parts.find(g=>g.body===selected),proj,cue?.armed?cue:null,face);
