@@ -1,6 +1,6 @@
 # Laboratoire Humain
 
-[Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Rapport P1](https://berenif.github.io/LaboratoireHumain/p1.html) · [Rapport P2](https://berenif.github.io/LaboratoireHumain/p2.html) · [Essayer en local](#essayer-en-local) · [Documentation](docs/README.md) · [État du projet](docs/status.md) · [Tâches prioritaires](TODO.md)
+[Ouvrir l’atelier](https://berenif.github.io/LaboratoireHumain/) · [Présence](https://berenif.github.io/LaboratoireHumain/presence.html) · [Rapport P1](https://berenif.github.io/LaboratoireHumain/p1.html) · [Rapport P2](https://berenif.github.io/LaboratoireHumain/p2.html) · [Essayer en local](#essayer-en-local) · [Documentation](docs/README.md) · [État du projet](docs/status.md) · [Tâches prioritaires](TODO.md)
 
 Poussez le mannequin, tirez une main ou changez le sol pour observer comment il retrouve ses appuis. **MuJoCo 3.17.0 WASM** simule dans le navigateur un corps articulé de 16 segments et 21 moteurs. En **Équilibre 360° · GetUp**, la commande et les mesures avancent à 800 Hz.
 
@@ -34,6 +34,12 @@ npm run dev
 Ouvrir [127.0.0.1:5185](http://127.0.0.1:5185/). `npm run dev` construit puis sert `web/dist`. Pour servir une construction existante, utiliser `npm start`. La simulation utilise les données du modèle présentes dans `rust/` sans compiler Rust.
 
 **Hors ligne.** Après installation, `npm run build:offline` produit un fichier HTML dans `outputs/` avec le moteur, le mannequin, GetUp et les références CMU. Si le navigateur limite les fichiers locaux ou Web Crypto, utiliser le serveur local. Les [droits de redistribution des poids GetUp](ASSET_CREDITS.md) restent à établir.
+
+## Présence
+
+Une fois le serveur lancé, [ouvrir Présence](http://127.0.0.1:5185/presence.html). Le mannequin bleu est déjà occupé. Observez-le un moment, puis approchez le pointeur ou le doigt d’une main. Il choisit parfois de poursuivre ce qu’il faisait. Pour le guider, partez de sa main et maintenez une traction horizontale pour marcher ensemble.
+
+**Espace** suspend ou reprend la scène, **R** revient au début et **F** bascule en plein écran. La [page](web/mujoco/presence.html) utilise le même modèle à 800 Hz que l’atelier. La construction web l’inclut dans `web/dist/presence.html`. L’export hors ligne reste consacré à l’atelier.
 
 ## Rattraper un déséquilibre
 
@@ -90,6 +96,8 @@ npm run verify:movement
 ```
 
 Le contrôle portable construit le paquet et teste le terrain, l’équilibre et les témoins physiques R29/R30. `test:coordination` vérifie ensuite le guidage et le retour au témoin. Avec Chromium installé, `npm run test:coordination-ui` rejoue la [comparaison A/B](docs/reproduction.md#vérifier-la-coordination) et contrôle l’export puis la réimportation. Ces deux vérifications de coordination précèdent la publication sur GitHub Pages.
+
+Avec Chromium installé (`npx playwright install chromium`), `npm run test:presence` vérifie le regard, les appuis, les gestes et le cadrage. Pour contrôler aussi deux minutes de simulation sans intervention dans le navigateur, lancer `npm run test:presence -- --observe`.
 
 **[Validation P1](docs/evidence/p1/README.md).** La marche satisfait les huit critères de comparaison aux captures CMU. La course manque encore de sujets comparables. `verify:p1` recalcule ce bilan, les mesures sur relief, les appuis et les reprises après chute. Pour explorer les essais et télécharger les tableaux sans connexion, lancer `npm run reports:p1` puis ouvrir `outputs/p1.html`.
 

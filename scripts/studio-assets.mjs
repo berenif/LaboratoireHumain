@@ -8,7 +8,8 @@ export const studio=['waiting.js','stage.js','challenge.js','game-ui.js','record
  'gesture-ui.js','courbe.geste.json','quart-de-tour.geste.json','virage-45.geste.json','expression.js','mannequin.js','human-rig.js','human.js','portrait.js','human-canvas.js',
  'terrain.js','terrain-walk.js','terrain-view.js','terrain-ui.js',
  'arm-correction.js','adaptive-balance.js','morphology.js','hand-intent.js','hand-trial.js',
- 'mobile-performance.js','adaptation-ui.js','adaptation-meter.js','wasm-views.js'];
+ 'mobile-performance.js','adaptation-ui.js','adaptation-meter.js','wasm-views.js',
+ 'presence.html','presence.css','presence.js','presence-scene.js','presence-room.js','presence-attention.js','presence-interaction.js'];
 export const resources={
  'vendor/three.module.min.js':'three/build/three.module.min.js',
  'vendor/three.core.min.js':'three/build/three.core.min.js',

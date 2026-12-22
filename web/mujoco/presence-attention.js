@@ -1,0 +1,180 @@
+// Une intention de regard ne commande aucun moteur. Les durées sont celles
+// du monde MuJoCo, y compris au ralenti, après une pause ou à faible cadence.
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const ease=u=>clamp(u,0,1)**2*(3-2*clamp(u,0,1));
+const follow=(a,b,dt,tau)=>a+(b-a)*-Math.expm1(-dt/tau);
+
+// Dans le repère de la tête avant animation, +X regarde devant, +Y à gauche.
+function direction({xpos:p,xmat:r},point){
+  const x=point[0]-p[6],y=point[1]-p[7],z=point[2]-p[8];
+  const local=k=>r[18+k]*x+r[21+k]*y+r[24+k]*z;
+  const front=local(0),side=local(1);
+  return [clamp(Math.atan2(side,Math.max(.14,front)),-1.12,1.12),
+    clamp(-Math.atan2(local(2),Math.hypot(front,side)),-.5,.98)];
+}
+
+export class PresenceAttention {
+  constructor(random=Math.random){
+    this.random=random;
+    this.time=0;
+    this.cooldown=0;
+    this.focus={kind:'wrist',body:13,since:0,until:.52,tilt:-.09};
+    this.recent=[];
+    this.nextLook=Infinity;
+    this.nextBlink=this.range(1.65,3.8);
+  }
+  range(min,max){return min+this.random()*(max-min)}
+  look(kind,duration,options={}){
+    this.focus={kind,since:this.time,until:this.time+duration,tilt:this.range(-.13,.14),...options};
+  }
+  rest(){
+    this.look('idle',Infinity,{yaw:this.range(-.28,.08),pitch:this.range(-.04,.18)});
+    this.fixation={until:this.time+this.range(1.1,3.8),yaw:0,pitch:0};
+  }
+  glance(){
+    // Changer à la fois de sujet, de direction et de temps de fixation.
+    const subjects=['light','room','floor','visitor',13,16].filter(s=>!this.recent.includes(s));
+    const subject=subjects[Math.floor(this.random()*subjects.length)];
+    // Éviter les allers-retours entre deux mêmes points de la pièce.
+    this.recent=[subject,this.recent[0]];
+    const target=typeof subject==='number'?{body:subject}:subject==='visitor'?{}:
+      subject==='light'?{yaw:this.range(-1,-.62),pitch:this.range(-.42,-.19)}:
+      subject==='floor'?{yaw:this.range(-.58,.48),pitch:this.range(.45,.7)}:
+      {yaw:this.range(.41,.78),pitch:this.range(-.18,.24)};
+    if(target.yaw!==undefined){
+      // Parfois, parcourir du regard un peu du mur ou du sol.
+      target.scan=this.random()<.58?this.range(-.24,.24):0;
+    }
+    this.look('glance',this.range(.94,2.7),{...target,subject,interest:this.range(.2,1)});
+    this.nextLook=this.time+this.range(4,12);
+  }
+  approach(body){
+    if(this.time<this.cooldown||this.released||this.busy)return;
+    // Une tentative ignorée consomme elle aussi le délai de tranquillité.
+    this.cooldown=this.time+this.range(2.6,4.2);
+    const noticed=this.random()>=.25;
+    this.lastApproach={body,time:this.time,noticed};
+    if(noticed){
+      this.look('notice',this.range(1.1,1.9),{body,interest:.9});
+      this.nextLook=this.time+this.range(4,12);
+    }
+    return noticed;
+  }
+  release(body){
+    this.released=body;
+    this.look('recover',Infinity);
+  }
+  update(frame,controller){
+    const {t,grab,fallen,left,right,velocity,tilt,support}=frame;
+    const unstable=fallen||support==='Autre appui'||tilt>.32||controller.intent.action==='recover';
+    const moving=controller.memory.gait||controller.memory.swing;
+    this.busy=!!(grab||unstable||moving||this.released);
+    if(grab)this.released=null;
+    if(unstable||moving||this.released){
+      // Attendre le freinage et le retour des deux appuis avant d'examiner
+      // la main. Le relevage garde la priorité même s'il dure plusieurs secondes.
+      if(this.released&&!unstable&&!moving&&left>30&&right>30&&Math.hypot(...velocity)<.06){
+        this.look('release',1.64,{body:this.released,interest:.65});
+        this.released=null;
+        this.cooldown=t+2;
+        this.nextLook=t+this.range(4,12);
+      }else if(this.focus.kind!=='recover')this.look('recover',Infinity);
+      return;
+    }
+    const {kind,until}=this.focus;
+    if(grab){
+      // Le ressort agit aussi lorsque la sollicitation n'a pas été remarquée.
+      if(kind!=='held'&&(kind!=='notice'||t>=until))this.look('held',Infinity,{yaw:-.1,pitch:.1});
+      return;
+    }
+    if(kind==='recover'||kind==='held'){
+      this.rest();
+      this.nextLook=t+this.range(4,12);
+    }else if(t>=until){
+      if(kind==='wrist')this.look('visitor',1.58,{tilt:.04});
+      else if(kind==='visitor'){
+        this.look('away',1.65,{yaw:.54,pitch:-.12,tilt:-.085});
+        this.nextLook=t+this.range(4,12);
+      }else this.rest();
+    }else if(t>=this.nextLook)this.glance();
+  }
+  blink(){
+    const since=this.time-this.nextBlink;
+    if(since<0)return 1;
+    if(since<.18)return ease(since<.07?1-since/.07:(since-.07)/.11);
+    const again=!this.double&&this.random()<.14;
+    this.double=again;
+    this.nextBlink=this.time+(again?.13:this.range(2,5.9));
+    return 1;
+  }
+  sample(frame,controller,eye){
+    const {t,expression:e,xpos}=frame;
+    const dt=t-this.time;
+    this.time=t;
+    this.update(frame,controller);
+    const f=this.focus,age=t-f.since;
+    const recovering=f.kind==='recover',visitor=f.kind==='visitor'||f.subject==='visitor';
+    const hand=f.body;
+    let {yaw,pitch}=f;
+    if(recovering){
+      yaw=clamp(e.yaw-e.glance,-.68,.68);
+      pitch=e.pitch;
+    }else if(visitor||hand){
+      [yaw,pitch]=direction(frame,visitor?eye:xpos.subarray(3*hand,3*hand+3));
+      // Près de la verticale, un faible écart latéral de la main ferait
+      // pivoter toute la tête. Garder les pupilles visibles de trois quarts
+      // en partageant le regard vers le bas entre les yeux et la nuque.
+      if(hand&&pitch>.45){
+        const facing=clamp(direction(frame,eye)[0],-.55,.55);
+        yaw+=.56*ease((pitch-.45)/.48)*(facing-yaw);
+        pitch=Math.min(.68,pitch);
+      }
+    }else if(f.scan){
+      const arc=f.scan*ease((age-.37)/(f.until-f.since-.37));
+      yaw+=arc;
+      pitch+=arc*(f.subject==='light'?.39:-.23);
+    }
+
+    // Les yeux saccadent d'abord. La tête rattrape le regard, ce qui
+    // recentre naturellement les pupilles sans un deuxième geste programmé.
+    const delay=recovering?0:.115;
+    const neckDt=clamp(age-delay,0,dt);
+    const head=(key,target)=>this[key]=follow(this[key]??target,target,neckDt,visitor?.11:.165);
+    const eyes=(key,target)=>this[key]=follow(this[key]??target,clamp(target,-1,1),dt,.028);
+    const turn=head('turn',yaw*(visitor?.86:hand?.68:.75));
+    const nod=head('nod',pitch*(hand?.76:.92));
+    const tilt=head('tilt',recovering?e.tilt:f.tilt-.1*turn);
+    // Petites reprises de fixation, sans entraîner la tête à chaque fois.
+    // Tirer une destination, jamais du bruit à la fréquence de l'écran.
+    if(f.kind==='idle'){
+      if(t>=this.fixation.until)this.fixation={
+        until:t+this.range(1.2,3.7),yaw:this.range(-.09,.09),pitch:this.range(-.046,.046)
+      };
+      yaw+=this.fixation.yaw;
+      pitch+=this.fixation.pitch;
+    }
+    const gaze=eyes('gaze',(yaw-turn)/.32);
+    const liftEyes=eyes('liftEyes',(nod-pitch)/.26);
+    const interest=this.interest=follow(this.interest??0,f.interest??0,dt,.21);
+    const free=e.available;
+    const idle=!recovering&&!frame.grab;
+    const expression={
+      ...e,eyeContact:0,turn:turn*free,nod:free*(nod+(idle?.28*(e.pitch-.14):0)),
+      tilt:free*(tilt-.45*e.roll-.08*e.weight),gaze:gaze*free,liftEyes:liftEyes*free,
+      open:this.blink()*clamp(1+.1*interest-.55*e.relief+.33*e.surprise,.24,1.15)*(.26+.74*free),
+      worry:idle?.16+.32*interest+.14*Math.abs(tilt):e.worry,
+      twist:e.twist+(idle?.085*turn:0),
+      lean:e.lean+(idle?.035*nod*interest:0),
+    };
+    // Torsion légère de la paume libre. Pas de geste si la main est
+    // tenue, près du sol, ou susceptible de servir de point d'appui.
+    let wrist=null;
+    if(hand&&idle&&xpos[hand*3+2]>.23){
+      const duration=f.until-f.since;
+      const amount=f.kind==='wrist'?.17:f.kind==='release'?.43:.22*interest;
+      const angle=amount*ease((age-.15)/.48)*ease((duration-age)/.57);
+      wrist={body:hand,angle:hand===13?angle:-angle};
+    }
+    return {...frame,expression,wrist};
+  }
+}

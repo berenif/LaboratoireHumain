@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#e6d9c6">
+  <title>Présence · Laboratoire Humain</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="presence.css">
+  <link rel="modulepreload" href="vendor/mujoco.js">
+</head>
+<body>
+  <main>
+    <canvas id="presence" aria-label="Présence. Un mannequin bleu observe la pièce. Ses mains réagissent au toucher."></canvas>
+    <div id="controls" role="group" aria-label="Commandes de Présence">
+      <button id="pause" aria-label="Mettre en pause" aria-keyshortcuts="Space" disabled>
+        <svg aria-hidden="true"><use href="icons.svg#pause"></use></svg>
+      </button>
+      <button id="reset" aria-label="Réinitialiser" aria-keyshortcuts="R" disabled>
+        <svg aria-hidden="true"><use href="icons.svg#rotate-ccw"></use></svg>
+      </button>
+      <button id="fullscreen" aria-label="Plein écran" aria-keyshortcuts="F">
+        <svg aria-hidden="true"><use href="icons.svg#maximize"></use></svg>
+      </button>
+    </div>
+    <p id="error" role="alert" hidden></p>
+  </main>
+  <script type="module" src="presence.js"></script>
+</body>
+</html>
