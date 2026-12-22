@@ -87,6 +87,10 @@ export function drawContact(c,cue){
   c.arc(0,0,r,0,2*Math.PI);
   stroke(c,6.5+strength*2,ink);
   stroke(c,3+strength*2,light);
+  if(cue.precise){
+    c.beginPath();c.arc(0,0,3.3,0,2*Math.PI);
+    c.fillStyle=light;c.fill();stroke(c,1.8,ink);
+  }
   if(length){
     c.rotate(angle);
     c.translate(0,offset);

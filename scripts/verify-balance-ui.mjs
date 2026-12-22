@@ -786,8 +786,10 @@ try{
   const drag=(x,y)=>touch?finger('touchMove',x,y):page.mouse.move(...xy(x,y));
   if(touch)await finger('touchStart');
   else{await drag(0,0);await page.mouse.down()}
-  await drag(.67,0);
+  // Le disque est encore au centre, la simulation en pause. Après le
+  // déplacement, une lecture distante pourrait déjà avoir plusieurs images de retard.
   const first=(await state()).time;
+  await drag(.67,0);
   await wait(first+1.4);
   const forward=await state();
   assert(forward.feedback?.active&&forward.feedback.body===1&&forward.feedback.dx>0);

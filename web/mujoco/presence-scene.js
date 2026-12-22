@@ -323,7 +323,11 @@ export class PresenceScene {
       const vector=kind!=='head'&&Math.hypot(dx,dy)>.1*force*scale/120;
       this.feedback={active:true,kind,body,x,y,radius,force,dx,dy,vector};
       const pointer=kind==='hand'||kind==='ball'?anchor?.pointer:null;
-      drawContact(c,{...this.feedback,face,pointer});
+      // À petite échelle, une main peut passer devant la poitrine et les
+      // deux tenir dans le même anneau. Préciser la paume effectivement prise.
+      const precise=kind==='hand'&&radius<10&&this.contacts.some(a=>
+        a.kind==='torso'&&Math.hypot(a.x-x,a.y-y)<23+a.radius);
+      drawContact(c,{...this.feedback,face,pointer,precise});
       return;
     }
     const available=hit=>{

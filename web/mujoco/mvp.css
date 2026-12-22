@@ -818,6 +818,29 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  }
 }
 
+/* En portrait, réserver une ligne aux outils. Après une traction ou un
+   zoom, les mains doivent rester accessibles des deux côtés de la scène. */
+@media(min-height:710px) and (min-width:360px) and (max-width:520px){
+ #simulation,#overlay{height:calc(100% - 50px)}
+ #scene #tools,#scene #zoom,.replay #scene:has(#push-pad[hidden]) :is(#tools,#zoom){
+  top:auto;bottom:2px;transform:none;flex-direction:row;gap:0;padding:0;
+  --hit:min(44px,11.4vw)
+ }
+ #tools{left:6px}#zoom{right:6px}
+ #tools b,#zoom b{display:none}
+ #tools button,#zoom button{padding-inline:6px}
+ #loads,#hint,#release-walk,#release-walk:has(+#push-pad:not([hidden])){bottom:60px}
+ #push-pad,#release-walk:not([hidden])+#push-pad{bottom:110px}
+ #corner:has(#balance-result:not([hidden])){
+  display:grid;grid-template-columns:94px minmax(0,1fr);max-width:calc(100% - 142px)
+ }
+ #balance-result{grid-area:1/2/3/3;justify-self:start}
+ #progress{grid-column:1;max-width:100%}
+ #corner:has(#balance-result:not([hidden]))+.views label{padding:0}
+ #corner:has(#balance-result:not([hidden]))+.views label svg{display:block;position:absolute;left:10px;pointer-events:none}
+ #corner:has(#balance-result:not([hidden]))+.views #view{width:60px;color:transparent}
+}
+
 /* Mesures de coordination et lecture A/B sur une horloge commune. */
 #human-coordination{flex:none}
 #guidance-values{border-block:1px solid var(--line);padding:14px 0 8px;margin:12px 0}
