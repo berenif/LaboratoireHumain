@@ -11,8 +11,9 @@
 </head>
 <body>
 <header>
-  <h1 class="brand"><img src="mark.svg" width="36" height="36" alt=""><span>Laboratoire Humain</span></h1>
+  <h1 class="brand"><img src="mark.svg" width="36" height="36" alt=""><span><span class="name">Laboratoire Humain</span><small>Atelier<span> · Les essais ne créent pas de souvenirs</span><span class="brief">Sans mémoire</span></small></span></h1>
   <nav aria-label="Outils du laboratoire">
+    <a id="presence-link" href="presence.html" aria-label="Présence · Il y apprend vos gestes et s’en souvient"><i data-i="smile"></i><span><strong>Présence</strong><small>Il y apprend vos gestes et s’en souvient</small><span class="brief">Jeu et mémoire</span></span></a>
     <button id="walk" aria-label="Marche et arrêt" aria-keyshortcuts="M" title="Marche et arrêt (M)" disabled><i data-i="footprints"></i><span>Marche et arrêt</span></button>
     <button id="scenarios" data-open="library" aria-label="Scénarios" title="Bibliothèque de scénarios (S)"><i data-i="blocks"></i><span>Scénarios</span></button>
     <button id="capture" aria-label="Capturer la vue" title="Capturer la vue en PNG"><i data-i="camera"></i></button>
@@ -494,6 +495,8 @@
 </dialog>
 <dialog id="library">
  <h1>Scénarios</h1>
+ <p id="reset-note" hidden>Revenez à la pose de départ pour lancer un scénario. Le dernier essai restera disponible pour comparaison.</p>
+ <button id="new-run" hidden class="primary">Réinitialiser et choisir</button>
  <p id="p2-scenario" hidden>Quittez P2 dans Simulation pour retrouver les scénarios du corps de référence.</p>
  <p id="scenario-terrain" hidden>Les scénarios de référence et le défi rétablissent le sol plat et son adhérence normale. Seule l’impulsion au torse conserve le terrain choisi.</p>
  <p id="restart-tip">Les essais démarrent dès la sélection. La traction intervient après 10 s de station, puis le ressort est relâché après 3,8 s, sauf lâcher précoce.</p>
@@ -507,8 +510,6 @@
   <button id="challenge" aria-label="Défi · Quand lâcher ?" title="Défi de réception (D)" disabled><i data-i="trophy"></i><span>Défi · Quand lâcher ?<small>Relâcher la main après la réception du pied</small></span><em>R29</em></button>
   <button id="getup-start"><i data-i="person-standing"></i><span>GetUp · Départ connu<small>Remplace la pose et les vitesses par l’entrée enregistrée. Suite SLOW sur réception calme.</small></span><em>14,25 s</em></button>
  </div>
- <p id="reset-note" hidden>Réinitialisez la simulation pour lancer un scénario depuis sa pose de départ. Le dernier essai restera disponible pour comparaison.</p>
- <button id="new-run" hidden class="primary">Réinitialiser et choisir</button>
  <details><summary>Portée de GetUp</summary><p>Récupération des genoux validée sur le scénario testé. Transfert de poids et pas non validés dans cet essai. Son optimiseur hors ligne n’est pas utilisable en temps réel. L’échec historique af04325 reste consigné.</p></details>
 </dialog>
 <dialog id="layers"><h1>Couches visuelles</h1><p>Les forces mesurées sont en trait plein et les repères estimés en pointillés. La vue physique (G) affiche les volumes de collision à la place du personnage, sans expressions.</p><div id="all-layers"></div><button id="clear" class="outline">Masquer toutes les couches</button></dialog>
@@ -531,6 +532,7 @@
  <p>Le CSV contient les images échantillonnées de la simulation courante. Une relecture ne relance aucun calcul physique.</p>
 </dialog>
 <dialog id="guide"><h1>Prendre en main le laboratoire</h1>
+ <p>Dans l’<b>atelier</b>, vous testez son équilibre. Les essais ne modifient pas sa mémoire. Ouvrez <b>Présence</b> en haut de l’écran pour jouer, lui apprendre des gestes et partager des souvenirs. Le bouton <b>Atelier</b> vous ramène à votre essai en cours.</p>
  <p>Ouvrez <b>Terrain</b> (T) à côté de la caméra pour choisir la pente, les obstacles et l’adhérence. Réinitialiser conserve ce choix. Les essais de référence se déroulent sur sol plat.</p>
  <p>Choisissez <b>Le saluer</b> (ou <b>Poser les pieds</b> sur un relief) pour partir au repos. Glissez le disque bleu pour pousser le torse. Tournez doucement pour changer de cap. Relâchez pour freiner. Au clavier, sélectionnez le disque avec Tab puis maintenez les flèches.</p>
  <p>Le disque peut suspendre la poussée pendant un virage brusque. Dans <b>Marche et arrêt → Geste du disque</b>, essayez <b>Quart de tour</b> avec aide. Ouvrez le bilan puis <b>Refaire le geste</b> pour essayer sans aide et comparer la poussée reçue.</p>

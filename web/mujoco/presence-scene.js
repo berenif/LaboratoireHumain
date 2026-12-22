@@ -1,4 +1,4 @@
-import {Matrix4,PerspectiveCamera,Scene,ShaderMaterial,Vector3,WebGLRenderer} from './vendor/three.module.min.js';
+import {Matrix4,Mesh,PerspectiveCamera,Scene,ShaderMaterial,SphereGeometry,Vector3,WebGLRenderer} from './vendor/three.module.min.js';
 import {mannequin} from './mannequin.js';
 import {humanGeometry} from './human.js';
 import {humanRig} from './human-rig.js';
@@ -8,19 +8,6 @@ import {PresenceRoom} from './presence-room.js';
 const distance=5,pitch=.165,cp=Math.cos(pitch),sp=Math.sin(pitch);
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-
-// Décliner seulement les tons de peau sur notre propre copie de la surface.
-// Conserver les yeux, la bouche, les taches de rousseur et les antennes.
-function blueSkin(simple){
-  const g=humanGeometry(simple),t=g.attributes.tint;
-  for(let i=0;i<t.count;i++){
-    const r=t.getX(i),v=t.getY(i),b=t.getZ(i);
-    if(v<=r||b<.58*v||v<.78*b)continue;
-    const light=clamp((r/v-.26)*2,0,1),shade=v/(.80+.16*light);
-    t.setXYZ(i,shade*(.175+.46*light),shade*(.49+.34*light),shade*(.89+.10*light));
-  }
-  return g;
-}
 
 const vertexShader=`
   #include <skinning_pars_vertex>
@@ -67,10 +54,34 @@ function renderer(){
   const webgl=new WebGLRenderer({canvas:target,context:gl,alpha:true,antialias:true});
   const scene=new Scene(),camera=new PerspectiveCamera(24,1,.05,30);
   camera.up.set(0,0,1);
-  const detailed=blueSkin(false);
+  const detailed=humanGeometry();
   const human=humanRig(detailed,new ShaderMaterial({vertexShader,fragmentShader}));
-  scene.add(human.mesh);
-  return {gl,target,scene,camera,webgl,human,detailed};
+  const ball=new Mesh(new SphereGeometry(1,48,32),new ShaderMaterial({
+    vertexShader:`
+      varying vec3 surface, local;
+      void main(){
+        surface=normalMatrix*normal;
+        local=position;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec3 surface, local;
+      void main(){
+        vec3 n=normalize(surface),light=normalize(vec3(-.72,.92,.57));
+        float shade=smoothstep(-.72,1.,dot(n,light));
+        float gloss=pow(max(0.,dot(n,normalize(light+vec3(0.,0.,1.)))),15.);
+        float band=abs(local.z);
+        float edge=max(.006,fwidth(band));
+        float seam=1.-smoothstep(.043-edge,.043+edge,abs(band-.23));
+        vec3 color=mix(vec3(.71,.18,.07),vec3(1.,.61,.14),shade);
+        color=mix(color,vec3(1.,.94,.76)*(.53+.5*shade),seam);
+        color+=vec3(.30,.26,.20)*gloss+vec3(.08,.063,.04)*max(0.,-n.y);
+        color+=.15*pow(1.-clamp(n.z,0.,1.),3.);
+        gl_FragColor=vec4(color,1.);
+      }`
+  }));
+  scene.add(human.mesh,ball);
+  return {gl,target,scene,camera,webgl,human,detailed,ball};
 }
 
 // Limiter la passe 3D à la silhouette. Le décor ne requiert ni tampon
@@ -90,9 +101,17 @@ function drawSkin(s,frame,bounds){
   camera.lookAt(...center);
   camera.fov=Math.atan(cy/focal)*360/Math.PI;
   camera.setViewOffset(w,2*cy,x,y,bw/k,bh/k);
-  human.mesh.geometry=tier===2?(rig.simple??=blueSkin(true)):rig.detailed;
+  human.mesh.geometry=tier===2?(rig.simple??=humanGeometry(true)):rig.detailed;
   human.update(pose,frame.morphology);
   s.fingers=human.fingers;
+  rig.ball.visible=!!s.ball;
+  if(s.ball){
+    const {point,anchor,radius}=frame.ball;
+    rig.ball.position.fromArray(point);
+    rig.ball.scale.setScalar(radius);
+    rig.ball.quaternion.setFromUnitVectors(new Vector3(0,0,1),
+      new Vector3().fromArray(anchor).sub(rig.ball.position).normalize());
+  }
   webgl.render(rig.scene,camera);
 }
 
@@ -127,13 +146,16 @@ export class PresenceScene {
     catch(error){console.warn('Rendu en 2D.',error)}
     this.reset();
   }
-  reset(){
-    this.yaw=-.52;
-    this.follow=[0,0];
+  reset(place){
+    this.yaw=(place?.yaw??0)-.52;
+    this.follow=place?[...place.feet]:[0,0];
     this.time=0;
+    this.lastPaint=0;
     this.zoom=1;
+    this.playUntil=-Infinity;
+    this.playView=0;
   }
-  track(frame,axis){
+  track(frame,axis,returning=false,playing=false){
     const dt=frame.t-this.time;
     this.time=frame.t;
     // Suivre la direction des appuis, sans transmettre les oscillations
@@ -141,7 +163,9 @@ export class PresenceScene {
     if(axis){
       const angle=Math.atan2(axis[1],axis[0])-this.yaw;
       const delta=Math.atan2(Math.sin(angle),Math.cos(angle));
-      this.yaw+=(delta-clamp(delta,-.52,.52))*-Math.expm1(-dt/.22);
+      // Pendant le trajet du treuil, retrouver le trois-quarts qui
+      // dégage la paume et la balle, même sur un écran très étroit.
+      this.yaw+=(delta-(returning?.52:clamp(delta,-.52,.52)))*-Math.expm1(-dt/(returning?.76:.22));
     }
     const a=Math.cos(this.yaw),b=Math.sin(this.yaw);
     this.u=[-b,a,0];
@@ -152,7 +176,17 @@ export class PresenceScene {
     // Laisser 4 cm de jeu autour du dernier arrêt, où qu'il se trouve.
     const gain=(1-.04/Math.max(.04,drift))*-Math.expm1(-dt/.18);
     for(let i=0;i<2;i++)this.follow[i]+=(frame.com[i]-this.follow[i])*gain;
-    this.center=[this.follow[0]+.035*a,this.follow[1]+.035*b,.817-.54*Math.max(0,.68-z)];
+    // Au téléphone, préparer de la place à gauche avant l'impulsion.
+    // Garder ce cadre d'un échange à l'autre, sans suivre chaque oscillation.
+    if(playing)this.playUntil=frame.t+2.35;
+    const active=frame.t<this.playUntil&&!returning&&!frame.grab;
+    const margin=this.span?clamp((.96-.5*this.w/this.span)/.35,0,1):0;
+    const amount=active?margin:0;
+    this.playView+=(amount-this.playView)*-Math.expm1(-dt/(active?.155:.41));
+    if(Math.abs(this.playView-amount)<.001)this.playView=amount;
+    const offset=-.19*this.playView;
+    this.center=[this.follow[0]+.035*a+offset*this.u[0],this.follow[1]+.035*b+offset*this.u[1],
+      .817-.54*Math.max(0,.68-z)];
     this.eye=this.center.map((v,i)=>v+distance*this.back[i]);
     return this.eye;
   }
@@ -175,7 +209,7 @@ export class PresenceScene {
     // les commandes sont décalées sur le côté.
     const bottom=controls.left>w*.64?Math.max(.055*h,inset('bottom')+8):Math.max(h*.1,h-controls.top+6);
     this.cy=(h+top-bottom)/2;
-    this.span=Math.min((h-top-bottom)/1.84,w/.96);
+    this.span=Math.min((h-top-bottom)/1.84,w/1.22);
     const wall=Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)));
     this.room.resize(canvas,Math.round(w*wall),Math.round(h*wall));
     // Garder le détail de l'enduit fixe. Sur les appareils lents, limiter
@@ -192,7 +226,7 @@ export class PresenceScene {
   fit(frame){
     const {w,h,cy,pose}=this;
     let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
-    this.focal=distance*this.span;
+    this.focal=distance*this.span*(1-.185*this.playView);
     for(const g of pose.geometries)for(const p of [g.a,g.b]){
       const {x,y,scale}=this.project(p);
       const r=(g.body===2?.205:g.radius+.058)*scale;
@@ -205,7 +239,22 @@ export class PresenceScene {
     this.zoom=dt<=0?fit:Math.min(fit,this.zoom+(fit-this.zoom)*-Math.expm1(-dt/.46));
     const z=this.zoom;
     this.focal*=z;
-    return [w/2+(left-w/2)*z,cy+(top-cy)*z,(right-left)*z,(bottom-top)*z];
+    left=w/2+(left-w/2)*z;
+    right=w/2+(right-w/2)*z;
+    top=cy+(top-cy)*z;
+    bottom=cy+(bottom-cy)*z;
+    // Étendre le tampon de rendu à la balle, sans dézoomer pendant la
+    // marche. Elle reste suspendue à son point de départ dans la pièce.
+    const p=this.project(frame.ball.point),r=p.scale*frame.ball.radius;
+    this.ball=null;
+    if(p.depth>frame.ball.radius&&p.x+r>0&&p.x-r<w&&p.y+r>0&&p.y-r<h){
+      this.ball={...p,radius:r};
+      left=Math.min(left,Math.max(0,p.x-r-5));
+      right=Math.max(right,Math.min(w,p.x+r+5));
+      top=Math.min(top,Math.max(0,p.y-r-5));
+      bottom=Math.max(bottom,Math.min(h,p.y+r+5));
+    }
+    return [left,top,right-left,bottom-top];
   }
   render(frame,tier){
     const useWebGL=this.rig&&!this.rig.gl.isContextLost();
@@ -217,19 +266,39 @@ export class PresenceScene {
     this.maxRatio=[2,1.65,1][tier];
     this.pose=displayPose(frame);
     const bounds=this.fit(frame);
-    this.room.draw(this);
+    this.room.draw(this,frame);
     if(useWebGL){
-      if(this.canvas.style.filter)this.canvas.style.filter='';
       drawSkin(this,frame,bounds);
     }else{
-      const tint='hue-rotate(52deg) saturate(130%) brightness(92%)';
+      const behind=this.ball?.depth>distance;
+      if(behind)this.drawBall();
       this.ctx.save();
-      if('filter' in this.ctx)this.ctx.filter=tint;
-      else this.canvas.style.filter=tint;
       (this.drawHuman??=canvasHuman())(this,frame,{});
       this.ctx.restore();
+      if(!behind&&this.ball)this.drawBall();
     }
     this.hands=this.pose.geometries.filter(g=>g.body===13||g.body===16)
       .map(g=>({body:g.body,...this.project(g.a),tip:this.project(this.fingers[g.body])}));
+    this.contacts=this.pose.geometries.filter(g=>[1,2,3].includes(g.body)).map(g=>{
+      const p=this.project(g.a);
+      return {...p,body:g.body,kind:g.body===2?'head':'torso',tip:this.project(g.b),
+        radius:p.scale*(g.body===2?.114:g.radius+.012)};
+    });
+  }
+  drawBall(){
+    const {ctx:c,ball:{x,y,radius:r}}=this;
+    const light=c.createRadialGradient(x-.39*r,y-.5*r,.04*r,x,y,r);
+    light.addColorStop(0,'#ffde8a');light.addColorStop(.32,'#ffa22d');
+    light.addColorStop(.77,'#e66522');light.addColorStop(1,'#b9431a');
+    c.save();
+    c.fillStyle=light;
+    c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+    c.strokeStyle='#ffedbd';c.lineWidth=.083*r;
+    for(const dy of [-.23,.23]){
+      c.beginPath();
+      c.ellipse(x,y+dy*r,r*.963,r*.12,0,0,Math.PI);
+      c.stroke();
+    }
+    c.restore();
   }
 }

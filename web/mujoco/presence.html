@@ -6,25 +6,98 @@
   <meta name="theme-color" content="#e6d9c6">
   <title>Présence · Laboratoire Humain</title>
   <link rel="icon" href="mark.svg">
+  <link rel="preload" href="vendor/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="presence.css">
   <link rel="modulepreload" href="vendor/mujoco.js">
 </head>
 <body>
   <main>
-    <canvas id="presence" aria-label="Présence. Un mannequin bleu observe la pièce. Ses mains réagissent au toucher."></canvas>
-    <div id="controls" role="group" aria-label="Commandes de Présence">
-      <button id="pause" aria-label="Mettre en pause" aria-keyshortcuts="Space" disabled>
-        <svg aria-hidden="true"><use href="icons.svg#pause"></use></svg>
-      </button>
-      <button id="reset" aria-label="Réinitialiser" aria-keyshortcuts="R" disabled>
-        <svg aria-hidden="true"><use href="icons.svg#rotate-ccw"></use></svg>
-      </button>
-      <button id="fullscreen" aria-label="Plein écran" aria-keyshortcuts="F">
-        <svg aria-hidden="true"><use href="icons.svg#maximize"></use></svg>
-      </button>
+    <canvas id="presence" aria-label="Présence. Un mannequin bleu observe la pièce. Touchez sa tête, ses mains, son torse ou la balle suspendue." aria-describedby="hint" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp Shift+ArrowUp ArrowDown Shift+ArrowDown M Shift+M B P C"></canvas>
+    <div id="tray">
+      <div id="prompt">
+        <p id="hint" role="status" aria-atomic="true">Il arrive…</p>
+        <button id="recall" hidden aria-keyshortcuts="B">
+          <svg aria-hidden="true"><use href="icons.svg#orbit"></use></svg>Rappeler la balle
+        </button>
+      </div>
+      <div id="controls" role="group" aria-label="Commandes de Présence">
+        <button id="pause" aria-label="Mettre en pause" aria-keyshortcuts="Space" disabled>
+          <svg aria-hidden="true"><use href="icons.svg#pause"></use></svg>
+        </button>
+        <button id="reset" aria-label="Replacer au centre sans effacer les souvenirs" aria-keyshortcuts="R" disabled>
+          <svg aria-hidden="true"><use href="icons.svg#rotate-ccw"></use></svg>
+        </button>
+        <button id="fullscreen" aria-label="Plein écran" aria-keyshortcuts="F">
+          <svg aria-hidden="true"><use href="icons.svg#maximize"></use></svg>
+        </button>
+        <button id="guide" aria-label="Gestes et raccourcis" aria-haspopup="dialog" aria-keyshortcuts="G">
+          <svg aria-hidden="true"><use href="icons.svg#hand"></use></svg><span>Gestes</span>
+        </button>
+      </div>
     </div>
+    <a id="atelier" href="index.html" aria-label="Retour à l’atelier">
+      <svg aria-hidden="true"><use href="icons.svg#arrow-left"></use></svg>Atelier
+    </a>
+    <button id="journal" aria-label="Ses souvenirs" aria-haspopup="dialog" aria-keyshortcuts="J">
+      <svg aria-hidden="true"><use href="icons.svg#book-heart"></use></svg>
+      <span>Souvenirs</span>
+    </button>
     <p id="error" role="alert" hidden></p>
   </main>
+  <dialog id="notebook" aria-labelledby="heading">
+    <header>
+      <h1 id="heading"></h1>
+      <button id="close" aria-label="Fermer" autofocus><svg aria-hidden="true"><use href="icons.svg#x"></use></svg></button>
+    </header>
+    <div id="gestures">
+      <p id="hands-help">Avec ↑, ↓ ou M, vous prenez sa main droite. Ajoutez <b>Maj</b> pour la gauche.</p>
+      <ul>
+        <li><svg aria-hidden="true"><use href="icons.svg#orbit"></use></svg>
+          <div><strong>Jouer avec la balle</strong><kbd>B</kbd>
+            <p>Tirez-la sur le côté et lâchez-la. Après une marche, « Rappeler la balle » la ramène près de lui.</p></div></li>
+        <li><svg aria-hidden="true"><use href="icons.svg#hand"></use></svg>
+          <div><strong>Lui apprendre un geste</strong><kbd>↑</kbd>
+            <p>Levez sa main, maintenez-la un instant, puis lâchez. Il retient jusqu’à trois gestes. Touchez sa paume pour lui en rappeler un de ce côté.</p></div></li>
+        <li><svg aria-hidden="true"><use href="icons.svg#handshake"></use></svg>
+          <div><strong>Le saluer</strong><kbd>M</kbd>
+            <p>Gardez sa main dans la vôtre sans tirer. S’il se sent en confiance, il vous serre la main.</p></div></li>
+        <li><svg aria-hidden="true"><use href="icons.svg#footprints"></use></svg>
+          <div><strong>Marcher ensemble</strong><kbd>←</kbd><kbd>→</kbd>
+            <p>Tirez une main sur le côté puis relâchez. S’il réclame la balle, attendez un peu. Il peut aller la chercher lui-même.</p></div></li>
+        <li><svg aria-hidden="true"><use href="icons.svg#heart"></use></svg>
+          <div><strong>Le rassurer</strong><kbd>C</kbd>
+            <p>Posez doucement le doigt sur sa tête. Vous pouvez aussi toucher sa paume.</p></div></li>
+        <li><svg aria-hidden="true"><use href="icons.svg#move-right"></use></svg>
+          <div><strong>Le déstabiliser</strong><kbd>P</kbd>
+            <p>Glissez sur son torse pour le pousser. Un geste brusque peut le surprendre.</p></div></li>
+        <li><svg aria-hidden="true"><use href="icons.svg#move-down"></use></svg>
+          <div><strong>Le faire fléchir</strong><kbd>↓</kbd>
+            <p>Abaissez une main et observez ses genoux. Laissez-lui le temps de se redresser.</p></div></li>
+      </ul>
+      <small id="keys">Maintenez les flèches pour guider ses mains. Essayez Maj + ↑ pour lever sa main gauche ou Maj + M pour la tenir. B rappelle ou lance la balle. Espace suspend la scène, R le recentre et F passe en plein écran. G ouvre ce guide et J ses souvenirs.</small>
+      <button id="to-journal" class="link">Voir ses souvenirs</button>
+    </div>
+    <div id="memories" hidden>
+      <section id="feeling">
+        <svg aria-hidden="true"><use href="icons.svg#heart"></use></svg>
+        <div><strong id="mood"></strong><p id="familiar"></p></div>
+      </section>
+      <ol id="moments"></ol>
+      <p id="empty">Ici, il garde le souvenir de vos rencontres. Les essais de l’atelier restent à part. Touchez sa paume ou jouez avec la balle pour faire connaissance.</p>
+      <small id="privacy"></small>
+      <div class="foot">
+        <button class="link" id="to-guide">Voir les gestes</button>
+        <button class="link" id="forget">Effacer les souvenirs</button>
+      </div>
+      <section id="confirm" hidden>
+        <p>Effacer ses souvenirs, ses habitudes et les gestes appris sur cet appareil ?</p>
+        <div class="foot">
+          <button class="link" id="cancel">Annuler</button>
+          <button class="link" id="erase">Tout effacer</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
   <script type="module" src="presence.js"></script>
 </body>
 </html>

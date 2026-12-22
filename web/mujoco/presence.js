@@ -1,13 +1,16 @@
 import {Physics} from './engine.js';
-import {AdaptiveBalance} from './adaptive-balance.js';
+import {PresenceBalance} from './presence-behavior.js';
+import {PresenceMemory,memoryKey} from './presence-memory.js';
+import {journal} from './presence-journal.js';
 import {loadLiveAssets} from './balance-getup.js';
 import {startWaiting} from './waiting.js';
 import {Recorder} from './recorder.js';
 import {reuseViews} from './wasm-views.js';
 import {FrameBudget} from './mobile-performance.js';
 import {PresenceAttention} from './presence-attention.js';
-import {handInteraction} from './presence-interaction.js';
+import {presenceInteraction} from './presence-interaction.js';
 import {PresenceScene} from './presence-scene.js';
+import {rooms} from './rooms.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('presence'),controls=$('controls'),pause=$('pause'),reset=$('reset'),fullscreen=$('fullscreen');
@@ -15,17 +18,35 @@ const options={adaptiveRecovery:true,intent:'auto',loading:true};
 const budget=new FrameBudget();
 const mobile=matchMedia('(max-width: 960px), (pointer: coarse)');
 budget.tier=mobile.matches?1:0;
-let scene,physics,balance,attention,interaction,samples,frame;
-let paused=false,failed=false,acc=0,last,timer,catchUpTimer;
+const life=new PresenceMemory();
+let scene,physics,balance,attention,interaction,samples,frame,preparing;
+let paused=false,failed=false,away=false,here=true,acc=0,last,timer,catchUpTimer,navigating=false;
+const book=journal(life,{
+  clear:()=>interaction?.clear(),
+  forget:()=>{
+    const ok=life.forget();
+    if(balance)resetWorld();
+    return ok;
+  }
+});
 
 function icon(button,name,label){
   button.querySelector('use').setAttribute('href','icons.svg#'+name);
   button.setAttribute('aria-label',label);
+  button.title=label;
 }
-function wake(){
+function wake(event){
+  if(event?.type==='pointerdown')navigating=false;
+  if(event?.type==='keydown')document.documentElement.classList.add('keys');
+  if(event?.key==='Tab')navigating=true;
   controls.classList.remove('idle');
+  document.querySelector('main').classList.remove('quiet');
   clearTimeout(timer);
-  timer=setTimeout(()=>controls.classList.add('idle'),5000);
+  timer=setTimeout(()=>{
+    if(paused||book.open||navigating&&document.activeElement?.matches(':focus-visible'))return;
+    controls.classList.add('idle');
+    document.querySelector('main').classList.add('quiet');
+  },5000);
 }
 for(const type of ['pointermove','pointerdown','pointerup','touchstart','keydown','focusin']){
   document.addEventListener(type,wake,{passive:true,capture:true});
@@ -57,61 +78,171 @@ function fail(error){
 }
 function paint(){
   scene.render(frame,budget.tier);
+  book.update(balance,paused);
+}
+function save(){
+  const change=life.save(paused,balance?.ownsRoom?balance.snapshot():undefined);
+  if(change==='updated'&&balance)balance.ownsRoom=false;
+  return change;
 }
 function sample(){
   // Ne garder que les échantillons utiles aux ressorts de sampleExpression.
   // Les intentions de Présence s'appliquent à une copie réservée au rendu.
   const source=samples.capture(physics,'omni',balance);
-  frame=attention.sample(source,balance,scene.track(source,balance.memory.frame));
+  const {point,target,anchor,radius,length,carriage}=balance.ball;
+  const playing=!carriage&&(!!target||balance.gesture?.kind==='play'||balance.pending?.kind==='play'||
+    balance.ball.speed>.16&&physics.data.time-balance.ball.lastHit<3);
+  frame=attention.sample(source,balance,scene.track(source,balance.memory.frame,!!carriage||!!balance.route,playing));
+  frame.ball={point:[...point],target:target&&[...target],anchor:[...anchor],radius,length,reeling:!!carriage};
+  if((life.changed||life.now()-life.saved>=10000)&&save()==='erased'){
+    resetWorld();
+    return;
+  }
   paint();
 }
-function resetWorld(){
+// Un retour peut demander plusieurs centaines de pas. Céder régulièrement
+// la main au navigateur et accepter une interruption pendant le calcul.
+async function arrive(arrival){
+  const world=balance,token=preparing={};
+  try{
+    await world.beginActivity(arrival,async count=>{
+      let start=performance.now();
+      for(let i=0;i<count;i++){
+        if(preparing!==token||world.contact.current||document.hidden||!here||paused)return;
+        world.step();
+        if(i%8===7&&performance.now()-start>10){
+          if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+          else await new Promise(resolve=>setTimeout(resolve,0));
+          start=performance.now();
+        }
+      }
+    });
+    if(world!==balance||preparing!==token)return;
+    if(arrival.seconds>=30)attention.welcome(world);
+    else attention.rest();
+  }finally{
+    if(preparing===token)preparing=null;
+  }
+}
+function resetWorld(arrival){
   clearTimeout(catchUpTimer);
+  preparing=null;
   interaction.clear();
   balance?.dispose();
   physics.setMode('balance');
   physics.reset();
-  balance=new AdaptiveBalance(physics,options);
-  startWaiting(balance);
+  balance=new PresenceBalance(physics,options,life);
+  const place=arrival&&life.place;
+  startWaiting(balance,{wristRaised:!arrival,place});
+  if(place)balance.ball.resume(physics,place,arrival.seconds);
   samples=new Recorder(3);
   attention=new PresenceAttention();
-  scene.reset();
-  sample();
-  last=performance.now();
-  acc=0;
-  failed=false;
-  $('error').hidden=true;
-  pause.disabled=reset.disabled=false;
+  const world=balance;
+  function ready(){
+    if(balance!==world)return;
+    scene.reset(place);
+    sample();
+    last=performance.now();
+    acc=0;
+    failed=false;
+    $('error').hidden=true;
+    pause.disabled=reset.disabled=false;
+  }
+  if(arrival)return arrive(arrival).then(ready);
+  ready();
 }
 pause.onclick=()=>{
+  preparing=null;
   clearTimeout(catchUpTimer);
   if(physics.data.time!==frame.t)sample();
   interaction.clear();
   paused=!paused;
+  wake();
   last=performance.now();
   acc=0;
   if(paused)icon(pause,'play','Reprendre');
   else icon(pause,'pause','Mettre en pause');
+  save();
+  book.update(balance,paused);
 };
 reset.onclick=()=>{
-  try{resetWorld()}
+  try{
+    balance?.contact.finishWalk();
+    life.goal=null;
+    resetWorld();
+    save();
+  }
   catch(error){fail(error)}
 };
+$('recall').onclick=()=>{
+  if(paused||failed||away||book.open)return;
+  balance.recall();
+  book.update(balance,paused);
+};
 window.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||book.open)return;
   if(e.key==='Escape')interaction?.clear();
-  if(e.code==='Space'&&!(e.target instanceof HTMLButtonElement)){
+  // Après un clic sur Replacer ou Souvenirs, Espace doit encore suspendre
+  // la scène. Avec Tab il active le bouton qui porte le focus visible.
+  if(e.code==='Space'&&(!navigating||!(e.target instanceof HTMLButtonElement))){
     e.preventDefault();
     pause.click();
   }
   if(e.key.toLowerCase()==='r')reset.click();
   if(e.key.toLowerCase()==='f')fullscreen.click();
+  if(e.key.toLowerCase()==='g')$('guide').click();
+  if(e.key.toLowerCase()==='j')$('journal').click();
+  interaction?.press(e);
 });
-document.addEventListener('visibilitychange',()=>{
+function leave(){
+  if(!balance||away)return;
+  away=true;
+  preparing=null;
   clearTimeout(catchUpTimer);
-  interaction?.clear();
+  interaction.clear();
+  balance.contact.finishWalk();
+  save();
+}
+async function resume(){
+  if(!away||document.hidden||!here)return;
+  away=false;
+  if(life.sync()==='erased')resetWorld();
+  const arrival=life.resume(paused);
+  if(arrival.seconds>=30){
+    try{
+      // Même amortissement au retour d'un autre onglet ou de l'atelier
+      // qu'après une fermeture. Le corps conserve tous ses appuis.
+      const ball=balance.ball;
+      if(ball.carriage||ball.speed>1e-5)ball.resume(physics,balance.snapshot(),arrival.seconds);
+      await arrive(arrival);
+    }
+    catch(error){fail(error);return}
+    if(away)return;
+    save();
+    wake();
+  }
   last=performance.now();
   acc=0;
+}
+document.addEventListener('visibilitychange',()=>document.hidden?leave():resume());
+rooms($('atelier'),active=>{
+  here=active;
+  if(here){resume();wake()}
+  else leave();
+});
+window.addEventListener('pagehide',leave);
+window.addEventListener('pageshow',resume);
+window.addEventListener('storage',e=>{
+  if(e.key!==memoryKey&&e.key!==null)return;
+  const change=life.sync();
+  if(!balance||!change)return;
+  if(change==='erased')resetWorld();
+  else{
+    // L'onglet qui vient de recevoir ces souvenirs ne doit pas écraser
+    // l'emplacement choisi ailleurs avant un nouvel échange ici.
+    balance.ownsRoom=false;
+    book.update(balance,paused);
+  }
 });
 window.addEventListener('resize',()=>{
   if(frame&&!failed){
@@ -126,7 +257,6 @@ function advance(start,between=false){
   const dt=physics.dt;
   let steps=0;
   while(acc>=dt-1e-12){
-    interaction.step();
     balance.step();
     acc-=dt;
     steps++;
@@ -135,14 +265,14 @@ function advance(start,between=false){
   if(acc>=.005)catchUpTimer=setTimeout(catchUp,0);
 }
 function catchUp(){
-  if(document.hidden||paused||failed)return;
+  if(preparing||away||document.hidden||paused||failed)return;
   try{advance(performance.now(),true)}
   catch(error){fail(error)}
 }
 function tick(now,between=false){
   if(!between)requestAnimationFrame(tick);
   clearTimeout(catchUpTimer);
-  if(document.hidden||paused||failed||now<=last)return;
+  if(preparing||away||document.hidden||paused||failed||now<=last)return;
   const wall=now-last;
   last=now;
   acc=Math.min(.1,acc+wall/1000);
@@ -156,15 +286,18 @@ function tick(now,between=false){
 
 try{
   const ready=Physics.create();
-  scene=new PresenceScene(canvas,controls);
+  scene=new PresenceScene(canvas,$('tray'));
   physics=reuseViews(await ready);
-  interaction=handInteraction(canvas,scene,physics,{
-    enabled:()=>!paused&&!failed,
-    approach:body=>attention.approach(body),
+  interaction=presenceInteraction(canvas,scene,{
+    enabled:()=>!!frame&&!paused&&!failed&&!away&&!book.open,
+    world:()=>balance,
+    approach:body=>attention.approach(body,balance),
     flush:()=>tick(performance.now(),true),
     release:body=>attention.release(body)
   });
-  resetWorld();
+  await resetWorld(life.arrival);
+  save();
+  if(document.hidden||!here)leave();
   wake();
   requestAnimationFrame(tick);
   loadLiveAssets({assetBase:new URL('./getup-assets/',import.meta.url)})
@@ -183,7 +316,13 @@ window.__lhPresence={get state(){
     fallen:physics.fallen,falls:balance.falls,walked:balance.stepsTaken,action:balance.intent.action,
     grab:physics.grab&&{body:physics.grab.body,pace:physics.grab.pace,point:grab?.point,
       screen:grab&&scene.project(grab.point)},
-    force:physics.lastForce,expression,wrist,focus:attention.focus,approach:attention.lastApproach,
+    force:frame.force,expression,wrist,focus:attention.focus,approach:attention.lastApproach,
+    gesture:balance.gesture,contact:balance.contact.current?.kind,reaction:balance.reaction,route:balance.route,
+    ball:{...frame.ball,velocity:balance.ball.velocity,screen:scene.ball,hits:balance.ball.hits},
+    life:{traits:life.traits,mood:life.mood,moments:life.moments,lesson:life.lesson,repertoire:life.repertoire,
+      visits:life.visits,arrival:life.arrival,thought:life.thought,goal:life.goal,
+      discovery:life.discovery,persistent:life.persistent,rally:life.rally},
+    torso:scene.project(frame.xpos.subarray(3,6)),
     hands:scene.hands,head:scene.project(scene.pose.matrices[2].elements.slice(12,15)),
     feet:[7,10].map(id=>scene.project(frame.xpos.subarray(3*id,3*id+3))),
     camera:{center:scene.center,eye:scene.eye,origin:scene.project([0,0,0])},

@@ -8,6 +8,7 @@ La [fiche d’état](status.md) distingue les [domaines bien implémentés](stat
 
 [Installer et lancer](../README.md#essayer-en-local) · [Gestes et raccourcis](mujoco/atelier.md) · [Mesures, historique et export CSV](mujoco/enregistrement.md)
 
+- **Présence** · [Jouer, lui apprendre un geste et retrouver ses souvenirs](mujoco/presence.md).
 - **Équilibre 360° · GetUp** · [Faire un pas, marcher et se relever](mujoco/atelier.md#rattrapage-dans-toutes-les-directions) dans le mode qui s’ouvre au démarrage. [Lire les résultats par direction](status.md#équilibre-à-360-et-relevage).
 - **Coordination humaine** · [Choisir les trois réglages de départ](mujoco/atelier.md#choisir-les-réglages-de-départ), [simuler une paire A/B](mujoco/coordination.md) et [conserver ses commandes](mujoco/enregistrement.md#conserver-une-paire-ab).
 - **Terrain** · [Régler la pente, les obstacles et l’adhérence](mujoco/atelier.md#changer-de-terrain). [Lire les mesures sur un relief](mujoco/enregistrement.md#mesures-sur-un-relief).

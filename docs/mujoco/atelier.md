@@ -2,7 +2,7 @@
 
 [Essayer cette version](../../README.md#essayer-en-local) · [Architecture](architecture.md) · [Données et relecture](enregistrement.md) · [Reproduire](../reproduction.md) · [Version publiée](https://berenif.github.io/LaboratoireHumain/)
 
-Commencer par [agir sur le mannequin](#rattrapage-dans-toutes-les-directions) ou [choisir une marche](#marche-et-arrêt). Les [scénarios](#comparer-deux-lâchers-précoces) permettent aussi de répéter une traction de la main.
+Commencer par [agir sur le mannequin](#rattrapage-dans-toutes-les-directions) ou [choisir une marche](#marche-et-arrêt). Les [scénarios](#comparer-deux-lâchers-précoces) permettent aussi de répéter une traction de la main. Le bouton **[Présence](presence.md)** permet de jouer avec lui et de lui apprendre un geste. L’atelier garde sa caméra et ses mesures pendant cette visite.
 
 Dans **Analyse → Qualité du mouvement**, suivre la charge des pieds et la reprise d’appui. Pour [comparer la coordination A/B](coordination.md), choisir **Exemple · marche et course** puis **Simuler les deux essais**. Les [mesures initiales de V1](../evidence/mouvement/observateur.md) permettent de comparer les résultats par appui, phase, effort et changement de cap.
 
@@ -16,7 +16,7 @@ Dans **Analyse → Qualité du mouvement**, suivre la charge des pieds et la rep
 
 Une nouvelle réinitialisation remplace la référence précédente. Exporter le CSV avant de perdre la prise souhaitée. Un clic sur la courbe ne change aucun état physique.
 
-Au départ, l’humanoïde vert regarde son poignet, puis vous remarque. Ses antennes accompagnent le mouvement et son sourire change sous l’effort. Au repos, il respire et regarde parfois de côté. Poussez-le pour voir ses yeux s’ouvrir et ses bras s’écarter. Tirez une main pour observer le bras libre qui fait contrepoids. En marche, les épaules tournent à l’inverse du bassin. De profil, on voit la tête suivre le rebond du torse avec un léger retard, puis se stabiliser au lâcher.
+Au départ, l’humanoïde bleu regarde son poignet, puis vous remarque. Ses antennes accompagnent le mouvement et son sourire change sous l’effort. Au repos, il respire et regarde parfois de côté. Poussez-le pour voir ses yeux s’ouvrir et ses bras s’écarter. Tirez une main pour observer le bras libre qui fait contrepoids. En marche, les épaules tournent à l’inverse du bassin. De profil, on voit la tête suivre le rebond du torse avec un léger retard, puis se stabiliser au lâcher.
 
 La pause fige le mouvement et la relecture retrouve l’expression de chaque image. Dans **Couches** (L), désactivez **Expressions du mannequin** pour comparer la même pose sans les mouvements ajoutés. Les mesures restent identiques. La couche se désactive aussi lorsque le système demande de réduire les animations.
 

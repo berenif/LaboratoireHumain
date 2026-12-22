@@ -1,0 +1,287 @@
+const $=id=>document.getElementById(id);
+const hand=body=>body===13?'droite':'gauche';
+const marks={swing:'orbit',return:'sparkles',stroke:'heart',push:'move-right',startle:'zap',
+  fall:'move-down',rise:'person-standing',walk:'footprints',palm:'hand',handshake:'handshake',lift:'hand',bend:'move-down'};
+const date=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+
+function gap(seconds){
+  if(seconds<3600)return Math.floor(seconds/60)+' min';
+  if(seconds<86400)return Math.floor(seconds/3600)+' h';
+  const days=Math.floor(seconds/86400);
+  return days+' jour'+(days>1?'s':'');
+}
+function reflection({kind,body,slept,seconds}){
+  const rest=slept?'J’ai dormi un peu. ':'J’ai eu du temps pour moi. ';
+  if(kind==='quiet')return 'J’ai retrouvé mon calme. Je préfère qu’on y aille doucement.';
+  if(seconds>=14*86400)return 'Ça fait longtemps. J’ai envie de reprendre doucement, ta main dans la mienne.';
+  switch(kind){
+    case 'lesson':return rest+'J’ai repensé au geste que tu m’as montré de la main '+hand(body)+'.';
+    case 'hand':return rest+'J’ai envie de te tendre la main '+hand(body)+'.';
+    case 'ball':return rest+'J’ai envie de jouer à la balle avec toi.';
+    case 'walk':return rest+'J’ai envie de repartir marcher avec toi.';
+    default:return rest+'Je me demandais quand tu reviendrais.';
+  }
+}
+function discovery({kind,body,steps}){
+  if(kind==='play'&&steps)return 'J’ai fait '+(steps===1?'un':steps)+' pas tout seul pour rejoindre la balle et te la lancer !';
+  if(kind==='play')return 'J’ai fait repartir la balle tout seul !';
+  if(kind==='mirror')return 'J’ai réussi ton geste avec mon autre main, la '+hand(body)+'.';
+  return 'J’ai réussi à enchaîner deux gestes que tu m’as appris.';
+}
+function intention({kind,body,readiness,partner,stage,approach},trust){
+  if(kind==='lesson'){
+    if(stage===1)return 'J’ai retrouvé le premier mouvement. Je cherche la suite.';
+    if(readiness>.52&&trust>.51)return partner?'Et si je mettais nos deux gestes bout à bout ?':
+      'Je me demande si je peux faire ton geste avec mon autre main.';
+    return 'Je repense à notre geste de la main '+hand(body)+'.';
+  }
+  if(kind==='walk')return 'Je voudrais repartir marcher avec toi.';
+  if(kind==='ball')return approach?'J’essaie de rejoindre la balle tout seul.':'Je cherche le bon moment pour toucher la balle.';
+  if(kind==='hand')return 'Tu me prends la main '+hand(body)+' ?';
+  return 'J’ai envie de m’étirer un peu.';
+}
+function story({kind,body,steps,passes}){
+  const side=hand(body);
+  switch(kind){
+    case 'palm':return 'Tu as pris ma main '+side+'.';
+    case 'handshake':return 'Je t’ai serré la main '+side+'.';
+    case 'walk':return 'On a fait '+(steps===1?'un':steps)+' pas ensemble, ma main '+side+' dans la tienne.';
+    case 'lift':return 'Tu m’as montré comment lever la main '+side+'.';
+    case 'bend':return 'J’ai plié les genoux quand tu as baissé ma main '+side+'.';
+    case 'stroke':return 'Ta main sur ma tête m’a apaisé.';
+    case 'push':return 'Tu m’as poussé. J’ai cherché mon équilibre.';
+    case 'startle':return 'Ton geste brusque m’a surpris.';
+    case 'fall':return 'J’ai perdu l’équilibre.';
+    case 'rise':return 'J’ai réussi à me relever.';
+    case 'swing':return 'Tu as lancé la balle.';
+    case 'return':return passes>1?'J’ai réussi '+passes+' renvois de suite !':'Je t’ai renvoyé la balle !';
+  }
+}
+
+function familiar(life){
+  const {traits:t,lesson,arrival}=life;
+  if(life.wary)return 'J’ai besoin d’un peu de douceur.';
+  if(t.energy<.28)return 'Une petite pause me ferait du bien.';
+  if(life.rally&&life.interest()==='ball')return life.rally===1?
+    'C’est à toi de relancer la balle. On continue ?':
+    'On en est à '+life.rally+' renvois. Tu me la relances ?';
+  if(life.goal&&life.goal.stage<2&&life.goal.kind!=='quiet')return intention(life.goal,t.trust);
+  if(life.interest()==='ball')return 'J’aimerais rejouer avec toi.';
+  if(life.older.length){
+    const count=life.older.length===1?'deux':'trois';
+    const side=life.older.some(item=>item.body!==lesson.body)?'':' de la main '+hand(lesson.body);
+    return 'Je me souviens de nos '+count+' gestes'+side+'. Touche ma paume et je te montre.';
+  }
+  if(lesson)return 'Je me souviens de notre geste de la main '+hand(lesson.body)+'.';
+  if(Math.abs(t.preference)>.48)return 'C’est souvent ma main '+hand(life.favorite)+' que tu prends.';
+  if(t.play>.5)return 'J’aime bien quand on joue à la balle.';
+  if(t.trust>.53)return 'Je commence à reconnaître tes gestes.';
+  if(arrival?.rested)return 'J’ai eu le temps de me reposer.';
+  return 'Je me demande ce qu’on va faire ensemble.';
+}
+
+// Lorsque le geste est terminé, proposer une suite que son humeur et la
+// position de la balle rendent possible. Éviter de demander au visiteur
+// de répéter ce qu'il vient de faire.
+export function suggestion(c){
+  const {life,canRecall,previous}=c;
+  const shortcut=(body,key)=>c.keyboard?' ('+(body===16?'Maj + ':'')+key+')':'';
+  const {traits,goal,lesson,older}=life;
+  const last=life.moments[0]?.kind;
+  if(c.wary)return 'Il hésite encore. Posez doucement la main sur sa tête.';
+  if(traits.energy<.28)return 'Il est fatigué. Laissez-le souffler un instant.';
+  if(goal&&goal.stage<2){
+    if(goal.kind==='lesson')return goal.stage===1?'Il prépare la suite du geste.':
+      'Il se concentre sur sa main '+hand(goal.body)+'.';
+    if(goal.kind==='ball')return canRecall?'La balle est loin de lui. Vous pouvez la rappeler.':
+      'Il attend le bon moment pour jouer.';
+    if(goal.kind==='hand'||goal.kind==='walk')return 'Prenez doucement sa main '+hand(goal.body)+'.';
+  }
+  if(last==='walk')return canRecall?'La balle est restée en arrière. Vous pouvez la rappeler.':
+    'Gardez sa main dans la vôtre, sans tirer.';
+  if(last==='return'&&life.rally)return canRecall?'Ramenez la balle pour poursuivre la partie.':
+    'Relancez la balle ou tendez-lui la main.';
+  if(last==='swing')return canRecall?'Rappelez la balle près de lui.':
+    'Relancez la balle un peu plus près de sa main.';
+  if(last==='stroke'&&traits.trust>.38)return 'Gardez sa main dans la vôtre pour le saluer.';
+  if(!lesson)return 'Levez sa main pour lui apprendre un geste'+shortcut(13,'↑')+'.';
+  if(last==='lift'||previous==='echo'){
+    const other=lesson.body===13?16:13;
+    if(older.length)return 'Touchez sa paume '+hand(older[0].body)+shortcut(older[0].body,'M')+
+      ' pour lui rappeler un autre geste.';
+    return 'Essayez de lever son autre main, la '+hand(other)+shortcut(other,'↑')+'.';
+  }
+  if(last==='bend'||last==='rise')return 'Touchez sa paume '+hand(lesson.body)+' pour retrouver votre geste.';
+  return 'Tirez sa main sur le côté pour marcher.';
+}
+
+function hint(c){
+  const {time:t,gesture:g,contact,life,reaction:r}=c;
+  const recent=r&&t-r.at<4.2;
+  const held=contact.current;
+  if(c.p.fallen)return 'Il essaie de se relever.';
+  if(held?.kind==='hand'){
+    if(held.guided)return 'Relâchez sa main pour vous arrêter.';
+    if(!held.moved&&held.replied)return 'Il vous serre la main.';
+    if(!held.moved&&t-held.begin>.35)return c.wary?'Il hésite encore un peu.':'Gardez sa main dans la vôtre.';
+    if(held.lift>.075)return 'Relâchez sa main. Il essaiera à son tour.';
+    if(c.intent.action==='crouch')return 'Relâchez pour le laisser se redresser.';
+    return 'Levez sa main ou tirez-la sur le côté.';
+  }
+  if(held?.kind==='torso')return 'Il prend appui pour résister.';
+  if(held?.kind==='head')return 'Il se détend sous votre main.';
+  if(held?.kind==='ball')return 'Lâchez la balle pour le laisser jouer.';
+  if(c.route)return c.route.turning?'Il se tourne pour atteindre la balle.':'Il va rejoindre la balle tout seul.';
+  if(c.ball.carriage)return r?.kind==='accepted'?'Il suit la balle que vous lui ramenez.':
+    'Le fil se raccourcit, la balle le rejoint.';
+  if(g?.kind==='wake'||c.pending?.kind==='wake')return 'Il se réveille après '+gap(life.arrival.seconds)+' d’absence.';
+  if(g?.kind==='echo'&&g.task?.discovery==='mirror')return 'Il essaie votre geste avec son autre main.';
+  if(g?.kind==='echo')return g.older?'Il se rappelle un autre geste de la main '+hand(g.body)+'.':
+    'Il refait le geste que vous lui avez appris.';
+  if(g?.kind==='guard')return 'Posez doucement la main sur sa tête.';
+  if(g?.kind==='ask')return life.rally?'Il voudrait finir votre partie. Ramenez-lui la balle.':
+    'Il voudrait rejouer. Ramenez-lui la balle.';
+  if(g?.kind==='offer')return 'Il vous tend la main '+hand(g.body)+'. Tenez-la un instant.';
+  if(g?.kind==='greet')return 'Il vous salue de la main '+hand(g.body)+'.';
+  if(g?.kind==='doze')return 'Il s’assoupit.';
+  if(recent){
+    if(r.kind==='welcome'){
+      if(c.wary)return 'Il vous observe avec précaution.';
+      if(life.arrival.rested)return 'Il vous retrouve après '+gap(life.arrival.seconds)+' d’absence.';
+      return life.moments.length?'Il se souvient de vous.':'Il vous a vu revenir.';
+    }
+    if(r.kind==='lift')return 'Il a retenu votre geste.';
+    if(r.kind==='rally'||r.kind==='return'&&t-r.at>1.55)return life.rally>1?
+      life.rally+' renvois de suite ! À vous de relancer.':'À vous de relancer la balle.';
+    if(r.kind==='invite')return 'Il vous invite à jouer. Relancez la balle.';
+    if(r.kind==='return')return 'Il vous a renvoyé la balle !';
+    if(r.kind==='retry')return 'Il se concentre pour réessayer.';
+    if(r.kind==='missed')return 'Il fait une petite pause.';
+    if(r.kind==='stroke')return 'Il a l’air rassuré.';
+    if(r.kind==='walk')return 'Il reprend son souffle après la marche.';
+    if(r.kind==='palm')return 'Il a senti votre main dans la sienne.';
+    if(r.kind==='handshake')return 'Il a répondu à votre salut.';
+    if(r.kind==='bend')return 'Il se redresse.';
+    if(r.kind==='push'||r.kind==='startle')return 'Il reprend son équilibre.';
+    if(r.kind==='swing')return c.wary?'Il hésite encore à jouer.':'Regardez s’il renvoie la balle.';
+  }
+  if(g?.kind==='play')return 'Il s’intéresse à la balle.';
+  if(g?.kind==='stretch')return 'Il s’étire un peu.';
+  if(t<6&&!life.moments.length)return 'Faites osciller la balle près de lui.';
+  return suggestion(c);
+}
+
+export function journal(life,{clear,forget}){
+  const dialog=$('notebook');
+  let shown,reflectionShown,found,previousEntries,lastHint,lastMood,lastLine,stored;
+  let hintSince=0;
+  function entriesChanged(){
+    if(shown===life.moments[0]&&reflectionShown===life.thought&&found===life.discovery)return false;
+    shown=life.moments[0];
+    reflectionShown=life.thought;
+    found=life.discovery;
+    // Une sauvegarde de l'humeur dans un autre onglet recrée les objets,
+    // mais ne doit ni rallumer le point orange, ni déplacer la lecture.
+    const content=JSON.stringify([life.moments,life.thought,life.discovery]);
+    if(previousEntries===content)return false;
+    previousEntries=content;
+    return true;
+  }
+  const privacy=()=>life.persistent
+    ? 'Ces souvenirs restent dans ce navigateur. Au retour, le temps écoulé détermine son repos, ses envies et son humeur. En pause, le temps s’arrête.'
+    : 'Le stockage local est indisponible. Ses souvenirs ne sont conservés que dans cette page.';
+  function feeling(){
+    const mood=life.mood,line=familiar(life);
+    if(lastMood!==mood)$('mood').textContent=lastMood=mood;
+    if(lastLine!==line)$('familiar').textContent=lastLine=line;
+    if(stored!==life.persistent){
+      stored=life.persistent;
+      $('privacy').textContent=privacy();
+    }
+  }
+  const confirm=on=>{
+    $('confirm').hidden=!on;
+    $('forget').hidden=on;
+    if(on)$('cancel').focus();
+  };
+  function render(){
+    feeling();
+    $('empty').hidden=!!life.moments.length||!!life.thought||!!life.discovery;
+    $('forget').disabled=!$('empty').hidden&&!life.goal;
+    if($('forget').disabled)confirm(false);
+    const entries=[...life.moments];
+    if(life.thought)entries.push(life.thought);
+    if(life.discovery)entries.push(life.discovery);
+    $('moments').replaceChildren(...entries.sort((a,b)=>b.at-a.at).map(moment=>{
+      const row=document.createElement('li');
+      const thought=moment===life.thought,success=moment===life.discovery;
+      if(thought)row.classList.add('thought');
+      if(success)row.classList.add('discovery');
+      row.innerHTML='<svg aria-hidden="true"><use href="icons.svg#'+(thought?'sparkles':success?'trophy':marks[moment.kind])+'"></use></svg>'+
+        '<div><p></p><time></time></div>';
+      row.querySelector('p').textContent=thought?reflection(moment):success?discovery(moment):story(moment);
+      const time=row.querySelector('time');
+      time.dateTime=new Date(moment.at).toISOString();
+      time.textContent=(thought?'Après '+gap(moment.seconds)+' · ':'')+date.format(moment.at);
+      return row;
+    }));
+    $('journal').classList.remove('new');
+    entriesChanged();
+  }
+  function show(memories){
+    clear();
+    confirm(false);
+    $('heading').textContent=memories?'Ses souvenirs':'Les gestes';
+    $('gestures').hidden=memories;
+    $('memories').hidden=!memories;
+    if(memories)render();
+    if(!dialog.open)dialog.showModal();
+    dialog.scrollTop=0;
+    $('close').focus();
+  }
+  $('journal').onclick=$('to-journal').onclick=()=>show(true);
+  $('guide').onclick=$('to-guide').onclick=()=>show(false);
+  $('close').onclick=()=>dialog.close();
+  dialog.addEventListener('click',e=>{
+    if(e.target!==dialog)return;
+    const r=dialog.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+  });
+  $('forget').onclick=()=>confirm(true);
+  $('cancel').onclick=()=>{confirm(false);$('forget').focus()};
+  $('erase').onclick=()=>{
+    const ok=forget();
+    confirm(false);render();
+    if(!ok)$('privacy').textContent='La mémoire de cette page a été effacée. Le navigateur a refusé la suppression sur cet appareil.';
+    $('close').focus();
+  };
+  return {
+    get open(){return dialog.open},
+    update(controller,paused){
+      const reading=dialog.open&&!$('memories').hidden;
+      if(reading)feeling();
+      if(entriesChanged()){
+        if(reading)render();
+        else $('journal').classList.toggle('new',!!shown||!!reflectionShown||!!found);
+      }
+      const recall=$('recall');
+      const hide=paused||!controller.canRecall;
+      if(recall.hidden!==hide)recall.hidden=hide;
+      const text=paused?'En pause':hint(controller);
+      // Laisser le temps de lire la suite d'un geste, même lorsque le
+      // délai d'inactivité des boutons a expiré pendant la démonstration.
+      if(text!==lastHint||controller.time<hintSince)hintSince=controller.time;
+      // Une invitation peut arriver longtemps après la disparition des
+      // commandes. Elle reste lisible tant que la main est tendue.
+      const active=controller.contact.current||controller.ball.carriage||
+        controller.route||controller.pending?.task||controller.wary&&controller.time-controller.lastInput<10||
+        !life.lesson&&controller.time<15||
+        ['guard','echo','wake','offer','greet','play','doze','ask','stretch'].includes(controller.gesture?.kind);
+      $('hint').classList.toggle('response',!paused&&(!!active||
+        controller.time-hintSince<5||!!controller.reaction&&controller.time-controller.reaction.at<4));
+      if(lastHint===text)return;
+      lastHint=text;
+      $('hint').textContent=text;
+    }
+  };
+}

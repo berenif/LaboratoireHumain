@@ -197,11 +197,42 @@ export class PresenceRoom {
     this.wall.setAttribute('aria-hidden','true');
     canvas.before(this.wall);
   }
-  draw(scene){
+  draw(scene,frame){
     const {ctx,w,h}=scene;
     ctx.clearRect(0,0,w,h);
     floor(scene,this.pattern??=ctx.createPattern(this.tile,'repeat'));
     circle(scene);
     shadows(scene,this.disk);
+    if(scene.ball){
+      const {x,y,radius}=scene.ball;
+      const {point,anchor}=frame.ball;
+      const hook=scene.project(anchor),foot=scene.project([point[0],point[1],0]);
+      const [u,v]=scene.u;
+      const z=point[2],shade=scene.project([point[0]+z*(.8*u-.53*v),point[1]+z*(.8*v+.53*u),0]);
+      ctx.save();
+      ctx.globalAlpha=.23/(1+z*.8);
+      ctx.drawImage(this.disk,shade.x-2.6*radius,shade.y-radius,5.2*radius,2*radius);
+      ctx.globalAlpha=.36/(1+z*13);
+      ctx.drawImage(this.disk,foot.x-2*radius,foot.y-.65*radius,4*radius,1.3*radius);
+      ctx.globalAlpha=1;
+      ctx.strokeStyle='#69422591';
+      ctx.lineWidth=Math.max(1,radius*.047);
+      const slack=Math.max(0,frame.ball.length-Math.hypot(...point.map((x,k)=>x-anchor[k])));
+      ctx.beginPath();
+      ctx.moveTo(hook.x,hook.y);
+      ctx.quadraticCurveTo(.5*(x+hook.x)+slack*radius*4,.5*(y+hook.y)+slack*radius*10,x,y);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // Rendre visible l'allongement du ressort pendant une prise.
+    const held=frame.grab??(frame.ball.target&&frame.ball);
+    if(held){
+      const from=scene.project(held.point),to=scene.project(held.target);
+      ctx.save();ctx.lineWidth=2;ctx.strokeStyle='#fff9e6df';
+      ctx.setLineDash([3,4]);ctx.beginPath();
+      ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();
+      ctx.setLineDash([]);ctx.beginPath();ctx.arc(to.x,to.y,6,0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+    }
   }
 }

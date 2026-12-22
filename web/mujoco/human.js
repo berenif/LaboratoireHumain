@@ -205,5 +205,14 @@ export function humanGeometry(simple=false){
   const m=new Surface(simple);
   trunk(m);
   portrait(m);
-  return m.geometry();
+  // Le même bleu dans les deux pièces et sur le rendu de secours.
+  // Conserver les yeux, la bouche, les taches de rousseur et les antennes.
+  const g=m.geometry(),t=g.attributes.tint;
+  for(let i=0;i<t.count;i++){
+    const r=t.getX(i),v=t.getY(i),b=t.getZ(i);
+    if(v<=r||b<.58*v||v<.78*b)continue;
+    const light=Math.max(0,Math.min(1,(r/v-.26)*2)),shade=v/(.80+.16*light);
+    t.setXYZ(i,shade*(.175+.46*light),shade*(.49+.34*light),shade*(.89+.10*light));
+  }
+  return g;
 }

@@ -30,6 +30,7 @@ export class PresenceAttention {
   rest(){
     this.look('idle',Infinity,{yaw:this.range(-.28,.08),pitch:this.range(-.04,.18)});
     this.fixation={until:this.time+this.range(1.1,3.8),yaw:0,pitch:0};
+    if(!Number.isFinite(this.nextLook))this.nextLook=this.time+this.range(4,12);
   }
   glance(){
     // Changer à la fois de sujet, de direction et de temps de fixation.
@@ -48,17 +49,26 @@ export class PresenceAttention {
     this.look('glance',this.range(.94,2.7),{...target,subject,interest:this.range(.2,1)});
     this.nextLook=this.time+this.range(4,12);
   }
-  approach(body){
+  approach(body,controller){
     if(this.time<this.cooldown||this.released||this.busy)return;
     // Une tentative ignorée consomme elle aussi le délai de tranquillité.
     this.cooldown=this.time+this.range(2.6,4.2);
-    const noticed=this.random()>=.25;
+    const life=controller?.life;
+    const familiarity=life?.traits.preference*(body===13?1:-1)||0;
+    const hesitation=life?.traits.alarm??0;
+    const noticed=this.random()>=clamp(.25-.2*familiarity+.43*hesitation,.06,.85);
     this.lastApproach={body,time:this.time,noticed};
     if(noticed){
       this.look('notice',this.range(1.1,1.9),{body,interest:.9});
+      controller?.notice(body);
       this.nextLook=this.time+this.range(4,12);
     }
     return noticed;
+  }
+  welcome(controller){
+    if(controller.wary)this.look('away',1.45,{yaw:.42,pitch:.16});
+    else this.look('visitor',2.55,{interest:1,tilt:-.065});
+    this.nextLook=this.time+this.range(4,9);
   }
   release(body){
     this.released=body;
@@ -113,12 +123,42 @@ export class PresenceAttention {
     this.time=t;
     this.update(frame,controller);
     const f=this.focus,age=t-f.since;
-    const recovering=f.kind==='recover',visitor=f.kind==='visitor'||f.subject==='visitor';
-    const hand=f.body;
+    const recovering=f.kind==='recover'&&!controller.route;
+    let visitor=f.kind==='visitor'||f.subject==='visitor',hand=f.body;
     let {yaw,pitch}=f;
+    const action=controller.gesture,contact=controller.contact?.current;
+    const busy=recovering||frame.grab||f.kind==='release'||f.kind==='notice';
+    // Une intention peut détourner le regard en cours. Les appuis et les
+    // mains en train de reprendre l'équilibre gardent la priorité.
+    const inviting=!busy&&['invite','rally','return'].includes(controller.reaction?.kind)&&
+      t-controller.reaction.at>.58&&t-controller.reaction.at<2.8&&!contact;
+    const ball=!busy&&!inviting&&controller.attending;
+    if(inviting){visitor=true;hand=null}
+    if(contact?.replied&&!contact.moved&&!recovering){
+      visitor=true;
+      hand=null;
+    }
+    if(!busy&&!ball&&!inviting&&controller.life){
+      if(controller.resting||action?.kind==='guard'){
+        visitor=false;hand=null;
+        yaw=action?.kind==='guard'?.36:-.18;
+        pitch=action?.kind==='guard'?.26:.48;
+      }else if(action?.kind==='wake'){
+        visitor=true;hand=null;
+      }else if(action?.body||contact?.kind==='hand'){
+        const study=action?.kind==='echo'||action?.kind==='offer'&&t-action.since<.95;
+        hand=study?action.body:contact?.body;
+        visitor=!hand;
+      }else if(contact||action?.kind==='bow'||t-controller.reaction?.at<1.6){
+        visitor=true;hand=null;
+      }
+    }
     if(recovering){
       yaw=clamp(e.yaw-e.glance,-.68,.68);
       pitch=e.pitch;
+    }else if(ball){
+      visitor=false;hand=null;
+      [yaw,pitch]=direction(frame,controller.ball.point);
     }else if(visitor||hand){
       [yaw,pitch]=direction(frame,visitor?eye:xpos.subarray(3*hand,3*hand+3));
       // Près de la verticale, un faible écart latéral de la main ferait
@@ -155,7 +195,7 @@ export class PresenceAttention {
     }
     const gaze=eyes('gaze',(yaw-turn)/.32);
     const liftEyes=eyes('liftEyes',(nod-pitch)/.26);
-    const interest=this.interest=follow(this.interest??0,f.interest??0,dt,.21);
+    const interest=this.interest=follow(this.interest??0,ball?.96:f.interest??0,dt,.21);
     const free=e.available;
     const idle=!recovering&&!frame.grab;
     const expression={
@@ -166,15 +206,45 @@ export class PresenceAttention {
       twist:e.twist+(idle?.085*turn:0),
       lean:e.lean+(idle?.035*nod*interest:0),
     };
+    if(controller.life)this.feeling(expression,controller,dt,idle);
     // Torsion légère de la paume libre. Pas de geste si la main est
     // tenue, près du sol, ou susceptible de servir de point d'appui.
     let wrist=null;
-    if(hand&&idle&&xpos[hand*3+2]>.23){
+    if(hand&&hand===f.body&&idle&&xpos[hand*3+2]>.23){
       const duration=f.until-f.since;
       const amount=f.kind==='wrist'?.17:f.kind==='release'?.43:.22*interest;
       const angle=amount*ease((age-.15)/.48)*ease((duration-age)/.57);
       wrist={body:hand,angle:hand===13?angle:-angle};
     }
     return {...frame,expression,wrist};
+  }
+  feeling(e,c,dt,idle){
+    const t=c.life.traits,g=c.contact.current;
+    const changed=c.reaction&&this.time-c.reaction.at<.55;
+    const squeeze=g?.kind==='head'&&g.impulse>.03;
+    const handshake=g?.replied&&!g.moved;
+    const comfort=squeeze||changed&&c.reaction.kind==='stroke';
+    const alert=changed&&['startle','fall','impact'].includes(c.reaction.kind)||g?.peak>48;
+    const move=(key,target,tau)=>this[key]=follow(this[key]??target,target,dt,tau);
+    const safe=e.available;
+    const easeIn=move('comfort',comfort?1:0,comfort?.11:.56)*safe;
+    const heavy=move('tired',c.resting?1:clamp((.36-t.energy)*1.5,0,.49),.43)*safe;
+    const alarm=move('alarm',alert?1:Math.max(t.alarm,.56-t.trust),.075);
+    const joy=move('joy',clamp(1.7*(t.joy-.36)+.74*easeIn-.95*alarm+(handshake?.64:0),-1,1),.2);
+    e.joy=joy;
+    e.tired=heavy;
+    e.alarm=alarm;
+    e.comfort=easeIn;
+    e.surprise=Math.max(e.surprise*(g?.kind==='hand'?.55:1),alert?.96:.32*alarm);
+    e.worry=clamp(e.worry+.75*alarm-.41*Math.max(0,joy),0,1);
+    e.open*=clamp(1-.96*easeIn-.93*heavy+.2*alarm-.15*Math.max(0,joy),.025,1.14);
+    if(idle){
+      e.tilt+=.115*easeIn-.08*heavy;
+      e.nod+=-.15*easeIn+.21*heavy+.085*alarm;
+      e.chest*=1+.5*alarm-.36*heavy;
+    }
+    // Les deux paumes visibles sont aussi les points de contact de la
+    // balle. Leur position vient toujours du modèle, même à bras libres.
+    e.rightFree=e.leftFree=0;
   }
 }

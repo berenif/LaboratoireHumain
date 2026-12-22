@@ -28,7 +28,7 @@ function decode(text){
 }
 export async function resource(url){
  const id='lh-'+new URL(url,'lh:///').pathname.slice(1);
- const el=document.getElementById(id);
+ const el=document.getElementById(id)??(window.frameElement?.id==='adjacent-room'&&parent.document.getElementById(id));
  if(!el)throw Error('Ressource absente du fichier · '+id);
  const compressed=decode(el.textContent);
  // WebKit peut refuser la lecture d’un Blob quand le réseau est coupé.
@@ -45,12 +45,12 @@ function transform(file,source){
   assert(source.includes('await loadMujoco()'));
   source="import {mujoco} from 'lh/assets';\n"+source.replace('await loadMujoco()','await loadMujoco(await mujoco())');
  }
- if(file==='app.js'){
+ if(file==='app.js'||file==='presence.js'){
   const target="new URL('./getup-assets/',import.meta.url)";
   assert(source.includes(target));
   source=source.replace(target,"new URL('lh:///getup-assets/')");
  }
- if(file==='inspector.js'){
+ if(['inspector.js','presence.js','presence-journal.js'].includes(file)){
   assert(source.includes('icons.svg#'));
   source=source.replaceAll('icons.svg#','#lh-');
  }
@@ -58,27 +58,39 @@ function transform(file,source){
   source="import {resource as fetch} from 'lh/assets';\n"+source;
  return source;
 }
-const entry=includeModule(imports,'app.js',transform);
+const entries=[includeModule(imports,'app.js',transform),includeModule(imports,'presence.js',transform)];
 const notices=['credits.txt','LICENSE-MuJoCo.txt','vendor/inter-LICENSE.txt','vendor/lucide-LICENSE.txt','vendor/three-LICENSE.txt']
  .map(name=>name+'\n\n'+text(name)).join('\n\n');
 const mark=url('image/svg+xml',bytes('mark.svg'));
 const icons=text('icons.svg').replace('<svg ','<svg width="0" height="0" aria-hidden="true" style="position:absolute" ')
  .replaceAll('<symbol id="','<symbol id="lh-');
-const css=text('mvp.css').replace('vendor/inter.woff2',url('font/woff2',bytes('vendor/inter.woff2')));
-const html=text('index.html')
+// Un seul exemplaire du moteur, des données et de la carte d'importation.
+// Le document voisin est inerte jusqu'à l'ouverture de la seconde pièce.
+const first=process.argv.includes('--presence')?1:0;
+function build(room,assets){
+ const style=room?'presence.css':'mvp.css';
+ const css=text(style).replace('vendor/inter.woff2',url('font/woff2',bytes('vendor/inter.woff2')));
+ return text(room?'presence.html':'index.html')
  .replace('<meta charset="utf-8">',`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'">`)
  .replaceAll('"mark.svg"','"'+mark+'"')
- .replace(/<link rel="preload"[^>]+>/,'')
- .replace('<link rel="stylesheet" href="mvp.css">',()=>'<style>'+css+'</style>')
+ .replaceAll('icons.svg#','#lh-')
+ .replace('href="presence.html"','href="#presence"')
+ .replace('href="index.html"','href="#atelier"')
+ .replace(/<link rel="(?:module)?preload"[^>]+>/g,'')
+ .replace('<link rel="stylesheet" href="'+style+'">',()=>'<style>'+css+'</style>')
  .replace('<body>',()=>'<body>'+icons)
  .replace('href="credits.txt" target="_blank"','href="'+url('text/plain;charset=utf-8',notices)+'" download="Laboratoire-Humain-licences.txt"')
- .replace('<script type="module" src="app.js"></script>',()=>packed.join('\n')+'\n<script type="importmap">'+JSON.stringify({imports})+
-  '</script>\n<script type="module">import "'+entry+'";</script>');
+ .replace(/<script type="module" src="(?:app|presence)\.js"><\/script>/,()=>assets+
+  '\n<script type="module">import "'+entries[room]+'";</script>');
+}
+const room=JSON.stringify(build(1-first,'<!-- lh-imports -->')).replaceAll('<','\\u003c');
+const html=build(first,packed.join('\n')+'\n<script type="importmap">'+JSON.stringify({imports})+
+ '</script>\n<script type="application/json" id="lh-room">'+room+'</script>');
 assert(html.includes('<script type="importmap">')&&html.includes('id="lh-vendor/mujoco.wasm"'));
 assert(!html.includes('src="app.js"')&&!html.includes('href="mvp.css"'));
 const hash=createHash('sha256').update(html).digest('hex');
 mkdirSync('outputs',{recursive:true});
-export const offlinePath=resolve('outputs','LaboratoireHumain-'+hash.slice(0,12)+'.html');
+export const offlinePath=resolve('outputs',(first?'Presence-':'LaboratoireHumain-')+hash.slice(0,12)+'.html');
 try{writeFileSync(offlinePath,html,{flag:'wx'})}
 catch(e){if(e.code!=='EEXIST'||readFileSync(offlinePath,'utf8')!==html)throw e}
 console.log(offlinePath);

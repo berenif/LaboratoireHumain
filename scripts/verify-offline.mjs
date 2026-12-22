@@ -128,9 +128,36 @@ try{
  await page.click('#scenarios');
  await page.click('#decide');
  assert.deepEqual((await state()).terrain,initial.terrain);
+ await page.click('#presence-link');
+ const room=page.frameLocator('#adjacent-room');
+ await room.locator('#pause:enabled').waitFor();
+ const presence=page.frames().find(f=>f.parentFrame()===page.mainFrame());
+ assert.equal(await presence.evaluate(()=>navigator.onLine),false);
+ await room.locator('#presence').click({position:{x:10,y:15}});
+ await page.keyboard.press('c');
+ await presence.waitForFunction(()=>window.__lhPresence.state.life.moments[0]?.kind==='stroke');
+ await room.locator('#journal').click();
+ assert.match(await room.locator('#moments').innerText(),/apaisé/);
+ await room.locator('#close').click();
+ await room.locator('#atelier').click();
+ await page.locator('#visit').waitFor({state:'hidden'});
+ assert(!(await state()).failed);
  assert.deepEqual(errors,[]);
  assert.deepEqual(requests,[documentURL]);
- console.log(JSON.stringify({browser:name,version:browser.version(),renderer:initial.renderer,externalRequests:requests.length-1,
+ if(engine===chromium){
+  await page.goForward();
+  await room.locator('#pause:enabled').waitFor();
+  await page.reload();
+  await room.locator('#pause:enabled').waitFor();
+  assert(await page.locator('#visit').evaluate(d=>d.open));
+  assert.equal(await page.frames()[1].evaluate(()=>window.__lhPresence.state.life.moments[0].kind),'stroke');
+  await page.goBack();
+  await page.locator('#visit').waitFor({state:'hidden'});
+  await page.waitForSelector('#pad:enabled');
+  assert.deepEqual(requests,[documentURL,documentURL]);
+  assert.deepEqual(errors,[]);
+ }
+ console.log(JSON.stringify({browser:name,version:browser.version(),renderer:initial.renderer,externalRequests:requests.filter(u=>u!==documentURL).length,
   steps:m.steps,slideMM:m.peak,stop:m.stop,rise:rise.getup.ticks,continuation:continuation.getup.ticks,
   gestureSteps:disk.steps,gestureWait:disk.waitingTime,gestureStop:disk.stop}));
 }finally{await browser.close()}

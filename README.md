@@ -4,6 +4,8 @@
 
 Poussez le mannequin, tirez une main ou changez le sol pour observer comment il retrouve ses appuis. **MuJoCo 3.17.0 WASM** simule dans le navigateur un corps articulé de 16 segments et 21 moteurs. En **Équilibre 360° · GetUp**, la commande et les mesures avancent à 800 Hz.
 
+Pour jouer avec lui, ouvrez **[Présence](#présence)** dans la barre du haut. Levez sa main gauche en la tirant ou en maintenant **Maj + ↑**. Relâchez-la et regardez le geste qu’il reprend de lui-même. Lors d’une visite suivante, choisissez **Le retrouver**. Il peut vous tendre cette même main.
+
 L’atelier démarre automatiquement. Le mannequin regarde son poignet, lève les yeux et baisse le bras. **Espace** met la simulation en pause ou la reprend. **R** revient en pause au début sur le terrain choisi.
 
 ## Où en est le projet ?
@@ -33,13 +35,15 @@ npm run dev
 
 Ouvrir [127.0.0.1:5185](http://127.0.0.1:5185/). `npm run dev` construit puis sert `web/dist`. Pour servir une construction existante, utiliser `npm start`. La simulation utilise les données du modèle présentes dans `rust/` sans compiler Rust.
 
-**Hors ligne.** Après installation, `npm run build:offline` produit un fichier HTML dans `outputs/` avec le moteur, le mannequin, GetUp et les références CMU. Si le navigateur limite les fichiers locaux ou Web Crypto, utiliser le serveur local. Les [droits de redistribution des poids GetUp](ASSET_CREDITS.md) restent à établir.
+**Hors ligne.** Après installation, `npm run build:offline` produit un fichier HTML dans `outputs/` avec les deux pièces, le moteur, le mannequin, GetUp et les références CMU. Pour ouvrir directement la pièce de jeu, lancez `npm run build:presence:offline`. Si le navigateur limite les fichiers locaux ou Web Crypto, utilisez le serveur local. Les [droits de redistribution des poids GetUp](ASSET_CREDITS.md) restent à établir.
 
 ## Présence
 
-Une fois le serveur lancé, [ouvrir Présence](http://127.0.0.1:5185/presence.html). Le mannequin bleu est déjà occupé. Observez-le un moment, puis approchez le pointeur ou le doigt d’une main. Il choisit parfois de poursuivre ce qu’il faisait. Pour le guider, partez de sa main et maintenez une traction horizontale pour marcher ensemble.
+Une fois le serveur lancé, [ouvrez Présence](http://127.0.0.1:5185/presence.html). Laissez-lui le temps de vous remarquer. Tirez la balle sur le côté et lâchez-la. Il peut anticiper son passage et la renvoyer. Tirez une main pour marcher ensemble, poussez son torse ou posez votre doigt sur sa tête pour l’apaiser. Dans **Gestes** (G), retrouvez les [commandes et leur effet physique](docs/mujoco/presence.md).
 
-**Espace** suspend ou reprend la scène, **R** revient au début et **F** bascule en plein écran. La [page](web/mujoco/presence.html) utilise le même modèle à 800 Hz que l’atelier. La construction web l’inclut dans `web/dist/presence.html`. L’export hors ligne reste consacré à l’atelier.
+**Souvenirs** (J) raconte vos rencontres. Il retient jusqu’à trois gestes dans ce navigateur. Touchez sa paume pour lui en rappeler un. Laissez-le se débrouiller après une courte marche. Il peut revenir vers la balle et vous la lancer. Au retour, le temps écoulé fait évoluer sa fatigue, ses envies et sa familiarité avec les gestes appris. Il peut reprendre une partie ou essayer votre geste de l’autre main.
+
+**Espace** suspend ou reprend la scène, **R** le recentre en conservant ses souvenirs et **F** bascule en plein écran. Le lien **Atelier** retrouve votre séance. Les deux pièces partagent le modèle à 800 Hz. Les essais de l’atelier restent indépendants de sa mémoire.
 
 ## Rattraper un déséquilibre
 
@@ -97,7 +101,7 @@ npm run verify:movement
 
 Le contrôle portable construit le paquet et teste le terrain, l’équilibre et les témoins physiques R29/R30. `test:coordination` vérifie ensuite le guidage et le retour au témoin. Avec Chromium installé, `npm run test:coordination-ui` rejoue la [comparaison A/B](docs/reproduction.md#vérifier-la-coordination) et contrôle l’export puis la réimportation. Ces deux vérifications de coordination précèdent la publication sur GitHub Pages.
 
-Avec Chromium installé (`npx playwright install chromium`), `npm run test:presence` vérifie le regard, les appuis, les gestes et le cadrage. Pour contrôler aussi deux minutes de simulation sans intervention dans le navigateur, lancer `npm run test:presence -- --observe`.
+Avec Chromium installé (`npx playwright install chromium`), `npm run test:presence` vérifie aussi l’apprentissage, la balle, les appuis, les retrouvailles, l’effacement et la navigation. Pour contrôler deux minutes de simulation sans intervention dans le navigateur, lancer `npm run test:presence -- --observe`.
 
 **[Validation P1](docs/evidence/p1/README.md).** La marche satisfait les huit critères de comparaison aux captures CMU. La course manque encore de sujets comparables. `verify:p1` recalcule ce bilan, les mesures sur relief, les appuis et les reprises après chute. Pour explorer les essais et télécharger les tableaux sans connexion, lancer `npm run reports:p1` puis ouvrir `outputs/p1.html`.
 

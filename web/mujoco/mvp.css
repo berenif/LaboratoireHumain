@@ -8,9 +8,22 @@ header,footer{padding:0 var(--edge);gap:18px}
 header{border-bottom:1px solid var(--line);justify-content:space-between}
 .brand{font-size:18px;letter-spacing:-.7px;font-weight:690;gap:12px}
 .brand img{width:34px;height:34px}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:470;letter-spacing:0;margin-top:1px}
+.game .brand small,.brand .brief{display:none}
 #balance-announcement,#panel-title{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 body:not(.panel) #panel-title{display:none}
 nav{gap:7px}
+#presence-link{display:flex;align-items:center;justify-content:center;min-height:var(--hit);min-width:var(--hit);gap:9px;padding:5px 12px;border-radius:11px;background:#fff2d9;color:#80400b;font-size:13px;letter-spacing:-.2px;white-space:nowrap;text-decoration:none}
+#presence-link strong{font-weight:655}
+#presence-link small,#presence-link .brief{display:block;font-size:11px;margin-top:1px;letter-spacing:0}
+#presence-link .brief{display:none}
+#presence-link svg{width:24px;height:24px;stroke-width:1.75}
+#presence-link:hover{background:#ffe5b6}
+#presence-link.inviting{background:#ffe6bb;box-shadow:inset 0 0 0 1.5px #be630f}
+#presence-link.remembered{background:#914305;color:#fff}
+#presence-link.remembered:hover{background:#713406}
+#visit{width:100%;height:100%;max-width:none;max-height:none;inset:0;margin:0;padding:0;border:0;border-radius:0;animation:none;overflow:hidden}
+#adjacent-room{width:100%;height:100%;border:0;display:block}
 .separator{width:1px;height:21px;background:var(--line);margin:0 5px}
 button,input,select{font:inherit;color:inherit;min-width:0;cursor:pointer;margin:0;touch-action:manipulation}
 button,select{font-weight:530;transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
@@ -253,10 +266,49 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  input[type=range]{height:32px}
  .tint{min-height:44px}
 }
-@media(min-width:651px) and (max-width:760px){
+@media(min-width:651px) and (max-width:905px){
  nav{gap:4px}header{gap:10px}
  #export span,.separator{display:none}
  .brand{gap:7px;font-size:16px}.brand img{width:28px;height:28px}
+}
+@media(min-width:651px) and (max-width:760px){
+ #scenarios span{display:none}
+}
+@media(max-width:1100px){
+ .brand small span{display:none}
+ body:has(#presence-link):not(.game) .brand .name{position:absolute;clip-path:inset(50%);width:1px}
+ .brand small{font-size:13px;font-weight:650;color:var(--ink);letter-spacing:-.2px;white-space:nowrap}
+ .brand .brief{display:block;color:var(--muted);font-size:11px;letter-spacing:0;font-weight:470;margin-top:1px}
+ #presence-link small{display:none}
+ #presence-link .brief{display:block}
+ #presence-link svg{width:18px;height:18px}
+}
+@media(max-width:650px){
+ #presence-link{padding:0 7px;gap:6px}
+ #presence-link span{display:inline}
+}
+@media(max-width:510px){
+ body:has(#presence-link):not(.game) header{gap:4px;padding-inline:8px}
+ #presence-link svg{width:19px;height:19px}
+}
+@media(max-width:405px){
+ #presence-link strong,.brand small{font-size:12px}
+}
+@media(max-width:438px){
+ body:has(#presence-link):not(.game) .brand img{display:none}
+}
+@media(max-width:405px){
+ #presence-link svg{display:none}
+ body:has(#presence-link):not(.game) header{padding-inline:6px 4px}
+ #presence-link{padding-inline:6px}
+}
+@media(max-width:350px){
+ .brand .brief,#presence-link .brief{font-size:10px}
+ body:has(#presence-link):not(.game) header nav button{min-width:38px}
+}
+@media(max-width:319px){
+ body:has(#presence-link):not(.game) .brand{position:absolute;clip-path:inset(50%);width:1px}
+ body:has(#presence-link):not(.game) header{justify-content:center}
 }
 @media(max-width:650px){
  :root{--edge:12px;--gutter:18px}
@@ -290,6 +342,11 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 @media(max-width:380px){#pause{width:95px;font-size:12px;padding:0 8px;gap:5px}.brand{font-size:14px}nav button{min-width:41px}#transport{padding-inline:5px}#speed{width:65px}#mobile-nav button{padding:0 4px}#time{font-size:14px}}
 @media(max-width:355px){
  .controls{gap:0}#pause{width:88px}#speed{width:62px}#clock{font-size:11px;margin:0}#transport{gap:0 2px}
+}
+@media(max-width:310px){
+ #transport #pause{width:44px}
+ #pause span{position:absolute;clip-path:inset(50%);width:1px}
+ #pause svg{flex:none}
 }
 /* Sur une scène étroite et basse, dégager la tête sous la barre de vues. */
 @container (max-width:420px) and (max-height:520px){

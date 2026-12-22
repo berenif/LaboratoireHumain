@@ -9,7 +9,8 @@ export const studio=['waiting.js','stage.js','challenge.js','game-ui.js','record
  'terrain.js','terrain-walk.js','terrain-view.js','terrain-ui.js',
  'arm-correction.js','adaptive-balance.js','morphology.js','hand-intent.js','hand-trial.js',
  'mobile-performance.js','adaptation-ui.js','adaptation-meter.js','wasm-views.js',
- 'presence.html','presence.css','presence.js','presence-scene.js','presence-room.js','presence-attention.js','presence-interaction.js'];
+ 'presence.html','presence.css','presence.js','presence-scene.js','presence-room.js','presence-attention.js','presence-interaction.js',
+ 'presence-behavior.js','presence-ball.js','presence-stride.js','presence-memory.js','presence-journal.js','rooms.js'];
 export const resources={
  'vendor/three.module.min.js':'three/build/three.module.min.js',
  'vendor/three.core.min.js':'three/build/three.core.min.js',
@@ -23,7 +24,7 @@ export async function buildStudio(out) {
  for(const f of studio)await copyFile('web/mujoco/'+f,out+'/'+f);
  for(const [f,source] of Object.entries(resources))await copyFile('node_modules/'+source,out+'/'+f);
  const svg=[];
- for(const name of ('mountain circle-help trophy history cpu blocks camera download box maximize minimize mouse-pointer-2 orbit hand layers scan plus minus focus mouse sliders-horizontal chart-no-axes-combined activity info move-right move-left zap settings-2 git-compare-arrows rotate-ccw play pause step-forward footprints route timer person-standing table-2 x move chevron-right flip-horizontal-2').split(' ')){
+ for(const name of ('mountain circle-help trophy history cpu blocks camera download box maximize minimize mouse-pointer-2 orbit hand layers scan plus minus focus mouse sliders-horizontal chart-no-axes-combined activity info move-right move-left zap settings-2 git-compare-arrows rotate-ccw play pause step-forward footprints route timer person-standing table-2 x move chevron-right flip-horizontal-2 arrow-left book-heart heart move-down smile sparkles handshake').split(' ')){
    const raw=await readFile('node_modules/lucide-static/icons/'+name+'.svg','utf8');
    svg.push('<symbol id="'+name+'" viewBox="0 0 24 24">'+raw.match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1]+'</symbol>');
  }

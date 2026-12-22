@@ -3,6 +3,7 @@ import {Physics,add,mul} from './engine.js';
 import {flat,terrainXML,observeTerrain} from './terrain.js';
 import {setupTerrain} from './terrain-ui.js';
 import {startWaiting,attachGreeting,captureGreeting} from './waiting.js';
+import {rooms} from './rooms.js';
 import {Recovery} from './recovery.js';
 import {AdaptiveRecovery} from './r28.js';
 import {Decision} from './r29.js';
@@ -113,7 +114,13 @@ function take(){
 const title=(key=mode)=>[...$('mode').options].find(o=>o.value===key)?.textContent||key;
 const zoom=n=>{stage.magnify(n);invalidate()};
 const dragging=()=>pointer.dragging&&physics?.grab;
-let heldDrag=null;
+let heldDrag=null,invited=false,contactMade=false;
+function inviteToPlay(){
+ if(!contactMade||invited||!inWorkshop||document.hidden||game)return;
+ invited=true;
+ const hand=[13,16].includes(physics.grab?.body);
+ $('presence-link').dispatchEvent(new CustomEvent('first-contact',{detail:hand?'hand':'play'}));
+}
 const pointer=attachPointer(canvas,stage,{
  frame:shown,redraw:invalidate,allowed,
  select(id){if(allowed()&&(action==='push'||id===13||id===16))$('target').value=id},
@@ -132,7 +139,13 @@ const pointer=attachPointer(canvas,stage,{
   if(!heldDrag||paused)physics.moveGrab(p);
   if(moved&&paused)run();
  },
- release(){heldDrag=null;if(physics&&!trial&&!pull)physics.release()}
+ release(){
+  heldDrag=null;
+  if(physics&&!trial&&!pull){
+   if(physics.grab)inviteToPlay();
+   physics.release();
+  }
+ }
 });
 
 function resetStats(){
@@ -335,6 +348,7 @@ $('stance').onclick=()=>{
 };
 $('new-run').onclick=()=>{reset();refresh()};
 $('library').addEventListener('beforetoggle',e=>{if(e.newState==='open'&&physics)refresh()});
+$('library').addEventListener('toggle',e=>{if(e.newState==='open')$('library').scrollTop=0});
 
 function restorePlayback(){
  const owner=clip??game;
@@ -602,6 +616,7 @@ function sustainPush(){
 }
 function releasePush(){
  if(rec.walk||!physics?.push?.held)return;
+ inviteToPlay();
  physics.push=null;
  pressed(holdPush,false);
  invalidate();
@@ -884,6 +899,8 @@ function stepBalance(inspect){
   if(inspect)rec.inspect(physics);
  }:null);
  if(measuring)meter.after(physics,recovery);
+ if(!invited&&!contactMade&&input&&!trial&&!pull&&!rec.walk&&!experiment&&
+   (physics.lastForce>2||physics.push?.held&&physics.data.xfrc_applied.some(f=>Math.abs(f)>2)))contactMade=true;
  if(measuring&&input)adaptationMeter?.observe(physics,recovery);
  if(observing)movement.after(physics,recovery);
  if(rec.walk instanceof HandTrial)rec.walk.observe(physics);
@@ -935,7 +952,7 @@ function queueCatchUp(){
   catchUpTimer=setTimeout(catchUp,0);
 }
 function catchUp(){
- if(paused||failed||busy||document.hidden||getup||game||trial||pull||pauseAtRest!==null)return;
+ if(!inWorkshop||paused||failed||busy||document.hidden||getup||game||trial||pull||pauseAtRest!==null)return;
  // Un lâcher ou une nouvelle prise peut avoir déplacé la borne.
  if(rec.walk&&rec.walk.start+rec.walk.end-physics.steps<=16)return;
  const start=performance.now(),steps=physics.steps,before=physics.data.time;
@@ -953,7 +970,7 @@ async function tick(now){
  clearTimeout(catchUpTimer);
  const wall=Math.max(0,(now-last)/1000);last=now;
  try{
-  if(!physics||busy||document.hidden)return;
+  if(!inWorkshop||!physics||busy||document.hidden)return;
   if(failed){if(dirty){refresh();dirty=false}return}
   const limited=constrainedDisplay.matches;
   let sample;
@@ -1028,7 +1045,19 @@ for(const el of all('[data-tool]'))el.onclick=()=>{
  for(const btn of all('[data-tool]'))pressed(btn,btn===el);
 };
 new ResizeObserver(invalidate).observe(canvas);
-window.addEventListener('blur',stop);
+let inWorkshop=true,wasRunning=false;
+rooms($('presence-link'),active=>{
+ if(active===inWorkshop)return;
+ inWorkshop=active;
+ if(!active){
+  wasRunning=playing||!paused;
+  stop();
+ }else{
+  if(wasRunning&&!document.hidden)run();
+  invalidate();
+ }
+});
+window.addEventListener('blur',()=>{if(inWorkshop)stop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else invalidate()});
 window.addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
@@ -1200,7 +1229,8 @@ try{
  setMode();
  // Les essais préconfigurés attendent leur validation à t = 0.
  if(checkpoint||link.has('marche')||link.has('geste')||link.get('pause')==='1')resetStats();
- else run();
+ else if(inWorkshop)run();
+ else wasRunning=true;
  paintFrame();$('loading').hidden=true;readyMS=performance.now();
  walkUI.fromLink(link);
  document.fonts.ready.then(invalidate);

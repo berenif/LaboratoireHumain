@@ -67,7 +67,7 @@ function eye(m,s){
         const u=r*cos(a)+dy-s*4,v=r*sin(a)+dz;
         return m.feature(color,e=>{
           // Keep the pupil round as the lids descend, then clip to their arc.
-          const open=e.open??1,shrink=1-.18*(e.surprise??0);
+          const open=e.open??1,shrink=1-.18*(e.surprise??0)+.16*(e.joy??0);
           const y=u*shrink+14*(e.gaze??0);
           const limit=.96*h*sqrt(max(0,1-(y/w)**2));
           const liftEyes=(e.liftEyes??0)-(e.wrist??0);
@@ -87,7 +87,8 @@ function eye(m,s){
       const t=i/8-1,y=cy+19*t;
       const thick=4.2*sqrt(max(0,1-t*t));
       const z=cz+h+14+5*(1-t*t)+5*t-s*3+edge*thick;
-      return m.feature(ink,({worry=0})=>face(y,z+worry*(4-14*t*s),2));
+      return m.feature(ink,({worry=0,joy=0,tired=0})=>
+        face(y,z+worry*(4-14*t*s)+joy*(5-3*s)-tired*10,2));
     });
     if(last)m.join(last,row,false);
     last=row;
@@ -100,14 +101,15 @@ function smile(m){
   // so the grin can tense or open without exposing the underlying skin.
   function lip(t,v,lift){
     const arc=1-t*t;
-    return ({worry=0,flinch=0,surprise=0,relief=0})=>{
+    return ({worry=0,flinch=0,surprise=0,relief=0,joy=0,tired=0,comfort=0,alarm=0})=>{
       const stress=Math.min(1,max(0,worry+.29*flinch-.43*relief));
       const gasp=smooth((max(flinch,surprise)-.2)/.56);
-      const y=4+(58-16*stress-18*gasp)*t;
+      const y=4+(58-16*stress-18*gasp+8*joy-13*tired)*t;
       const curve=arc+(sqrt(arc)-arc)*gasp;
-      const grin=-33+9*t*t+6*t-28*stress*t*t;
+      const grin=-33+(9+11*joy)*t*t+6*t-28*stress*t*t;
       const top=grin+(-48+19*curve+2*t-grin)*gasp;
-      const gap=(30-6*stress+19*flinch)*curve*(1+.21*t*(1-gasp));
+      const narrow=max(tired,comfort,.86*alarm)*(1-gasp);
+      const gap=(30-6*stress+19*flinch+7*joy)*curve*(1+.21*t*(1-gasp))*(1-.79*narrow);
       return face(y,top-v*gap,lift);
     };
   }
@@ -145,10 +147,11 @@ function feeler(m,s){
     const tint=mix(skin,rgb(0xe6f77f),smooth((t-.52)/.36));
     const row=m.ring(n,a=>{
       const px=x+r*cos(a),py=y+r*sin(a)*cos(angle),pz=z-r*sin(a)*sin(angle);
-      return m.feature(tint,({gaze=0,worry=0,flinch=0,bob=0,step=0})=>{
+      return m.feature(tint,({gaze=0,worry=0,flinch=0,bob=0,step=0,joy=0,tired=0,alarm=0})=>{
         const wave=step-bob;
-        return at(px-t*t*(17*flinch+12*wave),py+t*t*(15*gaze+13*s*worry),
-          pz+t*t*(17*wave-17*flinch-7*worry));
+        return at(px-t*t*(17*flinch+12*wave+26*alarm-21*tired),
+          py+t*t*(15*gaze+s*(13*worry+21*tired-11*joy)),
+          pz+t*t*(17*wave-17*flinch-7*worry+15*joy-42*tired));
       });
     });
     if(last)m.join(last,row);

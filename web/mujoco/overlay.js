@@ -34,13 +34,26 @@ function dot(ctx,p,r,color,border='white',size=1.5){
  ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
  ctx.lineWidth=size;ctx.strokeStyle=border;ctx.stroke();
 }
-function tag(ctx,p,text,color){
+function tag(ctx,p,text,color,head){
  const width=ctx.measureText(text).width+18;
+ // Les valeurs restent lisibles à côté du visage, y compris sur un
+ // téléphone en paysage. La flèche reste ancrée au point d'application.
+ if(head){
+  const {clientWidth:w,clientHeight:h}=ctx.canvas;
+  const r=head.radius+5,dx=r+width/2,dy=r+12;
+  if(Math.abs(p.x-head.x)<dx&&Math.abs(p.y-head.y)<dy){
+   const right=head.x+dx,left=head.x-dx;
+   const fitsRight=right+width/2<=w-4,fitsLeft=left-width/2>=4;
+   if(fitsRight&&(!fitsLeft||p.x>=head.x-r*.35))p.x=right;
+   else if(fitsLeft)p.x=left;
+   else p.y=head.y>h/2?Math.max(16,head.y-dy):Math.min(h-16,head.y+dy);
+  }
+ }
  ctx.beginPath();ctx.roundRect(p.x-width/2,p.y-12,width,24,7);
  ctx.fillStyle='#fffffff5';ctx.fill();ctx.strokeStyle='#1f34571c';ctx.lineWidth=1;ctx.stroke();
  ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(text,p.x,p.y+.5);
 }
-function vector(ctx,proj,p,v,k,color,unit){
+function vector(ctx,proj,p,v,k,color,unit,head){
  const a=proj(p),b=proj(p.map((n,i)=>n+k*v[i]));
  const d=Math.hypot(a.x-b.x,a.y-b.y),theta=Math.atan2(b.y-a.y,b.x-a.x);
  if(d>2){
@@ -49,7 +62,7 @@ function vector(ctx,proj,p,v,k,color,unit){
  }
  const n=Math.hypot(...v);
  if(n>=.05&&Math.max(a.y,b.y)>=0&&Math.min(a.y,b.y)<ctx.canvas.clientHeight)
-  tag(ctx,{x:Math.min(ctx.canvas.clientWidth-37,Math.max(37,b.x)),y:Math.max(18,Math.min(ctx.canvas.clientHeight-18,b.y-19))},n.toFixed(unit==='N'?0:2).replace('.',',')+' '+unit,color);
+  tag(ctx,{x:Math.min(ctx.canvas.clientWidth-37,Math.max(37,b.x)),y:Math.max(18,Math.min(ctx.canvas.clientHeight-18,b.y-19))},n.toFixed(unit==='N'?0:2).replace('.',',')+' '+unit,color,head);
 }
 function plantar(c,proj,f,l){
  if(l.hull&&f.hull.length>=2){
@@ -116,9 +129,12 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference)
    tag(c,{x:end.x-65,y:end.y},'Centre de masse','#913906');
   }
  }
- if(l.velocity)vector(c,proj,com,f.velocity,.22,'#1c779b','m/s');
- if(l.reaction)for(const r of f.reactions)vector(c,proj,r.point,r.force,.0016,green,'N');
- if(l.force)for(const r of f.external)vector(c,proj,anchor(r),r.force,.007,blue,'N');
+ const skull=(pose?.geometries??f.geometries).find(g=>g.body===2);
+ const head=skull&&proj(skull.a);
+ if(head)head.radius=head.scale*Math.max(.17,skull.radius);
+ if(l.velocity)vector(c,proj,com,f.velocity,.22,'#1c779b','m/s',head);
+ if(l.reaction)for(const r of f.reactions)vector(c,proj,r.point,r.force,.0016,green,'N',head);
+ if(l.force)for(const r of f.external)vector(c,proj,anchor(r),r.force,.007,blue,'N',head);
  if(drag){
   const start=anchor(drag);
   const a=proj(start),b=proj(pose?start.map((x,i)=>x+(drag.target[i]-drag.point[i])):drag.target);
