@@ -136,10 +136,12 @@ try{
  await room.locator('#presence').click({position:{x:10,y:15}});
  await page.keyboard.press('c');
  await presence.waitForFunction(()=>window.__lhPresence.state.life.moments[0]?.kind==='stroke');
- await room.locator('#journal').click();
+ await page.keyboard.press('j');
  assert.match(await room.locator('#moments').innerText(),/apaisé/);
  await room.locator('#close').click();
- await room.locator('#atelier').click();
+ // Réveiller les commandes au clavier si le fondu a eu lieu pendant
+ // le rendu logiciel de la pièce.
+ await room.locator('#atelier').press('Enter');
  await page.locator('#visit').waitFor({state:'hidden'});
  assert(!(await state()).failed);
  assert.deepEqual(errors,[]);

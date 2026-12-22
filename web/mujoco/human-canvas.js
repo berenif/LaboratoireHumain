@@ -14,7 +14,7 @@ export function canvasHuman(){
   const layer=document.createElement('canvas'),ctx=layer.getContext('2d');
   let pixels,depth;
 
-  function project(stage,scale,{hover,selected}){
+  function project(stage,scale,{selected,highlight}){
     const bones=rig.mesh.skeleton.bones;
     const light=new Vector3().fromArray(stage.u).multiplyScalar(-.5)
       .addScaledVector(v.fromArray(stage.v),.68).addScaledVector(v.fromArray(stage.back),.54);
@@ -31,7 +31,7 @@ export function canvasHuman(){
       vertices[k]=x*scale;
       vertices[k+1]=y*scale;
       vertices[k+2]=z;
-      const color=id===selected?[1,.51,.10]:id===hover?[.14,.80,.99]:null;
+      const color=id===highlight?[1,.51,.10]:id===selected?[.14,.80,.99]:null;
       for(let j=0;j<3;j++)vertices[k+3+j]=shade*(color?color[j]:tint.array[3*i+j])+6;
     }
   }

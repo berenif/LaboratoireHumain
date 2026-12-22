@@ -224,15 +224,5 @@ export class PresenceRoom {
       ctx.stroke();
       ctx.restore();
     }
-    // Rendre visible l'allongement du ressort pendant une prise.
-    const held=frame.grab??(frame.ball.target&&frame.ball);
-    if(held){
-      const from=scene.project(held.point),to=scene.project(held.target);
-      ctx.save();ctx.lineWidth=2;ctx.strokeStyle='#fff9e6df';
-      ctx.setLineDash([3,4]);ctx.beginPath();
-      ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();
-      ctx.setLineDash([]);ctx.beginPath();ctx.arc(to.x,to.y,6,0,Math.PI*2);ctx.stroke();
-      ctx.restore();
-    }
   }
 }

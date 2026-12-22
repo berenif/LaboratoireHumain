@@ -100,6 +100,7 @@ export class PresenceBall {
   }
   release(){
     this.target=null;
+    this.userForce=null;
   }
   recall([x,y]){
     if(this.carriage||this.target)return;
@@ -136,9 +137,14 @@ export class PresenceBall {
       // La main du visiteur est reliée par un second ressort amorti.
       const mouse=target.map((x,k)=>60*(x-q[k])-4.5*v[k]);
       const gain=Math.min(1,12/Math.hypot(...mouse));
-      for(let k=0;k<3;k++)force[k]+=mouse[k]*gain;
+      for(let k=0;k<3;k++){
+        mouse[k]*=gain;
+        force[k]+=mouse[k];
+      }
+      this.userForce=mouse;
     }
     if(q[2]<radius)force[2]+=Math.max(0,2400*(radius-q[2])-12*v[2]);
+    this.onGrab=null;
     const impact=this.contact(p,force);
     for(let k=0;k<3;k++){
       v[k]+=force[k]*p.dt/mass;
@@ -177,7 +183,10 @@ export class PresenceBall {
       const closing=nx*(vx-v[0])+ny*(vy-v[1])+nz*(vz-v[2]);
       const n=Math.max(0,2400*(limit-length)+9*closing);
       force[0]+=n*nx;force[1]+=n*ny;force[2]+=n*nz;
-      p.apply(body,point,[-n*nx,-n*ny,-n*nz]);
+      const reaction=[-n*nx,-n*ny,-n*nz];
+      p.apply(body,point,reaction);
+      // Isoler cet impact de la traction du visiteur sur la même paume.
+      if(body===p.grab?.body)this.onGrab=reaction;
       if(closing>.14&&n>1&&p.data.time-this.lastHit>.19&&closing>(impact?.speed??0)){
         impact={body,speed:closing,approach:vx*nx+vy*ny+vz*nz,normal:[nx,ny,nz]};
       }

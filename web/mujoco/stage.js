@@ -18,8 +18,8 @@ const vertexShader=`
   attribute vec3 tint;
   attribute float part;
   uniform float floorZ;
-  uniform float hover;
   uniform float selected;
+  uniform float highlight;
   varying vec3 n;
   varying vec3 c;
   varying vec3 eye;
@@ -31,8 +31,8 @@ const vertexShader=`
     n=normalMatrix*mat3(skin)*normal;
     eye=-p.xyz;
     c=tint;
-    if(part==hover)c=mix(c,vec3(.14,.80,.99),.65);
-    if(part==selected)c=mix(tint,vec3(1.,.51,.10),.77);
+    if(part==selected)c=mix(c,vec3(.14,.80,.99),.65);
+    if(part==highlight)c=mix(tint,vec3(1.,.51,.10),.77);
     gl_Position=projectionMatrix*p;
   }
 `;
@@ -67,7 +67,7 @@ function rig(){
   const renderer=new THREE.WebGLRenderer({canvas:target,context:gl,alpha:true,antialias:false});
   renderer.setClearColor(0,0);
   const scene=new THREE.Scene();
-  const uniforms={floorZ:{value:0},hover:{value:0},selected:{value:0}};
+  const uniforms={floorZ:{value:0},selected:{value:0},highlight:{value:0}};
   const detailed=humanGeometry();
   const human=humanRig(detailed,new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms}));
   const capsules=new THREE.Group(),light=new THREE.DirectionalLight(0xfffaff,2.2);
@@ -84,7 +84,7 @@ function rig(){
 
 // The G view uses exactly the recorded capsules, including both per foot.
 // Reuse the geometry while lengths and radii are invariant within a run.
-function collision(rig,frame,hover,selected){
+function collision(rig,frame,selected,highlight){
   const group=rig.capsules;
   if(rig.body!==frame.morphology?.id){
     for(const m of group.children){m.geometry.dispose();m.material.dispose()}
@@ -103,11 +103,11 @@ function collision(rig,frame,hover,selected){
     }
     m.position.fromArray(a).addScaledVector(axis,.5);
     if(length)m.quaternion.setFromUnitVectors(up,axis.normalize());
-    m.material.color.setHex(body===selected?0xff932d:body===hover?0x00b8ed:body===7||body===10?0x253654:0x2353cf);
+    m.material.color.setHex(body===highlight?0xff932d:body===selected?0x00b8ed:body===7||body===10?0x253654:0x2353cf);
   }
 }
 
-function drawRig(rig,stage,frame,{raw,hover,selected}){
+function drawRig(rig,stage,frame,{raw,selected,highlight}){
   const {target,camera,renderer,scene,human}=rig;
   const {w,h,eye,center,ctx,focal,pose}=stage;
   let minX=w,minY=h,maxX=0,maxY=0;
@@ -142,22 +142,22 @@ function drawRig(rig,stage,frame,{raw,hover,selected}){
   }
   rig.capsules.visible=!!raw;
   human.mesh.visible=!raw;
-  if(raw)collision(rig,frame,hover,selected);
+  if(raw)collision(rig,frame,selected,highlight);
   else{
     human.mesh.geometry=stage.tier===2?(rig.simple??=humanGeometry(true)):rig.detailed;
     human.update(pose,frame.morphology);
     stage.fingers=human.fingers;
     const u=human.mesh.material.uniforms;
     u.floorZ.value=frame.terrain?.base??0;
-    u.hover.value=hover??0;
     u.selected.value=selected??0;
+    u.highlight.value=highlight??0;
   }
   renderer.render(scene,camera);
   ctx.drawImage(target,minX,minY,bw/scale,bh/scale);
 }
 
 // Painter order is an approximation in this fallback only.
-function drawCapsules(stage,geometries,{hover,selected}){
+function drawCapsules(stage,geometries,{selected,highlight}){
   const {ctx}=stage;
   const parts=geometries.map(g=>{
     const a=stage.project(g.a),b=stage.project(g.b);
@@ -168,8 +168,8 @@ function drawCapsules(stage,geometries,{hover,selected}){
     const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
     const ux=len?dy/len:1,uy=len?-dx/len:0;
     const g=ctx.createLinearGradient(a.x-ux*r,a.y-uy*r,a.x+ux*r,a.y+uy*r);
-    const colors=id===selected?['#aa4800','#ff9338','#ffd9a8']:
-      id===hover?['#0063a2','#00a4de','#b9efff']:
+    const colors=id===highlight?['#aa4800','#ff9338','#ffd9a8']:
+      id===selected?['#0063a2','#00a4de','#b9efff']:
       id===7||id===10?['#142039','#394763','#8d9bb4']:
       ['#102d79','#2353cf','#7eacff'];
     for(const [t,i] of [[0,0],[.4,1],[.78,2],[1,1]])g.addColorStop(t,colors[i]);
@@ -406,7 +406,10 @@ export class Stage {
     // Ignore small contact deflections so a stationary figure can reuse the floor.
     const base=frame.terrain?.blocks.length?
       clamp(Math.min(frame.xpos[23],frame.xpos[32])-.027+.005,frame.terrain.base,0):0;
-    const centerZ=base+.854-.67*Math.max(0,.68-cz+base);
+    // Garder de la place autour des pieds en paysage, dès la première
+    // image. Une prise ne doit pas recadrer le corps.
+    const short=h<=208&&!options.bottomSpace;
+    const centerZ=base+(short?.78:.854)-.67*Math.max(0,.68-cz+base);
     const center=feet?feet.center:[offset+follow*cx,follow*cy,centerZ];
     this.center=center.map((v,i)=>v+this.shift[i]);
     this.eye=this.center.map((v,i)=>v+5*this.back[i]);
@@ -415,15 +418,19 @@ export class Stage {
     // Fit the lower edge of the body above the load display. Reuse the
     // natural margin on tall screens and keep one projection for picking,
     // the floor, the contact markers and both body renderers.
-    const halfHeight=feet ? .32 : .435;
+    const halfHeight=feet ? .32 : short ? .47 : .435;
     const viewHeight=clamp((h-(options.bottomSpace||0))/(.5+halfHeight),h*.8,h);
     if(viewHeight!==this.viewHeight)this.background=null;
     this.viewHeight=viewHeight;
-    let focal=feet?5*Math.min(viewHeight/.58,w/.80):5*Math.min(viewHeight/2.09,w/1.26);
+    let focal=feet?5*Math.min(viewHeight/.58,w/.80):5*Math.min(viewHeight/(short?1.94:2.09),w/1.26);
     const du=dot(center,this.u),dv=dot(center,this.v),depth=5+dot(center,this.back);
     for(const g of feet?feet.soles:geometries)for(const p of [g.a,g.b]){
       const d=depth-dot(p,this.back);
       const radius=g.body===2?.203*(frame.morphology?.spine??1):g.radius+([13,16].includes(g.body)?.056:0);
+      if(short&&!feet&&[2,7,10].includes(g.body)){
+        const margin=Math.min(29,.18*viewHeight);
+        focal=Math.min(focal,(viewHeight*.5-margin)*d/Math.abs(dot(p,this.v)-dv));
+      }
       focal=Math.min(focal,(feet ? .37 : .425)*w*d/(Math.abs(dot(p,this.u)-du)+radius),
         halfHeight*viewHeight*d/(Math.abs(dot(p,this.v)-dv)+radius));
     }

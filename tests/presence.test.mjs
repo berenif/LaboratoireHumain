@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PresenceAttention} from '../web/dist/presence-attention.js';
-import {pullHand} from '../web/dist/presence-interaction.js';
+import {pullHand,hitTest} from '../web/dist/presence-interaction.js';
+import {contactGeometry} from '../web/dist/contact-feedback.js';
+import {labelPosition} from '../web/dist/overlay.js';
 import {sampleExpression} from '../web/dist/expression.js';
 import {Physics} from '../web/dist/engine.js';
 import {AdaptiveBalance} from '../web/dist/adaptive-balance.js';
@@ -12,6 +14,57 @@ import {balanceLab} from '../scripts/check-balance.mjs';
 function random(seed){
   return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/2**32);
 }
+
+test('Contact · seule la cible au premier plan reçoit la prise, même sur les doigts',()=>{
+  const hand={x:100,y:100,scale:260,tip:{x:105,y:120}};
+  const scene={hands:[{...hand,body:13,depth:5},{...hand,body:16,depth:4}],
+    ball:{x:105,y:120,radius:22,depth:3},contacts:[]};
+  for(const touch of [false,true]){
+    scene.ball.depth=3;
+    assert.equal(hitTest(scene,105,120,touch).kind,'ball');
+    scene.ball.depth=4.5;
+    assert.equal(hitTest(scene,105,120,touch).body,16);
+    assert.equal(hitTest(scene,131,120,touch)?.kind,undefined);
+  }
+});
+
+test('Atelier · mesure entre les outils de relecture et la flèche en paysage',()=>{
+  const controls={left:10,right:144,top:120,bottom:165};
+  const body={left:240,right:330,top:0,bottom:174};
+  const free=labelPosition({x:270,y:130},110,568,174,[controls,body]);
+  assert.deepEqual(free,{x:180,y:103});
+});
+
+test('Contact · contour ouvert, prise immobile et flèche proportionnée à la charge',()=>{
+  const cue={kind:'hand',radius:8,dx:-1,dy:0,force:20};
+  assert.equal(contactGeometry(cue).length,0);
+  cue.active=true;
+  const load=contactGeometry(cue);
+  assert.equal(load.angle,Math.PI);
+  assert(load.radius>18);
+  const gentle=contactGeometry({...cue,force:3});
+  assert(gentle.length>0&&gentle.length<load.length);
+  assert.equal(gentle.tips,1);
+  assert.equal(load.tips,2);
+  assert.equal(contactGeometry({...cue,kind:'ball',force:4}).tips,2);
+  assert.equal(contactGeometry({...cue,force:0}).length,0);
+  assert.equal(contactGeometry({...cue,dx:0}).length,0);
+  const face={x:100,y:140,radius:55};
+  const crossing=contactGeometry({...cue,face,x:100,y:140});
+  assert(crossing.radius>face.radius*.82);
+  const edge=contactGeometry({...cue,x:42,y:140},390,844);
+  assert(edge.behind);
+  assert.equal(edge.angle,load.angle);
+  const panel={top:190,bottom:225,left:50,right:170};
+  const foot={...cue,x:100,y:140,kind:'limb',dx:0,dy:1,reserved:[panel]};
+  assert(contactGeometry(foot,390,844).behind);
+  assert.equal(contactGeometry({...cue,vector:false,force:3.7}).pressure,1);
+  assert.equal(contactGeometry({...cue,vector:false,force:17}).pressure,2);
+  assert.equal(contactGeometry({...cue,vector:false,force:0}).pressure,0);
+  const head=contactGeometry({...cue,x:280,y:34,dx:0,dy:-10,kind:'head'},568,173);
+  assert(head.behind&&Math.abs(head.offset)>head.radius*.85);
+  assert.equal(Math.hypot(head.offset,head.rim),head.radius);
+});
 
 // Repère fixe pour isoler le mouvement des yeux de celui du corps. Garder
 // les vrais ressorts et le clignement périodique du témoin en entrée.

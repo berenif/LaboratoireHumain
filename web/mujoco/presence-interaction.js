@@ -82,6 +82,24 @@ export class PresenceContact {
     this.controller=controller;
     this.p=controller.p;
   }
+  // Ne pas confondre l'effort du visiteur avec une frappe, un salut du
+  // mannequin ou la fin d'un appui que le solveur intègre encore.
+  get feedback(){
+    const g=this.current;
+    if(!g||g.ended)return null;
+    const {ball}=this.controller,{kind,body}=g;
+    let load=g.load.force;
+    if(kind==='ball'){
+      if(!ball.target)return null;
+      load=ball.userForce;
+    }else if(kind==='hand'){
+      if(g.pull&&this.p.grab?.body!==body)return null;
+      const f=this.p.data.xfrc_applied;
+      load=g.pull&&(g.moved||g.dx||g.dz)&&this.p.lastForce?
+        [0,1,2].map(i=>f[6*body+i]-(ball.onGrab?.[i]??0)):null;
+    }
+    return {kind,body,load:load??[0,0,0]};
+  }
   begin(kind,body,{u,back}){
     this.end(true);
     const {p,controller:c}=this;
@@ -221,7 +239,7 @@ export class PresenceContact {
   }
 }
 
-function hitTest(scene,x,y,touch){
+export function hitTest(scene,x,y,touch){
   const hand=nearest(scene.hands,x,y,touch);
   const ball=scene.ball;
   const onBall=ball&&Math.hypot(x-ball.x,y-ball.y)<=Math.max(touch?22:12,ball.radius+3);
@@ -231,18 +249,33 @@ function hitTest(scene,x,y,touch){
     const dx=area.tip.x-area.x,dy=area.tip.y-area.y;
     const u=((x-area.x)*dx+(y-area.y)*dy)/(dx*dx+dy*dy||1);
     const k=Math.max(0,Math.min(1,u));
-    if(Math.hypot(x-area.x-k*dx,y-area.y-k*dy)<=area.radius+(touch?6:1))return area;
+    if(Math.hypot(x-area.x-k*dx,y-area.y-k*dy)<=area.radius+(touch?6:1))return {...area,k};
   }
   return hand;
 }
 
 export function presenceInteraction(canvas,scene,{enabled,world,approach,release,flush}){
-  let near,active,key;
+  let near,active,key,shortcut,hover,discoverUntil;
+  function paint(){
+    // Seules les commandes encore tenues peuvent fermer le contour. Relire
+    // la cible à chaque image, même si le pointeur n'a pas bougé.
+    const ready=enabled();
+    const live=ready&&(active||key||shortcut)&&world().contact.feedback;
+    if(discoverUntil===undefined)discoverUntil=matchMedia('(pointer: coarse)').matches?scene.time+1.65:0;
+    const hint=ready&&!live&&hover&&hitTest(scene,hover.x,hover.y,false);
+    const cursor=active&&live?'grabbing':hint?.kind?['ball','hand'].includes(hint.kind)?'grab':'pointer':'';
+    if(canvas.style.cursor!==cursor)canvas.style.cursor=cursor;
+    scene.drawFeedback(live,active,hint,ready&&scene.time<discoverUntil);
+  }
   function clear(cancel=true){
     const gesture=active;
     const keyboard=key;
-    near=active=key=null;
+    near=active=key=shortcut=hover=null;
     canvas.style.cursor='';
+    if(scene.pose){
+      discoverUntil=0;
+      paint();
+    }
     const contact=world()?.contact;
     if(!contact)return;
     const g=contact.current;
@@ -253,11 +286,12 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
   }
   function locate(e){
     const rect=canvas.getBoundingClientRect();
-    const hit=hitTest(scene,e.clientX-rect.left,e.clientY-rect.top,e.pointerType!=='mouse');
+    const x=e.clientX-rect.left,y=e.clientY-rect.top;
+    const hit=hitTest(scene,x,y,e.pointerType!=='mouse');
+    hover=e.type==='pointermove'&&!e.buttons&&e.pointerType!=='touch'?{x,y}:null;
     const hand=hit?.body===13||hit?.body===16?hit.body:null;
     if(hand&&near!==hand)approach(hand);
     near=hand;
-    canvas.style.cursor=hit?.kind?['ball','hand'].includes(hit.kind)?'grab':'pointer':'';
     return hit;
   }
   canvas.addEventListener('pointerdown',e=>{
@@ -266,12 +300,15 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     if(!e.isPrimary||active){clear();return}
     if(key)clear();
     const hit=locate(e);
-    if(!hit?.kind)return;
+    discoverUntil=!hit?.kind&&e.pointerType==='touch'?scene.time+1.25:0;
+    if(!hit?.kind){paint();return}
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
-    active={id:e.pointerId,x:e.clientX,y:e.clientY,scale:hit.scale};
+    active={id:e.pointerId,x:e.clientX,y:e.clientY,scale:hit.scale,geom:hit.geom,k:hit.k,
+      pointer:{x:e.clientX,y:e.clientY}};
     world().contact.begin(hit.kind,hit.body,scene);
-    canvas.style.cursor='grabbing';
+    shortcut=null;
+    paint();
   });
   canvas.addEventListener('pointermove',e=>{
     if(!enabled()||!e.isPrimary)return;
@@ -281,6 +318,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     const dx=e.clientX-active.x,dy=e.clientY-active.y;
     if(!active.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?5:2))return;
     active.moved=true;
+    active.pointer={x:e.clientX,y:e.clientY};
     world().contact.move(dx/active.scale,-dy/active.scale);
   });
   for(const event of ['pointerup','pointercancel','lostpointercapture']){
@@ -290,12 +328,15 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       clear(event!=='pointerup');
     });
   }
-  canvas.addEventListener('pointerleave',()=>{if(!active)near=null});
+  canvas.addEventListener('pointerleave',()=>{if(!active)near=hover=null});
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
   window.addEventListener('blur',()=>clear());
   window.addEventListener('pagehide',()=>clear());
   window.addEventListener('keyup',e=>{
     if(key&&key===e.key)clear(false);
+    // Les raccourcis ponctuels terminent leur geste à durée fixe, même
+    // après le relâchement de la touche. Seul le repère s'arrête ici.
+    if(shortcut===e.key.toLowerCase()){shortcut=null;paint()}
   });
   // Les raccourcis empruntent les mêmes ressorts que le toucher.
   function press(e){
@@ -331,7 +372,11 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       to.begin('hand',body,scene);
       to.move(.32*direction,direction?0:e.key==='ArrowUp'?.31:-.16);
     }else return;
+    hover=null;
+    discoverUntil=0;
+    shortcut=key?null:letter;
+    paint();
     e.preventDefault();
   }
-  return {clear,press};
+  return {clear,press,paint};
 }

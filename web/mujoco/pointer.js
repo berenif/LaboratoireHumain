@@ -1,4 +1,4 @@
-import {add,sub,mul,inverseRotate} from './engine.js';
+import {add,sub,mul,rotate,inverseRotate} from './engine.js';
 
 export const bodies=['','Torse','Tête','Taille','Bassin','Cuisse droite','Jambe droite','Pied droit','Cuisse gauche','Jambe gauche','Pied gauche','Bras droit','Avant-bras droit','Main droite','Bras gauche','Avant-bras gauche','Main gauche'];
 
@@ -10,7 +10,7 @@ export function projected(stage,frame){
 }
 export function attachPointer(canvas,stage,hooks){
  const pointers=new Map();
- let active=null,tool='pick',hover=null,selected=null;
+ let active=null,tool='pick',hover=null,over=null,selected=null;
  const xy=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
  function hit([x,y],touch){
   const frame=hooks.frame();
@@ -33,11 +33,24 @@ export function attachPointer(canvas,stage,hooks){
  function cursor(){
   canvas.style.cursor=active?'grabbing':tool==='pan'?'move':hover?'pointer':'grab';
  }
+ // Refaire le test après le rendu. Le membre peut avoir quitté un
+ // pointeur immobile. Une fois armé, suivre le même point local.
+ function hint(){
+  if(active?.kind==='armed'&&hooks.allowed()){
+   const {body,local}=active,{xmat,xpos}=hooks.frame();
+   const offset=rotate(xmat.subarray(body*9,body*9+9),local);
+   return {body,armed:true,point:add(offset,xpos.subarray(body*3,body*3+3))};
+  }
+  const h=!active&&over&&hooks.allowed()?hit(xy(over),false):null;
+  const next=h?.body??null;
+  if(next!==hover){hover=next;cursor()}
+  return h;
+ }
  function clear(){
   if(active?.kind==='drag')hooks.release();
   active=null;
   for(const id of pointers.keys())if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
-  pointers.clear();hover=null;cursor();hooks.redraw();
+  pointers.clear();hover=over=null;cursor();hooks.redraw();
  }
  function pair(){
   const [[x,y],[a,b]]=[...pointers.values()];
@@ -48,17 +61,19 @@ export function attachPointer(canvas,stage,hooks){
   if(!hooks.frame()||pointers.size>=2)return;
   e.preventDefault();canvas.focus({preventScroll:true});
   const pos=xy(e),[x,y]=pos;
+  hover=over=null;
   pointers.set(e.pointerId,pos);
   canvas.setPointerCapture(e.pointerId);
   if(pointers.size===2){
    if(active?.kind==='drag')hooks.release();
-   active={kind:'pinch',...pair()};hover=null;
+   active={kind:'pinch',...pair()};
   }else{
    const kind=e.button>0||e.shiftKey?'pan':tool;
-   const h=kind==='pick'&&hit(pos,e.pointerType!=='mouse');
-   selected=h?.body||null;
-   if(h)hooks.select(h.body);
-   if(h&&hooks.allowed()){
+   const canPick=kind==='pick'&&hooks.allowed();
+   const h=canPick&&hit(pos,e.pointerType!=='mouse');
+   if(canPick)selected=h?.body??null;
+   if(h){
+    hooks.select(h.body);
     // Un simple clic ou le premier doigt d’un pincement ne crée aucune force.
     const f=hooks.frame(),id=h.body;
     const local=inverseRotate(f.xmat.subarray(id*9,id*9+9),sub(h.point,Array.from(f.xpos.subarray(id*3,id*3+3))));
@@ -71,8 +86,10 @@ export function attachPointer(canvas,stage,hooks){
   const pos=xy(e);
   if(!pointers.has(e.pointerId)){
    if(active||e.pointerType==='touch')return;
-   const next=tool==='pick'?hit(pos,false)?.body??null:null;
-   if(next!==hover){hover=next;cursor();hooks.redraw()}
+   if(tool==='pick'){
+    over={clientX:e.clientX,clientY:e.clientY};
+    if(hover||hint())hooks.redraw();
+   }
    return;
   }
   pointers.set(e.pointerId,pos);
@@ -103,10 +120,11 @@ export function attachPointer(canvas,stage,hooks){
   else active=null;
   hover=null;cursor();hooks.redraw();
  });
- canvas.addEventListener('pointerleave',()=>{if(!active&&hover){hover=null;cursor();hooks.redraw()}});
+ canvas.addEventListener('pointerleave',()=>{if(!active&&over){hover=over=null;cursor();hooks.redraw()}});
  canvas.addEventListener('wheel',e=>{
   e.preventDefault();stage.magnify(Math.exp(-e.deltaY*.0012));hooks.redraw();
  },{passive:false});
- return {clear,tool(value){clear();tool=value;cursor()},deselect(){selected=null;clear()},
+ return {clear,hint,get mode(){return tool},tool(value){clear();tool=value;cursor()},deselect(){selected=null;clear()},
+   get discover(){return tool==='pick'&&!active&&!selected&&!hover&&hooks.allowed()},
    get hover(){return hover},get selected(){return selected},get dragging(){return active?.kind==='drag'}};
 }

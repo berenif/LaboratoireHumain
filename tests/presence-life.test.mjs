@@ -320,11 +320,13 @@ test('Contact · tap, annulation et véritable poussée, puis apaisement',async(
     contact.begin('hand',13,cam);
     const g=contact.current;
     contact.end();
+    assert(g.ended&&!contact.feedback);
     step(.3);
     assert(g.impulse>.2&&g.peak>3);
     assert.deepEqual(kinds(life),['palm']);
     contact.begin('torso',1,cam);
     contact.move(.32,0);contact.end(true);
+    assert.equal(contact.feedback,null);
     step(.3);
     assert.deepEqual(kinds(life),['palm']);
     contact.begin('torso',1,cam);
@@ -333,6 +335,7 @@ test('Contact · tap, annulation et véritable poussée, puis apaisement',async(
     const before=p.data.subtree_com[4];
     step(.25);
     assert(push.impulse>6&&push.impulse<10.15);
+    assert.equal(contact.feedback,null);
     assert(Math.abs(p.data.subtree_com[4]-before)>.01);
     assert.equal(life.mood,'Surpris');
     step(2);
@@ -359,6 +362,7 @@ test('Poignée de main · réponse mesurée contre le ressort et refus quand il 
       load=Math.max(load,-p.data.xfrc_applied[6*body+2]);
     });
     assert.equal(p.grab.body,body);
+    assert.deepEqual(contact.feedback,{kind:'hand',body,load:[0,0,0]});
     contact.end();
     assert.equal(c.stepsTaken,0);
     if(wary){
@@ -498,6 +502,18 @@ test('Balle · équilibre au repos, souplesse du fil et force opposée au point 
   assert(Math.abs(reaction.point[0]-(ball.point[0]-ball.radius))<1e-12);
   assert(force[0]>8);
   assert(force.every((f,k)=>f+reaction.force[k]===0));
+});
+
+test('Balle · le repère mesure le ressort du visiteur sans inclure le fil ni la pesanteur',()=>{
+  const ball=new PresenceBall(),p={dt:1/800,model:{ngeom:0},data:{time:1}};
+  ball.hold();
+  ball.step(p);
+  assert.equal(Math.hypot(...ball.userForce),0);
+  ball.target[0]-=.6;
+  ball.step(p);
+  assert(Math.abs(ball.userForce[0]+12)<1e-10);
+  ball.release();
+  assert.equal(ball.userForce,null);
 });
 
 test('Pièce · deux secondes hors écran conservent le trajet du pendule, une nuit le laisse au repos',()=>{

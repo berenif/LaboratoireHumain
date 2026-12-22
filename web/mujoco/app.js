@@ -114,7 +114,14 @@ function take(){
 const title=(key=mode)=>[...$('mode').options].find(o=>o.value===key)?.textContent||key;
 const zoom=n=>{stage.magnify(n);invalidate()};
 const dragging=()=>pointer.dragging&&physics?.grab;
-let heldDrag=null,invited=false,contactMade=false;
+let heldDrag=null,invited=false,contactMade=false,feedback=null;
+function clearContact(){
+ if(!feedback)return;
+ // Une perte de capture ou un changement de pièce peut suspendre la
+ // prochaine image. Enlever la prise sans avancer la simulation.
+ feedback=null;
+ paintOverlay($('overlay'),stage,shown(),layers,rec.frames,null,false);
+}
 function inviteToPlay(){
  if(!contactMade||invited||!inWorkshop||document.hidden||game)return;
  invited=true;
@@ -144,6 +151,7 @@ const pointer=attachPointer(canvas,stage,{
   if(physics&&!trial&&!pull){
    if(physics.grab)inviteToPlay();
    physics.release();
+   clearContact();
   }
  }
 });
@@ -167,7 +175,7 @@ function stop(){
  pauseAtRest=null;
  pad.cancel();releasePush();
  if(game&&!game.done)game.assisted=true;
- paused=true;playing=false;pendingFrame=false;acc=0;pointer.clear();invalidate();
+ paused=true;playing=false;pendingFrame=false;acc=0;pointer.clear();clearContact();invalidate();
 }
 function run(){
  if(!physics||failed||busy)return;
@@ -618,6 +626,7 @@ function releasePush(){
  if(rec.walk||!physics?.push?.held)return;
  inviteToPlay();
  physics.push=null;
+ clearContact();
  pressed(holdPush,false);
  invalidate();
 }
@@ -719,9 +728,12 @@ function refresh(){
  const f=shown();if(!f)return;
  const review=replay!==null,active=playing||!paused;
  document.body.classList.toggle('running',active);
- document.body.classList.toggle('replay',review);
+ if(document.body.classList.contains('replay')!==review){
+  document.body.classList.toggle('replay',review);
+  showTool();
+ }
  $('scene').classList.toggle('feet',stage.feet);
- $('scene').classList.toggle('pulling',!!(dragging()&&f.measurement?.pull));
+ $('scene').classList.toggle('pulling',!!dragging());
  const status=failed?'Arrêt sur erreur':busy?'Chargement…':review?'Relecture':finished?'Essai terminé':paused?'En pause':'En cours';
  put('status',status);
  put('session',getup||trial||rec.walk||finished||experiment?rec.title:mode==='omni'?'Équilibre 360°':'Manipulation libre');
@@ -845,9 +857,9 @@ function refresh(){
   $('balance-bar').parentElement.style.visibility=f.left+f.right>0?'visible':'hidden';
   $('balance-bar').style.width=100*f.left/(f.left+f.right||1)+'%';
  }else put('hint-text',review?'Relecture de la pose initiale':dragging()&&paused?'Cible du ressort · aucune intégration':experiment?experimentLabel(experiment):recovery?.waiting&&!paused?'Il vous remarque':recovery?.waiting?'Il vous attend · '+(mobile()?'Touchez Le saluer':'Espace pour démarrer'):mode==='omni'?'Tirez une main plus loin pour courir':mobile()?'Démarrez pour poser les pieds':'Glissez un membre ou démarrez pour poser les pieds');
- const id=pointer.hover||pointer.selected;
+ const id=review?null:pointer.hover||pointer.selected;
  $('pick-label').hidden=!id;
- if(id)put('pick-label',bodies[id]+(dragging()?' · '+dec(physics.lastForce,1)+' N':''));
+ if(id)put('pick-label',bodies[id]+(dragging()&&!layers.force?' · '+dec(physics.lastForce,1)+' N':''));
  $('perf-label').hidden=!perf||!paused||review;
  if(perf&&!review){
   put('hz',dec(perf.hz)+' Hz');put('fps',dec(perf.fps)+' FPS');put('rtf',dec(perf.ratio,2)+' ×');
@@ -856,16 +868,43 @@ function refresh(){
  timeline(f,rec,rec.walk?rec.walk.end/800:rec.schedule?16:getup?rec.frames[0].t+(getup.continuation?19.25:14.25):0,replay,clip);
  analyze(f,rec,compare?previous:null,previous,physics.joints,dirty||!active,showCoordination);
 }
+// Conserver la pointe de la prise et sa valeur hors des outils flottants.
+function contactObstacles(){
+ const {x,y}=canvas.getBoundingClientRect(),boxes=[];
+ for(const el of $('scene').querySelectorAll('#loads,.views,#corner,#tools,#zoom,#push-pad,#pick-label')){
+  const b=el.getBoundingClientRect();
+  if(b.width&&b.height&&getComputedStyle(el).visibility!=='hidden')
+   boxes.push({left:b.left-x,right:b.right-x,top:b.top-y,bottom:b.bottom-y});
+ }
+ return boxes;
+}
 function paintFrame(tier=0){
  const f=shown();if(!f)return;
- const grab=dragging()?{body:physics.grab.body,point:physics.worldPoint(physics.grab.body,physics.grab.local),target:physics.grab.target}:replay!==null||trial||pull?f.grab:null;
- const selected=grab?.body??pointer.selected;
+ const grab=dragging();
+ const selected=replay===null&&!grab?pointer.selected:null;
  // Réserver la bande des charges dès le départ, sans recadrer au premier contact.
  const bottomSpace=centeredLoads.matches?(innerWidth<=650?52:64):0;
- stage.render(f,{...layers,tier,hover:pointer.hover,selected:clip?.foot??selected,framing:clip?.framing,bottomSpace});
+ stage.render(f,{...layers,tier,selected,highlight:clip?.foot,framing:clip?.framing,bottomSpace});
+ // La relecture et les essais programmés conservent leurs mesures mais
+ // ne donnent pas la main. Le disque ne pousse pas en attente d'appui.
+ let contact=pointer.hint(),spring=replay!==null||trial||pull?f.grab:null;
+ if(grab){
+  const {body,local,target}=grab;
+  const force=physics.lastForce>0?f.external.find(r=>r.body===body)?.force:null;
+  contact={body,point:physics.worldPoint(body,local),force,active:!paused};
+  if(paused)spring={...contact,target}; // aperçu de la cible avec Ctrl
+ }else if(replay===null&&!paused&&!rec.walk&&physics.push?.held){
+  const applied=f.external.find(r=>r.body===physics.push.body);
+  if(applied)contact={...applied,active:true};
+ }
+ // Une image de relecture en pause peut être la seule à être peinte.
+ // Mesurer les outils à leur nouvelle place dès cette image.
+ refresh();
+ const reserved=contact?.active||spring||layers.reaction?contactObstacles():[];
+ const discover=pointer.discover&&!layers.raw&&(!f.t||!paused&&f.waiting);
  const ref=compare&&replay!==null&&f.t>=previous.frames[0].t&&f.t<=previous.frames.at(-1).t+1e-9?previous.at(f.t):null;
- paintOverlay($('overlay'),stage,f,layers,rec.frames,grab,allowed()&&!layers.raw&&(!f.t||!!pointer.hover),ref);
- refresh();dirty=false;
+ feedback=paintOverlay($('overlay'),stage,f,layers,rec.frames,spring,discover,ref,contact,selected,reserved);
+ dirty=false;
 }
 // Les images dépendent de l'écran. Chaque contact et chaque fenêtre du bilan
 // sont mesurés à 800 Hz, même pendant une image lente ou un pas manuel.
@@ -1040,9 +1079,21 @@ $('expand').onclick=()=>{
  $('expand').setAttribute('aria-label',$('expand').title);
  invalidate();
 };
-for(const el of all('[data-tool]'))el.onclick=()=>{
+// En relecture, glisser fait tourner la caméra, même sur un membre.
+// Retrouver l’outil du direct sans perdre la sélection au retour.
+const toolButtons=all('[data-tool]');
+function showTool(){
+ const review=replay!==null;
+ const active=review&&pointer.mode==='pick'?'orbit':pointer.mode;
+ for(const button of toolButtons){
+  button.disabled=review&&button.dataset.tool==='pick';
+  pressed(button,button.dataset.tool===active);
+ }
+}
+for(const el of toolButtons)el.onclick=()=>{
+ if(el.getAttribute('aria-pressed')==='true'&&replay!==null)return;
  pointer.tool(el.dataset.tool);
- for(const btn of all('[data-tool]'))pressed(btn,btn===el);
+ showTool();
 };
 new ResizeObserver(invalidate).observe(canvas);
 let inWorkshop=true,wasRunning=false;
@@ -1242,5 +1293,6 @@ window.__lhMujoco={get state(){
  controller:getup?'GetUp':mode==='omni'?(recovery?.controllerName??'Balance'):mode,profile:recovery?.profileId??null,
  adaptation:shown().adaptation??null,body:physics.morphology?.id??'reference',renderTier:stage.tier,
  recovery:recovery?.state??null,perf:perf&&{...perf},renderer:stage.backend,replay:replay!==null,shownTime:shown().t,
+ feedback:feedback&&{...feedback},selected:pointer.selected,
  measurement:shown().measurement??null,movement:shown().movement??null,game:game?.snapshot()??null,screen:projected(stage,shown()).map(({body,name,scale,x,y})=>({body,name,scale,x,y}))};
 }};

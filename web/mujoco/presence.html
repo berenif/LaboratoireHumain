@@ -13,6 +13,7 @@
 <body>
   <main>
     <canvas id="presence" aria-label="Présence. Un mannequin bleu observe la pièce. Touchez sa tête, ses mains, son torse ou la balle suspendue." aria-describedby="hint" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp Shift+ArrowUp ArrowDown Shift+ArrowDown M Shift+M B P C"></canvas>
+    <canvas id="contact-layer" aria-hidden="true"></canvas>
     <div id="tray">
       <div id="prompt">
         <p id="hint" role="status" aria-atomic="true">Il arrive…</p>
@@ -63,7 +64,7 @@
             <p>Gardez sa main dans la vôtre sans tirer. S’il se sent en confiance, il vous serre la main.</p></div></li>
         <li><svg aria-hidden="true"><use href="icons.svg#footprints"></use></svg>
           <div><strong>Marcher ensemble</strong><kbd>←</kbd><kbd>→</kbd>
-            <p>Tirez une main sur le côté puis relâchez. S’il réclame la balle, attendez un peu. Il peut aller la chercher lui-même.</p></div></li>
+            <p>Tirez une main sur le côté puis relâchez. Le trait fin rejoint votre doigt. La flèche montre la force exercée et peut s’inverser au freinage. S’il réclame la balle, il peut aller la chercher lui-même.</p></div></li>
         <li><svg aria-hidden="true"><use href="icons.svg#heart"></use></svg>
           <div><strong>Le rassurer</strong><kbd>C</kbd>
             <p>Posez doucement le doigt sur sa tête. Vous pouvez aussi toucher sa paume.</p></div></li>

@@ -78,6 +78,7 @@ function fail(error){
 }
 function paint(){
   scene.render(frame,budget.tier);
+  interaction.paint();
   book.update(balance,paused);
 }
 function save(){
@@ -90,9 +91,11 @@ function sample(){
   // Les intentions de Présence s'appliquent à une copie réservée au rendu.
   const source=samples.capture(physics,'omni',balance);
   const {point,target,anchor,radius,length,carriage}=balance.ball;
-  const playing=!carriage&&(!!target||balance.gesture?.kind==='play'||balance.pending?.kind==='play'||
+  const playing=!carriage&&(target?!!balance.contact.current?.moved:
+    balance.gesture?.kind==='play'||balance.pending?.kind==='play'||
     balance.ball.speed>.16&&physics.data.time-balance.ball.lastHit<3);
-  frame=attention.sample(source,balance,scene.track(source,balance.memory.frame,!!carriage||!!balance.route,playing));
+  const eye=scene.track(source,balance.memory.frame,!!carriage||!!balance.route,playing,!!target);
+  frame=attention.sample(source,balance,eye);
   frame.ball={point:[...point],target:target&&[...target],anchor:[...anchor],radius,length,reeling:!!carriage};
   if((life.changed||life.now()-life.saved>=10000)&&save()==='erased'){
     resetWorld();
@@ -266,7 +269,11 @@ function advance(start,between=false){
 }
 function catchUp(){
   if(preparing||away||document.hidden||paused||failed)return;
-  try{advance(performance.now(),true)}
+  try{
+    advance(performance.now(),true);
+    // Une pression peut finir entre deux rendus, même doigt immobile.
+    if(scene.feedback&&!balance.contact.current)interaction.paint();
+  }
   catch(error){fail(error)}
 }
 function tick(now,between=false){
@@ -286,7 +293,7 @@ function tick(now,between=false){
 
 try{
   const ready=Physics.create();
-  scene=new PresenceScene(canvas,$('tray'));
+  scene=new PresenceScene(canvas,$('tray'),$('contact-layer'));
   physics=reuseViews(await ready);
   interaction=presenceInteraction(canvas,scene,{
     enabled:()=>!!frame&&!paused&&!failed&&!away&&!book.open,
@@ -317,7 +324,8 @@ window.__lhPresence={get state(){
     grab:physics.grab&&{body:physics.grab.body,pace:physics.grab.pace,point:grab?.point,
       screen:grab&&scene.project(grab.point)},
     force:frame.force,expression,wrist,focus:attention.focus,approach:attention.lastApproach,
-    gesture:balance.gesture,contact:balance.contact.current?.kind,reaction:balance.reaction,route:balance.route,
+    gesture:balance.gesture,contact:balance.contact.current?.kind,feedback:scene.feedback,
+    reaction:balance.reaction,route:balance.route,
     ball:{...frame.ball,velocity:balance.ball.velocity,screen:scene.ball,hits:balance.ball.hits},
     life:{traits:life.traits,mood:life.mood,moments:life.moments,lesson:life.lesson,repertoire:life.repertoire,
       visits:life.visits,arrival:life.arrival,thought:life.thought,goal:life.goal,

@@ -107,12 +107,12 @@ export function setupWalk({open,start,release,report,review,retry,lastGesture}){
  return {fromLink,edit};
 }
 
-function headline(m){
+function headline(m,replay=false){
  if(m.fall)return 'Chute';
  if(m.other)return 'Appui hors pieds';
  if(m.solver.unavailable)return 'Appui indisponible';
  if(m.waiting)return 'Reprise d’appui';
- if(m.release==null)return 'Effort en cours';
+ if(m.release==null)return replay?'Effort enregistré':'Effort en cours';
  if(m.complete&&m.hand){
   if(m.hand.interrupted)return 'Essai interrompu';
   return m.hand.passed?'Objectif atteint':'Objectif manqué';
@@ -146,7 +146,7 @@ export function showResult(current,clip,replay,unapplied=false){
  put('balance-announcement',m?.complete&&replay===null?
   headline(m)+'. '+m.steps+' pas. Pic de glissement de '+dec(m.peak,2)+' mm. Appuyez sur B pour le bilan.':'');
  if(!m)return;
- const title=clip?.gesture?'Geste du disque':clip?clip.foot?'Pic · pied '+footName(clip.foot):'Lâcher au ralenti':headline(m);
+ const title=clip?.gesture?'Geste du disque':clip?clip.foot?'Pic · pied '+footName(clip.foot):'Lâcher au ralenti':headline(m,replay!==null);
  const peak=clip?.foot?m.feet[clip.foot].peak:m.peak;
  put('balance-state',title);
  if(clip?.foot){

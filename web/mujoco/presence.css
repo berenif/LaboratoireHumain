@@ -27,7 +27,7 @@ body { overflow: hidden; overscroll-behavior: none; }
 main { position: fixed; inset: 0; overflow: hidden; }
 canvas { position: absolute; top: 0; left: 0; }
 canvas[aria-hidden] { pointer-events: none; }
-.plaster { width: 100%; height: 100%; }
+.plaster, #contact-layer { width: 100%; height: 100%; }
 #presence {
   display: block;
   width: 100%;

@@ -4,6 +4,7 @@ import {humanGeometry} from './human.js';
 import {humanRig} from './human-rig.js';
 import {canvasHuman} from './human-canvas.js';
 import {PresenceRoom} from './presence-room.js';
+import {drawContact} from './contact-feedback.js';
 
 const distance=5,pitch=.165,cp=Math.cos(pitch),sp=Math.sin(pitch);
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
@@ -132,10 +133,11 @@ function displayPose(frame){
 export class PresenceScene {
   room=new PresenceRoom();
   hands=[];
-  constructor(canvas,controls){
+  constructor(canvas,controls,layer){
     this.canvas=canvas;
     this.controls=controls;
     this.ctx=canvas.getContext('2d',{willReadFrequently:true});
+    this.overlay=layer.getContext('2d');
     try{
       this.rig=renderer();
       if(this.rig){
@@ -155,7 +157,7 @@ export class PresenceScene {
     this.playUntil=-Infinity;
     this.playView=0;
   }
-  track(frame,axis,returning=false,playing=false){
+  track(frame,axis,returning=false,playing=false,holdingBall=false){
     const dt=frame.t-this.time;
     this.time=frame.t;
     // Suivre la direction des appuis, sans transmettre les oscillations
@@ -181,7 +183,10 @@ export class PresenceScene {
     if(playing)this.playUntil=frame.t+2.35;
     const active=frame.t<this.playUntil&&!returning&&!frame.grab;
     const margin=this.span?clamp((.96-.5*this.w/this.span)/.35,0,1):0;
-    const amount=active?margin:0;
+    // Ne pas faire glisser la balle sous un doigt immobile. Pendant la
+    // prise, élargir le cadre uniquement si elle atteint le bord gauche.
+    const keep=holdingBall&&(!playing||this.ball&&this.ball.x>this.ball.radius+16);
+    const amount=keep?this.playView:active?margin:0;
     this.playView+=(amount-this.playView)*-Math.expm1(-dt/(active?.155:.41));
     if(Math.abs(this.playView-amount)<.001)this.playView=amount;
     const offset=-.19*this.playView;
@@ -212,6 +217,10 @@ export class PresenceScene {
     this.span=Math.min((h-top-bottom)/1.84,w/1.22);
     const wall=Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)));
     this.room.resize(canvas,Math.round(w*wall),Math.round(h*wall));
+    const layer=this.overlay.canvas;
+    layer.width=Math.round(w*wall);
+    layer.height=Math.round(h*wall);
+    this.overlay.setTransform(layer.width/w,0,0,layer.height/h,0,0);
     // Garder le détail de l'enduit fixe. Sur les appareils lents, limiter
     // la surface repeinte pour les ombres, sauf si elle porte aussi le corps.
     const ratio=this.useWebGL
@@ -281,9 +290,55 @@ export class PresenceScene {
       .map(g=>({body:g.body,...this.project(g.a),tip:this.project(this.fingers[g.body])}));
     this.contacts=this.pose.geometries.filter(g=>[1,2,3].includes(g.body)).map(g=>{
       const p=this.project(g.a);
-      return {...p,body:g.body,kind:g.body===2?'head':'torso',tip:this.project(g.b),
+      return {...p,geom:g.id,body:g.body,kind:g.body===2?'head':'torso',tip:this.project(g.b),
         radius:p.scale*(g.body===2?.114:g.radius+.012)};
     });
+  }
+  // Le calque est au-dessus de la peau WebGL comme du dessin de secours.
+  // Reprojeter la même capsule (le torse en a deux), jamais le doigt.
+  contactPoint({kind,body},{geom,k=.5}={}){
+    if(kind==='ball')return this.ball;
+    if(kind==='hand'){
+      const p=this.hands.find(h=>h.body===body);
+      return {...p,radius:.055*p.scale};
+    }
+    const a=this.contacts.find(g=>geom!=null?g.geom===geom:g.body===body);
+    return {...a,x:a.x+k*(a.tip.x-a.x),y:a.y+k*(a.tip.y-a.y)};
+  }
+  drawFeedback(live,anchor,hint,discover){
+    const c=this.overlay;
+    if(this.marked)c.clearRect(0,0,this.w,this.h);
+    this.feedback=null;
+    this.marked=!!(live||hint?.kind||discover);
+    if(!this.marked)return;
+    const face=this.contacts.find(g=>g.kind==='head');
+    if(live){
+      const point=this.contactPoint(live,anchor??{});
+      if(!point)return;
+      const {x,y,radius,scale}=point,{kind,body,load}=live;
+      const force=Math.hypot(...load);
+      // Composantes dans le plan de la caméra courante. Une pression
+      // normale n'a pas de sens privilégié dans ce plan.
+      const dx=dot(load,this.u)*scale/120,dy=-dot(load,this.v)*scale/120;
+      const vector=kind!=='head'&&Math.hypot(dx,dy)>.1*force*scale/120;
+      this.feedback={active:true,kind,body,x,y,radius,force,dx,dy,vector};
+      const pointer=kind==='hand'||kind==='ball'?anchor?.pointer:null;
+      drawContact(c,{...this.feedback,face,pointer});
+      return;
+    }
+    const available=hit=>{
+      const point=this.contactPoint(hit,hit);
+      if(point)drawContact(c,{...point,kind:hit.kind,active:false,face});
+    };
+    if(hint?.kind)available(hint);
+    else if(discover){
+      for(const {body} of this.hands)available({kind:'hand',body});
+      available(face);
+      // La main passe devant la poitrine à l'arrivée. Dégager son contour
+      // en indiquant le bas du tronc, lui aussi sensible à la pression.
+      available({kind:'torso',body:3});
+      available({kind:'ball'});
+    }
   }
   drawBall(){
     const {ctx:c,ball:{x,y,radius:r}}=this;

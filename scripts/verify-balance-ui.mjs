@@ -10,6 +10,36 @@ import {checkRecoveryPair} from './verify-turn-pair.mjs';
 
 const near=(x,y,tolerance=1e-8)=>assert(Math.abs(x-y)<tolerance,x+' au lieu de '+y);
 
+// Lire le calque et la pose dans la même image, avant tout rattrapage.
+// Masquer les 16 px sous le doigt. Ni le survol, ni le bras armé, ni la
+// relecture du même effort ne doivent peindre le repère de prise.
+async function handCue(page,active){
+ const result=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>{
+  const {screen,feedback,grab,force,selected}=window.__lhMujoco.state;
+  const {x,y}=screen.find(s=>s.body===13);
+  const canvas=document.querySelector('#overlay'),k=canvas.width/canvas.clientWidth;
+  const r=Math.round(44*k);
+  const {data}=canvas.getContext('2d').getImageData(x*k-r,y*k-r,2*r,2*r);
+  let ink=0,corners=0;
+  for(let i=0;i<data.length;i+=4){
+   if(data[i]>145&&data[i]<195&&data[i+1]>222&&data[i+2]>235&&data[i+3]>230)corners++;
+   if(data[i]>220&&data[i+1]>200&&data[i+2]<165&&data[i+3]>230&&
+      Math.hypot((i/4)%(2*r)-r,Math.floor(i/(8*r))-r)>16*k)ink++;
+  }
+  resolve({feedback,grab,force,selected,ink,corners,x,y});
+ })));
+ const {feedback,grab,force,ink,x,y}=result;
+ assert.equal(!!feedback?.active,active);
+ assert.equal(ink>30,active,'Marque de prise hors du doigt');
+ if(active){
+  assert.equal(grab.body,13);
+  assert.equal(feedback.body,13);
+  near(feedback.x,x);near(feedback.y,y);
+  near(feedback.force,force);
+ }
+ return result;
+}
+
 // Relire la course en vue de face, avec et sans mouvement décoratif. Corriger
 // le recadrage automatique avant de comparer les points de prise à l'écran.
 async function checkExpressionReplay(page,state,walk,run){
@@ -31,6 +61,15 @@ async function checkExpressionReplay(page,state,walk,run){
  await page.selectOption('#view','front');
  const running=await seek(run);
  assert(running.paused&&running.replay);
+ assert.notEqual(await page.textContent('#balance-state'),'Effort en cours');
+ assert(await page.isHidden('[data-tool=pick]'));
+ assert.equal(await page.getAttribute('[data-tool=orbit]','aria-pressed'),'true');
+ assert.equal((await handCue(page,false)).feedback,null);
+ // Un geste de caméra en relecture ne change pas la sélection du direct.
+ const box=await page.locator('#simulation').boundingBox();
+ const other=running.screen.find(g=>g.body===16);
+ await page.mouse.click(box.x+other.x,box.y+other.y);
+ assert.equal((await handCue(page,false)).selected,13);
  const quiet=await motion(true);
  const center=await page.locator('#simulation').evaluate(c=>c.clientWidth/2);
  const horizontal=p=>(p.x-center)/p.scale;
@@ -47,6 +86,8 @@ async function checkExpressionReplay(page,state,walk,run){
  assert.equal(again.steps,running.steps);
  assert.deepEqual(again.qpos,running.qpos);
  await page.click('#live');
+ assert.equal((await state()).selected,13);
+ await page.waitForSelector('[data-tool=pick][aria-pressed=true]');
  await page.selectOption('#view','side');
 }
 
@@ -62,10 +103,32 @@ async function checkPull(page,cdp,state,wait){
   type,touchPoints:type==='touchEnd'?[]:[{x:px,y,id:2}],
  });
  const move=distance=>cdp?touch('touchMove',x+hand.scale*distance):page.mouse.move(x+hand.scale*distance,y);
+ if(cdp){
+  await touch('touchStart',x);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:2},{x:x+52,y,id:3}]});
+  assert.equal((await handCue(page,false)).feedback,null);
+  await touch('touchEnd');
+ }else{
+  await move(0);
+  const hover=await handCue(page,false);
+  assert.equal(hover.feedback?.body,13);
+  assert.equal(hover.corners,0);
+  await page.mouse.click(x,y);
+  const selection=await handCue(page,false);
+  assert.equal(selection.selected,13);
+  assert(selection.corners>10);
+  assert.equal(selection.grab,null);
+ }
  if(cdp)await touch('touchStart',x);
  else{await move(0);await page.mouse.down()}
+ const armed=await handCue(page,false);
+ assert.equal(armed.feedback?.body,13);
+ assert(armed.feedback.armed);
+ assert(armed.corners>10);
+ assert.equal(armed.grab,null);
  await move(.14);
  await wait(initial.time+1.25);
+ await handCue(page,true);
  const yieldArm=await state();
  assert.equal(yieldArm.grab?.body,13);
  assert(!yieldArm.measurement.pull&&yieldArm.measurement.steps===0);
@@ -86,6 +149,7 @@ async function checkPull(page,cdp,state,wait){
  assert.match(await page.textContent('#progress'),/Course.*m\/s/);
  if(cdp)await touch('touchEnd');
  else await page.mouse.up();
+ assert.equal((await handCue(page,false)).selected,13);
  await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.complete);
  const rest=await state();
  assert(!rest.grab&&!rest.failed&&rest.recovery.falls===0&&rest.measurement.calm>=1);
@@ -113,6 +177,7 @@ async function checkLeg(page,cdp,state,wait){
  await wait(start.time+.99);
  const raised=await state();
  assert.equal(raised.grab?.body,7);
+ assert(raised.feedback?.active&&raised.feedback.body===7);
  assert(!raised.measurement.pull&&raised.reactions.normalLoads[10]>250);
  assert((raised.reactions.normalLoads[7]??0)<1&&raised.qpos[13]<start.qpos[13]-.25);
  if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
@@ -697,12 +762,17 @@ try{
   };
   await start();
   const pad=page.locator('#pad');
-  async function checkDirection(){
-   const [x,y,a]=await pad.evaluate(button=>{
+  async function checkDirection(after=0){
+   // Échantillonner pendant la relecture. Une requête ultérieure au
+   // navigateur peut tomber après le lâcher sur un rendu logiciel.
+   const direction=await page.waitForFunction(after=>{
+    if(window.__lhMujoco.state.shownTime<=after)return false;
+    const button=document.querySelector('#pad');
     const parent=button.getBoundingClientRect(),thumb=button.querySelector('b').getBoundingClientRect();
     return [thumb.x+thumb.width/2-parent.x-parent.width/2,thumb.y+thumb.height/2-parent.y-parent.height/2,
      parseFloat(button.style.getPropertyValue('--bearing'))];
-   });
+   },after);
+   const [x,y,a]=await direction.jsonValue();
    assert(x>0&&y<0,'La poignée doit suivre le geste en haut à droite');
    near(Math.atan2(y,x),a,.02);
   }
@@ -720,6 +790,7 @@ try{
   const first=(await state()).time;
   await wait(first+1.4);
   const forward=await state();
+  assert(forward.feedback?.active&&forward.feedback.body===1&&forward.feedback.dx>0);
   assert.equal(forward.measurement.assist,true);
   assert.equal(forward.measurement.waitingTime,0);
   assert(forward.recovery.force[0]>30&&forward.recovery.force[0]<=45);
@@ -765,8 +836,7 @@ try{
   await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.intent?.[1]>15);
   assert.match(await page.textContent('#balance-score'),/Demande · 45 N/);
   assert.deepEqual((await state()).measurement.intent,turned.measurement.intent);
-  await page.waitForFunction(()=>window.__lhMujoco.state.shownTime>window.__lhMujoco.state.measurement.start+2.2);
-  await checkDirection();
+  await checkDirection(settled.measurement.start+2.2);
   await scrub.press('End');
   await page.waitForSelector('#pad[data-replay][aria-pressed=false]');
   assert.equal(await page.textContent('#push-pad>span'),'Lâché');
@@ -813,6 +883,7 @@ try{
    // à partir de la touche, comme pour le déplacement du disque à la souris.
    await wait((await state()).time+.25);
    const backwards=await state();
+   assert(backwards.feedback?.active&&backwards.feedback.dx<0);
    assert.equal(backwards.camera.yaw,before.camera.yaw);
    assert(Math.abs(backwards.recovery.force[0]+35)<1e-8);
    await page.keyboard.press('Escape');
@@ -843,8 +914,14 @@ try{
    // le contact ne doit jamais provoquer de poussée différée.
    await pad.focus();
    await page.keyboard.down('ArrowLeft');
-   await wait(.10);
-   assert(await pad.evaluate(b=>b.hasAttribute('data-waiting')));
+   // Lire le disque et le calque dans la même image. Les pas de
+   // rattrapage peuvent atteindre 100 ms avant le prochain rendu.
+   const waiting=await page.waitForFunction(()=>{
+    const s=window.__lhMujoco.state;
+    return s.time>=.10&&document.querySelector('#pad[data-waiting]')&&
+     {feedback:s.feedback,measurement:s.measurement};
+   });
+   assert.deepEqual(await waiting.jsonValue(),{feedback:null,measurement:null});
    await page.keyboard.up('ArrowLeft');
    await wait(1.7);
    assert.equal((await state()).measurement,null);

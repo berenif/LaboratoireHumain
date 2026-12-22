@@ -11,6 +11,50 @@ await mkdir(out,{recursive:true});
 const errors=[];
 const state=page=>page.evaluate(()=>window.__lhPresence.state);
 const shot=(page,name)=>page.screenshot({path:out+'/'+name+'.png',scale:'css'});
+function connected(s,kind,body){
+  const mark=s.feedback;
+  assert.equal(s.contact,kind);
+  assert(mark?.active&&mark.kind===kind&&mark.body===body);
+  if(kind==='hand'||kind==='ball'){
+    const p=kind==='ball'?s.ball.screen:s.hands.find(h=>h.body===body);
+    assert(Math.hypot(mark.x-p.x,mark.y-p.y)<.01,'Repère décalé par rapport à la prise');
+  }
+}
+function released(s,message){
+  assert(!s.grab,message);
+  assert.equal(s.feedback,null,message);
+}
+
+// Lire le calque après le gestionnaire de la scène, dans le tour de boucle
+// du tap. Au relâchement, les 120 ms du solveur ne sont pas écoulées.
+async function shortTap(page){
+  await page.evaluate(()=>{
+    const layer=document.querySelector('#contact-layer');
+    const ctx=layer.getContext('2d');
+    window.edges=[];
+    function inspect(e){
+      const {feedback,contact}=window.__lhPresence.state;
+      const k=layer.width/layer.clientWidth,r=Math.round(85*k);
+      const {data}=ctx.getImageData(e.clientX*k-r,e.clientY*k-r,2*r,2*r);
+      // Masquer le disque sous le doigt.
+      let pixels=0;
+      for(let i=0;i<data.length/4;i++){
+        if(data[4*i+3]>230&&Math.hypot(i%(2*r)-r,Math.floor(i/(2*r))-r)>16*k)pixels++;
+      }
+      window.edges.push({feedback,contact,pixels});
+    }
+    for(const type of ['pointerdown','pointerup'])document.addEventListener(type,inspect,{once:true});
+  });
+  const {head}=await state(page);
+  await page.touchscreen.tap(head.x,head.y);
+  const [down,up]=await page.evaluate(()=>window.edges);
+  connected(down,'head',2);
+  assert(down.pixels>20,'Contact invisible sous le doigt');
+  assert.equal(up.contact,'head');
+  assert.equal(up.feedback,null);
+  assert.equal(up.pixels,0,'Le tap laisse une prise après le lâcher');
+}
+
 async function wait(page,t){
   await page.waitForFunction(t=>{
     const s=window.__lhPresence?.state;
@@ -48,7 +92,9 @@ function visible(s,{width:w,height:h}){
 async function start(width,height,touch=false,renderer='WebGL2'){
   const page=await browser.newPage({viewport:{width,height},locale:'fr-FR',
     deviceScaleFactor:touch?2:1,isMobile:touch,hasTouch:touch});
-  page.setDefaultTimeout(75000);
+  // Sur un rendu WebGL logiciel, plusieurs secondes simulées à 800 Hz
+  // peuvent dépasser 75 s murales. Garder les mêmes échéances physiques.
+  page.setDefaultTimeout(180000);
   page.on('pageerror',error=>errors.push(error.message));
   page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
@@ -121,8 +167,12 @@ async function desktop(){
   assert(!await idle());
   const head=(await state(page)).head;
   await page.mouse.move(head.x,head.y);
+  assert.equal((await state(page)).feedback,null);
   await page.mouse.down();
+  connected(await state(page),'head',2);
   await page.mouse.move(head.x-90,head.y+70);
+  await page.waitForFunction(()=>!window.__lhPresence.state.contact);
+  assert.equal((await state(page)).feedback,null);
   assert(!(await state(page)).grab,'La tête ne se saisit pas');
   await page.mouse.up();
 
@@ -153,6 +203,7 @@ async function desktop(){
   assert(walk.walked>=5);
   visible(walk,page.viewportSize());
   const further=await wait(page,walk.t+2);
+  connected(further,'hand',13);
   assert(further.walked>walk.walked+2);
   assert(Math.hypot(...further.com.slice(0,2))>1.3);
   assert(Math.hypot(...further.camera.center.slice(0,2))>1);
@@ -160,6 +211,7 @@ async function desktop(){
   visible(further,page.viewportSize());
   await shot(page,'marche');
   await page.mouse.up();
+  assert.equal((await state(page)).feedback,null);
   const stopped=await focus(page,'release');
   assert(!stopped.grab&&stopped.left>30&&stopped.right>30);
   const inspect=await wait(page,stopped.t+.72);
@@ -200,7 +252,7 @@ async function desktop(){
   assert.equal((await state(page)).grab?.body,16);
   await page.waitForFunction(()=>window.__lhPresence.state.force>0);
   await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
-  assert.equal((await state(page)).grab,null);
+  released(await state(page));
   await page.mouse.up();
   await focus(page,'release');
   // Forcer une perte de capture alors que le bouton demeure enfoncé.
@@ -213,7 +265,7 @@ async function desktop(){
   assert.equal((await state(page)).grab?.body,13);
   await page.evaluate(()=>document.querySelector('#presence').releasePointerCapture(window.pointer));
   await page.mouse.move(palm.x+51,palm.y);
-  assert(!(await state(page)).grab);
+  released(await state(page));
   await page.mouse.up();
   await page.close();
   console.log('Arrivée, pause, reprise, plein écran, fondu, refus, marche et lâcher · OK');
@@ -264,7 +316,8 @@ async function mobile(){
   await touch('touchStart',{x:hand.x+.12*hand.scale,y:hand.y});
   await touch('touchMove',hand);
   await touch('touchMove',{x:hand.x-60,y:hand.y});
-  assert(!(await state(page)).grab);
+  released(await state(page));
+  assert.equal((await state(page)).life.moments.length,0);
   await touch('touchEnd');
   async function drag(body){
     // Au lâcher, l'autre bras revient très vite. Attendre la fin du
@@ -272,7 +325,10 @@ async function mobile(){
     if((await state(page)).focus.kind==='recover')await focus(page,'release');
     const h=(await state(page)).hands.find(h=>h.body===body);
     await touch('touchStart',h);
-    assert(!(await state(page)).grab);
+    const still=await state(page);
+    assert(!still.grab);
+    connected(still,'hand',body);
+    assert.equal(still.feedback.force,0);
     await touch('touchMove',{x:h.x+(body===13?1:-1)*.39*h.scale,y:h.y});
     await page.waitForFunction(()=>window.__lhPresence.state.force>0);
     const s=await state(page);
@@ -280,30 +336,37 @@ async function mobile(){
     return s;
   }
   const pull=await drag(16);
+  await page.waitForFunction(()=>{
+    const {feedback:f,force}=window.__lhPresence.state;
+    return f?.force>2&&f.dx<0&&Math.abs(force-f.force)<1e-6;
+  });
   const walk=await wait(page,pull.t+4);
+  connected(walk,'hand',16);
   assert.equal(walk.phase,'Marche');
   assert(walk.walked>6);
   visible(walk,page.viewportSize());
   await shot(page,'marche-mobile');
   await touch('touchEnd');
+  assert.equal((await state(page)).feedback,null);
   const stopped=await focus(page,'release');
   assert.equal((await wait(page,stopped.t+.62)).wrist.body,16);
   await focus(page,'idle');
   await drag(13);
   await touch('touchCancel');
-  assert(!(await state(page)).grab);
+  released(await state(page));
   const both=await drag(16);
   await touch('touchStart',both.hands.find(h=>h.body===16),{x:36,y:80});
-  assert(!(await state(page)).grab,'Un deuxième doigt annule la prise');
+  released(await state(page),'Un deuxième doigt annule la prise');
   await touch('touchEnd');
   await drag(16);
   await page.keyboard.press('Escape');
-  assert(!(await state(page)).grab);
+  released(await state(page));
   await touch('touchEnd');
   await drag(13);
   await page.keyboard.press('Space');
   const pause=await state(page);
   assert(pause.paused&&!pause.grab);
+  assert.equal(pause.feedback,null);
   await touch('touchEnd');
   await page.waitForTimeout(250);
   assert.deepEqual(await state(page),pause);
@@ -313,6 +376,7 @@ async function mobile(){
   await touch('touchEnd');
   const reset=await state(page);
   assert(!reset.grab&&reset.focus.kind==='wrist');
+  assert.equal(reset.feedback,null);
 
   // Le pied en avant se projette plus bas pendant un pas qu'à l'arrêt.
   // Vérifier toute la traversée au-dessus de la barre d'accueil.
@@ -332,6 +396,7 @@ async function mobile(){
   await shot(page,'marche-paysage');
   await touch('touchEnd');
   await focus(page,'release');
+  await shortTap(page);
   await cdp.detach();
   await page.close();
   console.log('Portrait, paysage court, toucher, annulation et interruption des prises · OK');
@@ -399,7 +464,10 @@ async function rooms(){
   await room.locator('#pause:enabled').waitFor();
   await page.keyboard.press('c');
   await page.frames()[1].waitForFunction(()=>window.__lhPresence.state.life.moments[0]?.kind==='stroke');
-  await room.locator('#atelier').click();
+  // Après le fondu, revenir au clavier. Le test du plein écran
+  // exerce aussi le retour avec la souris.
+  await room.locator('#atelier').focus();
+  await page.keyboard.press('Enter');
   await page.waitForURL(workshop);
   await page.waitForFunction(()=>document.querySelector('#presence-link strong').textContent==='Le retrouver');
   assert.match(await page.textContent('#presence-link small'),/se souvient de vous/);
@@ -457,10 +525,22 @@ async function landscapeLoad(){
   await shot(page,'marche-paysage-court');
   const badges=await page.evaluate(()=>window.badges);
   assert(badges.length>=3&&badges.every(b=>b.margin>0&&b.x>24&&b.x<544&&b.y>12));
+  const scrub=page.locator('#scrub'),direct=await scrub.boundingBox();
+  await scrub.press('Home');
+  await page.waitForSelector('body.replay');
+  assert.deepEqual(await scrub.boundingBox(),direct,'La piste ne doit pas sauter au passage en relecture');
+  assert.equal((await page.evaluate(()=>window.__lhMujoco.state)).feedback,null);
   await page.close();
   console.log('Atelier en paysage court · la valeur de 35 N reste visible à côté du visage · OK');
 }
 
+// Le fondu se déclenche sur l'horloge murale. Rejoindre la commande
+// puis cliquer à cet endroit sans attendre deux images stables de plus.
+async function clickAfterFade(page,frame,selector){
+  const {x,y,width,height}=await frame.locator(selector).boundingBox();
+  await page.mouse.move(x+width/2,y+height/2);
+  await page.mouse.click(x+width/2,y+height/2);
+}
 async function fullscreenRooms(){
   const page=await browser.newPage({viewport:{width:1280,height:777},locale:'fr-FR'});
   page.setDefaultTimeout(45000);
@@ -472,11 +552,10 @@ async function fullscreenRooms(){
   const f=page.frames()[1];
   await wait(f,.5);
   for(const back of [false,true]){
-    await page.mouse.move(22,28);
-    await f.click('#fullscreen');
+    await clickAfterFade(page,f,'#fullscreen');
     await page.waitForFunction(()=>document.fullscreenElement?.id==='adjacent-room');
     if(back)await page.goBack();
-    else await f.click('#atelier');
+    else await clickAfterFade(page,f,'#atelier');
     await page.waitForURL(studio);
     await page.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('#visit').open);
     assert(await page.isVisible('#simulation'));
@@ -484,13 +563,12 @@ async function fullscreenRooms(){
     else await page.goForward();
     await page.waitForURL(url);
     await page.waitForFunction(()=>document.elementFromPoint(innerWidth/2,innerHeight/2)?.id==='adjacent-room');
-    await page.mouse.move(48,28);
-    await f.click('#journal');
+    await clickAfterFade(page,f,'#journal');
     await f.click('#close');
     await page.keyboard.press('Space');
     assert((await state(f)).paused&&await f.isHidden('#notebook'));
     await page.keyboard.press('Space');
-    await f.click('#reset');
+    await clickAfterFade(page,f,'#reset');
     await wait(f,.45);
     await page.keyboard.press('Space');
     const paused=await state(f);
@@ -521,7 +599,7 @@ async function reloadRooms(){
   ]){
     await page.goto(entry);
     await page.waitForSelector('#pause:enabled');
-    await page.click(link);
+    await clickAfterFade(page,page,link);
     await page.frameLocator('#adjacent-room').locator('#pause:enabled').waitFor();
     const neighbor=page.url();
     await page.reload();
@@ -542,7 +620,7 @@ async function reloadRooms(){
     await page.waitForURL(entry);
     await page.waitForSelector(view);
     await page.waitForSelector('#visit[open]',{state:'hidden'});
-    await page.click('#pause');
+    await clickAfterFade(page,page,'#pause');
   }
   await page.close();
   console.log('Rechargement depuis les deux pièces · Précédent et Suivant retrouvent le bon écran sous un préfixe · OK');
@@ -557,14 +635,29 @@ async function memories(){
   async function guide(point,dx,dz,time){
     await touch('touchStart',point);
     await touch('touchMove',{x:point.x+dx*point.scale,y:point.y-dz*point.scale});
-    await wait(page,(await state(page)).t+time);
+    const held=await wait(page,(await state(page)).t+time);
+    if(point.body)connected(held,'hand',point.body);
+    else{
+      assert(held.ball.target);
+      connected(held,'ball',0);
+    }
     await touch('touchEnd');
+    assert.equal((await state(page)).feedback,null);
   }
   const memory=kind=>page.waitForFunction(kind=>window.__lhPresence.state.life.moments[0]?.kind===kind,kind);
   await wait(page,2.1);
+  const ball=(await state(page)).ball.screen;
+  await touch('touchStart',ball);
+  const stationary=await wait(page,(await state(page)).t+.6);
+  connected(stationary,'ball',0);
+  assert(Math.hypot(stationary.feedback.x-ball.x,stationary.feedback.y-ball.y)<5,
+    'La caméra écarte la balle du doigt immobile');
+  await touch('touchEnd');
+  released(await state(page));
   await guide((await state(page)).ball.screen,.31,.06,.36);
   await memory('return');
   assert((await state(page)).ball.hits>0);
+  assert.equal((await state(page)).feedback,null);
   await shot(page,'jeu');
   await wait(page,(await state(page)).t+1.6);
   const hand=async()=> (await state(page)).hands.find(h=>h.body===16);
@@ -573,7 +666,8 @@ async function memories(){
   const lesson=(await state(page)).life.lesson;
   assert.equal(lesson.body,16);
   await page.waitForFunction(()=>window.__lhPresence.state.gesture?.kind==='echo');
-  await wait(page,(await state(page)).t+1.4);
+  const echo=await wait(page,(await state(page)).t+1.4);
+  assert.equal(echo.feedback,null);
   await shot(page,'apprentissage');
   await wait(page,(await state(page)).t+2.25);
   await guide(await hand(),-.33,0,2.25);
@@ -649,8 +743,9 @@ async function handKeys(){
   for(const [id,pattern] of [[13,/gauche.*Maj \+ ↑/],[16,/paume droite.*M/]]){
     if(id===16)await page.keyboard.down('Shift');
     await page.keyboard.down('ArrowUp');
-    await wait(page,(await state(page)).t+1.4);
+    connected(await wait(page,(await state(page)).t+1.4),'hand',id);
     await page.keyboard.up('ArrowUp');
+    assert.equal((await state(page)).feedback,null);
     if(id===16)await page.keyboard.up('Shift');
     await page.waitForFunction(id=>window.__lhPresence.state.gesture?.kind==='echo'&&
       window.__lhPresence.state.life.lesson?.body===id,id);
@@ -679,6 +774,7 @@ async function responses(){
   await wait(page,1.3);
   await page.keyboard.press('m');
   await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('serre la main'));
+  assert.equal((await state(page)).feedback,null,'Après le relâchement de M, il salue seul');
   await shot(page,'salut');
   await page.waitForFunction(()=>window.__lhPresence.state.life.moments[0]?.kind==='handshake');
   await wait(page,(await state(page)).t+2.9);
@@ -795,6 +891,7 @@ async function autonomy(){
   await page.waitForFunction(()=>window.__lhPresence.state.route);
   const moving=await wait(page,(await state(page)).t+.85);
   assert(moving.route&&!moving.grab&&!moving.ball.reeling&&!moving.life.discovery);
+  assert.equal(moving.feedback,null);
   visible(moving,page.viewportSize());
   assert(await page.isHidden('#recall'));
   assert.match(await page.textContent('#hint'),/balle/);
@@ -829,8 +926,7 @@ async function backstage(){
   await page.waitForFunction(()=>window.__lhPresence.state.gesture?.kind==='ask');
   const first=await state(page);
   const around=async()=>{
-    await page.mouse.move(18,16);
-    await page.click('#atelier');
+    await clickAfterFade(page,page,'#atelier');
     const studio=page.frameLocator('#adjacent-room');
     await studio.locator('#pause:enabled').waitFor();
     const time=(await state(page)).t;
@@ -913,6 +1009,7 @@ async function repertoire(){
 
 async function tabs(){
   const context=await browser.newContext({viewport:{width:1060,height:760},locale:'fr-FR'});
+  context.setDefaultTimeout(180000); // même marge pour le rendu logiciel que dans start()
   const a=await context.newPage();
   a.on('pageerror',error=>errors.push(error.message));
   await a.goto(url);
@@ -935,8 +1032,7 @@ async function tabs(){
   assert.equal((await state(b)).life.mood,'Méfiant');
   await shot(b,'humeur');
   await a.bringToFront();
-  await a.mouse.move(90,85);
-  await a.click('#pause');
+  await clickAfterFade(a,a,'#pause');
   const read=()=>b.evaluate(()=>JSON.parse(localStorage.getItem('laboratoire-humain/presence-v1')));
   assert.deepEqual((await read()).moments.map(m=>m.kind),['startle','stroke']);
   await b.bringToFront();
@@ -1020,8 +1116,35 @@ async function fallback(){
   });
   assert(blue>.025,'Silhouette bleue sans WebGL');
   await shot(page,'sans-webgl');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.setViewportSize({width:390,height:844});
+  const cdp=await page.context().newCDPSession(page);
+  const touch=(type,p)=>cdp.send('Input.dispatchTouchEvent',{
+    type,touchPoints:p?[{x:p.x,y:p.y,id:1}]:[]
+  });
+  // La poussée s'interrompt physiquement avant la levée du doigt.
+  const {torso}=await wait(page,1.3);
+  await touch('touchStart',torso);
+  connected(await state(page),'torso',1);
+  await touch('touchMove',{x:torso.x+.32*torso.scale,y:torso.y});
+  const stopped=await wait(page,(await state(page)).t+.45);
+  assert(!stopped.contact&&!stopped.feedback);
+  assert.equal(stopped.life.moments[0].kind,'startle');
+  await touch('touchEnd');
+  // Méfiant, il ne répond pas. La paume reste pourtant en contact.
+  await touch('touchStart',stopped.hands.find(h=>h.body===16));
+  const held=await wait(page,(await state(page)).t+1.65);
+  assert.equal(held.grab?.body,16);
+  connected(held,'hand',16);
+  assert.equal(held.feedback.force,0,'La réponse du bras ne vient pas du visiteur');
+  await touch('touchEnd');
+  const declined=await state(page);
+  assert.equal(declined.life.moments[0].kind,'palm');
+  assert.equal(declined.feedback,null);
+  await shortTap(page);
+  await cdp.detach();
   await page.close();
-  console.log('Mannequin sans WebGL · OK');
+  console.log('Sans WebGL · poussée interrompue, poignée de main refusée et tap · OK');
 }
 
 const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0','/LaboratoireHumain/'],
