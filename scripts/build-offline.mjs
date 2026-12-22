@@ -41,7 +41,7 @@ export async function mujoco(){
 }
 `)};
 function transform(file,source){
- if(file==='engine.js'){
+ if(file==='engine.js'||file==='live-session.js'){
   assert(source.includes('await loadMujoco()'));
   source="import {mujoco} from 'lh/assets';\n"+source.replace('await loadMujoco()','await loadMujoco(await mujoco())');
  }

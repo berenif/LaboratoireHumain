@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {balanceLab} from '../scripts/check-balance.mjs';
+import {bodyXML,compact} from '../web/dist/compact.js';
 import {Physics} from '../web/dist/engine.js';
 import {PresenceBalance} from '../web/dist/presence-behavior.js';
 import {PresenceMemory,memoryKey} from '../web/dist/presence-memory.js';
@@ -293,9 +294,10 @@ test('Mémoire · liste bornée, angles et dates vérifiés, refus du stockage s
 
 const cam={u:[Math.sin(.52),Math.cos(.52),0],back:[.855,-.49,.16]};
 let lab;
-async function trial(run,{life=local().open(),raised=false}={}){
+async function trial(run,{life=local().open(),raised=false,body='reference'}={}){
   const {mj,xml,assets}=await(lab??=balanceLab());
-  const p=reuseViews(new Physics(mj,xml));
+  const p=reuseViews(new Physics(mj,bodyXML(xml,body)));
+  if(body==='compact')p.morphology=compact;
   p.setMode('balance');
   const c=new PresenceBalance(p,{intent:'auto',assets},life,()=>.42);
   try{
@@ -548,7 +550,7 @@ test('Pièce · deux secondes hors écran conservent le trajet du pendule, une n
   }
 });
 
-test('Balle · un vrai renvoi demande une collision et un départ, un tir vertical ne compte pas',async()=>{
+for(const body of ['reference','compact'])test(body+' · Balle · un vrai renvoi demande une collision et un départ, un tir vertical ne compte pas',async()=>{
   for(const [x,z] of [[.35,.1],[-.35,.1],[0,.6]])await trial(({c,step,life,contact})=>{
     step(1);
     contact.begin('ball',0,cam);contact.move(x,z);
@@ -568,7 +570,7 @@ test('Balle · un vrai renvoi demande une collision et un départ, un tir vertic
       assert(!speed);
       assert.deepEqual(kinds(life),[]);
     }
-  });
+  },{body});
 });
 
 test('Marche · compter le freinage, puis ramener la balle avec le treuil sans déplacer le corps',async()=>{
@@ -844,7 +846,7 @@ test('Pièce · revenir à la fin de la marche, retrouver le treuil en route, pu
   later.forget();
   assert.equal(home.open().place,null);
 });
-test('Autonomie · après une marche il rejoint la balle sur ses appuis, sans aucune traction',async()=>{
+for(const body of ['reference','compact'])test(body+' · Autonomie · après une marche il rejoint la balle sur ses appuis, sans aucune traction',async()=>{
   for(const direction of [1,-1]){
     const home=local();
     await trial(({life,c,step,contact,p})=>{
@@ -878,7 +880,7 @@ test('Autonomie · après une marche il rejoint la balle sur ses appuis, sans au
       assert.equal(life.moments[0].steps,together);
       life.save(false,c.snapshot());
       assert.deepEqual(home.open().discovery,life.discovery);
-    },{life:home.open()});
+    },{life:home.open(),body});
   }
 });
 

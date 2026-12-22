@@ -1,10 +1,11 @@
-import {Activity,asSign,clamp,five,keyFor,lift,mirror,palm,same,stable} from './presence-activity.js';
+import {Activity,asSign,freeSign,clamp,five,keyFor,lift,mirror,palm,same,stable} from './presence-activity.js';
 import {signName} from './presence-catalog.js';
 
 const secret=[lift(13),palm(16),five(13)];
 const learned=({arm,body,tempo})=>({kind:'lift',arm,body,tempo});
 
 function request(sign){
+  if(sign.kind==='stroke')return 'Caressez doucement sa tête (C).';
   const side=sign.body===13?'droite':'gauche';
   return (sign.kind==='lift'?'Levez puis lâchez sa main ':'Tapotez sa paume ')+side+' ('+keyFor(sign)+').';
 }
@@ -42,10 +43,12 @@ export class SequenceGame extends Activity {
         return this.play(this.signs,()=>this.finish('Il a retrouvé le mouvement tout seul.',{score:this.signs.length}));
       }
       case 'greeting':{
-        const favorite=life.routines.find(r=>r.successes>=2);
-        this.signs=favorite?.signs??(life.lesson?[learned(life.lesson),palm(life.lesson.body)]:[palm(hand)]);
+        const favorite=routine?.key?routine:this.automatic?null:life.ritual;
+        this.ritual=favorite;
+        const learnedGreeting=favorite??life.routines.find(r=>r.successes>=2);
+        this.signs=learnedGreeting?.signs??(life.lesson?[learned(life.lesson),palm(life.lesson.body)]:[palm(hand)]);
         this.progress.total=this.signs.length;
-        return this.play(this.signs,()=>{
+        return this.play(favorite?this.signs.slice(0,-1):this.signs,()=>{
           this.index=this.signs.length-1;
           this.answer();
         });
@@ -133,7 +136,8 @@ export class SequenceGame extends Activity {
     if(this.expected.kind==='five')return this.requestFive(this.expected.body);
     const duel=this.id==='duel';
     this.set('response','copy',duel?'À vous de refaire les '+this.signs.length+' gestes dans l’ordre.':
-      (this.id==='finish'?'Le dernier signe ! ':'')+request(this.expected));
+      (this.ritual?'Notre salut ! ':this.id==='finish'?'Le dernier signe ! ':'')+request(this.expected),
+      this.automatic?12:32);
     this.target=duel?{hands:true}:{body:this.expected.body};
   }
   wrong(){
@@ -152,7 +156,7 @@ export class SequenceGame extends Activity {
       const {signs,next,intervals}=this.player;
       return this.interrupt('Il vous laisse la main. Reprenez la démonstration.',()=>this.play(signs,next,intervals));
     }
-    const sign=asSign(g);
+    const sign=this.ritual?freeSign(g):asSign(g);
     if(!sign||this.state!=='response'||this.expected&&!same(sign,this.expected))return this.wrong();
     const {id,signs}=this;
     if(this.mode==='add'){

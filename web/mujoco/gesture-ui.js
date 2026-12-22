@@ -1,5 +1,5 @@
 import {$,all,dec,pressed,put} from './inspector.js';
-import {PadGesture} from './walk-trial.js';
+import {LiveGesture as PadGesture} from './live-session.js';
 
 const seconds=tick=>String(tick/800).replace('.',',')+' s';
 // Le haut de ce cadran est l'avant du mannequin au départ, indépendamment

@@ -34,6 +34,12 @@ function layout() {
   for (const select of visible('select')) {
     const style=getComputedStyle(select), label=select.selectedOptions[0]?.label;
     if (!label) continue;
+    // Dans le sélecteur compact le pictogramme remplace le libellé.
+    if(select.id==='view'&&style.color==='rgba(0, 0, 0, 0)'){
+      if(!select.getAttribute('aria-label')||!select.parentElement.querySelector('svg')?.checkVisibility())
+        issues.push('Sélecteur de vue sans pictogramme ou nom accessible');
+      continue;
+    }
     measure.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
     const room=select.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
     if (measure.measureText(label).width>room+2) issues.push('Sélection tronquée '+select.id+' « '+label+' »');
@@ -174,7 +180,7 @@ async function exercise(page,url,run) {
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   });
   // L'accueil doit continuer après le salut sans attendre de clic.
-  await page.waitForFunction(()=>window.__lhMujoco.state.time>2);
+  await wait(2.00125);
   const live=await state();
   assert(!live.paused&&!live.failed&&!live.fallen);
   await click('#reset');

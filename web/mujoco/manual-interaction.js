@@ -200,6 +200,9 @@ export class ManualInteraction {
     const foot=feet[id],stance=feet[support],mg=p.model.body_subtreemass[1]*9.81;
     const pull=Math.hypot(this.force[0],this.force[1],Math.max(0,this.force[2]));
     const downward=this.force[2]<-Math.max(2,pull);
+    // Les hanches compactes rapprochent les pieds à 137,5 mm au repos.
+    // Les deux bords intérieurs des semelles occupent toujours 94 mm.
+    const compact=p.morphology?.id==='compact';
     const posture=this.posture(ref);
     this.toe=0;
     if(this.swing&&a.swing!==this.swing){
@@ -213,7 +216,7 @@ export class ManualInteraction {
       this.claimed=null;
     }
     if(!this.swing){
-      if(!held||ref.risk>.8||ref.age<.25||ref.width<.13||ref.width>.27)return;
+      if(!held||ref.risk>.8||ref.age<.25||ref.width<(compact?.11:.13)||ref.width>.27)return;
       if(downward){
         posture.knee-=.24*smooth(0,12,-this.force[2]);
         a.phase='Ancrage';
@@ -241,7 +244,7 @@ export class ManualInteraction {
       this.transfer=follow(this.transfer,(1-.58*blocked)*smooth(1.7,5.6,pull),p.dt,.08);
       this.up=fraction>.70&&Math.abs(lateral)<.008&&Math.abs(ahead)<.034;
     }
-    const risk=this.up&&(ref.width<.135||fraction<.68||Math.abs(lateral)>.042||Math.abs(ahead)>.065);
+    const risk=this.up&&(ref.width<(compact?.108:.135)||fraction<.68||Math.abs(lateral)>.042||Math.abs(ahead)>.065);
     const disturbed=tilt(p)>.34||norm(ref.v)>.55||p.reactions.supportedBodies.some(b=>b!==7&&b!==10);
     const raw=sub(this.point,this.origin);
     const abort=!this.up&&(pull<1.6||Math.abs(ahead)>.055||this.sign*lateral<-.028);

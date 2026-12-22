@@ -24,7 +24,9 @@ Les bras et les jambes suivent les articulations du modèle physique. Les doigts
 
 ## Choisir les réglages de départ
 
-L’atelier démarre en pause, sur **Sol plat** avec adhérence **Normale**. Les trois options suivantes sont cochées dans **Simulation → Équilibre 360° · GetUp**. Les régler entre deux efforts. **Réinitialiser** conserve les choix.
+L’atelier démarre avec le **Petit compagnon** de 1,22 m, sur **Sol plat** avec adhérence **Normale**. Dans **Simulation → Équilibre 360° · GetUp**, choisir **Référence CMU** pour revenir au modèle de 1,57 m. Le changement de corps relance la prise en pause. Seule Présence mémorise les gestes et les invitations.
+
+Les trois options suivantes sont cochées sur le corps de référence. Sur le petit compagnon, les deux premières sont disponibles. Les régler entre deux efforts. **Réinitialiser** conserve les choix.
 
 | Option | Effet | Pour isoler cet effet |
 |---|---|---|
@@ -44,7 +46,7 @@ Ouvrir **Simulation → Adaptabilité**. Le panneau met la prise en pause. Le bo
 4. **Mesurer la correction des bras.** Sur le corps de référence, refaire la marche à 35 N avec V4. Dans le bilan, comparer le coût moyen des commandes des bras et le temps de correction. La correction est inactive sur les tractions, les gestes au disque et les autres morphologies. Elle reste désactivée à l’ouverture.
 5. **Mesurer sur téléphone.** Ouvrir **Mesure mobile** et suivre le [parcours de mesure](../evidence/p2/mobile.md). Les deux boutons de mesure reviennent au corps de référence et quittent P2.
 
-Les essais P2 utilisent le rattrapage V2, sans guidage CMU. Les variantes physiques désactivent aussi le relevage automatique. **R** conserve les réglages de l’expérience. **Quitter P2 et réinitialiser** restaure le corps de référence et les options de commande précédentes. Les scénarios historiques, le relief et la comparaison de coordination redeviennent disponibles.
+Les essais P2 utilisent le rattrapage V2, sans guidage CMU. Les variantes physiques désactivent aussi le relevage automatique. **R** conserve les réglages de l’expérience. **Quitter P2 et réinitialiser** restaure le corps choisi en jeu libre et les options de commande précédentes. Les scénarios historiques, le relief et la comparaison de coordination redeviennent disponibles.
 
 Le [bilan des expériences](../evidence/p2/README.md) détaille les objectifs. Un lâcher anticipé conserve la prise et signale l’interruption. Pour isoler l’intention, garder le même corps, la même main, la même intensité et la durée entière. Pour isoler la morphologie, conserver aussi l’intention et changer uniquement le corps. Dans le [rapport autonome](../reproduction.md#refaire-les-expériences-p2), **Intentions V5 → Atelier · sept corps** montre les 42 essais pour la main et la force choisies.
 

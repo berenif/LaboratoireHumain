@@ -6,6 +6,8 @@ Poussez le mannequin, tirez une main ou changez le sol pour observer comment il 
 
 Pour jouer avec lui, ouvrez **[Présence](#présence)** dans la barre du haut. Levez sa main gauche en la tirant ou en maintenant **Maj + ↑**. Relâchez-la et regardez le geste qu’il reprend de lui-même. Lors d’une visite suivante, choisissez **Le retrouver**. Il peut vous tendre cette même main.
 
+Les deux pièces s’ouvrent avec le **petit compagnon de 1,22 m**. Dans l’atelier, le sélecteur **Corps en jeu libre** permet aussi de retrouver la référence de 1,57 m et son guidage CMU. Les sept morphologies P2, les essais scientifiques et les anciens fichiers gardent leur modèle. Les nouvelles prises et les exports indiquent le corps utilisé. La comparaison A/B rejoue les commandes sur le corps de référence.
+
 L’atelier démarre automatiquement. Le mannequin regarde son poignet, lève les yeux et baisse le bras. **Espace** met la simulation en pause ou la reprend. **R** revient en pause au début sur le terrain choisi.
 
 ## Où en est le projet ?
@@ -43,7 +45,9 @@ Une fois le serveur lancé, [ouvrez Présence](http://127.0.0.1:5185/presence.ht
 
 Dans **Gestes**, choisissez parmi **36 activités et cinq défis à deux**. Ouvrez la fiche pour voir le geste, puis choisissez **Commencer**. Essayez **La poignée de main secrète**. Levez sa main droite, tapotez sa paume gauche et attendez qu’il présente sa main droite pour la dernière tape. **Échap** ou la croix de l’activité vous rend la main pour explorer librement.
 
-**Souvenirs** (J) raconte vos rencontres. Il retient dans ce navigateur douze moments, trois gestes et six suites de deux à quatre signes. Vous pouvez lui proposer de revoir, d’inverser ou de finir une suite. Sa confiance, sa fatigue et ses habitudes influencent ses invitations. Il peut aussi revenir vers la balle et vous la lancer de lui-même.
+En jeu libre, essayez une caresse suivie d’une petite tape sur la paume gauche. Recommencez une autre fois. Après deux séquences distinctes, il peut commencer votre rituel à votre retour et attendre votre réponse. Une interruption ou un silence ne valide pas les retrouvailles.
+
+**Souvenirs** (J) raconte vos rencontres. Il retient dans ce navigateur douze moments, trois gestes et six suites de deux à quatre signes. Vous pouvez lui proposer de revoir, d’inverser ou de finir une suite. Il garde aussi jusqu’à six rituels découverts ensemble, les premières réussites et les records au-delà des douze derniers moments. Sa confiance, sa fatigue, votre rythme et vos réponses influencent les invitations. Il peut aussi revenir vers la balle et vous la lancer de lui-même.
 
 **Espace** suspend ou reprend la scène, **R** le recentre en conservant ses souvenirs et **F** bascule en plein écran. Le lien **Atelier** retrouve votre séance. Les deux pièces partagent le modèle à 800 Hz. Les essais de l’atelier restent indépendants de sa mémoire.
 
@@ -64,7 +68,7 @@ Glisser sur le fond pour tourner, pincer ou utiliser la molette pour zoomer. **L
 
 ## Comparer les commandes
 
-Les [trois options de départ](docs/mujoco/atelier.md#choisir-les-réglages-de-départ) sont cochées dans **Simulation**. Pour isoler leur effet, changer un seul réglage entre deux essais.
+Sélectionner **Référence CMU** dans **Simulation** pour reproduire les essais historiques. Sur ce corps, les [trois options de départ](docs/mujoco/atelier.md#choisir-les-réglages-de-départ) sont cochées dans **Simulation**. Pour isoler leur effet, changer un seul réglage entre deux essais.
 
 - **Assistance du disque.** Glisser le disque bleu pour pousser le torse jusqu’à 45 N, ou maintenir les flèches quand le disque a le focus. L’aide peut suspendre la poussée. Pour retrouver les [essais initiaux](docs/status.md#pousser-le-torse-avec-le-disque), décocher la coordination humaine et le rattrapage adaptatif. Dans **Marche et arrêt → Geste du disque → Quart de tour**, comparer **Avec aide** et **Sans aide**. La courbe **Force extérieure** distingue demande et force reçue.
 - **Rattrapage adaptatif.** Choisir **Virage sous 45 N → Sans aide**. Dans le bilan, ouvrir **Refaire le geste**, décocher le rattrapage et choisir encore **Sans aide**. Sur les [574 virages inédits de V2](docs/evidence/mouvement/README.md#validation-après-le-gel-du-contrôleur), les réussites passent de 179 à 504, avec trois nouvelles chutes.
@@ -94,6 +98,7 @@ Après `npm ci`, contrôler les documents, construire le paquet et tester les co
 
 ```sh
 npm run docs:check
+npm run test:compact
 npm run test:portable
 npm run test:coordination
 npm run test:p1

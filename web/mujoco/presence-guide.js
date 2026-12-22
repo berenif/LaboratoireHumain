@@ -30,6 +30,25 @@ function achievement(id,score){
   return achievements[id]??catalogue.get(id).title;
 }
 
+const calendar=new Intl.DateTimeFormat('fr-FR',{month:'short',day:'numeric',year:'numeric'});
+function keepsake(id,{first,at,best}){
+  const day=calendar.format(first);
+  if(id==='reunion')return best===1?'Le '+day+', tu as terminé mon salut à ton retour.':
+    'Depuis le '+day+', on s’est retrouvés '+best+' fois avec notre salut.';
+  if(id==='soloBall')return 'Le '+day+', j’ai lancé la balle de moi-même.'+
+    (best>1?' J’ai fait jusqu’à '+best+' pas pour la retrouver.':'');
+  if(id==='soloPair')return 'Le '+day+', j’ai enchaîné deux gestes de mon choix pour la première fois.';
+  if(id==='soloMirror')return 'Le '+day+', j’ai osé refaire ton geste de l’autre main.';
+  if(id==='rise')return 'Le '+day+', j’ai réussi à me relever pour la première fois.';
+  if(id==='handshake')return 'Le '+day+', je t’ai serré la main pour la première fois.';
+  if(id==='lift')return 'Le '+day+', tu m’as montré mon premier geste.';
+  if(id==='walk')return 'Nos premiers pas, le '+day+'. '+(best>1?'On en a fait jusqu’à '+best+' ensemble.':'');
+  if(id==='return')return 'Mon premier renvoi, le '+day+'. '+(best>1?'On en a enchaîné jusqu’à '+best+'.':'');
+  const debut=id==='practice'?'Je me suis entraîné tout seul le '+day+'.':
+    'Le '+day+', on a réussi « '+catalogue.get(id).title+' » pour la première fois.';
+  return first===at?debut:debut+' On a fait encore mieux le '+calendar.format(at)+' ('+achievement(id,best)+').';
+}
+
 function makeButton(label,action){
   const button=document.createElement('button');
   button.textContent=label;
@@ -128,6 +147,25 @@ export function guide({start,signal}){
       h.textContent=title;
       shared.append(h);
     }
+    const {rituals,records}=life.relationship;
+    if(rituals.length){
+      section('Nos petits rituels');
+      for(const ritual of rituals){
+        const row=document.createElement('div');
+        row.className='routine';
+        const text=document.createElement('p');
+        text.textContent=ritual.signs.map(signName).join(' → ');
+        row.append(text);
+        const note=document.createElement('small');
+        note.textContent=ritual.reunions?'Tu as reconnu mon salut à ton retour. J’ai envie de le refaire avec toi.':
+          'Tu m’as montré cette suite plusieurs fois en jouant. Si je commence, tu la finis ?';
+        row.append(note);
+        const button=makeButton('Faire notre salut',()=>play('greeting',ritual));
+        button.className='link';
+        row.append(button);
+        shared.append(row);
+      }
+    }
     const favorites=life.favorites.slice(0,3);
     if(favorites.length){
       section('Ses activités préférées');
@@ -170,6 +208,20 @@ export function guide({start,signal}){
         p.append(stamp);
         shared.append(p);
       }
+    }
+    const treasures=Object.entries(records).sort((a,b)=>b[1].at-a[1].at);
+    if(treasures.length){
+      const album=document.createElement('details');
+      album.className='keepsakes';
+      const title=document.createElement('summary');
+      title.textContent='Premières fois et records';
+      album.append(title);
+      for(const [id,entry] of treasures){
+        const text=document.createElement('p');
+        text.textContent=keepsake(id,entry);
+        album.append(text);
+      }
+      shared.append(album);
     }
     if(shared.childElementCount&&life.moments.length)section('Dans le carnet');
   }

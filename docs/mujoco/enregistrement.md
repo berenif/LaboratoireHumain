@@ -2,6 +2,8 @@
 
 La relecture montre les poses enregistrées pendant la simulation. Le curseur choisit la dernière image à l’instant demandé ou avant celui-ci. Il ne fait jamais avancer MuJoCo, ne réinstalle aucun état et n’interpole pas les articulations. Revenir au direct retrouve l’état courant de la simulation.
 
+Le champ `body` de l’image et la colonne `corps` du CSV indiquent la morphologie. Un geste du disque conserve son modèle dans `morphology`. Si le champ manque, l’atelier emploie la référence historique. Pour une comparaison CMU, le fichier A/B distingue le corps des essais (`reference`) du corps d’origine de la commande (`tape.morphology`).
+
 Une prise libre contient au plus **2 400 images**. L’historique retient des images espacées d’au moins 10 ms de simulation, plus l’image courante. En mode 360°, pendant la mesure d’un effort, l’enregistreur capture aussi des poses intermédiaires tous les 16 pas de calcul si nécessaire. **Marche et arrêt** adapte la taille de l’historique à la durée programmée, jusqu’à 3 602 places pour 36 secondes. Une fois la mémoire pleine, les images et les repères les plus anciens sortent de la fenêtre. Exporter le CSV avant une longue continuation pour conserver le début de l’essai.
 
 Les repères temporels signalent la première **image observée** après un changement. Une séparation exige une garde positive et une charge inférieure à 1 N sur le même pied. « Charge » signale le passage à 3 N ou plus. Les transitions entre deux images peuvent échapper à la prise. Pour mesurer la durée d’un vol, certifier une réception ou étudier une saturation brève, utiliser les [journaux par intervalle](mesures.md) et les [lecteurs de référence](../reproduction.md).

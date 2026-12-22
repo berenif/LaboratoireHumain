@@ -1,9 +1,8 @@
 // Both the humanoid and the measured collision view share a Z-up camera.
 import * as THREE from './vendor/three.module.min.js';
 import {mannequin} from './mannequin.js';
-import {humanGeometry} from './human.js';
+import {humanSkins} from './human.js';
 import {canvasHuman} from './human-canvas.js';
-import {humanRig} from './human-rig.js';
 import {blockCenter,heightAt} from './terrain.js';
 import {drawTerrain} from './terrain-view.js';
 
@@ -68,8 +67,7 @@ function rig(){
   renderer.setClearColor(0,0);
   const scene=new THREE.Scene();
   const uniforms={floorZ:{value:0},selected:{value:0},highlight:{value:0}};
-  const detailed=humanGeometry();
-  const human=humanRig(detailed,new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms}));
+  const human=humanSkins(new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms}));
   const capsules=new THREE.Group(),light=new THREE.DirectionalLight(0xfffaff,2.2);
   light.position.set(1,-2,3);
   scene.add(human.mesh,capsules,new THREE.HemisphereLight(0xffffff,0xacc6fa,1.8),light);
@@ -78,7 +76,7 @@ function rig(){
   // Hide limbs behind obstacles already drawn on the 2D background.
   const masks=new THREE.Group();
   scene.add(masks);
-  return {renderer,scene,human,detailed,capsules,camera,target,gl,masks,box:new THREE.BoxGeometry(),
+  return {renderer,scene,human,capsules,camera,target,gl,masks,box:new THREE.BoxGeometry(),
     depth:new THREE.MeshBasicMaterial({colorWrite:false})};
 }
 
@@ -144,8 +142,7 @@ function drawRig(rig,stage,frame,{raw,selected,highlight}){
   human.mesh.visible=!raw;
   if(raw)collision(rig,frame,selected,highlight);
   else{
-    human.mesh.geometry=stage.tier===2?(rig.simple??=humanGeometry(true)):rig.detailed;
-    human.update(pose,frame.morphology);
+    human.update(pose,frame.morphology,stage.tier>0);
     stage.fingers=human.fingers;
     const u=human.mesh.material.uniforms;
     u.floorZ.value=frame.terrain?.base??0;
@@ -409,7 +406,9 @@ export class Stage {
     // Garder de la place autour des pieds en paysage, dès la première
     // image. Une prise ne doit pas recadrer le corps.
     const short=h<=208&&!options.bottomSpace;
-    const centerZ=base+(short?.78:.854)-.67*Math.max(0,.68-cz+base);
+    const compact=frame.morphology?.id==='compact';
+    const scale=compact?.80:1;
+    const centerZ=base+(short?.78:.854)*scale-.67*Math.max(0,.68*scale-cz+base);
     const center=feet?feet.center:[offset+follow*cx,follow*cy,centerZ];
     this.center=center.map((v,i)=>v+this.shift[i]);
     this.eye=this.center.map((v,i)=>v+5*this.back[i]);
@@ -422,11 +421,11 @@ export class Stage {
     const viewHeight=clamp((h-(options.bottomSpace||0))/(.5+halfHeight),h*.8,h);
     if(viewHeight!==this.viewHeight)this.background=null;
     this.viewHeight=viewHeight;
-    let focal=feet?5*Math.min(viewHeight/.58,w/.80):5*Math.min(viewHeight/(short?1.94:2.09),w/1.26);
+    let focal=feet?5*Math.min(viewHeight/.58,w/.80):5*Math.min(viewHeight/(scale*(short?1.94:2.09)),w/(scale*1.26));
     const du=dot(center,this.u),dv=dot(center,this.v),depth=5+dot(center,this.back);
     for(const g of feet?feet.soles:geometries)for(const p of [g.a,g.b]){
       const d=depth-dot(p,this.back);
-      const radius=g.body===2?.203*(frame.morphology?.spine??1):g.radius+([13,16].includes(g.body)?.056:0);
+      const radius=g.body===2?(compact?.218:.203*(frame.morphology?.spine??1)):g.radius+([13,16].includes(g.body)?.056:0);
       if(short&&!feet&&[2,7,10].includes(g.body)){
         const margin=Math.min(29,.18*viewHeight);
         focal=Math.min(focal,(viewHeight*.5-margin)*d/Math.abs(dot(p,this.v)-dv));

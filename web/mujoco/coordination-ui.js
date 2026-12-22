@@ -206,13 +206,13 @@ export function setupComparison({pause,environment,recorded,adaptive,save}){
   if(input.value==='file'&&file){
    const first=effort(file.tape);
    const detail=padLabel(first)+'Rattrapage adaptatif '+(first.adaptive?'actif':'inactif')+
-    ' au début de l’effort. Les commandes sont relues et les deux bilans recalculés.';
+    ' au début de l’effort. Les deux bilans sont recalculés sur le corps de référence CMU.';
    put('ab-status',(file.terrain?.label??'Sol plat')+' · '+dec(file.tape.end/800,2)+' s. '+detail);
    return;
   }
   put('ab-status',{
    file:'Choisissez un fichier local. Une paire A/B conserve ses réglages. Un fichier .geste.json utilise le sol plat et le disque sans aide.',
-   recorded:'Le départ et les commandes enregistrées sont identiques. Chaque contrôleur répond aux contacts et à la traction dans son propre monde.',
+   recorded:'Les deux contrôleurs rejouent les commandes sur le corps de référence calibré pour la comparaison CMU.',
    example:'Traction de la main gauche sur sol plat. Après la marche et la course, le mannequin ralentit puis freine au lâcher.',
    turn:'Disque sans aide, puis quart de tour à 7,62 s. Les deux essais utilisent le témoin dès le départ. Ce geste vérifie le retour à la commande initiale.'
   }[$('ab-input').value]);

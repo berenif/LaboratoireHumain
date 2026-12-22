@@ -47,7 +47,9 @@ export class RouteGame extends Activity {
     const pos=center(c),[a,b]=c.memory.frame??[1,0];
     const n=markers.length;
     const [f,s]=[[.08,.64],[-.50,.42],[-.60,-.18],[.02,-.58]][n%4];
-    return [pos[0]+a*f-b*s,pos[1]+b*f+a*s];
+    // Laisser une foulée complète avant le signal d'arrêt ou le virage.
+    const stride=['stopGo','turn'].includes(this.id)?1:Math.sqrt(c.scale);
+    return [pos[0]+(a*f-b*s)*stride,pos[1]+(b*f+a*s)*stride];
   }
   placing(){
     const {id,markers}=this;

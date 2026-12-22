@@ -23,9 +23,14 @@ export function stable(c,speed=.065){
 
 export function asSign(g){
   if(g.kind!=='hand'||g.impulse<=.04||g.guided||g.peak>=38)return;
-  if(g.five&&g.start[2]>1.24&&g.impulse>.22&&g.peak>4&&!g.moved)return five(g.body);
-  if(g.lift>.075&&g.arm)return {kind:'lift',body:g.body,arm:limitArm(g.body,g.arm),tempo:clamp(g.tempo??.76,.42,1.55)};
+  if(g.five&&g.start[2]>.107+1.133*(g.scale??1)&&g.impulse>.22&&g.peak>4&&!g.moved)return five(g.body);
+  if(g.lift>.075*(g.scale??1)&&g.arm)return {kind:'lift',body:g.body,arm:limitArm(g.body,g.arm),tempo:clamp(g.tempo??.76,.42,1.55)};
   if(!g.moved&&!g.bent)return palm(g.body);
+}
+
+export function freeSign(g){
+  if(g.kind==='head'&&g.impulse>.04&&g.duration>=.34&&!g.excess)return {kind:'stroke',body:2};
+  return asSign(g);
 }
 
 export const keyFor=sign=>(sign.body===16?'Maj + ':'')+(sign.kind==='lift'?'↑':'M');
@@ -78,7 +83,9 @@ export class Activity {
     if(this.ended||this.c.p.fallen)return;
     this.set('completed','done',text,7);
     this.progress.done=this.progress.total;
-    this.c.life.remember('activity',{id:this.id,success:true,signs,score});
+    this.manager.answer('accepted');
+    this.c.life.remember('activity',{id:this.id,success:true,signs,score,
+      ritual:this.ritual?.key,reunion:this.reunion,solo:this.automatic&&this.id==='practice'});
     if(this.origin!==this.id)this.c.life.remember('activity',{id:this.origin,success:true});
     this.command('again','Rejouer');
     this.next=continuation(this.id,this.c.life);
@@ -88,6 +95,7 @@ export class Activity {
   miss(text,resume,state='retry'){
     if(this.ended)return;
     this.manager.lowerHand();
+    if(state==='interrupted')this.manager.answer('declined');
     if(state==='retry')this.c.life.remember('activity',{id:this.id,success:false});
     this.set(state,'pause',text,32);
     this.resume=resume;
@@ -126,14 +134,14 @@ export class Activity {
   }
   readyFive(){
     const body=this.waitingFive;
-    return this.stage==='five'&&this.time<=this.deadline&&this.c.p.data.xpos[body*3+2]>1.24;
+    return this.stage==='five'&&this.time<=this.deadline&&this.c.p.data.xpos[body*3+2]>.107+1.133*this.c.scale;
   }
   checkFive(){
     if(!this.waitingFive||this.stage!=='raising')return;
     const z=this.c.p.data.xpos[3*this.waitingFive+2];
     const speed=Math.abs(z-(this.lastHeight??z))/this.c.p.dt;
     this.lastHeight=z;
-    if(this.sustain(this.time-this.motion.since>.76&&stable(this.c,.13)&&z>1.30&&speed<.16,.06)){
+    if(this.sustain(this.time-this.motion.since>.76&&stable(this.c,.13)&&z>.107+1.193*this.c.scale&&speed<.16,.06)){
       this.stage='five';
       this.state='response';
       this.deadline=this.time+7;
@@ -168,7 +176,14 @@ export class Activity {
       d.reached=false;
       // Un geste familier est plus vif. Le tempo enregistré est borné
       // pour garder assez de temps de vol et de freinage pour chaque bras.
-      const pace=1.09-.18*this.familiarity+.25*(.72-c.life.traits.energy);
+      const pace=(1.09-.18*this.familiarity+.25*(.72-c.life.traits.energy))*c.life.pace;
+      if(kind==='stroke'){
+        // Il baisse la tête pour retrouver la caresse. La pose est
+        // validée sur son déplacement réel, sans simuler un toucher.
+        d.rise=.72*pace;
+        this.motion={both:[.63,-.44,-1.08],lean:.13,knee:-.15,rise:d.rise,since:time};
+        return;
+      }
       d.rise=clamp((sign.tempo??(kind==='five'?.76:.43))*pace,.36,1.48);
       d.goal=kind==='lift'?sign.arm:side(body,kind==='five'?highArm:offerArm);
       this.motion={body,arm:d.goal,rise:d.rise,since:time,high:kind==='five'};
@@ -179,8 +194,8 @@ export class Activity {
     if(!d.reached){
       if(age<d.rise*.8)return;
       const moved=Math.hypot(...d.from.map((v,i)=>p.data.xpos[3*body+i]-v));
-      const error=Math.max(...d.goal.map((v,i)=>Math.abs(p.data.qpos[p.joints[k+i].q]-v)));
-      if(moved>.06&&error<.21&&(kind!=='five'||p.data.xpos[3*body+2]>1.26)){
+      const error=kind==='stroke'?0:Math.max(...d.goal.map((v,i)=>Math.abs(p.data.qpos[p.joints[k+i].q]-v)));
+      if(moved>(kind==='stroke'?.015:.06)*c.scale&&error<.21&&(kind!=='five'||p.data.xpos[3*body+2]>.107+1.153*c.scale)){
         d.reached=true;
         this.motion.fall=time+(kind==='tap'?.07:.19);
       }else if(age>d.rise+1.25){

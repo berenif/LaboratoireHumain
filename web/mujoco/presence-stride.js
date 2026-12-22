@@ -16,23 +16,23 @@ export function approachPossible(c){
   const {distance}=bearing(c);
   // S'il risque de toucher la balle en tournant ou que le trajet est
   // trop long, il laisse le visiteur choisir de la ramener au treuil.
-  return distance>=.4&&distance<=2.4;
+  return distance>=.4*c.scale&&distance<=2.4;
 }
 
 function paceToBall(c){
   const {distance,heading}=bearing(c),{route,memory:{frame}}=c;
   // En reculant, il faut dégager l’avant-bras avant de pivoter. Le
   // transfert de poids final le ramène de quelques centimètres en avant.
-  route.retreat??=distance<radius;
-  const error=distance-radius-(route.retreat?.045:0);
+  route.retreat??=distance<radius*c.scale;
+  const error=distance-radius*c.scale-(route.retreat?.045:0);
   if(Math.abs(error)<(route.retreat?.012:.034))route.turning=true;
   // De près, ouvrir un peu plus le bras vers l'avant pour que la
   // paume et non l'avant-bras arrive la première.
-  const facing=angle-1.6*Math.max(0,.61-distance);
+  const facing=angle-1.6*Math.max(0,.61*c.scale-distance);
   const direction=route.turning?heading+facing:heading+(error<0?Math.PI:0);
   const turn=direction-Math.atan2(frame[1],frame[0]);
   if(route.turning&&Math.abs(Math.atan2(Math.sin(turn),Math.cos(turn)))<.017)return null;
-  const speed=route.turning?.006:Math.min(.4,Math.max(.055,Math.abs(error)*1.25));
+  const speed=route.turning?.006:Math.min(.4*Math.sqrt(c.scale),Math.max(.055,Math.abs(error)*1.25));
   return [speed*Math.cos(direction),speed*Math.sin(direction)];
 }
 
@@ -42,7 +42,7 @@ function paceToBall(c){
 // En fin de trajet le contrôleur normal freine sur les appuis obtenus.
 export function walkToBall(c){
   const {p,route}=c,{data:d}=p;
-  if(p.grab||p.push||p.fallen||p.balance?.tilt>.30||d.xpos[5]<1.05||d.time-route.start>13)return false;
+  if(p.grab||p.push||p.fallen||p.balance?.tilt>.30||d.xpos[5]<1.05*c.scale||d.time-route.start>13)return false;
   const pace=paceToBall(c);
   return !!pace&&walk(c,pace);
 }
@@ -53,7 +53,7 @@ export function walkToBall(c){
 export function walkToPoint(c,route){
   const {p,memory:a}=c,{data:d}=p;
   if(route.braking||!a.frame||d.time<.66||p.grab||p.push||p.fallen||a.swing||
-    p.balance?.tilt>.30||d.xpos[5]<1.05)return false;
+    p.balance?.tilt>.30||d.xpos[5]<1.05*c.scale)return false;
   const dx=route.point[0]-d.subtree_com[3],dy=route.point[1]-d.subtree_com[4];
   const distance=Math.hypot(dx,dy);
   const approach=(dx*d.subtree_linvel[3]+dy*d.subtree_linvel[4])/Math.max(distance,.01);
@@ -62,7 +62,7 @@ export function walkToPoint(c,route){
     return false;
   }
   const along=(dx*a.frame[0]+dy*a.frame[1])/distance;
-  const speed=Math.min(along<.48?.115:.46,Math.max(.09,1.22*(distance-.035)));
+  const speed=Math.min(along<.48?.115:.46*Math.sqrt(c.scale),Math.max(.09,1.22*(distance-.035)));
   return walk(c,[dx*speed/distance,dy*speed/distance]);
 }
 

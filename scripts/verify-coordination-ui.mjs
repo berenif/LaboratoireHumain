@@ -10,6 +10,8 @@ async function checkSwitch(page){
     const {controller,profile,paused,failed,steps,resets,qpos,qvel}=window.__lhMujoco.state;
     return {controller,profile,paused,failed,steps,resets,qpos,qvel};
   });
+  assert.equal(await page.inputValue('#live-body'),'compact');
+  await page.selectOption('#live-body','reference');
   const start=await state(),toggle=page.locator('#human-coordination');
   assert(start.paused&&!start.failed&&start.steps===0);
   assert(await toggle.isChecked());

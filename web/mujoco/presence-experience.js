@@ -49,7 +49,7 @@ export function favorites({familiarity,recent}){
     const f=familiarity[id];
     return 2*f.successes+f.successes/f.attempts+recent.filter(k=>k===id).length*.3;
   };
-  return Object.keys(familiarity).filter(id=>!proposal(id)&&familiarity[id].successes).sort((a,b)=>score(b)-score(a));
+  return Object.keys(familiarity).filter(id=>!proposal(id)&&id!=='practice'&&familiarity[id].successes).sort((a,b)=>score(b)-score(a));
 }
 
 export function confidence(life,id){
@@ -59,7 +59,7 @@ export function confidence(life,id){
   return f?unit(.11*Math.min(3,f.attempts)+.18*f.successes)*(1-.22*f.fatigue):0;
 }
 
-export function rememberActivity(life,{kind,id,at,success,signs,score=1}){
+export function rememberActivity(life,{kind,id,at,success,signs,score=1,solo}){
   if(!validId(id))return;
   life.changed=true;
   if(kind==='proposal'){
@@ -73,7 +73,9 @@ export function rememberActivity(life,{kind,id,at,success,signs,score=1}){
   f.successes=cap(f.successes+1);
   // Une proposition suivie d'un jeu constitue une seule réussite commune.
   // Seul le jeu réalisé apporte de la confiance et une ligne de souvenir.
-  if(proposal(id))return;
+  // S'entraîner seul peut améliorer sa maîtrise, sans créer de souvenir
+  // commun ni faire passer son choix pour une préférence du visiteur.
+  if(proposal(id)||solo)return;
   life.recent=[id,...life.recent].slice(0,8);
   const t=life.traits;
   t.joy=unit(t.joy+.115*(1-.65*f.fatigue));

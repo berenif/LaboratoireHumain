@@ -13,13 +13,16 @@ try{
  const state=()=>page.evaluate(()=>window.__lhMujoco.state);
  await page.goto(`http://127.0.0.1:${port}/#pause=1`);await page.waitForFunction(()=>window.__lhMujoco?.state?.engine);
  await page.waitForSelector('#pad:enabled');
+ const companion=await state();
+ assert.equal(companion.body,'compact');assert.equal(companion.profile,null);
+ await page.selectOption('#live-body','reference');
  const guidance=page.locator('#human-coordination'),startup=await state();
  assert(await guidance.isChecked());assert.equal(startup.controller,'GuidedBalance');assert(startup.profile);
  await guidance.uncheck();
  assert.equal((await state()).controller,'Balance');assert.equal((await state()).profile,null);
  await guidance.check();
  assert.equal((await state()).profile,startup.profile);assert.deepEqual((await state()).qpos,startup.qpos);
- report.checks.push('human coordination on at startup, reversible without changing pose');
+ report.checks.push('compact at startup, reference human coordination, reversible without changing pose');
  await page.selectOption('#mode','passive');const initial=await state();assert.equal(initial.physicalBodies,16);assert.equal(initial.actuators,21);assert.equal(initial.time,0);assert(initial.paused&&!initial.failed);report.checks.push('official WASM, 16 bodies / 21 actuators, finite initial state');
  await page.screenshot({path:output+'/mujoco-initial.png'});
  await page.locator('#pause').click();await page.waitForFunction(()=>window.__lhMujoco.state.time>.4);assert((await state()).contacts>0);report.checks.push('real gravity integration and ground contacts');

@@ -1,7 +1,6 @@
 import {Matrix4,Mesh,PerspectiveCamera,Scene,ShaderMaterial,SphereGeometry,Vector3,WebGLRenderer} from './vendor/three.module.min.js';
 import {mannequin} from './mannequin.js';
-import {humanGeometry} from './human.js';
-import {humanRig} from './human-rig.js';
+import {humanSkins} from './human.js';
 import {canvasHuman} from './human-canvas.js';
 import {PresenceRoom} from './presence-room.js';
 import {drawContact} from './contact-feedback.js';
@@ -56,8 +55,7 @@ function renderer(){
   const webgl=new WebGLRenderer({canvas:target,context:gl,alpha:true,antialias:true});
   const scene=new Scene(),camera=new PerspectiveCamera(24,1,.05,30);
   camera.up.set(0,0,1);
-  const detailed=humanGeometry();
-  const human=humanRig(detailed,new ShaderMaterial({vertexShader,fragmentShader}));
+  const human=humanSkins(new ShaderMaterial({vertexShader,fragmentShader}));
   const ball=new Mesh(new SphereGeometry(1,48,32),new ShaderMaterial({
     vertexShader:`
       varying vec3 surface, local;
@@ -83,7 +81,7 @@ function renderer(){
       }`
   }));
   scene.add(human.mesh,ball);
-  return {gl,target,scene,camera,webgl,human,detailed,ball};
+  return {gl,target,scene,camera,webgl,human,ball};
 }
 
 // Limiter la passe 3D à la silhouette. Le décor ne requiert ni tampon
@@ -103,8 +101,7 @@ function drawSkin(s,frame,bounds){
   camera.lookAt(...center);
   camera.fov=Math.atan(cy/focal)*360/Math.PI;
   camera.setViewOffset(w,2*cy,x,y,bw/k,bh/k);
-  human.mesh.geometry=tier===2?(rig.simple??=humanGeometry(true)):rig.detailed;
-  human.update(pose,frame.morphology);
+  human.update(pose,frame.morphology,tier>0);
   s.fingers=human.fingers;
   rig.ball.visible=!!s.ball;
   if(s.ball){
@@ -197,6 +194,7 @@ export class PresenceScene {
     // Garder ce cadre d'un échange à l'autre, sans suivre chaque oscillation.
     if(playing)this.playUntil=frame.t+2.35;
     const active=frame.t<this.playUntil&&!returning&&!frame.grab;
+    const size=this.size=frame.morphology?.id==='compact'?.80:1;
     const margin=this.span?clamp((.96-.5*this.w/this.span)/.35,0,1):0;
     // Ne pas faire glisser la balle sous un doigt immobile. Pendant la
     // prise, élargir le cadre uniquement si elle atteint le bord gauche.
@@ -209,9 +207,9 @@ export class PresenceScene {
     // le dernier renvoi, garder le côté du tir jusqu'au retour du cadre.
     if(!this.playView)this.playSide=sign;
     else if(game)this.playSide+=(sign-this.playSide)*-Math.expm1(-dt/.24);
-    const offset=-this.playSide*.19*this.playView;
+    const offset=-this.playSide*.19*this.playView*size;
     this.center=[this.follow[0]+.035*a+offset*this.u[0],this.follow[1]+.035*b+offset*this.u[1],
-      .817-.54*Math.max(0,.68-z)];
+      .817*size-.54*Math.max(0,.68*size-z)];
     this.eye=this.center.map((v,i)=>v+distance*this.back[i]);
     return this.eye;
   }
@@ -241,10 +239,19 @@ export class PresenceScene {
     this.corners=['atelier','journal'].map(id=>document.getElementById(id).getBoundingClientRect());
     const style=getComputedStyle(canvas);
     const inset=side=>parseFloat(style.getPropertyValue('--safe-'+side))||0;
-    const top=Math.max(h*.035,inset('top')+8);
+    let top=Math.max(h*.035,inset('top')+8);
     // En paysage, la barre d'accueil reste sous les pieds même lorsque
     // les commandes sont décalées sur le côté.
     const bottom=controls.left>w*.64?Math.max(.055*h,inset('bottom')+8):Math.max(h*.1,h-controls.top+6);
+    // Sur les écrans étroits, le bord intérieur de Souvenirs ou
+    // d’Atelier peut passer devant une antenne. Réserver la place des
+    // boutons dès le cadrage initial, sans suivre chaque hochement.
+    const span=Math.min((h-top-bottom)/1.84,w/1.22);
+    const crown=(h+top-bottom)/2-.94*span;
+    for(const button of this.corners){
+      if(button.right<w/2-.25*span||button.left>w/2+.25*span)continue;
+      if(button.bottom+6>crown)top=Math.max(top,button.bottom+6);
+    }
     this.cy=this.restCy=(h+top-bottom)/2;
     this.floorLimit=h-bottom;
     this.span=Math.min((h-top-bottom)/1.84,w/1.22);
@@ -275,7 +282,7 @@ export class PresenceScene {
     const floor=!!marker?.markers;
     const hoop=!!marker?.hoop;
     const narrow=this.span>.56*w;
-    this.focal=distance*this.span*(1-.185*this.playView)*(floor?(narrow?.72:.90):hoop&&narrow?.80:1);
+    this.focal=distance*this.span/this.size*(1-.185*this.playView)*(floor?(narrow?.72:.90):hoop&&narrow?.80:1);
     this.cy=this.restCy;
     if(floor||hoop){
       // Conserver dans le cadre le curseur et le point à atteindre. Au
@@ -302,7 +309,7 @@ export class PresenceScene {
     const cy=this.cy;
     for(const g of pose.geometries)for(const p of [g.a,g.b]){
       const {x,y,scale}=this.project(p);
-      const r=(g.body===2?.205:g.radius+.058)*scale;
+      const r=(g.body===2?.218:g.radius+.058)*scale;
       left=Math.min(left,x-r);top=Math.min(top,y-r);
       right=Math.max(right,x+r);bottom=Math.max(bottom,y+r);
     }
@@ -378,7 +385,7 @@ export class PresenceScene {
     this.contacts=this.pose.geometries.filter(g=>[1,2,3].includes(g.body)).map(g=>{
       const p=this.project(g.a);
       return {...p,geom:g.id,body:g.body,kind:g.body===2?'head':'torso',tip:this.project(g.b),
-        radius:p.scale*(g.body===2?.114:g.radius+.012)};
+        radius:p.scale*(g.body===2?g.radius:g.radius+.012)};
     });
   }
   // Le calque est au-dessus de la peau WebGL comme du dessin de secours.
@@ -387,7 +394,7 @@ export class PresenceScene {
     if(kind==='ball')return this.ball;
     if(kind==='hand'){
       const p=this.hands.find(h=>h.body===body);
-      return {...p,radius:.055*p.scale};
+      return {...p,radius:.052*p.scale};
     }
     const a=(body>=5?this.limbs:this.contacts).find(g=>geom!=null?g.geom===geom:g.body===body&&g.kind===kind);
     if(!a)return null;

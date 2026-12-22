@@ -105,6 +105,10 @@
     <option value="balance">Équilibre</option>
     <option value="passive">Passif</option>
    </select></label>
+   <label class="select"><i data-i="person-standing"></i><select id="live-body" aria-label="Corps en jeu libre" autocomplete="off">
+    <option value="compact">Petit compagnon · 1,22 m</option>
+    <option value="reference">Référence CMU · 1,57 m</option>
+   </select></label>
    <p id="mode-note">Le mannequin tente de garder l’équilibre et peut décider de faire un pas.</p>
    <button id="adapt" class="outline" aria-haspopup="dialog" disabled>
     <i data-i="person-standing"></i><span>Adaptabilité<small id="adapt-summary">Morphologie, intentions et mesure mobile</small></span><i data-i="chevron-right"></i>
@@ -537,7 +541,7 @@
  <p>La montagne à côté de la caméra ouvre <b>Environnement</b> (T). Choisissez le terrain, la pente, les obstacles et l’adhérence. Réinitialiser conserve ce choix. Les essais de référence se déroulent sur sol plat.</p>
  <p>Choisissez <b>Le saluer</b> (ou <b>Poser les pieds</b> sur un relief) pour partir au repos. Glissez le disque bleu pour pousser le torse. Tournez doucement pour changer de cap. Relâchez pour freiner. Au clavier, sélectionnez le disque avec Tab puis maintenez les flèches.</p>
  <p>Le disque peut suspendre la poussée pendant un virage brusque. Dans <b>Marche et arrêt → Geste du disque</b>, essayez <b>Quart de tour</b> avec aide. Ouvrez le bilan puis <b>Refaire le geste</b> pour essayer sans aide et comparer la poussée reçue.</p>
- <p>En Équilibre 360°, la <b>Coordination humaine expérimentale</b> est activée au démarrage. Décochez-la entre deux efforts pour revenir au contrôleur témoin. Le bras tenu reste disponible pour la traction. Dans <b>Analyse → Comparer la coordination A/B</b>, rejouez le dernier effort ou l’exemple avec les deux contrôleurs. Les références humaines à vitesse comparable restent insuffisantes pour évaluer la course.</p>
+ <p>En Équilibre 360°, choisissez <b>Référence CMU</b> dans Simulation pour utiliser la <b>Coordination humaine expérimentale</b>. Cette option est cochée par défaut sur ce corps. Décochez-la entre deux efforts pour revenir au contrôleur témoin. Le bras tenu reste disponible pour la traction. Dans <b>Analyse → Comparer la coordination A/B</b>, rejouez le dernier effort ou l’exemple avec les deux contrôleurs. Les références humaines à vitesse comparable restent insuffisantes pour évaluer la course.</p>
  <p>Glissez le fond pour tourner, utilisez Maj et glissez pour déplacer la vue, ou pincez à deux doigts pour zoomer et déplacer.</p>
  <p>Dans <b>Marche et arrêt</b> (M), choisissez la direction, la force et la durée. Après le lâcher (Échap), l’atelier suit le retour au calme pendant 4 s. Touchez le compteur de pas ou appuyez sur <b>B</b> pour lire le bilan et revoir le lâcher ou le pic de glissement. Le pied concerné passe en orange pendant la demi-seconde mesurée.</p>
  <p>Pour comparer deux stratégies, lancez un scénario R29, réinitialisez et lancez l’autre. Dans Analyse, choisissez « Comparer à l’essai précédent ». Les courbes se superposent en secondes simulées. En relecture, le contour rose montre la prise précédente.</p>

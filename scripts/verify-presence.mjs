@@ -289,6 +289,13 @@ async function mobile(){
     const box=await page.locator('#controls').boundingBox();
     assert(box.y+box.height<=height-bottom&&box.x>=side&&box.x+box.width<=width-side);
     assert(s.head.y-.18*s.head.scale>top);
+    const corners=await page.locator('#atelier,#journal').evaluateAll(nodes=>
+      nodes.map(node=>node.getBoundingClientRect().toJSON()));
+    for(const button of corners){
+      const radius=.145*s.head.scale;
+      if(s.head.x+radius<button.left||s.head.x-radius>button.right)continue;
+      assert(s.head.y-.218*s.head.scale>button.bottom,'Antenne sous un bouton');
+    }
     for(const h of s.hands)assert(h.x>side&&h.x<width-side);
     for(const foot of s.feet){
       assert(foot.y+.09*foot.scale<height-bottom);
@@ -1153,30 +1160,25 @@ let browser,url;
 try{
   const [line]=await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Serveur arrêté')})]);
   url=line.toString().trim().split(' ').at(-1)+'presence.html';
-  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
-    args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
-  if(!process.argv.includes('--journey')){
-    await desktop();
-    await mobile();
+  // Un parcours peut être repris seul, notamment sur WebGL logiciel.
+  const tests=[desktop,mobile,responses,handKeys,handInvitation,rooms,landscapeLoad,
+    fullscreenRooms,reloadRooms,memories,unfinished,autonomy,backstage,repertoire,tabs];
+  const selection=process.argv.slice(2).filter(name=>!name.startsWith('--'));
+  for(const name of selection)assert([...tests,fallback,observe].some(run=>run.name===name),'Parcours inconnu · '+name);
+  const selected=run=>!selection.length||selection.includes(run.name);
+  const list=(process.argv.includes('--journey')?tests.slice(2):tests).filter(selected);
+  if(process.argv.includes('--observe')||selection.includes('observe'))list.push(observe);
+  if(list.length){
+    browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
+      args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+    for(const run of list)await run();
+    await browser.close();
   }
-  await responses();
-  await handKeys();
-  await handInvitation();
-  await rooms();
-  await landscapeLoad();
-  await fullscreenRooms();
-  await reloadRooms();
-  await memories();
-  await unfinished();
-  await autonomy();
-  await backstage();
-  await repertoire();
-  await tabs();
-  if(process.argv.includes('--observe'))await observe();
-  await browser.close();
-  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
-    args:['--disable-webgl','--disable-dev-shm-usage']});
-  await fallback();
+  if(selected(fallback)){
+    browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
+      args:['--disable-webgl','--disable-dev-shm-usage']});
+    await fallback();
+  }
   assert.deepEqual(errors,[]);
   console.log('Présence · captures dans '+out);
 }finally{

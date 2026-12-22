@@ -1,7 +1,10 @@
 // Balle souple suspendue. Le fil tire seulement en extension. Les forces
 // de contact sont égales et opposées, intégrées au même pas que MuJoCo.
 const mass=.16,gravity=9.81,stiffness=155;
-const radius=.082,anchor=[.18,-.565,2.26];
+const anchor=[.18,-.565,2.26];
+// Conserver la longueur et donc la période du pendule. Abaisser le rail
+// avec la hauteur de frappe, au-dessus des antennes même en translation.
+const ballHeight=scale=>.107+scale*(1.015-.107);
 const rest=anchor[2]-1.015-mass*gravity/stiffness;
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const up=1.13;
@@ -12,11 +15,12 @@ const vector=(v,n,limit)=>Array.isArray(v)&&v.length===n&&v.every(x=>Number.isFi
 // articulations, des vitesses du corps ou des forces depuis le navigateur.
 export function readPlace(record){
   if(!record)return null;
-  const {feet,yaw,hook,offset,velocity,length,motor}=record;
+  const {feet,yaw,hook,offset,velocity,length,motor,morphology='reference'}=record;
+  if(!['reference','compact'].includes(morphology))return null;
   if(!vector(feet,2,10000)||!Number.isFinite(yaw)||Math.abs(yaw)>Math.PI||
     !vector(hook,2,10000)||!vector(offset,3,2)||!vector(velocity,3,12)||
     !Number.isFinite(length)||length<.22||length>rest+.001||
-    Math.hypot(...offset)>length+.24||offset[2]+anchor[2]<radius-.02)return null;
+    Math.hypot(...offset)>length+.24||offset[2]+anchor[2]<.082-.02)return null;
   if(motor){
     if(!vector(motor,5,20000))return null;
     const [a,b,dx,dy,t]=motor,travel=trip(dx,dy);
@@ -24,7 +28,7 @@ export function readPlace(record){
     const u=ramp((t-up)/travel);
     if(Math.hypot(a+dx*u-hook[0],b+dy*u-hook[1])>.001||Math.abs(cable(t,travel)-length)>.001)return null;
   }else if(Math.abs(length-rest)>.001)return null;
-  return {feet,yaw,hook,offset,velocity,length,motor};
+  return {feet,yaw,hook,offset,velocity,length,motor,morphology};
 }
 function ramp(t){
   const u=clamp(t,0,1);
@@ -33,11 +37,16 @@ function ramp(t){
 const cable=(t,travel)=>rest-(rest-.23)*(ramp(t/up)-ramp((t-up-travel)/up));
 
 export class PresenceBall {
-  radius=radius;
-  anchor=[...anchor];
+  constructor(scale=1){
+    this.scale=scale;
+    this.radius=.082*scale;
+    this.height=ballHeight(scale);
+    this.rail=anchor[2]+this.height-1.015;
+    this.anchor=[anchor[0]*scale,anchor[1]*scale,this.rail];
+    this.point=[this.anchor[0],this.anchor[1],this.height];
+  }
   length=rest;
   carriage=null;
-  point=[anchor[0],anchor[1],1.015];
   velocity=[0,0,0];
   target=null;
   lastHit=-Infinity;
@@ -46,11 +55,18 @@ export class PresenceBall {
   get speed(){return Math.hypot(...this.velocity)}
   snapshot(feet,yaw){
     const {anchor,point,length,velocity,carriage:c}=this;
-    return {feet,yaw,hook:anchor.slice(0,2),offset:point.map((x,k)=>x-anchor[k]),
+    return {feet,yaw,morphology:this.scale===1?'reference':'compact',hook:anchor.slice(0,2),offset:point.map((x,k)=>x-anchor[k]),
       length,velocity:[...velocity],motor:c?[c.a,c.b,c.dx,c.dy,c.t]:null};
   }
   resume(p,place,seconds){
-    this.anchor=[...place.hook,anchor[2]];
+    if(this.scale!==1&&place.morphology!=='compact'){
+      // Replacer une ancienne cible proche par rapport aux appuis.
+      // Si le chariot se déplaçait, conserver son trajet et son horloge.
+      const {feet,hook}=place;
+      if(!place.motor&&Math.hypot(hook[0]-feet[0],hook[1]-feet[1])<.74)
+        place={...place,hook:hook.map((x,k)=>feet[k]+(x-feet[k])*this.scale)};
+    }
+    this.anchor=[...place.hook,this.rail];
     this.velocity=[...place.velocity];
     this.point=place.offset.map((x,k)=>this.anchor[k]+x);
     this.length=place.length;
@@ -64,9 +80,9 @@ export class PresenceBall {
     const remaining=this.carriage?this.carriage.travel+2*up-this.carriage.t:0;
     if(seconds>24+remaining){
       const c=this.carriage;
-      if(c)this.anchor=[c.a+c.dx,c.b+c.dy,anchor[2]];
+      if(c)this.anchor=[c.a+c.dx,c.b+c.dy,this.rail];
       this.carriage=null;
-      this.point=[this.anchor[0],this.anchor[1],1.015];
+      this.point=[this.anchor[0],this.anchor[1],this.height];
       this.velocity=[0,0,0];
       this.length=rest;
     }else{
@@ -78,7 +94,7 @@ export class PresenceBall {
         const u=clamp((c.t-up)/c.travel,0,1);
         const rate=30*u*u*(1-u)*(1-u)/c.travel;
         this.velocity=[c.dx*rate,c.dy*rate,0];
-        this.point=[this.anchor[0],this.anchor[1],anchor[2]-this.length-mass*gravity/stiffness];
+        this.point=[this.anchor[0],this.anchor[1],this.rail-this.length-mass*gravity/stiffness];
         seconds=24;
       }
       const free={dt:p.dt,model:{ngeom:0},data:{}};
@@ -90,7 +106,7 @@ export class PresenceBall {
     if(this.contact(p,null)){
       const [a,b]=this.anchor;
       this.length=.23;
-      this.point=[a,b,anchor[2]-this.length-mass*gravity/stiffness];
+      this.point=[a,b,this.rail-this.length-mass*gravity/stiffness];
       this.velocity=[0,0,0];
       this.carriage={a,b,dx:0,dy:0,t:up+1.7,travel:1.7};
     }
@@ -122,7 +138,7 @@ export class PresenceBall {
     if(t>=up*2+travel)this.carriage=null;
   }
   step(p){
-    const {point:q,velocity:v,target,anchor,length}=this;
+    const {point:q,velocity:v,target,anchor,length,radius}=this;
     const ax=anchor[0],ay=anchor[1];
     if(this.carriage)this.reel(p.dt);
     const dx=q[0]-anchor[0],dy=q[1]-anchor[1],dz=q[2]-anchor[2];
@@ -160,7 +176,7 @@ export class PresenceBall {
   // cvel est une vitesse spatiale au centre de masse de l'arbre libre.
   contact(p,force){
     const {model:m,data:d}=p,{geom_xpos:x,geom_xmat:r,cvel,subtree_com:com}=d;
-    const {point:q,velocity:v}=this;
+    const {point:q,velocity:v,radius}=this;
     let impact=null;
     for(let i=0;i<m.ngeom;i++){
       const body=m.geom_bodyid[i];

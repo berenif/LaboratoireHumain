@@ -15,10 +15,12 @@ const responses={'limb-v1':LegacyLimb,'limb-v2':LimbV2,'limb-v3':ManualInteracti
 export class InteractionTape extends CommandTape {
   finish(){
     const tape=super.finish();
+    if(tape)tape.morphology=this.morphology??'reference';
     if(tape&&this.waiting)tape.waiting=true;
     return tape;
   }
   record(p,pad,drag,adaptive){
+    this.morphology??=p.morphology?.id??'reference';
     super.record(p,pad,drag,adaptive);
     const entry=this.changes.at(-1);
     if(entry.tick===this.ticks-1&&entry.kind==='drag'&&entry.start&&drag instanceof ManualInteraction)

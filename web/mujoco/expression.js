@@ -30,7 +30,10 @@ export function sampleExpression(frame,previous){
   // after GetUp. A flight phase between running steps is still expressive.
   const height=xpos[5]-heightAt(frame.terrain,xpos[3],xpos[4]);
   // The recorder marks loads of at least 3 N outside the feet as “Autre appui”.
-  const upright=frame.fallen||frame.support==='Autre appui'?0:smooth(.76,1.19,height)*smooth(.62,.95,r[17]);
+  // Keep the unscaled sole and ankle offset when comparing chest height.
+  const compact=frame.morphology?.id==='compact';
+  const stance=compact?.107+(height-.107)/frame.morphology.spine:height;
+  const upright=frame.fallen||frame.support==='Autre appui'?0:smooth(.76,1.19,stance)*smooth(.62,.95,r[17]);
   const available=Math.min(upright,follow(last?.available??upright,upright,.18));
   const id=grab?.body,leg=id>=5&&id<=10;
   const sign=id>=14||id>=8&&id<=10?1:id>=5?-1:0;
@@ -169,7 +172,10 @@ export function sampleExpression(frame,previous){
     forwardAccel,sideAccel,speed,pace,run,drive,effort,
     step,weight,leftAir,rightAir,dx,dy,focus,glance,downward,flinch,yaw,turn,lookAway,eyeContact,
     ...(wrist>.001?{wrist}:{}),
-    nod:neck*(nod+.55*wrist),tilt:neck*tilt,
+    // The compact chin sits lower. Share the opening glance with the
+    // pupils so the mouth remains visible over the raised wrist.
+    nod:neck*(nod+(compact?.29:.55)*wrist),tilt:neck*tilt,
+    ...(compact?{interest:Math.max(.58*eyeContact,Math.abs(curious)*2)}:{}),
     chest:neck*clamp(bounce,-.038,.036),
     rise:neck*clamp(.005+bob-bounce,-.009,.024),
     sway:available*(.013*balance+.011*weight-.009*sign*pull),

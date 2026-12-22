@@ -1,5 +1,6 @@
+import {responseWeight} from './presence-relationship.js';
 import {catalogue} from './presence-catalog.js';
-import {asSign,ease,mirror,offerArm,side,stable} from './presence-activity.js';
+import {freeSign,ease,mirror,offerArm,side,stable} from './presence-activity.js';
 import {BodyGame} from './presence-body-games.js';
 import {SequenceGame} from './presence-sequences.js';
 import {RouteGame} from './presence-routes.js';
@@ -27,6 +28,7 @@ export function propose(life,random,ritual=false){
     ['highFive','double','mirror','leftBall','rhythm','squats','oneLeg','come','pats','greeting','target'];
   const favorites=life.favorites.filter(id=>!['invite','ritual','surprise','reconcile'].includes(id)&&
     (!life.wary||quiet.includes(id))&&(t.energy>=.32||!energetic.includes(id)));
+  favorites.sort((a,b)=>responseWeight(life.relationship,b)-responseWeight(life.relationship,a));
   if(ritual&&favorites.length)return favorites.find(id=>!life.proposals.includes(id))??
     favorites.find(id=>id!==life.proposals[0])??favorites[0];
   const choices=[...new Set([...pool,...favorites])].filter(id=>!life.proposals.includes(id));
@@ -35,7 +37,8 @@ export function propose(life,random,ritual=false){
     const f=life.familiarity[id];
     const play=catalogue.get(id).family==='objects'?t.play:0;
     const favorite=life.recent.filter(item=>item===id).length;
-    return (.4+confidence(life,id)+play+.28*favorite)*(1-.88*(f?.fatigue??0));
+    return (.4+confidence(life,id)+play+.28*favorite)*(1-.88*(f?.fatigue??0))*
+      responseWeight(life.relationship,id);
   });
   let draw=random()*weights.reduce((s,n)=>s+n,0);
   return choices.find((_,i)=>(draw-=weights[i])<=0)??choices.at(-1);
@@ -47,7 +50,23 @@ export class PresenceActivities {
   pats=[];
   constructor(c){
     this.c=c;
-    this.reunion=!!c.life.arrival&&c.life.routines.some(r=>r.successes>=2);
+    this.arrive();
+  }
+  arrive(){
+    const {life}=this.c;
+    this.reunion=!!life.reunionPending;
+    life.reunionPending=false;
+  }
+  breakSequence(){
+    this.lastTap=null;
+    this.trail=[];
+  }
+  answer(reply){
+    const game=this.current;
+    if(!game?.awaiting)return;
+    game.awaiting=false;
+    if(reply!=='accepted')game.reunion=false;
+    this.c.life.remember('answer',{id:game.id,reply});
   }
   get occupied(){return !!this.current&&!this.current.ended}
   get guidance(){return this.occupied&&this.current.guidance||null}
@@ -66,8 +85,10 @@ export class PresenceActivities {
     const peak=strength(g.motion,c.time,g.since);
     if(peak>0)this.lowering={...g.motion,peak,fall:c.time,until:c.time+releaseTime};
   }
-  clear(){
+  clear(reply='declined'){
     const {c}=this;
+    this.answer(reply);
+    this.breakSequence();
     this.lowerHand();
     this.reunion=false;
     this.current=null;
@@ -77,6 +98,8 @@ export class PresenceActivities {
   }
   start(id,routine,automatic=false){
     if(!catalogue.has(id))return;
+    this.answer('declined');
+    this.breakSequence();
     this.lowerHand();
     const {c}=this,{life}=c,{traits:t}=life;
     this.reunion=false;
@@ -94,6 +117,7 @@ export class PresenceActivities {
     const game=this.current=new Game(this,id,origin);
     game.routine=routine;
     game.automatic=automatic;
+    game.awaiting=id!==origin||automatic&&id==='greeting';
     this.next=c.time+40;
     if(c.p.fallen)return game.interrupt('Il cherche encore ses appuis.');
     if(id!==origin){
@@ -104,7 +128,7 @@ export class PresenceActivities {
       game.command('other','Autre idée','v');
       const body=id==='leftBall'?16:life.favorite;
       game.invited=id;
-      game.motion={body,arm:side(body,offerArm),rise:.74};
+      game.motion={body,arm:side(body,offerArm),rise:.66*life.pace+life.hesitation};
       game.target={body:catalogue.get(id).family==='objects'?0:body};
       return;
     }
@@ -141,6 +165,7 @@ export class PresenceActivities {
       return this.start(game.id,game.routine);
     }
     if(action==='accept'&&game.state==='invitation'){
+      this.answer('accepted');
       game.invited=null;
       game.start();
       return;
@@ -150,6 +175,13 @@ export class PresenceActivities {
   begin(g){
     this.reunion=false;
     const game=this.current;
+    // Un troisième signe libre prime sur sa reprise spontanée du double
+    // salut. Il peut ainsi reconnaître une suite de trois ou quatre tapes.
+    if(game?.freeDouble){
+      this.current=null;
+      return;
+    }
+    g.inGame=this.occupied;
     if(game?.state==='invitation'){
       if(g.body===game.target?.body){
         g.invitation=game;
@@ -172,19 +204,30 @@ export class PresenceActivities {
       this.patReaction={kind:g.excess?'enough':this.pats.length>=2?'playful':'soft',at:c.time};
     }
     if(this.occupied)return this.current.contact?.(g);
+    if(g.inGame)return;
     // Exploration libre. Ne pas répéter le second contact quand le carnet
     // rassemble deux tapes sur la même main.
     if(g.kind==='shoulder'&&g.impulse>.04&&!g.moved){
       this.start('shoulder');
       return this.current.contact(g);
     }
-    const sign=asSign(g);
-    if(sign?.kind==='tap'&&g.duration<.35&&!c.wary){
+    const sign=freeSign(g);
+    if(!sign||c.wary){
+      this.breakSequence();
+      return;
+    }
+    if(!this.trail||c.time-this.lastSign>5)this.breakSequence();
+    const signs=this.trail=[...this.trail,sign].slice(-4);
+    this.lastSign=c.time;
+    c.life.remember('free',{signs,seconds:sign.tempo??g.duration});
+    if(sign.kind==='tap'&&g.duration<.35){
       if(this.lastTap&&c.time-this.lastTap.time<1.4){
         const first=this.lastTap;
         this.lastTap=null;
         this.start('double');
         const game=this.current;
+        game.freeDouble=true;
+        this.trail=signs;
         if(!game.ended){
           game.signs=[first.sign,sign];
           game.times=[first.time,c.time];
@@ -197,15 +240,16 @@ export class PresenceActivities {
     const {c,current:game}=this;
     if(this.lowering&&(c.time>=this.lowering.until||c.p.grab||c.p.fallen))this.lowering=null;
     if(!game){
-      const greeting=this.reunion&&c.time>1.5&&!c.wary&&c.life.proposals[0]!=='greeting';
-      if(!c.life.erased&&(greeting||c.time>=this.next&&c.time-c.lastInput>22)&&!c.gesture&&!c.pending&&!c.route&&
+      const greeting=this.reunion&&c.time>1.5&&!c.wary;
+      if(!c.life.erased&&!c.life.relationship.quiet&&(greeting||c.time>=this.next&&c.time-c.lastInput>22)&&!c.gesture&&!c.pending&&!c.route&&
         !c.ball.carriage&&!c.contact.walk&&!c.agenda.length&&!Number.isFinite(c.departure)&&(!c.life.goal||c.life.goal.stage===2)&&stable(c)){
         const {life}=c,{routines,proposals,traits}=life;
         const familiar=routines.some(r=>r.successes>=2);
         const ritual=life.favorites.some(id=>life.familiarity[id].successes>=2&&!proposals.includes(id));
-        if(familiar&&!c.wary&&(greeting||!proposals.includes('greeting'))){
+        if(greeting||familiar&&!c.wary&&!proposals.includes('greeting')){
           life.remember('proposal',{id:'greeting'});
-          this.start('greeting',null,true);
+          this.start('greeting',greeting?life.ritual:null,true);
+          this.current.reunion=greeting;
         }else if(!c.wary&&traits.energy>.33&&routines.length&&!proposals.includes('practice')&&
             (life.familiarity.practice?.fatigue??0)<.58&&c.random()<.46){
           // Il peut s'exercer en votre présence, sans inscrire de nouveau
@@ -217,7 +261,8 @@ export class PresenceActivities {
       return;
     }
     if(c.time>=game.deadline){
-      if(game.ended||game.state==='invitation')return this.clear();
+      if(game.ended||game.state==='invitation')return this.clear('ignored');
+      if(game.awaiting)this.answer('ignored');
       return game.timeout();
     }
     if(game.state==='retry'&&game.retryAt&&c.time>=game.retryAt&&stable(c)&&!c.wary)

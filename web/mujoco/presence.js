@@ -1,11 +1,9 @@
-import {Physics} from './engine.js';
+import {openingWorld,LiveRecorder as Recorder} from './live-session.js';
 import {PresenceBalance} from './presence-behavior.js';
 import {PresenceMemory,memoryKey} from './presence-memory.js';
 import {journal} from './presence-journal.js';
 import {loadLiveAssets} from './balance-getup.js';
 import {startWaiting} from './waiting.js';
-import {Recorder} from './recorder.js';
-import {reuseViews} from './wasm-views.js';
 import {FrameBudget} from './mobile-performance.js';
 import {PresenceAttention} from './presence-attention.js';
 import {presenceInteraction} from './presence-interaction.js';
@@ -182,6 +180,7 @@ pause.onclick=()=>{
   clearTimeout(catchUpTimer);
   if(physics.data.time!==frame.t)sample();
   interaction.clear();
+  balance.activities.breakSequence();
   paused=!paused;
   wake();
   last=performance.now();
@@ -227,6 +226,7 @@ window.addEventListener('keydown',e=>{
 function leave(){
   if(!balance||away)return;
   away=true;
+  balance.activities.breakSequence();
   preparing=null;
   clearTimeout(catchUpTimer);
   interaction.clear();
@@ -240,6 +240,7 @@ async function resume(){
   const arrival=life.resume(paused);
   if(arrival.seconds>=30){
     balance.activities.clear();
+    balance.activities.arrive();
     try{
       // Même amortissement au retour d'un autre onglet ou de l'atelier
       // qu'après une fermeture. Le corps conserve tous ses appuis.
@@ -323,9 +324,9 @@ function tick(now,between=false){
 }
 
 try{
-  const ready=Physics.create();
+  const ready=openingWorld();
   scene=new PresenceScene(canvas,$('tray'),$('contact-layer'));
-  physics=reuseViews(await ready);
+  physics=(await ready).physics;
   interaction=presenceInteraction(canvas,scene,{
     enabled:()=>!!frame&&!paused&&!failed&&!away&&!book.open,
     world:()=>balance,
@@ -364,7 +365,7 @@ window.__lhPresence={get state(){
     target:target?{...target,screen:target.hoop?scene.hoop:target.cursor?floor(target.cursor):
       target.point?floor(target.point):undefined,badge:scene.cursor,markersScreen:target.markers?.map(floor)}:null,
     limbs:scene.limbs,patReaction:balance.activities.patReaction,
-    t,paused,failed,steps:physics.steps,dt:physics.dt,phase,com,velocity,left,right,
+    t,paused,failed,body:physics.morphology.id,renderTier:budget.tier,steps:physics.steps,dt:physics.dt,phase,com,velocity,left,right,
     fallen:physics.fallen,falls:balance.falls,walked:balance.stepsTaken,action:balance.intent.action,
     grab:physics.grab&&{body:physics.grab.body,pace:physics.grab.pace,point:grab?.point,
       screen:grab&&scene.project(grab.point)},
@@ -375,7 +376,7 @@ window.__lhPresence={get state(){
     gesture:balance.gesture,contact:balance.contact.current?.kind,feedback:scene.feedback,
     reaction:balance.reaction,route:balance.route,
     ball:{...frame.ball,velocity:balance.ball.velocity,screen:scene.ball,hits:balance.ball.hits},
-    life:{traits:life.traits,mood:life.mood,moments:life.moments,lesson:life.lesson,repertoire:life.repertoire,
+    life:{relationship:life.relationship,traits:life.traits,mood:life.mood,moments:life.moments,lesson:life.lesson,repertoire:life.repertoire,
       routines:life.routines,favorites:life.favorites,familiarity:life.familiarity,recent:life.recent,
       achievements:life.achievements,proposals:life.proposals,
       visits:life.visits,arrival:life.arrival,thought:life.thought,goal:life.goal,

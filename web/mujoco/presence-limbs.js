@@ -14,7 +14,9 @@ class PresenceLimb extends ManualInteraction {
   // Après le lâcher, prolonger brièvement la flexion par les seuls moteurs.
   // La moindre perte de charge rend la main au retour prudent de l'atelier.
   reference(c,ref){
-    if(c.p.grab===this.grip&&!this.arm&&this.grip.body===this.root+2&&ref.effort.force[2]>0){
+    const lifting=c.p.grab===this.grip&&!this.arm&&this.grip.body===this.root+2;
+    if(lifting&&c.p.morphology?.id==='compact')this.lastRaised=ref.feet[this.grip.body];
+    if(lifting&&ref.effort.force[2]>0){
       // Préparer le lâcher dès le transfert. Le visiteur soulève une
       // partie du poids. Viser le point d'équilibre qu'il faudra tenir
       // sans son aide verticale, tout en conservant les efforts latéraux.
@@ -35,15 +37,29 @@ class PresenceLimb extends ManualInteraction {
         load[support]>.67*c.p.model.body_subtreemass[1]*9.81&&supportedBodies.every(b=>b===support)){
         this.hold??=foot.slice();
         const desired=this.hold.slice();
-        desired[2]+=.045*Math.sin(Math.min(1,age/.46)*Math.PI/2)**2;
+        const speed=[0,0,0],acc=[0,0,0];
+        let spread=.17;
+        if(this.lastRaised){
+          // Un arrêt instantané de la jambe allégée décharge l'autre
+          // semelle. Amortir sa vitesse réelle au lâcher sur 70 ms.
+          this.liftSpeed??=foot.map((x,k)=>(x-this.lastRaised[k])/c.p.dt);
+          const tau=.07,decay=Math.exp(-age/tau);
+          for(let k=0;k<3;k++){
+            desired[k]+=this.liftSpeed[k]*tau*(1-decay);
+            speed[k]=this.liftSpeed[k]*decay;
+            acc[k]=-speed[k]/tau;
+          }
+          spread*=1-decay;
+        }
+        desired[2]+=.045*(c.p.morphology?.legs??1)*Math.sin(Math.min(1,age/.46)*Math.PI/2)**2;
         this.force=this.force.map(x=>x*Math.exp(-c.p.dt/.042));
         const cop=focus.map((x,k)=>ref.xi[k]+1.6*(ref.xi[k]-x));
         const posture=this.posture(ref);
-        posture.arms[1]-=.17;
-        posture.arms[4]+=.17;
+        posture.arms[1]-=spread;
+        posture.arms[4]+=spread;
         c.memory.phase='Sur un pied';
         this.toe=0;
-        return {...ref,free:id,side:support,posture,target:focus,cop,desired,speed:[0,0,0],acc:[0,0,0]};
+        return {...ref,free:id,side:support,posture,target:focus,cop,desired,speed,acc};
       }
     }
     return super.reference(c,ref);

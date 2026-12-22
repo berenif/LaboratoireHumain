@@ -130,11 +130,11 @@ export function drawBadges(scene){
 }
 
 export function projectLimbs(scene,frame){
-  const parts=[];
+  const parts=[],compact=frame.morphology?.id==='compact';
   for(const [kind,bodies,from,to,r] of [
-    ['shoulder',[11,14],0,.23,.053],['upper',[11,14],.27,.99,.043],
-    ['forearm',[12,15],.04,.84,.042],['thigh',[5,8],.05,.89,.059],
-    ['shin',[6,9],0,.83,.048],['foot',[7,10],0,1,.053]
+    ['shoulder',[11,14],0,.23,compact?.046:.053],['upper',[11,14],.27,.99,.043],
+    ['forearm',[12,15],.04,.84,compact?.043:.042],['thigh',[5,8],.05,.89,compact?.055:.059],
+    ['shin',[6,9],0,.83,compact?.047:.048],['foot',[7,10],0,1,.053]
   ]){
     for(const body of bodies){
       const a=frame.xpos.slice(3*body,3*body+3);

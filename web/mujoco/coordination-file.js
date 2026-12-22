@@ -1,12 +1,12 @@
 // Une paire exportée contient les bilans pour lecture, mais seuls les
 // réglages de départ et les commandes entrent dans une nouvelle simulation.
 import {makeTerrain} from './terrain.js';
-import {PadGesture} from './walk-trial.js';
+import {LiveGesture as PadGesture} from './live-session.js';
 
 const format='laboratoire-humain/coordination-v1',hz=800;
 
 export function comparisonFile(tape,terrain,pair){
- return JSON.stringify({format,tape,terrain:terrain??null,results:pair.map(r=>r.report)},null,2)+'\n';
+ return JSON.stringify({format,morphology:'reference',tape,terrain:terrain??null,results:pair.map(r=>r.report)},null,2)+'\n';
 }
 
 // Reprendre le calendrier du disque, même pour une commande au premier pas.
@@ -17,7 +17,7 @@ function fromGesture(gesture,adaptive){
  for(const {tick,force} of gesture.changes)
   changes.push({kind:'pad',assist:false,adaptive,tick:onset+tick,start:tick===0,vector:force});
  changes.push({tick:release,kind:'idle',start:true,adaptive,vector:null});
- return {hz,yaw:0,onset,end:release+4*hz,changes};
+ return {hz,...(gesture.body==='compact'?{morphology:gesture.body}:{}),yaw:0,onset,end:release+4*hz,changes};
 }
 
 function check(valid,message='Journal de commandes invalide.'){
@@ -83,6 +83,10 @@ function commands(data){
  check(lastStart===onset&&released,
   'Le début de l’effort ou les quatre secondes après le lâcher manquent.');
  const tape={hz,yaw,onset,end,changes:clean};
+ if(data.morphology!==undefined){
+  check(['reference','compact'].includes(data.morphology),'Corps inconnu.');
+  tape.morphology=data.morphology;
+ }
  if(data.waiting===true){
   check(yaw===0&&!relative);
   tape.waiting=true;

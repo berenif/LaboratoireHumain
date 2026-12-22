@@ -4,7 +4,7 @@
 
 En **Équilibre 360° · GetUp**, le mannequin peut s’aider de profils de marche et de course issus de captures de mouvement de Carnegie Mellon (CMU). Les contacts mesurés règlent la phase de la foulée. Le profil propose des cibles aux moteurs. MuJoCo calcule le mouvement, y compris les glissades et les chutes.
 
-**La coordination est expérimentale.** Elle est cochée au démarrage depuis [`31ea198`](https://github.com/berenif/LaboratoireHumain/commit/31ea198b69312db7a9661d52d0de8e89d6c337e5). Pour retrouver le témoin `Balance`, décocher **Coordination humaine expérimentale** dans **Simulation** entre deux efforts. Le rattrapage adaptatif reste réglé séparément.
+**La coordination est expérimentale.** Pour l’utiliser en direct, sélectionner **Référence CMU** dans **Simulation**. Le modèle compact possède sa propre commande. Les deux essais A/B utilisent le modèle de référence, y compris pour des commandes enregistrées avec le petit compagnon. Sur le modèle de référence, cette option est cochée par défaut depuis [`31ea198`](https://github.com/berenif/LaboratoireHumain/commit/31ea198b69312db7a9661d52d0de8e89d6c337e5). Pour retrouver le témoin `Balance`, décocher **Coordination humaine expérimentale** dans **Simulation** entre deux efforts. Le rattrapage adaptatif reste réglé séparément.
 
 ## Faire une comparaison
 

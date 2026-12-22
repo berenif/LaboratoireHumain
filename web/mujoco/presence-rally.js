@@ -57,8 +57,8 @@ export class BallGame extends RouteGame {
   }
   hoopAt(time){
     const shift=this.offset[0]+(this.moving?.058*Math.sin(time*1.08):0);
-    const center=[0,1].map(i=>this.base[i]+this.normal[i]*.166+this.axis[i]*(shift+restingOffset));
-    center.push(1.035+this.offset[1]);
+    const center=[0,1].map(i=>this.base[i]+this.normal[i]*.166*this.c.scale+this.axis[i]*(shift+restingOffset*this.c.scale));
+    center.push(this.c.ball.height+.020+this.offset[1]);
     return {center,normal:this.normal,radius:.218-.025*this.returns,moving:this.moving};
   }
   adjust(dx,dz){
@@ -121,10 +121,14 @@ export class BallGame extends RouteGame {
     // Ne corriger que les angles du bras. Toute déviation de la balle
     // résulte du choc avec les capsules du modèle.
     const expected=this.aiming?this.hoopAt(this.time+.70):null;
-    const lateral=expected?clamp(dot(this.axis,expected.center.map((v,k)=>v-(this.base[k]??0)))-restingOffset,-.09,.09):0;
-    const height=expected?expected.center[2]-1.035:0;
+    const lateral=expected?clamp(dot(this.axis,expected.center.map((v,k)=>v-(this.base[k]??0)))-restingOffset*c.scale,-.09,.09):0;
+    // Un cerceau hors de portée ne doit pas faire passer l'avant-bras
+    // devant la paume. Borner l'ajustement à la taille de la balle.
+    const height=expected?clamp(expected.center[2]-c.ball.height-.020,-c.ball.radius,c.ball.radius):0;
     const arm=[-.225-.20*height-.44*lateral,-.695-.18*lateral,-.955+.22*height];
-    const rise=this.id==='gentle'?.58:.55;
+    // La trajectoire reste celle du pendule de 160 g. La paume plus
+    // petite doit arriver avant que la balle ne dépasse le crochet.
+    const rise=(this.id==='gentle'?.58:.55)-.17*(1-c.scale);
     this.motion={body,arm:side(body,arm),rise,fall:this.time+.96};
     this.target.prediction=expected?.center;
     this.hint='Il tente un renvoi de la main '+sideName(body)+'.';
@@ -196,7 +200,8 @@ export class BallGame extends RouteGame {
       if(Math.hypot(...this.base.map((v,i)=>b.anchor[i]-v))>anchorTolerance)return this.prepare();
       // Attendre que la translation du chariot cesse d'entraîner la
       // balle. Une vitesse faible seule peut indiquer un point de rebroussement.
-      if(b.speed<.12&&Math.hypot(...this.base.map((v,i)=>b.point[i]-v))<.04)this.ready();
+      const settled=c.scale<1?.012:.04;
+      if(b.speed<3*settled&&Math.hypot(...this.base.map((v,i)=>b.point[i]-v))<settled)this.ready();
     }
     if(stage==='predict'&&this.age>=.08&&stable(c)&&c.reachable(this.ballHand))this.takeSwing();
     if(stage==='flight')this.flight();

@@ -28,6 +28,17 @@ test('Contact · seule la cible au premier plan reçoit la prise, même sur les 
   }
 });
 
+test('Contact · les marges tactiles en paysage laissent les deux centres accessibles',()=>{
+  const hand={body:13,x:80,y:70,tip:{x:80,y:76},depth:5,scale:92};
+  const ball={x:65,y:70,radius:5.8,depth:4};
+  const scene={hands:[hand],ball,contacts:[]};
+  for(const z of [4,6]){
+    ball.depth=z;
+    assert.equal(hitTest(scene,80,70,true).kind,'hand');
+    assert.equal(hitTest(scene,65,70,true).kind,'ball');
+  }
+});
+
 test('Atelier · mesure entre les outils de relecture et la flèche en paysage',()=>{
   const controls={left:10,right:144,top:120,bottom:165};
   const body={left:240,right:330,top:0,bottom:174};

@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {balanceLab} from '../scripts/check-balance.mjs';
+import {Physics} from '../web/dist/engine.js';
+import {compact,bodyXML} from '../web/dist/compact.js';
+import {LiveRecorder,LiveGesture} from '../web/dist/live-session.js';
+import {InteractionTape} from '../web/dist/manual-replay.js';
+import {readComparison,comparisonFile} from '../web/dist/coordination-file.js';
+import {PadGesture} from '../web/dist/walk-trial.js';
+import {readPlace,PresenceBall} from '../web/dist/presence-ball.js';
+
+test('La morphologie voyage avec le film, le CSV et la commande du disque',async t=>{
+  const {mj,xml}=await balanceLab();
+  const p=new Physics(mj,bodyXML(xml,'compact'));
+  t.after(()=>p.dispose());
+  p.morphology=compact;
+  const rec=new LiveRecorder();
+  rec.capture(p,'omni');
+  p.step();
+  rec.capture(p,'omni');
+  assert.equal(rec.at(0).morphology,compact);
+  const rows=rec.csv().trim().split('\r\n').map(line=>line.split(';'));
+  const column=rows[0].indexOf('corps');
+  assert(column>=0);
+  for(const row of rows.slice(1)){
+    assert.equal(row.length,rows[0].length);
+    assert.equal(row[column],'compact');
+    assert.equal(+row[column+1].replace(',','.'),compact.heightM);
+  }
+  const tape=new InteractionTape();
+  p.smallPush();
+  tape.record(p,{},null,true);
+  p.push=null;
+  tape.record(p,{},null,true);
+  const text=comparisonFile(tape.finish(),null,[]);
+  assert.equal(JSON.parse(text).morphology,'reference');
+  assert.equal(readComparison(text).tape.morphology,'compact');
+  const current=new LiveGesture(1600,'compact'),old=new PadGesture();
+  for(const gesture of [current,old])gesture.sample([10,1,0]);
+  const replay=LiveGesture.parse(current.serialize());
+  assert(replay.matches(current));
+  assert.equal(replay.withStart(0).body,'compact');
+  assert.equal(readComparison(current.serialize()).tape.morphology,'compact');
+  assert.equal(LiveGesture.parse(old.serialize()).body,'reference');
+  assert(!current.matches(old));
+  assert.equal(LiveGesture.parse(current.serialize().replace('compact','unknown')),null);
+});
+
+test('Le crochet suit les anciens appuis une seule fois, même après une longue absence',()=>{
+  const free={dt:1/800,model:{ngeom:0},data:{}};
+  const old=new PresenceBall().snapshot([0,0],.4);
+  delete old.morphology;
+  const ball=new PresenceBall(compact.arms);
+  const hook=ball.anchor.slice();
+  ball.resume(free,readPlace(old),60*86400);
+  assert.deepEqual(ball.anchor,hook);
+  assert.equal(ball.point[2],ball.height);
+  assert.equal(ball.hits,0);
+  const resumed=readPlace(ball.snapshot(old.feet,old.yaw));
+  assert.equal(resumed.morphology,'compact');
+  ball.resume(free,resumed,0);
+  assert.deepEqual(ball.anchor,hook);
+  const rail=new PresenceBall();
+  rail.recall([1,1]);
+  for(let i=0;i<1280;i++)rail.step(free);
+  const moving=readPlace(rail.snapshot(old.feet,old.yaw));
+  ball.resume(free,moving,300);
+  assert.deepEqual(ball.point,[1,1,ball.height]);
+  assert.equal(ball.carriage,null);
+  assert.equal(ball.hits,0);
+  assert.equal(readPlace({...old,morphology:'unknown'}),null);
+});

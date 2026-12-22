@@ -59,7 +59,7 @@ function express(geometry,expression){
 // Indexed rings let adjoining patches share vertices, normals and weights.
 // Skin is either a body ID or [proximal body, distal body, distal weight].
 export class Surface {
-  constructor(simple){this.simple=simple}
+  constructor(simple,compact){this.simple=simple;this.compact=compact}
   positions=[];
   tints=[];
   indices=[];
@@ -115,6 +115,20 @@ export class Surface {
       });
       if(last)this.join(last,row);
       last=row;
+    }
+  }
+  // A clump of fur is a short tapered sweep buried in its parent surface.
+  // Bake the shadow at the root and a lighter ridge along the swept edge.
+  // Only the two existing skin weights travel to the renderer.
+  tuft(path,color,skin,axis=[1,0,0]){
+    const first=this.tints.length;
+    this.tube(path,color,skin,10,axis);
+    const sides=this.simple?5:10;
+    for(let i=first;i<this.tints.length;i+=3){
+      const index=(i-first)/3;
+      const t=Math.floor(index/sides)/(path.length-1);
+      const shade=.81+.29*smooth(t*1.6)+.06*Math.cos(tau*index/sides);
+      for(let j=0;j<3;j++)this.tints[i+j]*=shade;
     }
   }
   geometry(){
@@ -177,16 +191,21 @@ export function humanRig(geometry,material){
   function update(pose,morphology){
     express(mesh.geometry,pose.expression);
     const {spine=1,legs=1,arms=1}=morphology??{};
+    const compact=morphology?.id==='compact';
     for(let id=1;id<=16;id++){
       const m=matrices[id].copy(pose.matrices[id]);
       const k=id<=4?spine:id===7||id===10?1:id<=10?legs:arms;
-      m.scale(scale.setScalar(k)).multiply(inverse[id]);
+      // Grow the cheeks around the measured head centre, leaving the
+      // bind pivot and the vertical placement of the neck unchanged.
+      if(compact&&id===2)scale.set(1.46*k,1.56*k,1.42*k);
+      else scale.setScalar(k);
+      m.scale(scale).multiply(inverse[id]);
     }
     for(const id of [13,16]){
       fitPalm(matrices[id],id,pose,mesh.geometry,arms);
       // A second pick target covers the curled fingers at high zoom.
       const [x,y,z]=pivots[id];
-      fingers[id]=p.set(x,y-Math.sign(y)*34,z-55).multiplyScalar(.001).applyMatrix4(matrices[id]).toArray();
+      fingers[id]=p.set(x,y-Math.sign(y)*(compact?26:34),z-(compact?57:55)).multiplyScalar(.001).applyMatrix4(matrices[id]).toArray();
     }
     for(const [i,[a,b]] of bends.entries()){
       const pivot=hinges[i],out=matrices[17+i];

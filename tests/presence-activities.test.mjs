@@ -11,11 +11,13 @@ import {crossesHoop} from '../web/dist/presence-rally.js';
 import {startWaiting} from '../web/dist/waiting.js';
 import {reuseViews} from '../web/dist/wasm-views.js';
 
+import {compact,bodyXML} from '../web/dist/compact.js';
 const cam={u:[Math.sin(.52),Math.cos(.52),0],back:[.855,-.49,.16]};
 let lab;
 async function trial(run,{raised=false,prepare}={}){
   const {mj,xml,assets}=await(lab??=balanceLab());
-  const p=reuseViews(new Physics(mj,xml));
+  const p=reuseViews(new Physics(mj,bodyXML(xml,'compact')));
+  p.morphology=compact;
   p.setMode('balance');
   const life=new PresenceMemory({storage:()=>null,now:()=>1700000000000+Math.round(p.data.time*1000)});
   prepare?.(life);
@@ -102,7 +104,7 @@ const journeys={
     const hits=c.ball.hits;
     stage('five');
     const g=tap();
-    assert(g.start[2]>1.24&&g.impulse>.22&&g.five);
+    assert(g.start[2]>.98&&g.impulse>.22&&g.five);
     assert(game().progress.impulse>.22);
     assert.equal(c.ball.hits,hits);
   },
@@ -393,7 +395,7 @@ test('Paume · ni le délai expiré, ni la sortie libre ne doivent relancer la b
   step(.96);
   assert(!game());
   assert.equal(c.ball.hits,0);
-  assert(p.data.xpos[3*13+2]<1.20);
+  assert(p.data.xpos[3*13+2]<.95);
   assert.equal(life.familiarity.highFive.successes,1);
 },{raised:true}));
 
@@ -406,7 +408,7 @@ test('Paume gauche · sa main préférée monte, encaisse la tape et redescend s
   assert.equal(game().target.body,16);
   const height=p.data.xpos[3*16+2];
   const g=tap(16);
-  assert(height>1.3&&g.impulse>.22&&g.five);
+  assert(height>1.02&&g.impulse>.22&&g.five);
   state('completed');
   step(.32);
   assert(p.data.xpos[3*16+2]<height-.24);

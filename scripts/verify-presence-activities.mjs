@@ -27,7 +27,9 @@ async function expect(page,what,field='stage'){
   await page.waitForFunction(([what,field])=>{
     const {activity:g,failed}=window.__lhPresence.state;
     return failed||!g||g[field]===what||['retry','interrupted','declined','completed'].includes(g.state);
-  },[what,field]);
+  // Le chariot peut attendre l'amortissement du pendule pendant
+  // 20 s simulées. Garder la même échéance physique en rendu logiciel.
+  },[what,field],what==='launch'?{timeout:300000}:{});
   const s=await state(page);
   assert(!s.failed&&!s.fallen);
   assert.equal(s.activity?.[field],what,JSON.stringify(s.activity));
@@ -844,6 +846,8 @@ async function rooms(page){
   const ready=await expect(page,'five');
   await key(page,ready.target.body===16?'Shift+m':'m');
   await expect(page,'done');
+  // Les commandes se masquent après quelques secondes sans mouvement de souris.
+  await page.mouse.move(42,36);
   await page.click('#atelier');
   const workshop=page.frameLocator('#visit[open] iframe');
   await workshop.locator('#pad:enabled').waitFor();

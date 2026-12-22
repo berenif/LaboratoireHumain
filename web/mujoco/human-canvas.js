@@ -1,20 +1,18 @@
 // WebGL may be disabled or temporarily lost. Project the same mobile skin
 // into a small depth buffer so crossed limbs still hide one another.
 import {Vector3} from './vendor/three.module.min.js';
-import {humanGeometry} from './human.js';
-import {humanRig} from './human-rig.js';
+import {humanSkins} from './human.js';
 
 export function canvasHuman(){
-  const geometry=humanGeometry(true);
-  const rig=humanRig(geometry);
-  const {part,position,normal,tint,skinWeight,skinIndex}=geometry.attributes;
-  const triangles=geometry.index.array;
-  const vertices=new Float32Array(6*position.count);
+  const rig=humanSkins();
+  let vertices;
   const p=new Vector3(),n=new Vector3(),v=new Vector3();
   const layer=document.createElement('canvas'),ctx=layer.getContext('2d');
   let pixels,depth;
 
   function project(stage,scale,{selected,highlight}){
+    const {part,position,normal,tint,skinWeight,skinIndex}=rig.mesh.geometry.attributes;
+    if(!vertices||vertices.length<6*position.count)vertices=new Float32Array(6*position.count);
     const bones=rig.mesh.skeleton.bones;
     const light=new Vector3().fromArray(stage.u).multiplyScalar(-.5)
       .addScaledVector(v.fromArray(stage.v),.68).addScaledVector(v.fromArray(stage.back),.54);
@@ -67,7 +65,8 @@ export function canvasHuman(){
     }
     depth.fill(Infinity);
     pixels.data.fill(0);
-    rig.update(stage.pose,frame.morphology);
+    rig.update(stage.pose,frame.morphology,true);
+    const triangles=rig.mesh.geometry.index.array;
     stage.fingers=rig.fingers;
     project(stage,scale,options);
     for(let i=0;i<triangles.length;i+=3)triangle(6*triangles[i],6*triangles[i+1],6*triangles[i+2]);

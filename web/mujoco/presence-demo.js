@@ -8,13 +8,13 @@ const suites={
   teach:['raise','palm','mirror'],practice:['raise','mirror'],ritual:['wave','palm'],
   secret:['raise','other','five'],duel:['raise','other','mirror']
 };
-const blue='#24579e',ink='#153b71',gold='#ec791d',teal='#19836f';
+const blue='#3478ce',ink='#10294c',gold='#ec791d',teal='#19836f';
 
 // Coordonnées de chaque coude et de chaque main dans le repère du torse.
 const down=[45,52,43,64],palm=[36,47,28,37],raise=[33,38,28,25];
 const shapes={
   rest:[],shoulder:[],palm:[palm],other:[down,palm],open:[palm,palm],
-  raise:[raise],mirror:[down,raise],wave:[[37,34,41,20]],
+  raise:[raise],mirror:[down,raise],wave:[[35,34,34,20]],
   five:[[34,34,30,15]],elbow:[[30,49,41,59],[43,50,36,61]],
   extend:[[34,40,19,44],[41,51,42,63]],bend:[[39,51,27,45]],
   steady:[[35,43,22,47],[35,43,22,47]],guard:[[43,49,53,43],[43,49,53,43]]
@@ -53,7 +53,7 @@ export function demonstration(item,reduced){
   }
   const group=(x,y,content)=>tag('g',{transform:frames.map((_,i)=>x[i]+' '+y[i])},content);
   const zero=frames.map(()=>0);
-  const limb=d=>tag('path',{d,stroke:blue,'stroke-width':6.5,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});
+  const limb=d=>tag('path',{d,stroke:blue,'stroke-width':8,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});
   const dot=(cx,cy,r,fill)=>tag('circle',{cx,cy,r,fill});
   const spot=(cx,cy,opacity=1)=>tag('circle',{cx,cy,r:8,stroke:'#ad510d',fill:'#ffbf3a55','stroke-width':1.8,opacity});
   const ellipse=(cx,rx,color,opacity=1)=>tag('ellipse',{cx,cy:93,rx,ry:4,fill:color+'40',stroke:color,opacity,'stroke-width':1.6});
@@ -66,14 +66,19 @@ export function demonstration(item,reduced){
   const walk=walking?(id==='home'?[-24,-18,-12,-6,0,0,0,0,-24]:
     [-20,-13,-6,0,8,17,21,21,-20]).map((v,i)=>paused(i)?0:
       obstacle?Math.min(14,Math.max(-10,v)):id==='guide'?Math.max(-10,v):v):zero;
-  const legs=[-1,1].map(s=>limb(frames.map((pose,i)=>{
-    const step=walking&&!paused(i)&&(pose==='step'||pose==='stride');
-    const lift=s===-1&&lifted(i);
-    const x=58+lean[i],y=62+drop[i];
-    const knee=lift?44:x+s*(7+(step?6:squat?drop[i]*.7:0));
-    const ankle=lift?54:58+s*(8+(step?10:0));
-    return 'M'+(x+5*s)+' '+y+' L'+knee+' '+(lift?70:77+drop[i]*.4)+' L'+ankle+' '+(lift?79:91);
-  }))).join('');
+  const legs=[-1,1].map(s=>{
+    const feet=frames.map((pose,i)=>{
+      const step=walking&&!paused(i)&&(pose==='step'||pose==='stride');
+      const lift=s===-1&&lifted(i);
+      const x=58+lean[i],y=62+drop[i];
+      const knee=lift?44:x+s*(7+(step?6:squat?drop[i]*.7:0));
+      const ankle=lift?54:58+s*(8+(step?10:0)),sole=lift?79:91;
+      return {ankle,sole,d:'M'+(x+5*s)+' '+y+' L'+knee+' '+(lift?70:77+drop[i]*.4)+' L'+ankle+' '+sole};
+    });
+    const paw='<ellipse cx="'+s+'" cy="0" rx="6.8" ry="4" fill="#2667ae"/>'+
+      '<path d="M-5 -6Q0 -10 5 -6L6 -2L2 -3L0 -1L-2 -3L-6 -2Z" fill="#8bd0f7"/>';
+    return limb(feet.map(f=>f.d))+group(feet.map(f=>f.ankle),feet.map(f=>f.sole),paw);
+  }).join('');
   const strike=[36,47,26,41];
   const arms=frames.map((pose,i)=>{
     if(ball)return pose==='otherHit'?[down,strike]:pose==='hit'?[strike]:[];
@@ -83,18 +88,33 @@ export function demonstration(item,reduced){
     if(id==='reconcile'&&i>=4&&i<6)return shapes.palm;
     return shapes[pose]??[];
   });
-  const arm=[0,1].map(j=>limb(arms.map(pair=>{
-    const [ex,ey,hx,hy]=pair[j]??down;
+  // Coude, manchette, paume et indication de contact partagent les
+  // mêmes points, y compris dans la pose fixe en mouvement réduit.
+  const arm=[0,1].map(j=>{
     const x=v=>j?116-v:v;
-    return 'M'+x(48)+' 38 L'+x(ex)+' '+ey+' L'+x(hx)+' '+hy;
-  }))).join('');
-  const eyes=[54,62].map(x=>tag('ellipse',{cx:x,cy:22,rx:3.6,ry:4.3,fill:'white'})+
-    dot(arms.map(([a,b])=>x+(a&&a!==down?-1.35:b?1.35:0)),23,1.9,ink)).join('');
-  const body='<path fill="'+blue+'" d="M47 35Q58 32 69 35L65 56Q69 68 58 68Q47 68 51 56Z"/>'+arm+
-    '<path d="M54 15l-3 -6 M62 15l3 -6" stroke="'+blue+'" stroke-width="2.5"/>'+
-    dot(51,8,2.4,'#e1ae21')+dot(65,8,2.4,'#e1ae21')+
-    '<ellipse cx="58" cy="23" rx="12" ry="11" fill="#367ad3"/>'+eyes+
-    '<path d="M55 29q3 2 6 0" fill="none" stroke="'+ink+'" stroke-linecap="round"/>';
+    const points=arms.map(pair=>{
+      const [ex,ey,hx,hy]=pair[j]??down;
+      return {ex:x(ex),ey,hx:x(hx),hy};
+    });
+    return limb(points.map(p=>'M'+x(48)+' 38 L'+p.ex+' '+p.ey+' L'+p.hx+' '+p.hy))+
+      dot(points.map(p=>.34*p.ex+.66*p.hx),points.map(p=>.34*p.ey+.66*p.hy),5.4,'#91d5fd')+
+      dot(points.map(p=>p.hx),points.map(p=>p.hy),5.3,'#448ae4');
+  }).join('');
+  const eyes=[52.5,63.5].map(x=>{
+    const pupil=arms.map(([a,b])=>x+(a&&a!==down?-1:b?1:0));
+    return tag('ellipse',{cx:x,cy:22,rx:4.7,ry:5.1,fill:'white',stroke:ink,'stroke-width':.62})+
+      dot(pupil,22,3.55,ink)+dot(pupil.map(v=>v-1),20.6,1.3,'white');
+  }).join('');
+  const body='<path fill="'+blue+'" d="M46 35Q58 32 70 35Q68 42 72 54Q74 69 58 69Q42 69 44 54Q48 42 46 35Z"/>'+
+    '<ellipse cx="58" cy="52" rx="10" ry="13" fill="#d4edff"/>'+
+    '<path d="M48 44Q58 35 68 44L69 48L63 46L58 50L53 46L47 48Z" fill="#a8dafa"/>'+arm+
+    '<path d="M53 15q0 -7 -5 -9 M63 15q0 -7 5 -8" stroke="'+blue+'" stroke-width="2.8" fill="none"/>'+
+    dot(48,6,2.9,'#ffce45')+dot(68,7,2.9,'#ffce45')+
+    '<path d="M42 20L37 19L40 24L37 26L45 30L71 30L79 26L76 24L79 19L74 20Z" fill="#6db9f5"/>'+
+    '<ellipse cx="58" cy="23" rx="17.5" ry="13.8" fill="#3983dc"/>'+
+    '<path d="M52 13l-2 -5 5 2 -1 -5Q60 5 62 10L66 8 64 13Z" fill="#64aaf3"/>'+eyes+
+    dot(46,25,1,'#ffea8b')+dot(48,27,.84,'#ffea8b')+dot(70,25,1,'#ffea8b')+dot(68,27,.84,'#ffea8b')+
+    '<path d="M54 29q4 4 8 0" fill="none" stroke="'+ink+'" stroke-width="1.25" stroke-linecap="round"/>';
   let floor='',marks='',raised='';
   if(suite){
     const touch=sign=>sign==='shoulder'?[48,37]:sign==='elbow'?[30,49]:
@@ -140,10 +160,10 @@ export function demonstration(item,reduced){
   }else if(shift||rock){
     if(shift)floor=ellipse(66,15,teal);
     marks+=spot(lean.map(v=>58+v),45,surprise?[0,1,0,1,0,0,0]:1);
-    if(surprise)marks+=spot(58,13,[0,0,0,0,0,1,0]);
+    if(surprise)marks+=spot(58,10,[0,0,0,0,0,1,0]);
   }else if(squat)raised=spot(43,64);
   else{
-    marks+=spot([48,54,62,68,58,58,48],id==='pats'?[14,12,12,14,8,14,8]:13,
+    marks+=spot([48,54,62,68,58,58,48],id==='pats'?[11,10,10,11,9,10,9]:10,
       id==='pats'?[.75,1,1,1,.4,1,.75]:[.6,1,1,1,0,0,.6]);
     if(id==='reconcile')marks+=spot(28,37,[0,0,0,0,1,1,0]);
   }

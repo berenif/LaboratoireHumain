@@ -327,6 +327,8 @@ time { font-size: .74rem; margin-top: 3px; }
 #free-help[open] summary::after { content: '−'; }
 #free-help small { margin-bottom: 8px; }
 .favorite { font-size: .78rem; color: var(--blue); padding: 0 12px; background: #e9f1fb; margin: 0 4px 5px 0; }
+.keepsakes summary { padding: 12px 0; cursor: pointer; color: var(--blue); font-size: .84rem; }
+.keepsakes p { padding: 7px 0; border-top: 1px solid var(--line); }
 .routine { padding: 10px 0 0; border-top: 1px solid var(--line); }
 .routine p { color: var(--ink); }
 .routine small { margin-top: 4px; }

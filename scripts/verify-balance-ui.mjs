@@ -143,7 +143,12 @@ async function checkPull(page,cdp,state,wait){
  assert.equal(walk.measurement.pull.flights,0);
  await move(.53);
  await wait(walk.time+3);
- const run=await state();
+ // La vitesse du petit compagnon varie au fil des appuis. Observer
+ // aussi la foulée suivante sans modifier les seuils de vitesse ou de vol.
+ const run=walk.body==='compact'?await (await page.waitForFunction(after=>{
+  const s=window.__lhMujoco.state;
+  if(s.failed||s.time>=after+.65||Math.hypot(...s.recovery.velocity.slice(0,2))>1)return s;
+ },walk.time+3)).jsonValue():await state();
  assert.equal(run.recovery.phase,'Course');
  assert(run.measurement.pull.flights>=3&&run.measurement.steps>walk.measurement.steps);
  assert(Math.hypot(...run.recovery.velocity.slice(0,2))>1);
@@ -319,7 +324,7 @@ async function checkGestureTiming(page,url,state){
  const [file]=await Promise.all([page.waitForEvent('download'),page.click('#export-gesture')]);
  let json='';
  for await(const bytes of await file.createReadStream())json+=bytes;
- assert.deepEqual(JSON.parse(json),{...short,startTick:1200});
+ assert.deepEqual(JSON.parse(json),{...short,startTick:1200,morphology:'reference'});
  await page.click('#balance-result');
  await page.click('#retry-gesture summary');
  assert.match(await page.textContent('#retry-timing'),/1,5 s/);

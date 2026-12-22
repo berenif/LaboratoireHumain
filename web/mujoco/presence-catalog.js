@@ -83,6 +83,7 @@ export function continuation(id,life){
 }
 export const sideName=body=>[7,11,12,13].includes(body)?'droite':'gauche';
 export function signName({kind,body}){
+  if(kind==='stroke')return 'Caresse sur la tête';
   const name=kind==='lift'?'Lever':kind==='five'?'Tape m’en cinq':'Paume';
   return name+' · '+sideName(body);
 }

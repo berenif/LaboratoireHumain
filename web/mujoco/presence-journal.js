@@ -65,11 +65,16 @@ function familiar(life){
   const {traits:t,lesson,arrival}=life;
   if(life.wary)return 'J’ai besoin d’un peu de douceur.';
   if(t.energy<.28)return 'Une petite pause me ferait du bien.';
+  if(life.relationship.quiet)return 'Je suis bien ici avec toi. On rejouera quand tu voudras.';
   if(life.rally&&life.interest()==='ball')return life.rally===1?
     'C’est à toi de relancer la balle. On continue ?':
     'On en est à '+life.rally+' renvois. Tu me la relances ?';
   if(life.goal&&life.goal.stage<2&&life.goal.kind!=='quiet')return intention(life.goal,t.trust);
   if(life.interest()==='ball')return 'J’aimerais rejouer avec toi.';
+  if(life.relationship.samples>=5&&Math.abs(life.pace-1)>.14)
+    return life.pace>1?'Tu prends ton temps pour me montrer tes gestes. J’aime ce rythme.':
+      'Tes gestes s’enchaînent vite. J’apprends à suivre ton rythme.';
+  if(life.relationship.confidence>.56)return 'Ta douceur m’aide à prendre confiance. J’ose plus souvent te tendre la main.';
   if(life.older.length){
     const count=life.older.length===1?'deux':'trois';
     const side=life.older.some(item=>item.body!==lesson.body)?'':' de la main '+hand(lesson.body);
@@ -142,7 +147,7 @@ function hint(c){
     if(held.guided)return 'Relâchez sa main pour vous arrêter.';
     if(!held.moved&&held.replied)return 'Il vous serre la main.';
     if(!held.moved&&t-held.begin>.35)return c.wary?'Il hésite encore un peu.':'Gardez sa main dans la vôtre.';
-    if(held.lift>.075)return 'Relâchez sa main. Il essaiera à son tour.';
+    if(held.lift>.075*held.scale)return 'Relâchez sa main. Il essaiera à son tour.';
     if(c.intent.action==='crouch')return 'Relâchez pour le laisser se redresser.';
     return 'Levez sa main ou tirez-la sur le côté.';
   }
@@ -153,7 +158,8 @@ function hint(c){
   if(c.ball.carriage)return r?.kind==='accepted'?'Il suit la balle que vous lui ramenez.':
     'Le fil se raccourcit, la balle le rejoint.';
   if(g?.kind==='wake'||c.pending?.kind==='wake')return 'Il se réveille après '+gap(life.arrival.seconds)+' d’absence.';
-  if(g?.kind==='echo'&&g.task?.discovery==='mirror')return 'Il essaie votre geste avec son autre main.';
+  if(g?.kind==='company')return 'Il reste tranquillement auprès de vous.';
+  if(g?.kind==='echo'&&(g.variation||g.task?.discovery==='mirror'))return 'Il essaie votre geste avec son autre main.';
   if(g?.kind==='echo')return g.older?'Il se rappelle un autre geste de la main '+hand(g.body)+'.':
     'Il refait le geste que vous lui avez appris.';
   if(g?.kind==='guard')return 'Posez doucement la main sur sa tête.';
@@ -202,7 +208,8 @@ export function journal(life,{clear,forget,start,signal}){
     found=life.discovery;
     // Une sauvegarde de l'humeur dans un autre onglet recrée les objets,
     // mais ne doit ni rallumer le point orange, ni déplacer la lecture.
-    const content=JSON.stringify([life.moments,life.thought,life.discovery,life.routines,life.achievements,life.recent]);
+    const content=JSON.stringify([life.moments,life.thought,life.discovery,life.routines,life.achievements,life.recent,
+      life.relationship.rituals,life.relationship.records]);
     if(previousEntries===content)return false;
     previousEntries=content;
     return true;
@@ -228,7 +235,8 @@ export function journal(life,{clear,forget,start,signal}){
     feeling();
     games.memories(life);
     $('empty').hidden=!!life.moments.length||!!life.thought||!!life.discovery||!!$('shared').childElementCount;
-    $('forget').disabled=!$('empty').hidden&&!life.goal&&!life.proposals.length&&!Object.keys(life.familiarity).length;
+    $('forget').disabled=!life.readOnly&&!$('empty').hidden&&!life.goal&&!life.proposals.length&&!Object.keys(life.familiarity).length&&
+      !life.relationship.samples&&!Object.keys(life.relationship.responses).length;
     if($('forget').disabled)confirm(false);
     const entries=[...life.moments];
     if(life.thought)entries.push(life.thought);

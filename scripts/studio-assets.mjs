@@ -7,12 +7,12 @@ export const studio=['waiting.js','stage.js','challenge.js','game-ui.js','record
  'walk-trial.js','walk-ui.js','balance-dynamics.js','balance-getup.js','pull-gait.js','turn-recovery.js','r28-inverse.js',
  'gesture-ui.js','courbe.geste.json','quart-de-tour.geste.json','virage-45.geste.json','expression.js','mannequin.js','human-rig.js','human.js','portrait.js','human-canvas.js',
  'terrain.js','terrain-walk.js','terrain-view.js','terrain-ui.js',
- 'arm-correction.js','adaptive-balance.js','morphology.js','hand-intent.js','hand-trial.js',
+ 'arm-correction.js','adaptive-balance.js','morphology.js','compact.js','live-session.js','hand-intent.js','hand-trial.js',
  'mobile-performance.js','adaptation-ui.js','adaptation-meter.js','wasm-views.js',
  'presence.html','presence.css','presence.js','presence-scene.js','presence-room.js','presence-attention.js','presence-interaction.js',
  'presence-catalog.js','presence-experience.js','presence-activities.js','presence-activity.js','presence-limbs.js','presence-field.js','presence-guide.js','presence-demo.js',
  'presence-body-games.js','presence-sequences.js','presence-routes.js','presence-rally.js',
- 'presence-behavior.js','presence-ball.js','presence-stride.js','presence-memory.js','presence-journal.js','rooms.js'];
+ 'presence-behavior.js','presence-ball.js','presence-stride.js','presence-memory.js','presence-relationship.js','presence-journal.js','rooms.js'];
 export const resources={
  'vendor/three.module.min.js':'three/build/three.module.min.js',
  'vendor/three.core.min.js':'three/build/three.core.min.js',

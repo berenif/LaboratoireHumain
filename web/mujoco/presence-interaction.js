@@ -28,7 +28,7 @@ export function pullHand(p,body,right,destination){
       // Si la paume était déjà tendue, accompagner son retour à hauteur
       // de repos avant de demander une flexion des jambes. La traction
       // reste limitée à chaque pas, quelle que soit la pose de départ.
-      if(lowering)height-=Math.max(0,point[2]-.71)*Math.min(1,(-dz-.035)/.085);
+      if(lowering)height-=Math.max(0,point[2]-.107-.603*(p.morphology?.spine??1))*Math.min(1,(-dz-.035)/.085);
       drive.point=[point[0]+right[0]*distance,point[1]+right[1]*distance,drive.point[2]];
     },
     step(){
@@ -76,7 +76,7 @@ function nearest(hands,x,y,touch){
     const u=((x-hand.x)*dx+(y-hand.y)*dy)/(dx*dx+dy*dy||1);
     const k=Math.max(0,Math.min(1,u));
     const distance=Math.hypot(x-hand.x-k*dx,y-hand.y-k*dy);
-    const hit=distance<=Math.max(touch?17:9,.047*scale+(touch?5:2));
+    const hit=distance<=Math.max(touch?17:9,.052*scale+(touch?5:2));
     if(distance<=Math.max(touch?50:34,.165*scale)&&
       (!best||distance<best.distance||distance===best.distance&&hand.depth<best.depth)){
       best={...hand,distance,hit};
@@ -125,7 +125,7 @@ export class PresenceContact {
     const {p,controller:c}=this;
     this.finishWalk();
     const start=kind==='ball'?[...c.ball.point]:body>=5?limbPoint(p,body,fraction):origin(p,body);
-    const g=this.current={kind,body,u,back,start,begin:p.data.time,steps:c.stepsTaken,height:p.data.subtree_com[5],
+    const g=this.current={kind,body,u,back,start,scale:c.scale??1,begin:p.data.time,steps:c.stepsTaken,height:p.data.subtree_com[5],
       dx:0,dz:0,impulse:0,peak:0,lift:0,load:{body,force:[0,0,0]}};
     if(kind==='hand'){
       g.initialArm=armAngles(p,body);
@@ -171,7 +171,7 @@ export class PresenceContact {
       return;
     }
     this.current=null;
-    if(cancel||p.fallen)return;
+    if(cancel||p.fallen){c.activities?.breakSequence?.();return}
     g.duration=p.data.time-g.begin;
     if(g.raised&&g.pull)g.pull.balance=true;
     // Un événement par contact physique, avant regroupement dans le carnet.
@@ -192,7 +192,7 @@ export class PresenceContact {
       if(g.guideFrom){
         if(g.guidedSteps)c.experience('walk',{body,steps:g.guidedSteps});
       }else if(g.guided)this.walk={body,start:g.steps,released:p.data.time};
-      else if(impulse>.04&&g.lift>.075&&arm)c.experience('lift',{body,arm,tempo:g.tempo});
+      else if(impulse>.04&&g.lift>.075*g.scale&&arm)c.experience('lift',{body,arm,tempo:g.tempo});
       else if(impulse>.04&&g.bent)c.experience('bend',{body});
       else if(g.replied)c.experience('handshake',{body,soothing:g.soothing});
       else if(impulse>.04)c.experience(peak>38?'startle':'palm',{body,soothing:g.soothing});
@@ -274,8 +274,8 @@ export class PresenceContact {
     if(g.pull&&!g.moved&&g.offered!==undefined&&f[k+2]<-1.6&&
       p.data.xpos[3*g.body+2]-g.offered>.024)g.replied=true;
     if(g.pull&&c.memory.gait?.demand>.08&&c.intent.action==='follow')g.guided=true;
-    if(c.intent.action==='crouch'&&g.height-p.data.subtree_com[5]>.035)g.bent=true;
-    if(!g.pull||c.memory.gait||g.dz<.075)return;
+    if(c.intent.action==='crouch'&&g.height-p.data.subtree_com[5]>.035*g.scale)g.bent=true;
+    if(!g.pull||c.memory.gait||g.dz<.075*g.scale)return;
     // Apprendre les angles effectivement atteints, jamais la trajectoire
     // du pointeur. Le solveur tentera de retrouver cette pose plus tard.
     const lift=p.data.xpos[3*g.body+2]-g.start[2];
@@ -295,8 +295,16 @@ export class PresenceContact {
 export function hitTest(scene,x,y,touch){
   const hand=nearest(scene.hands,x,y,touch);
   const ball=scene.ball;
-  const onBall=ball&&Math.hypot(x-ball.x,y-ball.y)<=Math.max(touch?22:12,ball.radius+3);
-  if(onBall&&(!hand?.hit||ball.depth<hand.depth))return {...ball,kind:'ball',body:0};
+  const gap=ball?Math.hypot(x-ball.x,y-ball.y)-ball.radius:Infinity;
+  if(ball&&gap<=Math.max((touch?22:12)-ball.radius,3)){
+    // En paysage court la marge tactile de la balle atteint parfois la
+    // paume. Donner priorité à la surface visible sous le doigt. En cas
+    // de superposition réelle, choisir celle au premier plan.
+    const ballMargin=Math.max(0,gap-1);
+    const handMargin=hand?.hit?Math.max(0,hand.distance-.052*hand.scale-1):Infinity;
+    if(ballMargin<handMargin||ballMargin===handMargin&&ball.depth<hand.depth)
+      return {...ball,kind:'ball',body:0};
+  }
   if(hand?.hit)return {...hand,kind:'hand'};
   let selected,score=Infinity;
   for(const area of [...scene.contacts,...(scene.limbs??[])]){

@@ -27,7 +27,7 @@ test('interactive session on the packaged app, zero integrated steps',async t=>{
   win.HTMLDialogElement.prototype.close=function(){this.open=false};
   Object.defineProperties(el('simulation'),{clientWidth:{value:950},clientHeight:{value:620}});
   doc.fonts={ready:Promise.resolve()};
-  const globals={window:win,document:doc,location:win.location,Option:win.Option,devicePixelRatio:1,
+  const globals={window:win,document:doc,location:win.location,Option:win.Option,devicePixelRatio:1,innerWidth:1280,innerHeight:800,
     ResizeObserver:class {observe(){}},matchMedia:()=>({matches:false,addEventListener(){}}),requestAnimationFrame:()=>0};
   for(const [name,value] of Object.entries(globals)){
     const old=Object.getOwnPropertyDescriptor(globalThis,name);
@@ -41,22 +41,41 @@ test('interactive session on the packaged app, zero integrated steps',async t=>{
     if(missingAsset&&url.pathname.endsWith('/student.bin'))return new Response(null,{status:404});
     return new Response(await readFile(url));
   });
-  const create=t.mock.method(Physics,'create');
-  el('mode').value='passive';
+  // Switching from free play to the calibrated balance trial replaces the world.
+  const snapshots=t.mock.method(Physics.prototype,'state');
   await import('../web/dist/app.js');
-  const physics=await create.mock.calls[0].result;
   const state=()=>win.__lhMujoco.state;
   assert(!state().failed,el('error').textContent);
+  assert.equal(state().body,'compact');
   assert.equal(state().renderer,'Canvas 2D');
   assert(painted?.data.some((value,i)=>i%4===3&&value>0),'Le rendu de secours dessine le personnage');
   const reset=()=>el('reset').onclick();
   const start=()=>el('getup-start').onclick();
   const mode=()=>el('mode').onchange();
 
+  await t.test('free play, the calibrated mobile walk and a reset keep their own bodies',async()=>{
+    assert.equal(state().controller,'Équilibre compact');
+    el('perf-walk').onclick();
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(state().body,'reference');
+    assert(el('toast').hidden,el('toast').textContent);
+    assert(!state().paused&&!state().failed);
+    reset();
+    assert.equal(state().body,'compact');
+    for(const body of ['reference','compact']){
+      el('live-body').value=body;
+      el('live-body').onchange();
+      assert.equal(state().body,body);
+      assert.equal(state().steps,0);
+    }
+  });
+
   await t.test('a mode is not evidence of support, loads use the anatomical sides',()=>{
+    el('mode').value='balance';mode();
+    assert.equal(state().body,'reference');
+    const physics=snapshots.mock.calls.at(-1).this;
     assert.equal(physics.names[7],'right_foot');
     assert.equal(physics.names[10],'left_foot');
-    el('mode').value='balance';mode();
     assert(el('loads').hidden);
     for(const [loads,label,left,right] of [
       [{7:4,10:250},'Deux pieds','250 N','4 N'],

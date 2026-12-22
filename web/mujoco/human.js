@@ -1,5 +1,5 @@
-// A soft, lanky humanoid. All profiles are in millimetres in bind space.
-import {Surface,armLength,pivots,rgb,mix,smooth,gauss} from './human-rig.js';
+// One continuous skin for the laboratory bodies and the compact companion. All profiles are in millimetres in bind space.
+import {Surface,humanRig,armLength,pivots,rgb,mix,smooth,gauss} from './human-rig.js';
 import {portrait} from './portrait.js';
 
 const {sin,cos,abs,PI}=Math;
@@ -8,7 +8,7 @@ const pad=rgb(0xa6f1c8),belly=rgb(0xb4f5d6);
 const shade=(color,k)=>color.map(c=>c*k);
 
 function trunk(m){
-  const n=m.simple?24:48,arc=n/4,rows=n/8;
+  const n=m.compact?(m.simple?16:40):m.simple?24:48,arc=n/4,rows=n/8;
   const cut=i=>(i+n/8)%(n/2)>=n/4;
   // Each leg starts on half the pelvis loop. The arms start on openings
   // cut from the torso. All four joints share vertices with their parent.
@@ -18,17 +18,32 @@ function trunk(m){
     const ring=m.ring(n,(a,i)=>{
       if(open&&z<58&&cut(i)&&cut((i+n-1)%n))return null;
       const x=cos(a),y=sin(a),side=abs(y);
+      const round=m.compact?gauss((z+218)/235):0;
       const tummy=gauss((z+342)/117)*Math.max(x,0);
-      const px=offset+x*(depth+16*tummy);
-      const py=y*width;
+      const px=offset+x*(depth+16*tummy+round*(53+22*Math.max(x,0)));
+      const py=y*(width+73*round);
       const pz=z+smooth((z+46)/104)*(side*11-11);
+      // The bib has a scalloped edge that bends with the abdomen.
+      const bib=(y/.91)**2+((z+212)/256)**2+.035*sin(z*.061+3*y);
       const patch=(y/.73)**2+((z+287)/184)**2;
-      const color=mix(skin,belly,smooth((1.42-patch)/1.32)*Math.max(0,x));
+      const color=m.compact?mix(skin,rgb(0xeefaf4),smooth((1.38-bib)/.77)*smooth(x*2.35)):
+        mix(skin,belly,smooth((1.42-patch)/1.32)*Math.max(0,x));
       const k=1-.12*side**6-.17*gauss((z-58)/35)*x**4-.07*gauss((z+474)/48);
       const hip=y<0?5:8;
       const w=z<-425?[4,hip,smooth((-z-425)/94)*smooth(side*2)]:
         z<-260?[3,4,smooth((-z-254)/145)]:[1,3,smooth((-z-106)/151)];
-      return m.vertex([px,py,pz],shade(color,k),w);
+      if(!m.compact)return m.vertex([px,py,pz],shade(color,k),w);
+      // Sculpt the ruff into the same rings as the belly. A broken rim
+      // along the fur catches light, with a soft baked shadow beneath it.
+      const axis=(m.simple?8:15)*a;
+      const front=smooth((x-.32)/.5);
+      const tuft=(.5+.5*cos(axis+.42*sin(4*a)))**2;
+      const edge=front*gauss((z+81)/16);
+      const fringe=edge*(.25+.75*tuft);
+      const fluff=front*(.5-.5*cos(axis))*gauss((z+147)/22);
+      const tint=1+.065*fringe+.056*fluff-.08*front*gauss((z+110)/15);
+      return m.vertex([px+18*fringe+9*fluff,py+y*(25*fringe+11*fluff),
+        pz-41*fringe-16*fluff+front*edge*side*20],shade(color,k*tint),w);
     });
     if(last){
       if(open){
@@ -47,7 +62,11 @@ function trunk(m){
     [-390,106,141,-6],[-369,105,138,-4],[-348,102,134,-2],[-319,96,127,0],
     [-289,89,117,1],[-255,80,104,0],[-222,73,96,-1],[-187,69,92,-2],
     [-147,68,93,-2],[-118,69,98,-2],[-94,70,105,-2],[-71,72,114,-1],[-52,73,123,0]
-  ])row(...p);
+  ]){
+    if(m.compact&&p[0]===-147)row(-159,68,93,-2);
+    if(m.compact&&p[0]===-71)row(-82,71,109,-1);
+    row(...p);
+  }
   holes.push(last);
   for(let i=1;i<=rows;i++){
     const t=i/rows;
@@ -80,7 +99,8 @@ function arm(m,s,edge,offset){
   for(const [z,center,r,d,tilt,weight] of [
     [6,142,47,19,49,.06],[3,152,43,26,44,.17],[-2,161,39,31,37,.34],
     [-13,167,37,34,28,.55],[-30,170,35,35,17,.76],[-52,170,34,34,7,.93]]){
-    const next=ring((x,y)=>m.vertex([x*r,s*center+y*d,z+s*y*tilt],
+    const bulk=m.compact?1+.56*weight:1;
+    const next=ring((x,y)=>m.vertex([x*r*bulk,s*center+y*d*bulk,z+s*y*tilt],
       shade(skin,1-.16*Math.max(-s*y,0)**3),[1,id,weight]));
     m.join(next,last);
     last=next;
@@ -96,13 +116,63 @@ function arm(m,s,edge,offset){
     const color=mix(skin,mint,.45*smooth((hand+150-z)/140));
     const next=ring((x,y)=>{
       const inner=gauss((z-bend)/21)*Math.max(x,0)**2;
-      return m.vertex([x*(r-5*inner),s*170+y*d,z],shade(color,1-.1*inner),
+      const bulk=m.compact?1.66+.23*smooth((bend-z)/165):1;
+      return m.vertex([x*(r-5*inner)*bulk,s*170+y*d*bulk,z],shade(color,1-.1*inner),
         z<hand+94?[id+1,id+2,smooth((hand+94-z)/65)]:[id,id+1,w]);
     });
     m.join(next,last);
     last=next;
   }
-  palm(m,id+2,s,ring,last);
+  if(m.compact){
+    for(const dir of [-1,1]){
+      m.tuft([[12*dir,182*s,-53,28,23],[19*dir,202*s,-79,25,22],
+        [21*dir,218*s,-95,16,14],[19*dir,(244+dir*6)*s,-107+dir*10,0]],rgb(0x43d2bf),id);
+    }
+    paw(m,id+2,s,ring,last);
+  }else palm(m,id+2,s,ring,last);
+}
+
+// Six locks sharing one scalloped band. The raised edge turns down over
+// the joint. Like the surrounding sleeve it follows the measured bones.
+function cuff(m,id,z,radius,skinWeight,tipColor){
+  const [x,y]=pivots[id];
+  let last;
+  for(const [h,r,ruff,k] of [[-29,.61,0,.72],[-21,.87,1,1],[-6,1,.65,1],[9,1,.04,.96],[22,.90,-.35,.90],[39,.51,0,.76]]){
+    const row=m.ring(m.simple?24:36,a=>{
+      const tip=cos(6*a+.37*sin(3*a))*ruff;
+      const size=radius*(r+.24*tip);
+      const angle=a+.08*ruff;
+      return m.vertex([x+size*cos(angle),y+size*sin(angle),z+h-23*tip],
+        mix(skin,tipColor,k*(.88+.12*tip)),skinWeight);
+    });
+    if(last)m.join(last,row);
+    last=row;
+  }
+  for(const side of [-1,1]){
+    const lock=(distance,h,r)=>[x+4,y+side*radius*distance,z+h,r];
+    m.tuft([lock(.72,16,19),lock(.92,12,17),lock(1.09,4,13),lock(1.24,-3,0)],tipColor,skinWeight);
+  }
+}
+
+function paw(m,id,s,ring,last){
+  const [,y0,z0]=pivots[id];
+  const at=(x,y,z,r,d)=>[x,y0-s*y,z0+z,r,d];
+  const coat=mix(skin,mint,.39),tips=mix(skin,mint,.55);
+  for(const [z,w,d] of [[41,52,43],[23,62,49],[0,69,55],[-20,62,49],[-37,52,32],[-42,0,0]]){
+    const next=ring((x,y)=>m.vertex(at(x*w,-s*y*d,z),coat,id));
+    m.join(next,last);
+    last=next;
+  }
+  // Opposable thumb and three short padded digits. The palm centre stays
+  // on the MuJoCo sphere even when the wrist bends in a high five.
+  m.tube([at(35,10,23,25),at(56,24,16,28),at(61,42,2,25),at(56,53,-7,19),at(51,64,-12,0)],
+    tips,id,14,[1,0,0]);
+  for(let i=-1;i<=1;i++){
+    const end=i===0?-79:-69;
+    m.tube([at(i*38,2,-14,26),at(i*41,4,-33,26),at(i*42,13,end+23,25),
+      at(i*40,24,end+11,22),at(i*39,31,end+5,16),at(i*38,36,end,0)],tips,id,14,[1,0,0]);
+  }
+  cuff(m,id,z0+65,65,[id-1,id,.52],mint);
 }
 
 function palm(m,id,s,ring,last){
@@ -136,7 +206,8 @@ function leg(m,s,last,offset){
     [-595,51,52,-5,91,1],[-643,46,46,-4,91,1]]){
     const row=m.ring(n,a=>{
       const x=cos(a+offset),y=sin(a+offset);
-      return m.vertex([cx+rx*x,cy*s+ry*y,z+7*s*y],
+      const bulk=m.compact?1.13+.5*smooth((-z-490)/145):1;
+      return m.vertex([cx+rx*x*bulk,cy*s+ry*y*bulk,z+7*s*y],
         shade(skin,1-.17*Math.max(0,-s*y)**5),[4,id,w]);
     });
     m.join(row,last);
@@ -154,11 +225,13 @@ function leg(m,s,last,offset){
       const k=1-.05*Math.max(0,-s*y)**3-.06*knee;
       const color=mix(skin,deep,.45*smooth((-z-1010)/198));
       const weight=z<-1132?[id+1,id+2,smooth((-z-1132)/82)]:[id,id+1,w];
-      return m.vertex([-10+off+rx*x+4*knee*Math.max(0,-x)**4,s*90+ry*y,z],shade(color,k),weight);
+      const bulk=m.compact?1+.65*smooth((z+1220)/105):1;
+      return m.vertex([-10+off+rx*x*bulk+4*knee*Math.max(0,-x)**4,s*90+ry*y*bulk,z],shade(color,k),weight);
     });
     m.join(row,last);
     last=row;
   }
+  if(m.compact)cuff(m,id+2,-1197,60,[id+1,id+2,.85],mint);
   foot(m,id+2,s,last,offset);
 }
 
@@ -201,8 +274,8 @@ function foot(m,id,s,last,offset){
   m.join(m.ring(n,()=>m.vertex(at(35,0,-27),pad,id)),last);
 }
 
-export function humanGeometry(simple=false){
-  const m=new Surface(simple);
+export function humanGeometry(simple=false,compact=false){
+  const m=new Surface(simple,compact);
   trunk(m);
   portrait(m);
   // Le même bleu dans les deux pièces et sur le rendu de secours.
@@ -212,7 +285,20 @@ export function humanGeometry(simple=false){
     const r=t.getX(i),v=t.getY(i),b=t.getZ(i);
     if(v<=r||b<.58*v||v<.78*b)continue;
     const light=Math.max(0,Math.min(1,(r/v-.26)*2)),shade=v/(.80+.16*light);
-    t.setXYZ(i,shade*(.175+.46*light),shade*(.49+.34*light),shade*(.89+.10*light));
+    const pale=compact?.21*smooth((r/v-.67)/.23):0;
+    t.setXYZ(i,shade*(.175+.46*light+pale),shade*(.49+.34*light+.44*pale),shade*(.89+.10*light));
   }
   return g;
+}
+
+// Build only the requested skin. On a phone the first frame never pays
+// for the detailed mesh. A tier or replay change reuses the same skeleton.
+export function humanSkins(material){
+  const rig=humanRig(undefined,material),skins=[];
+  return {...rig,update(pose,morphology,simple){
+    const compact=morphology?.id==='compact';
+    const index=(compact?2:0)+(simple?1:0);
+    rig.mesh.geometry=skins[index]??=humanGeometry(simple,compact);
+    rig.update(pose,morphology);
+  }};
 }

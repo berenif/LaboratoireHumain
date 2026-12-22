@@ -10,7 +10,7 @@ import {Decision} from './r29.js';
 import {Balance,adaptiveRecoveryDefault} from './balance.js';
 import {AdaptiveBalance} from './adaptive-balance.js';
 import {approvedArmGain} from './arm-correction.js';
-import {bodyXML,morphology} from './morphology.js';
+import {bodyXML,morphology,CompactBalance} from './compact.js';
 import {intentions} from './hand-intent.js';
 import {HandTrial,intentionalSuccess} from './hand-trial.js';
 import {setupAdaptation,experimentLabel} from './adaptation-ui.js';
@@ -26,11 +26,11 @@ import {selectPadMode,assistedGuidance} from './command-replay.js';
 import {showCoordination,setupComparison} from './coordination-ui.js';
 import {humanBank} from './reference-bank.js';
 import {MotionReference} from './motion-reference.js';
-import {WalkTrial,PadGesture,GestureTrial,orientStart} from './walk-trial.js';
+import {WalkTrial,GestureTrial,orientStart} from './walk-trial.js';
 import {setupWalk,showResult,showReport} from './walk-ui.js';
 import {loadLiveAssets} from './balance-getup.js';
 import {AdaptedStep} from './r30.js';
-import {Recorder} from './recorder.js';
+import {openingWorld,postureReader,LiveRecorder as Recorder,LiveGesture as PadGesture} from './live-session.js';
 import {Challenge} from './challenge.js';
 import {gameUI,recordResult} from './game-ui.js';
 import {attachPad,PadDrive} from './push-pad.js';
@@ -42,12 +42,18 @@ import {$,all,put,dec,icon,setup,toast,events,analyze,timeline,tab,closePanel,pr
 const canvas=$('simulation'),stage=new Stage(canvas),getupAssets={assetBase:new URL('./getup-assets/',import.meta.url)};
 const centeredLoads=matchMedia('(min-height:551px)');
 const checkpoint=['127.0.0.1','localhost','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('continue')==='checkpoint';
-let physics,modelXML,recovery,getup,trial,pull,game=null,failed=false,busy=false,paused=true,finished=false;
+let physics,posture,modelXML,recovery,getup,trial,pull,game=null,failed=false,busy=false,paused=true,finished=false;
 let rec=new Recorder(),previous=null,compare=false,replay=null,playing=false,mode='omni';
-const guidance=$('human-coordination');
+const guidance=$('human-coordination'),liveBody=$('live-body');
+let preferredBody='compact';
+const small=()=>physics?.morphology?.id==='compact';
 const liveBalance={assets:null,loading:false,error:null,adaptiveRecovery:adaptiveRecoveryDefault,guided:guidance.defaultChecked};
 let experiment=null,adaptationMeter=null;
-const balanceController=()=>experiment?AdaptiveBalance:liveBalance.guided?GuidedBalance:Balance;
+function balanceController(){
+ if(small())return CompactBalance;
+ if(experiment||physics.morphology)return AdaptiveBalance;
+ return liveBalance.guided?GuidedBalance:Balance;
+}
 function balanceOptions(){
  if(!experiment)return liveBalance;
  return {adaptiveRecovery:true,intent:experiment.intent,armGain:experiment.learned?approvedArmGain:0,
@@ -66,7 +72,7 @@ let perf=null,stats=null,meter=null,source=null,clip=null;
 let drive=new PadDrive(),recording=null;
 let movement=null,movementSource=null,motionReference=null,movementAdaptive=false;
 function movementReport(detail){
- const report={...movement.snapshot(detail),adaptiveRecovery:movementAdaptive};
+ const report={...movement.snapshot(detail),morphology:physics.morphology?.id??'reference',adaptiveRecovery:movementAdaptive};
  if(experiment)report.experiment={...experiment,model:morphology(experiment.body),...adaptationMeter?.snapshot(),
   armGain:recovery.correction?.gain??0,hand:rec.walk instanceof HandTrial?handReport(meter.snapshot()):null};
  if(physics.terrain){
@@ -209,6 +215,7 @@ async function prepareGetUp(){
 function setMode(reset=false,yaw=0,free=true){
  const restoreModel=!reset&&physics.data.time===0&&recovery?.waiting;
  drive=new PadDrive();
+ posture=postureReader(physics);
  recording=null;
  meter=source=adaptationMeter=null;
  movement=movementSource=null;
@@ -229,11 +236,13 @@ function setMode(reset=false,yaw=0,free=true){
  else{rec.title='Commandes multiples';toast('Commande sélectionnée pour la reprise. La pose est conservée.')}
  invalidate();
 }
-function reset(capacity,yaw=0,terrain=physics?.terrain,nextExperiment=experiment,free=true){
+function reset(capacity,yaw=0,terrain=physics?.terrain,nextExperiment=experiment,free=true,recordedBody){
  if(!physics||busy)return;
  // Compiler avant de libérer l’ancien monde. Une erreur laisse la prise intacte.
  let next;
- const body=nextExperiment?.body??'reference';
+ // Les essais identifiés, reliefs et anciens fichiers conservent leur étalonnage.
+ const flatFloor=!terrain||terrain===flat||!terrain.blocks.length&&terrain.surface==='normal';
+ const body=nextExperiment?.body??recordedBody??(free&&flatFloor&&mode==='omni'?preferredBody:'reference');
  if((terrain??flat)!==(physics.terrain??flat)||body!==(physics.morphology?.id??'reference')){
   try{
    next=reuseViews(new Physics(physics.mj,terrainXML(bodyXML(modelXML,body),terrain??flat)));
@@ -323,9 +332,19 @@ $('compare').onclick=()=>{
  if(!previous||rec.frames.length<2){toast('Terminez une prise, réinitialisez et démarrez une seconde prise pour les comparer.');return}
  compare=!compare;invalidate();
 };
+liveBody.onchange=()=>{
+ if(!physics||!allowed()||experiment)return;
+ preferredBody=liveBody.value;
+ reset();
+};
 $('mode').onchange=()=>{
  if(!physics||!allowed())return;
  stop();pointer.deselect();
+ if(small()||$('mode').value==='omni'&&mode!=='omni'&&preferredBody==='compact'){
+  mode=$('mode').value;
+  reset();
+  return;
+ }
  try{setMode();refresh()}catch(e){fail(e)}
 };
 $('pause').onclick=()=>{
@@ -384,7 +403,7 @@ function startGame(side){
  if(!physics||busy)return;
  $('challenge-intro').close();
  closePanel();
- if(physics.terrain){if(!reset(undefined,0,flat,experiment,false))return}
+ if(physics.terrain||small()){if(!reset(undefined,0,flat,experiment,false))return}
  else if(!paused||physics.data.time!==0||game||getup||trial||rec.walk||pull||failed||finished||physics.push)reset(undefined,0,flat,experiment,false);
  if(failed)return;
  if(!mobile())tab('setup');
@@ -447,12 +466,12 @@ function startTrial(settings,gesture,assisted){
  // conserver la fin du film sans limiter la durée de l’effort.
  const seconds=gesture?gesture.ticks/800:settings.seconds;
  const delay=gesture?gesture.startTick/800:2;
- if(!reset(Math.min(3602,Math.ceil((seconds+delay+4)*100)+2),settings?.yaw,physics.terrain,experiment,false))return;
+ if(!reset(Math.min(3602,Math.ceil((seconds+delay+4)*100)+2),settings?.yaw,physics.terrain,experiment,false,gesture?.body))return;
  launchTrial(settings,gesture,assisted);
 }
 function launchTrial(settings,gesture,assisted){
  if(gesture){
-  recording=new PadGesture(gesture.startTick);
+  recording=new PadGesture(gesture.startTick,physics.morphology?.id);
   // Même si le geste finit pendant la première mise en charge, garder
   // sa demande pour choisir un départ plus tardif ou la rejouer en direct.
   rec.gesture={start:null,input:recording};
@@ -515,7 +534,7 @@ const tests={
 };
 for(const [id,[value,distance,release,name]] of Object.entries(tests))$(id).onclick=()=>{
  if(!allowed()||physics.data.time!==0||!paused)return;
- if(physics.terrain&&!reset(undefined,0,flat,experiment,false))return;
+ if((physics.terrain||small())&&!reset(undefined,0,flat,experiment,false))return;
  $('library').close();pointer.deselect();$('mode').value=value;setMode();
  rec.title=name;
  showSchedule([[0,'Station','Entrée debout, sans saisie'],[10,'Traction','Main gauche · cible à '+Math.round(distance*100)+' cm'],[10+release/800,'Lâcher','Observation de la récupération'],[16,'Fin de l’essai','Arrêt de l’intégration']]);
@@ -607,7 +626,7 @@ const pad=attachPad($('push-pad'),{
   if(drive.active)drive.set(force);
   else if(allowed()&&!dragging()){
    pointer.deselect();
-   recording=new PadGesture();
+   recording=new PadGesture(undefined,physics.morphology?.id);
    drive.set(force,assist.checked);
    run();
   }
@@ -772,6 +791,10 @@ function refresh(){
  $('terrain').disabled=busy||!!game||!!experiment;
  updateTerrain(physics.terrain);
  $('mode').disabled=!allowed()||!!experiment;
+ liveBody.parentElement.hidden=!!experiment||!!physics.terrain||!!getup||mode!=='omni';
+ showMotionReference();
+ liveBody.disabled=!allowed();
+ liveBody.value=small()?'compact':'reference';
  $('adapt').dataset.active=!!experiment;
  $('leave-adapt').hidden=!experiment;
  $('leave-adapt').disabled=busy;
@@ -835,7 +858,7 @@ function refresh(){
  adaptive.disabled=!!experiment||busy||failed||!finished&&!allowed();
  adaptive.parentElement.title=$('adaptive-note').textContent;
  $('adaptive-note').hidden=adaptive.parentElement.hidden||!adaptive.checked;
- guidance.parentElement.hidden=adaptive.parentElement.hidden;
+ guidance.parentElement.hidden=adaptive.parentElement.hidden||small();
  guidance.disabled=adaptive.disabled||!finished&&(!!physics.fallen||!!recovery?.getup||!!movement&&!movement.complete);
  $('guidance-note').hidden=guidance.parentElement.hidden||!guidance.checked;
  if(!$('guidance-note').hidden)put('guidance-note',recovery?.fallback?
@@ -878,7 +901,7 @@ function contactObstacles(){
  }
  return boxes;
 }
-function paintFrame(tier=0){
+function paintFrame(tier=constrainedDisplay.matches?budget.tier:0){
  const f=shown();if(!f)return;
  const grab=dragging();
  const selected=replay===null&&!grab?pointer.selected:null;
@@ -937,11 +960,12 @@ function stepBalance(inspect){
   inspectContacts(physics,observing&&movement,measuring&&meter);
   if(inspect)rec.inspect(physics);
  }:null);
- if(measuring)meter.after(physics,recovery);
+ const measured=measuring||observing?posture():null;
+ if(measuring)meter.after(measured,recovery);
  if(!invited&&!contactMade&&input&&!trial&&!pull&&!rec.walk&&!experiment&&
    (physics.lastForce>2||physics.push?.held&&physics.data.xfrc_applied.some(f=>Math.abs(f)>2)))contactMade=true;
  if(measuring&&input)adaptationMeter?.observe(physics,recovery);
- if(observing)movement.after(physics,recovery);
+ if(observing)movement.after(measured,recovery);
  if(rec.walk instanceof HandTrial)rec.walk.observe(physics);
 }
 
@@ -955,7 +979,7 @@ function advanceWorld(start,steps,limited,between=false){
   heldDrag?.step(physics);
   const final=rec.walk?rec.walk.prepare(physics,drive):trial&&physics.steps-trial.start===(game?game.stop:12800)-1;
   if(mode==='omni'){
-   const push=drive.step(physics);
+   const push=drive.step(posture());
    if(drive.active){
     recording.sample(drive.target,push?.force??null);
     physics.push=push;
@@ -1030,7 +1054,7 @@ async function tick(now){
      if(limited&&performance.now()-start>=19)break;
     }
    }else{
-    if(mode==='omni'&&!physics.morphology&&!liveBalance.assets&&!liveBalance.loading&&!liveBalance.error)prepareGetUp();
+    if(mode==='omni'&&(!physics.morphology||small())&&!liveBalance.assets&&!liveBalance.loading&&!liveBalance.error)prepareGetUp();
     advanceWorld(start,steps,limited&&!single);
    }
    if(single)acc=0;
@@ -1043,7 +1067,7 @@ async function tick(now){
    const start=performance.now();
    sample={start,end:start,n:0,elapsed:0};
   }
-  const tier=limited&&(!paused||playing)?budget.tier:0;
+  const tier=limited?budget.tier:0;
   paintFrame(tier);
   if(sample){
    const {start,end}=sample,submitted=performance.now(),ms=between?.ms??0;
@@ -1152,7 +1176,7 @@ function save(blob,ext){
 }
 // Les expériences changent de monde uniquement après compilation du modèle.
 // Les commandes historiques restent disponibles en quittant P2.
-async function applyExperiment(config,hand,walk=false){
+async function applyExperiment(config,hand,walk=false,body){
  if(busy||!physics)throw Error('Simulation occupée');
  stop();
  if(!modelXML){
@@ -1161,7 +1185,7 @@ async function applyExperiment(config,hand,walk=false){
  }
  const previousMode=mode;
  mode='omni';
- if(!reset(undefined,0,flat,config)){
+ if(!reset(undefined,0,flat,config,true,body)){
   mode=previousMode;
   throw Error('Impossible de préparer le mannequin.');
  }
@@ -1186,7 +1210,7 @@ window.addEventListener('offline',()=>markBenchmark('network'));
 window.addEventListener('resize',()=>markBenchmark('resize'));
 function performanceReport(){
  const current=rec.frames.at(-1),summary=getup?.summary();
- return {...timing.report(),scenario:rec.title,version:physics.mj.mj_versionString(),
+ return {...timing.report(),morphology:current.body,scenario:rec.title,version:physics.mj.mj_versionString(),
   browser:navigator.userAgent,language:navigator.language,readyMS,
   ...(benchmark?.start??environment()),embedded:!!$('lh-vendor/mujoco.wasm'),benchmark,
   getup:summary?{ticks:getup.ticks,observedHold:summary.observedHold,done:getup.done}:null,
@@ -1197,7 +1221,8 @@ function performanceReport(){
 async function startBenchmark(type){
  const begin=performance.now();
  try{
-  await applyExperiment(null);
+  // Les deux étalons de la mesure mobile P2 restent sur le témoin.
+  await applyExperiment(null,null,false,'reference');
   speed=1;$('speed').value='1';
   view('iso');
   if(type==='walk')launchTrial({degrees:152,newtons:45,seconds:5});
@@ -1220,7 +1245,7 @@ for(const name of ['pointerdown','pointermove','pointerup','pointercancel','keyd
 }
 function exportSummary(){
  if(!physics)return;
- put('extent',rec.title+(physics.terrain?' · '+physics.terrain.label:'')+' · '+rec.frames.length+' images de '+dec(rec.frames[0].t,3)+' à '+dec(rec.frames.at(-1).t,3)+' s.'+(rec.truncated?' Début sorti de la fenêtre.':''));
+ put('extent',morphology(shown().body).label+' · '+rec.title+(physics.terrain?' · '+physics.terrain.label:'')+' · '+rec.frames.length+' images de '+dec(rec.frames[0].t,3)+' à '+dec(rec.frames.at(-1).t,3)+' s.'+(rec.truncated?' Début sorti de la fenêtre.':''));
  $('csv').disabled=rec.frames.length<2;
  $('export-movement').hidden=!movement;
  $('export-gesture').hidden=$('export-gesture-note').hidden=!rec.gesture?.input.ticks||drive.active;
@@ -1230,6 +1255,9 @@ $('export-movement').onclick=()=>{
  save(new Blob([JSON.stringify(movementReport(true),null,2)+'\n'],{type:'application/json'}),'mouvement.json');
  $('exports').close();
 };
+function showMotionReference(){
+ if(motionReference)put('motion-next',(physics.morphology?'Sélectionnez le corps de référence pour comparer · ':'Prochain effort · ')+motionReference.metadata.id);
+}
 $('choose-motion').onclick=()=>$('motion-file').click();
 $('motion-file').onchange=async e=>{
  const file=e.target.files[0];
@@ -1237,7 +1265,7 @@ $('motion-file').onchange=async e=>{
  e.target.value='';
  try{
   motionReference=new MotionReference(JSON.parse(await file.text()));
-  put('motion-next','Prochain effort · '+motionReference.metadata.id);
+  showMotionReference();
   $('remove-motion').hidden=false;
  }catch(error){toast('Référence refusée. '+error.message)}
 };
@@ -1257,7 +1285,7 @@ $('capture').onclick=$('png').onclick=()=>{
  image.width=canvas.width;image.height=canvas.height;
  c.drawImage(canvas,0,0);c.drawImage($('overlay'),0,0,image.width,image.height);
  c.scale(image.width/canvas.clientWidth,image.height/canvas.clientHeight);c.fillStyle='#24344c';c.font='600 12px Inter, Arial';
- c.fillText((replay===null?'Simulation':'Relecture')+' · '+(rec.title==='Commandes multiples'?title(shown().mode):rec.title)+(physics.terrain?' · '+physics.terrain.label:'')+' · '+dec(shown().t,3)+' s',12,22,canvas.clientWidth-24);
+ c.fillText(morphology(shown().body).label+' · '+(replay===null?'Simulation':'Relecture')+' · '+(rec.title==='Commandes multiples'?title(shown().mode):rec.title)+(physics.terrain?' · '+physics.terrain.label:'')+' · '+dec(shown().t,3)+' s',12,22,canvas.clientWidth-24);
  image.toBlob(b=>{if(b)save(b,'png')});
  $('exports').close();
 };
@@ -1269,7 +1297,7 @@ setupComparison({
  }
 });
 try{
- physics=reuseViews(await Physics.create());
+ ({physics,xml:modelXML}=await openingWorld());
  bankReady=humanBank(physics.joints.map(j=>j.name)).then(refs=>{
   bank=refs;
   if(movement&&!physics.morphology&&!movement.complete)movement.bank=refs;
