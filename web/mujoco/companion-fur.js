@@ -1,7 +1,7 @@
 // A repeatable distribution of fine, swept locks. Each batched ribbon
 // carries several tapered fibres. All roots live in the coat's bind space.
-import {DataTexture,DoubleSide,Float32BufferAttribute,BufferGeometry,BufferAttribute,LinearFilter,LinearMipmapLinearFilter,RGFormat,
-  ShaderMaterial,SkinnedMesh,Vector3} from './vendor/three.module.min.js';
+import {DataTexture,DoubleSide,BufferGeometry,BufferAttribute,LinearFilter,LinearMipmapLinearFilter,RGFormat,
+  ShaderMaterial,SkinnedMesh,Vector3,Sphere} from './vendor/three.module.min.js';
 
 function sequence(seed){
   return ()=>{
@@ -35,15 +35,15 @@ export function grainTile(n){
 function fibres(){
   const random=sequence(7283),w=128,h=192,n=8;
   const data=new Uint8Array(w*h*n*2);
-  for(let patch=0;patch<n;patch++)for(let hair=0;hair<23;hair++){
-    const start=.2+.6*random(),end=.5+(start-.5)*.81+.21*(random()-.5);
-    const bend=(random()-.5)*.11,life=.68+.32*random();
-    const phase=random()*Math.PI*2,width=.68+random()*1.64,light=.15+.85*random();
+  for(let patch=0;patch<n;patch++)for(let hair=0;hair<34;hair++){
+    const start=.16+.68*random(),end=.5+(start-.5)*.69+.17*(random()-.5);
+    const bend=(random()-.5)*.144,life=.59+.41*random();
+    const phase=random()*Math.PI*2,width=.61+random()*.97,light=.15+.85*random();
     for(let j=0;j<h*life;j++){
       const t=j/(h*life);
-      const u=start+(end-start)*t+4*bend*t*(1-t)+.014*Math.sin(phase+t*10);
-      const x=u*w,r=width*(1-.82*t*t);
-      const strength=Math.min(1,t*5,(1-t)*4)*(.57+.43*light);
+      const u=start+(end-start)*t+4*bend*t*(1-t)+(.009+.011*t)*Math.sin(phase+t*7.8);
+      const x=u*w,r=width*(1-.72*t*t);
+      const strength=Math.min(1,t*6,(1-t)*3.2)*(.61+.39*light);
       for(let i=Math.floor(x-r);i<=x+r+1;i++){
         if(i<1||i>=w-1)continue;
         const alpha=Math.max(0,Math.min(1,r+.48-Math.abs(x-i)))*strength;
@@ -82,7 +82,7 @@ export function groom(source,simple,visit,software=false){
     // twice its resting length during a return, exposing the elbow.
     const crest=material===6&&a.z>.255;
     const paw=limb===13||limb===16;
-    const volume=crest?3.7:material===6?1.39:material>=4?2.45:paw?2.86:limb>10?2.04:limb>4?.68:1;
+    const volume=crest?3.7:material===6?(simple?1.82:1.39):material>=4?2.45:paw?2.86:limb>10?2.04:limb>4?.68:1;
     const count=Math.floor(random()+area*density*volume);
     for(let h=0;h<count;h++){
       const u=Math.sqrt(random()),v=u*random(),x=1-u,y=u-v,z=v;
@@ -112,7 +112,7 @@ export function groom(source,simple,visit,software=false){
       if(trim<.15)continue;
       const size=Math.min(.151,length)*(.56+.76*random())*trim;
       flow.addScaledVector(d.crossVectors(n,flow),.46*(random()-.5)).normalize();
-      const depth=.146+random()*.276;
+      const depth=.12+random()*.254;
       const width=(simple?.76:.59)*(software?1.14:1)*Math.min(.113,size+.008)*(.74+.62*random());
       visit({j,k,l,x,y,z,n,flow,size,width,depth,material,id,p,patch:Math.floor(random()*8),curl:random()-.5});
     }
@@ -138,7 +138,7 @@ function locks(source,simple,software){
       .addScaledVector(d.fromBufferAttribute(tint,k),y).addScaledVector(d.fromBufferAttribute(tint,l),z);
     tints.push(p.x,p.y,p.z,id);
     strokes.push(flow.x*size,flow.y*size,flow.z*size,width);
-    params.push(patch,depth,curl,material);
+    params.push(patch,depth,curl);
     // The surface has two neighbouring weights at most. Use the same
     // joint pair, taking into account the next ring at a band boundary.
     const vertex=x>y&&x>z?j:y>z?k:l;
@@ -146,23 +146,29 @@ function locks(source,simple,software){
     const influence=q=>skinIndex.getX(q)===ia?skinWeight.getX(q):skinIndex.getY(q)===ia?skinWeight.getY(q):0;
     const t=x*influence(j)+y*influence(k)+z*influence(l);
     bones.push(ia,ib,0,0);
-    weights.push(t,1-t,0,0);
+    // Weights sum to one even after rounding to unsigned shorts.
+    const fraction=Math.round(t*65535);
+    weights.push(fraction,65535-fraction,0,0);
   },software);
   const copies=coords.length/3,locks=roots.length/3;
-  const vertices=new Float32Array(locks*coords.length);
+  // The only ribbon coordinates are +1, -1, 0, and the midpoint.
+  // Doubled, these fit exactly in a signed byte even on the curved strip.
+  const strip=coords.map(v=>v*2);
+  const vertices=new Int8Array(locks*coords.length);
   const triangles=new (copies*locks>=65536?Uint32Array:Uint16Array)(locks*indices.length);
   for(let i=0;i<locks;i++){
-    vertices.set(coords,i*coords.length);
+    vertices.set(strip,i*coords.length);
     for(let k=0;k<indices.length;k++)triangles[i*indices.length+k]=i*copies+indices[k];
   }
-  g.setAttribute('position',new Float32BufferAttribute(vertices,3));
+  g.setAttribute('position',new BufferAttribute(vertices,3));
   g.setIndex(new BufferAttribute(triangles,1));
   for(const [name,list,width] of [['root',roots,3],['coatNormal',normals,3],['tint',tints,4],
-    ['stroke',strokes,4],['variation',params,4],['skinIndex',bones,4],['skinWeight',weights,4]]){
-    const data=new Float32Array(copies*list.length);
+    ['stroke',strokes,4],['variation',params,3],['skinIndex',bones,4],['skinWeight',weights,4]]){
+    const Type=name==='skinIndex'?Uint8Array:name==='skinWeight'?Uint16Array:Float32Array;
+    const data=new Type(copies*list.length);
     for(let i=0;i<list.length;i+=width)for(let k=0;k<copies;k++)
       for(let j=0;j<width;j++)data[i*copies+k*width+j]=list[i+j];
-    g.setAttribute(name,new BufferAttribute(data,width));
+    g.setAttribute(name,new BufferAttribute(data,width,name==='skinWeight'));
   }
   g.userData.count=locks;
   // The antennae bend in their local space. Only those few roots need
@@ -194,13 +200,14 @@ export const lightCoat=`
     float back=smoothstep(-.09,.86,dot(N,normalize(vec3(-.84,.51,-.24))));
     float silk=1.-abs(dot(T,normalize(V+L)));
     vec3 ambient=mix(vec3(.43,.50,.66),vec3(.68,.75,.93),sky);
-    vec3 light=mix(ambient,vec3(1.045,1.014,.995),key);
+    vec3 light=mix(ambient,vec3(1.014,1.012,1.),key);
     float snow=smoothstep(.57,.98,c.r);
     light+=snow*vec3(.094,.018,-.076)*(1.-key);
     vec3 base=c*light+vec3(.038,.044,.058)*silk*silk*(.3+.7*key);
     vec3 edge=mix(vec3(.60,.71,1.),vec3(1.,.84,.68),back);
-    base+=edge*(.145*rim+.21*back*rim+.035*back*back);
-    base*=mix(vec3(.32,.33,.41),vec3(1.),smoothstep(-.015,.115,h));
+    base+=smoothstep(.15,.55,c.r-c.b)*vec3(.21,.156,.06)*(1.-key);
+    base+=edge*(.127*rim+.18*back*rim+.032*back*back);
+    base*=mix(vec3(.40,.41,.50),vec3(1.),smoothstep(-.015,.115,h));
     return base;
   }
 `;
@@ -208,7 +215,8 @@ export const lightCoat=`
 const vertexShader=`
   uniform mat4 joints[17];
   attribute vec3 root, coatNormal;
-  attribute vec4 stroke, tint, variation;
+  attribute vec4 stroke, tint;
+  attribute vec3 variation;
   uniform float floorZ, selected, highlight;
   varying vec2 uvHair;
   varying vec4 shade;
@@ -217,7 +225,7 @@ const vertexShader=`
     mat4 skin=skinWeight.x*joints[int(skinIndex.x)]+skinWeight.y*joints[int(skinIndex.y)];
     vec3 N=normalize(normalMatrix*(mat3(skin)*coatNormal));
     vec3 T=normalMatrix*(mat3(skin)*stroke.xyz);
-    float t=position.y,w=position.x;
+    float t=position.y*.5,w=position.x*.5;
     float len=length(T);
     vec4 world=skin*vec4(root,1.);
     vec4 p=modelViewMatrix*world;
@@ -233,10 +241,10 @@ const vertexShader=`
     if(tint.w==highlight)hue=mix(hue,vec3(1.,.51,.10),.77);
     vec3 color=fluff(hue,N,V,normalize(T),rootHeight);
     float edge=1.-smoothstep(.0,.64,dot(N,V));
-    shade=vec4(color*(1.+variation.z*.22+.103*t),(.56+.42*edge)*smoothstep(-.44,.0,dot(N,V)));
-    float spread=stroke.w*(.53-.25*t)*(.77+.23*edge);
-    float rise=len*(variation.y*t+.29*t*(1.-t))-.002;
-    vec3 offset=T*t+N*rise+side*(spread*w+len*variation.z*.55*t*(1.-t));
+    shade=vec4(color*(1.+variation.z*.178+.108*t),(.58+.34*edge)*smoothstep(-.44,.0,dot(N,V)));
+    float spread=stroke.w*(.478-.105*t)*(.79+.21*edge);
+    float rise=len*(variation.y*t+.16*t*(1.-t))-.002;
+    vec3 offset=T*t+N*rise+side*(spread*w+len*variation.z*.53*t*(1.-t));
     float z=rootHeight+dot(offset,viewMatrix[2].xyz);
     p.xyz+=offset-min(0.,z)*viewMatrix[2].xyz;
     uvHair=vec2((variation.x+.5+.499*w)*.125,t);
@@ -250,7 +258,7 @@ const fragmentShader=`
   void main(){
     vec2 sampleHair=texture2D(fibres,uvHair).rg;
     float value=sampleHair.g/max(.001,sampleHair.r)-.53;
-    gl_FragColor=vec4(shade.rgb*(.99+.41*value),shade.a*sampleHair.r);
+    gl_FragColor=vec4(shade.rgb*(.987+.327*value),shade.a*sampleHair.r);
   }
 `;
 
@@ -264,11 +272,15 @@ export function furLayer(mesh){
   const fur=new SkinnedMesh(undefined,material);
   fur.bind(mesh.skeleton,mesh.bindMatrix);
   fur.frustumCulled=false;
+  // The position attribute stores ribbon coordinates. Use the actual
+  // coat centre for transparency sorting rather than skinning the strip.
+  fur.boundingSphere=new Sphere(new Vector3(),1.4);
   mesh.add(fur);
   const cached=new WeakMap();
-  return simple=>{
+  return (simple,center)=>{
     fur.visible=!!mesh.geometry.attributes.comb;
     if(!fur.visible)return;
+    if(center)fur.boundingSphere.center.copy(center);
     if(!cached.has(mesh.geometry))cached.set(mesh.geometry,locks(mesh.geometry,simple,mesh.material.defines.SOFTWARE));
     fur.geometry=cached.get(mesh.geometry);
     return fur.geometry.userData.bend;

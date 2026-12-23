@@ -10,7 +10,8 @@ const vertexShader=`
   attribute float part;
   attribute float finish;
   attribute vec3 comb;
-  uniform float floorZ;
+  uniform float floorZ, aperture;
+  uniform vec4 gaze;
   uniform float selected;
   uniform float highlight;
   varying vec3 n;
@@ -28,6 +29,10 @@ const vertexShader=`
     eye=-p.xyz;
     coat=vec4(position,finish);
     nap=comb;
+    if(finish==2.&&comb.z<-.5){
+      vec2 aim=vec2(gaze.x-sign(position.y)*gaze.y,gaze.z);
+      nap.xy=(vec2(comb.x,comb.y*aperture)-aim)/(gaze.w*1.12);
+    }
 
     c=tint;
     if(part==selected)c=mix(c,vec3(.14,.80,.99),.65);
@@ -63,20 +68,29 @@ function grain(){
 // The fine radial lines stay centred on the pupil as it moves behind
 // the eyelid. Bake the highlights once, away from the render loop.
 function iris(){
-  const n=192,data=new Uint8Array(n*n*4);
+  const n=256,data=new Uint8Array(n*n*4);
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    const x=(i+.5)*2/n-1,y=(j+.5)*2/n-1;
+    const x=((i+.5)*2/n-1)*1.12,y=((j+.5)*2/n-1)*1.12;
     const r=Math.hypot(x,y),angle=Math.atan2(y,x);
-    const band=smooth((r-.64)/.1)*(1-smooth((r-.88)/.12));
-    const fibre=Math.sin(angle*113+r*7+Math.sin(angle*31))+.6*Math.sin(55*angle-r*16);
-    const blue=band*(.68-.45*y)*fibre;
-    const ring=1-smooth((Math.abs(Math.hypot(x+.02,y+.07)-.94)-.008)/.032);
+    const band=smooth((r-.61)/.13)*(1-smooth((r-.83)/.18));
+    const thread=Math.sin(angle*41+.6*Math.sin(angle*23));
+    const fibre=Math.sin(angle*139+r*7+thread)+.72*Math.sin(53*angle-r*16)+.56*thread;
+    const blue=band*(.535-.433*y)*(.895+.113*fibre);
+    const ring=1-smooth((Math.abs(Math.hypot(x+.02,y+.07)-.94)-.012)/.05);
+    const spot=Math.hypot(x+32/82,y-34/82);
+    const spark=Math.hypot(x-52/82,y+34/82);
+    const window=ring*smooth((y-.3*x-.29)/.69);
+    const haze=window+.88*(1-smooth((spot-.15)/.29))+.6*(1-smooth(spark/.15));
+    const glint=1-Math.min(smooth((spot-.234)/.045),smooth((spark-.036)/.038));
+    const light=smooth((r-.60)/.078),shade=smooth((y+.22)/1.21);
+    const red=3+light*5+19*blue+39*haze+12*shade;
+    const green=7+light*13+105*blue+55*haze+19*shade;
+    const violet=25+light*23+201*blue+91*haze+39*shade;
     const k=4*(j*n+i);
-    data[k]=Math.round(127.5+64*blue);
-    data[k+1]=Math.round(255*ring*smooth((y-.3*x-.29)/.69));
-    const gleam=Math.hypot(x+32/82,y-34/82);
-    data[k+2]=Math.round(255*(1-smooth((gleam-.15)/.23)));
-    data[k+3]=255;
+    data[k]=Math.round(Math.min(255,red+(255-red)*glint));
+    data[k+1]=Math.round(Math.min(255,green+(253-green)*glint));
+    data[k+2]=Math.round(Math.min(255,violet+(255-violet)*glint));
+    data[k+3]=Math.round(255*(1-smooth((r-.98)/.037)));
   }
   const map=new THREE.DataTexture(data,n,n,THREE.RGBAFormat);
   map.magFilter=THREE.LinearFilter;
@@ -96,40 +110,56 @@ const fragmentShader=`
   uniform bool compact;
   // Line-filtered noise in bind space. Two projections avoid stretching
   // the grain across the sides, the back or the circular crown.
-  float brush(vec2 p,vec2 dir){
+  #ifdef SOFTWARE
+    vec2 front(vec3 v){return v.yz+vec2(.36,-.31)*v.x;}
+    vec2 flank(vec3 v){return v.xz-vec2(.18,.08)*v.zy;}
+  #else
+    vec2 front(vec3 v){return v.yz+vec2(.24,-.29)*v.x;}
+    vec2 flank(vec3 v){return v.xz+vec2(.38,.25)*v.y;}
+  #endif
+  float brush(vec2 p,vec2 dir,vec2 dx,vec2 dy){
     vec2 uv=2.38*p;
     vec4 w=vec4(dir,.7071*(dir.x+dir.y),.7071*(dir.x-dir.y));
     w*=w;w*=w;w*=w;
-    return dot(texture2D(grain,uv)-.5,w)/(dot(w,vec4(1.))+.00001);
+    return dot(textureGrad(grain,uv,2.38*dx,2.38*dy)-.5,w)/(dot(w,vec4(1.))+.00001);
   }
   void main(){
     if(compact){
       vec3 color=c;
+      // Compute gradients before branching on material. Implicit
+      // derivatives inside a divergent branch can select different mip
+      // levels at a silhouette when the very same frame is replayed.
+      vec3 p=coat.xyz;
+      vec2 a=front(p),b=flank(p);
+      vec2 ax=dFdx(a),ay=dFdy(a),bx=dFdx(b),by=dFdy(b);
+      vec2 nx=dFdx(nap.xy),ny=dFdy(nap.xy);
       if(coat.w<1.5||coat.w>3.5){
-        // Work in units of 10 cm to keep the eighth powers of the
-        // weights in range even on reduced-precision mobile hardware.
-        vec3 p=coat.xyz,D=.01*nap;
+        // Bound the direction before taking eighth powers on mobile.
+        // Fade to the base colour where the comb has near-zero length.
+        vec3 D=nap*inversesqrt(max(30.,dot(nap,nap)));
         #ifdef SOFTWARE
           // Keep the single texture fetch on software WebGL. At the
           // flanks the front projection sees the fur edge-on. Comb
           // down and slightly back in the XZ plane there instead.
-          vec2 q=p.yz+vec2(.36,-.31)*p.x,dir=D.yz+vec2(.36,-.31)*D.x;
-          if(coat.w<1.5&&abs(p.x)<abs(p.y)*.86){
-            q=vec2(p.x-.18*p.z,p.z-.08*p.y);
-            dir=vec2(D.x-.18*D.z,D.z-.08*D.y);
-          }
-          float fibres=brush(q,dir);
+          float fibres=coat.w<1.5&&abs(p.x)<abs(p.y)*.86 ?
+            brush(b,flank(D),bx,by):brush(a,front(D),ax,ay);
           color*=1.+.179*fibres;
         #else
-          vec2 a=p.yz+vec2(.24,-.29)*p.x,b=p.xz+vec2(.38,.25)*p.y;
-          vec2 curl=.012*(texture2D(grain,(a+b)*.16).xy-.5);
-          float fibres=brush(a+curl,D.yz+vec2(.24,-.29)*D.x)+brush(b+curl.yx,D.xz+vec2(.38,.25)*D.y);
+          vec2 curl=.0045*(textureGrad(grain,(a+b)*.12,(ax+bx)*.12,(ay+by)*.12).xy-.5);
+          float fibres=brush(a+curl,front(D),ax,ay)+brush(b+curl.yx,flank(D),bx,by);
           color*=1.+.139*fibres;
         #endif
       }else if(nap.z>.5){
-        vec3 sampleEye=texture2D(iris,nap.xy*.5+.5).rgb;
-        color+=vec3(.044,.104,.228)*(sampleEye.r-.5)+vec3(.13,.21,.33)*sampleEye.g
-          +vec3(.24,.27,.39)*sampleEye.b;
+        // A short, arched nap softens the transition from brow to fur.
+        vec2 scale=vec2(.132,.076);
+        float grainy=textureGrad(grain,nap.xy*scale,nx*scale,ny*scale).r-.5;
+        float edge=smoothstep(.62,1.08,abs(nap.y)+.14*grainy);
+        color=mix(color*(1.+.45*grainy),vec3(.243,.424,.717),.87*edge);
+      }else if(nap.z<-.5){
+        vec4 gem=textureGrad(iris,nap.xy*.5+.5,nx*.5,ny*.5);
+        float radius=-nap.z-1.;
+        float shade=1.-.24*smoothstep(.82,1.,radius);
+        color=mix(color,gem.rgb*shade,gem.a*(1.-smoothstep(.998,1.014,radius)));
       }
       gl_FragColor=vec4(color,1.);
       return;
@@ -157,7 +187,8 @@ export function softwareRendering(gl){
 
 export function humanMaterial(software=false){
   const uniforms={floorZ:{value:0},selected:{value:0},highlight:{value:0},
-    compact:{value:false},grain:{value:grain()},iris:{value:iris()}};
+    compact:{value:false},grain:{value:grain()},iris:{value:iris()},
+    gaze:{value:new THREE.Vector4()},aperture:{value:1}};
   const defines=software?{SOFTWARE:1}:{};
   const material=new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms,defines});
   material.defaultAttributeValues.comb=[0,0,0];

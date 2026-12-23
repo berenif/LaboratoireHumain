@@ -63,7 +63,43 @@ test('Compagnon · proportions, inclinaison, tassement et extension aux deux ré
   }
 });
 
-test('Compagnon · une recherche dans le film retrouve les mêmes poils et appuis',()=>{
+test('Compagnon · les deux iris suivent la même cible et les reflets restent sous les paupières',()=>{
+  const view=pose(standing()),material=humanMaterial(),rig=humanSkins(material);
+  const {gaze,aperture}=material.uniforms;
+  for(const simple of [true,false]){
+    const show=expression=>rig.update({...view,expression},compact,simple);
+    for(const direction of [-1,1])for(const liftEyes of [-1,0,1]){
+      show({open:1,gaze:direction,liftEyes,joy:.2});
+      const {x,y:focus,z,w:radius}=gaze.value;
+      assert.equal(aperture.value,1);
+      assert(focus>0&&radius>70);
+      for(const side of [-1,1]){
+        const centre=x-side*focus;
+        assert(direction*centre>0);
+        // Le reflet principal est un disque de rayon 21 pour un iris de 82 mm.
+        const size=radius/82;
+        assert(Math.hypot(centre-32*size,z+34*size)+21*size<119);
+      }
+    }
+    const lids=tired=>{
+      show({open:.08,tired});
+      assert.equal(aperture.value,0);
+      const {comb,position,finish}=rig.mesh.geometry.attributes;
+      const heights=[];
+      for(let i=0;i<position.count;i++){
+        if(finish.getX(i)===2&&comb.getZ(i)===-1&&Math.abs(Math.abs(position.getY(i))-.151)<.005){
+          heights.push(position.getZ(i));
+        }
+      }
+      assert(heights.length>0);
+      return heights;
+    };
+    const happy=lids(0),asleep=lids(1);
+    assert(happy.every((z,i)=>z>asleep[i]+.03));
+  }
+});
+
+test('Compagnon · une recherche dans le film retrouve le même regard, les mêmes poils et appuis',()=>{
   const f=standing(),before=structuredClone({geometries:f.geometries,xpos:f.xpos,xmat:f.xmat});
   const direct=humanSkins(humanMaterial()),replay=humanSkins(humanMaterial());
   const locks=rig=>rig.mesh.children.find(c=>c.isSkinnedMesh);
@@ -74,6 +110,12 @@ test('Compagnon · une recherche dans le film retrouve les mêmes poils et appui
     replay.update(pose(f,sleepy),compact,simple);
     const fur=locks(replay),hair=fur.geometry.attributes;
     assert(fur.visible&&fur.skeleton===replay.mesh.skeleton);
+    // Les deux poids de chaque sommet restent complémentaires après compactage.
+    const {skinWeight}=hair;
+    for(let i=0;i<skinWeight.count;i++){
+      assert(Math.abs(skinWeight.getX(i)+skinWeight.getY(i)-1)<1e-6);
+    }
+    assert.notEqual(replay.mesh.material.uniforms.aperture.value,direct.mesh.material.uniforms.aperture.value);
     assert.notDeepEqual(hair.root.array,locks(direct).geometry.attributes.root.array);
     replay.update(mannequin({...f,morphology:null}),undefined,simple);
     assert(!fur.visible);
@@ -83,6 +125,9 @@ test('Compagnon · une recherche dans le film retrouve les mêmes poils et appui
       assert.deepEqual(hair[key].array,locks(direct).geometry.attributes[key].array);
     }
     counts.push(fur.geometry.userData.count);
+    for(const key of ['gaze','aperture']){
+      assert.deepEqual(replay.mesh.material.uniforms[key].value,direct.mesh.material.uniforms[key].value);
+    }
     assert.deepEqual(replay.mesh.geometry.attributes.position.array,direct.mesh.geometry.attributes.position.array);
     assert.deepEqual(replay.fingers,direct.fingers);
     for(let i=1;i<=16;i++)assert.deepEqual(replay.mesh.skeleton.bones[i].matrix,direct.mesh.skeleton.bones[i].matrix);

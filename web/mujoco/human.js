@@ -2,6 +2,7 @@
 import {Surface,humanRig,armLength,pivots,rgb,mix,smooth,gauss} from './human-rig.js';
 import {furLayer} from './companion-fur.js';
 import {companionGeometry} from './companion.js';
+import {eyePose} from './companion-face.js';
 import {portrait} from './portrait.js';
 
 const {sin,cos,abs,PI}=Math;
@@ -207,8 +208,8 @@ function foot(m,id,s,last,offset){
   m.join(m.ring(n,()=>m.vertex(at(35,0,-27),pad,id)),last);
 }
 
-export function humanGeometry(simple=false,compact=false){
-  if(compact)return companionGeometry(simple);
+export function humanGeometry(simple=false,compact=false,textured=false){
+  if(compact)return companionGeometry(simple,textured);
   const m=new Surface(simple,false);
   trunk(m);
   portrait(m);
@@ -227,12 +228,13 @@ export function humanGeometry(simple=false,compact=false){
 // for the detailed mesh. A tier or replay change reuses the same skeleton.
 export function humanSkins(material,prepare){
   const rig=humanRig(undefined,material),skins=[];
+  const gaze=material?.uniforms?.gaze;
   let fur;
   return {...rig,update(pose,morphology,simple){
     const compact=morphology?.id==='compact';
     const index=(compact?2:0)+(simple?1:0);
     if(!skins[index]){
-      skins[index]=humanGeometry(simple,compact);
+      skins[index]=humanGeometry(simple,compact,!!gaze);
       if(compact)prepare?.(skins[index],simple);
     }
     rig.mesh.geometry=skins[index];
@@ -240,7 +242,15 @@ export function humanSkins(material,prepare){
     // Generate the roots in the neutral bind pose, even if the first
     // rendered frame is halfway through a recording.
     if(compact&&material)fur??=furLayer(rig.mesh);
-    const bend=fur?.(simple);
+    const bend=fur?.(simple,pose.coat?.center);
+    if(compact){
+      const eyes=eyePose(pose.expression??{});
+      pose={...pose,expression:{...pose.expression,eyes}};
+      if(gaze){
+        gaze.value.set(eyes.x,eyes.focus,eyes.z,82*eyes.size);
+        material.uniforms.aperture.value=eyes.open;
+      }
+    }
     rig.update(pose,morphology);
     bend?.();
   }};

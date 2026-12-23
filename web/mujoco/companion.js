@@ -40,9 +40,11 @@ function face(y,z,lift=0){
 }
 
 // Store a comb vector on each patch, in the bind frame. Its magnitude is
-// the length of the fibres, zero on the eyes, mouth and soles.
+// the length of the fibres. The smooth face (finish 2) reuses the
+// channel for eye and brow coordinates, never for coat roots.
 class Coat extends Surface {
   comb=[];
+  pads=[];
   vertex(p,tint,skin,finish=1,flow=[0,0,0]){
     this.comb.push(...flow);
     return super.vertex(p,tint,skin,finish);
@@ -52,17 +54,39 @@ class Coat extends Surface {
     g.setAttribute('comb',new Float32BufferAttribute(this.comb,3));
     // Blend the normals at buried roots into the surrounding pelt.
     // A continuous highlight connects each overlapping sweep to the face.
-    const {position,normal,finish}=g.attributes;
-    const a=new Vector3(),b=new Vector3();
+    const {position,normal,finish,tint}=g.attributes;
+    const a=new Vector3(),b=new Vector3(),root=new Vector3(...blue);
     for(let i=0;i<position.count;i++){
-      if(finish.getX(i)!==6)continue;
+      const patch=finish.getX(i);
+      if(patch!==6&&patch!==4)continue;
       const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
       const h=max(0,z-.03);
       const d=(x/.428)**2+(y/.48)**2+(h/.39)**2;
       if(d>1.47)continue;
       a.set(x*1.12,y,h*1.35).normalize();
-      b.fromBufferAttribute(normal,i).lerp(a,.9*smooth((1.47-d)/.45)).normalize();
+      const blend=patch===4?smooth((1.43-d)/.35):.9*smooth((1.47-d)/.45);
+      b.fromBufferAttribute(tint,i).lerp(root,blend*(patch===4?.92:.64));
+      tint.setXYZ(i,b.x,b.y,b.z);
+      b.fromBufferAttribute(normal,i).lerp(a,blend).normalize();
       normal.setXYZ(i,b.x,b.y,b.z);
+    }
+    // The front of a digit is rounded. Blend its buried end into
+    // the palm across the shallow crease where two pads meet.
+    for(const {first,last,part} of this.pads){
+      const neighbors=this.pads.filter(d=>d.part===part&&d.first!==first);
+      for(let i=first;i<last;i++){
+        const px=position.getX(i)*1000,py=position.getY(i)*1000,pz=position.getZ(i)*1000;
+        b.fromBufferAttribute(normal,i);
+        for(const d of neighbors){
+          const [rx,ry,rz]=d.radii;
+          const x=(px-d.center[0])/rx,y=(py-d.center[1])/ry,z=(pz-d.center[2])/rz;
+          const gap=(Math.hypot(x,y,z)-1)*min(rx,ry,rz);
+          const influence=.53*smooth((15-gap)/19);
+          if(influence>0)b.addScaledVector(a.set(x/rx,y/ry,z/rz).normalize(),influence);
+        }
+        b.normalize();
+        normal.setXYZ(i,b.x,b.y,b.z);
+      }
     }
     return g;
   }
@@ -96,7 +120,7 @@ function body(m){
         -.10*front*gauss(y/86)*gauss((z+49)/54);
       const cheek=gauss((z-45)/145)*smooth(side*1.6);
       const outward=side*(.56+.48*front+.28*snow)+cheek*1.9;
-      const curl=11*sin(6*a+.016*z)+6*cos(11*a-.03*z)+3*cos(18*a-.03*z);
+      const curl=13*sin(6*a+.016*z)+9*cos(11*a-.03*z)+6*cos(18*a-.03*z);
       const flow=[-c*(side*45+20),Math.sign(y)*outward*49+curl,-100+112*cheek+8*snow];
       const length=(1-.84*orbit)*(1-.90*front*gauss(y/118)*gauss((z+1)/96));
       return m.vertex([x,y,z],shade(color,k),skin,1,flow.map(d=>d*length));
@@ -110,7 +134,7 @@ function body(m){
 // overlap deep inside the coat, the hairs follow the curl out to its tip.
 function lock(m,path,color,axis=[1,0,0]){
   const crest=path[0][2]>300;
-  const n=crest?(m.simple?11:16):(m.simple?8:12);
+  const n=crest?(m.simple?11:16):(m.simple?10:12);
   const steps=crest?(m.simple?9:14):(m.simple?7:11);
   const point=t=>{
     const s=t*(path.length-1),i=Math.min(path.length-2,Math.floor(s)),u=s-i;
@@ -124,12 +148,19 @@ function lock(m,path,color,axis=[1,0,0]){
     const tangent=new Vector3(...point(min(1,t+.01))).sub(new Vector3(...point(max(0,t-.01)))).normalize();
     u.projectOnPlane(tangent).normalize();
     const v=new Vector3().crossVectors(tangent,u);
+    // Spend the mobile vertices around the cheek, with a single
+    // vertex where its elliptical cross section shrinks to a point.
+    if(m.simple&&i===steps){
+      const tip=m.vertex([x,y,z],color,2,6,tangent.multiplyScalar(crest?48:66).toArray());
+      for(let j=0;j<n;j++)m.indices.push(last[j],last[(j+1)%n],tip);
+      break;
+    }
     const row=m.ring(n,a=>{
       const q=cos(a),w=sin(a);
       const p=new Vector3(x,y,z).addScaledVector(u,r*q).addScaledVector(v,h*w);
-      const flow=tangent.clone().multiplyScalar(122-56*t).addScaledVector(u,-q*23*t).addScaledVector(v,-w*14*t);
-      const k=.85+.13*smooth(t*2)+.032*q+.04*sin(a*3+1.5*t)
-        -(crest?.09*w+.08*(1-t):0);
+      const flow=tangent.clone().multiplyScalar((crest?104:122)-56*t).addScaledVector(u,-q*23*t).addScaledVector(v,-w*14*t);
+      const k=.79+.188*smooth(t*2)+.023*q+.025*sin(a*3+1.5*t)
+        -(crest?.183*w+.09*(1-t):0);
       return m.vertex(p.toArray(),shade(color,k),2,6,flow.toArray());
     });
     if(last)m.join(last,row);
@@ -150,29 +181,30 @@ function plumes(m){
   }
   // The lifted crest and the little hook over the brow curve in opposite
   // directions. Neither ends in a flat triangular spike in profile.
-  lock(m,[[-18,39,353,98,86],[-13,-11,413,82,74],[-29,-71,452,61,50],
-    [-60,-147,470,32,28],[-97,-202,510,0,0]],rgb(0x81bafa));
-  lock(m,[[47,60,359,78,74],[90,8,398,85,58],[112,-77,415,78,50],
-    [112,-152,402,41,33],[103,-202,373,0,0]],rgb(0x72adf6),[0,0,1]);
-  lock(m,[[76,45,343,94,72],[131,20,382,76,71],[198,-37,371,63,59],
-    [246,-61,349,51,43],[296,-54,315,31,26],[313,-8,300,0,0]],rgb(0x77b1fc),[0,1,0]);
+  lock(m,[[-17,47,359,97,83],[-12,-11,427,80,74],[-30,-63,463,61,51],
+    [-65,-121,489,33,26],[-99,-185,523,0,0]],rgb(0x70aefa));
+  lock(m,[[47,67,359,78,74],[90,22,402,79,57],[112,-55,423,69,50],
+    [112,-140,419,41,33],[103,-187,393,0,0]],rgb(0x68aaf9),[0,0,1]);
+  lock(m,[[75,71,345,82,76],[129,43,390,69,69],[196,-6,391,61,52],
+    [249,-32,363,43,40],[278,-22,333,28,26],[300,28,318,0,0]],rgb(0x6aacf9),[0,1,0]);
 }
 
 // Rounded pads with overlapping lobes. The hands, toes and their sleeves
 // have local bind frames mapped to the measured joints by companionPose.
 function pad(m,id,center,radii,color,sides,rows,nap=34){
   let last;
-  const [x,y,z]=center,[rx,ry,rz]=radii;
+  const [x,y,z]=center,[rx,ry,rz]=radii,first=m.parts.length;
   for(let i=0;i<=rows;i++){
     const t=PI*(i/rows-.5),h=sin(t),r=cos(t);
     const row=m.ring(sides,a=>{
       const u=r*cos(a),w=r*sin(a);
-      const k=.77+.215*smooth((u+.3)*.84)+.091*h;
-      return m.vertex([x+rx*u,y+ry*w,z+rz*h],shade(color,k),id,1,[-nap*.7,nap*.28*w,nap*(.65*h-.55)]);
+      const k=.797+.176*smooth((u+.3)*.84)+.088*h;
+      return m.vertex([x+rx*u,y+ry*w,z+rz*h],shade(color,k),id,1,[-nap*.68,nap*.44*w,nap*(.65*h-.58)]);
     });
     if(last)m.join(last,row);
     last=row;
   }
+  if([7,10,13,16].includes(id))m.pads.push({first,last:m.parts.length,center,radii,part:id});
 }
 // A single soft sleeve. The two bones overlap across the middle so
 // the elbow stays round when a paw unfolds to reach the pendulum.
@@ -200,25 +232,24 @@ function limbs(m,s){
     pad(m,id,[0,0,shin?86:100],[77,77,shin?92:147],mix(blue,deep,.16),m.simple?9:10,m.simple?6:8,49);
   }
   arm(m,hand);
-  pad(m,hand,[0,0,0],[93,98,93],blue,n+2,rows+1,47);
-  const digit=mix(blue,pale,.33);
-  for(const i of [-1,0,1]){
-    const r=i===0?48:44;
-    pad(m,hand,[56,s*(i===0?66:34),55*i],[53,r,r],digit,n,rows,53);
-  }
-  pad(m,hand,[73,-s*24,13],[49,45,52],mix(blue,pale,.35),n,rows,54);
+  pad(m,hand,[0,0,0],[95,99,94],blue,n+2,rows+1,47);
+  const digit=mix(blue,pale,.43);
+  pad(m,hand,[54,s*37,-55],[57,46,46],digit,n,rows,49);
+  pad(m,hand,[59,s*64,3],[56,47,45],digit,n,rows,52);
+  pad(m,hand,[51,s*34,57],[56,47,44],digit,n,rows,52);
+  pad(m,hand,[76,-s*24,11],[51,45,54],mix(blue,pale,.38),n,rows,44);
   pad(m,foot,[42,0,31],[154,96,58],mix(blue,deep,.22),n,rows+1,36);
   for(const i of [-1,0,1]){
     const cx=156-abs(i)*15,cy=56*i;
-    pad(m,foot,[cx,cy,14],[69,40,41],mix(blue,pale,.32),n,rows,31);
+    pad(m,foot,[cx,cy,7],[66,42,34],mix(blue,pale,.38),n,rows,35);
   }
 }
 
-export function companionGeometry(simple){
+export function companionGeometry(simple,textured=false){
   const m=new Coat(simple,true);
   body(m);
   plumes(m);
   for(const s of [-1,1])limbs(m,s);
-  companionFace(m,face);
+  companionFace(m,face,textured);
   return m.geometry();
 }
