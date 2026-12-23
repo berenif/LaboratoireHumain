@@ -39,6 +39,12 @@ Ouvrir [127.0.0.1:5185](http://127.0.0.1:5185/). `npm run dev` construit puis se
 
 **Hors ligne.** Après installation, `npm run build:offline` produit un fichier HTML dans `outputs/` avec les deux pièces, le moteur, le mannequin, GetUp et les références CMU. Pour ouvrir directement la pièce de jeu, lancez `npm run build:presence:offline`. Si le navigateur limite les fichiers locaux ou Web Crypto, utilisez le serveur local. Les [droits de redistribution des poids GetUp](ASSET_CREDITS.md) restent à établir.
 
+## Pelage du Petit compagnon
+
+Le pelage est visible sur ordinateur et sur téléphone, y compris avec le rendu Canvas. **Automatique** affiche le pelage détaillé sur ordinateur et utilise moins de mèches sur mobile. Pour afficher toutes les mèches sur téléphone, choisissez **Détaillé** dans **Atelier → Couches → Pelage** ou **Présence → Gestes → Pelage**. Sur un écran haute densité, mettez le compagnon en pause pour mieux voir les poils fins. Si les gestes manquent de fluidité, choisissez **Léger**. Les deux pièces partagent ce choix. Le navigateur le conserve entre les visites quand le stockage local est disponible.
+
+Pour examiner les contacts, appuyez sur **G** dans l’atelier. Les [volumes de collision](docs/mujoco/architecture.md) restent ceux de la simulation à 800 Hz. Le pelage, les pattes et les expressions suivent la pose enregistrée.
+
 ## Présence
 
 Une fois le serveur lancé, [ouvrez Présence](http://127.0.0.1:5185/presence.html). Laissez-lui le temps de vous remarquer. Tirez la balle sur le côté et lâchez-la. Il peut anticiper son passage et la renvoyer. Tirez une main pour marcher ensemble, poussez son torse ou posez votre doigt sur sa tête pour l’apaiser. Dans **Gestes** (G), retrouvez les [commandes et leur effet physique](docs/mujoco/presence.md).
@@ -105,6 +111,8 @@ npm run test:p1
 npm run verify:p1
 npm run verify:movement
 ```
+
+Avec Chromium installé, `npm run test:companion` vérifie les deux niveaux de pelage dans les deux pièces, avec WebGL et Canvas, au doigt et à la souris. Il compare les pixels d’une même pose après un changement de qualité et un déplacement dans l’enregistrement. Dans Présence, il simule aussi une perte du contexte WebGL sur téléphone et vérifie que le pelage reste visible en pause.
 
 Le contrôle portable construit le paquet et teste le terrain, l’équilibre et les témoins physiques R29/R30. `test:coordination` vérifie ensuite le guidage et le retour au témoin. Avec Chromium installé, `npm run test:coordination-ui` rejoue la [comparaison A/B](docs/reproduction.md#vérifier-la-coordination) et contrôle l’export puis la réimportation. Ces deux vérifications de coordination précèdent la publication sur GitHub Pages.
 

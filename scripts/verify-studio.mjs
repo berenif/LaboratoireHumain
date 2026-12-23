@@ -251,17 +251,52 @@ async function exercise(page,url,run) {
       return (foot.y-head.y)/foot.scale;
     };
     const physical=await state();
-    assert(Math.abs(stature(displayed)-stature(physical))<.015,'Même stature à échelle égale');
-    for(const [i,g] of displayed.screen.entries())if([7,10,13,16].includes(g.body)){
-      const p=physical.screen[i];
-      const gap=Math.hypot(g.x-p.x,g.y-p.y);
-      assert(gap<2,`${g.name} · décalage à l’écran de ${gap.toFixed(2)} px`);
-    }
+    // Dans le pelage, les yeux sont plus bas et les pattes affleurent
+    // le ventre. Les capsules du modèle de 1,22 m restent inchangées.
+    assert.equal(displayed.body,'compact');
+    assert.deepEqual(physical.qpos,displayed.qpos);
+    assert.deepEqual(physical.geometries,displayed.geometries);
+    assert(Math.abs(stature(physical)-1.12)<.015);
+    assert(Math.abs(stature(displayed)-.74)<.015);
+    const span=(right,left)=>{
+      const a=displayed.screen.find(g=>g.body===right),b=displayed.screen.find(g=>g.body===left);
+      return 2*(b.x-a.x)/(a.scale+b.scale);
+    };
+    assert(span(13,16)>.60&&span(13,16)<.74,'Les paumes encadrent la fourrure');
+    assert(span(7,10)>.30&&span(7,10)<.39,'Les orteils dépassent sous le ventre');
     await expression.check();
     assert((await image())===capsules,'Les expressions ne changent pas les capsules');
     await raw.uncheck();
     assert((await image())===face,'Retrouver la même expression en pause');
     assert.deepEqual((await state()).qpos,initial.qpos);
+
+    // Conserver aussi le contrôle de coïncidence pour le mannequin
+    // de référence, puis revenir à la même pose du compagnon.
+    const choose=async body=>{
+      await escape('#layers');
+      if(mobile)await open('setup');
+      await page.selectOption('#live-body',body);
+      if(mobile)await close();
+      await click(mobile?'#mobile-nav [data-open=layers]':'#tools [data-open=layers]');
+      await page.waitForSelector('#layers[open]');
+      await image();
+      assert.equal((await state()).body,body);
+    };
+    await choose('reference');
+    const reference=await state();
+    await raw.check();
+    await image();
+    const volumes=await state();
+    assert(Math.abs(stature(reference)-stature(volumes))<.015,'Même stature à échelle égale');
+    for(const [i,g] of reference.screen.entries())if([7,10,13,16].includes(g.body)){
+      const p=volumes.screen[i];
+      const gap=Math.hypot(g.x-p.x,g.y-p.y);
+      assert(gap<2,`${g.name} · décalage à l’écran de ${gap.toFixed(2)} px`);
+    }
+    await raw.uncheck();
+    await choose('compact');
+    assert.deepEqual((await state()).screen,displayed.screen);
+    assert((await image())===face,'Même image après changement de corps');
   }
   const layer=page.locator('#all-layers input[type=checkbox]').first();
   const checked=await layer.isChecked();

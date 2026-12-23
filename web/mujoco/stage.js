@@ -2,7 +2,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import {mannequin} from './mannequin.js';
 import {humanSkins} from './human.js';
-import {humanMaterial,crownRadius,coatRadius} from './human-material.js';
+import {humanMaterial,softwareRendering} from './human-material.js';
 import {canvasHuman} from './human-canvas.js';
 import {blockCenter,heightAt} from './terrain.js';
 import {drawTerrain} from './terrain-view.js';
@@ -19,7 +19,8 @@ function rig(){
   const renderer=new THREE.WebGLRenderer({canvas:target,context:gl,alpha:true,antialias:false});
   renderer.setClearColor(0,0);
   const scene=new THREE.Scene();
-  const human=humanSkins(humanMaterial());
+  const software=softwareRendering(gl);
+  const human=humanSkins(humanMaterial(software));
   const capsules=new THREE.Group(),light=new THREE.DirectionalLight(0xfffaff,2.2);
   light.position.set(1,-2,3);
   scene.add(human.mesh,capsules,new THREE.HemisphereLight(0xffffff,0xacc6fa,1.8),light);
@@ -28,7 +29,7 @@ function rig(){
   // Hide limbs behind obstacles already drawn on the 2D background.
   const masks=new THREE.Group();
   scene.add(masks);
-  return {renderer,scene,human,capsules,camera,target,gl,masks,box:new THREE.BoxGeometry(),
+  return {renderer,scene,human,software,capsules,camera,target,gl,masks,box:new THREE.BoxGeometry(),
     depth:new THREE.MeshBasicMaterial({colorWrite:false})};
 }
 
@@ -61,9 +62,9 @@ function drawRig(rig,stage,frame,{raw,selected,highlight}){
   const {target,camera,renderer,scene,human}=rig;
   const {w,h,eye,center,ctx,focal,pose}=stage;
   let minX=w,minY=h,maxX=0,maxY=0;
-  for(const g of pose?.geometries??frame.geometries)for(const xyz of [g.a,g.b]){
+  for(const g of pose?.coat?.bounds??pose?.geometries??frame.geometries)for(const xyz of g.b?[g.a,g.b]:[g.a]){
     const radius=g.radius+(g.body===2?.095:.055);
-    const extent=!raw&&frame.morphology?.id==='compact'?coatRadius(g.body,radius):radius;
+    const extent=pose?.coat?g.radius:radius;
     const {x,y,scale}=stage.project(xyz),rad=extent*scale*1.14;
     minX=Math.min(minX,x-rad); minY=Math.min(minY,y-rad);
     maxX=Math.max(maxX,x+rad); maxY=Math.max(maxY,y+rad);
@@ -73,7 +74,9 @@ function drawRig(rig,stage,frame,{raw,selected,highlight}){
   if(width<=0||height<=0)return;
   // Bucket the backing resolution to avoid allocating a new depth buffer
   // for every small motion. View offsets stay in unrounded CSS coordinates.
-  const scale=Math.min(stage.maxRatio,Math.sqrt([720000,305000,152000][stage.tier]/(width*height)));
+  const pixels=rig.software&&pose?.coat?[232000,195000,152000]:[720000,305000,152000];
+  const budget=stage.inspectFur?720000:pixels[stage.tier];
+  const scale=Math.min(stage.maxRatio,Math.sqrt(budget/(width*height)));
   const bw=Math.ceil(width*scale/96)*96,bh=Math.ceil(height*scale/96)*96;
   if(target.width!==bw||target.height!==bh)renderer.setSize(bw,bh,false);
   camera.position.fromArray(eye);
@@ -96,7 +99,7 @@ function drawRig(rig,stage,frame,{raw,selected,highlight}){
   human.mesh.visible=!raw;
   if(raw)collision(rig,frame,selected,highlight);
   else{
-    human.update(pose,frame.morphology,stage.tier>0);
+    human.update(pose,frame.morphology,pose.coat?!stage.fineFur:stage.tier>0);
     stage.fingers=human.fingers;
     const u=human.mesh.material.uniforms;
     u.floorZ.value=frame.terrain?.base??0;
@@ -273,9 +276,7 @@ export class Stage {
     // The camera follows the walker, so the floor is repainted every frame.
     // Avoid sending hundreds of short grid strokes through a software GPU.
     // Keep hardware acceleration for the figure and the main canvas.
-    const gl=this.rig?.gl,info=gl?.getExtension('WEBGL_debug_renderer_info');
-    const software=!!info&&/swiftshader|llvmpipe|softpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
-    this.floorContext=this.floor.getContext('2d',{willReadFrequently:software});
+    this.floorContext=this.floor.getContext('2d',{willReadFrequently:!this.rig||this.rig.software});
     this.reset();
   }
   get camera(){return {yaw:this.yaw,pitch:this.pitch,zoom:this.zoom,pan:[...this.shift],feet:this.feet};}
@@ -298,7 +299,10 @@ export class Stage {
       return;
     }
     this.yaw=view==='front'?Math.PI/2:view==='iso'||this.feet ? .94 : view==='left' ? Math.PI : 0;
-    this.pitch=view==='top'?Math.PI/2-.0001:this.feet ? .44:view==='iso' ? .185:.045;
+    // Look under the bib in the close-up. The measured support polygon
+    // and both physical sole capsules stay at their recorded coordinates.
+    const solePitch=this.pose?.coat ? .15 : .44;
+    this.pitch=view==='top'?Math.PI/2-.0001:this.feet?solePitch:view==='iso' ? .185:.045;
     this.zoom=1;
     this.shift=[0,0,0];
     this.background=null;
@@ -329,7 +333,11 @@ export class Stage {
     const w=canvas.clientWidth,h=canvas.clientHeight,grid=options.grid!==false;
     if(!w||!h||!frame)return;
     this.tier=options.tier??0;
-    this.maxRatio=[2,1.5,1][this.tier];
+    this.fineFur=options.fineFur??this.tier===0;
+    // Réserver les pixels supplémentaires à la pause, y compris pour
+    // un arrêt sur image du film. Le budget du mouvement reste intact.
+    this.inspectFur=options.still&&this.fineFur&&!options.raw&&frame.morphology?.id==='compact'&&devicePixelRatio>1;
+    this.maxRatio=this.inspectFur?2:[2,1.5,1][this.tier];
     const ratio=Math.min(devicePixelRatio,this.maxRatio,Math.sqrt(3000000/(w*h)));
     const width=Math.round(w*ratio),height=Math.round(h*ratio);
     if(canvas.width!==width||canvas.height!==height){
@@ -376,10 +384,24 @@ export class Stage {
     if(viewHeight!==this.viewHeight)this.background=null;
     this.viewHeight=viewHeight;
     let focal=feet?5*Math.min(viewHeight/.58,w/.80):5*Math.min(viewHeight/(scale*(short?1.94:2.09)),w/(scale*1.26));
+    if(this.pose?.coat&&!feet){
+      // In profile the padded palm is closer to the camera. Reserve
+      // room for the complete forward pull before a finger meets the edge.
+      const side=Math.abs(this.u[0])**6;
+      focal=5*Math.min(viewHeight/(short?1.86:1.83),w/(1.61+.56*side));
+    }
     const du=dot(center,this.u),dv=dot(center,this.v),depth=5+dot(center,this.back);
-    for(const g of feet?feet.soles:geometries)for(const p of [g.a,g.b]){
+    for(const g of feet?feet.soles:this.pose?.coat?.bounds??geometries)for(const p of g.b?[g.a,g.b]:[g.a]){
       const d=depth-dot(p,this.back);
-      const radius=g.body===2?(compact?crownRadius:.203*(frame.morphology?.spine??1)):g.radius+([13,16].includes(g.body)?.056:0);
+      // The outer toes sit 14 cm farther from the midline than the
+      // measured feet. Keep one margin over the whole sliding interval.
+      const extent=feet&&this.pose?.coat ? .15 : [13,16].includes(g.body) ? .056 : 0;
+      const radius=g.body===2?(compact?.448:.203*(frame.morphology?.spine??1)):g.radius+extent;
+      if(this.pose?.coat&&!feet){
+        focal=Math.min(focal,.437*w*d/(Math.abs(dot(p,this.u)-du)+radius),
+          (short?.415:.449)*viewHeight*d/(Math.abs(dot(p,this.v)-dv)+radius));
+        continue;
+      }
       if(short&&!feet&&[2,7,10].includes(g.body)){
         const margin=Math.min(29,.18*viewHeight);
         focal=Math.min(focal,(viewHeight*.5-margin)*d/Math.abs(dot(p,this.v)-dv));

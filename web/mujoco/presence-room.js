@@ -210,7 +210,7 @@ export class PresenceRoom {
     shadows(scene,this.disk);
     if(scene.ball){
       const {x,y,radius}=scene.ball;
-      const {point,anchor}=frame.ball;
+      const {point,anchor}=frame.prop??frame.ball;
       const hook=scene.project(anchor),foot=scene.project([point[0],point[1],0]);
       const [u,v]=scene.u;
       const z=point[2],shade=scene.project([point[0]+z*(.8*u-.53*v),point[1]+z*(.8*v+.53*u),0]);

@@ -1,5 +1,6 @@
 // Display transforms are absolute, in metres, reconstructed from one sample.
 // Nothing here changes the simulated bodies, their contacts or their mass.
+import {companionPose} from './companion-pose.js';
 import {heightAt} from './terrain.js';
 import {Euler,MathUtils,Matrix4,Quaternion,Vector3} from './vendor/three.module.min.js';
 
@@ -31,11 +32,10 @@ function meetEyes(head,e,eye){
 // sole and joint centres are still the measured ones.
 const widths=[0,1,1.42,1.16,1,.8,.75,1,.8,.75,1,.84,1,1,.84,1,1];
 
-const compactWidths=[0,1.4,2.1,2.08,1.19,1.24,1.25,1,1.24,1.25,1,1.37,1.71,1.7,1.37,1.71,1.7];
-
 export function mannequin(frame,{expressive=true,eye}={}){
   const matrices=[],maps=[];
   for(let id=1;id<=16;id++)matrices[id]=bodyMatrix(new Matrix4(),frame,id);
+  const restMatrix=matrices[1];
   const origin=id=>V().fromArray(frame.xpos,3*id);
   const place=(id,m)=>{
     if(m.equals(matrices[id]))return;
@@ -100,10 +100,11 @@ export function mannequin(frame,{expressive=true,eye}={}){
       move(upper+2,trail,palm);
     }
   }
+  if(frame.morphology?.id==='compact')
+    return companionPose(frame,{matrices,com:frame.com,terrain:frame.terrain,expression:e},restMatrix);
   const point=(id,p)=>maps[id]?V(...p).applyMatrix4(maps[id]).toArray():p;
-  const envelope=frame.morphology?.id==='compact'?compactWidths:widths;
   const geometries=frame.geometries.map(g=>({
-    ...g,a:point(g.body,g.a),b:point(g.body,g.b),radius:g.radius*envelope[g.body]
+    ...g,a:point(g.body,g.a),b:point(g.body,g.b),radius:g.radius*widths[g.body]
   }));
   return {matrices,geometries,point,com:frame.com,terrain:frame.terrain,expression:e};
 }

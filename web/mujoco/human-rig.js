@@ -9,13 +9,6 @@ export const pivots=[null,[0,0,0],[0,0,190],[-10,0,-260],[-10,0,-425]];
 for(const s of [-1,1])pivots.push([-10,100*s,-465],[-10,90*s,-868],[-10,90*s,-1258]);
 for(const s of [-1,1])for(let i=0;i<3;i++)pivots.push([0,170*s,60-i*armLength]);
 
-// The outer padding and the curled fingertips sit just beyond the
-// measured palm. Reuse this mapping for the secondary pick target.
-export function pawPoint(id,x,y,z){
-  const [,y0,z0]=pivots[id];
-  return [1.45*x+49,y0-Math.sign(y0)*(1.45*y-84),z0+1.39*z];
-}
-
 // Rotate the bind arm onto each diagonal MJCF axis. Local +X is the inside
 // of the elbow. Both halves share the same hinge axis (local Y).
 function inverseBind([x,y,z],id){
@@ -27,9 +20,6 @@ function inverseBind([x,y,z],id){
   return m.premultiply(new Matrix4().makeBasis(forward,hinge,new Vector3().crossVectors(forward,hinge)));
 }
 const inverse=pivots.map((p,id)=>p&&inverseBind(p,id));
-// Lower the fluffy crown over the shoulders, keeping the head pivot.
-const compactHead=inverseBind([0,0,pivots[2][2]+24],2);
-
 // The middle row at a deep bend must rotate, not collapse onto the hinge.
 // Each auxiliary skin transform bisects the two measured rotations about
 // the joint. There are still only sixteen inputs, no animation state or IK.
@@ -85,7 +75,7 @@ export class Surface {
   }
 
   // A single byte distinguishes the original material (0), coat (1),
-  // smooth features (2) and lights (3) without extra draw calls.
+  // smooth features (2), lights (3), stalks (4), bulbs (5) and locks (6).
   vertex(p,color,skin,finish=1){
     const i=this.positions.length/3;
     this.finishes.push(this.compact?finish:0);
@@ -93,7 +83,7 @@ export class Surface {
     this.tints.push(...color);
     let [a,b,t]=typeof skin==='number'?[skin,skin,0]:skin;
     this.parts.push(t<.5?a:b);
-    const bend=bends.findIndex(pair=>pair[0]===a&&pair[1]===b);
+    const bend=this.compact?-1:bends.findIndex(pair=>pair[0]===a&&pair[1]===b);
     if(bend>=0){
       if(t<.5){b=17+bend;t*=2}
       else {a=17+bend;t=2*t-1}
@@ -128,20 +118,6 @@ export class Surface {
       });
       if(last)this.join(last,row);
       last=row;
-    }
-  }
-  // A clump of fur is a short tapered sweep buried in its parent surface.
-  // Bake the shadow at the root and a lighter ridge along the swept edge.
-  // Only the two existing skin weights travel to the renderer.
-  tuft(path,color,skin,axis=[1,0,0]){
-    const first=this.tints.length;
-    this.tube(path,color,skin,10,axis);
-    const sides=this.simple?5:10;
-    for(let i=first;i<this.tints.length;i+=3){
-      const index=(i-first)/3;
-      const t=Math.floor(index/sides)/(path.length-1);
-      const shade=.81+.29*smooth(t*1.6)+.06*Math.cos(tau*index/sides);
-      for(let j=0;j<3;j++)this.tints[i+j]*=shade;
     }
   }
   geometry(){
@@ -204,24 +180,23 @@ export function humanRig(geometry,material){
   const fingers={};
   function update(pose,morphology){
     express(mesh.geometry,pose.expression);
+    if(pose.coat){
+      for(let id=1;id<=16;id++)matrices[id].copy(pose.coat.bones[id]);
+      Object.assign(fingers,pose.coat.fingers);
+      mesh.updateMatrixWorld(true);
+      return;
+    }
     const {spine=1,legs=1,arms=1}=morphology??{};
-    const compact=morphology?.id==='compact';
     for(let id=1;id<=16;id++){
       const m=matrices[id].copy(pose.matrices[id]);
       const k=id<=4?spine:id===7||id===10?1:id<=10?legs:arms;
-      const head=compact&&id===2;
-      if(head)scale.set(2.87*k,3.37*k,2.95*k);
-      else scale.setScalar(k);
-      m.scale(scale).multiply(head?compactHead:inverse[id]);
+      m.scale(scale.setScalar(k)).multiply(inverse[id]);
     }
     for(const id of [13,16]){
       fitPalm(matrices[id],id,pose,mesh.geometry,arms);
       // A second pick target covers the curled fingers at high zoom.
       const [x,y,z]=pivots[id];
-      // Aim at the inside of the curled pad. The hit radius already
-      // includes its outer padding, where a near miss should stay free.
-      if(compact)p.fromArray(pawPoint(id,0,24,-68));
-      else p.set(x,y-Math.sign(y)*34,z-55);
+      p.set(x,y-Math.sign(y)*34,z-55);
       fingers[id]=p.multiplyScalar(.001).applyMatrix4(matrices[id]).toArray();
     }
     for(const [i,[a,b]] of bends.entries()){

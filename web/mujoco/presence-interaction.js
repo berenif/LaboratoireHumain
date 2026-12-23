@@ -76,7 +76,13 @@ function nearest(hands,x,y,touch){
     const u=((x-hand.x)*dx+(y-hand.y)*dy)/(dx*dx+dy*dy||1);
     const k=Math.max(0,Math.min(1,u));
     const distance=Math.hypot(x-hand.x-k*dx,y-hand.y-k*dy);
-    const hit=distance<=Math.max(touch?17:9,.052*scale+(touch?5:2));
+    // The compact digits curl over the pad. Their full radius belongs
+    // around the pad's centre and tapers towards the tips. Keep a miss
+    // just outside the pad as an invitation to look, never a spring.
+    const center=Math.hypot(x-hand.x,y-hand.y);
+    const hit=hand.reach>.06?
+      center<=Math.max(touch?17:9,hand.reach*scale+1)||distance<=Math.max(touch?11:7,.046*scale):
+      distance<=Math.max(touch?17:9,.052*scale+(touch?5:2));
     if(distance<=Math.max(touch?50:34,.165*scale)&&
       (!best||distance<best.distance||distance===best.distance&&hand.depth<best.depth)){
       best={...hand,distance,hit};
@@ -301,24 +307,39 @@ export function hitTest(scene,x,y,touch){
     // paume. Donner priorité à la surface visible sous le doigt. En cas
     // de superposition réelle, choisir celle au premier plan.
     const ballMargin=Math.max(0,gap-1);
-    const handMargin=hand?.hit?Math.max(0,hand.distance-.052*hand.scale-1):Infinity;
+    const handMargin=hand?.hit?Math.max(0,hand.distance-(hand.reach??.052)*hand.scale-1):Infinity;
     if(ballMargin<handMargin||ballMargin===handMargin&&ball.depth<hand.depth)
       return {...ball,kind:'ball',body:0};
   }
-  if(hand?.hit)return {...hand,kind:'hand'};
-  let selected,score=Infinity;
+  // A short forearm, elbow and paw can project to one fingertip on
+  // a narrow screen. Honour the highlighted exercise within its ring.
+  const goal=scene.activity?.target?.body;
+  const elbow=scene.activity?.id==='elbow';
+  let selected,outer,priority=false,score=Infinity;
   for(const area of [...scene.contacts,...(scene.limbs??[])]){
     const dx=area.tip.x-area.x,dy=area.tip.y-area.y;
     const u=((x-area.x)*dx+(y-area.y)*dy)/(dx*dx+dy*dy||1);
     const k=Math.max(0,Math.min(1,u));
     const distance=Math.hypot(x-area.x-k*dx,y-area.y-k*dy);
+    // Let a near miss invite a glance. Only fill untouched areas of
+    // the outer contour after checking the hand, the cue and each limb.
+    if(area.outer){
+      if(!hand&&distance<=area.radius+(touch?4:1)&&(!outer||distance<outer.distance)){
+        outer={...area,k,distance};
+      }
+      continue;
+    }
     const radius=Math.max(touch?14:7,area.radius+(touch?6:1));
-    const merit=distance/radius+.12*(area.depth-5);
-    if(distance<=radius&&merit<score){
+    if(distance>radius)continue;
+    const target=area.body===goal&&area.kind!==(elbow?'shoulder':'upper');
+    const merit=distance/radius+.12*(area.depth-5)-(target?2:0);
+    if(merit<score){
       selected={...area,k,fraction:area.from==null?undefined:area.from+(area.to-area.from)*k};
       score=merit;
+      priority=target;
     }
   }
+  if(hand?.hit&&!priority)return {...hand,kind:'hand'};
   if(!selected&&touch&&!scene.activity&&scene.recentHands?.length){
     for(const entry of scene.recentHands){
       const recent=nearest(entry.hands,x,y,true);
@@ -328,7 +349,7 @@ export function hitTest(scene,x,y,touch){
         return {...now,kind:'hand'};
     }
   }
-  return selected??hand;
+  return selected??hand??outer;
 }
 
 export function presenceInteraction(canvas,scene,{enabled,world,approach,release,flush,signal}){

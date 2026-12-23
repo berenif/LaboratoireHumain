@@ -821,7 +821,7 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 
 /* En portrait, réserver une ligne aux outils. Après une traction ou un
    zoom, les mains doivent rester accessibles des deux côtés de la scène. */
-@media(min-height:710px) and (min-width:360px) and (max-width:520px){
+@media(min-height:551px) and (min-width:320px) and (max-width:520px){
  #simulation,#overlay{height:calc(100% - 50px)}
  #scene #tools,#scene #zoom,.replay #scene:has(#push-pad[hidden]) :is(#tools,#zoom){
   top:auto;bottom:2px;transform:none;flex-direction:row;gap:0;padding:0;
@@ -831,7 +831,12 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  #tools b,#zoom b{display:none}
  #tools button,#zoom button{padding-inline:6px}
  #loads,#hint,#release-walk,#release-walk:has(+#push-pad:not([hidden])){bottom:60px}
- #push-pad,#release-walk:not([hidden])+#push-pad{bottom:110px}
+ #push-pad,#release-walk:not([hidden])+#push-pad{bottom:clamp(104px,15.5vh,110px)}
+ /* En vue courte, six boutons suffisent. Garder la largeur tactile
+    même à 320 px sans passer devant la patte droite. */
+ @container (max-height:490px){
+  #scene #tools,#scene #zoom,.replay #scene:has(#push-pad[hidden]) :is(#tools,#zoom){--hit:44px}
+ }
  /* Dégager l'axe du regard, même après un pincement à deux doigts. */
  #corner{max-width:29vw}
  #progress,#balance-result{max-width:100%}
@@ -969,3 +974,7 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  #adaptation .line select{width:63%;padding-inline:7px 23px;background-position:right 4px center}
  #body-specs{grid-template-columns:1fr .83fr 1.17fr}
 }
+
+.fur-choice{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:520;
+ margin:14px 0 6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.fur-choice select{min-height:44px}

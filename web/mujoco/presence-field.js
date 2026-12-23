@@ -129,6 +129,21 @@ export function drawBadges(scene){
   c.restore();
 }
 
+// Les volumes de prise restent distincts des zones de pelage. Chaque
+// repère suit le même point à l'écran avec le maillage WebGL ou Canvas.
+export function projectTargets(scene,frame){
+  const {pose,fingers}=scene;
+  const hands=pose.geometries.filter(g=>g.body===13||g.body===16)
+    .map(g=>({body:g.body,...scene.project(g.a),tip:scene.project(fingers[g.body]),reach:g.radius}));
+  const contacts=pose.geometries.concat(pose.coat?.patches??[]).filter(g=>[1,2,3].includes(g.body)).map(g=>{
+    const p=scene.project(g.a);
+    const radius=p.scale*(g.body===2||g.outer?g.radius:g.radius+.012);
+    return {...p,geom:g.id,body:g.body,kind:g.body===2?'head':'torso',tip:scene.project(g.b),
+      outer:g.outer,radius};
+  });
+  return {hands,contacts,limbs:projectLimbs(scene,frame)};
+}
+
 export function projectLimbs(scene,frame){
   const parts=[],compact=frame.morphology?.id==='compact';
   for(const [kind,bodies,from,to,r] of [
@@ -137,13 +152,16 @@ export function projectLimbs(scene,frame){
     ['shin',[6,9],0,.83,compact?.047:.048],['foot',[7,10],0,1,.053]
   ]){
     for(const body of bodies){
-      const a=frame.xpos.slice(3*body,3*body+3);
-      const b=kind==='foot'?[a[0]+.10*frame.xmat[9*body],a[1]+.10*frame.xmat[9*body+3],a[2]]:
-        frame.xpos.slice(3*body+3,3*body+6);
+      const coat=scene.pose?.coat;
+      const joint=coat?.joints[body];
+      const sole=coat&&kind==='foot'?scene.pose.geometries.find(g=>g.body===body).a:null;
+      const a=joint?joint[0].toArray():sole??frame.xpos.slice(3*body,3*body+3);
+      const b=joint?joint[1].toArray():sole??(kind==='foot'?[a[0]+.10*frame.xmat[9*body],a[1]+.10*frame.xmat[9*body+3],a[2]]:
+        frame.xpos.slice(3*body+3,3*body+6));
       const at=k=>scene.project(a.map((x,i)=>x+k*(b[i]-x)));
       const start=at(from),tip=at(to);
       const center=at(kind==='upper'?.86:(from+to)/2);
-      parts.push({...start,tip,center,radius:r*start.scale,body,kind,geom:kind+body,from,to});
+      parts.push({...start,tip,center,radius:(sole?.078:r)*start.scale,body,kind,geom:kind+body,from,to});
     }
   }
   return parts;

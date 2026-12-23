@@ -26,6 +26,8 @@ Les bras et les jambes suivent les articulations du modèle physique. Les doigts
 
 L’atelier démarre avec le **Petit compagnon** de 1,22 m, sur **Sol plat** avec adhérence **Normale**. Dans **Simulation → Équilibre 360° · GetUp**, choisir **Référence CMU** pour revenir au modèle de 1,57 m. Le changement de corps relance la prise en pause. Seule Présence mémorise les gestes et les invitations.
 
+Dans **Couches → Pelage**, garder **Automatique** pour adapter le nombre de mèches à l’écran, ou choisir **Détaillé** sur téléphone. **Léger** conserve les poils du contour. Pour afficher le centre de masse sur le compagnon, activer sa couche dans ce même panneau. La vue physique (**G**) montre les appuis mesurés.
+
 Les trois options suivantes sont cochées sur le corps de référence. Sur le petit compagnon, les deux premières sont disponibles. Les régler entre deux efforts. **Réinitialiser** conserve les choix.
 
 | Option | Effet | Pour isoler cet effet |
@@ -214,7 +216,7 @@ Les valeurs communes sont définies à la racine de [mvp.css](../../web/mujoco/m
 | Mesures | Traits continus pour les forces, pointillés pour les estimations. La phase du contrôleur exprime son intention. L’étiquette d’appui dépend de la charge mesurée à partir de 3 N. |
 | Mouvement | Les poses proviennent des corps simulés. La couche d’expression suit le temps de simulation et les appuis enregistrés, y compris en relecture. |
 
-Le rendu Three.js WebGL 2 associe les éléments de surface à chaque corps et conserve un sol fixe. Si WebGL est indisponible, le [rendu Canvas](../../web/mujoco/human-canvas.js) projette le maillage mobile du même personnage. Le calcul du ressort, les contacts et les contrôleurs restent indépendants de ce choix. Le rendu peut ralentir sur un appareil peu puissant. Observer les fréquences réelles avant de confondre une cadence visuelle faible avec un déplacement ralenti.
+Le rendu Three.js WebGL 2 associe les éléments de surface à chaque corps et conserve un sol fixe. Si WebGL est indisponible, le [rendu Canvas](../../web/mujoco/human-canvas.js) projette le maillage du même personnage au niveau de détail choisi. Le calcul du ressort, les contacts et les contrôleurs restent indépendants de ce choix. Le rendu peut ralentir sur un appareil peu puissant. Observer les fréquences réelles avant de confondre une cadence visuelle faible avec un déplacement ralenti.
 
 ## Ce que l’on peut conclure
 

@@ -4,6 +4,8 @@
 
 Dans l’atelier, choisissez **Présence**. À votre retour, **Le retrouver** rappelle votre dernière activité. Les essais de l’atelier restent séparés de ses souvenirs. Dans la pièce de jeu, le mannequin peut vous proposer sa paume ou s’intéresser à la balle de lui-même. Laissez-lui le temps de finir de freiner ou de reprendre ses appuis. Si vous intervenez, le contact prend le dessus sur ce qu’il préparait.
 
+Dans **Gestes → Pelage**, choisissez **Détaillé** pour augmenter la densité de fourrure, y compris sur téléphone. **Léger** garde les mèches du contour avec moins de brins. **Automatique** démarre en mode léger sur mobile. L’atelier reprend le même réglage.
+
 ## Faire connaissance
 
 | Geste à la souris ou au doigt | Au clavier | Ce qu’on peut observer |

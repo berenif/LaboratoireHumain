@@ -4,6 +4,7 @@ import {PresenceMemory,memoryKey} from './presence-memory.js';
 import {journal} from './presence-journal.js';
 import {loadLiveAssets} from './balance-getup.js';
 import {startWaiting} from './waiting.js';
+import {furChoice} from './fur-choice.js';
 import {FrameBudget} from './mobile-performance.js';
 import {PresenceAttention} from './presence-attention.js';
 import {presenceInteraction} from './presence-interaction.js';
@@ -16,6 +17,7 @@ const options={adaptiveRecovery:true,intent:'auto',loading:true};
 const budget=new FrameBudget();
 const mobile=matchMedia('(max-width: 960px), (pointer: coarse)');
 budget.tier=mobile.matches?1:0;
+const detailedFur=furChoice(mobile,redraw);
 const life=new PresenceMemory();
 let scene,physics,balance,attention,interaction,samples,frame,preparing;
 let paused=false,failed=false,away=false,here=true,acc=0,last,timer,catchUpTimer,navigating=false;
@@ -93,9 +95,12 @@ function fail(error){
   console.error(error);
 }
 function paint(){
-  scene.render(frame,budget.tier);
+  scene.render(frame,budget.tier,detailedFur(),paused);
   interaction.paint();
   book.update(balance,paused);
+}
+function redraw(){
+  if(frame&&!failed)paint();
 }
 function save(){
   const change=life.save(paused,balance?.ownsRoom?balance.snapshot():undefined);
@@ -188,7 +193,8 @@ pause.onclick=()=>{
   if(paused)icon(pause,'play','Reprendre');
   else icon(pause,'pause','Mettre en pause');
   save();
-  book.update(balance,paused);
+  if(paused&&scene.fineFur&&devicePixelRatio>1)paint();
+  else book.update(balance,paused);
 };
 reset.onclick=()=>{
   try{
@@ -326,6 +332,11 @@ function tick(now,between=false){
 try{
   const ready=openingWorld();
   scene=new PresenceScene(canvas,$('tray'),$('contact-layer'));
+  // En pause le calque WebGL peut disparaître sans qu'un nouveau pas
+  // déclenche le dessin Canvas. Réutiliser la pose courante dans les deux sens.
+  for(const type of ['webglcontextlost','webglcontextrestored']){
+    scene.rig?.target.addEventListener(type,redraw);
+  }
   physics=(await ready).physics;
   interaction=presenceInteraction(canvas,scene,{
     enabled:()=>!!frame&&!paused&&!failed&&!away&&!book.open,
@@ -365,10 +376,10 @@ window.__lhPresence={get state(){
     target:target?{...target,screen:target.hoop?scene.hoop:target.cursor?floor(target.cursor):
       target.point?floor(target.point):undefined,badge:scene.cursor,markersScreen:target.markers?.map(floor)}:null,
     limbs:scene.limbs,patReaction:balance.activities.patReaction,
-    t,paused,failed,body:physics.morphology.id,renderTier:budget.tier,steps:physics.steps,dt:physics.dt,phase,com,velocity,left,right,
+    t,paused,failed,body:physics.morphology.id,renderTier:budget.tier,fineFur:scene.fineFur,steps:physics.steps,dt:physics.dt,phase,com,velocity,left,right,
     fallen:physics.fallen,falls:balance.falls,walked:balance.stepsTaken,action:balance.intent.action,
     grab:physics.grab&&{body:physics.grab.body,pace:physics.grab.pace,point:grab?.point,
-      screen:grab&&scene.project(grab.point)},
+      screen:grab&&scene.project(scene.pose.point(grab.body,grab.point))},
     force:frame.force,expression,wrist,focus:attention.focus,approach:attention.lastApproach,
     contactDetail:g?{body:g.body,kind:g.kind,impulse:g.impulse,peak:g.peak,
       transferred:g.transferred,raised:g.raised,clearance:g.clearance,displacement:g.displacement,
@@ -381,9 +392,9 @@ window.__lhPresence={get state(){
       achievements:life.achievements,proposals:life.proposals,
       visits:life.visits,arrival:life.arrival,thought:life.thought,goal:life.goal,
       discovery:life.discovery,persistent:life.persistent,rally:life.rally},
-    torso:scene.project(frame.xpos.subarray(3,6)),
-    hands:scene.hands,head:scene.project(scene.pose.matrices[2].elements.slice(12,15)),
-    feet:[7,10].map(id=>scene.project(frame.xpos.subarray(3*id,3*id+3))),
+    torso:scene.project(scene.pose.geometries.find(g=>g.body===1).a),
+    hands:scene.hands,head:scene.project(scene.pose.geometries.find(g=>g.body===2).a),
+    feet:[7,10].map(id=>scene.project(scene.pose.geometries.find(g=>g.body===id).a)),
     camera:{center:scene.center,eye:scene.eye,origin:scene.project([0,0,0])},
     renderer:scene.rig&&!scene.rig.gl.isContextLost()?'WebGL2':'Canvas 2D'
   });

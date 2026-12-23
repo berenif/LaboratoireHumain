@@ -2,10 +2,12 @@ import {add,sub,mul,rotate,inverseRotate} from './engine.js';
 
 export const bodies=['','Torse','Tête','Taille','Bassin','Cuisse droite','Jambe droite','Pied droit','Cuisse gauche','Jambe gauche','Pied gauche','Bras droit','Avant-bras droit','Main droite','Bras gauche','Avant-bras gauche','Main gauche'];
 
-export function projected(stage,frame){
- return (stage.pose?.geometries??frame.geometries).map((g,i)=>{
+export function projected(stage,frame,includeCoat=false){
+ const patches=includeCoat&&stage.pose?.coat?.patches;
+ const shapes=patches?stage.pose.geometries.concat(patches):stage.pose?.geometries??frame.geometries;
+ return shapes.map((g,i)=>{
   const a=stage.project(g.a),b=stage.project(g.b);
-  return {...g,physical:frame.geometries[i],pa:a,pb:b,x:(a.x+b.x)/2,y:(a.y+b.y)/2,scale:(a.scale+b.scale)/2,depth:(a.depth+b.depth)/2};
+  return {...g,physical:frame.geometries[i]??frame.geometries.find(p=>p.body===g.body),pa:a,pb:b,x:(a.x+b.x)/2,y:(a.y+b.y)/2,scale:(a.scale+b.scale)/2,depth:(a.depth+b.depth)/2};
  });
 }
 export function attachPointer(canvas,stage,hooks){
@@ -15,20 +17,23 @@ export function attachPointer(canvas,stage,hooks){
  function hit([x,y],touch){
   const frame=hooks.frame();
   if(!frame||!stage.center)return;
-  const hits=[];
-  for(const g of projected(stage,frame)){
+  const hits=[],coat=[];
+  for(const g of projected(stage,frame,true)){
    const tip=stage.fingers?.[g.body];
    const a=g.pa,b=tip?stage.project(tip):g.pb,dx=b.x-a.x,dy=b.y-a.y;
    const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));
    const dist=Math.hypot(x-a.x-t*dx,y-a.y-t*dy),r=g.radius*g.scale;
-   if(dist>Math.max(touch?21:10,r+(touch?9:5)))continue;
+   // The final coat patches only fill gaps in the silhouette. Keep
+   // every existing grip and the orbit gesture outside the coat.
+   const reach=g.outer?r+(touch?4:1):Math.max(touch?21:10,r+(touch?9:5));
+   if(dist>reach)continue;
    // Apply the spring at the corresponding point on the physical capsule.
    // The two endpoints coincide for hands, even when picking a finger.
    const physical=g.physical,point=add(physical.a,mul(sub(physical.b,physical.a),t)),isHand=g.body===13||g.body===16;
-   hits.push({body:g.body,point:isHand?point:add(point,mul(stage.back,physical.radius)),
-     score:(isHand&&dist<=r+4?-100:0)+Math.max(dist-r,0)+g.depth,scale:g.scale});
+   (g.outer?coat:hits).push({body:g.body,point:isHand?point:add(point,mul(stage.back,physical.radius)),
+     score:(isHand&&dist<=r+4?-100:0)+Math.max(dist-r,0)+g.depth+(stage.pose?.coat ? .32*dist/r : 0),scale:g.scale});
   }
-  return hits.sort((a,b)=>a.score-b.score)[0];
+  return (hits.length?hits:coat).sort((a,b)=>a.score-b.score)[0];
  }
  function cursor(){
   canvas.style.cursor=active?'grabbing':tool==='pan'?'move':hover?'pointer':'grab';

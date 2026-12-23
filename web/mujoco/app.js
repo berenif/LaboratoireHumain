@@ -15,6 +15,7 @@ import {intentions} from './hand-intent.js';
 import {HandTrial,intentionalSuccess} from './hand-trial.js';
 import {setupAdaptation,experimentLabel} from './adaptation-ui.js';
 import {AdaptationMeter,experimentCSV} from './adaptation-meter.js';
+import {furChoice} from './fur-choice.js';
 import {FrameBudget,PerformanceLog} from './mobile-performance.js';
 import {reuseViews,inspectContacts} from './wasm-views.js';
 import {beginDrag} from './manual-interaction.js';
@@ -83,7 +84,12 @@ function movementReport(detail){
 }
 let pauseAtRest=null;
 const invalidate=()=>{dirty=true};
-const layers=setup(invalidate);
+// En pause et en relecture, redessiner aussi au retour du contexte WebGL.
+for(const type of ['webglcontextlost','webglcontextrestored']){
+ stage.rig?.target.addEventListener(type,invalidate);
+}
+const {layers,showing}=setup(invalidate);
+const detailedFur=furChoice(constrainedDisplay,invalidate);
 const shown=()=>replay===null?rec.frames.at(-1):rec.at(replay);
 const allowed=()=>physics&&!trial&&!rec.walk&&!pull&&!drive.active&&!physics.push&&!physics.grab&&!getup&&!failed&&!busy&&replay===null&&!finished;
 function handReport(m){
@@ -903,11 +909,12 @@ function contactObstacles(){
 }
 function paintFrame(tier=constrainedDisplay.matches?budget.tier:0){
  const f=shown();if(!f)return;
+ showing(f.morphology?.id==='compact');
  const grab=dragging();
  const selected=replay===null&&!grab?pointer.selected:null;
  // Réserver la bande des charges dès le départ, sans recadrer au premier contact.
  const bottomSpace=centeredLoads.matches?(innerWidth<=650?52:64):0;
- stage.render(f,{...layers,tier,selected,highlight:clip?.foot,framing:clip?.framing,bottomSpace});
+ stage.render(f,{...layers,tier,fineFur:detailedFur(),still:paused&&!playing,selected,highlight:clip?.foot,framing:clip?.framing,bottomSpace});
  // La relecture et les essais programmés conservent leurs mesures mais
  // ne donnent pas la main. Le disque ne pousse pas en attente d'appui.
  let contact=pointer.hint(),spring=replay!==null||trial||pull?f.grab:null;
@@ -1319,7 +1326,7 @@ window.__lhMujoco={get state(){
  if(!physics||!shown())return null;
  return {...physics.state(),terrain:structuredClone(physics.terrain??flat),paused,failed,camera:stage.camera,geometries:physics.geometries(),getup:getup?.summary()||null,
  controller:getup?'GetUp':mode==='omni'?(recovery?.controllerName??'Balance'):mode,profile:recovery?.profileId??null,
- adaptation:shown().adaptation??null,body:physics.morphology?.id??'reference',renderTier:stage.tier,
+ adaptation:shown().adaptation??null,body:physics.morphology?.id??'reference',renderTier:stage.tier,fineFur:stage.fineFur,
  recovery:recovery?.state??null,perf:perf&&{...perf},renderer:stage.backend,replay:replay!==null,shownTime:shown().t,
  feedback:feedback&&{...feedback},selected:pointer.selected,
  measurement:shown().measurement??null,movement:shown().movement??null,game:game?.snapshot()??null,screen:projected(stage,shown()).map(({body,name,scale,x,y})=>({body,name,scale,x,y}))};

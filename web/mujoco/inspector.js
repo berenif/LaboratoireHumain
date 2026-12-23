@@ -25,9 +25,10 @@ export function setup(redraw){
  for(const button of all('[data-open]'))button.addEventListener('click',()=>$(button.dataset.open).showModal());
  const options={};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let expressions=true;
+ let expressions=true,autoCom=true;
  function change(key,value,manual=true){
   if(manual&&key==='expressive')expressions=value;
+  if(manual&&key==='com')autoCom=false;
   options[key]=value;
   for(const box of all('[data-layer="'+key+'"]'))box.checked=value;
   if(key==='raw')pressed($('raw'),value);
@@ -47,7 +48,14 @@ export function setup(redraw){
  reduced.addEventListener('change',()=>change('expressive',expressions&&!reduced.matches,false));
  $('clear').onclick=()=>Object.keys(options).forEach(key=>change(key,false));
  $('raw').onclick=()=>change('raw',!options.raw);
- return options;
+ // On the companion the projected mass falls over the smile. Keep
+ // the lab default for every other body and honour explicit overrides.
+ const fur=$('fur').parentElement;
+ return {layers:options,showing(compact){
+  if(fur.hidden===compact)fur.hidden=!compact;
+  const show=options.raw||!compact;
+  if(autoCom&&show!==options.com)change('com',show,false);
+ }};
 }
 let returnTo;
 export function closePanel(){

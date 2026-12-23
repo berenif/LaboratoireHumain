@@ -1131,9 +1131,14 @@ async function fallback(){
   });
   // La poussée s'interrompt physiquement avant la levée du doigt.
   const {torso}=await wait(page,1.3);
-  await touch('touchStart',torso);
-  connected(await state(page),'torso',1);
-  await touch('touchMove',{x:torso.x+.32*torso.scale,y:torso.y});
+  // Mesurer au début du contact, comme pour le tap court. Un aller-retour
+  // entre l'appui et le glissé peut ajouter 200 ms de pression normale
+  // avant la poussée latérale en rendu logiciel, jusqu'à le faire tomber.
+  await page.evaluate(()=>document.addEventListener('pointerdown',()=>{
+    window.torsoDown=window.__lhPresence.state;
+  },{once:true}));
+  await Promise.all([touch('touchStart',torso),touch('touchMove',{x:torso.x+.32*torso.scale,y:torso.y})]);
+  connected(await page.evaluate(()=>window.torsoDown),'torso',1);
   const stopped=await wait(page,(await state(page)).t+.45);
   assert(!stopped.contact&&!stopped.feedback);
   assert.equal(stopped.life.moments[0].kind,'startle');

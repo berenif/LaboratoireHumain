@@ -473,18 +473,20 @@ async function portrait(page){
 async function hoops(page){
   const finger=await tapping(page);
   await start(page,'target',true);
-  await expect(page,'launch');
-  await advance(page,.86);
+  // Capturer le cerceau pendant l'attente de 860 ms simulées. En
+  // rendu logiciel, une capture après ce délai décale le geste d'une
+  // fraction de période du pendule, selon la charge de la machine.
+  const ready=await expect(page,'launch');
+  await shot(page,'cerceau');
+  await wait(page,ready.activity.since+.86);
   let s=await state(page);
   const hoop=s.target.screen;
   assert(hoop.x>10&&hoop.x<page.viewportSize().width-10);
-  await shot(page,'cerceau');
-  await finger.down(hoop);
-  await finger.move({x:hoop.x-6,y:hoop.y-5});
-  await finger.up();
+  await Promise.all([finger.down(hoop),finger.move({x:hoop.x-6,y:hoop.y-5}),finger.up()]);
   await advance(page,.05);
-  const adjusted=(await state(page)).target.hoop.center;
-  assert.notDeepEqual(adjusted,s.target.hoop.center);
+  const adjusted=(await state(page)).target;
+  assert.notDeepEqual(adjusted.hoop.center,s.target.hoop.center);
+  assert(adjusted.screen.x<hoop.x-1&&adjusted.screen.y<hoop.y-1);
   await key(page,'b');
   s=await expect(page,'done');
   assert(s.progress.crossed&&s.progress.hand===13&&s.ball.hits>0);

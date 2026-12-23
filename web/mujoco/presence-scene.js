@@ -1,11 +1,11 @@
 import {Matrix4,Mesh,PerspectiveCamera,Scene,ShaderMaterial,SphereGeometry,Vector3,WebGLRenderer} from './vendor/three.module.min.js';
 import {mannequin} from './mannequin.js';
 import {humanSkins} from './human.js';
-import {humanMaterial,coatRadius} from './human-material.js';
+import {humanMaterial,softwareRendering} from './human-material.js';
 import {canvasHuman} from './human-canvas.js';
 import {PresenceRoom} from './presence-room.js';
 import {drawContact} from './contact-feedback.js';
-import {drawBadges,projectLimbs} from './presence-field.js';
+import {drawBadges,projectTargets} from './presence-field.js';
 
 const distance=5,pitch=.165,cp=Math.cos(pitch),sp=Math.sin(pitch);
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
@@ -13,12 +13,13 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 
 function renderer(){
   const target=document.createElement('canvas');
-  const gl=target.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
+  const gl=target.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'low-power'});
   if(!gl)return null;
-  const webgl=new WebGLRenderer({canvas:target,context:gl,alpha:true,antialias:true});
+  const webgl=new WebGLRenderer({canvas:target,context:gl,alpha:true,antialias:false});
   const scene=new Scene(),camera=new PerspectiveCamera(24,1,.05,30);
   camera.up.set(0,0,1);
-  const human=humanSkins(humanMaterial());
+  const software=softwareRendering(gl);
+  const human=humanSkins(humanMaterial(software));
   const ball=new Mesh(new SphereGeometry(1,48,32),new ShaderMaterial({
     vertexShader:`
       varying vec3 surface, local;
@@ -44,7 +45,7 @@ function renderer(){
       }`
   }));
   scene.add(human.mesh,ball);
-  return {gl,target,scene,camera,webgl,human,ball};
+  return {gl,target,scene,camera,webgl,human,ball,software};
 }
 
 // Limiter la passe 3D à la silhouette. Le décor ne requiert ni tampon
@@ -54,7 +55,9 @@ function drawSkin(s,frame,bounds){
   const {w,cy,focal,center,eye,pose,tier}=s;
   const [left,top,width,height]=bounds;
   const x=Math.floor(left),y=Math.floor(top);
-  const k=Math.min(s.maxRatio,Math.sqrt([1500000,810000,390000][tier]/(width*height)));
+  const pixels=rig.software&&pose.coat?[422000,310000,226000]:[1500000,810000,390000];
+  const budget=s.inspectFur?Math.max(810000,pixels[tier]):pixels[tier];
+  const k=Math.min(s.maxRatio,Math.sqrt(budget/(width*height)));
   const bw=Math.ceil(width*k/96)*96,bh=Math.ceil(height*k/96)*96;
   if(target.width!==bw||target.height!==bh)webgl.setSize(bw,bh,false);
   target.style.width=bw/k+'px';
@@ -64,11 +67,11 @@ function drawSkin(s,frame,bounds){
   camera.lookAt(...center);
   camera.fov=Math.atan(cy/focal)*360/Math.PI;
   camera.setViewOffset(w,2*cy,x,y,bw/k,bh/k);
-  human.update(pose,frame.morphology,tier>0);
+  human.update(pose,frame.morphology,pose.coat?!s.fineFur:tier>0);
   s.fingers=human.fingers;
   rig.ball.visible=!!s.ball;
   if(s.ball){
-    const {point,anchor,radius}=frame.ball;
+    const {point,anchor,radius}=frame.prop??frame.ball;
     rig.ball.position.fromArray(point);
     rig.ball.scale.setScalar(radius);
     rig.ball.quaternion.setFromUnitVectors(new Vector3(0,0,1),
@@ -81,7 +84,7 @@ function displayPose(frame){
   const pose=mannequin(frame);
   // Rotation autour de l'axe de l'avant-bras, au centre de la paume.
   // Les matrices de MuJoCo et les coordonnées de prise restent intactes.
-  if(frame.wrist?.angle||frame.wrist?.open){
+  if(!pose.coat&&(frame.wrist?.angle||frame.wrist?.open)){
     const {body,angle}=frame.wrist;
     const hand=pose.matrices[body],pivot=new Vector3().setFromMatrixPosition(hand);
     const elbow=new Vector3().setFromMatrixPosition(pose.matrices[body-1]);
@@ -99,6 +102,23 @@ function displayPose(frame){
     hand.setPosition(pivot);
   }
   return pose;
+}
+
+// Keep the toy beside the wider cheeks. Apply a single translation to
+// the whole pendulum (including a target hoop), preserving its trajectory
+// relative to the hook. Fade the padding as the walker leaves the toy.
+function dressBall(scene,frame){
+  if(frame.morphology?.id!=='compact')return frame;
+  const {ball,activity}=frame,{anchor,point}=ball;
+  const dx=anchor[0]-scene.follow[0],dy=anchor[1]-scene.follow[1];
+  const lateral=dx*scene.u[0]+dy*scene.u[1];
+  const near=clamp((1.06-Math.hypot(dx,dy))/.45,0,1);
+  const outward=.342*clamp(lateral/.22,-1,1);
+  const shift=p=>p.map((x,i)=>i===2?x:x+near*(outward*scene.u[i]+.127*scene.back[i]));
+  const prop={...ball,anchor:shift(anchor),point:shift(point)};
+  const target=activity?.target,hoop=target?.hoop;
+  if(!hoop)return {...frame,prop};
+  return {...frame,prop,activity:{...activity,target:{...target,hoop:{...hoop,center:shift(hoop.center)}}}};
 }
 
 export class PresenceScene {
@@ -172,7 +192,7 @@ export class PresenceScene {
     else if(game)this.playSide+=(sign-this.playSide)*-Math.expm1(-dt/.24);
     const offset=-this.playSide*.19*this.playView*size;
     this.center=[this.follow[0]+.035*a+offset*this.u[0],this.follow[1]+.035*b+offset*this.u[1],
-      .817*size-.54*Math.max(0,.68*size-z)];
+      (size<1?.695:.817)-.54*Math.max(0,.68*size-z)];
     this.eye=this.center.map((v,i)=>v+distance*this.back[i]);
     return this.eye;
   }
@@ -209,7 +229,7 @@ export class PresenceScene {
     // Sur les écrans étroits, le bord intérieur de Souvenirs ou
     // d’Atelier peut passer devant une antenne. Réserver la place des
     // boutons dès le cadrage initial, sans suivre chaque hochement.
-    const available=()=>Math.min((h-top-bottom)/2.26,w/1.22);
+    const available=()=>Math.min((h-top-bottom)/2.19,w/1.42);
     const span=available();
     const crown=(h+top-bottom)/2-1.04*span;
     for(const button of this.corners){
@@ -253,8 +273,17 @@ export class PresenceScene {
       // placement, inclure aussi les autres étapes, même en portrait.
       const goals=hoop?[marker.hoop.center]:
         (marker.placing?[...marker.markers,marker.cursor]:[marker.point]).map(q=>[...q,0]);
-      const margin=hoop?.15:marker.tiles?.21:.16;
+      const aiming=hoop&&frame.prop&&!frame.prop.reeling;
+      const margin=aiming?.12:hoop?.15:marker.tiles?.21:.16;
       let horizontal=1,vertical=1;
+      // Sur téléphone le cerceau est tout près du bord. Réserver sa
+      // place à partir du crochet fixe, sinon la caméra annule presque
+      // chaque petit déplacement du doigt en reculant du même côté.
+      if(aiming){
+        const {anchor,length}=frame.prop;
+        const hook=this.project([anchor[0],anchor[1],anchor[2]-length]);
+        if(hook.depth>.5)horizontal=Math.abs(hook.x-w/2)+.29*hook.scale;
+      }
       for(const point of goals){
         const p=this.project(point);
         if(p.depth<.5)continue;
@@ -271,18 +300,26 @@ export class PresenceScene {
       this.cy+=Math.max(0,aim-base.y);
     }
     const cy=this.cy;
-    for(const g of pose.geometries)for(const p of [g.a,g.b]){
+    for(const g of pose.coat?.bounds??pose.geometries)for(const p of g.b?[g.a,g.b]:[g.a]){
       const {x,y,scale}=this.project(p);
-      const r=coatRadius(g.body,g.radius+.058)*scale;
+      const r=(pose.coat?g.radius:g.radius+.058)*scale;
       left=Math.min(left,x-r);top=Math.min(top,y-r);
       right=Math.max(right,x+r);bottom=Math.max(bottom,y+r);
     }
     let fit=Math.min(1,.466*w/Math.max(w/2-left,right-w/2),.98*cy/(cy-top),.98*(h-cy)/(bottom-cy));
+    // Retain a finger-width of breathing room around the hanging toy
+    // in portrait. Use its fixed hook so swings do not pump the camera.
+    if(frame.prop){
+      const {anchor,point,radius}=frame.prop;
+      const hook=this.project([anchor[0],anchor[1],point[2]]);
+      const span=Math.abs(hook.x-w/2)+radius*hook.scale;
+      if(span<.79*w)fit=Math.min(fit,(w/2-12)/span);
+    }
     // Sur un écran court, les doigts tendus ne doivent pas passer sous
     // Atelier ou Souvenirs. Ne reculer que si la main rejoint un bouton.
     let lower=0;
     if(frame.wrist?.open){
-      const p=this.project(frame.xpos.subarray(3*frame.wrist.body,3*frame.wrist.body+3));
+      const p=this.project(pose.geometries.find(g=>g.body===frame.wrist.body).a);
       const x=w/2+fit*(p.x-w/2),r=Math.max(18,.09*p.scale);
       for(const button of this.corners){
         if(x+r<button.left||x-r>button.right||p.y-r>button.bottom+5)continue;
@@ -303,7 +340,7 @@ export class PresenceScene {
     bottom=this.cy+(bottom-cy)*z;
     // Étendre le tampon de rendu à la balle, sans dézoomer pendant la
     // marche. Elle reste suspendue à son point de départ dans la pièce.
-    const p=this.project(frame.ball.point),r=p.scale*frame.ball.radius;
+    const p=this.project((frame.prop??frame.ball).point),r=p.scale*frame.ball.radius;
     this.ball=null;
     if(p.depth>frame.ball.radius&&p.x+r>0&&p.x-r<w&&p.y+r>0&&p.y-r<h){
       this.ball={...p,radius:r};
@@ -314,14 +351,19 @@ export class PresenceScene {
     }
     return [left,top,right-left,bottom-top];
   }
-  render(frame,tier){
+  render(frame,tier,fineFur=tier===0,paused=false){
+    this.fineFur=fineFur;
     const useWebGL=this.rig&&!this.rig.gl.isContextLost();
     const changed=this.tier!==tier||this.useWebGL!==useWebGL;
     this.useWebGL=useWebGL;
     this.tier=tier;
     if(changed||!this.w||!this.h||this.dpr!==devicePixelRatio)this.layout();
     if(!this.w||!this.h)return;
-    this.maxRatio=[2,1.65,1][tier];
+    // En pause, laisser les poils fins occuper deux pixels par point
+    // CSS, même si les dernières images animées étaient sous-échantillonnées.
+    this.inspectFur=paused&&fineFur&&frame.morphology?.id==='compact'&&devicePixelRatio>1;
+    this.maxRatio=this.inspectFur?2:[2,1.65,1][tier];
+    frame=dressBall(this,frame);
     this.activity=frame.activity;
     this.pose=displayPose(frame);
     const bounds=this.fit(frame);
@@ -336,8 +378,7 @@ export class PresenceScene {
       this.ctx.restore();
       if(!behind&&this.ball)this.drawBall();
     }
-    this.hands=this.pose.geometries.filter(g=>g.body===13||g.body===16)
-      .map(g=>({body:g.body,...this.project(g.a),tip:this.project(this.fingers[g.body])}));
+    Object.assign(this,projectTargets(this,frame));
     // Au sortir d'une poussée, à faible cadence, une paume peut avoir
     // traversé tout le doigt entre deux affichages. Garder brièvement la
     // trace réellement dessinée. Jamais de tolérance pendant un jeu.
@@ -345,12 +386,6 @@ export class PresenceScene {
       this.recentHands=this.recentHands.filter(entry=>frame.t-entry.t<.26&&entry.t<frame.t).slice(-16);
       this.recentHands.push({t:frame.t,hands:this.hands});
     }else if(this.recentHands.length)this.recentHands=[];
-    this.limbs=projectLimbs(this,frame);
-    this.contacts=this.pose.geometries.filter(g=>[1,2,3].includes(g.body)).map(g=>{
-      const p=this.project(g.a);
-      return {...p,geom:g.id,body:g.body,kind:g.body===2?'head':'torso',tip:this.project(g.b),
-        radius:p.scale*(g.body===2?g.radius:g.radius+.012)};
-    });
   }
   // Le calque est au-dessus de la peau WebGL comme du dessin de secours.
   // Reprojeter la même capsule (le torse en a deux), jamais le doigt.
@@ -358,7 +393,7 @@ export class PresenceScene {
     if(kind==='ball')return this.ball;
     if(kind==='hand'){
       const p=this.hands.find(h=>h.body===body);
-      return {...p,radius:.052*p.scale};
+      return {...p,radius:p.reach*p.scale};
     }
     const a=(body>=5?this.limbs:this.contacts).find(g=>geom!=null?g.geom===geom:g.body===body&&g.kind===kind);
     if(!a)return null;
