@@ -71,11 +71,13 @@ function follow(state,cue,origin,now){
     const last=state[key]??value;
     return state[key]=value+(last-value)*Math.exp(-dt/ms);
   };
-  const x=smooth('pull',clamp(dx,-.32,.32),54);
-  const z=smooth('rise',clamp(dz,-.32,.32),54);
-  const lag=x-smooth('wrist',x,105);
+  const x=smooth('pull',clamp(dx,-.32,.32),66);
+  const z=smooth('rise',clamp(dz,-.32,.32),66);
+  const lag=x-smooth('wrist',x,115);
+  const rise=z-smooth('elbow',z,135);
   const load=smooth('load',Math.min(1,Math.sqrt((cue.force??0)/32)),72);
-  return {across:state.side*clamp(x*3.8+lag*4,-1,1),up:clamp(z*4,-1,1),load};
+  return {across:state.side*clamp(x*3.8+lag*4,-1,1),up:clamp(z*4,-1,1),load,
+    flick:clamp((rise-state.side*lag)*7,-1,1)};
 }
 
 function flexFingers(shape,{across,up,load}){
@@ -220,13 +222,13 @@ export function gloveFrame(view,cue,origin,now=performance.now(),reserved=[]){
   if(state.pose!==pose)Object.assign(state,{pose,from:current,start:now});
   const motion=follow(state,cue,origin,now);
   const shape=flexFingers(current,motion);
+  const caress=shape.caress??0;
   let x=cue.x+state.dx*scale,y=cue.y+state.dy*scale,angle=shape.angle;
   if(body===2){
     // Glisser le long du front sans recouvrir les yeux. Une caresse
     // commencée sur le côté reste sur la joue ou sur l'antenne.
     const head=view.project(view.pose.geometries.find(g=>g.body===2).a);
     const crown=view.project(view.pose.coat.crown);
-    const caress=shape.caress??0;
     const amount=origin?caress*clamp(2-Math.abs(x-head.x)/(.19*scale),0,1):1;
     const stroke=clamp(state.dx*.45+(cue.motion?.dx??origin?.dx??0),-.14,.14);
     x+=amount*(crown.x+stroke*crown.scale-x);
@@ -234,9 +236,15 @@ export function gloveFrame(view,cue,origin,now=performance.now(),reserved=[]){
     // Pour une tape sur le haut du crâne, arriver par le dessus.
     angle-=.80*(1-caress)*clamp((head.y-y)/(.12*scale)-.55,0,1)*clamp(y/(92*preferred),0,1);
   }
-  angle+=motion.up*.14-motion.across*(body===2?.18:.22);
-  const reach=(body===2?.13:.65)+motion.up*.19-motion.across*.13;
-  const bend=clamp((reach-angle)*.72,-.44,.48);
+  // La paume mène le mouvement. L'avant-bras en retard sur le geste
+  // s'oriente vers le coin bas, même si les doigts glissent à l'horizontale.
+  const roll=motion.across*.29-motion.flick*.14;
+  angle+=motion.up*.20+(2*caress-1)*roll-.045*caress;
+  const inset=Math.min(.13*w,73*preferred);
+  const run=(state.side>0?w-x:x)-inset;
+  const bearing=Math.atan2(Math.max(h-y,30*preferred),Math.max(run,0));
+  const reach=bearing*(body===2?.28:.74)+motion.up*.12-motion.across*.08-motion.flick*.08;
+  const bend=clamp(reach-angle,-.58,.88);
   const screen=view.gloveArea??{left:3,right:w-3,top:3,bottom:h-3};
   const radius=cue.radius??0;
   if(w<=6||h<=6||x<-radius||x>w+radius||y<-radius||y>h+radius)return {x,y};
@@ -255,7 +263,30 @@ export function gloveFrame(view,cue,origin,now=performance.now(),reserved=[]){
     limb={x,y,r,angle:Math.atan2(b.y-a.y,b.x-a.x),
       length:r+Math.min(.3*r,Math.hypot(b.x-a.x,b.y-a.y)/2)};
   }
-  return {x,y,palmX,palmY,size,side,angle,bend,reach,shape,limb,bounds};
+  const frame={x,y,palmX,palmY,size,side,angle,bend,reach,shape,limb,bounds};
+  frame.sleeve=forearm(frame,w,h,inset,body===2,motion);
+  return frame;
+}
+
+// Courbe de la manche en unités du gant. Le bord côtelé donne la tangente
+// au poignet, le coude revient au premier plan vers le bas de l'écran.
+function forearm({palmX,palmY,size,side,angle,bend},w,h,inset,head,motion){
+  const wrist=angle+bend;
+  const x=palmX+side*size*(26*Math.cos(angle)+15*Math.cos(wrist));
+  const y=palmY+size*(26*Math.sin(angle)+15*Math.sin(wrist));
+  const room=(side>0?w-x:x)/size;
+  // Quand la main touche déjà le coin, descendre sans replier le bras
+  // sur lui-même pour rejoindre un point situé derrière le poignet.
+  const dy=(h-y)/size,dx=Math.max(room-inset/size,-.14*dy);
+  const length=Math.hypot(dx,dy);
+  const start=Math.min(length*(head?.2:.13),head?132:80,Math.max(18,room-46)/Math.max(.15,Math.cos(wrist)));
+  const ax=start*Math.cos(wrist),ay=start*Math.sin(wrist);
+  const sway=clamp(dy/240,0,1)*(motion.across*17+motion.flick*10);
+  const bx=Math.min(Math.max(-.07*dy,room-54),dx*.84+dy*.125+sway);
+  const by=dy*.68;
+  const arm=Math.hypot(bx-ax,by-ay),elbow=start+arm;
+  const total=elbow+Math.hypot(dx-bx,dy-by);
+  return {x,y,ax,ay,bx,by,dx,dy,start,elbow,total};
 }
 
 function gradient(g,colors){
@@ -312,47 +343,63 @@ function sweater(c){
   return jersey;
 }
 
-// La manche revient vers le spectateur, sous les mesures. Son origine
-// est dans le bord côtelé qui pivote à l'articulation du poignet.
-export function drawSleeve(c,{palmX,palmY,size,side,angle,bend,reach,shape}){
+// La manche revient vers le spectateur, sous les mesures. Les normales de
+// la courbe portent le volume du tricot et son éclairage jusqu'au coude.
+export function drawSleeve(c,{size,side,shape,sleeve}){
   if(!shape)return;
-  const x=palmX+side*size*(26*Math.cos(angle)+17*Math.cos(angle+bend));
-  const y=palmY+size*(26*Math.sin(angle)+17*Math.sin(angle+bend));
-  const across=(side>0?c.canvas.clientWidth-x:x)/Math.cos(reach);
-  const vertical=reach>0?c.canvas.clientHeight-y:y;
-  const length=Math.max(180,Math.min(across,vertical/Math.abs(Math.sin(reach)))/size+100);
-  const r=33+Math.min(length*.055,20);
+  const {x,y,ax,ay,bx,by,dx,dy,start,elbow,total}=sleeve;
+  const direction=(x,y)=>{
+    const length=Math.hypot(x,y)||1;
+    return [x/length,y/length];
+  };
+  const [ux,uy]=direction(ax,ay),[vx,vy]=direction(bx-ax,by-ay),[wx,wy]=direction(dx-bx,dy-by);
+  // Arrondir les deux articulations localement pour conserver un axe
+  // stable entre elles. L'abscisse s suit la longueur du tissu.
+  const wristSpan=Math.min(.92*start,.38*(elbow-start)),elbowSpan=Math.min(110,.55*(elbow-start),.72*(total-elbow));
+  const ramp=(d,r)=>d<=-r?0:d>=r?d:(d+r)**2/(4*r);
+  function section(s){
+    const a=ramp(s-start,wristSpan),b=ramp(s-elbow,elbowSpan);
+    const px=(s-a)*ux+(a-b)*vx+b*wx,py=(s-a)*uy+(a-b)*vy+b*wy;
+    const u=clamp(.5+(s-start)/(2*wristSpan||1),0,1);
+    const v=clamp(.5+(s-elbow)/(2*elbowSpan||1),0,1);
+    const angle=Math.atan2((1-u)*uy+(u-v)*vy+v*wy,(1-u)*ux+(u-v)*vx+v*wx);
+    const t=Math.min(1,s/total);
+    const crease=4*Math.sin((s-elbow)/11)*Math.exp(-(((s-elbow)/69)**2));
+    const r=18+10*(1-Math.exp(-s/14))-3*Math.cos(s/5.6)*Math.exp(-s/65)
+      +clamp(total/200,0,1)*(31*t+6*Math.sin(t*Math.PI)+crease);
+    const nx=-Math.sin(angle),ny=Math.cos(angle);
+    return {x:px,y:py,nx,ny,left:[px-r*nx,py-r*ny],right:[px+r*nx,py+r*ny]};
+  }
+  const sections=[];
+  for(let s=0;s<total;s+=s<90?5:Math.max(9,total/80))sections.push(section(s));
+  // Prolonger la tangente hors champ pour que la manche n'ait pas de
+  // bord libre visible au bas de l'image.
+  sections.push(section(total),section(total+130));
+  const path=new Path2D();
+  for(const p of sections)path.lineTo(...p.left);
+  for(let i=sections.length-1;i>=0;i--)path.lineTo(...sections[i].right);
+  path.closePath();
   c.save();
   c.globalCompositeOperation='destination-over';
   c.translate(x,y);
   c.scale(side*size,size);
-  c.rotate(reach);
-  const p=new Path2D();
-  p.moveTo(-9,-17);
-  p.bezierCurveTo(4,-17,6,-29,24,-28);
-  p.quadraticCurveTo(31,-28,35,-26);
-  p.bezierCurveTo(41,-30,54,-34,65,-30);
-  p.bezierCurveTo(92,-36,116,-32,length,10-r);
-  p.lineTo(length,10+r);
-  p.bezierCurveTo(123,36,101,39,76,34);
-  p.bezierCurveTo(64,38,49,38,39,31);
-  p.bezierCurveTo(24,34,11,21,5,20);
-  p.lineTo(-9,17);
-  p.closePath();
-  c.clip(p);
+  c.clip(path);
   // Peinture d'avant en arrière pour laisser les calques de mesure libres.
   c.save();
   c.globalAlpha=.32;
-  c.fillStyle=fabric(c);c.fill(p);
+  c.fillStyle=fabric(c);c.fill(path);
   c.globalAlpha=.5;
+  c.rotate(Math.atan2(dy,dx));
   c.scale(.56,.56);
   c.fillStyle=sweater(c);
-  c.fillRect(-20,-150,3*length,300);
+  c.fillRect(-120,-total-200,2*total+480,2*total+400);
   c.restore();
-  function fold(x,y,a,w,h,color){
+  function fold(s,v,a,w,h,color){
+    if(s<0||s>total)return;
+    const p=section(s);
     c.save();
-    c.translate(x,y);
-    c.rotate(a);
+    c.translate(p.x+v*p.nx,p.y+v*p.ny);
+    c.rotate(Math.atan2(-p.nx,p.ny)+a);
     c.scale(w,h);
     c.fillStyle=gradient(c.createRadialGradient(0,0,0,0,0,1),[color,color.slice(0,7)+'00']);
     c.fillRect(-1,-1,2,2);
@@ -366,11 +413,32 @@ export function drawSleeve(c,{palmX,palmY,size,side,angle,bend,reach,shape}){
   fold(53,-15,-.14,12,30,'#fff6ff87');
   fold(77,27,.56,10,26,'#49356761');
   fold(70,20,.43,16,24,'#fcf2ff5b');
-  c.fillStyle=gradient(c.createLinearGradient(0,0,21,0),['#3b2854be','#49396000']);
-  c.fill(p);
-  c.fillStyle=gradient(c.createLinearGradient(0,-34,0,42),
-    ['#ada0ca','#e8e0fc','#ded2f6','#c7b9e5','#ab98cd','#8a78ae','#9f93ba']);
-  c.fill(p);
+  c.save();
+  c.globalAlpha=clamp((total-90)/130,0,1);
+  fold(elbow-58,30,.6,11,45,'#4e336579');
+  fold(elbow-73,26,.55,14,47,'#fff7ffb0');
+  fold(elbow-19,25,-.28,8,47,'#3f295c90');
+  fold(elbow-32,26,-.32,14,40,'#fff7ffc4');
+  fold(elbow+20,29,.63,14,51,'#44306a84');
+  fold(elbow+8,28,.58,18,42,'#fff7ffb2');
+  fold(elbow-14,-36,.34,13,39,'#62477f68');
+  fold(elbow-32,-35,.31,19,51,'#fff7ffbe');
+  fold(elbow+53,-32,-.53,12,42,'#58477e72');
+  fold(elbow+38,-26,-.5,23,53,'#fff5ffb6');
+  c.restore();
+  c.fillStyle=gradient(c.createRadialGradient(0,0,4,0,0,28),['#3b2854d0','#49396000']);
+  c.fill(path);
+  for(let i=1;i<sections.length;i++){
+    const p=sections[i-1],q=sections[i];
+    const {left:a,right:b}=p,{left:d,right:e}=q;
+    const strip=new Path2D();
+    strip.moveTo(...a);strip.lineTo(...b);
+    strip.lineTo(e[0]+q.ny*2,e[1]-q.nx*2);strip.lineTo(d[0]+q.ny*2,d[1]-q.nx*2);
+    strip.closePath();
+    c.fillStyle=gradient(c.createLinearGradient((a[0]+d[0])/2,(a[1]+d[1])/2,(b[0]+e[0])/2,(b[1]+e[1])/2),
+      ['#ada0ca','#e8e0fc','#ded2f6','#c7b9e5','#ab98cd','#8a78ae','#9f93ba']);
+    c.fill(strip);
+  }
   c.restore();
 }
 

@@ -144,6 +144,31 @@ test('Gant · le poignet accompagne puis amortit un changement de direction des 
   }
 });
 
+test('Gant · la manche part du même coin bas quand le poignet se retourne sur le front',()=>{
+  for(const [w,h,scale] of [[390,844,235],[1120,964,477],[640,320,179]]){
+    for(const side of [-1,1]){
+      const point={x:w*(.5+side*.08),y:h*.28,scale},view=edgeView(w,h,point,2);
+      const at=(ms,dx)=>gloveFrame(view,{body:2,pose:'caress',...point,motion:{dx:side*dx}},null,ms);
+      const rest=at(0,0),out=at(120,.13),back=at(300,-.13),held=at(700,-.13);
+      const corner=f=>f.sleeve.x+f.side*f.size*f.sleeve.dx;
+      assert(side>0?corner(rest)>.75*w:corner(rest)<.25*w);
+      for(const f of [rest,out,back,held]){
+        assert.equal(f.side,side);
+        assert(Math.abs(corner(f)-corner(rest))<1e-8);
+        assert(Math.abs(f.sleeve.y+f.size*f.sleeve.dy-h)<1e-8);
+        const {ax,ay,bx,by,dx,dy}=f.sleeve;
+        // La manche sort dans l'axe de la manchette, puis s'incline vers le coude.
+        assert(Math.abs(Math.atan2(ay,ax)-(f.angle+f.bend))<1e-8);
+        assert(by>ay&&dy>by);
+        assert(Math.atan2(by-ay,bx-ax)>f.angle+f.bend+.2);
+      }
+      assert(out.x*side>back.x*side);
+      assert(back.bend-out.bend>.25);
+      assert(held.bend<back.bend);
+    }
+  }
+});
+
 test('Gant · les bouts restent arrondis en se dépliant et le pouce se détache au lever',()=>{
   const point={x:258,y:360,scale:220},view=edgeView(394,762,point,16);
   const at=(pose,ms)=>gloveFrame(view,{body:16,pose,...point},null,ms).shape.fingers;

@@ -22,12 +22,13 @@ export function installContactReader(){
       if(marker)ring++;
       if(red>220&&green>200&&blue>175&&red>green+2&&green>blue+6)cream++;
     }
-    // La manche, plus pâle que le bord côtelé, doit rejoindre le cadre.
-    // Lire les quatre bords sans recopier la scène entière à chaque tape.
+    // La manche, plus pâle que le bord côtelé, arrive d'un coin inférieur.
+    // Lire uniquement les deux extrémités de la dernière ligne.
     const w=canvas.width,h=canvas.height;
+    const span=Math.ceil(w/4);
     let sleeve=0;
-    for(const strip of [[0,0,w,1],[0,h-1,w,1],[0,0,1,h],[w-1,0,1,h]]){
-      const {data}=c.getImageData(...strip);
+    for(const start of [0,w-span]){
+      const {data}=c.getImageData(start,h-1,span,1);
       for(let i=0;i<data.length;i+=4){
         if(data[i+3]>230&&data[i+2]>data[i]+16&&data[i]>data[i+1]+3&&data[i+1]>90)sleeve++;
       }
@@ -39,7 +40,7 @@ export function installContactReader(){
 export function checkContactPixels({cream,cuff,sleeve,yellow,ring},expected){
   assert.equal(cream>30,expected==='glove','Gant crème hors du doigt');
   assert.equal(cuff>30,expected==='glove','Poignet lavande à proximité du contact');
-  if(expected==='glove')assert(sleeve>5,'La manche rejoint le bord du cadre');
+  if(expected==='glove')assert(sleeve>5,'La manche rejoint un coin inférieur du cadre');
   if(expected==='ring')assert(ring>30,'Anneau jaune de la balle ou du mannequin de référence');
   else assert.equal(yellow,0,'Aucun repère jaune sur le compagnon');
 }
