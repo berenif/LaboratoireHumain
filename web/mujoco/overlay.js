@@ -1,7 +1,7 @@
 import {mannequin} from './mannequin.js';
 import {heightAt} from './terrain.js';
 import {drawContact,contactGeometry,protectFace} from './contact-feedback.js';
-import {gloveFrame,drawGlove} from './glove.js';
+import {gloveFrame,drawSleeve,drawGlove} from './glove.js';
 import {bodies} from './pointer.js';
 
 const blue='#2356de',green='#008775',amber='#da570c',purple='#8246bc',slate='#566981';
@@ -232,6 +232,7 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference,
   if(active&&pose?.coat&&contact.pose)Object.assign(cue,{pose:contact.pose,scale:a.scale});
  }
  const glove=gloveFrame(stage,cue,contact?.origin,performance.now(),reserved);
+ if(glove)drawSleeve(c,glove);
  const mark={face:cue?.active?face:null,recorded:!!drag&&!cue?.active,boxes:[...reserved]};
  if(cue?.active)mark.boxes.push(glove?.bounds??markBounds({...cue,face,reserved},w,h));
  if(cue?.finger){

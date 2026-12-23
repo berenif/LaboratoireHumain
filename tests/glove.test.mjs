@@ -41,6 +41,7 @@ test('Présence · la pose cesse au lâcher même si le solveur termine la tape'
   assert.equal(contact.feedback.pose,'touch');
   contact.move(.05,0);
   assert.equal(contact.feedback.pose,'caress');
+  assert.deepEqual(contact.feedback.motion,{dx:.05,dz:0});
   contact.end();
   assert(contact.current.ended);
   assert.equal(contact.feedback,null);
@@ -101,6 +102,48 @@ function edgeView(w,h,point,body){
       geometries:[{body,a:point,b:point,radius:.096}]}};
 }
 
+test('Gant · la charge fléchit les doigts autour de la prise sans déplacer le poignet',()=>{
+  const point={x:420,y:240,scale:350},view=edgeView(740,600,point,13);
+  const at=(ms,force)=>gloveFrame(view,{body:13,pose:'grasp',...point,force},null,ms);
+  const loose=at(0,0),closing=at(36,32),firm=at(180,32);
+  assert.equal(loose.palmX,firm.palmX);
+  assert.equal(loose.palmY,firm.palmY);
+  for(const [i,f] of loose.shape.fingers.entries()){
+    const bent=firm.shape.fingers[i];
+    assert.deepEqual(bent.slice(0,2),f.slice(0,2));
+    assert.deepEqual(bent.slice(-2),f.slice(-2));
+    const delta=g=>Math.hypot(g[6]-f[6],g[7]-f[7]);
+    assert(delta(closing.shape.fingers[i])>0);
+    assert(delta(closing.shape.fingers[i])<delta(bent));
+  }
+  gloveFrame(view,null);
+  assert.deepEqual(at(181,0),loose);
+  // En appui, seul l'index doit rester tendu jusqu'au point touché.
+  const press=(ms,force)=>gloveFrame(view,{body:1,pose:'touch',...point,force},null,ms);
+  const tap=press(200,0),push=press(350,32);
+  assert.deepEqual(tap.shape.fingers[0],push.shape.fingers[0]);
+  assert.notDeepEqual(tap.shape.fingers[1],push.shape.fingers[1]);
+});
+
+test('Gant · le poignet accompagne puis amortit un changement de direction des deux côtés',()=>{
+  for(const side of [-1,1]){
+    const point={x:370+side*100,y:240,scale:350},view=edgeView(740,600,point,16);
+    const at=(ms,dx=0,dz=0)=>gloveFrame(view,{body:16,pose:'lift',...point,motion:{dx:side*dx,dz}},null,ms);
+    const held=at(0),away=at(120,.19),turn=at(121,-.19),back=at(300,-.19,.15);
+    assert.equal(away.side,side);
+    assert(away.angle<held.angle&&back.angle>held.angle);
+    assert(Math.abs(turn.angle-away.angle)<.02);
+    assert.notEqual(back.reach,away.reach);
+    assert.notEqual(back.bend,away.bend);
+    assert.equal(back.limb.x,point.x);
+    assert.equal(back.limb.y,point.y);
+    const cue={body:16,pose:'lift',...point},motion={dx:-side*.19,dz:.15};
+    const pointer=edgeView(740,600,point,16);
+    assert.deepEqual(gloveFrame(pointer,cue,{...point,...motion},0),
+      gloveFrame(edgeView(740,600,point,16),{...cue,motion},null,0));
+  }
+});
+
 test('Gant · les bouts restent arrondis en se dépliant et le pouce se détache au lever',()=>{
   const point={x:258,y:360,scale:220},view=edgeView(394,762,point,16);
   const at=(pose,ms)=>gloveFrame(view,{body:16,pose,...point},null,ms).shape.fingers;
@@ -136,15 +179,18 @@ test('Gant · une main visible reste ancrée et retrouve sa pose en revenant dan
 });
 
 test('Gant · quatre bords et quatre coins, même pendant la rotation du poignet',()=>{
+  const gestures=[[2,['touch','caress']],[13,['touch','grasp','lift','grasp']]];
   for(const [w,h,scale] of [[320,590,210],[568,210,160],[785,558,620]]){
     for(const x of [0,w/2,w])for(const y of [0,h/2,h]){
-      for(const [body,poses] of [[2,['touch','caress']],[13,['touch','grasp','lift','grasp']]]){
+      for(const [body,poses] of gestures)for(const force of [0,30]){
         const point={x,y,scale},view=edgeView(w,h,point,body);
         const area=view.gloveArea={left:18,right:w-18,top:8,bottom:h-12};
+        const dx=body===2?0:x<w/2?-.25:.25;
         let ms=0;
         for(const pose of poses){
           for(let dt=0;dt<=180;dt+=15){
-            const f=gloveFrame(view,{body,pose,...point},null,ms+dt);
+            const motion=force?{dx,dz:dt<90?.3:-.3}:null;
+            const f=gloveFrame(view,{body,pose,...point,motion,force},null,ms+dt);
             assert.equal(f.x,x);
             assert.equal(f.y,y);
             assert(f.size>=.35);

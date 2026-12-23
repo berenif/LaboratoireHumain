@@ -126,6 +126,7 @@ export class PresenceContact {
     if(kind!=='ball'&&this.p.morphology?.id==='compact'){
       g.pose=contactPose(g,this.p.data.time-g.begin);
       feedback.pose=g.pose;
+      feedback.motion={dx:g.dx,dz:g.dz};
       if(g.limb||kind==='shoulder')feedback.fraction=g.fraction;
     }
     return feedback;
@@ -368,7 +369,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     const live=ready&&(active||key||shortcut)&&world().contact.feedback;
     if(discoverUntil===undefined)discoverUntil=matchMedia('(pointer: coarse)').matches?scene.time+1.65:0;
     const hint=ready&&!live&&hover&&hitTest(scene,hover.x,hover.y,false);
-    const cursor=active&&(live||active.hoop)?'grabbing':hint?.kind?
+    const cursor=active&&live?.pose?'none':active&&(live||active.hoop)?'grabbing':hint?.kind?
       ['head','torso','shoulder'].includes(hint.kind)?'pointer':'grab':
       ready&&world().activities.current?.target?.placing?'crosshair':'';
     if(canvas.style.cursor!==cursor)canvas.style.cursor=cursor;

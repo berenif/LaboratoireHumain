@@ -37,7 +37,8 @@ export function attachPointer(canvas,stage,hooks){
   return (hits.length?hits:coat).sort((a,b)=>a.score-b.score)[0];
  }
  function cursor(){
-  canvas.style.cursor=active?'grabbing':tool==='pan'?'move':hover?'pointer':'grab';
+  const glove=active?.body&&hooks.showingGlove?.();
+  canvas.style.cursor=glove?'none':active?'grabbing':tool==='pan'?'move':hover?'pointer':'grab';
  }
  // Le premier doigt indique une cible provisoire. Ne modifier la sélection
  // et la cible du panneau qu'après un clic ou au début de la traction.
@@ -131,6 +132,7 @@ export function attachPointer(canvas,stage,hooks){
     active.dz=-dy/active.scale;
     const target=add(active.point,add(mul(stage.right,active.dx),mul(stage.up,active.dz)));
     hooks.move(target,!active.preview&&Math.hypot(dx,dy)>3);
+    cursor();
    }else{
     stage[active.kind](dx,dy);Object.assign(active,{x,y});hooks.camera();
    }
@@ -155,7 +157,7 @@ export function attachPointer(canvas,stage,hooks){
  return {clear,hint,get mode(){return tool},tool(value){clear();tool=value;cursor()},deselect(){selected=null;clear()},
    get pose(){return pose()},
    get origin(){
-    return active?.kind==='armed'||active?.kind==='drag'?{x:active.x,y:active.y,dx:active.dx}:null;
+    return active?.kind==='armed'||active?.kind==='drag'?{x:active.x,y:active.y,dx:active.dx,dz:active.dz}:null;
    },
    get finger(){
     const p=pointers.get(active?.touchId);

@@ -5,7 +5,7 @@ import {humanMaterial,softwareRendering} from './human-material.js';
 import {canvasHuman} from './human-canvas.js';
 import {PresenceRoom} from './presence-room.js';
 import {drawContact} from './contact-feedback.js';
-import {gloveFrame,drawGlove} from './glove.js';
+import {gloveFrame,drawSleeve,drawGlove} from './glove.js';
 import {drawBadges,projectTargets} from './presence-field.js';
 
 const distance=5,pitch=.165,cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -426,8 +426,9 @@ export class PresenceScene {
       this.feedback={active:true,kind,body,x,y,radius,force,dx,dy,vector};
       if(live.pose){
         Object.assign(this.feedback,{pose:live.pose,scale});
-        const glove=gloveFrame(this,this.feedback,anchor,performance.now(),this.gloveObstacles);
+        const glove=gloveFrame(this,{...this.feedback,motion:live.motion},anchor,performance.now(),this.gloveObstacles);
         Object.assign(this.feedback,{x:glove.x,y:glove.y});
+        drawSleeve(c,glove);
         drawGlove(c,glove);
         return;
       }

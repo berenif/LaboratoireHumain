@@ -49,6 +49,7 @@ async function shortTap(page){
   assert.equal(up.contact,'head');
   assert.equal(up.feedback,null);
   assert.equal(up.pixels.painted,0,'Le tap laisse une prise après le lâcher');
+  assert.equal(up.pixels.sleeve,0,'La manche reste visible après le lâcher');
 }
 
 async function wait(page,t){

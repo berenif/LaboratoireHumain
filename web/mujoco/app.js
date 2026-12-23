@@ -142,6 +142,7 @@ function inviteToPlay(){
 }
 const pointer=attachPointer(canvas,stage,{
  frame:shown,redraw:invalidate,allowed,clearContact,
+ showingGlove:()=>!paused&&stage.pose?.coat,
  // Même une tape entre deux images a son retour, sans armer de ressort.
  mark(){
   if(paused||!stage.pose?.coat)return;
