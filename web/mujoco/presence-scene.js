@@ -4,6 +4,7 @@ import {humanSkins} from './human.js';
 import {humanMaterial,softwareRendering} from './human-material.js';
 import {canvasHuman} from './human-canvas.js';
 import {PresenceRoom} from './presence-room.js';
+import {phoneScale} from './playroom.js';
 import {drawContact} from './contact-feedback.js';
 import {gloveFrame,drawSleeve,drawGlove} from './glove.js';
 import {armCues,drawBadges,projectTargets} from './presence-field.js';
@@ -246,7 +247,7 @@ export class PresenceScene {
     const wall=Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)));
     // Réserver le sol sous les pieds quand les commandes sont empilées
     // en bas d'un petit écran. La limite reste fixe si le texte change.
-    const base=controls.left>w*.64?.605:clamp(1-245/h,.36,.605);
+    const base=controls.left>w*.64?.605:clamp(1-245/h,.36,Math.min(.605,.37+.25*w/h));
     this.room.resize(canvas,Math.round(w*wall),Math.round(h*wall),base,this.illustration);
     const layer=this.overlay.canvas;
     layer.width=Math.round(w*wall);
@@ -319,6 +320,8 @@ export class PresenceScene {
       const span=Math.abs(hook.x-w/2)+radius*hook.scale;
       if(span<.79*w)fit=Math.min(fit,(w/2-12)/span);
     }
+    // Apply after the toy fit so the ball also moves clear of the edge.
+    fit*=phoneScale(w,h);
     // Sur un écran court, les doigts tendus ne doivent pas passer sous
     // Atelier ou Souvenirs. Ne reculer que si la main rejoint un bouton.
     let lower=0;

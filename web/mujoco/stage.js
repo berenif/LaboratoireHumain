@@ -5,7 +5,7 @@ import {humanSkins} from './human.js';
 import {humanMaterial,softwareRendering} from './human-material.js';
 import {canvasHuman} from './human-canvas.js';
 import {blockCenter,heightAt} from './terrain.js';
-import {paintRoom,mat} from './playroom.js';
+import {paintRoom,mat,phoneScale} from './playroom.js';
 import {drawTerrain} from './terrain-view.js';
 
 const TAU=2*Math.PI;
@@ -433,7 +433,7 @@ export class Stage {
       focal=Math.min(focal,(feet ? .37 : .425)*w*d/(Math.abs(dot(p,this.u)-du)+radius),
         halfHeight*viewHeight*d/(Math.abs(dot(p,this.v)-dv)+radius));
     }
-    this.focal=focal*this.zoom;
+    this.focal=focal*this.zoom*(feet?1:phoneScale(w,h));
     if(this.lastFocal!==this.focal||this.center.some((v,i)=>v!==this.lastCenter[i])){
       this.background=null;
       this.lastFocal=this.focal;
