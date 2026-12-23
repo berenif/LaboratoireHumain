@@ -59,7 +59,7 @@ function transform(file,source){
  return source;
 }
 const entries=[includeModule(imports,'app.js',transform),includeModule(imports,'presence.js',transform)];
-const notices=['credits.txt','LICENSE-MuJoCo.txt','vendor/inter-LICENSE.txt','vendor/lucide-LICENSE.txt','vendor/three-LICENSE.txt']
+const notices=['credits.txt','LICENSE-MuJoCo.txt','vendor/inter-LICENSE.txt','nunito-LICENSE.txt','vendor/lucide-LICENSE.txt','vendor/three-LICENSE.txt']
  .map(name=>name+'\n\n'+text(name)).join('\n\n');
 const mark=url('image/svg+xml',bytes('mark.svg'));
 const icons=text('icons.svg').replace('<svg ','<svg width="0" height="0" aria-hidden="true" style="position:absolute" ')
@@ -69,9 +69,10 @@ const icons=text('icons.svg').replace('<svg ','<svg width="0" height="0" aria-hi
 const first=process.argv.includes('--presence')?1:0;
 function build(room,assets){
  const style=room?'presence.css':'mvp.css';
- const css=text(style).replace('vendor/inter.woff2',url('font/woff2',bytes('vendor/inter.woff2')));
+ const css=text(style).replace(/(?:vendor\/inter|nunito)\.woff2/g,name=>url('font/woff2',bytes(name)));
  return text(room?'presence.html':'index.html')
  .replace('<meta charset="utf-8">',`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'">`)
+ .replace('src="playroom.webp"','src="'+url('image/webp',bytes('playroom.webp'))+'"')
  .replaceAll('"mark.svg"','"'+mark+'"')
  .replaceAll('icons.svg#','#lh-')
  .replace('href="presence.html"','href="#presence"')

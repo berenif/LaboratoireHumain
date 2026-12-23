@@ -306,6 +306,12 @@ export class PresenceContact {
   }
 }
 
+function onHoop(hoop,x,y){
+  if(!hoop?.handle)return false;
+  return Math.hypot(x-hoop.handle.x,y-hoop.handle.y)<=22||
+    Math.hypot(x-hoop.x,y-hoop.y)<hoop.radius+12;
+}
+
 export function hitTest(scene,x,y,touch){
   const hand=nearest(scene.hands,x,y,touch);
   const ball=scene.ball;
@@ -369,7 +375,8 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     const live=ready&&(active||key||shortcut)&&world().contact.feedback;
     if(discoverUntil===undefined)discoverUntil=matchMedia('(pointer: coarse)').matches?scene.time+1.65:0;
     const hint=ready&&!live&&hover&&hitTest(scene,hover.x,hover.y,false);
-    const cursor=active&&live?.pose?'none':active&&(live||active.hoop)?'grabbing':hint?.kind?
+    const movable=ready&&hover&&hint?.kind!=='ball'&&onHoop(scene.hoop,hover.x,hover.y);
+    const cursor=active&&live?.pose?'none':active&&(live||active.hoop)?'grabbing':movable?'grab':hint?.kind?
       ['head','torso','shoulder'].includes(hint.kind)?'pointer':'grab':
       ready&&world().activities.current?.target?.placing?'crosshair':'';
     if(canvas.style.cursor!==cursor)canvas.style.cursor=cursor;
@@ -419,8 +426,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       }
     }
     const hoop=scene.hoop;
-    if(game?.target?.movable&&hoop&&hit?.kind!=='ball'&&
-        Math.hypot(x-hoop.x,y-hoop.y)<hoop.radius+12){
+    if(game?.target?.movable&&hit?.kind!=='ball'&&onHoop(hoop,x,y)){
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
       active={id:e.pointerId,x:e.clientX,y:e.clientY,hoop:game,scale:hoop.scale};

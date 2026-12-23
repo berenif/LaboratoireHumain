@@ -78,12 +78,23 @@ export function drawField(scene,activity){
     c.strokeStyle='#66dcce';c.lineWidth*=.56;c.stroke();
     c.strokeStyle='#fff9d6';c.setLineDash([3,16]);c.lineWidth*=.55;c.stroke();
     c.restore();
-    // Une poignée discrète permet de déplacer le centre au doigt.
+    // Garder le centre de la cible intact. Décaler la poignée vers le
+    // haut du cerceau pour laisser le lancer accessible juste à côté.
     if(target.movable){
-      c.fillStyle='#125665';c.beginPath();c.arc(p.x,p.y,7,0,tau);c.fill();
-      c.strokeStyle='#fffbea';c.lineWidth=1.5;
-      c.beginPath();c.moveTo(p.x-3,p.y);c.lineTo(p.x+3,p.y);
-      c.moveTo(p.x,p.y-3);c.lineTo(p.x,p.y+3);c.stroke();
+      const x=Math.max(15,Math.min(scene.w-15,p.x));
+      const y=Math.max(15,p.y-scene.hoop.radius);
+      scene.hoop.handle={x,y};
+      c.save();
+      c.fillStyle='#175b52';c.strokeStyle='#fffbea';c.lineWidth=1.8;
+      c.beginPath();c.arc(x,y,13,0,tau);c.fill();c.stroke();
+      c.translate(x,y);
+      c.lineCap=c.lineJoin='round';
+      for(let i=0;i<4;i++){
+        c.rotate(Math.PI/2);
+        c.beginPath();c.moveTo(0,0);c.lineTo(0,-7);c.moveTo(-2.6,-4.5);
+        c.lineTo(0,-7);c.lineTo(2.6,-4.5);c.stroke();
+      }
+      c.restore();
     }
   }
   c.restore();

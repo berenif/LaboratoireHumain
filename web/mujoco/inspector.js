@@ -19,10 +19,15 @@ export function setup(redraw){
  for(const dialog of all('dialog')){
   dialog.setAttribute('aria-label',dialog.querySelector('h1').textContent);
   const close=document.createElement('button');close.className='close';close.setAttribute('aria-label','Fermer');close.innerHTML=icon('x');
-  close.onclick=()=>dialog.close();dialog.prepend(close);
+  close.onclick=()=>dialog.close();
+  (dialog.querySelector('.guide-head')??dialog).prepend(close);
   dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}});
  }
- for(const button of all('[data-open]'))button.addEventListener('click',()=>$(button.dataset.open).showModal());
+ for(const button of all('[data-open]')){
+  button.setAttribute('aria-haspopup','dialog');
+  button.setAttribute('aria-controls',button.dataset.open);
+  button.addEventListener('click',()=>$(button.dataset.open).showModal());
+ }
  const options={};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let expressions=true,autoCom=true;
@@ -58,32 +63,48 @@ export function setup(redraw){
  }};
 }
 let returnTo;
+export function showInspector(visible){
+ document.body.classList.toggle('immersive',!visible);
+ const button=$('expand');
+ button.innerHTML=icon(visible?'maximize':'minimize');
+ button.title=visible?'Masquer l’inspecteur (F)':'Afficher l’inspecteur (F)';
+ button.setAttribute('aria-label',button.title);
+ button.setAttribute('aria-expanded',String(visible));
+}
 export function closePanel(){
  if(document.body.classList.contains('panel')){
   document.body.classList.remove('panel');
+  $('inspector').removeAttribute('role');
+  $('inspector').removeAttribute('aria-modal');
   for(const id of ['scene','transport','mobile-nav'])$(id).inert=false;
-  document.querySelector('header').inert=false;returnTo?.focus();
+  document.querySelector('header').inert=false;
+  returnTo?.focus({preventScroll:true});
+  if(returnTo===document.body||document.activeElement!==returnTo)$('simulation').focus({preventScroll:true});
+  returnTo=null;
  }
 }
-export function tab(name){
- const panel=document.querySelector('aside');
- document.body.classList.remove('immersive');
- $('expand').innerHTML=icon('maximize');$('expand').title='Masquer l’inspecteur (F)';$('expand').setAttribute('aria-label',$('expand').title);
+export function tab(name,trigger=document.activeElement){
+ const panel=$('inspector');
+ showInspector(true);
  if(mobile()&&!document.body.classList.contains('panel')){
-  returnTo=document.activeElement;document.body.classList.add('panel');
+  returnTo=trigger;document.body.classList.add('panel');
+  panel.setAttribute('role','dialog');
+  panel.setAttribute('aria-modal','true');
   for(const id of ['scene','transport','mobile-nav'])$(id).inert=true;
   document.querySelector('header').inert=true;
   $('close-panel').focus();
  }
+ const current=document.activeElement.closest('#setup,#analysis');
  for(const btn of all('[data-tab]')){
   const show=btn.dataset.tab===name;
   pressed(btn,show);$(btn.dataset.tab).hidden=!show;
+  if(show&&current&&current.id!==name)btn.focus({preventScroll:true});
  }
  panel.querySelector('.scroll').scrollTop=0;
 }
 document.addEventListener('click',e=>{if(e.target===document.body)closePanel()});
 $('close-panel').onclick=closePanel;
-matchMedia('(max-width:960px)').addEventListener('change',()=>{closePanel();document.body.classList.remove('immersive')});
+matchMedia('(max-width:960px)').addEventListener('change',()=>{closePanel();showInspector(true)});
 
 function kv(dt,dd){
  const key=document.createElement('dt'),value=document.createElement('dd');
@@ -153,7 +174,7 @@ export function events(onSeek,redraw){
  $('window').onclick=()=>{windowed=!windowed;pressed($('window'),windowed);redraw()};
  $('field').onchange=redraw;
  $('events').onclick=e=>{if(e.target.closest('button'))onSeek(+e.target.closest('button').value)};
- for(const btn of all('[data-tab],[data-mobile]'))btn.onclick=()=>{tab(btn.dataset.tab||btn.dataset.mobile);redraw()};
+ for(const btn of all('[data-tab],[data-mobile]'))btn.onclick=()=>{tab(btn.dataset.tab||btn.dataset.mobile,btn);redraw()};
  for(const el of all('details'))el.addEventListener('toggle',redraw);
 }
 export function analyze(frame,rec,reference,previous,joints,force=false,coordination){
@@ -170,7 +191,9 @@ export function analyze(frame,rec,reference,previous,joints,force=false,coordina
   field==='pressure'?'Centre de pression du pied au-dessus de 30 N. La valeur augmente vers la pointe. ':
   field==='slip'?'Distance des contacts chargés sur les 0,5 s précédentes. ':'';
  put('plot-note',note+
- (frames.length<2?'Démarrez pour tracer les mesures.':'Sélectionnez un instant pour le revoir.')+(rec.truncated?' Début sorti de la fenêtre.':''));
+ (frames.length<2?'Démarrez pour tracer les mesures.':'Sélectionnez un instant pour le revoir.')+
+ (previous?'':' Pour comparer, réinitialisez après une première prise et démarrez la suivante.')+
+ (rec.truncated?' Début sorti de la fenêtre.':''));
  $('reference').hidden=!reference;
  if(reference){
   const valid=t>=reference.frames[0].t&&t<=reference.frames.at(-1).t+1e-9;

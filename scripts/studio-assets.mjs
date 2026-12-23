@@ -5,7 +5,7 @@ export const studio=['waiting.js','stage.js','challenge.js','game-ui.js','record
  'guided-balance.js','coordination.js','gait-profile.js','cmu-profile.js','coordination-ui.js','command-replay.js','manual-interaction.js','manual-interaction-v1.js','manual-replay.js',
  'reference-bank.js','cmu-validation.json.gz','coordination-player.js','coordination-file.js',
  'walk-trial.js','walk-ui.js','balance-dynamics.js','balance-getup.js','pull-gait.js','turn-recovery.js','r28-inverse.js',
- 'gesture-ui.js','courbe.geste.json','quart-de-tour.geste.json','virage-45.geste.json','expression.js','mannequin.js','human-rig.js','human-material.js','human.js','companion.js','companion-face.js','companion-fur.js','fur-choice.js','companion-pose.js','portrait.js','human-canvas.js',
+ 'gesture-ui.js','courbe.geste.json','quart-de-tour.geste.json','virage-45.geste.json','expression.js','mannequin.js','human-rig.js','human-material.js','human.js','companion.js','companion-face.js','companion-fur.js','display-choice.js','playroom.js','playroom.webp','nunito.woff2','nunito-LICENSE.txt','companion-pose.js','portrait.js','human-canvas.js',
  'terrain.js','terrain-walk.js','terrain-view.js','terrain-ui.js',
  'arm-correction.js','adaptive-balance.js','morphology.js','compact.js','live-session.js','hand-intent.js','hand-trial.js',
  'mobile-performance.js','adaptation-ui.js','adaptation-meter.js','wasm-views.js',

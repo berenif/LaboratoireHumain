@@ -4,7 +4,7 @@ import {PresenceMemory,memoryKey} from './presence-memory.js';
 import {journal} from './presence-journal.js';
 import {loadLiveAssets} from './balance-getup.js';
 import {startWaiting} from './waiting.js';
-import {furChoice} from './fur-choice.js';
+import {displayChoice} from './display-choice.js';
 import {FrameBudget} from './mobile-performance.js';
 import {PresenceAttention} from './presence-attention.js';
 import {presenceInteraction} from './presence-interaction.js';
@@ -17,7 +17,7 @@ const options={adaptiveRecovery:true,intent:'auto',loading:true};
 const budget=new FrameBudget();
 const mobile=matchMedia('(max-width: 960px), (pointer: coarse)');
 budget.tier=mobile.matches?1:0;
-const detailedFur=furChoice(mobile,redraw);
+const {detailedFur,illustration}=displayChoice(mobile,redraw);
 const life=new PresenceMemory();
 let scene,physics,balance,attention,interaction,samples,frame,preparing;
 let paused=false,failed=false,away=false,here=true,acc=0,last,timer,catchUpTimer,navigating=false;
@@ -51,7 +51,7 @@ function signal(action){
 function icon(button,name,label){
   button.querySelector('use').setAttribute('href','icons.svg#'+name);
   button.setAttribute('aria-label',label);
-  button.title=label;
+  button.title=label+(button===pause?' (Espace)':' (F)');
 }
 function wake(event){
   if(event?.type==='pointerdown')navigating=false;
@@ -72,32 +72,55 @@ for(const type of ['pointermove','pointerdown','pointerup','touchstart','keydown
 
 const root=document.documentElement;
 const full=()=>document.fullscreenElement||document.webkitFullscreenElement;
+let noticeTimer;
+function clearNotice(){
+  clearTimeout(noticeTimer);
+  if(!failed)$('error').hidden=true;
+}
 function syncFullscreen(){
+  clearNotice();
   if(full())icon(fullscreen,'minimize','Quitter le plein écran');
   else icon(fullscreen,'maximize','Plein écran');
 }
 fullscreen.disabled=!(document.fullscreenEnabled??document.webkitFullscreenEnabled);
+if(fullscreen.disabled)fullscreen.title='Plein écran indisponible sur cet appareil';
 fullscreen.onclick=async()=>{
   try{
     if(full())await (document.exitFullscreen??document.webkitExitFullscreen).call(document);
     else await (root.requestFullscreen??root.webkitRequestFullscreen).call(root);
-  }catch(error){console.warn('Plein écran indisponible.',error)}
-  syncFullscreen();
+    syncFullscreen();
+  }catch(error){
+    console.warn('Plein écran indisponible.',error);
+    if(failed)return;
+    clearNotice();
+    $('issue').textContent=full()?'Appuyez sur Échap pour quitter le plein écran.':
+      'Le plein écran est indisponible. Vous pouvez continuer à jouer ici.';
+    $('reload').hidden=true;
+    $('error').hidden=false;
+    noticeTimer=setTimeout(clearNotice,4800);
+  }
 };
 for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,syncFullscreen);
 
+$('reload').onclick=()=>location.reload();
 function fail(error){
+  clearNotice();
   failed=true;
   interaction?.clear();
   pause.disabled=true;
-  $('error').textContent='Présence indisponible. '+error.message;
+  $('issue').textContent='La scène ne répond plus. Rechargez-la pour retrouver votre compagnon.';
+  $('reload').hidden=false;
   $('error').hidden=false;
+  if(!frame){
+    document.body.classList.add('unavailable');
+    if(!book.open)$('reload').focus();
+  }
   console.error(error);
 }
 function paint(){
   const target=paused?scene.rig?.target:null;
   const w=target?.width,h=target?.height;
-  scene.render(frame,budget.tier,detailedFur(),paused);
+  scene.render(frame,budget.tier,detailedFur(),paused,illustration());
   if(target&&(target.width!==w||target.height!==h))reveal();
   interaction.paint();
   book.update(balance,paused);
@@ -318,8 +341,13 @@ function advance(start,between=false){
   }
   if(acc>=.005)catchUpTimer=setTimeout(catchUp,0);
 }
+// Un défi ne doit pas expirer pendant la lecture du carnet. En jeu libre,
+// les souvenirs continuent à suivre son humeur en temps réel.
+function reading(){
+  return book.guiding||book.open&&!!balance.activities.current;
+}
 function catchUp(){
-  if(preparing||away||document.hidden||paused||failed||book.guiding)return;
+  if(preparing||away||document.hidden||paused||failed||reading())return;
   try{
     advance(performance.now(),true);
     // Une pression peut finir entre deux rendus, même doigt immobile.
@@ -331,9 +359,7 @@ function tick(now,between=false){
   if(!between)requestAnimationFrame(tick);
   clearTimeout(catchUpTimer);
   if(preparing||away||document.hidden||paused||failed||now<=last)return;
-  // Le temps de consulter la démonstration n'entame pas le délai
-  // pour répondre. Conserver le choix de pause du visiteur.
-  if(book.guiding){last=now;return}
+  if(reading()){last=now;return}
   const wall=now-last;
   last=now;
   acc=Math.min(.1,acc+wall/1000);

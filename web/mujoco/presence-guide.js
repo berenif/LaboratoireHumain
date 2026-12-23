@@ -58,12 +58,12 @@ function makeButton(label,action){
 
 export function guide({start,signal}){
   const notebook=$('notebook'),menu=$('families'),list=$('catalogue');
-  let selected='contact',selectedCommands,selectedName;
+  let selected='contact',selectedCommands,selectedName,current;
   function play(id,routine){
     notebook.close();
     start(id,routine);
   }
-  function select(family){
+  function select(family,opening=false){
     selected=family;
     for(const option of menu.children){
       option.setAttribute('aria-pressed',String(option.dataset.family===family));
@@ -72,14 +72,22 @@ export function guide({start,signal}){
     const heading=document.createElement('h2');
     heading.textContent=groups.find(g=>g[0]===family)[1];
     list.replaceChildren(heading);
-    for(const [i,item] of items.entries()){
+    const first=items.find(item=>item.id===current)??items[0];
+    for(const item of items){
       const detail=document.createElement('details');
       detail.name='activity';
       detail.dataset.activity=item.id;
+      const action=item.id===current?'Recommencer':'Commencer';
       detail.innerHTML='<summary>'+item.title+icon('chevron-right')+'</summary>'+
-        '<div class="explain"><div class="preview"></div><div><p>'+item.help+'</p>'+
-        '<kbd>'+item.keys+'</kbd><button class="begin">'+icon('play')+'Commencer</button></div></div>';
-      detail.querySelector('.begin').onclick=()=>play(item.id);
+        '<div class="explain"><div class="preview"></div><div><p id="help-'+item.id+'">'+item.help+'</p>'+
+        '<kbd>'+item.keys+'</kbd><button class="begin">'+icon('play')+action+'</button></div></div>';
+      const begin=detail.querySelector('.begin');
+      begin.setAttribute('aria-label',action+' « '+item.title+' »');
+      begin.setAttribute('aria-describedby','help-'+item.id);
+      begin.onclick=()=>play(item.id);
+      // À l’ouverture en jeu libre, ne pas faire défiler le carnet au-delà
+      // de l’aide et des familles, même sur un petit écran.
+      let keepTop=opening&&!current&&item===first;
       const reveal=()=>{
         const slot=detail.querySelector('.preview');
         if(!detail.open||!notebook.open){
@@ -87,29 +95,35 @@ export function guide({start,signal}){
           return;
         }
         slot.innerHTML=demonstration(item,reduced());
-        // Ne pas faire défiler la page derrière le carnet.
+        if(keepTop){keepTop=false;return}
+        // La fiche précédente se referme et peut faire passer le titre
+        // sous l’en-tête fixe, surtout en paysage sur téléphone.
         const area=detail.getBoundingClientRect(),box=notebook.getBoundingClientRect();
-        if(area.bottom>box.bottom)notebook.scrollTop+=area.bottom-box.bottom+6;
+        const top=notebook.querySelector('header').getBoundingClientRect().bottom;
+        notebook.scrollTop+=Math.min(area.top-top,Math.max(0,area.bottom-box.bottom+6));
       };
       detail.addEventListener('toggle',reveal);
       list.append(detail);
-      if(!i)detail.open=true;
+      if(item===first)detail.open=true;
     }
   }
   for(const [i,[id,title,mark]] of groups.entries()){
     const btn=makeButton('',()=>select(id));
     btn.dataset.family=id;
     btn.setAttribute('aria-label',title);
+    btn.setAttribute('aria-controls','catalogue');
     btn.innerHTML=icon(mark)+groupNames[i];
     menu.append(btn);
   }
   function show(){
-    select(selected);
+    if(current)$('free-help').open=false;
+    select(catalogue.get(current)?.family??selected,true);
   }
   notebook.addEventListener('close',()=>{if(!notebook.open)list.replaceChildren()});
   $('leave-game').onclick=()=>signal('quit');
   function update(game,paused){
     const bar=$('play-bar');
+    current=game?.id;
     if(bar.hidden!==!game)bar.hidden=!game;
     if(!game)return;
     const {state,commands,progress,title}=game;

@@ -1,28 +1,29 @@
 *{box-sizing:border-box}
-:root{--ink:#142e37;--rule:#d8e2df;--ok:#006759;--faint:#526870;--warn:#994113;--tint:#e1f3eb;
-  font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:#f4f6f3}
+:root{--ink:#3a302b;--rule:#e4d9c8;--ok:#166358;--faint:#695c51;--warn:#994113;--tint:#e1f3eb;
+  font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:#faf5eb}
 body,h1,h2,h3,p,dl,dd,figure{margin:0}
 .skip{position:absolute;background:white;padding:10px;left:-200vw;z-index:5}
 .skip:focus{left:10px}
 .wrap{width:min(1140px,93%);margin:auto}
-header{background:#102e36;color:white}
+header{background:#493528;color:#fffaf1}
 .top,footer,.tools,.metrics{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .top{padding:21px 0;line-height:1.2}
-.top svg,.top .over{color:#8edfcf}
+.top svg,.top .over{color:#ffdaa4}
 .over,dt{font-weight:690;font-size:.73rem;letter-spacing:.065em;text-transform:uppercase}
 h1{font-size:1.55rem;letter-spacing:-.03em}
 h2{font-size:clamp(1.48rem,3vw,2.1rem);letter-spacing:-.035em;line-height:1.2;margin:.4rem 0 .75rem;text-wrap:balance}
 h3{font-size:1.15rem;letter-spacing:-.02em;margin:.2rem 0 .5rem}
 button,select,.file{font:inherit;font-weight:600;cursor:pointer;font-size:.93rem;min-height:44px;
-  max-width:100%;border-radius:8px;color:var(--ink);border:1px solid #aebfba;background:white;padding:8px 14px}
+  max-width:100%;border-radius:10px;color:var(--ink);border:1px solid #b7a593;background:white;padding:8px 14px}
 button:hover,select:hover,.file:hover{border-color:var(--ok);background:#effaf7}
 button:disabled{opacity:.55;cursor:default}
-#save{margin-left:auto;background:#a6e6d3;border-color:transparent;color:#13363b}
+#save{margin-left:auto;background:#ffdaa4;border-color:transparent;color:#493528}
 nav{background:white;border-bottom:1px solid var(--rule)}
 nav .wrap{display:flex;gap:24px}
 nav a{font-size:.92rem;font-weight:650;text-decoration:none;color:var(--faint);padding:14px 0 11px;border-bottom:3px solid transparent}
 nav a[aria-current],nav a:hover{color:var(--ok);border-bottom-color:currentColor}
-:focus-visible,.file:focus-within{outline:3px solid #147cce;outline-offset:3px}
+:focus-visible,.file:focus-within{outline:3px solid #a34a15;outline-offset:3px}
+#save:focus-visible{outline-color:#ffdaa4}
 main{padding:28px 0 40px;min-height:70vh;outline:none}
 main:focus-visible{outline:none}
 main>.over{color:var(--ok)}
@@ -33,7 +34,7 @@ dt{color:var(--faint)}
 dd{font-size:clamp(1.35rem,3.8vw,2rem);font-weight:680;letter-spacing:-.04em;margin-top:3px}
 section{margin-top:20px;min-width:0}
 .tools{font-size:.9rem;gap:14px;margin:12px 0 16px}
-.tools label{display:flex;gap:8px;align-items:center;max-width:100%;flex-wrap:wrap}
+.tools label{display:flex;gap:8px;align-items:center;max-width:100%;flex-wrap:wrap;min-height:44px;cursor:pointer}
 /* Les intitulés de relevés longs dépassent le menu natif dans WebKit. */
 .tools select{contain:paint}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok)}
@@ -48,7 +49,7 @@ tbody tr:hover :is(td,th){background:#f4faf7}
 .tag{background:var(--tint);color:var(--ok);border-radius:5px;font-weight:650;font-size:.82rem;padding:3px 8px;display:inline-block}
 .warn{background:#fff0dd;color:var(--warn)}
 .note{color:var(--faint);font-size:.9rem;margin-top:12px;max-width:90ch}
-.rail{display:flex;gap:6px;align-items:center;text-align:left;width:max-content}
+.rail{display:flex;gap:6px;align-items:center;text-align:left;width:max-content;padding:6px 8px;color:var(--ok);scroll-margin-top:54px}
 .rail i{width:7px;height:19px;border-radius:2px;background:#0b8d78}
 .rail i.miss{background:#d2793b;height:9px}
 .rail b{margin-left:6px;font-weight:600}
@@ -80,7 +81,7 @@ footer{padding:18px 0 30px;border-top:1px solid var(--rule);justify-content:spac
   .metrics div{padding:10px 12px}
   .metrics div:last-child dd,.metrics div:last-child dt{display:inline-block;margin:0 12px 0 0}
   td,th{padding:10px 8px}
-  .rail{gap:3px}
+  .rail{gap:3px;padding-inline:4px;font-size:.86rem}
   .rail i{width:4px}
   .rail b{margin:0 4px 0 0;order:-1}
   tbody th{min-width:105px;max-width:130px;overflow-wrap:break-word;white-space:normal}

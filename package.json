@@ -65,6 +65,7 @@
     "test:offline": "npm run build && node scripts/verify-offline.mjs",
     "test:game": "npm run build && node --test tests/challenge.test.mjs && node scripts/verify-game.mjs",
     "test:compact": "npm run build && node --test --experimental-test-isolation=none tests/compact.test.mjs tests/compact-session.test.mjs tests/compact-skin.test.mjs tests/companion.test.mjs tests/glove.test.mjs",
+    "test:comfort": "npm run build && node scripts/verify-comfort.mjs",
     "test:companion": "npm run build && node scripts/verify-companion.mjs",
     "bench:presence": "npm run build && node scripts/bench-presence.mjs",
     "test:physics": "npm run build && node scripts/check-studio-physics.mjs",

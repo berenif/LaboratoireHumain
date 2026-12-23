@@ -108,7 +108,15 @@ function morphology(){
     summary.map(({id,walking,stops,successes,total,falls,meanSlip},i)=>{
       const b=study.bodies[i];
       const bars=cell=>{
-        const rail=add(cell,'span',null,'rail');
+        const rail=add(cell,'button',null,'rail');
+        rail.setAttribute('aria-label',b.label+' · '+successes+' sur '+total+' réussites. Examiner les douze poussées');
+        rail.onclick=()=>{
+          choice.value=id;
+          only.checked=false;
+          update();
+          choice.focus();
+          detail.scrollIntoView({block:'start'});
+        };
         for(const r of comparisons[id]){
           const pass=r.walk&&r.stop;
           const bar=add(rail,'i',null,pass?'':'miss');
@@ -118,21 +126,24 @@ function morphology(){
       };
       return [b.label,bars,falls,f(b.heightM*100,1),f(b.massKG),walking,stops,f(meanSlip)];
     }));
-  note(s,'Une barre courte indique un échec. La hauteur de tête exigée à l’arrêt reste fixée à 1,40 m, y compris pour le petit modèle. Les pics sur 0,5 s incluent les échecs.');
+  note(s,'Choisissez une série de barres pour examiner ses douze poussées. Une barre courte indique un échec. La hauteur de tête exigée à l’arrêt reste fixée à 1,40 m, y compris pour le petit modèle. Les pics sur 0,5 s incluent les échecs.');
   const detail=section('Examiner les poussées');
   const tools=add(detail,'div',null,'tools');
   const choice=menu(tools,'body','Corps',[['','Tous'],...summary.map(s=>[s.id,label(s.id)])]);
   const filter=add(tools,'label');
   const only=add(filter,'input');only.type='checkbox';only.id='failures';filter.append('Échecs seuls');
-  const results=add(detail,'div');results.setAttribute('aria-live','polite');
+  const count=note(detail,'');count.setAttribute('role','status');
+  const results=add(detail,'div');
   function update(){
     const rows=summary.flatMap(({id})=>comparisons[id].map(r=>({id,...r})))
       .filter(r=>(!choice.value||choice.value===r.id)&&(!only.checked||r.failed.length));
     Array.from(body.rows).forEach((row,i)=>row.dataset.focus=summary[i].id===choice.value);
     results.replaceChildren();
-    note(results,rows.length+' essais affichés · Angle relatif, orientation de départ, force en N et durée en intervalles à 800 Hz.');
-    if(rows.length)table(results,'Marches',['Corps','Identifiant','Pas','Avance (m)','Pic (mm)','Marche','Arrêt','Écarts'],
-      rows.map(r=>[label(r.id),walkId(r),r.steps,f(r.progressM),f(r.peakMM),tag(r.walk),tag(r.stop),details(r)]));
+    count.textContent=rows.length?
+      rows.length+(rows.length===1?' essai affiché':' essais affichés')+' · L’identifiant indique l’angle relatif, l’orientation de départ, la force en N et la durée en intervalles à 800 Hz.':
+      'Toutes les poussées de ce corps sont réussies. Décochez « Échecs seuls » pour les voir.';
+    if(rows.length)table(results,'Marches',['Corps','Angle relatif','Identifiant','Pas','Avance (m)','Pic (mm)','Marche','Arrêt','Écarts'],
+      rows.map(r=>[label(r.id),f(r.settings.degrees,4)+'°',walkId(r),r.steps,f(r.progressM),f(r.peakMM),tag(r.walk),tag(r.stop),details(r)]));
     output('corps',rows.map(r=>({body:r.id,...r.settings,walk:r.walk,stop:r.stop,fall:r.fall,steps:r.steps,
       progressM:r.progressM,peakMM:r.peakMM,driftM:r.driftM,quietS:r.quietS,failed:r.failed.join(' '),trace:r.trace})));
   }
@@ -360,10 +371,13 @@ function mobile(){
   note(examples,'La simulation reste sous le temps réel. Les médianes ci-dessus utilisent une sonde extérieure. Les quatre exemples suivants proviennent du relevé intégré à l’atelier hors ligne, avec une marche et un GetUp par moteur.');
   const load=add(examples,'button','Voir les quatre relevés hors ligne');
   load.id='examples';
-  const draw=()=>{
-    comparison.replaceChildren();detail.replaceChildren();
+  const enableTools=()=>{
     clear.disabled=!deviceRuns.length;
     load.disabled=!!deviceRuns.length;
+  };
+  const draw=()=>{
+    comparison.replaceChildren();detail.replaceChildren();
+    enableTools();
     const rows=deviceRuns.flatMap((r,i)=>Object.entries(r.stats).map(([measure,s])=>({
       run:i+1,device:r.name,scenario:r.scenario,status:r.issue,renderer:r.renderer,embedded:r.embedded,offline:r.offline,
       viewport:r.viewport,controller:r.controller,physicsHz:r.hz,readyMS:r.readyMS,prepareMS:r.prepareMS,
@@ -426,7 +440,13 @@ function mobile(){
     }catch(error){message.textContent='Import refusé. '+(error instanceof SyntaxError||error instanceof TypeError?'Vérifiez le fichier JSON.':error.message)}
     finally{
       input.value='';input.disabled=false;
-      if(panel.isConnected)draw();
+      if(panel.isConnected){
+        if(message.textContent){
+          // Conserver la sélection et la position de lecture après un refus.
+          enableTools();
+          input.focus({preventScroll:true});
+        }else draw();
+      }
     }
   };
   load.onclick=()=>{
@@ -435,7 +455,7 @@ function mobile(){
     draw();
     byId('run').focus();
   };
-  clear.onclick=()=>{deviceRuns.length=0;message.textContent='';draw()};
+  clear.onclick=()=>{deviceRuns.length=0;message.textContent='';draw();input.focus()};
   draw();
 }
 
@@ -445,7 +465,10 @@ function render(){
   const current=Object.hasOwn(views,hash)?hash:'corps';
   if(hash==='results'&&root.querySelector('h2')){root.focus();return}
   for(const a of document.querySelectorAll('nav a')){
-    if(a.hash==='#'+current)a.setAttribute('aria-current','page');
+    if(a.hash==='#'+current){
+      a.setAttribute('aria-current','page');
+      document.title=a.textContent+' · Adaptabilité P2 · Laboratoire Humain';
+    }
     else a.removeAttribute('aria-current');
   }
   root.replaceChildren();

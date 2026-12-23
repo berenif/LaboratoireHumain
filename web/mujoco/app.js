@@ -15,7 +15,7 @@ import {intentions} from './hand-intent.js';
 import {HandTrial,intentionalSuccess} from './hand-trial.js';
 import {setupAdaptation,experimentLabel} from './adaptation-ui.js';
 import {AdaptationMeter,experimentCSV} from './adaptation-meter.js';
-import {furChoice} from './fur-choice.js';
+import {displayChoice} from './display-choice.js';
 import {FrameBudget,PerformanceLog} from './mobile-performance.js';
 import {reuseViews,inspectContacts} from './wasm-views.js';
 import {beginDrag} from './manual-interaction.js';
@@ -38,7 +38,7 @@ import {attachPad,PadDrive} from './push-pad.js';
 import {Stage,footFraming} from './stage.js';
 import {paintOverlay} from './overlay.js';
 import {attachPointer,projected,bodies} from './pointer.js';
-import {$,all,put,dec,icon,setup,toast,events,analyze,timeline,tab,closePanel,pressed,mobile} from './inspector.js';
+import {$,all,put,dec,icon,setup,toast,events,analyze,timeline,tab,closePanel,showInspector,pressed,mobile} from './inspector.js';
 
 const canvas=$('simulation'),stage=new Stage(canvas),getupAssets={assetBase:new URL('./getup-assets/',import.meta.url)};
 const centeredLoads=matchMedia('(min-height:551px)');
@@ -89,7 +89,7 @@ for(const type of ['webglcontextlost','webglcontextrestored']){
  stage.rig?.target.addEventListener(type,invalidate);
 }
 const {layers,showing}=setup(invalidate);
-const detailedFur=furChoice(constrainedDisplay,invalidate);
+const {detailedFur,illustration}=displayChoice(constrainedDisplay,invalidate);
 const shown=()=>replay===null?rec.frames.at(-1):rec.at(replay);
 const allowed=()=>physics&&!trial&&!rec.walk&&!pull&&!drive.active&&!physics.push&&!physics.grab&&!getup&&!failed&&!busy&&replay===null&&!finished;
 function handReport(m){
@@ -209,7 +209,17 @@ function fail(error){
  failed=true;busy=false;stop();physics?.release();
  if(getup&&!getup.done)getup.finish('Erreur pendant l’essai');
  $('loading').hidden=true;$('error').hidden=false;
- put('error','Simulation arrêtée. '+error.message+(physics?' Réinitialisez pour recommencer.':' Rechargez la page via le lanceur local.'));
+ const canReset=!!physics&&readyMS!==null;
+ document.body.classList.toggle('unavailable',!canReset);
+ put('error-message',canReset?'La simulation s’est arrêtée. Vous pouvez reprendre au début.':
+  'L’atelier n’a pas pu démarrer. Vérifiez le chargement des fichiers puis réessayez.');
+ put('restart',canReset?'Revenir au début':'Recharger l’atelier');
+ $('restart').onclick=()=>{
+  if(!canReset){location.reload();return}
+  if(reset())canvas.focus({preventScroll:true});
+ };
+ if(!canReset&&!document.querySelector('dialog[open]'))$('restart').focus();
+ console.error(error);
 }
 // Charger les trois ressources au premier mouvement dans ce mode. Le
 // scénario à départ connu conserve son chargement et sa vérification séparés.
@@ -386,7 +396,9 @@ $('stance').onclick=()=>{
  pauseAtRest=physics.steps+Math.round(2/physics.dt);
  run();
 };
-$('new-run').onclick=()=>{reset();refresh()};
+$('new-run').onclick=()=>{
+ if(reset())$('choices').querySelector('button:enabled')?.focus({preventScroll:true});
+};
 $('library').addEventListener('beforetoggle',e=>{if(e.newState==='open'&&physics)refresh()});
 $('library').addEventListener('toggle',e=>{if(e.newState==='open')$('library').scrollTop=0});
 
@@ -575,6 +587,8 @@ function ranges(){
  const [a,d]=[$('intensity'),$('duration')];
  put('magnitude',a.value+(action==='push'?' N':' cm'));
  put('duration-value',action==='push'?d.value+' ms':dec(+d.value/1000,1)+' s');
+ a.setAttribute('aria-valuetext',$('magnitude').textContent);
+ d.setAttribute('aria-valuetext',$('duration-value').textContent);
  for(const el of [a,d])el.style.setProperty('--fill',100*(+el.value-el.min)/(el.max-el.min)+'%');
 }
 function edit(kind){
@@ -793,6 +807,9 @@ function refresh(){
  if(mobile()&&!review&&getup?.done&&getup.summary().observedHold&&!getup.continuation)detail='Suite SLOW dans Simulation';
  if(review)detail=(playing?'Lecture':'Pause')+' · '+detail;
  put('progress',detail);
+ // Une invitation tant que ses pattes sont libres, sans remplacer les mesures.
+ $('invitation').hidden=!small()||!allowed()||contactMade||meter!=null||!!game||
+  !f.t||f.fallen||layers.raw||stage.feet||pointer.mode!=='pick'||pauseAtRest!==null;
  const label=active?'Pause':finished&&!review?'Revoir':review?'Lire':f.t>0?'Reprendre':'Démarrer';
  const pause=$('pause');
  if(pause.dataset.label!==label){
@@ -828,7 +845,9 @@ function refresh(){
   experiment?'Balance · V2 sur sol plat, sans guidage CMU.'+(physics.morphology?' GetUp désactivé sur cette morphologie.':'')+
     (experiment.intent!=='standard'?' Tirez une main pour observer la réponse.':''):
   displayed==='omni'&&liveBalance.error?'Relevage indisponible. Réinitialisez pour réessayer.':notes[displayed];
- put('mode-note',getup?'GetUp utilise une entrée connue et sa propre commande.':note);
+ const welcome=small()&&!experiment&&!getup&&!rec.walk&&!review&&!liveBalance.error;
+ put('mode-note',getup?'GetUp utilise une entrée connue et sa propre commande.':
+  welcome?'Prenez sa patte et tirez doucement pour marcher ensemble. Tirez un peu plus loin pour courir.':note);
  $('getup-panel').hidden=!getup&&!checkpoint;
  $('getup-result').hidden=!getup;
  $('getup-previous').hidden=!getup?.continuation;
@@ -921,7 +940,7 @@ function paintFrame(tier=constrainedDisplay.matches?budget.tier:0){
  const selected=replay===null&&!grab?pointer.selected:null;
  // Réserver la bande des charges dès le départ, sans recadrer au premier contact.
  const bottomSpace=centeredLoads.matches?(innerWidth<=650?52:64):0;
- stage.render(f,{...layers,tier,fineFur:detailedFur(),still:paused&&!playing,selected,highlight:clip?.foot,framing:clip?.framing,bottomSpace});
+ stage.render(f,{...layers,tier,illustration:illustration(),fineFur:detailedFur(),still:paused&&!playing,selected,highlight:clip?.foot,framing:clip?.framing,bottomSpace});
  // La relecture et les essais programmés conservent leurs mesures mais
  // ne donnent pas la main. Le disque ne pousse pas en attente d'appui.
  let contact=pointer.hint(),spring=replay!==null||trial||pull?f.grab:null;
@@ -1113,10 +1132,8 @@ $('view').onchange=e=>view(e.target.value);
 $('camera-reset').onclick=()=>view(defaultView());
 $('zoom-in').onclick=()=>zoom(1.15);$('zoom-out').onclick=()=>zoom(1/1.15);
 $('expand').onclick=()=>{
- const full=document.body.classList.toggle('immersive');
- $('expand').innerHTML=icon(full?'minimize':'maximize');
- $('expand').title=full?'Afficher l’inspecteur (F)':'Masquer l’inspecteur (F)';
- $('expand').setAttribute('aria-label',$('expand').title);
+ if($('inspector').contains(document.activeElement))$('expand').focus({preventScroll:true});
+ showInspector(document.body.classList.contains('immersive'));
  invalidate();
 };
 // En relecture, glisser fait tourner la caméra, même sur un membre.
@@ -1151,7 +1168,7 @@ rooms($('presence-link'),active=>{
 window.addEventListener('blur',()=>{if(inWorkshop)stop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else invalidate()});
 window.addEventListener('keydown',e=>{
- if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+ if(document.body.classList.contains('unavailable')||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
  // Suivre la lettre inscrite sur la touche. Sur AZERTY, M a le code
  // physique Semicolon et la virgule a le code KeyM.
  const key=e.key.toLowerCase();
@@ -1159,10 +1176,11 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(game)releaseGame();else $('challenge').click();return;
  }
  if(e.key==='Escape'){
-  if(clip&&!document.body.classList.contains('panel')){$('interval').click();return}
+  if(document.body.classList.contains('panel')){releasePush();closePanel();return}
+  if(clip){$('interval').click();return}
   releaseWalk();
   pad.cancel();releasePush();
-  closePanel();pointer.deselect();
+  pointer.deselect();
   if(pull){physics.release();pull=null;toast('Traction interrompue')}
   return;
  }
@@ -1289,6 +1307,7 @@ $('remove-motion').onclick=()=>{
  motionReference=null;
  $('remove-motion').hidden=true;
  put('motion-next','Aucune référence sélectionnée.');
+ $('choose-motion').focus({preventScroll:true});
 };
 $('csv').onclick=()=>{save(new Blob([experimentCSV(rec)],{type:'text/csv;charset=utf-8'}),'csv');$('exports').close()};
 $('export-gesture').onclick=()=>{
@@ -1302,7 +1321,7 @@ $('capture').onclick=$('png').onclick=()=>{
  c.drawImage(canvas,0,0);c.drawImage($('overlay'),0,0,image.width,image.height);
  c.scale(image.width/canvas.clientWidth,image.height/canvas.clientHeight);c.fillStyle='#24344c';c.font='600 12px Inter, Arial';
  c.fillText(morphology(shown().body).label+' · '+(replay===null?'Simulation':'Relecture')+' · '+(rec.title==='Commandes multiples'?title(shown().mode):rec.title)+(physics.terrain?' · '+physics.terrain.label:'')+' · '+dec(shown().t,3)+' s',12,22,canvas.clientWidth-24);
- image.toBlob(b=>{if(b)save(b,'png')});
+ image.toBlob(b=>{if(b)save(b,'png');else toast('Capture indisponible. Réessayez en pause.')});
  $('exports').close();
 };
 setupComparison({

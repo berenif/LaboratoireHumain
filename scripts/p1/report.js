@@ -436,6 +436,7 @@ function showPlacements(pair,events,name){
     const box=plot.getBoundingClientRect();
     slider.value=1+Math.floor(n*(e.clientX-box.left)/box.width);
     show();
+    slider.focus({preventScroll:true});
   };
   show();
 }
@@ -459,6 +460,8 @@ function symmetryPage(){
         timing:'Dates différentes'})}${select('symSort','Tri',order)}
         <label>Identifiant<input id="symId" type="search" placeholder="long/4-5"></label>
       </div>
+      <p class="note" role="status" id="symCount"></p>
+      <button id="resetPairs" class="gap" hidden>Voir toutes les paires</button>
       <div id="symRows"></div>
       ${note('D = droit, G = gauche. Les écarts absolus de toucher et de charge sont des maxima sur les rangs communs, en intervalles de 1,25 ms. La glisse est le pic sur 0,5 s. Les rangs sans partenaire restent comptés à part.')}`)}
     ${panel('Avance ou retard à chaque pose',h`
@@ -482,8 +485,10 @@ function symmetryPage(){
     const cells=shown.map(t=>[t.id,fmt(t.degrees,4)+'°',t.newtons,rules[t.originalRule],
       foot(t.originalFirst)+' → '+foot(t.first),ok(t.firstMatches),t.matched,t.missing,t.maxTouch,t.maxLoaded,
       fmt(t.originalPeakMm,4),fmt(t.peakMm,4),fmt(t.peakDeltaMm,5)]);
-    mount('symRows',h`${note(shown.length+' paires · '+names[mode])}
-      ${table(['Paire','Cap','N','Règle','Pieds','Attendu','Pas liés','Écart de pas','Δ toucher','Δ charge','Pic réf. · mm','Pic · mm','Δ mm'],cells,true)}`);
+    byId('symCount').textContent=shown.length?
+      shown.length+(shown.length===1?' paire':' paires')+' · '+names[mode]:'Aucune paire ne correspond à ces filtres.';
+    byId('resetPairs').hidden=!!shown.length;
+    mount('symRows',shown.length?table(['Paire','Cap','N','Règle','Pieds','Attendu','Pas liés','Écart de pas','Δ toucher','Δ charge','Pic réf. · mm','Pic · mm','Δ mm'],cells,true):'');
     const choices=byId('symPair'),id=choices.value||'long/4-5';
     const showPair=()=>{
       const current=shown.find(t=>t.id===choices.value);
@@ -504,6 +509,12 @@ function symmetryPage(){
     display();
   });
   byId('symId').oninput=byId('symFilter').onchange=byId('symSort').onchange=display;
+  byId('resetPairs').onclick=()=>{
+    byId('symId').value='';
+    byId('symFilter').value='all';
+    display();
+    byId('symId').focus();
+  };
 }
 
 function secondPage(){
@@ -666,6 +677,8 @@ function physicsPage(){
           falls:'Au moins une chute',active:'Guidage actif',different:'Trajectoires distinctes',timing:'Durées de poussée distinctes'})}
         <label>Identifiant<input id="physId" type="search" placeholder="validation/176"></label>
       </div>
+      <p class="note" role="status" id="physCount"></p>
+      <button id="resetTrials" class="gap" hidden>Voir tous les essais</button>
       <div id="physRows"></div>
       <div class="row gap"><button id="prev">Précédent</button><button id="next">Suivant</button></div>
       ${note('Les signatures SHA-256 complètes des trois commandes se trouvent dans le CSV Tests physiques.')}`)}
@@ -682,14 +695,25 @@ function physicsPage(){
       ok(t.passA),ok(t.passB),t.fallsA,t.fallsB,fmt(t.guidedTicks),t.sameAB?'Oui':'Non',ok(t.disabledIdentical)];
     byId('prev').disabled=!page;
     byId('next').disabled=first+20>=shown.length;
-    mount('physRows',h`<p aria-live="polite" class="note">${shown.length?`${fmt(first+1)} – ${fmt(first+values.length)} sur ${fmt(shown.length)} essais`:'Aucun essai'}</p>
+    byId('physCount').textContent=shown.length===1?'1 essai':
+      shown.length?
+      `${fmt(first+1)} – ${fmt(first+values.length)} sur ${fmt(shown.length)} essais`:'Aucun essai ne correspond à ces filtres.';
+    byId('resetTrials').hidden=!!shown.length;
+    mount('physRows',shown.length?h`
       ${selected?.requestedTicks!=null?h`<p id="applied" class="note">Poussée demandée ${sec(selected.requestedTicks)} · A ${sec(selected.appliedTicksA)} · B ${sec(selected.appliedTicksB)} · écart B − A ${fmt(1000*selected.appliedDeltaTicks/hz,3)} ms</p>`:''}
       ${selected?replay(selected.id):''}
-      ${table(['Identifiant','N','Direction','Durée · s','A','B','Chutes A','Chutes B','Int. guidés','A = B','Inactif = A'],values.map(line),true)}`);
+      ${table(['Identifiant','N','Direction','Durée · s','A','B','Chutes A','Chutes B','Int. guidés','A = B','Inactif = A'],values.map(line),true)}`:'');
   }
   byId('prev').onclick=()=>{page--;show()};
   byId('next').onclick=()=>{page++;show()};
   byId('family').onchange=byId('issue').onchange=byId('physId').oninput=()=>{page=0;show()};
+  byId('resetTrials').onclick=()=>{
+    byId('physId').value='';
+    byId('family').value=byId('issue').value='all';
+    page=0;
+    show();
+    byId('physId').focus();
+  };
   show();
 }
 
@@ -734,12 +758,14 @@ function navigate(){
       nav.scrollLeft=a.offsetLeft-nav.offsetLeft-10;
     }else a.removeAttribute('aria-current');
   }
-  byId('csv').value=dataset??'pairs';
+  byId('csv').value=dataset??'';
+  byId('save').disabled=!dataset;
   document.title=name+' · Validation P1 · Laboratoire Humain';
   render();
   window.scrollTo(0,0);
 }
-mount('csv',opts(names));
+mount('csv',h`<option value="" disabled hidden>Choisir un tableau</option>${opts(names)}`);
+byId('csv').onchange=()=>{byId('save').disabled=!byId('csv').value};
 byId('save').onclick=exportCSV;
 mount('nav',Object.entries(pages).map(([key,[name]])=>h`<a href="#${key}">${name}</a>`));
 window.addEventListener('hashchange',navigate);

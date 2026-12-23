@@ -460,7 +460,7 @@ async function rooms(){
     await page.setViewportSize({width,height:800});
     assert(await page.isVisible('#presence-link strong'));
     assert.match(await page.innerText('#presence-link'),/mémoire|apprend vos gestes|Jouer à deux|Jouez avec lui/);
-    if(width>=320)assert.match(await page.innerText('.brand'),/Sans mémoire|ne créent pas de souvenirs/);
+    if(width>=320)assert.match(await page.innerText('.brand'),/Essais libres|ne créent pas de souvenirs/);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
   }
   await shot(page,'atelier');

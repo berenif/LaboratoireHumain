@@ -11,6 +11,8 @@ La licence de redistribution des poids n’est pas établie par les expériences
 MuJoCo WASM 3.17.0 · Google DeepMind · Apache 2.0 · LICENSE-MuJoCo.txt
 Three.js r180 · MIT · vendor/three-LICENSE.txt
 Lucide · ISC et MIT · vendor/lucide-LICENSE.txt
+Nunito · SIL Open Font License · nunito-LICENSE.txt
+Décor illustré · image originale générée avec OpenAI pour Laboratoire Humain
 Inter · SIL Open Font License · vendor/inter-LICENSE.txt
 
 Le personnage 3D et la marque du laboratoire ont été créés pour cette interface. Les traces restent en mémoire dans le navigateur jusqu’à fermeture de la page, sauf export explicite.

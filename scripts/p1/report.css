@@ -1,21 +1,21 @@
 *{box-sizing:border-box}
-:root{--ink:#152f39;--paper:#f4f6f3;--dim:#516771;--rule:#d8e1de;--ok:#006c5d;--warm:#9f4318;
-  --red:#963732;--muted:#e7eeea;--sky:#2f5b87;--mint:#d9f1e8;--gold:#ffdfbd;--pale:#f8faf8;
+:root{--ink:#3a302b;--paper:#faf5eb;--dim:#695c51;--rule:#e4d9c8;--ok:#166358;--warm:#9f4318;
+  --red:#963732;--muted:#e7eeea;--sky:#2f5b87;--mint:#d9f1e8;--gold:#ffdfbd;--pale:#fffaf1;
   color:var(--ink);background:var(--paper);font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 body,h1,h2,h3,p,dl,dd,figure{margin:0}
 .skip{position:absolute;background:white;padding:.5rem;left:-200vw;z-index:5}
 .skip:focus{left:1rem}
 .page{width:min(1180px,93%);margin-inline:auto}
-header{background:#102e36;color:white}
+header{background:#493528;color:#fffaf1}
 .brand,.export,footer,.heading,.row,.toolbar,.legend,.scale,.metric{display:flex;align-items:center;gap:12px}
 .brand{padding:21px 0;line-height:1.2}
 .brand strong,.lab{display:block}
 .brand strong{font-size:1.55rem;letter-spacing:-.03em}
 .lab,.kicker,dt,.eyebrow{font-weight:680;letter-spacing:.08em;text-transform:uppercase;font-size:.73rem}
-.lab{color:#8edfcf}
+.lab{color:#ffdaa4}
 .export{margin-left:auto;gap:8px;font-size:.9rem}
-.export select{color:#d8edeb;border-color:#58747a;background:#183c46;max-width:42vw}
-.export button{background:#a6e6d3;border-color:transparent;color:#13363b;font-weight:650}
+.export select{color:#fffaf1;border-color:#b59d89;background:#5a4133;max-width:42vw}
+.export button{background:#ffdaa4;border-color:transparent;color:#493528;font-weight:650}
 nav{background:white;border-bottom:1px solid var(--rule)}
 nav .page{display:flex;gap:18px;overflow:auto;scrollbar-width:thin}
 nav a{font-size:.92rem;font-weight:650;text-decoration:none;color:var(--dim);padding:14px 3px 11px;
@@ -34,7 +34,7 @@ h2+p,h3+p,table+p,figure+p,details p,.gap{margin-top:10px}
 p+table,.scroll+.scroll,p+.scroll,.toolbar+.scroll{margin-top:14px}
 p.small,.note,.legend,.scale,footer{font-size:.86rem;color:var(--dim)}
 .panel,.kpis,details{background:white;border:1px solid var(--rule);border-radius:14px;margin-top:18px;
-  box-shadow:0 2px 6px #163c3c05;min-width:0}
+  box-shadow:0 2px 6px #69380708;min-width:0}
 .panel,details{padding:clamp(14px,2.1vw,24px)}
 details{padding-block:15px}
 summary{cursor:pointer;font-weight:650;line-height:1.5}
@@ -54,19 +54,21 @@ dd small{color:var(--dim);font-weight:480;letter-spacing:0;font-size:.81rem;disp
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .gates{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:12px 24px;font-size:.92rem}
 .gates li{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-button,input,select{font:inherit;min-height:39px;border-radius:8px;border:1px solid #b5c6c5;padding:6px 11px;
+button,input,select{font:inherit;min-height:44px;border-radius:10px;border:1px solid #b7a593;padding:6px 11px;
   color:var(--ink);background:white;max-width:100%;min-width:0}
 button,select{cursor:pointer}
 button:hover,select:hover{border-color:var(--ok);filter:brightness(.96)}
 button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid #d4681b;outline-offset:3px}
+:focus-visible{outline:3px solid #a34a15;outline-offset:3px}
+.export :focus-visible{outline-color:#ffdaa4}
 input[type=range]{padding:0;accent-color:var(--ok);width:100%;cursor:ew-resize}
-.group{display:flex;align-items:stretch;max-width:100%;gap:3px;background:#e4ece9;border-radius:10px;
+.group{display:flex;align-items:stretch;max-width:100%;gap:3px;background:#ece2d4;border-radius:12px;
   padding:4px;flex-wrap:wrap}
-.group button{background:transparent;color:#385355;border-color:transparent;font-weight:600;min-height:36px;font-size:.9rem}
+.group button{background:transparent;color:var(--ink);border-color:transparent;font-weight:600;min-height:40px;font-size:.9rem}
 .group button[aria-pressed=true]{color:white;background:var(--ok)}
 .toolbar{font-size:.9rem;justify-content:start;margin-bottom:12px}
 .toolbar label{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#symRows:not(:empty),#physRows:not(:empty){margin-top:12px}
 .scroll{overflow:auto;max-width:100%;scrollbar-width:thin;overscroll-behavior-inline:contain}
 .scroll.tall{max-height:31rem}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:.9rem;white-space:nowrap}

@@ -51,8 +51,15 @@ try{
   await csv(3);
   await page.selectOption('#body','heavy');
   assert(await page.isDisabled('#save'));
+  assert.match(await page.innerText('#results [role="status"]'),/Échecs seuls/);
+  await page.locator('button.rail').first().press('Enter');
+  assert.equal(await page.inputValue('#body'),'reference');
+  assert(!await page.isChecked('#failures'));
+  assert.equal(await page.locator('#body:focus').count(),1);
+  assert.equal(await page.locator('table[aria-label="Marches"] tbody tr').count(),12);
   await page.click('[href="#v4"]');
   await page.waitForSelector('#delta');
+  assert.match(await page.title(),/^Correction V4/);
   await check('v4');
   await csv(24);
   await page.selectOption('#delta','worse');
@@ -98,7 +105,12 @@ try{
   await check('exemples');
   assert.match(await page.textContent('#results'),/550,7/);
   assert.match(await csv(24),/émulation tactile/);
+  await page.setInputFiles('#files',{name:'incomplet.json',mimeType:'application/json',buffer:Buffer.from('{')});
+  await page.waitForSelector('#problem:not(:empty)');
+  assert.equal(await page.inputValue('#run'),'0');
+  assert.equal(await page.locator('#files:focus').count(),1);
   await page.click('#clear');
+  assert.equal(await page.locator('#files:focus').count(),1);
   await page.setInputFiles('#files',['chromium-walk','webkit-rise'].map(name=>
     'docs/evidence/p2/mobile/'+name+'.json'));
   await page.waitForSelector('#run');

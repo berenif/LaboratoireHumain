@@ -99,10 +99,15 @@ async function view(page,width){
   await button('symMode','mirrorTie').click();
   await page.selectOption('#symEvent','touch');
   await page.locator('#poses').click({position:{x:1,y:4}});
+  assert.equal(await page.locator('#poseRank:focus').count(),1);
   assert.match(await page.innerText('#rankDetail h3'),/pose 1 · Même instant/);
   await page.fill('#symId','inexistant');
   assert(await page.isDisabled('#symPair'));
-  await page.fill('#symId','');
+  assert.match(await page.innerText('#symCount'),/Aucune paire/);
+  await page.locator('#resetPairs').press('Enter');
+  assert.equal(await page.inputValue('#symId'),'');
+  assert.equal(await page.locator('#symId:focus').count(),1);
+  assert.equal(await total('symRows'),180);
   assert.equal(await page.isDisabled('#symPair'),false);
 
   await go('pas');
@@ -148,8 +153,13 @@ async function view(page,width){
   await page.selectOption('#family','history');
   await page.fill('#physId','');
   assert.equal(await total('physRows'),0);
+  await page.click('#resetTrials');
+  assert.equal(await total('physRows'),20);
+  assert.equal(await page.locator('#physId:focus').count(),1);
 
   await go('archives');
+  assert.equal(await page.inputValue('#csv'),'');
+  assert(await page.isDisabled('#save'));
   assert.equal(await page.locator('.detail .muted').count(),3);
   assert.match(await page.innerText('main'),/closure\.json/);
   console.log('Rapport hors ligne · huit rubriques, clavier et filtres · largeur',width);
@@ -177,7 +187,7 @@ async function printLayout(page,width){
 
 async function downloads(page){
   const hashes=read(directory+'/hashes.json');
-  const names=await page.locator('#csv option').evaluateAll(options=>options.map(o=>o.value+'.csv'));
+  const names=await page.locator('#csv option:enabled').evaluateAll(options=>options.map(o=>o.value+'.csv'));
   assert.deepEqual(names.sort(),Object.keys(hashes).filter(k=>k.endsWith('.csv')).sort());
   for(const name of names){
     await page.selectOption('#csv',name.slice(0,-4));

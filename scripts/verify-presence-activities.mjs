@@ -55,7 +55,7 @@ async function guide(page,id,coarse=false){
   const el=page.locator('[data-activity="'+id+'"]');
   if(!await el.evaluate(d=>d.open))await activate(el.locator('summary'));
   await el.locator('.example').waitFor();
-  assert.equal(await el.locator('.begin').textContent(),'Commencer');
+  assert.equal(await el.locator('.begin').textContent(),(await state(page)).activity?.id===id?'Recommencer':'Commencer');
   assert(await el.locator('kbd').textContent());
   if(!coarse)assert(await el.locator('kbd').isVisible());
   return el.locator('.begin');
@@ -482,7 +482,10 @@ async function hoops(page){
   let s=await state(page);
   const hoop=s.target.screen;
   assert(hoop.x>10&&hoop.x<page.viewportSize().width-10);
-  await Promise.all([finger.down(hoop),finger.move({x:hoop.x-6,y:hoop.y-5}),finger.up()]);
+  const handle=hoop.handle;
+  assert(handle.y>12&&handle.y<hoop.y);
+  assert(Math.hypot(handle.x-s.ball.screen.x,handle.y-s.ball.screen.y)>s.ball.screen.radius+13);
+  await Promise.all([finger.down(handle),finger.move({x:handle.x-6,y:handle.y-5}),finger.up()]);
   await advance(page,.05);
   const adjusted=(await state(page)).target;
   assert.notDeepEqual(adjusted.hoop.center,s.target.hoop.center);

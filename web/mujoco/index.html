@@ -3,23 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f8fafc">
+  <meta name="theme-color" content="#fff9ef">
   <title>Laboratoire Humain · Simulation biomécanique</title>
   <link rel="icon" href="mark.svg">
+  <link rel="preload" href="nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="mvp.css">
 </head>
 <body>
+<img id="playroom" src="playroom.webp" hidden alt="">
 <header>
-  <h1 class="brand"><img src="mark.svg" width="36" height="36" alt=""><span><span class="name">Laboratoire Humain</span><small>Atelier<span> · Les essais ne créent pas de souvenirs</span><span class="brief">Sans mémoire</span></small></span></h1>
+  <h1 class="brand"><img src="mark.svg" width="36" height="36" alt=""><span><span class="name">Laboratoire Humain</span><small>Atelier<span> · Les essais ne créent pas de souvenirs</span><span class="brief">Essais libres</span></small></span></h1>
   <nav aria-label="Outils du laboratoire">
     <a id="presence-link" href="presence.html" aria-label="Présence · Il y apprend vos gestes et s’en souvient"><i data-i="smile"></i><span><strong>Présence</strong><small>Il y apprend vos gestes et s’en souvient</small><span class="brief">Jeu et mémoire</span></span></a>
     <button id="walk" aria-label="Marche et arrêt" aria-keyshortcuts="M" title="Marche et arrêt (M)" disabled><i data-i="footprints"></i><span>Marche et arrêt</span></button>
-    <button id="scenarios" data-open="library" aria-label="Scénarios" title="Bibliothèque de scénarios (S)"><i data-i="blocks"></i><span>Scénarios</span></button>
+    <button id="scenarios" aria-keyshortcuts="S" data-open="library" aria-label="Scénarios" title="Bibliothèque de scénarios (S)"><i data-i="blocks"></i><span>Scénarios</span></button>
     <button id="capture" aria-label="Capturer la vue" title="Capturer la vue en PNG"><i data-i="camera"></i></button>
     <button class="outline" id="export" data-open="exports" aria-label="Exporter" title="Exporter"><i data-i="download"></i><span>Exporter</span></button>
     <b class="separator"></b>
-    <button id="help" data-open="guide" title="Aide et raccourcis (?)" aria-label="Aide et raccourcis"><i data-i="circle-help"></i></button>
+    <button id="help" aria-keyshortcuts="?" data-open="guide" title="Aide et raccourcis (?)" aria-label="Aide et raccourcis"><i data-i="circle-help"></i></button>
   </nav>
   <div id="gamebar" hidden>
    <div id="game-feedback"><strong id="game-state" role="status"></strong><small id="game-tip"></small></div>
@@ -38,6 +40,7 @@
  <div id="corner">
    <div class="state"><span id="status" role="status">Chargement…</span><span id="session">Manipulation libre</span></div>
    <div id="progress"></div>
+   <span id="invitation" hidden><i data-i="hand"></i>Levez sa patte en douceur.</span>
    <button id="stance" hidden title="Laisser le mannequin prendre appui puis faire une pause à 2 s" aria-label="Poser les pieds et mettre en pause à deux secondes">
     <i data-i="footprints"></i><span id="stance-label">Le saluer</span><small>2 s</small>
    </button>
@@ -48,21 +51,21 @@
  <div class="views">
    <button id="terrain" class="toolbox" disabled aria-label="Environnement" aria-haspopup="dialog" aria-keyshortcuts="T"><i data-i="mountain"></i><span id="terrain-name">Terrain</span></button>
    <label class="toolbox"><i data-i="box"></i><select id="view" aria-label="Vue de la caméra"><option value="iso">Perspective</option><option value="course">Parcours</option><option value="feet">Appuis</option><option value="front">Face</option><option value="side">Profil droit</option><option value="left">Profil gauche</option><option value="top">Dessus</option><option value="free" disabled>Vue libre</option></select></label>
-   <button id="expand" class="toolbox" title="Masquer l’inspecteur (F)" aria-label="Masquer l’inspecteur"><i data-i="maximize"></i></button>
+   <button id="expand" class="toolbox" aria-expanded="true" aria-controls="inspector" aria-keyshortcuts="F" title="Masquer l’inspecteur (F)" aria-label="Masquer l’inspecteur"><i data-i="maximize"></i></button>
  </div>
  <div id="tools" class="toolbox" role="group" aria-label="Outils de manipulation">
-   <button data-tool="pick" aria-pressed="true" aria-label="Sélection et traction" title="Sélection et traction (V)"><i data-i="mouse-pointer-2"></i></button>
-   <button data-tool="orbit" aria-pressed="false" aria-label="Rotation" title="Rotation (O)"><i data-i="orbit"></i></button>
-   <button data-tool="pan" aria-pressed="false" aria-label="Déplacement" title="Déplacement (H)"><i data-i="hand"></i></button>
+   <button data-tool="pick" aria-keyshortcuts="V" aria-pressed="true" aria-label="Sélection et traction" title="Sélection et traction (V)"><i data-i="mouse-pointer-2"></i></button>
+   <button data-tool="orbit" aria-keyshortcuts="O" aria-pressed="false" aria-label="Rotation" title="Rotation (O)"><i data-i="orbit"></i></button>
+   <button data-tool="pan" aria-keyshortcuts="H" aria-pressed="false" aria-label="Déplacement" title="Déplacement (H)"><i data-i="hand"></i></button>
    <b></b>
-   <button data-open="layers" aria-label="Couches visuelles" title="Couches visuelles (L)"><i data-i="layers"></i></button>
-   <button id="raw" aria-pressed="false" aria-label="Géométries physiques" title="Géométries physiques (G)"><i data-i="scan"></i></button>
+   <button data-open="layers" aria-keyshortcuts="L" aria-label="Couches visuelles" title="Couches visuelles (L)"><i data-i="layers"></i></button>
+   <button id="raw" aria-keyshortcuts="G" aria-pressed="false" aria-label="Géométries physiques" title="Géométries physiques (G)"><i data-i="scan"></i></button>
  </div>
  <div class="toolbox" id="zoom">
-   <button id="zoom-in" aria-label="Zoom avant" title="Zoom avant (+)"><i data-i="plus"></i></button>
-   <button id="zoom-out" aria-label="Zoom arrière" title="Zoom arrière (−)"><i data-i="minus"></i></button>
+   <button id="zoom-in" aria-keyshortcuts="Plus" aria-label="Zoom avant" title="Zoom avant (+)"><i data-i="plus"></i></button>
+   <button id="zoom-out" aria-keyshortcuts="-" aria-label="Zoom arrière" title="Zoom arrière (−)"><i data-i="minus"></i></button>
    <b></b>
-   <button id="camera-reset" aria-label="Recentrer" title="Recentrer (0)"><i data-i="focus"></i></button>
+   <button id="camera-reset" aria-keyshortcuts="0" aria-label="Recentrer" title="Recentrer (0)"><i data-i="focus"></i></button>
  </div>
  <button id="release-walk" hidden class="primary" title="Interrompre la poussée (Échap)"><i data-i="hand"></i>Lâcher</button>
  <div id="push-pad" hidden>
@@ -80,15 +83,18 @@
  <div id="hint"><i data-i="mouse"></i><span id="hint-text">Démarrez pour poser les pieds</span></div>
  <div id="loads" hidden><span>G <strong id="left-load"></strong></span><div><b id="balance-bar"></b></div><span>D <strong id="right-load"></strong></span><span id="support"></span></div>
  <div id="pick-label" hidden></div>
- <div id="loading" role="status"><img src="mark.svg" alt="" width="42" height="42">Initialisation de MuJoCo…</div>
+ <div id="loading" role="status"><img src="mark.svg" alt="" width="42" height="42">Préparation de l’atelier…</div>
  <div id="balance-announcement" role="status" aria-atomic="true"></div>
- <div id="error" role="alert" hidden></div>
+ <div id="error" role="alert" hidden>
+   <span id="error-message"></span>
+   <button id="restart"></button>
+ </div>
 </section>
-<aside aria-label="Inspecteur">
+<aside id="inspector" aria-label="Inspecteur">
  <h1 id="panel-title">Simulation et analyse</h1>
  <div class="tabs">
-  <button aria-pressed="true" data-tab="setup"><i data-i="sliders-horizontal"></i>Simulation</button>
-  <button aria-pressed="false" data-tab="analysis"><i data-i="chart-no-axes-combined"></i>Analyse</button>
+  <button aria-pressed="true" data-tab="setup" aria-controls="setup"><i data-i="sliders-horizontal"></i>Simulation</button>
+  <button aria-pressed="false" data-tab="analysis" aria-controls="analysis" aria-keyshortcuts="A"><i data-i="chart-no-axes-combined"></i>Analyse</button>
   <button id="close-panel" aria-label="Fermer"><i data-i="x"></i></button>
  </div>
  <div class="scroll">
@@ -105,10 +111,11 @@
     <option value="balance">Équilibre</option>
     <option value="passive">Passif</option>
    </select></label>
-   <label class="select"><i data-i="person-standing"></i><select id="live-body" aria-label="Corps en jeu libre" autocomplete="off">
+   <label class="select"><i data-i="person-standing"></i><select id="live-body" aria-label="Corps en jeu libre" title="Changer de corps réinitialise l’essai" aria-describedby="body-note" autocomplete="off">
     <option value="compact">Petit compagnon · 1,22 m</option>
     <option value="reference">Référence CMU · 1,57 m</option>
    </select></label>
+   <span id="body-note" hidden>Changer de corps réinitialise l’essai.</span>
    <p id="mode-note">Le mannequin tente de garder l’équilibre et peut décider de faire un pas.</p>
    <button id="adapt" class="outline" aria-haspopup="dialog" disabled>
     <i data-i="person-standing"></i><span>Adaptabilité<small id="adapt-summary">Morphologie, intentions et mesure mobile</small></span><i data-i="chevron-right"></i>
@@ -156,13 +163,13 @@
     <input id="intensity" type="range" min="5" max="120" step="5" value="15">
     <div class="range-line"><label for="duration" id="duration-label">Durée</label><output id="duration-value" for="duration"></output></div>
     <input id="duration" type="range" min="50" max="600" step="25" value="150">
-    <button id="apply" class="tint"><i data-i="zap"></i><span id="apply-label">Appliquer la poussée</span></button>
+    <button id="apply" aria-keyshortcuts="P" class="tint"><i data-i="zap"></i><span id="apply-label">Appliquer la poussée</span></button>
    </fieldset>
    <button id="hold-push" class="outline" aria-pressed="false" disabled><i data-i="hand"></i>Maintenir la poussée</button>
    <p id="locked" hidden></p>
   </section>
   <section>
-   <h2>Visualisation<button class="subtle" data-open="layers" title="Toutes les couches" aria-label="Toutes les couches"><i data-i="settings-2"></i></button></h2>
+   <h2>Visualisation<button class="subtle" data-open="layers" aria-keyshortcuts="L" title="Toutes les couches" aria-label="Toutes les couches"><i data-i="settings-2"></i></button></h2>
    <div id="quick-layers"></div>
   </section>
  </div>
@@ -172,7 +179,7 @@
    <select id="field" aria-label="Mesure graphique"><option value="loads">Charges plantaires · N</option><option value="slip">Glissement sur 0,5 s · mm</option><option value="pressure">Du talon à la pointe · mm</option><option value="force">Force extérieure · N</option><option value="clear">Garde au sol · mm</option><option value="margin">Marges estimées · mm</option><option value="velocity">Vitesse du CdM · m/s</option><option value="tilt">Inclinaison du tronc · °</option></select>
    <canvas id="plot" role="img"></canvas>
    <p id="plot-note"></p>
-   <button class="tint" id="compare"><i data-i="git-compare-arrows"></i><span>Comparer deux essais</span></button>
+   <button class="tint" id="compare" aria-describedby="plot-note"><i data-i="git-compare-arrows"></i><span>Comparer deux essais</span></button>
    <div id="reference" hidden></div>
   </section>
   <section id="movement-quality">
@@ -223,9 +230,9 @@
 </aside>
 <section id="transport" aria-label="Temps et lecture">
  <div class="controls">
-   <button id="reset" title="Réinitialiser la simulation (R)" aria-label="Réinitialiser" disabled><i data-i="rotate-ccw"></i></button>
+   <button id="reset" aria-keyshortcuts="R" title="Réinitialiser la simulation (R)" aria-label="Réinitialiser" disabled><i data-i="rotate-ccw"></i></button>
    <button id="pause" aria-keyshortcuts="Space" class="primary" disabled><i data-i="play"></i><span>Démarrer</span></button>
-   <button id="step" title="Avancer d’une image (.)" aria-label="Avancer d’une image" disabled><i data-i="step-forward"></i></button>
+   <button id="step" aria-keyshortcuts="." title="Avancer d’une image (.)" aria-label="Avancer d’une image" disabled><i data-i="step-forward"></i></button>
    <select id="speed" aria-label="Vitesse"><option value=".1">0,1×</option><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option></select>
  </div>
  <div id="clock"><output id="time">0,000</output> s</div>
@@ -242,9 +249,9 @@
 <footer><span class="engine"><i data-i="cpu"></i>MuJoCo 3.17.0</span><span id="model-mass">40,844 kg</span><span>16 corps</span><span>21 moteurs</span>
  <b></b><span id="perf-label" hidden>Dernier relevé</span><span id="hz" title="Intégrations par seconde réelle">— Hz</span><span id="fps">— FPS</span><span id="rtf" title="Temps simulé / temps réel">— ×</span></footer>
 <div id="mobile-nav">
- <button data-mobile="setup"><i data-i="sliders-horizontal"></i>Simulation</button>
- <button data-mobile="analysis"><i data-i="chart-no-axes-combined"></i>Analyse</button>
- <button data-open="layers"><i data-i="layers"></i>Couches</button>
+ <button data-mobile="setup" aria-controls="inspector" aria-haspopup="dialog"><i data-i="sliders-horizontal"></i>Simulation</button>
+ <button data-mobile="analysis" aria-controls="inspector" aria-haspopup="dialog" aria-keyshortcuts="A"><i data-i="chart-no-axes-combined"></i>Analyse</button>
+ <button data-open="layers" aria-keyshortcuts="L"><i data-i="layers"></i>Couches</button>
 </div>
 <dialog id="adaptation">
  <h1>Adaptabilité <small>P2</small></h1>
@@ -294,7 +301,7 @@
    <button class="outline" id="perf-export"><i data-i="download"></i>Télécharger le relevé JSON</button>
   </div>
   <h2>Mesurer sur cet appareil</h2>
-  <p>Les essais repartent à 1× sur sol plat avec le corps de référence. Pendant l’essai, touchez six fois le fond sans glisser. Téléchargez le relevé avant l’essai suivant.</p>
+  <p>Les essais repartent à 1× sur sol plat avec le corps de référence. Pendant l’essai, <b>touchez six fois le fond</b> sans glisser. <b>Téléchargez le relevé</b> avant l’essai suivant.</p>
   <button id="perf-walk" class="primary"><i data-i="footprints"></i>Marche et arrêt · 11 s</button>
   <button id="perf-rise" class="outline"><i data-i="person-standing"></i>GetUp · 14,25 s</button>
   <p>La boucle inclut la simulation, les mesures et la préparation de l’image. Le délai de saisie va de l’événement à la soumission du rendu. Le temps d’affichage de l’écran reste inconnu.</p>
@@ -516,17 +523,41 @@
  </div>
  <details><summary>Portée de GetUp</summary><p>Récupération des genoux validée sur le scénario testé. Transfert de poids et pas non validés dans cet essai. Son optimiseur hors ligne n’est pas utilisable en temps réel. L’échec historique af04325 reste consigné.</p></details>
 </dialog>
-<dialog id="layers"><h1>Couches visuelles</h1><p>Les forces mesurées sont en trait plein et les repères estimés en pointillés. La vue physique (G) affiche les volumes de collision à la place du personnage, sans expressions.</p><label class="fur-choice">Pelage<select id="fur"><option value="auto">Automatique</option><option value="light">Léger</option><option value="fine">Détaillé</option></select></label><div id="all-layers"></div><button id="clear" class="outline">Masquer toutes les couches</button></dialog>
-<dialog id="force-info"><h1>Appliquer un effort</h1>
- <p>La poussée applique une force constante au centre du corps choisi pendant la durée indiquée. Elle lance aussi la simulation.</p>
- <p>En mode 360°, gardez le bouton <b>Maintenir la poussée</b> enfoncé pour marcher sous une force continue. Essayez 25 N au torse. Relâchez le bouton ou appuyez sur Échap pour couper la force.</p>
- <p>Le disque bleu pousse le torse dans la direction du geste, selon la vue. Éloignez-vous du centre pour augmenter l’effort, jusqu’à 45 N. Au clavier, placez le focus sur le disque et maintenez une ou deux flèches pour pousser à 35 N.</p>
- <p>Avec l’assistance, maintenez le disque jusqu’à la mise en appui. Tournez et augmentez la force progressivement pour marcher sans interruption. Le point vert indique la direction appliquée. Un geste brusque coupe la poussée le temps de reprendre appui. Désactivez <b>Assistance du disque</b> pour transmettre directement chaque changement de force, au risque de tomber.</p>
- <p>Le <b>Rattrapage adaptatif</b> est activé par défaut. Le mannequin ajuste les pas, les bras et le tronc dans les virages brusques sans modifier la force du disque. Ce réglage expérimental peut encore provoquer des chutes. Pour comparer, refaites le même geste sans aide en décochant le rattrapage dans le bilan.</p>
- <p>Tirez doucement un bras ou une jambe. Le mannequin accompagne le geste puis résiste. Pour une jambe, il prend appui sur l’autre pied et cherche à se reposer sur les deux pieds.</p>
- <p>Pour marcher, maintenez une traction horizontale d’environ 28 cm sur un bras ou de 8 cm sur le torse. Éloignez le pointeur pour courir, rapprochez-le pour ralentir et relâchez pour freiner.</p>
- <p>Dans <b>Simulation</b>, la traction programmée déplace la cible d’un ressort en 0,5 s, puis la maintient jusqu’au lâcher. Le déplacement indiqué ne garantit ni la position de la main ni la force délivrée. Le ressort est limité à 180 N.</p>
- <p>Les directions sont fixes dans le monde. Pour étudier l’équilibre, attendez que les deux pieds soient chargés et le corps stabilisé.</p></dialog>
+<dialog id="layers">
+ <h1>Couches visuelles</h1>
+ <p>Les forces mesurées sont en trait plein et les repères estimés en pointillés. La vue physique (G) affiche les volumes de collision à la place du personnage, sans expressions.</p>
+ <label class="fur-choice">Décor<select id="decor" autocomplete="off" aria-describedby="decor-note"><option value="room">Pièce ensoleillée</option><option value="plain">Fond neutre</option></select></label>
+ <p id="decor-note">Les vues des appuis, du dessus et des volumes physiques gardent un fond neutre, comme les terrains spéciaux.</p>
+ <label class="fur-choice">Pelage<select id="fur"><option value="auto">Automatique</option><option value="light">Léger</option><option value="fine">Détaillé</option></select></label>
+ <div id="all-layers"></div>
+ <button id="clear" class="outline">Masquer toutes les couches</button>
+</dialog>
+<dialog id="force-info">
+ <div class="guide-head"><h1>Appliquer un effort</h1></div>
+ <p>En mode 360°, choisissez le <b>torse</b> et une poussée de <b>25 N</b>. Attendez que les deux pieds soient bien posés, puis maintenez la poussée pour le faire marcher. Relâchez pour le laisser ralentir.</p>
+ <details>
+  <summary>Le guider par la main</summary>
+  <p>Tirez doucement sur un bras ou une jambe. Il accompagne votre geste, puis résiste. Si vous soulevez une jambe, il prend appui sur l’autre pied.</p>
+  <p>Pour marcher, tirez à l’horizontale d’environ 28 cm sur un bras ou de 8 cm sur le torse. Éloignez le pointeur pour courir, rapprochez-le pour ralentir et relâchez pour freiner.</p>
+ </details>
+ <details>
+  <summary>Pousser avec le disque</summary>
+  <p>Glissez le disque bleu dans la direction souhaitée à l’écran. Éloignez-vous du centre pour pousser plus fort, jusqu’à 45 N. Au clavier, sélectionnez le disque avec Tab puis maintenez une ou deux flèches pour pousser à 35 N.</p>
+  <p>Avec l’assistance, gardez le disque en position le temps qu’il prenne appui. Le point vert indique la direction appliquée. Après un geste brusque, la poussée s’interrompt pour lui laisser le temps de se stabiliser.</p>
+  <p>Si vous désactivez <b>Assistance du disque</b>, la force change immédiatement. Il peut tomber.</p>
+ </details>
+ <details>
+  <summary>Régler la force, la direction et la durée</summary>
+  <p>Les directions de <b>Simulation</b> restent fixes quand vous tournez la caméra. Une poussée démarre la simulation et applique une force constante au centre du segment choisi pendant la durée indiquée.</p>
+  <p>En mode 360°, <b>Maintenir la poussée</b> prolonge l’effort jusqu’au relâchement du bouton ou à l’appui sur Échap.</p>
+  <p>La traction programmée déplace la cible d’un ressort en 0,5 s, puis la maintient jusqu’au lâcher. Le déplacement indiqué ne garantit ni la position de la main ni la force délivrée. Le ressort est limité à 180 N.</p>
+ </details>
+ <details>
+  <summary>Observer le rattrapage adaptatif</summary>
+  <p>Activé par défaut, le <b>Rattrapage adaptatif</b> ajuste les pas, les bras et le tronc dans les virages brusques sans modifier la force du disque. Ce réglage expérimental peut encore provoquer des chutes.</p>
+  <p>Dans le bilan, ouvrez <b>Refaire le geste</b>. Décochez le rattrapage et rejouez le même geste pour comparer.</p>
+ </details>
+</dialog>
 <dialog id="exports"><h1>Exporter l’essai</h1><p id="extent"></p>
  <button class="outline" id="png"><i data-i="camera"></i>Vue actuelle · PNG</button>
  <button class="primary" id="csv"><i data-i="table-2"></i>Mesures et poses · CSV</button>
@@ -535,18 +566,63 @@
  <p id="export-gesture-note" hidden>Le JSON conserve la demande du disque à 800 Hz. Rouvrez-le dans <b>Marche et arrêt → Geste du disque</b>.</p>
  <p>Le CSV contient les images échantillonnées de la simulation courante. Une relecture ne relance aucun calcul physique.</p>
 </dialog>
-<dialog id="guide"><h1>Prendre en main le laboratoire</h1>
- <p>Dans l’<b>atelier</b>, vous testez son équilibre sans modifier sa mémoire. En haut de l’écran, choisissez <b>Présence</b> ou <b>Le retrouver</b> pour jouer et lui apprendre des gestes. Le bouton <b>Atelier</b> vous ramène à votre essai en cours.</p>
- <p>Glissez un membre pour le tirer. Le gant suit votre prise sur le compagnon et tourne la paume vers le haut quand vous soulevez un membre. Sur les autres corps, l’anneau jaune marque la prise et la flèche indique la force exercée. En relecture, la flèche bleue montre l’effort enregistré. En pause, maintenez Ctrl pendant le geste pour examiner la cible sans démarrer. Relâchez le membre ou appuyez sur Échap pour interrompre la prise.</p>
- <p>La montagne à côté de la caméra ouvre <b>Environnement</b> (T). Choisissez le terrain, la pente, les obstacles et l’adhérence. Réinitialiser conserve ce choix. Les essais de référence se déroulent sur sol plat.</p>
- <p>Choisissez <b>Le saluer</b> (ou <b>Poser les pieds</b> sur un relief) pour partir au repos. Glissez le disque bleu pour pousser le torse. Tournez doucement pour changer de cap. Relâchez pour freiner. Au clavier, sélectionnez le disque avec Tab puis maintenez les flèches.</p>
- <p>Le disque peut suspendre la poussée pendant un virage brusque. Dans <b>Marche et arrêt → Geste du disque</b>, essayez <b>Quart de tour</b> avec aide. Ouvrez le bilan puis <b>Refaire le geste</b> pour essayer sans aide et comparer la poussée reçue.</p>
- <p>En Équilibre 360°, choisissez <b>Référence CMU</b> dans Simulation pour utiliser la <b>Coordination humaine expérimentale</b>. Cette option est cochée par défaut sur ce corps. Décochez-la entre deux efforts pour revenir au contrôleur témoin. Le bras tenu reste disponible pour la traction. Dans <b>Analyse → Comparer la coordination A/B</b>, rejouez le dernier effort ou l’exemple avec les deux contrôleurs. Les références humaines à vitesse comparable restent insuffisantes pour évaluer la course.</p>
- <p>Glissez le fond pour tourner, utilisez Maj et glissez pour déplacer la vue, ou pincez à deux doigts pour zoomer et déplacer.</p>
- <p>Dans <b>Marche et arrêt</b> (M), choisissez la direction, la force et la durée. Après le lâcher (Échap), l’atelier suit le retour au calme pendant 4 s. Touchez le compteur de pas ou appuyez sur <b>B</b> pour lire le bilan et revoir le lâcher ou le pic de glissement. Le pied concerné passe en orange pendant la demi-seconde mesurée.</p>
- <p>Pour comparer deux stratégies, lancez un scénario R29, réinitialisez et lancez l’autre. Dans Analyse, choisissez « Comparer à l’essai précédent ». Les courbes se superposent en secondes simulées. En relecture, le contour rose montre la prise précédente.</p>
- <dl><dt>Marche et arrêt</dt><dd>M</dd><dt>Bilan de l’effort</dt><dd>B</dd><dt>Défi ou lâcher en jeu</dt><dd>D</dd><dt>Lecture ou pause</dt><dd>Espace</dd><dt>Image suivante</dt><dd>.</dd><dt>Réinitialiser</dt><dd>R</dd><dt>Scénarios</dt><dd>S</dd><dt>Analyse</dt><dd>A</dd><dt>Couches</dt><dd>L</dd><dt>Capsules physiques</dt><dd>G</dd><dt>Masquer l’inspecteur</dt><dd>F</dd><dt>Déplacer le cadre</dt><dd>Maj + flèches</dd><dt>Tourner</dt><dd>Flèches</dd><dt>Zoom</dt><dd>+ / −</dd><dt>Recentrer</dt><dd>0</dd></dl>
- <p>Les charges résolues d’au moins 3 N déterminent l’étiquette d’appui. La phase décrit la commande. Les prévisions R29 à 100 ms et la DCM restent des estimations.</p>
+<dialog id="guide">
+ <div class="guide-head"><h1>Vos premiers gestes</h1></div>
+ <p>Essayez de <b>soulever une patte</b> tout doucement. Regardez ses yeux suivre votre main, puis relâchez. Vous pouvez faire une pause à tout moment avec <b>Espace</b>.</p>
+ <details>
+  <summary>Jouer ensemble et garder un souvenir</summary>
+  <p>Ici, dans l’<b>Atelier</b>, vous pouvez explorer son équilibre sans modifier sa mémoire. Ouvrez <b>Présence</b> ou <b>Le retrouver</b> pour lui apprendre un geste. Le bouton <b>Atelier</b> vous ramènera à votre essai en cours.</p>
+ </details>
+ <details>
+  <summary>Attraper, pousser et lâcher</summary>
+  <p>Glissez un membre pour le tirer. Le gant accompagne votre prise et tourne sa paume vers le haut quand vous soulevez un membre. Sur les autres corps, un anneau jaune marque la prise et une flèche indique la force. En relecture, une flèche bleue montre l’effort enregistré.</p>
+  <p>En pause, maintenez Ctrl pendant le geste pour examiner la cible sans démarrer. Relâchez ou appuyez sur Échap pour interrompre la prise.</p>
+  <p>Après une réinitialisation en Équilibre 360°, choisissez <b>Le saluer</b> ou <b>Poser les pieds</b> pour partir au repos. Glissez le disque bleu pour pousser le torse. Tournez doucement pour changer de cap. Relâchez pour freiner.</p>
+ </details>
+ <details>
+  <summary>Tourner la caméra et changer le sol</summary>
+  <p>Glissez sur le fond pour tourner. Maintenez Maj en glissant pour déplacer la vue. À deux doigts, pincez pour zoomer ou glissez pour déplacer le cadre.</p>
+  <p>La montagne à côté de la caméra ouvre <b>Environnement</b>. Choisissez le terrain, la pente, les obstacles et l’adhérence. Réinitialiser conserve ce choix. Les essais de référence se déroulent sur sol plat.</p>
+ </details>
+ <details>
+  <summary>Marcher et revoir un effort</summary>
+  <p>Dans <b>Marche et arrêt</b>, choisissez la direction, la force et la durée. Après le lâcher, l’atelier suit le retour au calme pendant 4 s. Touchez le compteur de pas pour lire le bilan et revoir le lâcher ou le pic de glissement. Le pied concerné passe en orange pendant la demi-seconde mesurée.</p>
+  <p>Le disque peut suspendre la poussée pendant un virage brusque. Dans <b>Geste du disque</b>, essayez <b>Quart de tour</b> avec aide. Ouvrez le bilan puis <b>Refaire le geste</b> pour essayer sans aide et comparer la poussée reçue.</p>
+  <p>Pour revenir à la manipulation libre après une relecture, choisissez <b>Au direct</b>. Si l’essai est terminé, réinitialisez pour commencer une nouvelle prise.</p>
+ </details>
+ <details>
+  <summary>Comparer deux essais dans Analyse</summary>
+  <p>Lancez un scénario R29, réinitialisez puis lancez le second. Dans <b>Analyse</b>, choisissez <b>Comparer à l’essai précédent</b>. Les courbes se superposent en secondes simulées. En relecture, un contour rose montre la prise précédente.</p>
+  <p>Les charges résolues d’au moins 3 N déterminent l’étiquette d’appui. La phase décrit la commande. Les prévisions R29 à 100 ms et la DCM restent des estimations.</p>
+  <p>En Équilibre 360°, choisissez <b>Référence CMU</b> pour utiliser la <b>Coordination humaine expérimentale</b>, activée par défaut sur ce corps. Décochez-la entre deux efforts pour revenir au contrôleur témoin.</p>
+  <p>Dans <b>Comparer la coordination A/B</b>, rejouez le dernier effort ou l’exemple avec les deux contrôleurs. Les références humaines à vitesse comparable restent insuffisantes pour évaluer la course.</p>
+ </details>
+ <details>
+  <summary>Raccourcis clavier</summary>
+  <p>Sélectionnez la scène avec Tab pour piloter la caméra. Avec le disque sélectionné, les flèches servent à pousser.</p>
+  <dl>
+   <dt>Lecture ou pause</dt><dd>Espace</dd>
+   <dt>Image suivante</dt><dd>.</dd>
+   <dt>Réinitialiser</dt><dd>R</dd>
+   <dt>Interrompre la prise ou fermer</dt><dd>Échap</dd>
+   <dt>Prendre un membre</dt><dd>V</dd>
+   <dt>Tourner</dt><dd>O ou flèches</dd>
+   <dt>Déplacer le cadre</dt><dd>H ou Maj + flèches</dd>
+   <dt>Zoom</dt><dd>+ / −</dd>
+   <dt>Recentrer</dt><dd>0</dd>
+   <dt>Environnement</dt><dd>T</dd>
+   <dt>Couches</dt><dd>L</dd>
+   <dt>Géométries physiques</dt><dd>G</dd>
+   <dt>Appliquer l’effort choisi</dt><dd>P</dd>
+   <dt>Marche et arrêt</dt><dd>M</dd>
+   <dt>Bilan de l’effort</dt><dd>B</dd>
+   <dt>Défi ou lâcher en jeu</dt><dd>D</dd>
+   <dt>Scénarios</dt><dd>S</dd>
+   <dt>Analyse</dt><dd>A</dd>
+   <dt>Afficher ou masquer l’inspecteur</dt><dd>F</dd>
+   <dt>Aide</dt><dd>?</dd>
+  </dl>
+ </details>
  <p><a href="credits.txt" target="_blank" rel="noopener">Sources et licences</a></p>
 </dialog>
 <dialog id="coordination-ab">

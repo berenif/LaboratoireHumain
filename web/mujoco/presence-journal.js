@@ -191,13 +191,13 @@ function hint(c){
   }
   if(g?.kind==='play')return 'Il s’intéresse à la balle.';
   if(g?.kind==='stretch')return 'Il s’étire un peu.';
-  if(t<6&&!life.moments.length)return 'Faites osciller la balle près de lui.';
+  if(t<6&&!life.moments.length)return 'Tirez doucement la balle sur le côté, puis lâchez-la.';
   return suggestion(c);
 }
 
 export function journal(life,{clear,forget,start,signal}){
   const dialog=$('notebook'),games=guide({start,signal});
-  let shared;
+  let shared,opener;
   let shown,reflectionShown,found,previousEntries,lastHint,lastMood,lastLine,stored;
   let hintSince=0;
   function entriesChanged(){
@@ -261,11 +261,15 @@ export function journal(life,{clear,forget,start,signal}){
     clear();
     confirm(false);
     $('heading').textContent=memories?'Ses souvenirs':'Les gestes';
+    $('game-pause').hidden=$('play-bar').hidden;
     dialog.classList.toggle('guide-open',!memories);
     $('gestures').hidden=memories;
     $('memories').hidden=!memories;
     if(memories)render();
-    if(!dialog.open)dialog.showModal();
+    if(!dialog.open){
+      opener=$(memories?'journal':'guide');
+      dialog.showModal();
+    }
     if(!memories)games.show();
     dialog.scrollTop=0;
     $('close').focus();
@@ -273,6 +277,18 @@ export function journal(life,{clear,forget,start,signal}){
   $('journal').onclick=$('to-journal').onclick=()=>show(true);
   $('guide').onclick=$('to-guide').onclick=()=>show(false);
   $('close').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{
+    // Avec G et J, le navigateur n’a parfois aucun bouton à retrouver.
+    // Pendant un jeu, rendre les raccourcis à la scène.
+    if(!dialog.open&&document.activeElement===document.body){
+      ($('play-bar').hidden?opener:$('presence')).focus({preventScroll:true});
+    }
+  });
+  dialog.addEventListener('cancel',e=>{
+    if($('confirm').hidden)return;
+    e.preventDefault();
+    $('cancel').click();
+  });
   dialog.addEventListener('click',e=>{
     if(e.target!==dialog)return;
     const r=dialog.getBoundingClientRect();
@@ -304,7 +320,7 @@ export function journal(life,{clear,forget,start,signal}){
       // Laisser le temps de lire la suite d'un geste, même lorsque le
       // délai d'inactivité des boutons a expiré pendant la démonstration.
       if(text!==lastHint||controller.time<hintSince)hintSince=controller.time;
-      // Une invitation peut arriver longtemps après la disparition des
+      // Une invitation peut arriver longtemps après l’atténuation des
       // commandes. Elle reste lisible tant que la main est tendue.
       const active=controller.activities.current||controller.contact.current||controller.ball.carriage||
         controller.route||controller.pending?.task||controller.wary&&controller.time-controller.lastInput<10||

@@ -8,7 +8,7 @@ const suites={
   teach:['raise','palm','mirror'],practice:['raise','mirror'],ritual:['wave','palm'],
   secret:['raise','other','five'],duel:['raise','other','mirror']
 };
-const blue='#3478ce',ink='#10294c',gold='#ec791d',teal='#19836f';
+const blue='#3478ce',ink='#10294c',gold='#d26927',teal='#24665b';
 
 // Coordonnées de chaque coude et de chaque main dans le repère du torse.
 const down=[33,55,28,61],palm=[29,56,22,47],raise=[26,51,17,30];
@@ -55,14 +55,15 @@ export function demonstration(item,reduced){
   const zero=frames.map(()=>0);
   const limb=d=>tag('path',{d,stroke:blue,'stroke-width':8,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});
   const dot=(cx,cy,r,fill)=>tag('circle',{cx,cy,r,fill});
-  const spot=(cx,cy,opacity=1)=>tag('circle',{cx,cy,r:8,stroke:'#ad510d',fill:'#ffbf3a55','stroke-width':1.8,opacity});
+  const spot=(cx,cy,opacity=1)=>tag('circle',{cx,cy,r:8,stroke:teal,fill:'#fff6e45c','stroke-width':1.8,opacity});
   const ellipse=(cx,rx,color,opacity=1)=>tag('ellipse',{cx,cy:93,rx,ry:4,fill:color+'40',stroke:color,opacity,'stroke-width':1.6});
   // Compact portraits are lit with gradients, shared by the body, paws
   // and cheek locks. A prefix per card keeps each inline SVG independent.
   const fill=name=>'url(#demo-'+id+'-'+name+')';
   const swatch=(name,a,b,c)=>'<radialGradient id="demo-'+id+'-'+name+'" cx=".34" cy=".29" r=".74">'+
     '<stop stop-color="'+a+'"/><stop offset=".62" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></radialGradient>';
-  const colors='<defs>'+swatch('blue','#90caff','#579af1','#2962ba')+
+  const colors='<defs>'+swatch('room','#fff6e4','#fbead0','#f2d5b6')+
+    swatch('blue','#90caff','#579af1','#2962ba')+
     swatch('bib','#fffefc','#fff9f3','#c8d8f2')+swatch('pad','#82c2ff','#5398ed','#3068bf')+
     swatch('tip','#fff8b6','#ffdb52','#ffaf32')+swatch('iris','#0c1a47','#103370','#1580de')+'</defs>';
   const squat=demo==='squat',surprise=id==='surprise',shift=demo==='shift',rock=demo==='rock';
@@ -146,7 +147,7 @@ export function demonstration(item,reduced){
     if(suite.length>1){
       suite.forEach((_,i)=>{
         const x=58+(i-(suite.length-1)/2)*10;
-        marks+=dot(x,97,2.4,frames.map((s,k)=>Math.floor((k-1)/3)===i?gold:'#8098b1'));
+        marks+=dot(x,97,2.4,frames.map((s,k)=>Math.floor((k-1)/3)===i?teal:'#ac8264'));
       });
     }
   }else if(walking){
@@ -192,6 +193,7 @@ export function demonstration(item,reduced){
   const figure=group(walk,zero,legs+group(lean,drop,coat)+raisedToe+marks);
   const flip=demo==='left'?' transform="translate(116 0) scale(-1 1)"':'';
   return '<svg class="example" viewBox="0 0 116 102" role="img" aria-label="Démonstration · '+item.title+'">'+colors+
-    '<ellipse cx="58" cy="93" rx="'+(walking?46:35)+'" ry="5" fill="#29496518"/>'+
+    '<rect width="116" height="102" rx="14" fill="'+fill('room')+'"/>'+
+    '<ellipse cx="58" cy="93" rx="'+(walking?46:35)+'" ry="5" fill="#75432720"/>'+
     floor+'<g'+flip+'>'+figure+'</g></svg>';
 }

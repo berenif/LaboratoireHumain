@@ -1,3 +1,4 @@
+import {paintRoom,mat} from './playroom.js';
 import {drawField} from './presence-field.js';
 
 // Le décor lointain est peint une fois par format. L'empreinte du cercle,
@@ -35,8 +36,12 @@ function plaster(){
   return tile;
 }
 
-function backdrop(w,h,tile,corner){
+function backdrop(w,h,tile,corner,illustration){
   const canvas=layer(w,h),c=canvas.getContext('2d',{willReadFrequently:true});
+  if(illustration){
+    paintRoom(c,illustration,w,h,corner(0));
+    return canvas;
+  }
   const half=w/(2*h);
   c.translate(w/2,0);
   c.scale(h,h);
@@ -125,17 +130,20 @@ function circle(scene){
   const center=scene.project([0,0,0]);
   const radius=.68;
   if(center.depth<=radius||center.y<horizon(scene))return;
-  ctx.beginPath();
-  for(let i=0;i<=160;i++){
-    const a=2*Math.PI*i/160;
-    const p=scene.project([radius*Math.cos(a),radius*Math.sin(a),0]);
-    ctx.lineTo(p.x,p.y);
+  function trace(size){
+    ctx.beginPath();
+    for(let i=0;i<=160;i++){
+      const a=2*Math.PI*i/160;
+      const p=scene.project([size*radius*Math.cos(a),size*radius*Math.sin(a),0]);
+      ctx.lineTo(p.x,p.y);
+    }
+    ctx.closePath();
   }
-  ctx.closePath();
   ctx.lineWidth=Math.max(.85,.0048*focal/center.depth);
   ctx.strokeStyle='rgba(255,251,231,.49)';
   ctx.globalAlpha=Math.min(1,(center.y-horizon(scene))/(.11*scene.h));
-  ctx.stroke();
+  if(scene.room.illustration)mat(ctx,trace,center.scale);
+  else{trace(1);ctx.stroke()}
   ctx.globalAlpha=1;
 }
 
@@ -191,12 +199,13 @@ function shadows(scene,disk){
 export class PresenceRoom {
   tile=plaster();
   disk=softDisk();
-  resize(canvas,width,height,base){
-    if(this.wall?.width===width&&this.wall.height===height&&this.base===base)return;
+  resize(canvas,width,height,base,illustration){
+    if(this.wall?.width===width&&this.wall.height===height&&this.base===base&&this.illustration===illustration)return;
+    this.illustration=illustration;
     this.base=base;
-    this.corner=x=>base-.034*x;
+    this.corner=illustration?()=>base:x=>base-.034*x;
     this.wall?.remove();
-    this.wall=backdrop(width,height,this.tile,this.corner);
+    this.wall=backdrop(width,height,this.tile,this.corner,illustration);
     this.wall.className='plaster';
     this.wall.setAttribute('aria-hidden','true');
     canvas.before(this.wall);

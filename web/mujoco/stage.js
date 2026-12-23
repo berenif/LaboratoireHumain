@@ -5,6 +5,7 @@ import {humanSkins} from './human.js';
 import {humanMaterial,softwareRendering} from './human-material.js';
 import {canvasHuman} from './human-canvas.js';
 import {blockCenter,heightAt} from './terrain.js';
+import {paintRoom,mat} from './playroom.js';
 import {drawTerrain} from './terrain-view.js';
 
 const TAU=2*Math.PI;
@@ -145,15 +146,23 @@ function backdrop(stage,grid){
   const ctx=stage.floorContext;
   ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
   ctx.globalAlpha=1;
-  const grad=ctx.createLinearGradient(0,0,0,h);
-  grad.addColorStop(0,'#e6ecf4');
-  grad.addColorStop(.38,'#f1f5fa');
-  grad.addColorStop(1,terrain?.surface==='ice'?'#abd8f3':terrain?.surface==='slick'?'#c5dee9':'#dbe4f0');
-  ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
-  const sky=ctx.createRadialGradient(w*.5,h*.47,0,w*.5,h*.47,h*.8);
-  sky.addColorStop(0,'rgba(255,255,255,.62)');
-  sky.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+  const room=stage.illustration;
+  const [cx,cy]=stage.center;
+  const ground=stage.project([cx,cy,base]);
+  const baseboard=clamp(ground.y/h-.26,.15,.62);
+  if(room){
+    paintRoom(ctx,room,w,h,baseboard);
+  }else{
+    const grad=ctx.createLinearGradient(0,0,0,h);
+    grad.addColorStop(0,'#e6ecf4');
+    grad.addColorStop(.38,'#f1f5fa');
+    grad.addColorStop(1,terrain?.surface==='ice'?'#abd8f3':terrain?.surface==='slick'?'#c5dee9':'#dbe4f0');
+    ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+    const sky=ctx.createRadialGradient(w*.5,h*.47,0,w*.5,h*.47,h*.8);
+    sky.addColorStop(0,'rgba(255,255,255,.62)');
+    sky.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+  }
   const finish=()=>{
     drawTerrain(ctx,terrain,p=>stage.project(p),stage.eye,grid);
     return layer;
@@ -161,12 +170,16 @@ function backdrop(stage,grid){
   if(!grid)return finish();
   // Follow long runs with a window of world-space grid lines. Only the
   // visible range and the fade move with the camera, never the markings.
-  const [cx,cy]=stage.center;
-  const ground=stage.project([cx,cy,base]);
+  if(room){
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0,h*(baseboard+.02),w,h);
+    ctx.clip();
+  }
   const fog=ctx.createRadialGradient(ground.x,ground.y,0,ground.x,ground.y,Math.max(h*.7,w*.52));
-  fog.addColorStop(0,'rgba(79,106,142,.31)');
-  fog.addColorStop(.82,'rgba(79,106,142,.12)');
-  fog.addColorStop(1,'rgba(79,106,142,.06)');
+  fog.addColorStop(0,room?'#8f5e3596':'rgba(79,106,142,.31)');
+  fog.addColorStop(.82,room?'#87583932':'rgba(79,106,142,.12)');
+  fog.addColorStop(1,room?'#87583916':'rgba(79,106,142,.06)');
   ctx.strokeStyle=fog;
   const {eye,back}=stage;
   for(let j=-40;j<=40;j++)for(let axis=0;axis<2;axis++){
@@ -186,7 +199,8 @@ function backdrop(stage,grid){
   ctx.globalAlpha=1;
   // Haze at grazing angles makes the horizon disappear into the wall.
   const horizon=stage.viewHeight*.5-stage.focal*Math.tan(stage.pitch);
-  if(horizon+h*.65>0){
+  if(room)ctx.restore();
+  else if(horizon+h*.65>0){
     const haze=ctx.createLinearGradient(0,horizon,0,horizon+h*.65);
     haze.addColorStop(0,'#f1f5fa');
     haze.addColorStop(.15,'rgba(241,245,250,.92)');
@@ -196,18 +210,28 @@ function backdrop(stage,grid){
   // The starting circle stays at the world origin, even after a turn.
   if(terrain?.blocks.length||dot(eye,back)<.9)return finish();
   const polar=(r,a)=>stage.project([r*Math.cos(a),r*Math.sin(a),0]);
-  for(const radius of [.71,.81]){
+  function rule(radius){
     ctx.beginPath();
     for(let i=0;i<=240;i++){
       const p=polar(radius,TAU*i/240);ctx.lineTo(p.x,p.y);
     }
+    ctx.closePath();
+  }
+  if(room){
+    // Leave the grid legible under the pale floor marker.
+    ctx.globalAlpha=.72;
+    mat(ctx,r=>rule(.81*r),ground.scale);
+    ctx.globalAlpha=1;
+  }
+  for(const radius of [.71,.81]){
+    rule(radius);
     ctx.lineWidth=radius>.75?1.1:.7;
-    ctx.strokeStyle='rgba(77,107,153,.42)';ctx.stroke();
-    if(radius>.75){
+    ctx.strokeStyle=room?'#b98054a8':'rgba(77,107,153,.42)';ctx.stroke();
+    if(!room&&radius>.75){
       ctx.fillStyle='rgba(210,223,246,.13)';ctx.fill();
     }
   }
-  ctx.strokeStyle='rgba(68,95,142,.53)';
+  ctx.strokeStyle=room?'#885637c9':'rgba(68,95,142,.53)';
   for(let i=0;i<120;i++){
     const a=i*TAU/120,r=polar(i%10===0?.72:i%5===0?.75:.775,a),t=polar(.8,a);
     ctx.lineWidth=i%10===0?1.6:.8;
@@ -416,6 +440,11 @@ export class Stage {
       this.lastCenter=this.center;
     }
     if(this.terrain!==frame.terrain){this.terrain=frame.terrain;this.background=null}
+    // A flat illustration cannot represent a raised or slippery surface,
+    // the overhead camera, or the close-up of foot contacts.
+    const room=!options.raw&&!this.feet&&this.pitch<.38&&!frame.terrain?.blocks.length&&
+      (!frame.terrain||frame.terrain.surface==='normal')?options.illustration:null;
+    if(this.illustration!==room){this.illustration=room;this.background=null}
     if(!this.background||grid!==this.grid)this.background=backdrop(this,grid);
     this.grid=grid;
     ctx.drawImage(this.background,0,0,w,h);

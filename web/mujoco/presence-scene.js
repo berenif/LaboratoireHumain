@@ -247,7 +247,7 @@ export class PresenceScene {
     // Réserver le sol sous les pieds quand les commandes sont empilées
     // en bas d'un petit écran. La limite reste fixe si le texte change.
     const base=controls.left>w*.64?.605:clamp(1-245/h,.36,.605);
-    this.room.resize(canvas,Math.round(w*wall),Math.round(h*wall),base);
+    this.room.resize(canvas,Math.round(w*wall),Math.round(h*wall),base,this.illustration);
     const layer=this.overlay.canvas;
     layer.width=Math.round(w*wall);
     layer.height=Math.round(h*wall);
@@ -355,10 +355,11 @@ export class PresenceScene {
     }
     return [left,top,right-left,bottom-top];
   }
-  render(frame,tier,fineFur=tier===0,paused=false){
+  render(frame,tier,fineFur=tier===0,paused=false,illustration=null){
     this.fineFur=fineFur;
     const useWebGL=this.rig&&!this.rig.gl.isContextLost();
-    const changed=this.tier!==tier||this.useWebGL!==useWebGL;
+    const changed=this.tier!==tier||this.useWebGL!==useWebGL||this.illustration!==illustration;
+    this.illustration=illustration;
     this.useWebGL=useWebGL;
     this.tier=tier;
     if(changed||!this.w||!this.h||this.dpr!==devicePixelRatio)this.layout();

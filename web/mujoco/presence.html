@@ -3,14 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#e6d9c6">
+  <meta name="theme-color" content="#fff9ef">
   <title>Présence · Laboratoire Humain</title>
   <link rel="icon" href="mark.svg">
+  <link rel="preload" href="nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="presence.css">
   <link rel="modulepreload" href="vendor/mujoco.js">
 </head>
 <body>
+<img id="playroom" src="playroom.webp" hidden alt="">
   <main>
     <canvas id="presence" tabindex="-1" aria-label="Présence. Touchez sa tête, son torse, ses bras, ses jambes ou la balle. G ouvre le guide des gestes." aria-describedby="hint" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp Shift+ArrowUp ArrowDown Shift+ArrowDown M Shift+M B P C T E A D X U N L Q S H V Enter Backspace Escape"></canvas>
     <canvas id="contact-layer" aria-hidden="true"></canvas>
@@ -30,16 +32,16 @@
         </button>
       </div>
       <div id="controls" role="group" aria-label="Commandes de Présence">
-        <button id="pause" aria-label="Mettre en pause" aria-keyshortcuts="Space" disabled>
+        <button id="pause" aria-label="Mettre en pause" aria-keyshortcuts="Space" title="Mettre en pause (Espace)" disabled>
           <svg aria-hidden="true"><use href="icons.svg#pause"></use></svg>
         </button>
-        <button id="reset" aria-label="Replacer au centre sans effacer les souvenirs" aria-keyshortcuts="R" disabled>
+        <button id="reset" aria-label="Replacer au centre sans effacer les souvenirs" aria-keyshortcuts="R" title="Replacer au centre sans effacer les souvenirs (R)" disabled>
           <svg aria-hidden="true"><use href="icons.svg#rotate-ccw"></use></svg>
         </button>
-        <button id="fullscreen" aria-label="Plein écran" aria-keyshortcuts="F">
+        <button id="fullscreen" aria-label="Plein écran" aria-keyshortcuts="F" title="Plein écran (F)">
           <svg aria-hidden="true"><use href="icons.svg#maximize"></use></svg>
         </button>
-        <button id="guide" aria-label="Gestes et raccourcis" aria-haspopup="dialog" aria-keyshortcuts="G">
+        <button id="guide" aria-label="Gestes et raccourcis" aria-haspopup="dialog" aria-controls="notebook" aria-keyshortcuts="G" title="Gestes et jeux à deux (G)">
           <svg aria-hidden="true"><use href="icons.svg#hand"></use></svg><span>Gestes</span>
         </button>
       </div>
@@ -47,29 +49,31 @@
     <a id="atelier" href="index.html" aria-label="Retour à l’atelier">
       <svg aria-hidden="true"><use href="icons.svg#arrow-left"></use></svg>Atelier
     </a>
-    <button id="journal" aria-label="Ses souvenirs" aria-haspopup="dialog" aria-keyshortcuts="J">
+    <button id="journal" aria-label="Ses souvenirs" aria-haspopup="dialog" aria-controls="notebook" aria-keyshortcuts="J" title="Ses souvenirs (J)">
       <svg aria-hidden="true"><use href="icons.svg#book-heart"></use></svg>
       <span>Souvenirs</span>
     </button>
-    <p id="error" role="alert" hidden></p>
+    <div id="error" role="alert" hidden>
+      <p id="issue"></p>
+      <button id="reload" hidden>Recharger Présence</button>
+    </div>
   </main>
   <dialog id="notebook" aria-labelledby="heading">
     <header>
-      <h1 id="heading"></h1>
+      <div><h1 id="heading"></h1><small id="game-pause" hidden>Partie en pause</small></div>
       <button id="close" aria-label="Fermer" autofocus><svg aria-hidden="true"><use href="icons.svg#x"></use></svg></button>
     </header>
     <div id="gestures">
-      <label class="fur-choice">Pelage<select id="fur"><option value="auto">Automatique</option><option value="light">Léger</option><option value="fine">Détaillé</option></select></label>
-      <div id="families" role="group" aria-label="Familles de gestes"></div>
-      <div id="catalogue"></div>
-      <p id="hands-help">Avec ↑, ↓ ou M, vous prenez sa main droite. Ajoutez <b>Maj</b> pour la gauche.</p>
       <details id="free-help">
       <summary>Explorer librement</summary>
-      <p>Un gant suit votre geste sur le compagnon. Il pointe pour une tape, s’ouvre pour une caresse et se referme quand vous prenez une patte. Levez la patte pour la soutenir dans la paume. Sur la balle, le cercle jaune indique la prise et la flèche montre la force exercée.</p>
+      <p>Fermez le carnet et essayez un geste à votre rythme. Le gant s’ouvre pour une caresse, pointe pour une tape et se referme autour de sa patte.</p>
       <ul>
+        <li><svg aria-hidden="true"><use href="icons.svg#heart"></use></svg>
+          <div><strong>Le rassurer</strong><kbd>C</kbd>
+            <p>Posez doucement le doigt sur sa tête. Gardez-le un instant pour une caresse, ou tapotez du bout du doigt.</p></div></li>
         <li><svg aria-hidden="true"><use href="icons.svg#orbit"></use></svg>
           <div><strong>Jouer avec la balle</strong><kbd>B</kbd>
-            <p>Tirez-la sur le côté et lâchez-la. Après une marche, « Rappeler la balle » la ramène près de lui.</p></div></li>
+            <p>Tirez-la sur le côté et lâchez-la. Le cercle jaune indique la prise et la flèche, la force du lancer. Après une promenade, « Rappeler la balle » la ramène près de lui.</p></div></li>
         <li><svg aria-hidden="true"><use href="icons.svg#hand"></use></svg>
           <div><strong>Lui apprendre un geste</strong><kbd>↑</kbd>
             <p>Levez sa main, maintenez-la un instant, puis lâchez. Il retient jusqu’à trois gestes. Touchez sa paume pour lui en rappeler un de ce côté.</p>
@@ -80,9 +84,9 @@
         <li><svg aria-hidden="true"><use href="icons.svg#footprints"></use></svg>
           <div><strong>Marcher ensemble</strong><kbd>←</kbd><kbd>→</kbd>
             <p>Tirez une main sur le côté puis relâchez. S’il réclame la balle, il peut aller la chercher lui-même.</p></div></li>
-        <li><svg aria-hidden="true"><use href="icons.svg#heart"></use></svg>
-          <div><strong>Le rassurer</strong><kbd>C</kbd>
-            <p>Posez doucement le doigt sur sa tête. Vous pouvez aussi toucher sa paume.</p></div></li>
+        <li><svg aria-hidden="true"><use href="icons.svg#person-standing"></use></svg>
+          <div><strong>Guider une patte</strong>
+            <p>Glissez sur un bras ou une jambe. Levez doucement sa patte pour la soutenir dans votre paume.</p></div></li>
         <li><svg aria-hidden="true"><use href="icons.svg#move-right"></use></svg>
           <div><strong>Le déstabiliser</strong><kbd>P</kbd>
             <p>Glissez sur son torse. La poussée est brève, même si votre doigt reste posé. Un geste brusque peut le surprendre.</p></div></li>
@@ -90,9 +94,16 @@
           <div><strong>Le faire fléchir</strong><kbd>↓</kbd>
             <p>Abaissez une main et observez ses genoux. Laissez-lui le temps de se redresser.</p></div></li>
       </ul>
-      <small id="keys">Maintenez les flèches pour guider ses mains. Essayez Maj + ↑ pour lever sa main gauche ou Maj + M pour la tenir. B rappelle ou lance la balle. Espace suspend la scène, R le recentre et F passe en plein écran. G ouvre ce guide et J ses souvenirs.</small>
-      <p>Glissez sur un bras ou une jambe pour le guider. Sur le clavier, utilisez A pour l’avant-bras, D pour le coude, U pour la cuisse, N pour le mollet et L pour le pied. Ajoutez Maj pour le côté gauche. Échap interrompt une prise ou quitte une activité.</p>
+      <div id="keys">
+        <p>Au clavier, maintenez les flèches pour guider ses mains. Utilisez E pour l’épaule, A pour l’avant-bras, D pour le coude, U pour la cuisse, N pour le mollet et L pour le pied. Ajoutez Maj pour le côté gauche.</p>
+        <small>C le caresse et T le tapote. B rappelle ou lance la balle. Espace met en pause, R le recentre et F passe en plein écran. G ouvre ce guide et J ses souvenirs. Échap interrompt une prise ou quitte une activité.</small>
+      </div>
       </details>
+      <div id="families" role="group" aria-label="Familles de gestes"></div>
+      <div id="catalogue"></div>
+      <p id="hands-help">Avec ↑, ↓ ou M, vous prenez sa main droite. Ajoutez <b>Maj</b> pour la gauche.</p>
+      <label class="fur-choice">Décor<select id="decor" autocomplete="off"><option value="room">Pièce ensoleillée</option><option value="plain">Fond neutre</option></select></label>
+      <label class="fur-choice">Pelage<select id="fur"><option value="auto">Automatique</option><option value="light">Léger</option><option value="fine">Détaillé</option></select></label>
       <button id="to-journal" class="link">Voir ses souvenirs</button>
     </div>
     <div id="memories" hidden>
