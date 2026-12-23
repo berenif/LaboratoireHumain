@@ -361,6 +361,23 @@ for(const {id,title,family} of catalogue.values()){
   }));
 }
 
+test('Cerceau · après deux secondes de visée, le lancer clavier atteint la paume avant l’avant-bras',()=>trial(t=>{
+  const {start,stage,step,contact,game,c}=t;
+  step(1.25);
+  start('target');
+  stage('launch');
+  game().adjust(-.03,.025);
+  step(2);
+  const hits=c.ball.hits;
+  contact.begin('ball',0,{...cam,u:game().launchAxis()});
+  contact.move(.34,.09);
+  contact.current.until=c.time+.36;
+  stage('done');
+  assert.equal(c.ball.hits,hits+1);
+  assert.equal(game().progress.hand,13);
+  assert(game().progress.crossed);
+},{raised:true}));
+
 test('Paume droite · depuis la pose d’accueil, la montée et la descente dégagent le pendule',()=>trial(t=>{
   const {start,stage,tap,c,state,step}=t;
   step(3.09);

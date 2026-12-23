@@ -89,10 +89,12 @@ export class BallGame extends RouteGame {
     }
   }
   launchAxis(){
-    // Au clavier, conserver le trois-quarts du côté de frappe même
-    // lorsque la caméra vient de traverser la pièce derrière le treuil.
+    // Pour le lancer B, viser un peu plus devant le compagnon que l’axe
+    // de la caméra (0,52 rad). Sinon, quand il déporte son poids, la
+    // balle touche l’avant-bras avant la paume. Garder la même amplitude.
     const [a,b]=this.c.memory.frame??[1,0];
-    const across=Math.sin(.52)*(this.ballHand===13?1:-1),forward=Math.cos(.52);
+    const angle=.64;
+    const across=Math.sin(angle)*(this.ballHand===13?1:-1),forward=Math.cos(angle);
     return [a*across-b*forward,b*across+a*forward,0];
   }
   begin(g){
