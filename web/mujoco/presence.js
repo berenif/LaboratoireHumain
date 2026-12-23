@@ -95,13 +95,28 @@ function fail(error){
   console.error(error);
 }
 function paint(){
+  const target=paused?scene.rig?.target:null;
+  const w=target?.width,h=target?.height;
   scene.render(frame,budget.tier,detailedFur(),paused);
+  if(target&&(target.width!==w||target.height!==h))reveal();
   interaction.paint();
   book.update(balance,paused);
 }
 function redraw(){
   if(frame&&!failed)paint();
 }
+// WebKit can clear a WebGL layer as it resizes or is uncovered. Give
+// the compositor a frame with the new size, then redraw the same sample.
+// Never advance the simulation, memory or gaze during this repaint.
+let repaint;
+function reveal(){
+  if(!paused||repaint!=null)return;
+  repaint=requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    repaint=null;
+    if(paused&&here&&!document.hidden&&!book.open)redraw();
+  }));
+}
+$('notebook').addEventListener('close',reveal);
 function save(){
   const change=life.save(paused,balance?.ownsRoom?balance.snapshot():undefined);
   if(change==='updated'&&balance)balance.ownsRoom=false;
@@ -242,6 +257,7 @@ function leave(){
 async function resume(){
   if(!away||document.hidden||!here)return;
   away=false;
+  reveal();
   if(life.sync()==='erased')resetWorld();
   const arrival=life.resume(paused);
   if(arrival.seconds>=30){

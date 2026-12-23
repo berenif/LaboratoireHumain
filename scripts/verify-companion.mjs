@@ -60,7 +60,7 @@ async function check(browser,url,mobile,renderer){
   const pixelRatio=element=>element.evaluate(c=>c.width/c.getBoundingClientRect().width);
   const workshop=page.mainFrame();
   const layers=page.locator((mobile?'#mobile-nav':'#tools')+' [data-open=layers]');
-  async function change(room,value){
+  async function change(room,value,clearCovered=false){
     const studio=room===workshop;
     await press(studio?layers:room.locator('#guide'));
     const control=room.getByRole('combobox',{name:'Pelage'});
@@ -68,6 +68,14 @@ async function check(browser,url,mobile,renderer){
     const box=await control.boundingBox();
     assert(box.height>=43&&box.x>=0&&box.x+box.width<=viewport.width);
     await control.selectOption(value);
+    if(clearCovered){
+      // WebKit peut écarter un calque redimensionné pendant que la
+      // fenêtre Gestes le recouvre, sans perte de contexte WebGL.
+      await room.locator('#presence + canvas').evaluate(c=>{
+        const gl=c.getContext('webgl2');
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      });
+    }
     if(studio)await page.keyboard.press('Escape');
     else await press(room.locator('#close'));
     await control.waitFor({state:'hidden'});
@@ -135,14 +143,33 @@ async function check(browser,url,mobile,renderer){
     }
     // La peau WebGL de Présence est superposée au décor en Canvas.
     const {width:w,height:h}=viewport;
-    const face=()=>page.screenshot({clip:{x:w/2-92,y:h/2-116,width:184,height:168},scale:'css'});
+    async function face(){
+      const png=await page.screenshot({clip:{x:w/2-92,y:h/2-116,width:184,height:168},scale:'css'});
+      // Vérifier l'image composée à l'écran. L'état du moteur peut
+      // rester correct alors que le décor et les ombres sont seuls.
+      const coverage=await room.evaluate(async src=>{
+        const image=new Image();
+        image.src=src;
+        await image.decode();
+        const c=document.createElement('canvas'),ctx=c.getContext('2d');
+        c.width=image.width;
+        c.height=image.height;
+        ctx.drawImage(image,0,0);
+        const {data}=ctx.getImageData(0,0,c.width,c.height);
+        let blue=0;
+        for(let i=0;i<data.length;i+=4)if(data[i+2]>data[i]+55)blue++;
+        return blue/(c.width*c.height);
+      },'data:image/png;base64,'+png.toString('base64'));
+      assert(coverage>.05,'Compagnon absent après fermeture de Gestes');
+      return png;
+    }
     const auto=await change(room,'auto');
     assert.equal(auto.fineFur,!mobile);
     await change(room,'light');
     const simple=await face();
     await change(room,'fine');
     assert(!simple.equals(await face()),'Deux niveaux visibles dans Présence');
-    const again=await change(room,'light');
+    const again=await change(room,'light',renderer==='WebGL2');
     assert.equal(again.t,arrival.t);
     assert.equal(again.steps,arrival.steps);
     assert.deepEqual(again.expression,arrival.expression);
