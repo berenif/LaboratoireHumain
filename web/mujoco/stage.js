@@ -5,7 +5,7 @@ import {humanSkins} from './human.js';
 import {humanMaterial,softwareRendering} from './human-material.js';
 import {canvasHuman} from './human-canvas.js';
 import {blockCenter,heightAt} from './terrain.js';
-import {paintRoom,mat,phoneScale} from './playroom.js';
+import {paintRoom,mat,phoneCamera} from './playroom.js';
 import {drawTerrain} from './terrain-view.js';
 
 const TAU=2*Math.PI;
@@ -305,6 +305,7 @@ export class Stage {
   }
   get camera(){return {yaw:this.yaw,pitch:this.pitch,zoom:this.zoom,pan:[...this.shift],feet:this.feet};}
   restore({yaw,pitch,zoom,pan,feet}){
+    this.autoPitch=false;
     this.yaw=yaw;this.pitch=pitch;this.zoom=zoom;this.feet=feet;
     this.shift=[...pan];
     this.background=null;
@@ -316,6 +317,7 @@ export class Stage {
   }
   get backend(){return this.rig&&!this.rig.gl.isContextLost()?'WebGL2':'Canvas 2D';}
   reset(view='iso'){
+    this.autoPitch=view==='iso';
     this.feet=view==='feet';
     if(view==='course'){
       this.yaw=-.48;this.pitch=.31;this.zoom=.84;
@@ -332,6 +334,7 @@ export class Stage {
     this.background=null;
   }
   orbit(dx,dy){
+    if(dy)this.autoPitch=false;
     this.yaw+=dx*.008;
     this.pitch=clamp(this.pitch+dy*.006,.015,Math.PI/2-.0001);
     this.background=null;
@@ -370,6 +373,8 @@ export class Stage {
       this.background=null;
     }
     this.w=w;this.h=h;
+    const handheld=phoneCamera(window.innerWidth,window.innerHeight);
+    if(this.autoPitch)this.pitch=.185+handheld.lift;
     this.u=this.right;this.v=this.up;
     const cp=Math.cos(this.pitch);
     this.back=[cp*this.u[1],-cp*this.u[0],Math.sin(this.pitch)];
@@ -433,7 +438,7 @@ export class Stage {
       focal=Math.min(focal,(feet ? .37 : .425)*w*d/(Math.abs(dot(p,this.u)-du)+radius),
         halfHeight*viewHeight*d/(Math.abs(dot(p,this.v)-dv)+radius));
     }
-    this.focal=focal*this.zoom*(feet?1:phoneScale(w,h));
+    this.focal=focal*this.zoom*(feet?1:handheld.scale);
     if(this.lastFocal!==this.focal||this.center.some((v,i)=>v!==this.lastCenter[i])){
       this.background=null;
       this.lastFocal=this.focal;
