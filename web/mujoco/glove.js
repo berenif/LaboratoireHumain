@@ -169,9 +169,9 @@ function freeAreas(screen,reserved){
 
 function fitGlove(box,x,y,preferred,side,screen,reserved){
   const minimum=clamp(preferred*.5,.4,.65);
-  function fit(area,hand){
-    const l=hand>0?-box.left:box.right,r=hand>0?box.right:-box.left;
-    const t=-box.top,b=box.bottom;
+  const l=side>0?-box.left:box.right,r=side>0?box.right:-box.left;
+  const t=-box.top,b=box.bottom;
+  function fit(area){
     // Rester ancré tant que le gant est lisible. Au bord même du cadre,
     // décaler le dessin du strict nécessaire sans déplacer le contact suivi.
     const limit=Math.min(preferred,(area.right-area.left)/(l+r),(area.bottom-area.top)/(t+b));
@@ -180,21 +180,16 @@ function fitGlove(box,x,y,preferred,side,screen,reserved){
     const u=clamp(x,area.left+l*size,area.right-r*size);
     const v=clamp(y,area.top+t*size,area.bottom-b*size);
     const bounds={left:u-l*size,right:u+r*size,top:v-t*size,bottom:v+b*size};
-    // Changer de côté seulement pour se rapprocher de la prise. Pénaliser
-    // progressivement les interstices trop étroits pendant une rotation.
-    const cost=Math.hypot(u-x,v-y)+10*(preferred-size)+180*Math.max(0,minimum-size)
-      +(hand===side?0:9*preferred);
-    return {u,v,side:hand,size,bounds,cost};
+    const cost=Math.hypot(u-x,v-y)+10*(preferred-size)+180*Math.max(0,minimum-size);
+    return {u,v,size,bounds,cost};
   }
-  const normal=fit(screen,side);
+  const normal=fit(screen);
   if(!normal.cost&&!reserved.some(b=>overlaps(normal.bounds,b)))return normal;
   let best=null;
   for(const area of freeAreas(screen,reserved)){
-    for(const hand of [side,-side]){
-      const option=fit(area,hand);
-      // Ne pas se glisser dans les quelques pixels derrière une barre.
-      if(option.size>=.35&&(!best||option.cost<best.cost))best=option;
-    }
+    const option=fit(area);
+    // Ne pas se glisser dans les quelques pixels derrière une barre.
+    if(option.size>=.35&&(!best||option.cost<best.cost))best=option;
   }
   return best;
 }
@@ -213,8 +208,9 @@ export function gloveFrame(view,cue,origin,now=performance.now(),reserved=[]){
     // décalage initial sur le pelage, pas la position du pointeur libre.
     const dx=body<5&&origin?(origin.x-cue.x)/scale:0;
     const dy=body<5&&origin?(origin.y-cue.y)/scale:0;
-    const center=view.project(view.pose.coat.center.toArray());
-    const side=cue.x+dx*scale<center.x?-1:1;
+    // La main du visiteur dépend du côté de la scène où commence le
+    // geste. Au clavier, le segment projeté tient lieu de pointeur.
+    const side=(origin?.x??cue.x)<w/2?-1:1;
     state={body,dx,dy,side,pose,from:poses[pose],start:now};
     active.set(view,state);
   }
@@ -240,18 +236,33 @@ export function gloveFrame(view,cue,origin,now=performance.now(),reserved=[]){
   // s'oriente vers le coin bas, même si les doigts glissent à l'horizontale.
   const roll=motion.across*.29-motion.flick*.14;
   angle+=motion.up*.20+(2*caress-1)*roll-.045*caress;
-  const inset=Math.min(.13*w,73*preferred);
-  const run=(state.side>0?w-x:x)-inset;
-  const bearing=Math.atan2(Math.max(h-y,30*preferred),Math.max(run,0));
-  const reach=bearing*(body===2?.28:.74)+motion.up*.12-motion.across*.08-motion.flick*.08;
-  const bend=clamp(reach-angle,-.58,.88);
   const screen=view.gloveArea??{left:3,right:w-3,top:3,bottom:h-3};
   const radius=cue.radius??0;
   if(w<=6||h<=6||x<-radius||x>w+radius||y<-radius||y>h+radius)return {x,y};
-  const placement=fitGlove(envelope(shape,angle,bend),x,y,preferred,state.side,screen,reserved);
+  const {side}=state;
+  const inset=Math.min(.13*w,73*preferred);
+  const run=(side>0?w-x:x)-inset;
+  const bearing=Math.atan2(Math.max(h-y,30*preferred),Math.max(run,0));
+  let reach=bearing*(body===2?.28:.74)+motion.up*.12-motion.across*.08-motion.flick*.08;
+  // Près du bord, passer le poignet sous le contact si l'espace est
+  // libre. Garder la même main même quand les outils limitent la place.
+  const space=(side>0?screen.right-x:x-screen.left)/preferred;
+  if(space<120){
+    let below=screen.bottom-y;
+    for(const box of reserved){
+      // Relâcher progressivement la contrainte en longeant un outil,
+      // sans basculer le poignet d'un coup au passage de son coin.
+      const gap=Math.max(0,box.left-x,x-box.right);
+      below=Math.min(below,3*gap+Math.max(0,box.top-y,4*(y-box.bottom)));
+    }
+    const tilt=clamp((120-space)/108,0,1)*clamp((below/preferred-60)/80,0,1);
+    angle+=tilt*(1.86-.38*shape.wrap-angle);
+    reach+=tilt*(Math.PI/2-reach);
+  }
+  const bend=clamp(reach-angle,-.58,.88);
+  const placement=fitGlove(envelope(shape,angle,bend),x,y,preferred,side,screen,reserved);
   if(!placement)return {x,y};
-  const {u,v,side,size,bounds}=placement;
-  state.side=side;
+  const {u,v,size,bounds}=placement;
   const [px,py]=shape.pivot;
   const palmX=u-side*size*(px*Math.cos(angle)-py*Math.sin(angle));
   const palmY=v-size*(px*Math.sin(angle)+py*Math.cos(angle));
