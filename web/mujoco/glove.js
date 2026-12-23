@@ -46,6 +46,7 @@ const poses={
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 const active=new WeakMap();
+const radii=[8.6,9,8.5,7.6,10.4];
 
 // Interpoler depuis la forme visible, même si le geste s'inverse avant
 // la fin de la transition. Seule la projection suit la simulation.
@@ -58,14 +59,89 @@ function interpolate(a,b,t){
     fingers:a.fingers.map((p,i)=>joint(p,b.fingers[i]))};
 }
 
-export function gloveFrame(view,cue,origin,now=performance.now()){
+// Enveloppe autour du point de prise, avant mise à l'échelle et miroir.
+// Les courbes de Bézier restent dans l'enveloppe de leurs points de contrôle.
+function envelope({pivot,fingers},angle){
+  const cos=Math.cos(angle),sin=Math.sin(angle);
+  let left=0,right=0,top=0,bottom=0;
+  function include(x,y,r=0){
+    x-=pivot[0];y-=pivot[1];
+    const u=x*cos-y*sin,v=x*sin+y*cos;
+    left=Math.min(left,u-r);right=Math.max(right,u+r);
+    top=Math.min(top,v-r);bottom=Math.max(bottom,v+r);
+  }
+  // Paume, poignet et bords tricotés.
+  for(const x of [-24,56])for(const y of [-27,31])include(x,y);
+  fingers.forEach((joints,i)=>{
+    for(let j=0;j<joints.length;j+=2)include(joints[j],joints[j+1],radii[i]+.5);
+  });
+  // Flou et décalage vertical des ombres.
+  return {left:left-8,right:right+8,top:top-8,bottom:bottom+11};
+}
+
+function overlaps(a,b){
+  return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+}
+
+// Conserver les rectangles libres de part et d'autre de chaque outil.
+// Ils peuvent se chevaucher, pour ne pas imposer de coupure au gant.
+function freeAreas(screen,reserved){
+  const contains=(a,b)=>a.left<=b.left&&a.right>=b.right&&a.top<=b.top&&a.bottom>=b.bottom;
+  let areas=[screen];
+  for(const b of reserved){
+    const next=[];
+    for(const a of areas){
+      if(!overlaps(a,b)){next.push(a);continue}
+      if(b.left>a.left)next.push({...a,right:b.left});
+      if(b.right<a.right)next.push({...a,left:b.right});
+      if(b.top>a.top)next.push({...a,bottom:b.top});
+      if(b.bottom<a.bottom)next.push({...a,top:b.bottom});
+    }
+    areas=next.filter((a,i)=>!next.some((b,j)=>contains(b,a)&&(j<i||!contains(a,b))));
+  }
+  return areas;
+}
+
+function fitGlove(box,x,y,preferred,side,screen,reserved){
+  const minimum=clamp(preferred*.5,.4,.65);
+  function fit(area,hand){
+    const l=hand>0?-box.left:box.right,r=hand>0?box.right:-box.left;
+    const t=-box.top,b=box.bottom;
+    // Rester ancré tant que le gant est lisible. Au bord même du cadre,
+    // décaler le dessin du strict nécessaire sans déplacer le contact suivi.
+    const limit=Math.min(preferred,(area.right-area.left)/(l+r),(area.bottom-area.top)/(t+b));
+    const anchored=Math.min((x-area.left)/l,(area.right-x)/r,(y-area.top)/t,(area.bottom-y)/b);
+    const size=Math.min(limit,Math.max(minimum,anchored));
+    const u=clamp(x,area.left+l*size,area.right-r*size);
+    const v=clamp(y,area.top+t*size,area.bottom-b*size);
+    const bounds={left:u-l*size,right:u+r*size,top:v-t*size,bottom:v+b*size};
+    // Changer de côté seulement pour se rapprocher de la prise. Pénaliser
+    // progressivement les interstices trop étroits pendant une rotation.
+    const cost=Math.hypot(u-x,v-y)+10*(preferred-size)+180*Math.max(0,minimum-size)
+      +(hand===side?0:9*preferred);
+    return {u,v,side:hand,size,bounds,cost};
+  }
+  const normal=fit(screen,side);
+  if(!normal.cost&&!reserved.some(b=>overlaps(normal.bounds,b)))return normal;
+  let best=null;
+  for(const area of freeAreas(screen,reserved)){
+    for(const hand of [side,-side]){
+      const option=fit(area,hand);
+      // Ne pas se glisser dans les quelques pixels derrière une barre.
+      if(option.size>=.35&&(!best||option.cost<best.cost))best=option;
+    }
+  }
+  return best;
+}
+
+export function gloveFrame(view,cue,origin,now=performance.now(),reserved=[]){
   if(!cue?.pose){
     active.delete(view);
     return null;
   }
   const {body,pose,scale}=cue;
   const w=view.canvas.clientWidth,h=view.canvas.clientHeight;
-  const size=clamp(scale/350,.48,Math.min(1.7,w/245,h/175));
+  const preferred=clamp(scale/350,.48,Math.min(1.7,w/245,h/175));
   let state=active.get(view);
   if(state?.body!==body){
     // Le crâne et le ventre ont des enveloppes larges. Mémoriser le
@@ -91,18 +167,18 @@ export function gloveFrame(view,cue,origin,now=performance.now()){
     x+=amount*(crown.x+stroke*crown.scale-x);
     y+=amount*(crown.y-y);
     // Pour une tape sur le haut du crâne, arriver par le dessus.
-    angle-=.95*(1-caress)*clamp((head.y-y)/(.12*scale)-.55,0,1)*clamp(y/(92*size),0,1);
+    angle-=.95*(1-caress)*clamp((head.y-y)/(.12*scale)-.55,0,1)*clamp(y/(92*preferred),0,1);
   }
-  // Garder le même côté pendant une prise, sauf si le poignet sortirait
-  // du cadre. La marge de retour évite les bascules à la limite du champ.
-  const extent=(53-shape.pivot[0])*size;
-  if((state.side>0?w-x:x)<extent*.85&&(state.side>0?x:w-x)>extent)state.side*=-1;
-  const side=state.side;
+  const screen=view.gloveArea??{left:3,right:w-3,top:3,bottom:h-3};
+  const radius=cue.radius??0;
+  if(w<=6||h<=6||x<-radius||x>w+radius||y<-radius||y>h+radius)return {x,y};
+  const placement=fitGlove(envelope(shape,angle),x,y,preferred,state.side,screen,reserved);
+  if(!placement)return {x,y};
+  const {u,v,side,size,bounds}=placement;
+  state.side=side;
   const [px,py]=shape.pivot;
-  const palmX=x-side*size*(px*Math.cos(angle)-py*Math.sin(angle));
-  const palmY=y-size*(px*Math.sin(angle)+py*Math.cos(angle));
-  const bounds={left:palmX-(side>0?76:60)*size,right:palmX+(side>0?60:76)*size,
-    top:palmY-51*size,bottom:palmY+51*size};
+  const palmX=u-side*size*(px*Math.cos(angle)-py*Math.sin(angle));
+  const palmY=v-size*(px*Math.sin(angle)+py*Math.cos(angle));
   let limb=null;
   if(shape.wrap>0){
     const g=view.pose.geometries.find(g=>g.body===body);
@@ -210,6 +286,7 @@ function behind(c,{x,y,r,angle,length}){
 }
 
 export function drawGlove(c,{palmX,palmY,size,side,angle,shape,limb}){
+  if(!shape)return;
   const {fingers}=shape;
   function place(){
     c.translate(palmX,palmY);
@@ -225,12 +302,12 @@ export function drawGlove(c,{palmX,palmY,size,side,angle,shape,limb}){
   c.save();
   if(limb)behind(c,limb);
   place();
-  for(let i=0;i<3;i++)finger(c,fingers[i],[8.6,9,8.5][i]);
+  for(let i=0;i<3;i++)finger(c,fingers[i],radii[i]);
   c.restore();
   place();
-  finger(c,fingers[3],7.6);
+  finger(c,fingers[3],radii[3]);
   palm(c);
-  finger(c,fingers[4],10.4);
+  finger(c,fingers[4],radii[4]);
   cuff(c);
   c.restore();
 }

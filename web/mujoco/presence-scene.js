@@ -221,8 +221,11 @@ export class PresenceScene {
     this.dpr=devicePixelRatio;
     const controls=this.controls.getBoundingClientRect();
     this.corners=['atelier','journal'].map(id=>document.getElementById(id).getBoundingClientRect());
+    this.gloveObstacles=[...this.corners,controls];
     const style=getComputedStyle(canvas);
     const inset=side=>parseFloat(style.getPropertyValue('--safe-'+side))||0;
+    this.gloveArea={left:inset('left')+3,right:w-inset('right')-3,
+      top:inset('top')+3,bottom:h-inset('bottom')-3};
     let top=Math.max(h*.035,inset('top')+8);
     // En paysage, la barre d'accueil reste sous les pieds même lorsque
     // les commandes sont décalées sur le côté.
@@ -423,7 +426,7 @@ export class PresenceScene {
       this.feedback={active:true,kind,body,x,y,radius,force,dx,dy,vector};
       if(live.pose){
         Object.assign(this.feedback,{pose:live.pose,scale});
-        const glove=gloveFrame(this,this.feedback,anchor);
+        const glove=gloveFrame(this,this.feedback,anchor,performance.now(),this.gloveObstacles);
         Object.assign(this.feedback,{x:glove.x,y:glove.y});
         drawGlove(c,glove);
         return;

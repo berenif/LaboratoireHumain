@@ -94,3 +94,72 @@ test('Gant · la caresse suit le front de profil et reste sur le pelage au zoom'
   assert.equal(stroke.x,crown.x);
   assert.equal(stroke.y,crown.y);
 });
+
+function edgeView(w,h,point,body){
+  return {canvas:{clientWidth:w,clientHeight:h},project:p=>p,
+    pose:{coat:{center:{toArray:()=>({x:w/2})},crown:point},
+      geometries:[{body,a:point,b:point,radius:.096}]}};
+}
+
+test('Gant · une main visible reste ancrée et retrouve sa pose en revenant dans le cadre',()=>{
+  const point={x:44,y:515,scale:250},view=edgeView(390,560,point,13);
+  const frame=(pose,ms,x=point.x)=>gloveFrame(view,{...point,x,body:13,pose,radius:24},null,ms);
+  const lift=frame('lift',0);
+  for(let ms=0;ms<=180;ms+=10){
+    const f=frame('grasp',ms),[px,py]=f.shape.pivot;
+    assert.equal(f.side,lift.side);
+    const c=Math.cos(f.angle),s=Math.sin(f.angle);
+    assert(Math.abs(f.palmX+f.side*f.size*(c*px-s*py)-point.x)<1e-8);
+    assert(Math.abs(f.palmY+f.size*(s*px+c*py)-point.y)<1e-8);
+  }
+  assert.equal(frame('grasp',200,-30).bounds,undefined);
+  assert(frame('grasp',220,-5).bounds);
+});
+
+test('Gant · quatre bords et quatre coins, même pendant la rotation du poignet',()=>{
+  for(const [w,h,scale] of [[320,590,210],[568,210,160],[785,558,620]]){
+    for(const x of [0,w/2,w])for(const y of [0,h/2,h]){
+      for(const [body,poses] of [[2,['touch','caress']],[13,['touch','grasp','lift','grasp']]]){
+        const point={x,y,scale},view=edgeView(w,h,point,body);
+        const area=view.gloveArea={left:18,right:w-18,top:8,bottom:h-12};
+        let ms=0;
+        for(const pose of poses){
+          for(let dt=0;dt<=180;dt+=15){
+            const f=gloveFrame(view,{body,pose,...point},null,ms+dt);
+            assert.equal(f.x,x);
+            assert.equal(f.y,y);
+            assert(f.size>=.35);
+            const b=f.bounds;
+            assert(b.left>=area.left-1e-8&&b.right<=area.right+1e-8);
+            assert(b.top>=area.top-1e-8&&b.bottom<=area.bottom+1e-8);
+          }
+          ms+=200;
+        }
+      }
+    }
+  }
+});
+
+test('Atelier · le gant reste lisible entre les outils au zoom et ne saute pas de côté',()=>{
+  const tools=[[16,197,16,134],[16,65,200,425],[461,766,16,56],[675,766,95,129],
+    [719,769,175,317],[671,770,425,546],[237,548,507,542]]
+    .map(([left,right,top,bottom])=>({left,right,top,bottom}));
+  for(const [body,x,y,scale] of [[7,210,535,383],[13,39,165,593],[16,757,386,577],[2,372,5,394]]){
+    const point={x,y,scale},view=edgeView(785,558,point,body);
+    const frame=(pose,ms)=>gloveFrame(view,{body,pose,...point},null,ms,tools);
+    let prev=frame('touch',0),ms=0;
+    for(const pose of body===2?['caress']:['grasp','lift','grasp']){
+      for(let dt=0;dt<=180;dt+=10){
+        const f=frame(pose,ms+dt),b=f.bounds;
+        assert(f.size>=.5);
+        assert.equal(f.side,prev.side);
+        assert(Math.hypot(f.palmX-prev.palmX,f.palmY-prev.palmY)<10);
+        assert(b.left>=2&&b.right<=783&&b.top>=2&&b.bottom<=556);
+        for(const a of tools)assert(b.right<=a.left+1e-8||b.left>=a.right-1e-8||
+          b.bottom<=a.top+1e-8||b.top>=a.bottom-1e-8);
+        prev=f;
+      }
+      ms+=200;
+    }
+  }
+});

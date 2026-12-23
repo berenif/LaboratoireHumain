@@ -146,7 +146,7 @@ const pointer=attachPointer(canvas,stage,{
  mark(){
   if(paused||!stage.pose?.coat)return;
   const contact={...pointer.hint(),active:true,origin:pointer.origin};
-  feedback=paintOverlay($('overlay'),stage,shown(),layers,rec.frames,null,false,null,contact);
+  feedback=paintOverlay($('overlay'),stage,shown(),layers,rec.frames,null,false,null,contact,null,contactObstacles());
  },
  select(id){if(allowed()&&(action==='push'||id===13||id===16))$('target').value=id},
  camera(){ $('view').value='free' },

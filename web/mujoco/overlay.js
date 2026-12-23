@@ -231,7 +231,7 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference,
   cue={body,kind,active,armed:!!contact.armed,force,x:a.x,y:a.y,radius,dx,dy,vector,finger:contact.finger};
   if(active&&pose?.coat&&contact.pose)Object.assign(cue,{pose:contact.pose,scale:a.scale});
  }
- const glove=gloveFrame(stage,cue,contact?.origin);
+ const glove=gloveFrame(stage,cue,contact?.origin,performance.now(),reserved);
  const mark={face:cue?.active?face:null,recorded:!!drag&&!cue?.active,boxes:[...reserved]};
  if(cue?.active)mark.boxes.push(glove?.bounds??markBounds({...cue,face,reserved},w,h));
  if(cue?.finger){
