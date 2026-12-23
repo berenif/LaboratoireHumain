@@ -101,6 +101,25 @@ function edgeView(w,h,point,body){
       geometries:[{body,a:point,b:point,radius:.096}]}};
 }
 
+test('Gant · les bouts restent arrondis en se dépliant et le pouce se détache au lever',()=>{
+  const point={x:258,y:360,scale:220},view=edgeView(394,762,point,16);
+  const at=(pose,ms)=>gloveFrame(view,{body:16,pose,...point},null,ms).shape.fingers;
+  const width=f=>Math.hypot(f[6]-f[12],f[7]-f[13]);
+  // Du doigt pointé à la paume ouverte en un seul geste tactile.
+  const folded=at('touch',0);
+  const frames=Array.from({length:19},(_,i)=>at('lift',i*10));
+  const open=frames.at(-1);
+  for(const fingers of frames)for(const [i,f] of fingers.entries()){
+    assert(width(f)>=Math.min(width(folded[i]),width(open[i]))-1e-8);
+    if(i<3)assert.deepEqual(f.slice(-2),fingers[i+1].slice(0,2));
+  }
+  // Milieux des arcs du bout des doigts, en coordonnées du gant.
+  const tips=open.map(f=>[0,1].map(i=>(f[i+6]+3*f[i+8]+3*f[i+10]+f[i+12])/8));
+  for(const [i,[x,y]] of tips.entries())for(const [u,v] of tips.slice(0,i)){
+    assert(Math.hypot(x-u,y-v)>(i===4?30:18));
+  }
+});
+
 test('Gant · une main visible reste ancrée et retrouve sa pose en revenant dans le cadre',()=>{
   const point={x:44,y:515,scale:250},view=edgeView(390,560,point,13);
   const frame=(pose,ms,x=point.x)=>gloveFrame(view,{...point,x,body:13,pose,radius:24},null,ms);

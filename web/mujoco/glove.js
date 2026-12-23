@@ -1,62 +1,81 @@
-// Repère de la main droite, centré sur la paume. Chaque doigt est défini
-// par sa base, ses deux articulations et le bout du gant. La prise reste
-// fixe pendant que la paume et le poignet tournent autour de ce point.
+// Main droite dans le repère du poignet. Pour chaque doigt, trois courbes
+// cubiques décrivent le dessus, le bout arrondi puis le retour vers la paume.
+// Deux doigts voisins partagent leur commissure pendant toute la flexion.
 const poses={
   touch:{
-    pivot:[-64,-19],angle:.24,wrap:0,
+    pivot:[-67,-18],angle:.18,wrap:0,
     fingers:[
-      [-12,-16,-28,-19,-44,-19,-58,-19],
-      [-12,-5,-34,-7,-37,1,-29,6],
-      [-12,7,-32,5,-34,13,-25,17],
-      [-9,16,-25,17,-26,24,-17,24],
-      [9,7,-6,-2,-18,-4,-23,4]
+      [-9,-26, -24,-27,-46,-28,-58,-26, -70,-25,-70,-10,-58,-10, -45,-10,-37,-12,-30,-9],
+      [-30,-9, -40,-8,-43,-3,-43,3, -43,11,-35,14,-30,10, -26,7,-25,5,-25,4],
+      [-25,4, -33,4,-39,8,-38,14, -37,22,-29,24,-24,20, -21,18,-20,14,-19,14],
+      [-19,14, -26,13,-32,19,-29,25, -26,32,-17,32,-11,28, -10,27,-9,27,-8,27],
+      [25,-16, 7,-16,-6,-15,-18,-9, -31,-2,-23,13,-12,8, -4,4,1,1,10,6]
     ]
   },
   caress:{
-    pivot:[-25,18],angle:-.38,wrap:0,caress:1,
+    pivot:[-30,21],angle:-.27,wrap:0,caress:1,
     fingers:[
-      [-11,-16,-25,-23,-39,-23,-48,-19],
-      [-14,-6,-31,-12,-48,-11,-58,-5],
-      [-14,6,-34,0,-49,3,-56,10],
-      [-11,15,-26,13,-39,18,-43,24],
-      [8,6,-3,14,-10,26,-22,27]
+      [-10,-24, -23,-26,-39,-25,-51,-20, -62,-16,-59,-3,-48,-5, -40,-7,-34,-10,-27,-9],
+      [-27,-9, -37,-9,-51,-6,-60,-1, -70,5,-64,17,-54,13, -44,9,-35,6,-27,5],
+      [-27,5, -34,6,-47,13,-53,18, -61,25,-52,35,-44,29, -36,23,-29,19,-22,17],
+      [-22,17, -29,20,-35,26,-37,30, -42,39,-32,45,-25,39, -19,33,-15,29,-8,26],
+      [25,-16, 10,-18,2,-35,-14,-42, -27,-47,-34,-33,-23,-27, -14,-22,-11,-15,-9,-9]
     ]
   },
   grasp:{
-    pivot:[-23,0],angle:-.12,wrap:1,
+    pivot:[-27,-14],angle:-.12,wrap:1,
     fingers:[
-      [-9,-16,-28,-32,-53,-31,-50,-15],
-      [-12,-6,-38,-20,-62,-15,-54,-2],
-      [-13,6,-38,-2,-62,0,-53,12],
-      [-10,16,-24,27,-39,31,-44,17],
-      [10,5,0,-12,-17,-22,-32,-12]
+      [-9,-15, -24,-4,-35,-8,-39,-23, -43,-37,-60,-31,-56,-17, -52,-6,-37,-4,-23,-3],
+      [-23,-3, -37,-4,-47,-14,-52,-17, -63,-24,-72,-10,-63,-2, -54,6,-36,8,-24,9],
+      [-24,9, -39,9,-50,1,-56,0, -68,-2,-70,13,-59,17, -44,22,-32,19,-21,17],
+      [-21,17, -33,16,-42,12,-49,16, -59,22,-51,33,-42,31, -32,29,-22,32,-9,26],
+      [25,-16, 12,-26,-4,-36,-22,-21, -34,-12,-24,4,-13,-3, -7,-7,0,-2,2,6]
     ]
   },
   lift:{
-    pivot:[-24,-25],angle:.29,wrap:1,
+    pivot:[-25,-24],angle:.22,wrap:1,
     fingers:[
-      [-10,-15,-30,-7,-50,-8,-60,-31],
-      [-12,-5,-28,3,-52,3,-66,-18],
-      [-12,6,-31,12,-52,9,-65,-3],
-      [-10,16,-29,22,-46,17,-55,10],
-      [11,5,1,7,-18,9,-32,-4]
+      [-10,-14, -25,-4,-42,-13,-41,-35, -40,-49,-56,-48,-57,-34, -58,-21,-47,-8,-23,-4],
+      [-23,-4, -45,-6,-56,-14,-58,-25, -60,-39,-76,-34,-74,-21, -71,-2,-51,8,-25,9],
+      [-25,9, -46,8,-57,0,-63,-9, -70,-20,-83,-10,-76,2, -65,19,-48,22,-22,19],
+      [-22,19, -37,20,-49,15,-58,10, -69,4,-77,16,-65,23, -48,33,-27,30,-10,26],
+      [26,-16, 15,-18,10,-36,-2,-40, -15,-45,-22,-30,-12,-22, -4,-15,-13,1,1,8]
     ]
   }
 };
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 const active=new WeakMap();
-const radii=[8.6,9,8.5,7.6,10.4];
+
+// Conserver la largeur du bout pendant une grande rotation, notamment
+// quand les trois doigts repliés d'une tape s'ouvrent pour soulever.
+function turnTip(f,angle){
+  const x=(f[6]+f[12])/2,y=(f[7]+f[13])/2;
+  const cos=Math.cos(angle),sin=Math.sin(angle);
+  const bent=f.slice();
+  for(let i=4;i<=14;i+=2){
+    const dx=f[i]-x,dy=f[i+1]-y;
+    bent[i]=x+dx*cos-dy*sin;
+    bent[i+1]=y+dx*sin+dy*cos;
+  }
+  return bent;
+}
 
 // Interpoler depuis la forme visible, même si le geste s'inverse avant
 // la fin de la transition. Seule la projection suit la simulation.
 function interpolate(a,b,t){
   if(a===b||t>=1)return b;
+  if(t<=0)return a;
   const u=t*t*(3-2*t);
   const mix=(x,y)=>x+(y-x)*u;
   const joint=(p,q)=>p.map((x,i)=>mix(x,q[i]));
+  const direction=f=>Math.atan2(f[7]-f[13],f[6]-f[12]);
+  const fingers=a.fingers.map((p,i)=>{
+    const q=b.fingers[i],angle=direction(q)-direction(p);
+    return joint(turnTip(p,u*angle),turnTip(q,(u-1)*angle));
+  });
   return {angle:mix(a.angle,b.angle),wrap:mix(a.wrap,b.wrap),caress:mix(a.caress??0,b.caress??0),pivot:joint(a.pivot,b.pivot),
-    fingers:a.fingers.map((p,i)=>joint(p,b.fingers[i]))};
+    fingers};
 }
 
 // Enveloppe autour du point de prise, avant mise à l'échelle et miroir.
@@ -72,8 +91,8 @@ function envelope({pivot,fingers},angle){
   }
   // Paume, poignet et bords tricotés.
   for(const x of [-24,56])for(const y of [-27,31])include(x,y);
-  fingers.forEach((joints,i)=>{
-    for(let j=0;j<joints.length;j+=2)include(joints[j],joints[j+1],radii[i]+.5);
+  fingers.forEach(joints=>{
+    for(let j=0;j<joints.length;j+=2)include(joints[j],joints[j+1],2);
   });
   // Flou et décalage vertical des ombres.
   return {left:left-8,right:right+8,top:top-8,bottom:bottom+11};
@@ -183,7 +202,7 @@ export function gloveFrame(view,cue,origin,now=performance.now(),reserved=[]){
   if(shape.wrap>0){
     const g=view.pose.geometries.find(g=>g.body===body);
     const a=view.project(g.a),b=view.project(g.b);
-    const r=Math.min(g.radius*scale*.82,28*size)*shape.wrap;
+    const r=Math.min(g.radius*scale*.82,15*size)*shape.wrap;
     limb={x,y,r,angle:Math.atan2(b.y-a.y,b.x-a.x),
       length:r+Math.min(.3*r,Math.hypot(b.x-a.x,b.y-a.y)/2)};
   }
@@ -207,7 +226,7 @@ function fabric(c){
   t.lineCap='round';
   for(let i=0;i<880;i++){
     const x=random()*64,y=random()*64;
-    t.strokeStyle=i%2?'#fffef397':'#91665724';
+    t.strokeStyle=i%2?'#fffef36b':'#9166571a';
     t.lineWidth=.35+random()*.5;
     t.beginPath();t.moveTo(x,y);t.lineTo(x+random()*2.5,y+random()*1.8-1.5);t.stroke();
   }
@@ -221,34 +240,58 @@ function stroke(c,path,width,color){
   c.stroke(path);
 }
 
-function finger(c,joints,r){
-  const [x,y,a,b,d,e,u,v]=joints;
-  const path=new Path2D();
-  path.moveTo(x,y);
-  path.quadraticCurveTo(a,b,(a+d)/2,(b+e)/2);
-  path.quadraticCurveTo(d,e,u,v);
-  const normal=Math.atan2(y-v,x-u),dx=-Math.sin(normal)*r,dy=Math.cos(normal)*r;
-  const mx=(x+u)/2,my=(y+v)/2;
-  const shade=gradient(c.createLinearGradient(mx-dx,my-dy,mx+dx,my+dy),
-    ['#ead5bf','#fffdf1','#fff7e2','#efdbc6','#b7938b']);
-  c.save();
-  c.shadowColor='#36214766';
-  stroke(c,path,2*r+1,'#77556e69');
-  c.restore();
-  stroke(c,path,2*r,shade);
-  stroke(c,path,1.3*r,'#fff9e948');
-  stroke(c,path,2*r,fabric(c));
+function digit(p,f){
+  for(let i=2;i<f.length;i+=6)p.bezierCurveTo(f[i],f[i+1],f[i+2],f[i+3],f[i+4],f[i+5]);
 }
 
-function palm(c){
-  const p=new Path2D('M 28 -17 C 14 -18 13 -25 -6 -25 Q -22 -26 -23 -9 C -24 7 -21 19 -11 24 C 3 31 16 22 29 18 Z');
-  const shade=gradient(c.createRadialGradient(-6,-12,1,0,-8,38),
-    ['#fffef4','#fff9e9','#faeed9','#ead6bf','#c5a799']);
+// Le dos de la main et les doigts partagent le même contour. La lumière
+// traverse les commissures sans tracer de rond autour des articulations.
+function gloveSkin(c,fingers){
+  const first=fingers[0];
+  const p=new Path2D();
+  p.moveTo(29,-16);
+  p.bezierCurveTo(13,-16,10,first[1]-1,first[0],first[1]);
+  for(let i=0;i<4;i++)digit(p,fingers[i]);
+  p.bezierCurveTo(8,29,14,18,29,17);
+  p.closePath();
+  const shade=gradient(c.createRadialGradient(-13,-12,2,-9,-7,41),
+    ['#fffdf4','#fff8e4','#fbead7','#e7c5ad','#bb867b']);
   c.save();
-  c.shadowColor='#4327404d';
+  c.shadowColor='#39204b80';
+  stroke(c,p,2.3,'#76526b');
+  c.restore();
   c.fillStyle=shade;c.fill(p);
+  c.fillStyle=fabric(c);c.fill(p);
+  return shade;
+}
+
+// Placer l'éclairage sur la dernière phalange, qui tourne indépendamment
+// du poignet. Les ombres s'estompent en arrivant sur la paume.
+function finger(c,f,palmShade){
+  const p=new Path2D();
+  p.moveTo(f[0],f[1]);digit(p,f);
+  const x=(f[6]+f[12])/2,y=(f[7]+f[13])/2;
+  const baseX=(f[0]+f[18])/2,baseY=(f[1]+f[19])/2;
+  const fade=colors=>gradient(c.createLinearGradient(x,y,baseX,baseY),colors);
+  const seam=fade(['#8b6069','#966460','#ac766dbb','#95526200']);
+  c.save();
+  c.shadowColor='#48244178';
+  stroke(c,p,2.2,seam);
+  c.restore();
+  // Le pouce a une base large qui se fond dans le talon de la main.
+  if(palmShade){c.fillStyle=palmShade;c.fill(p)}
+  c.fillStyle=fade(['#fff9e9','#fff7e4','#fff5e0','#fff2dce8','#fff2dc00']);
+  c.fill(p);
+  c.save();
+  c.clip(p);
+  const edge=fade(['#9448561d','#a05b541c','#95526200']);
+  c.translate(-.45,-1);
+  for(let width=13;width>=2;width-=1.5)stroke(c,p,width,edge);
+  c.translate(1.2,3);
+  stroke(c,p,3,fade(['#ffffffa0','#fffdef80','#ffffee00']));
   c.restore();
   c.fillStyle=fabric(c);c.fill(p);
+  stroke(c,p,1,seam);
 }
 
 function cuff(c){
@@ -275,39 +318,44 @@ function cuff(c){
   stroke(c,rim,2.4,shade);
 }
 
-// Ne masquer que le creux de la prise, dans l'axe du membre projeté.
-// Les deux doigts proches et la paume repassent devant le pelage.
-function behind(c,{x,y,r,angle,length}){
+// Le pelage passe entre le pouce et les deux doigts du fond. Faire entrer
+// le membre depuis le bord du gant pour ne jamais trouer l'index tendu.
+function behind(c,{limb,shape,size,palmX,palmY,side,angle}){
+  const dx=side*(limb.x-palmX)/size,dy=(limb.y-palmY)/size;
+  const x=dx*Math.cos(angle)+dy*Math.sin(angle);
+  const y=dy*Math.cos(angle)-dx*Math.sin(angle)-56*(1-shape.wrap);
+  const a=limb.angle-side*angle,cos=Math.cos(a),sin=Math.sin(a);
+  const rx=Math.min(Math.hypot(limb.length*cos,limb.r*sin)/size,x-shape.fingers[0][6]-2);
+  const ry=Math.hypot(limb.r*cos,limb.length*sin)/size;
+  if(rx<=0||x>-12||y>0)return;
   c.beginPath();
-  c.rect(0,0,c.canvas.clientWidth,c.canvas.clientHeight);
-  c.moveTo(x+length*Math.cos(angle),y+length*Math.sin(angle));
-  c.ellipse(x,y,length,r,angle,0,Math.PI*2);
+  c.rect(-100,-100,200,200);
+  c.moveTo(x-rx,-100);
+  c.ellipse(x,y,rx,ry,0,Math.PI,0,true);
+  c.lineTo(x+rx,-100);
   c.clip('evenodd');
 }
 
-export function drawGlove(c,{palmX,palmY,size,side,angle,shape,limb}){
+export function drawGlove(c,frame){
+  const {palmX,palmY,size,side,angle,shape,limb}=frame;
   if(!shape)return;
   const {fingers}=shape;
-  function place(){
-    c.translate(palmX,palmY);
-    c.scale(side*size,size);
-    c.rotate(angle);
-  }
   c.save();
   c.lineCap=c.lineJoin='round';
   c.setLineDash([]);
   const pixels=c.getTransform().a*size;
   c.shadowOffsetY=3*pixels;
   c.shadowBlur=5*pixels;
+  c.translate(palmX,palmY);
+  c.scale(side*size,size);
+  c.rotate(angle);
   c.save();
-  if(limb)behind(c,limb);
-  place();
-  for(let i=0;i<3;i++)finger(c,fingers[i],radii[i]);
+  if(limb)behind(c,frame);
+  const shade=gloveSkin(c,fingers);
+  for(let i=0;i<2;i++)finger(c,fingers[i]);
   c.restore();
-  place();
-  finger(c,fingers[3],radii[3]);
-  palm(c);
-  finger(c,fingers[4],radii[4]);
+  for(let i=2;i<4;i++)finger(c,fingers[i]);
+  finger(c,fingers[4],shade);
   cuff(c);
   c.restore();
 }
