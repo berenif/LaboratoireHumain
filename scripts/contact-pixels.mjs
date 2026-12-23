@@ -8,13 +8,15 @@ export function installContactReader(){
     const c=canvas.getContext('2d');
     const {data}=c.getImageData(x*k-r,y*k-r,2*r,2*r);
     let cream=0,cuff=0,heart=0,ivory=0,yellow=0,ring=0,corners=0,painted=0;
-    const yarn=(red,green,blue)=>green>red+20&&green>blue+6&&blue>red+12&&green>50;
+    // Le polygone d’appui de l’Atelier est vert pur (#008775). Le fil
+    // du poignet contient davantage de rouge, y compris dans les côtes.
+    const yarn=(red,green,blue)=>red>25&&green-red<98&&green>red+20&&green>blue+6&&blue>red+12;
     for(let i=0;i<data.length;i+=4){
       if(data[i+3]<=230)continue;
       painted++;
       const red=data[i],green=data[i+1],blue=data[i+2];
       if(yarn(red,green,blue))cuff++;
-      if(red>138&&red>green*1.7&&green>blue)heart++;
+      if(red>145&&red>green*1.7&&green>blue+10&&blue>green*.5)heart++;
       const marker=red>235&&green>220&&blue<155&&Math.abs(green-red)<25;
       if(marker)yellow++;
       const dx=((i/4)%(2*r)-r)/k,dy=(Math.floor(i/(8*r))-r)/k;

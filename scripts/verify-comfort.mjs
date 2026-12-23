@@ -19,6 +19,14 @@ async function reachable(frame, selector) {
 async function workshop(page) {
   await page.waitForFunction(() => window.__lhMujoco?.state?.time > 0);
   await reachable(page, '#mobile-nav button, #presence-link, #pause, #help, #pad');
+  // À cette échelle, le polygone vert peut être à moins de 150 px
+  // du poignet. Aucun gant ne doit être détecté avant le premier appui.
+  await page.evaluate(installContactReader);
+  const idle = await page.evaluate(() => {
+    const hand = window.__lhMujoco.state.screen.find(point => point.body === 13);
+    return window.contactPixels(document.querySelector('#overlay'), hand);
+  });
+  checkContactPixels(idle, null);
   await page.keyboard.press('a');
   await page.locator('aside[role="dialog"][aria-modal="true"] #close-panel:focus').waitFor();
   await page.keyboard.press('Escape');
