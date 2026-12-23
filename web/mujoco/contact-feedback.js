@@ -1,3 +1,18 @@
+// Déplacements du geste en mètres dans le plan de la caméra, vers le haut
+// pour dz. Le recul du ressort et les mouvements autonomes ne changent pas
+// la pose. En guidage, même un glissement vertical demande de marcher.
+export function contactPose({kind,body,dx=0,dz=0,pose,guideFrom},age){
+  if(kind==='ball')return null;
+  const moved=Math.hypot(dx,dz)>.028;
+  if(body===2)return moved||age>=.18||pose==='caress'?'caress':'touch';
+  if(body<5||kind==='shoulder')return 'touch';
+  // Deux seuils de sortie évitent de retourner le poignet à chaque
+  // oscillation du doigt près du départ ou de la diagonale.
+  const lifting=pose==='lift'?dz>.018&&dz>.7*Math.abs(dx):dz>.035&&dz>Math.abs(dx);
+  if(!guideFrom&&lifting)return 'lift';
+  return moved||age>=.24||pose==='grasp'||pose==='lift'?'grasp':'touch';
+}
+
 // Géométrie en pixels CSS, commune aux deux salles. La longueur représente
 // l'effort mesuré, indépendamment du zoom et de la distance au pointeur.
 const ink='#102e46',light='#fff475';

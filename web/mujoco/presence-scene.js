@@ -5,6 +5,7 @@ import {humanMaterial,softwareRendering} from './human-material.js';
 import {canvasHuman} from './human-canvas.js';
 import {PresenceRoom} from './presence-room.js';
 import {drawContact} from './contact-feedback.js';
+import {gloveFrame,drawGlove} from './glove.js';
 import {drawBadges,projectTargets} from './presence-field.js';
 
 const distance=5,pitch=.165,cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -389,7 +390,7 @@ export class PresenceScene {
   }
   // Le calque est au-dessus de la peau WebGL comme du dessin de secours.
   // Reprojeter la même capsule (le torse en a deux), jamais le doigt.
-  contactPoint({kind,body},{geom,k=.5}={}){
+  contactPoint({kind,body,fraction},{geom,k}={}){
     if(kind==='ball')return this.ball;
     if(kind==='hand'){
       const p=this.hands.find(h=>h.body===body);
@@ -397,12 +398,14 @@ export class PresenceScene {
     }
     const a=(body>=5?this.limbs:this.contacts).find(g=>geom!=null?g.geom===geom:g.body===body&&g.kind===kind);
     if(!a)return null;
+    k??=fraction!=null?(fraction-a.from)/(a.to-a.from):.5;
     return {...a,x:a.x+k*(a.tip.x-a.x),y:a.y+k*(a.tip.y-a.y)};
   }
   drawFeedback(live,anchor,hint,discover){
     const c=this.overlay;
     if(this.marked)c.clearRect(0,0,this.w,this.h);
     this.feedback=null;
+    if(!live?.pose)gloveFrame(this,null);
     const target=this.activity?.target;
     this.marked=!!(live||hint?.kind||discover||target?.body!=null||target?.hands||this.badges?.length);
     if(!this.marked)return;
@@ -418,6 +421,13 @@ export class PresenceScene {
       const dx=dot(load,this.u)*scale/120,dy=-dot(load,this.v)*scale/120;
       const vector=kind!=='head'&&Math.hypot(dx,dy)>.1*force*scale/120;
       this.feedback={active:true,kind,body,x,y,radius,force,dx,dy,vector};
+      if(live.pose){
+        Object.assign(this.feedback,{pose:live.pose,scale});
+        const glove=gloveFrame(this,this.feedback,anchor);
+        Object.assign(this.feedback,{x:glove.x,y:glove.y});
+        drawGlove(c,glove);
+        return;
+      }
       const pointer=body>=5||kind==='ball'?anchor?.pointer:null;
       // À petite échelle, une main peut passer devant la poitrine et les
       // deux tenir dans le même anneau. Préciser la paume effectivement prise.

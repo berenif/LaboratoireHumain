@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
+import {installContactReader,checkContactPixels} from './contact-pixels.mjs';
 
 const out=process.env.PRESENCE_PROOFS??'.sites-runtime/presence-'+Date.now();
 await mkdir(out,{recursive:true});
@@ -28,19 +29,13 @@ function released(s,message){
 // Lire le calque après le gestionnaire de la scène, dans le tour de boucle
 // du tap. Au relâchement, les 120 ms du solveur ne sont pas écoulées.
 async function shortTap(page){
+  await page.evaluate(installContactReader);
   await page.evaluate(()=>{
     const layer=document.querySelector('#contact-layer');
-    const ctx=layer.getContext('2d');
     window.edges=[];
     function inspect(e){
       const {feedback,contact}=window.__lhPresence.state;
-      const k=layer.width/layer.clientWidth,r=Math.round(85*k);
-      const {data}=ctx.getImageData(e.clientX*k-r,e.clientY*k-r,2*r,2*r);
-      // Masquer le disque sous le doigt.
-      let pixels=0;
-      for(let i=0;i<data.length/4;i++){
-        if(data[4*i+3]>230&&Math.hypot(i%(2*r)-r,Math.floor(i/(2*r))-r)>16*k)pixels++;
-      }
+      const pixels=window.contactPixels(layer,{x:e.clientX,y:e.clientY});
       window.edges.push({feedback,contact,pixels});
     }
     for(const type of ['pointerdown','pointerup'])document.addEventListener(type,inspect,{once:true});
@@ -49,10 +44,11 @@ async function shortTap(page){
   await page.touchscreen.tap(head.x,head.y);
   const [down,up]=await page.evaluate(()=>window.edges);
   connected(down,'head',2);
-  assert(down.pixels>20,'Contact invisible sous le doigt');
+  assert.equal(down.feedback.pose,'touch');
+  checkContactPixels(down.pixels,'glove');
   assert.equal(up.contact,'head');
   assert.equal(up.feedback,null);
-  assert.equal(up.pixels,0,'Le tap laisse une prise après le lâcher');
+  assert.equal(up.pixels.painted,0,'Le tap laisse une prise après le lâcher');
 }
 
 async function wait(page,t){
@@ -193,6 +189,7 @@ async function desktop(){
   await page.evaluate(()=>delete window.draw);
   const held=await wait(page,(await state(page)).t+.26);
   assert.equal(held.grab?.body,13);
+  assert.equal(held.feedback.pose,'grasp');
   assert(held.force>0&&!held.wrist);
   visible(held,page.viewportSize());
   await page.mouse.move(hand.x+.51*hand.scale,hand.y);
@@ -635,6 +632,7 @@ async function reloadRooms(){
 
 async function memories(){
   const page=await start(390,844,true);
+  await page.evaluate(installContactReader);
   const cdp=await page.context().newCDPSession(page);
   const touch=(type,p)=>cdp.send('Input.dispatchTouchEvent',{
     type,touchPoints:p?[{x:p.x,y:p.y,id:1}]:[]
@@ -657,6 +655,9 @@ async function memories(){
   await touch('touchStart',ball);
   const stationary=await wait(page,(await state(page)).t+.6);
   connected(stationary,'ball',0);
+  const pixels=await page.locator('#contact-layer').evaluate(layer=>
+    window.contactPixels(layer,window.__lhPresence.state.feedback));
+  checkContactPixels(pixels,'ring');
   assert(Math.hypot(stationary.feedback.x-ball.x,stationary.feedback.y-ball.y)<5,
     'La caméra écarte la balle du doigt immobile');
   await touch('touchEnd');
@@ -750,7 +751,9 @@ async function handKeys(){
   for(const [id,pattern] of [[13,/gauche.*Maj \+ ↑/],[16,/paume droite.*M/]]){
     if(id===16)await page.keyboard.down('Shift');
     await page.keyboard.down('ArrowUp');
-    connected(await wait(page,(await state(page)).t+1.4),'hand',id);
+    const lifted=await wait(page,(await state(page)).t+1.4);
+    connected(lifted,'hand',id);
+    assert.equal(lifted.feedback.pose,'lift');
     await page.keyboard.up('ArrowUp');
     assert.equal((await state(page)).feedback,null);
     if(id===16)await page.keyboard.up('Shift');
@@ -795,7 +798,9 @@ async function responses(){
   await page.waitForFunction(()=>window.__lhPresence.state.gesture?.kind==='guard');
   assert.match(await page.textContent('#hint'),/doucement/);
   await shot(page,'surpris');
-  await page.keyboard.press('c');
+  await page.keyboard.down('c');
+  assert.equal((await state(page)).feedback?.pose,'caress');
+  await page.keyboard.up('c');
   await page.waitForFunction(()=>window.__lhPresence.state.life.moments[0]?.kind==='stroke');
   await wait(page,(await state(page)).t+.55);
   assert.match(await page.textContent('#hint'),/rassuré/);

@@ -141,7 +141,13 @@ function inviteToPlay(){
  $('presence-link').dispatchEvent(new CustomEvent('first-contact',{detail:hand?'hand':'play'}));
 }
 const pointer=attachPointer(canvas,stage,{
- frame:shown,redraw:invalidate,allowed,
+ frame:shown,redraw:invalidate,allowed,clearContact,
+ // Même une tape entre deux images a son retour, sans armer de ressort.
+ mark(){
+  if(paused||!stage.pose?.coat)return;
+  const contact={...pointer.hint(),active:true,origin:pointer.origin};
+  feedback=paintOverlay($('overlay'),stage,shown(),layers,rec.frames,null,false,null,contact);
+ },
  select(id){if(allowed()&&(action==='push'||id===13||id===16))$('target').value=id},
  camera(){ $('view').value='free' },
  grab(id,local){
@@ -918,14 +924,16 @@ function paintFrame(tier=constrainedDisplay.matches?budget.tier:0){
  // La relecture et les essais programmés conservent leurs mesures mais
  // ne donnent pas la main. Le disque ne pousse pas en attente d'appui.
  let contact=pointer.hint(),spring=replay!==null||trial||pull?f.grab:null;
+ if(contact?.armed&&!paused&&stage.pose?.coat)contact={...contact,active:true,origin:pointer.origin};
  if(grab){
   const {body,local,target}=grab;
   const force=physics.lastForce>0?f.external.find(r=>r.body===body)?.force:null;
-  contact={body,point:physics.worldPoint(body,local),force,active:!paused,finger:pointer.finger};
+  contact={body,point:physics.worldPoint(body,local),force,active:!paused,
+   finger:pointer.finger,pose:pointer.pose,origin:pointer.origin};
   if(paused)spring={...contact,target}; // aperçu de la cible avec Ctrl
  }else if(replay===null&&!paused&&!rec.walk&&physics.push?.held){
   const applied=f.external.find(r=>r.body===physics.push.body);
-  if(applied)contact={...applied,active:true};
+  if(applied)contact={...applied,active:true,pose:'touch'};
  }
  // Une image de relecture en pause peut être la seule à être peinte.
  // Mesurer les outils à leur nouvelle place dès cette image.

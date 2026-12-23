@@ -7,6 +7,7 @@ import {chromium} from 'playwright';
 import {balanceLab,simulate} from './check-balance.mjs';
 import {SlipMeter} from './balance-slip.mjs';
 import {checkRecoveryPair} from './verify-turn-pair.mjs';
+import {installContactReader,checkContactPixels} from './contact-pixels.mjs';
 
 const near=(x,y,tolerance=1e-8)=>assert(Math.abs(x-y)<tolerance,x+' au lieu de '+y);
 
@@ -15,22 +16,14 @@ const near=(x,y,tolerance=1e-8)=>assert(Math.abs(x-y)<tolerance,x+' au lieu de '
 // relecture du même effort ne doivent peindre le repère de prise.
 async function handCue(page,active){
  const result=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>{
-  const {screen,feedback,grab,force,selected}=window.__lhMujoco.state;
+  const {body,screen,feedback,grab,force,selected}=window.__lhMujoco.state;
   const {x,y}=screen.find(s=>s.body===13);
-  const canvas=document.querySelector('#overlay'),k=canvas.width/canvas.clientWidth;
-  const r=Math.round(44*k);
-  const {data}=canvas.getContext('2d').getImageData(x*k-r,y*k-r,2*r,2*r);
-  let ink=0,corners=0;
-  for(let i=0;i<data.length;i+=4){
-   if(data[i]>145&&data[i]<195&&data[i+1]>222&&data[i+2]>235&&data[i+3]>230)corners++;
-   if(data[i]>220&&data[i+1]>200&&data[i+2]<165&&data[i+3]>230&&
-      Math.hypot((i/4)%(2*r)-r,Math.floor(i/(8*r))-r)>16*k)ink++;
-  }
-  resolve({feedback,grab,force,selected,ink,corners,x,y});
+  const pixels=window.contactPixels(document.querySelector('#overlay'),{x,y});
+  resolve({body,feedback,grab,force,selected,...pixels,x,y});
  })));
- const {feedback,grab,force,ink,x,y}=result;
+ const {body,feedback,grab,force,x,y}=result;
  assert.equal(!!feedback?.active,active);
- assert.equal(ink>30,active,'Marque de prise hors du doigt');
+ checkContactPixels(result,active?(body==='compact'?'glove':'ring'):null);
  if(active){
   assert.equal(grab.body,13);
   assert.equal(feedback.body,13);
@@ -92,6 +85,7 @@ async function checkExpressionReplay(page,state,walk,run){
 }
 
 async function checkPull(page,cdp,state,wait){
+ await page.evaluate(installContactReader);
  await page.click('#stance');
  await page.waitForFunction(()=>window.__lhMujoco.state.paused&&window.__lhMujoco.state.time>1);
  const initial=await state();

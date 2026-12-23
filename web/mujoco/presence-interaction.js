@@ -1,6 +1,7 @@
 import {PullDrive} from './pull-gait.js';
 import {origin} from './recovery.js';
 import {limbPoint,measureLimb,takeLimb} from './presence-limbs.js';
+import {contactPose} from './contact-feedback.js';
 
 // Conserver le repère du geste même si la caméra suit ensuite plusieurs
 // mètres de marche. Seule la consigne de déplacement est bornée. PullDrive
@@ -121,7 +122,13 @@ export class PresenceContact {
       load=g.pull&&(g.moved||g.dx||g.dz)&&this.p.lastForce?
         [0,1,2].map(i=>f[6*body+i]-(ball.onGrab?.[i]??0)):null;
     }
-    return {kind,body,load:load??[0,0,0]};
+    const feedback={kind,body,load:load??[0,0,0]};
+    if(kind!=='ball'&&this.p.morphology?.id==='compact'){
+      g.pose=contactPose(g,this.p.data.time-g.begin);
+      feedback.pose=g.pose;
+      if(g.limb||kind==='shoulder')feedback.fraction=g.fraction;
+    }
+    return feedback;
   }
   begin(kind,body,{u,back},fraction=.55){
     const previous=this.current;
@@ -131,7 +138,7 @@ export class PresenceContact {
     const {p,controller:c}=this;
     this.finishWalk();
     const start=kind==='ball'?[...c.ball.point]:body>=5?limbPoint(p,body,fraction):origin(p,body);
-    const g=this.current={kind,body,u,back,start,scale:c.scale??1,begin:p.data.time,steps:c.stepsTaken,height:p.data.subtree_com[5],
+    const g=this.current={kind,body,fraction,u,back,start,scale:c.scale??1,begin:p.data.time,steps:c.stepsTaken,height:p.data.subtree_com[5],
       dx:0,dz:0,impulse:0,peak:0,lift:0,load:{body,force:[0,0,0]}};
     if(kind==='hand'){
       g.initialArm=armAngles(p,body);
@@ -449,7 +456,8 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     if(!active.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?5:2))return;
     active.moved=true;
     active.pointer={x:e.clientX,y:e.clientY};
-    world().contact.move(dx/active.scale,-dy/active.scale);
+    active.dx=dx/active.scale;
+    world().contact.move(active.dx,-dy/active.scale);
   });
   for(const event of ['pointerup','pointercancel','lostpointercapture']){
     canvas.addEventListener(event,e=>{

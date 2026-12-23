@@ -1,6 +1,7 @@
 import {mannequin} from './mannequin.js';
 import {heightAt} from './terrain.js';
 import {drawContact,contactGeometry,protectFace} from './contact-feedback.js';
+import {gloveFrame,drawGlove} from './glove.js';
 import {bodies} from './pointer.js';
 
 const blue='#2356de',green='#008775',amber='#da570c',purple='#8246bc',slate='#566981';
@@ -228,9 +229,11 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference,
   const dx=b.x-a.x,dy=b.y-a.y;
   const vector=Math.hypot(dx,dy)>.1*force*a.scale*forceScale;
   cue={body,kind,active,armed:!!contact.armed,force,x:a.x,y:a.y,radius,dx,dy,vector,finger:contact.finger};
+  if(active&&pose?.coat&&contact.pose)Object.assign(cue,{pose:contact.pose,scale:a.scale});
  }
+ const glove=gloveFrame(stage,cue,contact?.origin);
  const mark={face:cue?.active?face:null,recorded:!!drag&&!cue?.active,boxes:[...reserved]};
- if(cue?.active)mark.boxes.push(markBounds({...cue,face,reserved},w,h));
+ if(cue?.active)mark.boxes.push(glove?.bounds??markBounds({...cue,face,reserved},w,h));
  if(cue?.finger){
   const {x,y}=cue.finger;
   mark.boxes.push({left:x-20,right:x+20,top:y-20,bottom:y+20});
@@ -270,7 +273,11 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference,
  if(l.velocity)vector(c,proj,com,f.velocity,.22,'#1c779b','m/s',head,mark);
  if(l.reaction)for(const r of f.reactions)vector(c,proj,r.point,r.force,.0016,green,'N',head,mark);
  if(selected&&!cue?.active)selection(c,parts.find(g=>g.body===selected),proj,cue?.armed?cue:null,face);
- if(cue&&(cue.active||cue.body!==selected))drawContact(c,{...cue,face,reserved});
+ if(glove){
+  Object.assign(cue,{x:glove.x,y:glove.y});
+  drawGlove(c,glove);
+ }
+ else if(cue&&(cue.active||cue.body!==selected))drawContact(c,{...cue,face,reserved});
  // La pointe bleue reste à sa longueur scientifique, même à faible effort.
  // En paysage, deux pieds peuvent tenir dans le même anneau. Réutiliser
  // le libellé de mesure et montrer le point exact même sans cette couche.
@@ -279,7 +286,7 @@ export function paintOverlay(canvas,stage,f,l,frames,drag,showHandles,reference,
   const name=h<265&&(small&&r.body===cue.body||drag?.body===r.body)?bodies[r.body]:'';
   vector(c,proj,anchor(r),r.force,forceScale,blue,'N',head,mark,name);
  }
- if(small){
+ if(small&&!glove){
   c.save();
   if(face)protectFace(c,face);
   dot(c,cue,3.3,'#fff475','#102e46',1.8);

@@ -1,4 +1,5 @@
 import {add,sub,mul,rotate,inverseRotate} from './engine.js';
+import {contactPose} from './contact-feedback.js';
 
 export const bodies=['','Torse','Tête','Taille','Bassin','Cuisse droite','Jambe droite','Pied droit','Cuisse gauche','Jambe gauche','Pied gauche','Bras droit','Avant-bras droit','Main droite','Bras gauche','Avant-bras gauche','Main gauche'];
 
@@ -44,21 +45,30 @@ export function attachPointer(canvas,stage,hooks){
   selected=active.body;
   hooks.select(selected);
  }
+ function pose(){
+  if(active?.kind!=='armed'&&active?.kind!=='drag')return null;
+  active.pose=contactPose(active,hooks.frame().t-active.begin);
+  return active.pose;
+ }
  // Refaire le test après le rendu. Le membre peut avoir quitté un
  // pointeur immobile. Une fois armé, suivre le même point local.
  function hint(){
   if(active?.kind==='armed'&&hooks.allowed()){
    const {body,local}=active,{xmat,xpos}=hooks.frame();
    const offset=rotate(xmat.subarray(body*9,body*9+9),local);
-   return {body,armed:true,point:add(offset,xpos.subarray(body*3,body*3+3))};
+   return {body,armed:true,pose:pose(),point:add(offset,xpos.subarray(body*3,body*3+3))};
   }
   const h=!active&&over&&hooks.allowed()?hit(xy(over),false):null;
   const next=h?.body??null;
   if(next!==hover){hover=next;cursor()}
   return h;
  }
- function clear(){
+ function release(){
   if(active?.kind==='drag')hooks.release();
+  else if(active?.kind==='armed')hooks.clearContact?.();
+ }
+ function clear(){
+  release();
   active=null;
   for(const id of pointers.keys())if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
   pointers.clear();hover=over=null;cursor();hooks.redraw();
@@ -76,7 +86,7 @@ export function attachPointer(canvas,stage,hooks){
   pointers.set(e.pointerId,pos);
   canvas.setPointerCapture(e.pointerId);
   if(pointers.size===2){
-   if(active?.kind==='drag')hooks.release();
+   release();
    active={kind:'pinch',...pair()};
   }else{
    const kind=e.button>0||e.shiftKey?'pan':tool;
@@ -86,8 +96,9 @@ export function attachPointer(canvas,stage,hooks){
     // Un simple clic ou le premier doigt d’un pincement ne crée aucune force.
     const f=hooks.frame(),id=h.body;
     const local=inverseRotate(f.xmat.subarray(id*9,id*9+9),sub(h.point,Array.from(f.xpos.subarray(id*3,id*3+3))));
-    active={kind:'armed',x,y,...h,local,preview:e.ctrlKey,threshold:e.pointerType==='touch'?6:3,
+    active={kind:'armed',x,y,...h,local,begin:f.t,preview:e.ctrlKey,threshold:e.pointerType==='touch'?6:3,
       touchId:e.pointerType==='touch'?e.pointerId:null};
+    hooks.mark?.();
    }else active={kind:kind==='pan'?'pan':'orbit',x,y,deselect:canPick};
   }
   cursor();hooks.redraw();
@@ -116,7 +127,9 @@ export function attachPointer(canvas,stage,hooks){
     active.kind='drag';
    }
    if(active.kind==='drag'){
-    const target=add(active.point,add(mul(stage.right,dx/active.scale),mul(stage.up,-dy/active.scale)));
+    active.dx=dx/active.scale;
+    active.dz=-dy/active.scale;
+    const target=add(active.point,add(mul(stage.right,active.dx),mul(stage.up,active.dz)));
     hooks.move(target,!active.preview&&Math.hypot(dx,dy)>3);
    }else{
     stage[active.kind](dx,dy);Object.assign(active,{x,y});hooks.camera();
@@ -130,7 +143,7 @@ export function attachPointer(canvas,stage,hooks){
    if(active?.kind==='armed')select();
    else if(active?.deselect)selected=null;
   }
-  if(active?.kind==='drag')hooks.release();
+  release();
   if(pointers.size){const [[x,y]]=pointers.values();active={kind:'orbit',x,y}}
   else active=null;
   hover=null;cursor();hooks.redraw();
@@ -140,6 +153,10 @@ export function attachPointer(canvas,stage,hooks){
   e.preventDefault();stage.magnify(Math.exp(-e.deltaY*.0012));hooks.redraw();
  },{passive:false});
  return {clear,hint,get mode(){return tool},tool(value){clear();tool=value;cursor()},deselect(){selected=null;clear()},
+   get pose(){return pose()},
+   get origin(){
+    return active?.kind==='armed'||active?.kind==='drag'?{x:active.x,y:active.y,dx:active.dx}:null;
+   },
    get finger(){
     const p=pointers.get(active?.touchId);
     return p?{x:p[0],y:p[1]}:null;
