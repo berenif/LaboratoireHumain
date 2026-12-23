@@ -139,7 +139,7 @@ test('Contact · contour ouvert, prise immobile et flèche proportionnée à la 
 
 // Repère fixe pour isoler le mouvement des yeux de celui du corps. Garder
 // les vrais ressorts et le clignement périodique du témoin en entrée.
-function observer(draw=random(7)){
+function observer(draw=random(7),eye=[4.34,-2.48,1.64]){
   const a=new PresenceAttention(draw);
   const xmat=new Float64Array(153),xpos=new Float64Array(51);
   for(let i=0;i<17;i++)xmat.set([1,0,0,0,1,0,0,0,1],9*i);
@@ -153,7 +153,7 @@ function observer(draw=random(7)){
       left:205,right:195,leftClear:0,rightClear:0,tilt:.04,...options};
     source.expression=sampleExpression(source,previous);
     previous=source;
-    return a.sample(source,controller,[4.34,-2.48,1.64]);
+    return a.sample(source,controller,eye);
   }
   return {a,controller,sample};
 }
@@ -173,6 +173,15 @@ test('Présence · du poignet au visiteur, puis ailleurs. Le témoin reste intac
   assert(sample(3).expression.turn>.34);
   assert.equal(start.expression.eyeContact,0);
   assert.deepEqual(observer().sample(0),start);
+});
+
+test('Présence · le compagnon retrouve les yeux du visiteur en hauteur après le salut',()=>{
+  const {a,sample}=observer(random(7),[4,-2.3,3.35]);
+  const morphology={id:'compact',spine:.8};
+  for(let i=0;i<310;i++)sample(i/100,{morphology});
+  const {expression:e}=sample(3.1,{morphology});
+  assert.equal(a.focus.kind,'idle');
+  assert(e.turn<-.35&&e.nod<-.3&&e.liftEyes>0);
 });
 
 test('Présence · deux minutes sans entrée, regards irréguliers et clignements indépendants',()=>{

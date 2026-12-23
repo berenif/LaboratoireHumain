@@ -102,7 +102,7 @@ export class PresenceAttention {
       this.nextLook=t+this.range(4,12);
     }else if(t>=until){
       if(kind==='wrist')this.look('visitor',1.58,{tilt:.04});
-      else if(kind==='visitor'){
+      else if(kind==='visitor'&&frame.morphology?.id!=='compact'){
         this.look('away',1.65,{yaw:.54,pitch:-.12,tilt:-.085});
         this.nextLook=t+this.range(4,12);
       }else this.rest();
@@ -125,7 +125,9 @@ export class PresenceAttention {
     const f=this.focus,age=t-f.since;
     const activity=controller.activities?.occupied?controller.activities.current:null;
     const recovering=f.kind==='recover'&&!controller.route&&!activity?.navigation;
-    let visitor=f.kind==='visitor'||f.subject==='visitor',hand=f.body;
+    // Entre deux gestes, le compagnon retrouve le regard du visiteur.
+    const companion=frame.morphology?.id==='compact';
+    let visitor=f.kind==='visitor'||f.subject==='visitor'||(companion&&f.kind==='idle'),hand=f.body;
     let {yaw,pitch}=f;
     const action=controller.gesture,contact=controller.contact?.current;
     const busy=recovering||frame.grab||f.kind==='release'||f.kind==='notice';
@@ -202,7 +204,10 @@ export class PresenceAttention {
     const head=(key,target)=>this[key]=follow(this[key]??target,target,neckDt,visitor?.11:.165);
     const eyes=(key,target)=>this[key]=follow(this[key]??target,clamp(target,-1,1),dt,.028);
     const turn=head('turn',yaw*(visitor?.86:hand?.68:.75));
-    const nod=head('nod',pitch*(hand?.76:.92));
+    // La tête souple amortit la rotation du cou. Partager le supplément
+    // de hauteur entre le menton et les pupilles quand le téléphone est haut.
+    const up=companion&&visitor&&!ball&&!recovering?ease((-pitch-.12)/.32):0;
+    const nod=head('nod',pitch*(hand?.76:.92)-.085*up);
     const tilt=head('tilt',recovering?e.tilt:f.tilt-.1*turn);
     // Petites reprises de fixation, sans entraîner la tête à chaque fois.
     // Tirer une destination, jamais du bruit à la fréquence de l'écran.
@@ -214,7 +219,7 @@ export class PresenceAttention {
       pitch+=this.fixation.pitch;
     }
     const gaze=eyes('gaze',(yaw-turn)/.32);
-    const liftEyes=eyes('liftEyes',(nod-pitch)/.26);
+    const liftEyes=eyes('liftEyes',(nod-pitch)/.26+.65*up);
     const curious=activity?.ritual||activity?.state==='invitation'||action?.kind==='echo';
     const interest=this.interest=follow(this.interest??0,ball?.96:curious?.85:f.interest??0,dt,.21);
     const free=e.available;

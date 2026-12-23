@@ -447,7 +447,7 @@ export class Stage {
     if(this.terrain!==frame.terrain){this.terrain=frame.terrain;this.background=null}
     // A flat illustration cannot represent a raised or slippery surface,
     // the overhead camera, or the close-up of foot contacts.
-    const room=!options.raw&&!this.feet&&this.pitch<.38&&!frame.terrain?.blocks.length&&
+    const room=!options.raw&&!this.feet&&this.pitch<.38+handheld.lift*.4&&!frame.terrain?.blocks.length&&
       (!frame.terrain||frame.terrain.surface==='normal')?options.illustration:null;
     if(this.illustration!==room){this.illustration=room;this.background=null}
     if(!this.background||grid!==this.grid)this.background=backdrop(this,grid);

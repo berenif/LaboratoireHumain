@@ -1,7 +1,7 @@
 // Blend into a handheld, downward-looking view on phones in either orientation.
 export function phoneCamera(w,h){
   const amount=Math.min(1,Math.max(0,(600-Math.min(w,h))/160));
-  return {lift:.18*amount,scale:1-(h>w?.24:.14)*amount};
+  return {lift:.25*amount,scale:1-(h>w?.28:.17)*amount};
 }
 
 // The illustration is scenery only. Keep the floor, shadows, contact targets

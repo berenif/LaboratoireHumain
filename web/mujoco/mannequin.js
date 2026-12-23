@@ -14,7 +14,7 @@ export function bodyMatrix(matrix,frame,id){
 
 // Share the opening glance between the eyes and the neck. Fade it before
 // the camera reaches the back of the head, where the yaw wraps around.
-function meetEyes(head,e,eye){
+function meetEyes(head,e,eye,companion){
   if(!eye||!e.eyeContact)return e;
   const {x,y,z}=new Vector3(...eye).applyMatrix4(head.clone().invert());
   const yaw=Math.atan2(y,x),pitch=-Math.atan2(z,Math.hypot(x,y));
@@ -23,7 +23,9 @@ function meetEyes(head,e,eye){
   const blend=(from,to)=>MathUtils.lerp(from,to,amount);
   const turn=MathUtils.clamp(.78*yaw,-.85,.85);
   const attention=Math.max(e.anticipation,e.surprise);
-  return {...e,turn:blend(e.turn,turn),nod:blend(e.nod,MathUtils.clamp(pitch,-.35,.35)),
+  const up=companion?MathUtils.smoothstep(-pitch,.12,.44):0;
+  return {...e,turn:blend(e.turn,turn),nod:blend(e.nod,MathUtils.clamp(pitch,-.35,.35)-.09*up),
+    liftEyes:e.liftEyes+.35*up*amount,
     tilt:blend(e.tilt,.026),gaze:blend(e.gaze,MathUtils.clamp((yaw-turn)/.32+e.gaze*attention,-1,1)),
     worry:blend(e.worry,.15)};
 }
@@ -66,7 +68,7 @@ export function mannequin(frame,{expressive=true,eye}={}){
       const neck=V().setFromMatrixPosition(torso).sub(origin(1)).multiplyScalar(e.free);
       const head=matrices[2].clone().setPosition(origin(2).add(neck))
         .multiply(new Matrix4().makeTranslation(.10*lean*e.free,-.10*roll*e.free,e.rise));
-      e=meetEyes(head,e,eye);
+      e=meetEyes(head,e,eye,frame.morphology?.id==='compact');
       const pivot=.063*spine;
       place(2,head.multiply(new Matrix4().makeTranslation(0,0,-pivot))
         .multiply(new Matrix4().makeRotationFromEuler(new Euler(e.tilt,e.nod,e.turn,'ZYX')))
