@@ -754,9 +754,15 @@ async function handKeys(){
     await page.keyboard.up('ArrowUp');
     assert.equal((await state(page)).feedback,null);
     if(id===16)await page.keyboard.up('Shift');
+    // Un geste spontané peut remplacer le conseil dès 7,30 s. Choisir
+    // un délai médian au début du rappel pour pouvoir le lire à 7,36 s.
+    await page.evaluate(()=>window.draw=.5);
     await page.waitForFunction(id=>window.__lhPresence.state.gesture?.kind==='echo'&&
       window.__lhPresence.state.life.lesson?.body===id,id);
-    const start=(await state(page)).gesture.since;
+    const start=await page.evaluate(()=>{
+      delete window.draw;
+      return window.__lhPresence.state.gesture.since;
+    });
     for(const delta of [3.65,7.36]){
       await wait(page,start+delta);
       assert.match(await page.innerText('#hint'),pattern);
