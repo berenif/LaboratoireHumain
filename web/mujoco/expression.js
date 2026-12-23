@@ -170,7 +170,8 @@ export function sampleExpression(frame,previous){
   return {
     ...state,available,free,chestFree,waistFree,hipFree,rightFree,leftFree,
     forwardAccel,sideAccel,speed,pace,run,drive,effort,
-    step,weight,leftAir,rightAir,dx,dy,focus,glance,downward,flinch,yaw,turn,lookAway,eyeContact,
+    step,weight,leftAir,rightAir,dx,dy,focus,glance,downward,flinch,yaw,turn,lookAway,
+    eyeContact:compact?Math.max(eyeContact,neck*resting*smooth(1.2,2,t)*(1-2*Math.abs(curious))):eyeContact,
     ...(wrist>.001?{wrist}:{}),
     // The compact chin sits lower. Share the opening glance with the
     // pupils so the mouth remains visible over the raised wrist.

@@ -4,12 +4,12 @@ import {humanSkins} from './human.js';
 import {humanMaterial,softwareRendering} from './human-material.js';
 import {canvasHuman} from './human-canvas.js';
 import {PresenceRoom} from './presence-room.js';
-import {phoneScale} from './playroom.js';
+import {phoneCamera} from './playroom.js';
 import {drawContact} from './contact-feedback.js';
 import {gloveFrame,drawSleeve,drawGlove} from './glove.js';
 import {armCues,drawBadges,projectTargets} from './presence-field.js';
 
-const distance=5,pitch=.165,cp=Math.cos(pitch),sp=Math.sin(pitch);
+const distance=5;
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 
@@ -129,6 +129,7 @@ export class PresenceScene {
   constructor(canvas,controls,layer){
     this.canvas=canvas;
     this.controls=controls;
+    this.handheld=phoneCamera(canvas.clientWidth,canvas.clientHeight);
     this.ctx=canvas.getContext('2d',{willReadFrequently:true});
     this.overlay=layer.getContext('2d');
     try{
@@ -168,8 +169,6 @@ export class PresenceScene {
     }
     const a=Math.cos(this.yaw),b=Math.sin(this.yaw);
     this.u=[-b,a,0];
-    this.v=[-sp*a,-sp*b,cp];
-    this.back=[cp*a,cp*b,sp];
     const [x,y,z]=frame.com;
     const drift=Math.hypot(x-this.follow[0],y-this.follow[1]);
     // Laisser 4 cm de jeu autour du dernier arrêt, où qu'il se trouve.
@@ -195,8 +194,15 @@ export class PresenceScene {
     const offset=-this.playSide*.19*this.playView*size;
     this.center=[this.follow[0]+.035*a+offset*this.u[0],this.follow[1]+.035*b+offset*this.u[1],
       (size<1?.695:.817)-.54*Math.max(0,.68*size-z)];
-    this.eye=this.center.map((v,i)=>v+distance*this.back[i]);
+    this.aim();
     return this.eye;
+  }
+  aim(){
+    const pitch=.165+this.handheld.lift,cp=Math.cos(pitch),sp=Math.sin(pitch);
+    const [x,y]=this.u;
+    this.v=[-sp*y,sp*x,cp];
+    this.back=[cp*y,-cp*x,sp];
+    this.eye=this.center.map((v,i)=>v+distance*this.back[i]);
   }
   project(p){
     const v=[p[0]-this.center[0],p[1]-this.center[1],p[2]-this.center[2]];
@@ -219,6 +225,8 @@ export class PresenceScene {
     const w=this.w=canvas.clientWidth,h=this.h=canvas.clientHeight;
     if(!w||!h)return;
     this.recentHands=[];
+    this.handheld=phoneCamera(w,h);
+    if(this.center)this.aim();
     this.dpr=devicePixelRatio;
     const controls=this.controls.getBoundingClientRect();
     this.corners=['atelier','journal'].map(id=>document.getElementById(id).getBoundingClientRect());
@@ -247,7 +255,7 @@ export class PresenceScene {
     const wall=Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)));
     // Réserver le sol sous les pieds quand les commandes sont empilées
     // en bas d'un petit écran. La limite reste fixe si le texte change.
-    const base=controls.left>w*.64?.605:clamp(1-245/h,.36,Math.min(.605,.37+.25*w/h));
+    const base=controls.left>w*.64?.605:clamp(1-245/h,.36,Math.min(.605,.37+.25*w/h-.15*this.handheld.lift));
     this.room.resize(canvas,Math.round(w*wall),Math.round(h*wall),base,this.illustration);
     const layer=this.overlay.canvas;
     layer.width=Math.round(w*wall);
@@ -321,7 +329,7 @@ export class PresenceScene {
       if(span<.79*w)fit=Math.min(fit,(w/2-12)/span);
     }
     // Apply after the toy fit so the ball also moves clear of the edge.
-    fit*=phoneScale(w,h);
+    fit*=this.handheld.scale;
     // Sur un écran court, les doigts tendus ne doivent pas passer sous
     // Atelier ou Souvenirs. Ne reculer que si la main rejoint un bouton.
     let lower=0;

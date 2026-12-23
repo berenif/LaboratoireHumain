@@ -1,6 +1,7 @@
-// Ease back on phones, including landscape, without changing input coordinates.
-export function phoneScale(w,h){
-  return 1-.08*Math.min(1,Math.max(0,(600-Math.min(w,h))/160));
+// Blend into a handheld, downward-looking view on phones in either orientation.
+export function phoneCamera(w,h){
+  const amount=Math.min(1,Math.max(0,(600-Math.min(w,h))/160));
+  return {lift:.25*amount,scale:1-(h>w?.28:.17)*amount};
 }
 
 // The illustration is scenery only. Keep the floor, shadows, contact targets
@@ -24,7 +25,7 @@ export function paintRoom(ctx,image,w,h,base){
   }
   // Dress the extra headroom on tall phones. Fade out before the flags
   // would overlap the framed sun or the companion's antennae.
-  if(ground-wall>.23*w)garland(ctx,w,ground-wall);
+  if(ground-wall>.18*w)garland(ctx,w,ground-wall);
   const light=ctx.createLinearGradient(0,0,w,h);
   light.addColorStop(0,'#fff6c728');
   light.addColorStop(.52,'#fff9ed10');
@@ -35,7 +36,7 @@ export function paintRoom(ctx,image,w,h,base){
 
 function garland(ctx,w,space){
   ctx.save();
-  ctx.globalAlpha=Math.min(.85,(space/w-.23)*5);
+  ctx.globalAlpha=Math.min(.85,(space/w-.18)*5);
   ctx.scale(w,w);
   const y=Math.min(.16,space/w*.36);
   ctx.strokeStyle='#a57b55';
