@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PresenceAttention} from '../web/dist/presence-attention.js';
 import {pullHand,hitTest} from '../web/dist/presence-interaction.js';
+import {armCue,armCues} from '../web/dist/presence-field.js';
+import {BodyGame} from '../web/dist/presence-body-games.js';
 import {contactGeometry} from '../web/dist/contact-feedback.js';
 import {labelPosition} from '../web/dist/overlay.js';
 import {sampleExpression} from '../web/dist/expression.js';
@@ -36,6 +38,56 @@ test('Contact · les marges tactiles en paysage laissent les deux centres access
     ball.depth=z;
     assert.equal(hitTest(scene,80,70,true).kind,'hand');
     assert.equal(hitTest(scene,65,70,true).kind,'ball');
+  }
+});
+
+test('Présence · la cible du bras reste accessible près de la joue et sous la patte',()=>{
+  const face={kind:'head',body:2,x:160,y:221,tip:{x:160,y:221},radius:53,depth:5};
+  const hand={body:13,x:114,y:255,tip:{x:110,y:255},depth:4,scale:185};
+  const scene={hands:[hand],contacts:[face]};
+  for(const [id,kind,body,from,to,y] of [
+    ['shoulder','shoulder',11,0,.23,236],['elbow','upper',11,.27,.99,259],
+    ['forearm','forearm',12,.04,.84,267],['resist','forearm',12,.04,.84,267]
+  ]){
+    const part={kind,body,from,to,x:123,y:y-5,tip:{x:123,y:y+5},center:{x:123,y},radius:8,depth:5};
+    scene.limbs=[part];
+    scene.activity={id,target:{body}};
+    const cue=armCue(scene);
+    assert(Math.hypot(cue.x-face.x,cue.y-face.y)>face.radius*.82+cue.radius);
+    for(const touch of [false,true]){
+      for(const dx of [-1,0,1]){
+        const hit=hitTest(scene,cue.x+dx*(touch?22:cue.radius),cue.y,touch);
+        assert.equal(hit.kind,kind);
+        assert.equal(hit.body,body);
+        assert(hit.fraction>=from&&hit.fraction<=to);
+      }
+    }
+    scene.activity=null;
+    assert.equal(armCue(scene),undefined);
+    assert.equal(hitTest(scene,hand.x,hand.y,true).kind,'hand');
+    if(id==='resist')continue;
+    scene.armGuide=id;
+    scene.limbs.push({...part,body:body+3,center:{x:197,y}});
+    const both=armCues(scene);
+    assert.deepEqual(both.map(p=>hitTest(scene,p.x,p.y,true).body),[body,body+3]);
+    scene.armGuide=null;
+  }
+});
+
+test('Présence · le signal de relâchement dépend du geste et disparaît à l’annulation',()=>{
+  const contact={},c={contact,time:0,life:{familiarity:{}}};
+  for(const [id,kind,measure] of [
+    ['forearm','forearm',{displacement:.04}],['elbow','upper',{displacement:.04,compensation:.05}],
+    ['resist','forearm',{braced:.08,tension:.6,peak:8}]
+  ]){
+    const game=new BodyGame({c},id);
+    game.start();
+    contact.current={kind,limb:true,pull:{arm:true},impulse:.1,moved:true};
+    assert(!game.armRelease);
+    Object.assign(contact.current,measure);
+    assert.match(game.armRelease,/Relâchez/);
+    contact.current=null;
+    assert(!game.armRelease);
   }
 });
 

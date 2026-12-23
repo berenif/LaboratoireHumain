@@ -1,6 +1,11 @@
 import {guide} from './presence-guide.js';
 
 const $=id=>document.getElementById(id);
+const armHints={
+  shoulder:'Touchez un point doré pour lui tapoter l’épaule.',
+  elbow:'Posez le doigt sur un point doré et soulevez son coude.',
+  forearm:'Posez le doigt sur un point doré et guidez son avant-bras.'
+};
 const coarse=globalThis.matchMedia?.('(pointer: coarse)');
 const hand=body=>body===13?'droite':'gauche';
 const marks={swing:'orbit',return:'sparkles',stroke:'heart',push:'move-right',startle:'zap',
@@ -130,6 +135,7 @@ function hint(c){
   if(c.p.fallen)return 'Il essaie de se relever.';
   const game=c.activities.current;
   if(game){
+    if(game.armRelease)return game.armRelease;
     if(c.keyboard||!coarse?.matches)return game.hint;
     return game.hint.replace(/ \([^)]*\)/g,'').replace(' Maj pour la gauche.','').replace(' Flèches et Entrée au clavier.','');
   }
@@ -262,6 +268,9 @@ export function journal(life,{clear,forget,start,signal}){
     confirm(false);
     $('heading').textContent=memories?'Ses souvenirs':'Les gestes';
     $('game-pause').hidden=$('play-bar').hidden;
+    $('to-journal').hidden=memories;
+    $('to-guide').hidden=!memories;
+    $('close').setAttribute('aria-label',$('play-bar').hidden?'Fermer':'Fermer et revenir au jeu');
     dialog.classList.toggle('guide-open',!memories);
     $('gestures').hidden=memories;
     $('memories').hidden=!memories;
@@ -276,6 +285,14 @@ export function journal(life,{clear,forget,start,signal}){
   }
   $('journal').onclick=$('to-journal').onclick=()=>show(true);
   $('guide').onclick=$('to-guide').onclick=()=>show(false);
+  $('display-jump').onclick=()=>{
+    $('appearance').scrollIntoView({block:'start'});
+    $('mitten').focus({preventScroll:true});
+  };
+  $('back-to-guide').onclick=()=>{
+    dialog.scrollTop=0;
+    $('display-jump').focus({preventScroll:true});
+  };
   $('close').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
     // Avec G et J, le navigateur n’a parfois aucun bouton à retrouver.
@@ -305,7 +322,7 @@ export function journal(life,{clear,forget,start,signal}){
   return {
     get open(){return dialog.open},
     get guiding(){return dialog.open&&!$('gestures').hidden},
-    update(controller,paused){
+    update(controller,paused,armGuide){
       const reading=dialog.open&&!$('memories').hidden;
       games.update(controller.activities.current,paused);
       if(reading)feeling();
@@ -316,13 +333,13 @@ export function journal(life,{clear,forget,start,signal}){
       const recall=$('recall');
       const hide=paused||!controller.canRecall;
       if(recall.hidden!==hide)recall.hidden=hide;
-      const text=paused?'En pause':hint(controller);
+      const text=paused?'En pause':armHints[armGuide]??hint(controller);
       // Laisser le temps de lire la suite d'un geste, même lorsque le
       // délai d'inactivité des boutons a expiré pendant la démonstration.
       if(text!==lastHint||controller.time<hintSince)hintSince=controller.time;
       // Une invitation peut arriver longtemps après l’atténuation des
       // commandes. Elle reste lisible tant que la main est tendue.
-      const active=controller.activities.current||controller.contact.current||controller.ball.carriage||
+      const active=armGuide||controller.activities.current||controller.contact.current||controller.ball.carriage||
         controller.route||controller.pending?.task||controller.wary&&controller.time-controller.lastInput<10||
         !life.lesson&&controller.time<15||
         ['guard','echo','wake','offer','greet','play','doze','ask','stretch'].includes(controller.gesture?.kind);

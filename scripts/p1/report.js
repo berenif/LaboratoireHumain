@@ -279,7 +279,7 @@ function matrix(target,headers,lines,initial,describe){
   const root=byId(target);
   const cell=([value,k,tooltip],index)=>h`<td><button class="${k.style}" tabindex="-1" aria-pressed="false" data-index="${index}"
     title="${tooltip} · ${k.label}" aria-label="${tooltip} · ${k.label}">${k.symbol}</button></td>`;
-  mount(root,h`<div class="scroll"><table class="matrix"><thead>${headers.map(values=>
+  mount(root,h`<div class="scroll grid"><table class="matrix"><thead>${headers.map(values=>
     h`<tr>${values.map(([label,span=1])=>h`<th scope="${span>1?'colgroup':'col'}" colspan="${span}">${label}</th>`)}</tr>`)}</thead>
     <tbody>${lines.map(([label,...data],i)=>h`<tr><th scope="row">${label}</th>${data.map((v,j)=>cell(v,width*i+j))}</tr>`)}</tbody></table></div>
     <div class="detail" aria-live="polite"></div>`);
@@ -288,12 +288,16 @@ function matrix(target,headers,lines,initial,describe){
   let chosen=null;
   // Le défilement natif au focus ignore la largeur de l’en-tête fixe.
   function reveal(button){
-    if(viewport.scrollWidth<=viewport.clientWidth)return;
     const box=button.getBoundingClientRect();
     const left=button.closest('tr').cells[0].getBoundingClientRect().right+1;
-    const right=viewport.getBoundingClientRect().left+viewport.clientWidth-1;
+    const bounds=viewport.getBoundingClientRect();
+    const right=bounds.left+viewport.clientWidth-1;
     if(box.left<left)viewport.scrollLeft+=Math.floor(box.left-left);
     else if(box.right>right)viewport.scrollLeft+=Math.ceil(box.right-right);
+    const top=viewport.querySelector('thead').getBoundingClientRect().bottom+1;
+    const bottom=bounds.top+viewport.clientHeight-1;
+    if(box.top<top)viewport.scrollTop+=Math.floor(box.top-top);
+    else if(box.bottom>bottom)viewport.scrollTop+=Math.ceil(box.bottom-bottom);
   }
   function show(index,focus){
     if(!cells[index])return;
@@ -306,7 +310,7 @@ function matrix(target,headers,lines,initial,describe){
     chosen.tabIndex=0;
     if(focus)chosen.focus();
     reveal(chosen);
-    mount(detail,describe(matrix[index][0]));
+    mount(detail,describe(matrix[index][0],matrix[index][1]));
   }
   viewport.addEventListener('focusin',e=>{
     if(e.target.matches('button:focus-visible'))reveal(e.target);
@@ -334,14 +338,15 @@ const terrainLabels={hurdles:'Haies',stairs:'Escalier',beam:'Poutre',stones:'Dal
 const setting=t=>terrainLabels[t.kind]+' '+t.value+(t.kind==='slope'?'°':' cm');
 const drivers={pad35:'Disque 35 N',left24:'Main G 24 cm',right50:'Main D 50 cm'};
 const terrainTitle=t=>[setting(t),drivers[t.driver],t.degrees+'°'].join(' · ');
-function terrainDetail(t){
+function terrainDetail(t,measure,code){
   const event=(v,tick)=>v?sec(tick):'—';
   const slip=['right','left'].map((side,i)=>{
     const k=side+(t.kind==='slope'?'Slope':''),n=t[t.kind==='slope'?k+'Ticks':k+'LoadedTicks'];
     return [i?'Gauche':'Droit',fmt(n),mm(t[k+'HorizontalMm']),mm(t[k+'TangentMm']),
       mm(t[k+'HorizontalPeakMm']),mm(t[k+'TangentPeakMm'])];
   });
-  return h`<div class="row"><h3>${terrainTitle(t)}</h3><span class="mono">${t.id}</span></div>
+  return h`<div class="row"><h3>${terrainTitle(t)}</h3>
+    ${pill(measure+' · '+code.label,code.style)}<span class="mono">${t.id}</span></div>
     ${t.setup?h`<p>Chute en préparation à ${sec(t.fallTick)}. Aucun effort appliqué.</p>`:h`
       ${table(['Maintien','Cible','Chocs','Maximum','Sortie','Chute','Calme final','Arrêt'],
         [[fmt(t.holdS,3)+' s',event(t.target,t.targetTick),t.impacts,fmt(t.peakImpactN,2)+' N',
@@ -391,7 +396,10 @@ function terrainPage(){
     mount('codes',legend(flag==='outcome'?keys:bool));
     const top=[['Cap'],...plan.terrain.directions.map(d=>[d+'°',3])];
     const labels=[['Réglage'],...plan.terrain.directions.flatMap(()=>[['35 N'],['G 24'],['D 50']])];
-    matrix('terrainMatrix',[top,labels],lines,index,t=>{index=visible.indexOf(t);return terrainDetail(t)});
+    matrix('terrainMatrix',[top,labels],lines,index,(t,code)=>{
+      index=visible.indexOf(t);
+      return terrainDetail(t,measures[flag],code);
+    });
   }
   switcher('surface',show);
   byId('measure').onchange=()=>show(active);
@@ -559,11 +567,12 @@ function secondPage(){
       const first=match.find(a=>a.condition===group).stop,second=match.find(a=>a.condition===base).stop;
       return [data,keys[first?second?2:0:second?1:3],degrees+'° · '+f+' N · '+t+' intervalles'];
     })]);
-    matrix('secondMatrix',[columns],lines,index,values=>{
+    matrix('secondMatrix',[columns],lines,index,(values,code)=>{
       const v=values[0];
       index=plan.second.angles.indexOf(v.degrees)*plan.second.pulses.length+
         plan.second.pulses.findIndex(([f,t])=>f===v.newtons&&t===v.forceTicks);
-      return h`<h3>${v.degrees}° · ${v.newtons} N · ${v.forceTicks} intervalles</h3>
+      return h`<div class="row"><h3>${v.degrees}° · ${v.newtons} N · ${v.forceTicks} intervalles</h3>
+        ${pill(code.label,code.style)}</div>
         <p class="note">Première réception · pied ${foot(v.first)} à ${sec(v.gate)}</p>
         ${replay(v.id)}
         ${table(['Suite','Départs','Poses','2ᵉ pied','2ᵉ réception','Chute','Calme final','Arrêt'],
@@ -755,7 +764,6 @@ function navigate(){
   for(const a of nav.children){
     if(a.hash==='#'+key){
       a.setAttribute('aria-current','page');
-      nav.scrollLeft=a.offsetLeft-nav.offsetLeft-10;
     }else a.removeAttribute('aria-current');
   }
   byId('csv').value=dataset??'';

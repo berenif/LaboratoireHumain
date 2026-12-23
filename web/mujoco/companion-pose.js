@@ -205,9 +205,12 @@ export function companionPose(frame,pose,rest){
     const air=smooth((tip.z-floor(tip)-.046)/.23);
     const clearance=air*(.34+.66*vertical);
     paw.lerp(tip,1-clearance);
-    const socket=local(rest,.088,s*.268,-.334);
+    // Give a raised paw space beside the cheek. The socket stays buried
+    // in the coat while its upper curve clears the outer edge of the eye.
+    const lift=smooth((z+.36)/.39);
+    const socket=local(rest,.088,s*(.268+.088*lift),-.334);
     const bend=local(rest,.147+.70*(elbow.x+.028),
-      s*(.327+.66*(s*elbow.y-.192)),-.458+.82*(elbow.z+.18)+free*s*.21*tilt);
+      s*(.327+.66*(s*elbow.y-.192)+.056*lift),-.458+.82*(elbow.z+.18)+free*s*.21*tilt);
     socket.lerp(origin(m[hand-2]),1-clearance);
     bend.lerp(origin(m[hand-1]),1-clearance);
     const extended=bend.distanceTo(paw);

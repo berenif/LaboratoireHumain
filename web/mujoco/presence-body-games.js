@@ -32,7 +32,21 @@ export function balancing(game){
   return game.progress.held>=.85;
 }
 
+const resisted=g=>g.braced>.06&&g.tension>.45&&g.peak>6;
+const armMoved=g=>g.moved&&g.displacement>.026;
+
 export class BodyGame extends Activity {
+  // Le signal disparaît avec la prise, même après une annulation tactile.
+  // Il dépend du même effort mesuré que la réussite au lâcher.
+  get armRelease(){
+    if(this.stage!=='touch')return;
+    const g=this.c.contact.current;
+    if(!g?.limb||!g.pull.arm||!(g.impulse>.04))return;
+    if(this.id==='resist'&&resisted(g))return 'Il résiste. Relâchez doucement.';
+    if(!armMoved(g))return;
+    if(this.id==='forearm'&&g.kind==='forearm')return 'Il suit votre main. Relâchez doucement.';
+    if(this.id==='elbow'&&g.kind==='upper'&&g.compensation>.03)return 'Son autre épaule a suivi. Relâchez doucement.';
+  }
   start(){
     const {id,c}=this;
     this.progress.total=required[id]??1;
@@ -114,14 +128,14 @@ export class BodyGame extends Activity {
         return this.play([palm(body+2)],()=>this.finish('Il vous a tendu la main du côté touché.'));
       case 'forearm':case 'elbow':
         if(id==='forearm'?kind!=='forearm':kind!=='upper')break;
-        if(!g.moved||!(displacement>.026))return this.miss('Le bras a peu bougé. Soulevez-le doucement.');
+        if(!armMoved(g))return this.miss('Le bras a peu bougé. Soulevez-le doucement.');
         if(id==='elbow'&&!(compensation>.03))return this.miss('L’autre épaule n’a pas eu le temps de compenser.');
         Object.assign(progress,{distance:displacement,compensation,tension:g.tension});
         return this.evaluate('Il ramène le bras.',id==='elbow'?'Son autre épaule a compensé.':
           g.tension>.7?'Il a freiné votre geste.':'Il a suivi votre main.');
       case 'resist':
         if(!g.limb||!g.pull.arm)break;
-        if(!(g.braced>.06&&g.tension>.45&&peak>6))return this.miss('Il n’a pas eu à résister. Tirez un peu plus.');
+        if(!resisted(g))return this.miss('Il n’a pas eu à résister. Tirez un peu plus.');
         progress.tension=g.tension;
         return this.evaluate('La tension est retombée. Il se redresse.','Il a résisté puis relâché le bras.',.38);
       case 'pats':
@@ -214,7 +228,7 @@ export class BodyGame extends Activity {
       }
     }
     if(g?.raised)this.hint='Son pied est levé. Lâchez maintenant.';
-    if(g?.braced>.06)this.hint='Il résiste. Relâchez doucement.';
+    if(g?.braced>.06&&!['forearm','elbow','resist'].includes(id))this.hint='Il résiste. Relâchez doucement.';
     if(id==='squats'&&g?.bent)this.hint='Relâchez la main pour le laisser remonter.';
   }
 }

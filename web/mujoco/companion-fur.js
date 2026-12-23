@@ -82,7 +82,7 @@ export function groom(source,simple,visit,software=false){
     // twice its resting length during a return, exposing the elbow.
     const crest=material===6&&a.z>.255;
     const paw=limb===13||limb===16;
-    const volume=crest?3.7:material===6?(simple?1.82:1.39):material>=4?2.45:paw?2.86:limb>10?2.04:limb>4?.68:1;
+    const volume=crest?3.7:material===6?(simple?1.82:1.39):material>=4?2.45:paw?3.46:limb>10?2.55:limb>4?.68:1;
     const count=Math.floor(random()+area*density*volume);
     for(let h=0;h<count;h++){
       const u=Math.sqrt(random()),v=u*random(),x=1-u,y=u-v,z=v;

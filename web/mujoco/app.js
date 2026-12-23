@@ -140,6 +140,7 @@ function inviteToPlay(){
  const hand=[13,16].includes(physics.grab?.body);
  $('presence-link').dispatchEvent(new CustomEvent('first-contact',{detail:hand?'hand':'play'}));
 }
+$('paused-drag').addEventListener('change',invalidate);
 const pointer=attachPointer(canvas,stage,{
  frame:shown,redraw:invalidate,allowed,clearContact,
  showingGlove:()=>!paused&&stage.pose?.coat,
@@ -163,7 +164,7 @@ const pointer=attachPointer(canvas,stage,{
   if(!physics?.grab)return;
   if(heldDrag)heldDrag.point=p;
   if(!heldDrag||paused)physics.moveGrab(p);
-  if(moved&&paused)run();
+  if(moved&&paused&&$('paused-drag').value!=='preview')run();
  },
  release(){
   heldDrag=null;
@@ -780,7 +781,8 @@ function refresh(){
  }
  $('scene').classList.toggle('feet',stage.feet);
  $('scene').classList.toggle('pulling',!!dragging());
- const status=failed?'Arrêt sur erreur':busy?'Chargement…':review?'Relecture':finished?'Essai terminé':paused?'En pause':'En cours';
+ const preview=paused&&!review&&!finished&&!game&&pointer.mode==='pick'&&$('paused-drag').value==='preview'&&(allowed()||dragging());
+ const status=failed?'Arrêt sur erreur':busy?'Chargement…':review?'Relecture':finished?'Essai terminé':preview?'Aperçu seul':paused?'En pause':'En cours';
  put('status',status);
  put('session',getup||trial||rec.walk||finished||experiment?rec.title:mode==='omni'?'Équilibre 360°':'Manipulation libre');
  $('adapt').disabled=$('walk').disabled=!physics||busy||!!game;
@@ -808,7 +810,7 @@ function refresh(){
  if(review)detail=(playing?'Lecture':'Pause')+' · '+detail;
  put('progress',detail);
  // Une invitation tant que ses pattes sont libres, sans remplacer les mesures.
- $('invitation').hidden=!small()||!allowed()||contactMade||meter!=null||!!game||
+ $('invitation').hidden=preview||!small()||!allowed()||contactMade||meter!=null||!!game||
   !f.t||f.fallen||layers.raw||stage.feet||pointer.mode!=='pick'||pauseAtRest!==null;
  const label=active?'Pause':finished&&!review?'Revoir':review?'Lire':f.t>0?'Reprendre':'Démarrer';
  const pause=$('pause');
@@ -911,10 +913,11 @@ function refresh(){
   put('left-load',load(f.left));put('right-load',load(f.right));put('support',f.support);
   $('balance-bar').parentElement.style.visibility=f.left+f.right>0?'visible':'hidden';
   $('balance-bar').style.width=100*f.left/(f.left+f.right||1)+'%';
- }else put('hint-text',review?'Relecture de la pose initiale':dragging()&&paused?'Cible du ressort · aucune intégration':experiment?experimentLabel(experiment):recovery?.waiting&&!paused?'Il vous remarque':recovery?.waiting?'Il vous attend · '+(mobile()?'Touchez Le saluer':'Espace pour démarrer'):mode==='omni'?'Tirez une main plus loin pour courir':mobile()?'Démarrez pour poser les pieds':'Glissez un membre ou démarrez pour poser les pieds');
+ }else put('hint-text',review?'Relecture de la pose initiale':dragging()&&paused?'Le geste reste en pause':experiment?experimentLabel(experiment):recovery?.waiting&&!paused?'Il vous remarque':recovery?.waiting?'Il vous attend · '+(mobile()?'Touchez Le saluer':'Espace pour démarrer'):mode==='omni'?'Tirez une main plus loin pour courir':mobile()?'Démarrez pour poser les pieds':'Glissez un membre ou démarrez pour poser les pieds');
  const id=review?null:pointer.hover||pointer.selected;
  $('pick-label').hidden=!id;
- if(id)put('pick-label',bodies[id]+(dragging()&&!layers.force?' · '+dec(physics.lastForce,1)+' N':''));
+ const tip=!mobile()&&paused&&!preview&&pointer.hover&&allowed()?' · Ctrl pour un aperçu':'';
+ if(id)put('pick-label',bodies[id]+tip+(dragging()&&!layers.force?' · '+dec(physics.lastForce,1)+' N':''));
  $('perf-label').hidden=!perf||!paused||review;
  if(perf&&!review){
   put('hz',dec(perf.hz)+' Hz');put('fps',dec(perf.fps)+' FPS');put('rtf',dec(perf.ratio,2)+' ×');

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { chromium } from 'playwright';
+import { installContactReader, checkContactPixels } from './contact-pixels.mjs';
 
 // Un bouton translucide peut rester « visible » pour Playwright tout en
 // laissant le clic traverser la barre jusqu’à la scène.
@@ -31,6 +32,8 @@ async function workshop(page) {
   assert.equal(await page.inputValue('#decor'), 'room');
   await page.locator('#playroom').evaluate(image => image.decode());
   await page.selectOption('#decor', 'plain');
+  assert.equal(await page.inputValue('#mitten'), 'mitt');
+  await page.selectOption('#mitten', 'sleeve');
   await page.keyboard.press('Escape');
   await page.locator('#presence-link').press('Enter');
   await page.frameLocator('#adjacent-room').locator('#pause:enabled').waitFor();
@@ -49,6 +52,9 @@ async function presence(page) {
   assert.equal(await room.inputValue('#decor'), 'plain');
   await room.locator('#playroom').evaluate(image => image.decode());
   await room.selectOption('#decor', 'room');
+  assert.equal(await room.inputValue('#mitten'), 'sleeve');
+  await room.selectOption('#mitten', 'ring');
+  assert.equal(await page.inputValue('#mitten'), 'ring');
   assert.equal(await page.inputValue('#decor'), 'room');
   await room.locator('[data-family="contact"]').press('Enter');
   await room.locator('[data-activity="highFive"] .begin').press('Enter');
@@ -75,6 +81,39 @@ async function presence(page) {
   await page.locator('#presence-link:focus').waitFor();
 }
 
+// Lire les pixels pendant l’appui, avant que la simulation ne reparte.
+async function styles(page, root) {
+  await page.goto(root + 'presence.html');
+  await page.locator('#pause:enabled').waitFor();
+  await page.locator('#mitten-art').evaluate(image => image.decode());
+  assert.equal(await page.inputValue('#mitten'), 'ring');
+  await page.evaluate(installContactReader);
+  await page.tap('#guide');
+  await page.tap('#free-help summary');
+  await page.tap('[data-arm="elbow"]');
+  await page.locator('#hint').filter({ hasText: 'soulevez son coude' }).waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#hint').filter({ hasText: 'soulevez son coude' }).waitFor({ state: 'hidden' });
+  for (const [mode, expected] of [['ring', 'discreet'], ['sleeve', 'sleeve'], ['mitt', 'glove']]) {
+    await page.tap('#guide');
+    await page.tap('#display-jump');
+    await page.selectOption('#mitten', mode);
+    await page.tap('#close');
+    await page.evaluate(() => {
+      const layer = document.querySelector('#contact-layer');
+      window.touchEdges = [];
+      const read = e => window.touchEdges.push(window.contactPixels(layer, {x: e.clientX, y: e.clientY}));
+      for (const type of ['pointerdown', 'pointerup']) document.addEventListener(type, read, {once: true});
+    });
+    const head = await page.evaluate(() => window.__lhPresence.state.head);
+    await page.touchscreen.tap(head.x, head.y);
+    const [down, up] = await page.evaluate(() => window.touchEdges);
+    checkContactPixels(down, expected);
+    assert.equal(up.painted, 0, 'Le contact reste visible après le lâcher');
+    assert.equal(up.sleeve, 0);
+  }
+}
+
 async function retry(page, root) {
   for (const [file, button, hint] of [['', '#restart', '#status'], ['presence.html', '#reload', '#hint']]) {
     await page.route('**/humanoid.xml', route => route.abort(), { times: 1 });
@@ -96,16 +135,18 @@ try {
     once(server, 'exit').then(() => { throw Error('Serveur arrêté'); })]);
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined,
     args: ['--disable-webgl', '--disable-dev-shm-usage'] });
-  const page = await browser.newPage({ viewport: { width: 320, height: 568 }, locale: 'fr-FR', reducedMotion: 'reduce' });
+  const page = await browser.newPage({ viewport: { width: 320, height: 568 }, hasTouch: true, locale: 'fr-FR', reducedMotion: 'reduce' });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const root = line.toString().trim().split(' ').at(-1);
   await page.goto(root);
   await workshop(page);
   await presence(page);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await styles(page, root);
   await retry(page, root);
   assert.deepEqual(errors, []);
-  console.log('Petit écran, clavier, décor partagé, commandes au repos, souvenirs en jeu, retour et rechargement · OK');
+  console.log('Petit écran, clavier, trois styles de main, décor partagé, commandes au repos, souvenirs en jeu, retour et rechargement · OK');
 } finally {
   await browser?.close();
   server.kill();

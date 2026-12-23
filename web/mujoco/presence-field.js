@@ -1,4 +1,5 @@
 import {tileRadius} from './presence-routes.js';
+import {contactGeometry} from './contact-feedback.js';
 
 const tau=2*Math.PI;
 function circle(scene,center,radius,point,start=0,end=tau){
@@ -153,6 +154,41 @@ export function projectTargets(scene,frame){
       outer:g.outer,radius};
   });
   return {hands,contacts,limbs:projectLimbs(scene,frame)};
+}
+
+// L’épaule peut se projeter sous un œil. Décaler le repère juste au
+// bord de la joue, sans déplacer le point de prise sur le squelette.
+// Le dessin et le toucher utilisent exactement le même centre.
+export function armCue({limbs,contacts,activity},id=activity?.id,body=activity?.target?.body){
+  if(id==='resist')id='forearm';
+  if(!body||!(id==='shoulder'||id==='elbow'||id==='forearm'))return;
+  const kind=id==='elbow'?'upper':id;
+  const part=limbs.find(a=>a.body===body&&a.kind===kind);
+  if(!part)return;
+  const fraction=kind==='upper'?.86:(part.from+part.to)/2;
+  const k=(fraction-part.from)/(part.to-part.from);
+  const {radius}=contactGeometry(part);
+  let {x,y}=part.center;
+  const face=contacts.find(g=>g.kind==='head');
+  if(face){
+    const dx=x-face.x,dy=y-face.y;
+    const distance=Math.hypot(dx,dy),clearance=.82*face.radius+radius+2;
+    if(distance<clearance){
+      x=face.x+clearance*(distance?dx/distance:body<14?-1:1);
+      y=face.y+clearance*(distance?dy/distance:0);
+    }
+  }
+  return {x,y,radius,part,k,fraction};
+}
+
+// Le jeu libre laisse choisir le côté. Les défis désignent une seule prise.
+export function armCues(scene){
+  if(scene.armGuide&&!scene.activity){
+    const body=scene.armGuide==='forearm'?12:11;
+    return [body,body+3].map(id=>armCue(scene,scene.armGuide,id)).filter(Boolean);
+  }
+  const cue=armCue(scene);
+  return cue?[cue]:[];
 }
 
 export function projectLimbs(scene,frame){

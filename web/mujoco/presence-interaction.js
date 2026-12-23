@@ -2,6 +2,7 @@ import {PullDrive} from './pull-gait.js';
 import {origin} from './recovery.js';
 import {limbPoint,measureLimb,takeLimb} from './presence-limbs.js';
 import {contactPose} from './contact-feedback.js';
+import {armCues} from './presence-field.js';
 
 // Conserver le repère du geste même si la caméra suit ensuite plusieurs
 // mètres de marche. Seule la consigne de déplacement est bornée. PullDrive
@@ -313,6 +314,11 @@ function onHoop(hoop,x,y){
 }
 
 export function hitTest(scene,x,y,touch){
+  for(const cue of armCues(scene)){
+    if(Math.hypot(x-cue.x,y-cue.y)<=Math.max(touch?22:0,cue.radius+3)){
+      return {...cue.part,k:cue.k,fraction:cue.fraction};
+    }
+  }
   const hand=nearest(scene.hands,x,y,touch);
   const ball=scene.ball;
   const gap=ball?Math.hypot(x-ball.x,y-ball.y)-ball.radius:Infinity;
@@ -385,7 +391,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
   function clear(cancel=true){
     const gesture=active;
     const keyboard=key;
-    near=active=key=shortcut=hover=null;
+    near=active=key=shortcut=hover=scene.armGuide=null;
     canvas.style.cursor='';
     if(scene.pose){
       discoverUntil=0;
@@ -415,6 +421,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     if(!e.isPrimary||active){clear();return}
     if(key)clear();
     const hit=locate(e);
+    scene.armGuide=null;
     const game=world().activities.current,rect=canvas.getBoundingClientRect();
     const x=e.clientX-rect.left,y=e.clientY-rect.top;
     if(game?.target?.placing){
@@ -558,7 +565,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       to.begin('hand',body,scene);
       to.move(.32*direction,direction?0:e.key==='ArrowUp'?.31:-.16);
     }else return;
-    hover=null;
+    hover=scene.armGuide=null;
     discoverUntil=0;
     shortcut=key?null:letter;
     paint();

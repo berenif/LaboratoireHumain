@@ -204,21 +204,45 @@ function pad(m,id,center,radii,color,sides,rows,nap=34){
     if(last)m.join(last,row);
     last=row;
   }
-  if([7,10,13,16].includes(id))m.pads.push({first,last:m.parts.length,center,radii,part:id});
+  if([7,10].includes(id))m.pads.push({first,last:m.parts.length,center,radii,part:id});
 }
 // A single soft sleeve. The two bones overlap across the middle so
 // the elbow stays round when a paw unfolds to reach the pendulum.
 function arm(m,hand){
-  const count=m.simple?12:16,color=mix(blue,deep,.09);
+  const count=m.simple?15:20,color=mix(blue,deep,.07);
   let last;
   for(let i=0;i<=count;i++){
     const t=i/count,z=194-258*cos(PI*t);
-    const r=sin(PI*t)**.77*(105+12*sin(PI*t*2)-9*cos(PI*t));
+    const wrist=gauss((z-353)/86);
+    const r=sin(PI*t)**.63*(102+9*sin(PI*t*2)-8*cos(PI*t)+17*wrist);
+    const wool=mix(color,pale,.28*smooth((z-235)/152));
     const skin=[hand-2,hand-1,smooth((z-76)/248)];
-    const row=m.ring(m.simple?9:12,a=>{
-      const c=cos(a),s=sin(a);
-      const flow=[-23*s+9*c,23*c+9*s,71-14*cos(PI*t*2)];
-      return m.vertex([r*c,r*s,z],shade(color,.86+.13*t+.042*c),skin,1,flow);
+    const row=m.ring(m.simple?13:18,a=>{
+      const c=cos(a),s=sin(a),flare=9+23*wrist;
+      const flow=[-21*s+flare*c,21*c+flare*s,72-14*cos(PI*t*2)];
+      return m.vertex([r*c,r*s,z],shade(wool,.86+.13*t+.042*c),skin,1,flow);
+    });
+    if(last)m.join(last,row);
+    last=row;
+  }
+}
+// Curve one continuous surface around the knuckles. Two shallow folds
+// separate the three fingertips and the thumb curls in toward the chest.
+function paw(m,hand,side){
+  let last;
+  const rows=m.simple?16:20,tip=mix(pale,white,.41);
+  for(let i=0;i<=rows;i++){
+    const t=PI*(i/rows-.5),h=sin(t),r=cos(t);
+    const row=m.ring(m.simple?17:28,a=>{
+      const u=r*cos(a),v=r*sin(a),out=v*side;
+      const front=.54*u+.84*out;
+      const knuckles=smooth((front-.14)/.58);
+      const crease=gauss((abs(h)-.345)/.121)*knuckles;
+      const thumb=gauss((out+.48)/.285)*gauss((h-.27)/.42)*smooth(u*2);
+      const palm=98+31*knuckles-25*crease+44*thumb;
+      const tint=mix(blue,tip,.13+.87*smooth((front-.3)/.54)+.73*thumb);
+      const color=shade(tint,.886+.084*u+.068*h-.155*crease);
+      return m.vertex([u*palm,v*palm,h*(104+12*knuckles)],color,hand,1,[-22,16*v,19*h-16]);
     });
     if(last)m.join(last,row);
     last=row;
@@ -232,12 +256,7 @@ function limbs(m,s){
     pad(m,id,[0,0,shin?86:100],[77,77,shin?92:147],mix(blue,deep,.16),m.simple?9:10,m.simple?6:8,49);
   }
   arm(m,hand);
-  pad(m,hand,[0,0,0],[95,99,94],blue,n+2,rows+1,47);
-  const digit=mix(blue,pale,.43);
-  pad(m,hand,[54,s*37,-55],[57,46,46],digit,n,rows,49);
-  pad(m,hand,[59,s*64,3],[56,47,45],digit,n,rows,52);
-  pad(m,hand,[51,s*34,57],[56,47,44],digit,n,rows,52);
-  pad(m,hand,[76,-s*24,11],[51,45,54],mix(blue,pale,.38),n,rows,44);
+  paw(m,hand,s);
   pad(m,foot,[42,0,31],[154,96,58],mix(blue,deep,.22),n,rows+1,36);
   for(const i of [-1,0,1]){
     const cx=156-abs(i)*15,cy=56*i;

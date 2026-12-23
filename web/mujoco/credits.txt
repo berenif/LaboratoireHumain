@@ -15,4 +15,4 @@ Nunito · SIL Open Font License · nunito-LICENSE.txt
 Décor illustré · image originale générée avec OpenAI pour Laboratoire Humain
 Inter · SIL Open Font License · vendor/inter-LICENSE.txt
 
-Le personnage 3D et la marque du laboratoire ont été créés pour cette interface. Les traces restent en mémoire dans le navigateur jusqu’à fermeture de la page, sauf export explicite.
+La moufle en laine, la manche tricotée, le personnage 3D et la marque du laboratoire ont été créés pour cette interface. Les traces restent en mémoire dans le navigateur jusqu’à fermeture de la page, sauf export explicite.

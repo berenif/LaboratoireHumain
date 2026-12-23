@@ -11,17 +11,17 @@ export const families=[
 
 const entries=[
   ['highFive','Tape m’en cinq','Quand il lève la main, attendez son signal puis touchez sa paume.','M ou Maj + M','five'],
-  ['shoulder','Une tape sur l’épaule','Tapotez le haut de son bras. Il se tourne et vous tend la main du même côté.','E ou Maj + E','shoulder'],
-  ['forearm','Guider l’avant-bras','Soulevez doucement son avant-bras. Relâchez dès que vous sentez une résistance.','Maintenir A','arm'],
-  ['elbow','Guider le coude','Écartez un peu son coude. Laissez à son autre épaule le temps de suivre.','Maintenir D','elbow'],
-  ['pats','Caresses et tapotements','Posez un instant la main sur sa tête, puis donnez deux petites tapes rapprochées.','C puis T, T','head'],
+  ['shoulder','Une tape sur l’épaule','Touchez le point doré sur son épaule. Il vous tendra la main de ce côté.','E ou Maj + E','shoulder'],
+  ['forearm','Guider l’avant-bras','Posez le doigt sur le point doré de son avant-bras. Soulevez un peu puis relâchez.','Maintenir A','arm'],
+  ['elbow','Guider le coude','Écartez doucement son coude en partant du point doré. Attendez que l’autre épaule bouge.','Maintenir D','elbow'],
+  ['pats','Caresses et tapotements','Gardez la main une seconde sur sa tête. Relâchez puis donnez deux petites tapes rapprochées.','C puis T, T','head'],
   ['rock','Balancement','Faites-le doucement osciller en poussant son torse à gauche, à droite, puis à gauche.','Q, S, Q','rock'],
 
   ['liftFoot','Lever un pied','Soulevez doucement un pied. Quand son poids passe sur l’autre jambe, lâchez au signal.','Maintenir L','foot'],
   ['oneLeg','Sur un pied','Levez un pied et lâchez-le dès qu’il décolle. Voyez combien de temps il tient tout seul.','Maintenir L puis lâcher','foot'],
   ['weight','Changer d’appui','Glissez sur son torse vers le pied indiqué. Gardez une légère pression jusqu’au signal.','Q ou S','shift'],
   ['squats','Flexions à deux','Baissez sa main puis lâchez-la. Attendez qu’il se redresse pour recommencer.','Maintenir ↓ deux fois','squat'],
-  ['resist','Résister puis relâcher','Tirez son avant-bras sur le côté. Dès qu’il résiste, relâchez doucement.','Maintenir X','arm'],
+  ['resist','Résister puis relâcher','Depuis le point doré, tirez doucement son avant-bras sur le côté. Relâchez au signal.','Maintenir X','arm'],
   ['freeze','Statue','Tirez une main sur le côté pour le faire marcher. Pendant qu’il bouge, choisissez « Stop ».','Maintenir ← puis Entrée','stop'],
 
   ['double','Double salut','Donnez deux petites tapes rapprochées, sur une paume ou les deux. À lui de vous imiter.','M ou Maj + M, deux fois','tap'],
@@ -40,12 +40,12 @@ const entries=[
 
   ['leftBall','De la main gauche','Attendez que la balle arrive près de sa main gauche. Tirez-la vers lui et lâchez-la.','B','left'],
   ['rally','Une main puis l’autre','Lancez la balle vers lui. Après son renvoi, attendez qu’elle change de côté, puis relancez.','B à chaque lancer','ball'],
-  ['target','Viser le cerceau','Glissez le cerceau pour le placer. Lancez-lui la balle et regardez s’il la renvoie à travers.','Flèches puis B','hoop'],
-  ['gentle','Renvoi tout doux','Tirez à peine sur le fil avant de lâcher la balle. Essayez un renvoi entre 0,25 et 1,10 m/s.','B','ball'],
+  ['target','Viser le cerceau','Déplacez le cerceau par sa poignée verte. Lancez-lui la balle et regardez s’il la renvoie à travers.','Flèches puis B','hoop'],
+  ['gentle','Renvoi tout doux','Tirez la balle vers lui sur une petite distance puis lâchez. Le but est qu’il vous la renvoie tout doucement.','B','ball'],
   ['moving','Cible mobile','Suivez le cerceau des yeux. Lancez la balle vers lui et regardez comme il ajuste son bras.','B','hoop'],
   ['tiles','Dalles lumineuses','Posez une à quatre dalles et choisissez « Partir ». Chaque dalle s’allume sous le poids de son pas.','Flèches · Entrée · V','tiles'],
 
-  ['invite','Invitation à jouer','Laissez-le choisir un jeu. Acceptez son invitation, demandez une autre idée ou gardez-la pour plus tard.','Entrée · V · Échap','invite'],
+  ['invite','Invitation à jouer','Laissez-le choisir un jeu. Acceptez, demandez une autre idée ou choisissez « Plus tard » pour jouer librement.','Entrée · V · Échap','invite'],
   ['greeting','Notre salut','Regardez son salut et répondez au dernier signe. Il peut aussi commencer un rituel appris ensemble.','M, ↑ ou C','tap'],
   ['teach','Apprendre une suite','Montrez deux à quatre gestes. Levez sa main, touchez sa paume ou demandez « Tape m’en cinq ». Puis choisissez « Terminer ».','↑, M ou H puis V','sequence'],
   ['practice','Il s’entraîne','Laissez-le essayer un geste qu’il connaît ou une suite apprise ensemble. Pour une première fois, il vous salue.','Échap pour arrêter','lift'],
@@ -58,8 +58,8 @@ export const activities=entries.map(([id,title,help,keys,demo],i)=>({
 }));
 export const challenges=[
   ['secret','La poignée de main secrète','Levez sa main droite, puis tapotez sa paume gauche. Quand il présente la droite, tapez dedans. À lui d’essayer.','↑ · Maj + M · M','sequence'],
-  ['obstacle','Le parcours d’équilibre','Posez trois dalles. Guidez-le jusqu’à la première. Il rejoint seul les deux autres. Sur la dernière, levez un pied puis lâchez-le.','Entrée × 3 · → · L','tiles'],
-  ['cooperative','Ensemble au cerceau','Placez le cerceau, choisissez un point au sol et guidez-le par la main. Visez trois renvois en alternant les côtés. Le cerceau rétrécit puis bouge.','Flèches · Entrée · → · B','hoop'],
+  ['obstacle','Le parcours d’équilibre','Posez trois dalles. Tenez sa main jusqu’à la première, puis laissez-le marcher. Sur la dernière dalle, levez-lui un pied puis lâchez.','Entrée × 3 · → · L','tiles'],
+  ['cooperative','Ensemble au cerceau','Validez le cerceau avec « Choisir la cible ». Touchez le sol et guidez-le par la main. Visez trois renvois en alternant les côtés.','Flèches · Entrée · → · B','hoop'],
   ['duel','Le duel d’imitation','Inventez deux gestes. Il vous imite et ajoute un signe. Refaites toute la suite et ajoutez un signe à votre tour, jusqu’à six.','↑ ou M, Maj pour sa gauche','sequence'],
   ['surprise','Une réaction inattendue','Deux poussées brusques le surprennent. Prenez le temps de le rassurer avec une caresse, puis un salut.','P, P puis C et M','rock']
 ].map(([id,title,help,keys,demo])=>({id,title,help,keys,demo,family:'challenges'}));

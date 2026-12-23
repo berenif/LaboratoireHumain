@@ -1,6 +1,6 @@
 import {copyFile,readFile,writeFile} from 'node:fs/promises';
 
-export const studio=['waiting.js','stage.js','challenge.js','game-ui.js','recorder.js','plot.js','overlay.js','contact-feedback.js','glove.js','pointer.js','push-pad.js','inspector.js','r30.js','mark.svg','credits.txt',
+export const studio=['waiting.js','stage.js','challenge.js','game-ui.js','recorder.js','plot.js','overlay.js','contact-feedback.js','glove.js','mitten.webp','pointer.js','push-pad.js','inspector.js','r30.js','mark.svg','credits.txt',
  'balance.js','balance-meter.js','plantar-motion.js','movement-state.js','movement-observer.js','motion-reference.js','gait-analysis.js',
  'guided-balance.js','coordination.js','gait-profile.js','cmu-profile.js','coordination-ui.js','command-replay.js','manual-interaction.js','manual-interaction-v1.js','manual-replay.js',
  'reference-bank.js','cmu-validation.json.gz','coordination-player.js','coordination-file.js',

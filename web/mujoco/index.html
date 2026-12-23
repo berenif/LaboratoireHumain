@@ -12,6 +12,7 @@
 </head>
 <body>
 <img id="playroom" src="playroom.webp" hidden alt="">
+<img id="mitten-art" src="mitten.webp" hidden alt="">
 <header>
   <h1 class="brand"><img src="mark.svg" width="36" height="36" alt=""><span><span class="name">Laboratoire Humain</span><small>Atelier<span> · Les essais ne créent pas de souvenirs</span><span class="brief">Essais libres</span></small></span></h1>
   <nav aria-label="Outils du laboratoire">
@@ -40,7 +41,7 @@
  <div id="corner">
    <div class="state"><span id="status" role="status">Chargement…</span><span id="session">Manipulation libre</span></div>
    <div id="progress"></div>
-   <span id="invitation" hidden><i data-i="hand"></i>Levez sa patte en douceur.</span>
+   <span id="invitation" hidden><i data-i="hand"></i><span>Levez sa patte<span class="gentle"> en douceur.</span></span></span>
    <button id="stance" hidden title="Laisser le mannequin prendre appui puis faire une pause à 2 s" aria-label="Poser les pieds et mettre en pause à deux secondes">
     <i data-i="footprints"></i><span id="stance-label">Le saluer</span><small>2 s</small>
    </button>
@@ -254,7 +255,7 @@
  <button data-open="layers" aria-keyshortcuts="L"><i data-i="layers"></i>Couches</button>
 </div>
 <dialog id="adaptation">
- <h1>Adaptabilité <small>P2</small></h1>
+ <div class="guide-head"><h1>Adaptabilité <small>P2</small></h1></div>
  <div class="seg" role="group" aria-label="Expériences P2">
   <button id="body-page" aria-pressed="true" aria-controls="body-panel">Mannequin</button>
   <button id="perf-page" aria-pressed="false" aria-controls="perf-panel">Mesure mobile</button>
@@ -308,7 +309,7 @@
  </div>
 </dialog>
 <dialog id="terrain-setup">
- <h1>Environnement</h1>
+ <div class="guide-head"><h1>Environnement</h1></div>
  <form id="terrain-form">
   <fieldset id="terrain-choices" aria-label="Terrain"></fieldset>
   <div id="terrain-param" hidden>
@@ -426,7 +427,7 @@
  </div>
 </dialog>
 <dialog id="balance-report">
- <h1>Bilan de l’effort</h1>
+ <div class="guide-head"><h1>Bilan de l’effort</h1></div>
  <p id="report-terrain" hidden></p>
  <div id="verdict"><i data-i="footprints"></i><div><strong id="verdict-title"></strong><small id="verdict-note"></small></div></div>
  <dl id="measures"></dl>
@@ -505,7 +506,7 @@
  </details>
 </dialog>
 <dialog id="library">
- <h1>Scénarios</h1>
+ <div class="guide-head"><h1>Scénarios</h1></div>
  <p id="reset-note" hidden>Revenez à la pose de départ pour lancer un scénario. Le dernier essai restera disponible pour comparaison.</p>
  <button id="new-run" hidden class="primary">Réinitialiser et choisir</button>
  <p id="p2-scenario" hidden>Quittez P2 dans Simulation pour retrouver les scénarios du corps de référence.</p>
@@ -524,11 +525,13 @@
  <details><summary>Portée de GetUp</summary><p>Récupération des genoux validée sur le scénario testé. Transfert de poids et pas non validés dans cet essai. Son optimiseur hors ligne n’est pas utilisable en temps réel. L’échec historique af04325 reste consigné.</p></details>
 </dialog>
 <dialog id="layers">
- <h1>Couches visuelles</h1>
- <p>Les forces mesurées sont en trait plein et les repères estimés en pointillés. La vue physique (G) affiche les volumes de collision à la place du personnage, sans expressions.</p>
+ <div class="guide-head"><h1>Couches visuelles</h1></div>
+ <label class="fur-choice">Votre main<select id="mitten" autocomplete="off"><option value="mitt">Moufle seule</option><option value="sleeve">Avec manche</option><option value="ring">Anneau discret</option></select></label>
+ <label class="fur-choice">Tirer en pause<select id="paused-drag" autocomplete="off"><option value="play">Reprendre le jeu</option><option value="preview">Aperçu seul</option></select></label>
  <label class="fur-choice">Décor<select id="decor" autocomplete="off" aria-describedby="decor-note"><option value="room">Pièce ensoleillée</option><option value="plain">Fond neutre</option></select></label>
- <p id="decor-note">Les vues des appuis, du dessus et des volumes physiques gardent un fond neutre, comme les terrains spéciaux.</p>
  <label class="fur-choice">Pelage<select id="fur"><option value="auto">Automatique</option><option value="light">Léger</option><option value="fine">Détaillé</option></select></label>
+ <p id="decor-note">Les vues des appuis, du dessus et des volumes physiques gardent un fond neutre, comme les terrains spéciaux.</p>
+ <p>Les forces mesurées sont en trait plein et les repères estimés en pointillés. La vue physique (G) affiche les volumes de collision à la place du personnage, sans expressions.</p>
  <div id="all-layers"></div>
  <button id="clear" class="outline">Masquer toutes les couches</button>
 </dialog>
@@ -568,15 +571,15 @@
 </dialog>
 <dialog id="guide">
  <div class="guide-head"><h1>Vos premiers gestes</h1></div>
- <p>Essayez de <b>soulever une patte</b> tout doucement. Regardez ses yeux suivre votre main, puis relâchez. Vous pouvez faire une pause à tout moment avec <b>Espace</b>.</p>
+ <p>Essayez de <b>soulever une patte</b> tout doucement. Regardez ses yeux suivre votre main, puis relâchez. Pour souffler un peu, touchez <b>Pause</b> ou appuyez sur <b>Espace</b>.</p>
  <details>
   <summary>Jouer ensemble et garder un souvenir</summary>
   <p>Ici, dans l’<b>Atelier</b>, vous pouvez explorer son équilibre sans modifier sa mémoire. Ouvrez <b>Présence</b> ou <b>Le retrouver</b> pour lui apprendre un geste. Le bouton <b>Atelier</b> vous ramènera à votre essai en cours.</p>
  </details>
  <details>
   <summary>Attraper, pousser et lâcher</summary>
-  <p>Glissez un membre pour le tirer. Le gant accompagne votre prise et tourne sa paume vers le haut quand vous soulevez un membre. Sur les autres corps, un anneau jaune marque la prise et une flèche indique la force. En relecture, une flèche bleue montre l’effort enregistré.</p>
-  <p>En pause, maintenez Ctrl pendant le geste pour examiner la cible sans démarrer. Relâchez ou appuyez sur Échap pour interrompre la prise.</p>
+  <p>Glissez un membre pour le tirer. Dans <b>Couches</b>, choisissez comment votre main accompagne sa patte. Vous pouvez garder la moufle, ajouter sa manche ou préférer un petit anneau. Sur les autres corps, un anneau jaune marque la prise et une flèche indique la force. En relecture, une flèche bleue montre l’effort enregistré.</p>
+  <p>Pour voir où vous tirez sans quitter la pause, maintenez Ctrl pendant le geste. Au doigt, choisissez Couches → Tirer en pause → Aperçu seul. Relâchez ou appuyez sur Échap pour interrompre la prise.</p>
   <p>Après une réinitialisation en Équilibre 360°, choisissez <b>Le saluer</b> ou <b>Poser les pieds</b> pour partir au repos. Glissez le disque bleu pour pousser le torse. Tournez doucement pour changer de cap. Relâchez pour freiner.</p>
  </details>
  <details>

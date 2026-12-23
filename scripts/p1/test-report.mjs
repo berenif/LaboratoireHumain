@@ -21,15 +21,20 @@ async function matrixKeys(page,total){
       const box=button.getBoundingClientRect();
       const label=button.closest('tr').cells[0].getBoundingClientRect();
       const viewport=button.closest('.scroll').getBoundingClientRect();
+      const top=button.closest('table').tHead.getBoundingClientRect().bottom;
       return [Number(button.dataset.index),document.activeElement===button,
-        box.left>=label.right&&box.right<=viewport.right];
+        box.left>=label.right&&box.right<=viewport.right,
+        box.top>=top&&box.bottom<=viewport.bottom,box.width>=44&&box.height>=44,
+        button.closest('.scroll').nextElementSibling.textContent.includes(button.title.split(' · ').at(-1))];
     });
-    assert.deepEqual(state,[expected,true,true],key);
+    assert.deepEqual(state,[expected,true,true,true,true,true],key);
   }
 }
 
 async function view(page,width){
   await page.setViewportSize({width,height:800});
+  assert(await page.locator('#nav').evaluate(nav=>nav.scrollWidth<=nav.clientWidth&&
+    Array.from(nav.children).every(link=>link.getBoundingClientRect().height>=44)));
   const go=async key=>{
     await page.locator('#nav a[href="#'+key+'"]').click();
     await page.locator('#nav a[aria-current][href="#'+key+'"]').waitFor();

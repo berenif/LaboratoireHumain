@@ -3,7 +3,7 @@ import {demonstration} from './presence-demo.js';
 
 const $=id=>document.getElementById(id);
 const icon=name=>'<svg aria-hidden="true"><use href="icons.svg#'+name+'"></use></svg>';
-const groupNames=['Contact','Équilibre','Imitation','Marche','Objets','Complicité','Défis à deux'];
+const groupNames=['Contact','Équilibre','Imitation','Marche','Balle et dalles','Complicité','Défis à deux'];
 const groups=[...families,['challenges','Défis à deux','sparkles']];
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phaseNames={invitation:'Invitation',demonstration:'À lui',response:'À vous',evaluation:'En cours',
@@ -116,6 +116,7 @@ export function guide({start,signal}){
     menu.append(btn);
   }
   function show(){
+    $('arm-guide').hidden=!!current;
     if(current)$('free-help').open=false;
     select(catalogue.get(current)?.family??selected,true);
   }
@@ -130,11 +131,18 @@ export function guide({start,signal}){
     if(selectedName!==title){
       $('play-name').textContent=selectedName=title;
     }
-    if(bar.dataset.state!==state)bar.dataset.state=state;
+    if(bar.dataset.state!==state){
+      bar.dataset.state=state;
+      const later=state==='invitation';
+      $('leave-game').title=later?'Plus tard':'Exploration libre';
+      $('leave-game').setAttribute('aria-label',later?'Plus tard, revenir au jeu libre':'Quitter l’activité et explorer librement');
+    }
     const {total,done,showing,placed}=progress;
     const step=game.stage==='place'?placed:showing??done;
     const balance=game.stage==='balance'?' · '+progress.held.toFixed(1).replace('.',',')+' s':'';
-    const label=phaseNames[state]+(balance||(total>1?' · '+step+'/'+total:''));
+    const release=!paused&&!!game.armRelease;
+    $('play-progress').classList.toggle('release',release);
+    const label=release?'Relâchez':phaseNames[state]+(balance||(total>1?' · '+step+'/'+total:''));
     if($('play-progress').textContent!==label)$('play-progress').textContent=label;
     const actions=paused?null:commands;
     if(actions!==selectedCommands){

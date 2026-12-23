@@ -96,15 +96,25 @@ body.immersive aside{display:none}
 /* Les lignes du sol et le mannequin peuvent passer derrière ces textes. */
 #session{font-size:12px;border-left:1px solid var(--border);padding-left:9px}
 #progress:not(:empty),#push-pad>span{background:var(--glass);padding:2px 7px;border-radius:9px}
-@media(min-height:551px){@container (min-height:421px){#corner:has(#invitation:not([hidden])) #progress{display:none}}}
+#corner:has(#invitation:not([hidden])) #progress{display:none}
 #invitation{display:flex;align-items:center;gap:7px;max-width:100%;padding:8px 12px;border-radius:14px;
  font:750 14px/1.25 var(--rounded);background:var(--glass);color:var(--accent);box-shadow:var(--shadow)}
 @container (max-width:650px){
  #invitation{padding:5px 8px;font-size:12px;max-width:124px}
  #invitation svg{display:none}
 }
-@container (max-height:420px){#invitation{display:none}}
-@media(max-height:550px){#invitation{display:none}}
+/* Le premier geste reste visible même dans une scène très basse. */
+@container (max-height:420px){
+ #invitation{padding:5px 7px;font-size:12px;white-space:nowrap}
+ #invitation :is(svg,.gentle){display:none}
+}
+@media(max-height:550px){
+ #corner:has(#invitation:not([hidden])){flex-direction:row;align-items:center;gap:6px}
+ #corner:has(#invitation:not([hidden])) #session{display:none}
+}
+@media(max-height:550px) and (max-width:510px){
+ #corner:has(#invitation:not([hidden])) .state{display:none}
+}
 .views{right:var(--edge)}
 .views>*{position:relative}
 .toolbox,#loads,#hint,#pick-label{background:var(--glass);border-radius:18px;box-shadow:var(--shadow);border:1px solid #7d4e2021}
@@ -246,11 +256,11 @@ dialog[open]{animation:open .16s ease-out}
 @keyframes open{from{opacity:0;transform:translateY(4px)}}
 dialog h1{font:850 23px/1.2 var(--rounded);letter-spacing:-.5px;margin-bottom:15px;padding-right:30px}
 .close{position:absolute;top:16px;right:16px}
-:is(#guide,#force-info){padding-top:0;scroll-padding-top:72px}
+dialog:has(>.guide-head){padding-top:0;scroll-padding-top:72px}
 .guide-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;
  padding:13px 0 7px;background:var(--paper);z-index:1}
 .guide-head h1{padding:0;margin:0;font-size:clamp(18px,5.6vw,23px)}
-.guide-head .close{position:static;order:1;margin-right:-10px}
+.guide-head .close{position:static;order:1;margin-right:-10px;border-radius:50%;background:var(--hover)}
 dialog a{color:var(--accent);text-underline-offset:.2em}
 #guide>p:first-of-type,#force-info>p:first-of-type{background:var(--tint);color:#254d43;border-radius:14px;padding:12px 14px}
 :is(#guide,#force-info) details{border-top:1px solid var(--line);margin:0}
@@ -316,7 +326,9 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  aside{display:none;position:fixed;inset:auto 0 0 auto;height:min(75dvh,780px);width:min(450px,100%);z-index:5;box-shadow:0 -4px 44px #4d37242d;border-radius:20px 20px 0 0}
  body.panel aside,#close-panel{display:flex}
  body.panel:before{content:"";position:fixed;inset:0;background:#55391f42;z-index:4}
- #close-panel{margin-left:auto}
+ #close-panel{margin-left:auto;background:var(--hover);height:44px;border-radius:50%}
+ aside .scroll{padding-bottom:env(safe-area-inset-bottom)}
+ #mobile-nav button{min-height:100%}
  .layer,.line select,#mode,select{min-height:43px}
  #view{min-height:40px}
  #expand{display:none}
@@ -325,6 +337,10 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  .range-line{margin-top:13px}
  input[type=range]{height:32px}
  .tint{min-height:44px}
+}
+/* En paysage, garder autant que possible le compagnon à côté des mesures. */
+@media(min-width:651px) and (max-width:960px) and (max-height:550px){
+ aside{width:clamp(320px,39vw,390px);height:100dvh;border-radius:20px 0 0 20px}
 }
 @media(min-width:651px) and (max-width:905px){
  nav{gap:4px}header{gap:10px}
@@ -363,8 +379,8 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  #presence-link{padding-inline:6px}
 }
 @media(max-width:350px){
- .brand .brief,#presence-link .brief{font-size:10px}
- body:has(#presence-link):not(.game) header nav button{min-width:38px}
+ .brand .brief{display:none}
+ #presence-link .brief{font-size:10px}
 }
 @media(max-width:319px){
  body:has(#presence-link):not(.game) .brand{position:absolute;clip-path:inset(50%);width:1px}
@@ -399,7 +415,7 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  #toast{bottom:174px}
  .tabs{gap:16px}
 }
-@media(max-width:380px){#pause{width:95px;font-size:12px;padding:0 8px;gap:5px}.brand{font-size:14px}nav button{min-width:41px}#transport{padding-inline:5px}#speed{width:65px}#mobile-nav button{padding:0 4px}#time{font-size:14px}}
+@media(max-width:380px){#pause{width:95px;font-size:12px;padding:0 8px;gap:5px}.brand{font-size:14px}#transport{padding-inline:5px}#speed{width:65px}#mobile-nav button{padding:0 4px}#time{font-size:14px}}
 @media(max-width:355px){
  .controls{gap:0}#pause{width:88px}#speed{width:62px}#clock{font-size:11px;margin:0}#transport{gap:0 2px}
 }
@@ -417,6 +433,10 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 @media(max-height:550px){
  body{grid-template-rows:48px minmax(0,1fr) 46px}main{grid-template-rows:minmax(0,1fr) 65px}
  #tools{flex-direction:row;bottom:8px;top:auto;transform:none;padding:0}#tools b,#tools button[data-tool=orbit],#tools button[data-tool=pan],#hint,#progress,#support,#loads div{display:none}#loads{bottom:8px}#zoom{bottom:8px;gap:0;padding:0}#zoom b{display:none}
+}
+@media(max-height:550px) and (max-width:960px){
+ #tools button[data-tool=pan],#tools button[data-tool=orbit]{display:grid}
+ #tools button[data-open=layers],#tools #raw{display:none}
 }
 @media(max-height:550px) and (max-width:650px){
  #mobile-nav button{flex-direction:row;gap:8px}
@@ -872,18 +892,18 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  #simulation,#overlay{height:calc(100% - 50px)}
  #scene #tools,#scene #zoom,.replay #scene:has(#push-pad[hidden]) :is(#tools,#zoom){
   top:auto;bottom:2px;transform:none;flex-direction:row;gap:0;padding:0;
-  --hit:min(44px,11.4vw)
+  --hit:44px
  }
  #tools{left:6px}#zoom{right:6px}
  #tools b,#zoom b{display:none}
  #tools button,#zoom button{padding-inline:6px}
  #loads,#hint,#release-walk,#release-walk:has(+#push-pad:not([hidden])){bottom:60px}
  #push-pad,#release-walk:not([hidden])+#push-pad{bottom:clamp(104px,15.5vh,110px)}
- /* En vue courte, six boutons suffisent. Garder la largeur tactile
-    même à 320 px sans passer devant la patte droite. */
- @container (max-height:490px){
-  #scene #tools,#scene #zoom,.replay #scene:has(#push-pad[hidden]) :is(#tools,#zoom){--hit:44px}
- }
+ /* La barre inférieure ouvre déjà les couches et la vue physique.
+    Garder les gestes de caméra à portée du pouce même sur petit écran. */
+ #tools button[data-tool=pan],#tools button[data-tool=orbit]{display:grid}
+ #tools button[data-open=layers]{display:none}
+ @container (max-width:337px){#tools #raw{display:none}}
  /* Dégager l'axe du regard, même après un pincement à deux doigts. */
  #corner{max-width:29vw}
  #progress,#balance-result{max-width:100%}
@@ -964,14 +984,14 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 #adapt-summary{display:block;color:var(--muted);font-family:Inter,Arial,sans-serif;font-weight:450;margin-top:3px;font-size:12px}
 #adapt[data-active=true]{background:var(--tint);border-color:#8eafa1}
 #leave-adapt{width:100%;margin-bottom:4px}
-#adaptation{width:min(485px,94vw);padding:22px}
+#adaptation{width:min(485px,94vw);padding:0 22px 22px}
 #adaptation h1 small{font-size:12px;margin-left:10px;color:var(--accent);background:var(--tint);padding:3px 8px;border-radius:6px;letter-spacing:0}
 #adaptation button,#adaptation select{min-height:44px}
 #adaptation .close{min-width:44px}
 #adapt-confirm{border-top:1px solid var(--line);padding-top:5px}
 @media(min-height:520px){
  #adaptation[open]{display:flex;flex-direction:column}
- #adaptation :is(h1,.seg,#adapt-confirm){flex:none}
+ #adaptation :is(.guide-head,.seg,#adapt-confirm){flex:none}
  #adaptation :is(#body-panel,#perf-panel){min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px;margin:0 -4px}
 }
 #adaptation .line{gap:8px}
@@ -1001,7 +1021,7 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 #perf-quality{color:var(--ink)}
 .sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 @media(max-width:500px){
- #adaptation{padding:16px;max-height:95dvh}
+ #adaptation{padding:0 16px 16px;max-height:95dvh}
  #adaptation h1{font-size:18px}
  #adaptation .seg button{padding-inline:6px;white-space:normal}
  #adaptation .line select{width:59%}
@@ -1024,5 +1044,9 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
 
 .fur-choice{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:520;
  margin:14px 0 6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.fur-choice select{min-height:44px}
+.fur-choice select{min-height:44px;width:152px}
+#layers .guide-head+.fur-choice{margin-top:5px}
+@media(max-height:460px){
+ #layers .fur-choice{margin:4px 0;padding-bottom:4px}
+}
 #decor-note{font-size:12px;margin:6px 0 10px}

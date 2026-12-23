@@ -158,8 +158,6 @@ footer{padding:18px 0 25px;border-top:1px solid var(--rule);flex-wrap:wrap}
   .export label{display:none}
   .brand strong{font-size:1.35rem}
   .brand svg{width:40px;height:40px}
-  nav .page{gap:12px}
-  nav a{font-size:.87rem;padding:11px 1px 9px}
   main{padding-block:22px}
   .heading{gap:14px}
   .group{width:100%}
@@ -174,8 +172,23 @@ footer{padding:18px 0 25px;border-top:1px solid var(--rule);flex-wrap:wrap}
   .scroll.data th,.scroll.data td{padding-inline:4px}
   .matrix{border-spacing:1.5px;font-size:.79rem}
   .matrix thead th{padding:3px;font-size:.74rem}
-  .matrix td button{min-width:29px;min-height:36px}
   .matrix th[scope=row]{border-right:1px solid var(--rule)}
+}
+@media screen and (max-width:920px){
+  nav .page{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+  nav a{display:grid;place-items:center;min-height:44px;padding:4px 2px 1px;font-size:.86rem;
+    white-space:normal;text-align:center;overflow-wrap:anywhere}
+  nav a[aria-current]{background:var(--mint);border-radius:8px 8px 0 0}
+  .scroll.grid{max-height:clamp(170px,48vh,420px)}
+  .matrix thead{position:sticky;top:0;z-index:2;background:white}
+  .matrix th[scope=row]{z-index:1}
+  .matrix td button{min-width:44px;min-height:44px}
+}
+@media screen and (max-width:440px){nav a{font-size:.8rem}}
+@media screen and (max-width:389px){
+  nav .page{grid-template-columns:repeat(6,minmax(0,1fr))}
+  nav a{grid-column:span 2}
+  nav a:nth-last-child(-n+2){grid-column:span 3}
 }
 @media print{
   :root{background:white}

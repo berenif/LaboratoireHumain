@@ -13,7 +13,7 @@ const poses={
     ]
   },
   caress:{
-    pivot:[-38,16],angle:-.14,wrap:0,caress:1,
+    pivot:[-41,7],angle:-.14,wrap:0,caress:1,
     fingers:[
       [-10,-23, -25,-26,-37,-22,-46,-18, -57,-13,-52,-2,-43,-4, -36,-6,-30,-8,-24,-8],
       [-24,-8, -36,-10,-50,-6,-57,-1, -67,6,-61,17,-51,13, -42,9,-34,5,-25,5],
@@ -23,7 +23,7 @@ const poses={
     ]
   },
   grasp:{
-    pivot:[-27,-5],angle:.24,wrap:1,
+    pivot:[-41,-8],angle:.24,wrap:1,
     fingers:[
       [-9,-15, -24,-9,-47,-8,-41,-24, -36,-37,-54,-40,-58,-27, -63,-12,-44,0,-22,-2],
       [-22,-2, -42,2,-54,-6,-54,-17, -54,-30,-70,-28,-71,-15, -72,2,-54,15,-23,10],
@@ -33,7 +33,7 @@ const poses={
     ]
   },
   lift:{
-    pivot:[-29,-25],angle:.38,wrap:1,
+    pivot:[-41,-16],angle:.38,wrap:1,lift:1,
     fingers:[
       [-10,-14, -29,-4,-48,-10,-44,-31, -41,-45,-59,-46,-61,-31, -64,-12,-45,-1,-24,-2],
       [-24,-2, -44,0,-56,-6,-57,-19, -58,-33,-75,-30,-74,-16, -71,4,-50,13,-26,10],
@@ -107,7 +107,7 @@ function interpolate(a,b,t){
     const q=b.fingers[i],angle=direction(q)-direction(p);
     return joint(turnTip(p,u*angle),turnTip(q,(u-1)*angle));
   });
-  return {angle:mix(a.angle,b.angle),wrap:mix(a.wrap,b.wrap),caress:mix(a.caress??0,b.caress??0),pivot:joint(a.pivot,b.pivot),
+  return {angle:mix(a.angle,b.angle),lift:mix(a.lift??0,b.lift??0),wrap:mix(a.wrap,b.wrap),caress:mix(a.caress??0,b.caress??0),pivot:joint(a.pivot,b.pivot),
     fingers};
 }
 
@@ -123,8 +123,10 @@ function envelope({pivot,fingers},angle,bend){
     top=Math.min(top,v-r);bottom=Math.max(bottom,v+r);
   }
   // La manchette tourne à la base de la paume.
-  for(const x of [-24,29])for(const y of [-27,31])include(x,y);
-  for(const [x,y] of [[-8,0],[-3,23],[16,26],[24,21],[29,11]]){
+  for(const x of [-31,27])for(const y of [-30,32])include(x,y);
+  include(-10,36,6);
+  if(fingers[4][7]<0)include(-22,-34,6);
+  for(const [x,y] of [[-10,0],[-8,26],[16,29],[25,26],[28,14]]){
     for(const dy of [-y,y])include(26+x*Math.cos(bend)-dy*Math.sin(bend),x*Math.sin(bend)+dy*Math.cos(bend),1.6);
   }
   // Subdiviser chaque courbe en deux pour resserrer l'enveloppe des
@@ -168,7 +170,7 @@ function freeAreas(screen,reserved){
 }
 
 function fitGlove(box,x,y,preferred,side,screen,reserved){
-  const minimum=clamp(preferred*.5,.4,.65);
+  const minimum=clamp(preferred*.5,.35,.65);
   const l=side>0?-box.left:box.right,r=side>0?box.right:-box.left;
   const t=-box.top,b=box.bottom;
   function fit(area){
@@ -274,7 +276,7 @@ export function gloveFrame(view,cue,origin,now=performance.now(),reserved=[]){
     limb={x,y,r,angle:Math.atan2(b.y-a.y,b.x-a.x),
       length:r+Math.min(.3*r,Math.hypot(b.x-a.x,b.y-a.y)/2)};
   }
-  const frame={x,y,palmX,palmY,size,side,angle,bend,reach,shape,limb,bounds};
+  const frame={x,y,palmX,palmY,size,side,angle,bend,reach,shape,limb,bounds,motion};
   frame.sleeve=forearm(frame,w,h,inset,body===2,motion);
   return frame;
 }
@@ -300,281 +302,154 @@ function forearm({palmX,palmY,size,side,angle,bend},w,h,inset,head,motion){
   return {x,y,ax,ay,bx,by,dx,dy,start,elbow,total};
 }
 
-function gradient(g,colors){
-  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));
-  return g;
+// La manche est facultative. Les lignes du tricot suivent la normale à
+// la courbe au poignet et au coude, même quand la main change de côté.
+function style(c){
+  const doc=c.canvas.ownerDocument;
+  const art=doc?.getElementById('mitten-art');
+  return art?.naturalWidth?{art,mode:doc.getElementById('mitten')?.value??'mitt'}:{mode:'ring'};
 }
 
-// Petites fibres mates, stables dans le tissu même quand la caméra bouge.
-let knit;
-function fabric(c){
-  if(knit)return knit;
-  const tile=document.createElement('canvas');
-  tile.width=tile.height=64;
-  const t=tile.getContext('2d');
-  let seed=127;
-  const random=()=>((seed=seed*16807%2147483647)/2147483647);
-  t.lineCap='round';
-  for(let i=0;i<880;i++){
-    const x=random()*64,y=random()*64;
-    t.strokeStyle=i%2?'#fffef397':'#91665724';
-    t.lineWidth=.35+random()*.5;
-    t.beginPath();t.moveTo(x,y);t.lineTo(x+random()*2.5,y+random()*1.8-1.5);t.stroke();
-  }
-  knit=c.createPattern(tile,'repeat');
-  return knit;
-}
-
-function stroke(c,path,width,color){
+function stroke(c,p,width,color){
   c.strokeStyle=color;
   c.lineWidth=width;
-  c.stroke(path);
+  c.stroke(p);
 }
 
-// Maille jersey dans l'axe du bras, stable d'une image à l'autre.
-let jersey;
-function sweater(c){
-  if(jersey)return jersey;
-  const tile=document.createElement('canvas');
-  tile.width=tile.height=144;
-  const t=tile.getContext('2d');
-  t.lineCap='round';
-  for(let y=0;y<=144;y+=12)for(let x=-9;x<=144;x+=9){
-    for(const sign of [-1,1]){
-      const p=new Path2D();
-      p.moveTo(x,y+sign*5);
-      p.quadraticCurveTo(x+3,y+sign*1.6,x+8,y+sign*1.1);
-      stroke(t,p,5,'#43386940');
-      t.translate(-.4,-1);
-      stroke(t,p,3.8,'#faf3ff52');
-      t.translate(.4,1);
-    }
-  }
-  jersey=c.createPattern(tile,'repeat');
-  return jersey;
-}
-
-// La manche revient vers le spectateur, sous les mesures. Les normales de
-// la courbe portent le volume du tricot et son éclairage jusqu'au coude.
 export function drawSleeve(c,{size,side,shape,sleeve}){
-  if(!shape)return;
+  if(!shape||style(c).mode!=='sleeve')return;
   const {x,y,ax,ay,bx,by,dx,dy,start,elbow,total}=sleeve;
-  const direction=(x,y)=>{
+  const unit=(x,y)=>{
     const length=Math.hypot(x,y)||1;
     return [x/length,y/length];
   };
-  const [ux,uy]=direction(ax,ay),[vx,vy]=direction(bx-ax,by-ay),[wx,wy]=direction(dx-bx,dy-by);
-  // Arrondir les deux articulations localement pour conserver un axe
-  // stable entre elles. L'abscisse s suit la longueur du tissu.
-  const wristSpan=Math.min(.92*start,.38*(elbow-start)),elbowSpan=Math.min(110,.55*(elbow-start),.72*(total-elbow));
+  const [ux,uy]=unit(ax,ay),[vx,vy]=unit(bx-ax,by-ay),[wx,wy]=unit(dx-bx,dy-by);
+  const a=Math.min(.99*start,.38*(elbow-start)),b=Math.min(142,.55*(elbow-start),.91*(total-elbow));
   const ramp=(d,r)=>d<=-r?0:d>=r?d:(d+r)**2/(4*r);
   function section(s){
-    const a=ramp(s-start,wristSpan),b=ramp(s-elbow,elbowSpan);
-    const px=(s-a)*ux+(a-b)*vx+b*wx,py=(s-a)*uy+(a-b)*vy+b*wy;
-    const u=clamp(.5+(s-start)/(2*wristSpan||1),0,1);
-    const v=clamp(.5+(s-elbow)/(2*elbowSpan||1),0,1);
-    const angle=Math.atan2((1-u)*uy+(u-v)*vy+v*wy,(1-u)*ux+(u-v)*vx+v*wx);
-    const t=Math.min(1,s/total);
-    const crease=4*Math.sin((s-elbow)/11)*Math.exp(-(((s-elbow)/69)**2));
-    const r=18+10*(1-Math.exp(-s/14))-3*Math.cos(s/5.6)*Math.exp(-s/65)
-      +clamp(total/200,0,1)*(31*t+6*Math.sin(t*Math.PI)+crease);
-    const nx=-Math.sin(angle),ny=Math.cos(angle);
-    return {x:px,y:py,nx,ny,left:[px-r*nx,py-r*ny],right:[px+r*nx,py+r*ny]};
+    const p=ramp(s-start,a),q=ramp(s-elbow,b);
+    const x=(s-p)*ux+(p-q)*vx+q*wx,y=(s-p)*uy+(p-q)*vy+q*wy;
+    const u=clamp(.5+(s-start)/(2*a||1),0,1);
+    const v=clamp(.5+(s-elbow)/(2*b||1),0,1);
+    const [tx,ty]=unit((1-u)*ux+(u-v)*vx+v*wx,(1-u)*uy+(u-v)*vy+v*wy);
+    // Le tissu se fronce au-dessus du bord-côte et au pli du coude.
+    const soft=d=>Math.exp(-d*d);
+    const gathers=soft((s-40)/34)+.75*soft((s-elbow)/48);
+    const r=19+10*(1-Math.exp(-s/24))+14*Math.min(1,s/Math.max(240,total))
+      +gathers*(3.3-2.8*Math.cos(s/5));
+    return {tx,ty,at:k=>[x-ty*r*k,y+tx*r*k]};
   }
-  const sections=[];
-  for(let s=0;s<total;s+=s<90?5:Math.max(9,total/80))sections.push(section(s));
-  // Prolonger la tangente hors champ pour que la manche n'ait pas de
-  // bord libre visible au bas de l'image.
-  sections.push(section(total),section(total+130));
-  const path=new Path2D();
-  for(const p of sections)path.lineTo(...p.left);
-  for(let i=sections.length-1;i>=0;i--)path.lineTo(...sections[i].right);
-  path.closePath();
+  const rows=[];
+  for(let s=0;s<total;s+=7)rows.push(section(s));
+  rows.push(section(total),section(total+120));
+  const outline=new Path2D();
+  for(const p of rows)outline.lineTo(...p.at(-1));
+  for(let i=rows.length-1;i>=0;i--)outline.lineTo(...rows[i].at(1));
+  outline.closePath();
   c.save();
   c.globalCompositeOperation='destination-over';
   c.translate(x,y);
-  c.scale(side*size,size);
-  c.clip(path);
-  // Peinture d'avant en arrière pour laisser les calques de mesure libres.
-  c.save();
-  c.globalAlpha=.32;
-  c.fillStyle=fabric(c);c.fill(path);
-  c.globalAlpha=.5;
-  c.rotate(Math.atan2(dy,dx));
-  c.scale(.56,.56);
-  c.fillStyle=sweater(c);
-  c.fillRect(-120,-total-200,2*total+480,2*total+400);
-  c.restore();
-  function fold(s,v,a,w,h,color){
-    if(s<0||s>total)return;
-    const p=section(s);
-    c.save();
-    c.translate(p.x+v*p.nx,p.y+v*p.ny);
-    c.rotate(Math.atan2(-p.nx,p.ny)+a);
-    c.scale(w,h);
-    c.fillStyle=gradient(c.createRadialGradient(0,0,0,0,0,1),[color,color.slice(0,7)+'00']);
-    c.fillRect(-1,-1,2,2);
-    c.restore();
+  c.scale(size*side,size);
+  c.clip(outline);
+  c.lineCap=c.lineJoin='round';
+  // Trois torsades et les petits rangs de jersey entre elles.
+  const jersey=new Path2D(),shine=new Path2D(),twist=new Path2D();
+  for(let s=0;s<total+64;s+=6){
+    const p=section(s),q=section(s+2),r=section(s+4),next=section(s+6);
+    for(const k of [-.89,-.77,-.32,-.17,.23,.38,.80,.91]){
+      jersey.moveTo(...p.at(k-.043));
+      jersey.quadraticCurveTo(...r.at(k),...p.at(k+.043));
+      shine.moveTo(...q.at(k-.043));
+      shine.quadraticCurveTo(...next.at(k),...q.at(k+.043));
+    }
+    if(s%12===0)for(const k of [-.55,.03,.59]){
+      twist.moveTo(...p.at(k-.11));
+      twist.bezierCurveTo(...section(s+10).at(k-.11),...next.at(k+.11),...section(s+16).at(k+.11));
+    }
   }
-  fold(34,-17,.3,5,19,'#48336473');
-  fold(25,-16,.3,13,22,'#fffaffb3');
-  fold(42,19,-.36,7,23,'#442e6969');
-  fold(33,14,-.38,12,23,'#fff4ff80');
-  fold(63,-18,-.21,6,26,'#59437452');
-  fold(53,-15,-.14,12,30,'#fff6ff87');
-  fold(77,27,.56,10,26,'#49356761');
-  fold(70,20,.43,16,24,'#fcf2ff5b');
-  c.save();
-  c.globalAlpha=clamp((total-90)/130,0,1);
-  fold(elbow-58,30,.6,11,45,'#4e336579');
-  fold(elbow-73,26,.55,14,47,'#fff7ffb0');
-  fold(elbow-19,25,-.28,8,47,'#3f295c90');
-  fold(elbow-32,26,-.32,14,40,'#fff7ffc4');
-  fold(elbow+20,29,.63,14,51,'#44306a84');
-  fold(elbow+8,28,.58,18,42,'#fff7ffb2');
-  fold(elbow-14,-36,.34,13,39,'#62477f68');
-  fold(elbow-32,-35,.31,19,51,'#fff7ffbe');
-  fold(elbow+53,-32,-.53,12,42,'#58477e72');
-  fold(elbow+38,-26,-.5,23,53,'#fff5ffb6');
-  c.restore();
-  c.fillStyle=gradient(c.createRadialGradient(0,0,4,0,0,28),['#3b2854d0','#49396000']);
-  c.fill(path);
-  for(let i=1;i<sections.length;i++){
-    const p=sections[i-1],q=sections[i];
-    const {left:a,right:b}=p,{left:d,right:e}=q;
-    const strip=new Path2D();
-    strip.moveTo(...a);strip.lineTo(...b);
-    strip.lineTo(e[0]+q.ny*2,e[1]-q.nx*2);strip.lineTo(d[0]+q.ny*2,d[1]-q.nx*2);
-    strip.closePath();
-    c.fillStyle=gradient(c.createLinearGradient((a[0]+d[0])/2,(a[1]+d[1])/2,(b[0]+e[0])/2,(b[1]+e[1])/2),
-      ['#ada0ca','#e8e0fc','#ded2f6','#c7b9e5','#ab98cd','#8a78ae','#9f93ba']);
-    c.fill(strip);
+  stroke(c,jersey,1.7,'#143e3d40');
+  stroke(c,shine,1.5,'#fcfff435');
+  c.translate(0,-1.7);
+  stroke(c,twist,2.1,'#edfff35e');
+  c.translate(0,1.7);
+  stroke(c,twist,5.1,'#78b6a345');
+  stroke(c,twist,7.5,'#153f393b');
+  for(const [s,k] of [[27,1],[52,-1],[elbow-11,1],[elbow+16,1]]){
+    const fold=new Path2D();
+    fold.moveTo(...section(s-6).at(k));
+    fold.quadraticCurveTo(...section(s+7).at(k*.68),...section(s+4).at(-k*.24));
+    stroke(c,fold,2,'#10322857');
+    stroke(c,fold,6,'#12393222');
+  }
+  const shadow=c.createRadialGradient(0,0,6,0,0,32);
+  shadow.addColorStop(0,'#0e382dbd');
+  shadow.addColorStop(1,'#0e382d00');
+  c.fillStyle=shadow;c.fill(outline);
+  const palette=['#3c796f','#70ad9c','#84bcaa','#6bad99','#579581','#377365','#286156','#31685f'];
+  for(let i=1;i<rows.length;i++){
+    const p=rows[i-1],q=rows[i],band=new Path2D();
+    band.moveTo(...p.at(-1));band.lineTo(...p.at(1));
+    for(const k of [1,-1]){
+      const [x,y]=q.at(k);
+      band.lineTo(x+2*q.tx,y+2*q.ty);
+    }
+    band.closePath();
+    const g=c.createLinearGradient(...p.at(-1),...p.at(1));
+    palette.forEach((v,j)=>g.addColorStop(j/(palette.length-1),v));
+    c.fillStyle=g;c.fill(band);
   }
   c.restore();
 }
 
-function digit(p,f){
-  for(let i=2;i<f.length;i+=6)p.bezierCurveTo(f[i],f[i+1],f[i+2],f[i+3],f[i+4],f[i+5]);
+// Les quinze poses sont des projections du même volume de laine. L’indice
+// suit la fermeture des doigts, pas la cadence des images. La dernière
+// case contient le poignet qui peut tourner librement sous la paume.
+function tile(c,art,index,x,y){
+  const w=art.naturalWidth/4,h=art.naturalHeight/4;
+  c.drawImage(art,index%4*w,Math.floor(index/4)*h,w,h,x-80,y-56,128,112);
 }
 
-// Le dos de la main et les doigts partagent le même contour. La lumière
-// traverse les commissures sans tracer de rond autour des articulations.
-function gloveSkin(c,fingers){
-  const first=fingers[0];
-  const p=new Path2D();
-  p.moveTo(29,-16);
-  p.bezierCurveTo(13,-16,10,first[1]-1,first[0],first[1]);
-  for(let i=0;i<4;i++)digit(p,fingers[i]);
-  p.bezierCurveTo(8,29,14,18,29,17);
-  p.closePath();
-  const shade=gradient(c.createRadialGradient(-13,-12,2,-9,-7,41),
-    ['#fffef4','#fff9e9','#faeed9','#ead6bf','#c5a799']);
+function marker(c,{x,y,motion}){
   c.save();
-  c.shadowColor='#43274062';
-  stroke(c,p,1,'#77556e69');
-  c.fillStyle=shade;c.fill(p);
+  const r=13+4*(motion?.load??0);
+  const ring=new Path2D();
+  ring.arc(x,y,r,0,Math.PI*2);
+  stroke(c,ring,6,'#173c37d9');
+  stroke(c,ring,3,'#fffae7');
+  const dot=new Path2D();
+  dot.arc(x,y,3,0,Math.PI*2);
+  stroke(c,dot,3,'#173c37');
+  c.fillStyle='#fffae7';c.fill(dot);
   c.restore();
-  c.fillStyle=shade;c.fill(p);
-  c.fillStyle=fabric(c);c.fill(p);
-  return shade;
-}
-
-// Placer l'éclairage sur la dernière phalange, qui tourne indépendamment
-// du poignet. Les ombres s'estompent en arrivant sur la paume.
-function finger(c,f,palmShade){
-  const p=new Path2D();
-  p.moveTo(f[0],f[1]);digit(p,f);
-  const x=(f[6]+f[12])/2,y=(f[7]+f[13])/2;
-  const baseX=(f[0]+f[18])/2,baseY=(f[1]+f[19])/2;
-  const fade=colors=>gradient(c.createLinearGradient(x,y,baseX,baseY),colors);
-  const seam=fade(['#77556e8a','#77556e83','#865a6659','#95526200']);
-  c.save();
-  c.shadowColor='#36214770';
-  stroke(c,p,1.3,seam);
-  c.fillStyle=fade(['#fff9e9','#fff7e2','#fff7e2ad','#fff9e900']);
-  c.fill(p);
-  c.restore();
-  // Le pouce a une base large qui se fond dans le talon de la main.
-  if(palmShade){c.fillStyle=palmShade;c.fill(p)}
-  c.fillStyle=fade(['#fffdf1','#fff9e9','#fff7e2','#fff2dcbc','#fff2dc00']);
-  c.fill(p);
-  c.save();
-  c.clip(p);
-  const edge=fade(['#87625522','#956d611d','#95526200']);
-  c.translate(-.4,-1.2);
-  for(let width=12;width>=2;width-=2)stroke(c,p,width,edge);
-  c.translate(1.2,3);
-  stroke(c,p,3,fade(['#ffffffa0','#fffdef80','#ffffee00']));
-  c.restore();
-  c.fillStyle=fabric(c);c.fill(p);
-  stroke(c,p,.7,seam);
-}
-
-function cuff(c){
-  const p=new Path2D('M 23 -21 C 28 -26 45 -25 49 -20 C 53 -12 54 11 49 20 C 46 25 29 27 23 22 C 19 13 19 -11 23 -21 Z');
-  const shade=gradient(c.createLinearGradient(0,-24,0,25),
-    ['#a493d6','#dfd1ff','#c6b6f2','#a999df','#7967a6']);
-  c.save();
-  c.shadowColor='#351e506e';
-  stroke(c,p,1.6,'#64507577');
-  c.restore();
-  c.fillStyle=shade;c.fill(p);
-  c.save();
-  c.clip(p);
-  for(let y=-23;y<=23;y+=4.5){
-    const rib=new Path2D();
-    rib.moveTo(20,y);rib.quadraticCurveTo(35,y+2,53,y-1);
-    stroke(c,rib,1.6,'#61498959');
-    c.translate(0,-1.4);stroke(c,rib,1.2,'#fff7ff70');c.translate(0,1.4);
-  }
-  c.fillStyle=fabric(c);c.fill(p);
-  c.restore();
-  const rim=new Path2D('M 25 -21 Q 18 2 25 22 M 48 -19 Q 54 0 48 19');
-  stroke(c,rim,4,'#65508d66');
-  stroke(c,rim,2.4,shade);
-}
-
-// Le pelage passe entre le pouce et les deux doigts du fond. Faire entrer
-// le membre depuis le bord du gant pour ne jamais trouer l'index tendu.
-function behind(c,{limb,shape,size,palmX,palmY,side,angle}){
-  const dx=side*(limb.x-palmX)/size,dy=(limb.y-palmY)/size;
-  const x=dx*Math.cos(angle)+dy*Math.sin(angle);
-  const y=dy*Math.cos(angle)-dx*Math.sin(angle)-56*(1-shape.wrap);
-  const a=limb.angle-side*angle,cos=Math.cos(a),sin=Math.sin(a);
-  const rx=Math.min(Math.hypot(limb.length*cos,limb.r*sin)/size,x-shape.fingers[0][6]-2);
-  const ry=Math.hypot(limb.r*cos,limb.length*sin)/size;
-  if(rx<=0||x>-12||y>0)return;
-  c.beginPath();
-  c.rect(-100,-100,200,200);
-  c.moveTo(x-rx,-100);
-  c.ellipse(x,y,rx,ry,0,Math.PI,0,true);
-  c.lineTo(x+rx,-100);
-  c.clip('evenodd');
 }
 
 export function drawGlove(c,frame){
-  const {palmX,palmY,size,side,angle,shape,limb}=frame;
+  const {palmX,palmY,size,side,angle,shape,motion}=frame;
   if(!shape)return;
-  const {fingers}=shape;
+  const {mode,art}=style(c);
+  if(mode==='ring')return marker(c,frame);
+  const grip=Math.round(5*shape.wrap+4*(shape.lift??0));
+  const index=grip?5+grip:Math.round((shape.caress??0)*5);
   c.save();
-  c.lineCap=c.lineJoin='round';
-  c.setLineDash([]);
-  const pixels=c.getTransform().a*size;
-  c.shadowOffsetY=3*pixels;
-  c.shadowBlur=5*pixels;
   c.translate(palmX,palmY);
   c.scale(side*size,size);
   c.rotate(angle);
+  const pixels=Math.hypot(c.getTransform().a,c.getTransform().b);
+  c.shadowColor='#492e2673';
+  c.shadowOffsetY=3*pixels;
+  c.shadowBlur=6*pixels;
+  c.imageSmoothingEnabled=true;
+  // Resserrement du tricot sous charge sans bouger le bout des doigts.
+  const [px,py]=shape.pivot;
   c.save();
-  if(limb)behind(c,frame);
-  const shade=gloveSkin(c,fingers);
-  for(let i=0;i<2;i++)finger(c,fingers[i]);
+  c.translate(px,py);
+  c.scale(1-.065*motion.load,1+.035*motion.load);
+  tile(c,art,index,-px,-py);
   c.restore();
-  for(let i=2;i<4;i++)finger(c,fingers[i]);
-  finger(c,fingers[4],shade);
   c.translate(26,0);
   c.rotate(frame.bend);
-  c.translate(-26,0);
-  cuff(c);
+  c.shadowOffsetY=1.8*pixels;
+  c.shadowBlur=3.5*pixels;
+  tile(c,art,15,23,0);
   c.restore();
 }

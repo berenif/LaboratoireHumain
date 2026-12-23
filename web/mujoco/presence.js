@@ -40,6 +40,20 @@ const book=journal(life,{
   }
 });
 
+// Une aide pour le prochain geste libre, sans ouvrir de partie.
+for(const button of $('arm-guide').querySelectorAll('button')){
+  button.onclick=()=>{
+    if(!balance||balance.activities.current||away||failed)return;
+    $('notebook').close();
+    if(paused)pause.click();
+    scene.armGuide=button.dataset.arm;
+    canvas.focus({preventScroll:true});
+    wake();
+    interaction.paint();
+    book.update(balance,paused,scene.armGuide);
+  };
+}
+
 function signal(action){
   if(!balance||failed||away||paused&&action!=='quit')return;
   balance.activities.signal(action);
@@ -123,7 +137,7 @@ function paint(){
   scene.render(frame,budget.tier,detailedFur(),paused,illustration());
   if(target&&(target.width!==w||target.height!==h))reveal();
   interaction.paint();
-  book.update(balance,paused);
+  book.update(balance,paused,scene?.armGuide);
 }
 function redraw(){
   if(frame&&!failed)paint();
@@ -232,7 +246,7 @@ pause.onclick=()=>{
   else icon(pause,'pause','Mettre en pause');
   save();
   if(paused&&scene.fineFur&&devicePixelRatio>1)paint();
-  else book.update(balance,paused);
+  else book.update(balance,paused,scene?.armGuide);
 };
 reset.onclick=()=>{
   try{
@@ -246,12 +260,12 @@ reset.onclick=()=>{
 $('recall').onclick=()=>{
   if(paused||failed||away||book.open)return;
   balance.recall();
-  book.update(balance,paused);
+  book.update(balance,paused,scene?.armGuide);
 };
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||book.open)return;
   if(e.key==='Escape'){
-    if(interaction?.active)interaction.clear();
+    if(interaction?.active||scene?.armGuide)interaction.clear();
     else if(balance?.activities.current)signal('quit');
     return;
   }
@@ -318,7 +332,7 @@ window.addEventListener('storage',e=>{
     // L'onglet qui vient de recevoir ces souvenirs ne doit pas écraser
     // l'emplacement choisi ailleurs avant un nouvel échange ici.
     balance.ownsRoom=false;
-    book.update(balance,paused);
+    book.update(balance,paused,scene?.armGuide);
   }
 });
 window.addEventListener('resize',()=>{

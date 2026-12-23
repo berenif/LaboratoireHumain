@@ -6,7 +6,7 @@ import {canvasHuman} from './human-canvas.js';
 import {PresenceRoom} from './presence-room.js';
 import {drawContact} from './contact-feedback.js';
 import {gloveFrame,drawSleeve,drawGlove} from './glove.js';
-import {drawBadges,projectTargets} from './presence-field.js';
+import {armCues,drawBadges,projectTargets} from './presence-field.js';
 
 const distance=5,pitch=.165,cp=Math.cos(pitch),sp=Math.sin(pitch);
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
@@ -370,6 +370,7 @@ export class PresenceScene {
     this.maxRatio=this.inspectFur?2:[2,1.65,1][tier];
     frame=dressBall(this,frame);
     this.activity=frame.activity;
+    if(this.activity)this.armGuide=null;
     this.pose=displayPose(frame);
     const bounds=this.fit(frame);
     this.room.draw(this,frame);
@@ -411,7 +412,7 @@ export class PresenceScene {
     this.feedback=null;
     if(!live?.pose)gloveFrame(this,null);
     const target=this.activity?.target;
-    this.marked=!!(live||hint?.kind||discover||target?.body!=null||target?.hands||this.badges?.length);
+    this.marked=!!(live||this.armGuide||hint?.kind||discover||target?.body!=null||target?.hands||this.badges?.length);
     if(!this.marked)return;
     drawBadges(this);
     const face=this.contacts.find(g=>g.kind==='head');
@@ -446,6 +447,17 @@ export class PresenceScene {
       const point=this.contactPoint(hit,hit);
       if(point)drawContact(c,{...point,kind:hit.kind,active:false,face});
     };
+    const cues=armCues(this);
+    for(const {x,y,part} of cues){
+      drawContact(c,{...part,x,y,face,active:false});
+      c.save();
+      c.beginPath();c.arc(x,y,5,0,Math.PI*2);
+      c.fillStyle='#ffcb53';c.fill();
+      c.strokeStyle='#754820';c.lineWidth=2;c.stroke();
+      c.strokeStyle='#fff9e6';c.lineWidth=1;c.stroke();
+      c.restore();
+    }
+    if(cues.length)return;
     if(hint?.kind)available(hint);
     else if(target?.body!=null||target?.hands){
       const body=target.body;

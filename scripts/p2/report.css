@@ -39,6 +39,7 @@ section{margin-top:20px;min-width:0}
 .tools select{contain:paint}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok)}
 .scroller{overflow:auto;max-height:34rem;margin-top:12px;border-top:1px solid var(--rule)}
+.mode{display:none}
 .scroller+h3{margin-top:20px}
 table{font-size:.91rem;text-align:right;width:100%;border-collapse:separate;border-spacing:0;white-space:nowrap}
 td,th{padding:11px 12px;border-bottom:1px solid #e4ece9;vertical-align:middle}
@@ -74,7 +75,7 @@ footer{padding:18px 0 30px;border-top:1px solid var(--rule);justify-content:spac
   .top svg{display:none}
   .top h1{font-size:1.25rem}
   nav .wrap{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-  nav a{text-align:center;padding:11px 0 8px}
+  nav a{text-align:center;padding:11px 0 8px;min-height:44px}
   main{padding-block:20px}
   .metrics{grid-template-columns:repeat(2,1fr);margin:16px 0}
   .metrics div:last-child{grid-column:1/-1}
@@ -88,4 +89,23 @@ footer{padding:18px 0 30px;border-top:1px solid var(--rule);justify-content:spac
   table[aria-label="Intentions V5"] tbody th{min-width:128px}
   #save{padding:8px;font-size:.85rem}
   footer{gap:4px}
+}
+@media screen and (max-width:920px){
+  .mode{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+    color:var(--faint);font-size:.88rem;margin-top:12px}
+  .mode button{background:var(--tint);color:var(--ok);border-color:transparent;padding-inline:12px}
+  .scroller{max-height:min(65vh,34rem);margin-top:8px}
+  .cards{border-top:none}
+  .cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .cards :is(table,tbody,tr){display:block}
+  .cards tbody tr{background:#fffaf1;border:1px solid var(--rule);border-radius:11px}
+  .cards tr+tr{margin-top:12px}
+  .cards table[aria-label] tbody th{display:block;max-width:none;position:sticky;top:0;
+    background:var(--tint);color:var(--ok);border-radius:10px 10px 0 0}
+  .cards td{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    white-space:normal;overflow-wrap:anywhere;padding-block:8px}
+  .cards td::before{content:attr(data-label);content:attr(data-label) / "";
+    font-weight:550;text-align:left;color:var(--faint);min-width:32%}
+  .cards .rail{flex:none;white-space:nowrap}
+  .cards td:last-child{border-bottom:none}
 }

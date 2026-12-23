@@ -72,7 +72,7 @@ function build(room,assets){
  const css=text(style).replace(/(?:vendor\/inter|nunito)\.woff2/g,name=>url('font/woff2',bytes(name)));
  return text(room?'presence.html':'index.html')
  .replace('<meta charset="utf-8">',`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'">`)
- .replace('src="playroom.webp"','src="'+url('image/webp',bytes('playroom.webp'))+'"')
+ .replace(/src="(playroom|mitten)\.webp"/g,(_,name)=>'src="'+url('image/webp',bytes(name+'.webp'))+'"')
  .replaceAll('"mark.svg"','"'+mark+'"')
  .replaceAll('icons.svg#','#lh-')
  .replace('href="presence.html"','href="#presence"')

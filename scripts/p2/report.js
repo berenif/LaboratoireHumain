@@ -45,11 +45,29 @@ function menu(parent,id,name,items){
   for(const [key,value] of items)el.add(new Option(value,key));
   return el;
 }
+// Garder le mode de lecture de chaque tableau pendant les changements de filtre.
+const fiches=new Set();
 function table(container,caption,headings,rows){
+  const mode=add(container,'div',null,'mode');
+  add(mode,'span',headings.length+' colonnes');
+  const toggle=add(mode,'button');
   const div=add(container,'div',null,'scroller');
   div.tabIndex=0;
   div.setAttribute('role','region');
   div.setAttribute('aria-label',caption);
+  function display(){
+    const compact=fiches.has(caption);
+    div.classList.toggle('cards',compact);
+    toggle.textContent=compact?'Comparer en tableau':'Lire en fiches';
+    toggle.setAttribute('aria-label',toggle.textContent+' · '+caption);
+  }
+  toggle.onclick=()=>{
+    if(fiches.has(caption))fiches.delete(caption);
+    else fiches.add(caption);
+    div.scrollTo(0,0);
+    display();
+  };
+  display();
   const table=add(div,'table');
   table.setAttribute('aria-label',caption);
   const top=table.createTHead().insertRow();
@@ -60,6 +78,7 @@ function table(container,caption,headings,rows){
     cells.forEach((value,i)=>{
       const cell=add(row,i?'td':'th');
       if(!i)cell.scope='row';
+      else cell.dataset.label=headings[i];
       if(typeof value==='function')value(cell);
       else cell.textContent=value;
     });

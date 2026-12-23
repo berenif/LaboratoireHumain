@@ -28,6 +28,8 @@ function sharedChoice(id,setting,redraw){
 export function displayChoice(mobile,redraw){
   const select=sharedChoice('fur','pelage',redraw);
   const decor=sharedChoice('decor','decor',redraw);
+  sharedChoice('mitten','main',redraw);
+  document.getElementById('mitten-art').addEventListener('load',redraw,{once:true});
   const room=document.getElementById('playroom');
   room.addEventListener('load',redraw,{once:true});
   mobile.addEventListener('change',redraw);

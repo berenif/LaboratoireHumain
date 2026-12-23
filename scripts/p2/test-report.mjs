@@ -175,5 +175,14 @@ try{
   await check('petit-corps');
   assert(await page.locator('.rail').first().evaluate(rail=>
     rail.getBoundingClientRect().right<=rail.closest('.scroller').getBoundingClientRect().right));
+  const toggle=page.getByRole('button',{name:'Lire en fiches · Marches'});
+  await toggle.click();
+  const cards=page.locator('.cards');
+  assert(await cards.evaluate(el=>el.scrollWidth===el.clientWidth));
+  assert.equal(await cards.locator('td').first().getAttribute('data-label'),'Angle relatif');
+  await page.selectOption('#body','reference');
+  assert.equal(await cards.locator('tbody tr').count(),12);
+  await page.getByRole('button',{name:'Comparer en tableau · Marches'}).click();
+  assert.equal(await cards.count(),0);
   console.log('Rapport P2 ·',values.browser,'· filtres, 13 exports et import local vérifiés');
 }finally{await browser.close()}

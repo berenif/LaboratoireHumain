@@ -43,7 +43,11 @@ Ouvrir [127.0.0.1:5185](http://127.0.0.1:5185/). `npm run dev` construit puis se
 
 Soulevez doucement une patte, puis relâchez-la. Le bouton **?** vous aide à explorer les autres gestes. Dans Présence, ouvrez **Gestes** ou **Souvenirs** en cours de partie pour prendre le temps de lire. Le jeu attend la fermeture du carnet.
 
-Choisissez **Pièce ensoleillée** ou **Fond neutre** dans **Atelier → Couches → Décor** ou **Présence → Gestes → Décor**. Les deux pièces partagent ce choix. Le tapis et le mobilier font partie du décor. Ils ne changent ni les appuis ni les collisions. La [revue des interactions](docs/mujoco/experience.md) détaille les essais et les appréciations avant et après modification.
+Dans **Atelier → Couches** ou **Présence → Gestes → Main et décor**, choisissez **Moufle seule**, **Avec manche** ou **Anneau discret**. Le cœur cousu aide à suivre la main. L’anneau laisse voir la prise. Les deux pièces partagent le réglage, ainsi que le choix entre **Pièce ensoleillée** et **Fond neutre**. Le tapis et le mobilier font partie du décor et ne modifient aucune collision.
+
+Pour examiner une traction en pause sur téléphone, choisissez **Couches → Tirer en pause → Aperçu seul** puis faites glisser une patte. Sur ordinateur, vous pouvez aussi maintenir **Ctrl** pendant le geste.
+
+Consultez la [revue mobile et ses notes avant et après](docs/mujoco/experience-mobile.md) ou la [première revue des interactions](docs/mujoco/experience.md).
 
 ## Pelage du Petit compagnon
 
@@ -53,7 +57,7 @@ Pour examiner les contacts, appuyez sur **G** dans l’atelier. Les [volumes de 
 
 ## Présence
 
-Une fois le serveur lancé, [ouvrez Présence](http://127.0.0.1:5185/presence.html). Laissez-lui le temps de vous remarquer. Tirez la balle sur le côté et lâchez-la. Il peut anticiper son passage et la renvoyer. Tirez une main pour marcher ensemble, poussez son torse ou posez votre doigt sur sa tête pour l’apaiser. Dans **Gestes** (G), retrouvez les [commandes et leur effet physique](docs/mujoco/presence.md).
+Une fois le serveur lancé, [ouvrez Présence](http://127.0.0.1:5185/presence.html). Laissez-lui le temps de vous remarquer. Tirez la balle sur le côté et lâchez-la. Il peut anticiper son passage et la renvoyer. Tirez une main pour marcher ensemble, poussez son torse ou posez votre doigt sur sa tête pour l’apaiser. Pour viser son bras sur téléphone, ouvrez **Gestes → Jeu libre**, choisissez **Épaule**, **Coude** ou **Avant-bras** et touchez le point doré du côté qui vous intéresse. Dans **Gestes** (G), retrouvez les [commandes et leur effet physique](docs/mujoco/presence.md).
 
 Dans **Gestes**, choisissez parmi **36 activités et cinq défis à deux**. Ouvrez la fiche pour voir le geste, puis choisissez **Commencer**. Essayez **La poignée de main secrète**. Levez sa main droite, tapotez sa paume gauche et attendez qu’il présente sa main droite pour la dernière tape. **Échap** ou la croix de l’activité vous rend la main pour explorer librement.
 
