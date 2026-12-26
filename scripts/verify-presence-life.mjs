@@ -553,9 +553,9 @@ async function toys(p,mobile){
   console.log(tag,'· sélecteur, quatre contacts physiques, pause, saisie, changement, R et rechargement OK');
 }
 
-// Rejouer deux glissés de part et d'autre avec le même temps de
-// maintien à chaque lâcher. Viser sur l'image. Une frappe oblique peut
-// ramener le ballon vers la caméra entre les deux prises.
+// Deux glissés de part et d'autre, puis un dernier un peu trop large.
+// Viser sur l'image. Une frappe oblique peut ramener le ballon vers la
+// caméra entre les deux prises.
 async function passes(p,mobile){
   const {down,move,up,close}=await pointer(p,mobile);
   const click=async selector=>{
@@ -580,21 +580,25 @@ async function passes(p,mobile){
     assert(!s.life.rally&&!s.life.achievements.length&&!s.life.moments.length);
     low=Math.min(low,s.toy.point[2]);
   }
-  for(const [i,body] of [13,16,13].entries()){
+  for(const [i,body] of [13,16,13,16].entries()){
     while(s.t-last<5.2){
       await advance(s.attempt?.since>last?32:96);
       if(s.attempt?.since>last&&s.attempt.result!=='reaching')break;
     }
     const a=s.attempt;
-    assert(a?.since>last&&a.body===body&&a.result==='returned',JSON.stringify(a));
+    assert(a?.since>last&&a.body===body,JSON.stringify(a));
+    if(i===3){
+      assert(a.result==='miss'&&!a.contact&&s.toy.velocity[2]<0,JSON.stringify(a));
+      break;
+    }
+    assert.equal(a.result,'returned');
     assert(a.contact?.body===body&&a.contact.depth>0&&a.contact.up>.006&&s.toy.velocity[2]>.115);
-    if(i===2)break;
     while(s.t-last<1.38||s.toy.point[2]>.835||s.toy.velocity[2]>-.08){
       await advance(80);
       assert(s.t-last<10);
     }
     const start=s.toy.screen;
-    const x=s.camera.origin.x+(body===13?.706:-.706)*start.scale;
+    const x=s.camera.origin.x+(i===2?.933:body===13?.706:-.706)*start.scale;
     const y=s.touchTargets.forehead.y-.06*start.scale;
     await down(start);
     for(let n=1;n<=16;n++){
@@ -611,7 +615,7 @@ async function passes(p,mobile){
   }
   await close();
   assert(low>.65);
-  console.log(s.renderer,'· ballon de droite à gauche puis de gauche à droite, trois renvois, hauteur minimale',low.toFixed(3),'m');
+  console.log(s.renderer,'· ballon de droite à gauche puis de gauche à droite, trois renvois puis un raté, hauteur minimale',low.toFixed(3),'m');
 }
 
 async function drag(p,mobile){
