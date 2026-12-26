@@ -597,6 +597,22 @@ Prévoir 873 600 intégrations, sources comprises. Dans `summary.csv`, regrouper
 
 Les calculs initiaux ont utilisé Node 26.15.0, MuJoCo 3.17.0 et une machine little-endian. Les [empreintes de référence](evidence/r30-sources.json) couvrent le modèle, le moteur, les sources et les résultats. L’empreinte `trajectory` concatène à chaque intervalle positions, vitesses et commandes des moteurs en Float64, préparation comprise. Des différences numériques entre environnements peuvent rompre une égalité bit à bit. Conserver les divergences pour analyse.
 
+## Vérifier les budgets GetUp du 21 octobre 2026
+
+Les [tests de budget](../scripts/getup-qualification-budget.test.mjs) et de [taille des sauvegardes](../scripts/getup-qualification-checkpoint-budget.test.mjs) utilisent le [plan de qualification](../scripts/getup-qualification-plan.json) de la révision [`0195331`](https://github.com/berenif/LaboratoireHumain/tree/0195331af03c5485d696c08884d1292af7059aa3). Ces 24 tests sont distincts de `npm run test:legacy`. Sur les sources actuelles, le contrôle des empreintes signale `controller.rs`, modifié depuis cette expérience. Conserver les empreintes du plan.
+
+Depuis un clone qui contient cette révision, créer une archive à côté du dépôt, dans un emplacement libre. La commande conserve les fins de ligne des sources originales.
+
+```sh
+git -c core.autocrlf=false archive --format=zip --prefix=getup-0195331/ --output=../getup-0195331.zip 0195331af03c5485d696c08884d1292af7059aa3 scripts rust/crates/sim/src rust/crates/model/data docs/evidence/profiles
+```
+
+Extraire le ZIP puis exécuter la commande suivante **dans le dossier extrait `getup-0195331/`**. Node suffit. Ces tests vérifient les limites de calcul et de mémoire sans lancer de simulation ni compiler Rust.
+
+```sh
+node --test scripts/getup-qualification-budget.test.mjs scripts/getup-qualification-checkpoint-budget.test.mjs
+```
+
 ## Archives absentes
 
 `node scripts/verify-pull-horizon-contract.mjs` en mode strict exige trois [archives de traction d’octobre](experiments/reprise-archives.md) absentes. Le code **1** est ici une indisponibilité de preuve. Le [contrôle Équilibre](../scripts/verify-mujoco-balance.mjs) attend aussi les fichiers locaux `balance-protocol.json` et `balance-ledger.json`. Les rapports GetUp suivent un [protocole distinct](../web/mujoco/local-getup/README.md).
