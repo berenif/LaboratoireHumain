@@ -69,6 +69,7 @@ export class PresenceBalance extends CompactBalance {
   selectToy(kind,body=13){
     if(!['ball','balloon','wobbler'].includes(kind)||this.toy.kind===kind)return;
     this.contact.end(true);
+    this.activities.dropRest();
     this.contact.finishWalk();
     this.toy.cancel?.();
     if(this.toy===this.ball)this.ball.lastTouch=-Infinity;
@@ -126,6 +127,7 @@ export class PresenceBalance extends CompactBalance {
   }
   recall(){
     if(!this.canRecall)return;
+    this.activities.dropRest();
     if(this.freeToy){
       this.interruptLeisure();
       this.gesture=null;
@@ -323,9 +325,12 @@ export class PresenceBalance extends CompactBalance {
       }
     }
     const {normalLoads:load}=p.reactions;
-    const stable=!p.fallen&&!a.gait&&!a.swing&&!a.returning&&!p.grab&&!p.push&&
+    const stable=!p.fallen&&!a.gait&&!a.swing&&!a.returning&&!p.grab&&
       !this.intent.recovering&&load[7]>40&&load[10]>40&&p.balance?.tilt<.22;
-    if(!stable||contact.current){
+    if(!stable||p.push||contact.current){
+      // Garder le freinage du bras sous la main posée sur le front,
+      // mais rendre les deux bras à l'équilibre dès la perte d'un appui.
+      if(!stable||p.push&&p.push!==contact.current?.load)this.activities.dropRest();
       this.interruptLeisure();
       if(contact.current){
         this.departure=Infinity;
@@ -442,6 +447,7 @@ export class PresenceBalance extends CompactBalance {
     }
   }
   act(kind,body=0,lesson=this.life.lesson,task){
+    if(kind!=='bow'&&kind!=='more')this.activities.dropRest();
     this.previous=kind;
     this.gesture={kind,body,since:this.time};
     if(kind==='firefly')startFlight(this.gesture,this.random);
@@ -478,7 +484,7 @@ export class PresenceBalance extends CompactBalance {
     if(p.fallen||ref.free||ref.gait||ref.walking||ref.airborne||!ref.posture)
       return drive.solve(ref);
     const play=this.activities.pose(ref);
-    if(play)return drive.solve(play)||drive.solve(ref);
+    if(play&&(!g||!this.activities.lowering?.free))return drive.solve(play)||drive.solve(ref);
     if(held?.kind==='hand'&&!held.moved){
       // Une paume immobile lui laisse l'initiative. Maintenir le bras
       // offert, puis répondre à la prise s'il se sent en confiance.
@@ -533,7 +539,9 @@ export class PresenceBalance extends CompactBalance {
     const {kind,body,since}=g,t=this.time-since;
     const rise=Math.min(1.62,(kind==='echo'?(g.lesson?.tempo??.76):kind==='play'?.55:.76)*(g.pace??1));
     const k=ease(t/rise)*ease((duration[kind]-t)/.77);
-    const posture={...ref.posture,arms:ref.posture.arms.slice()};
+    // Le salut ou la joue offerte après une caresse se superpose à la
+    // descente de la patte. Partir de la posture déjà freinée.
+    const posture=play?.posture??{...ref.posture,arms:ref.posture.arms.slice()};
     function arm(id,angles,amount=k){
       const start=id===13?0:3;
       for(let i=0;i<3;i++)posture.arms[start+i]=mix(posture.arms[start+i],angles[i],amount);
@@ -677,7 +685,9 @@ export class PresenceBalance extends CompactBalance {
     if(!hit)return;
     if(hit.body===this.gesture?.body&&hit.approach>.14&&this.gesture?.kind==='play'){
       const returning=this.life.moments[0]?.kind==='swing'&&this.time-this.ball.lastTouch<9;
-      this.strike={at:this.time,body:hit.body,normal:hit.normal,task:this.gesture.task,returning};
+      // Une frappe solitaire sans objectif ne laisse pas de renvoi en attente.
+      if(returning||this.gesture.task)
+        this.strike={at:this.time,body:hit.body,normal:hit.normal,task:this.gesture.task,returning};
     }else{
       // Une paume qui descend vite sur une balle presque immobile ne
       // traduit pas un lancer brutal. Ne compter que la vitesse entrante

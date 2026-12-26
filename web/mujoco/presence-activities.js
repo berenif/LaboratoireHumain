@@ -8,8 +8,10 @@ import {BallGame} from './presence-rally.js';
 import {confidence} from './presence-experience.js';
 
 const releaseTime=.42;
-const strength=(m,t,since)=>(m.peak??ease((t-(m.since??since))/m.rise))*
-  ease(((m.fall??Infinity)+releaseTime-t)/releaseTime);
+function strength(m,t,since){
+  const duration=m.release??releaseTime;
+  return (m.peak??ease((t-(m.since??since))/m.rise))*ease(((m.fall??Infinity)+duration-t)/duration);
+}
 
 const quiet=['reconcile','pats','shoulder','greeting','practice','surprise'];
 const energetic=['rally','duel','obstacle','cooperative','oneLeg','path','stopGo','moving','squats'];
@@ -88,6 +90,17 @@ export class PresenceActivities {
     const peak=strength(g.motion,c.time,g.since);
     if(peak>0)this.lowering={...g.motion,peak,fall:c.time,until:c.time+releaseTime};
   }
+  // Une caresse interrompt l'élan. Freiner à partir des angles mesurés,
+  // sans garder de cible de frappe. Le même retour au repos que pour
+  // une paume tendue lui laisse le temps de sentir le contact.
+  restPaw(body,arm){
+    if(this.current||this.lowering||this.c.p.fallen||this.c.p.grab)return;
+    const fall=this.c.time+.54,release=.87;
+    this.lowering={body,arm,peak:1,fall,release,until:fall+release,free:true};
+  }
+  dropRest(){
+    if(this.lowering?.free)this.lowering=null;
+  }
   clear(reply='declined'){
     const {c}=this;
     this.answer(reply);
@@ -101,6 +114,7 @@ export class PresenceActivities {
   }
   start(id,routine,automatic=false){
     if(!catalogue.has(id))return;
+    this.dropRest();
     this.answer('declined');
     this.breakSequence();
     this.lowerHand();

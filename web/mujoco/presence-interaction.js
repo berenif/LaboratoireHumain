@@ -145,6 +145,10 @@ export class PresenceContact {
     if(previous)this.end(!previous.ended&&!previous.until,true);
     const {p,controller:c}=this;
     this.finishWalk();
+    const action=c.gesture;
+    if(kind!=='head')c.activities?.dropRest?.();
+    else if(action?.body===13||action?.body===16)
+      c.activities.restPaw(action.body,armAngles(p,action.body));
     c.interruptLeisure?.();
     const start=kind==='toy'?c.toy.hold(location):kind==='ball'?[...c.ball.point]:
       body>=5?limbPoint(p,body,fraction):origin(p,body);

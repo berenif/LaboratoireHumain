@@ -38,6 +38,98 @@ test('Houppette · viser la mèche haute et la boucle au-dessus des yeux dans le
   });
 });
 
+test('De la tête à la paume · la patte ralentit sans poursuivre son geste ni décaler la prise',async()=>{
+  await playroom(({c,p,step,contact,life})=>{
+    const pad=()=>Array.from(p.data.xpos.subarray(39,42));
+    const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+    step(.54);
+    c.act('play',13);
+    c.gesture.solo=true;
+    step(.5);
+    const before=pad();
+    contact.begin('head',2,camera,.55,headTarget());
+    contact.end();
+    assert(!c.gesture&&!c.strike&&!contact.current?.pull);
+    step(.14);
+    const hand=pad();
+    step(.09625);
+    // Toujours à portée de sa propre paume, sans agrandir sa cible.
+    assert(distance(before,hand)<.05&&distance(hand,pad())<.025);
+    assert(!c.gesture&&!c.falls&&!life.rally);
+    contact.begin('hand',13,camera);
+    contact.move(.06,0);
+    step(.26);
+    assert.equal(p.grab.body,13);
+    assert(!c.activities.lowering&&p.lastForce>0);
+    contact.end(true);
+    assert(!life.moments.some(m=>['return','swing'].includes(m.kind)));
+  });
+});
+
+test('Patte freinée · le repos cède aux appuis, au jouet, aux gestes et aux activités',async()=>{
+  await playroom(({c,p,step,contact,life})=>{
+    function settle(kind,body){
+      c.act(kind,body);
+      step(.28);
+      contact.begin('head',2,camera,.55,headTarget());
+      assert(!c.gesture&&!c.attempt);
+      step(.14);
+      assert.equal(c.activities.lowering?.body,body);
+      contact.end(true);
+    }
+    settle('choice',13);
+    c.act('offer',16);
+    assert(!c.activities.lowering);
+    settle('firefly',16);
+    c.selectToy('balloon');
+    assert(!c.activities.lowering);
+    settle('choice',13);
+    c.activities.start('mirror');
+    assert(!c.activities.lowering&&c.activities.occupied);
+    c.activities.clear();
+    step(.3);
+    settle('firefly',16);
+    step(1.3);
+    assert(!c.activities.lowering&&!c.gesture);
+    settle('choice',13);
+    p.smallPush('lateral');
+    c.decide();
+    assert(!c.activities.lowering);
+    assert(!life.rally&&!life.achievements.length&&!c.falls);
+  });
+});
+
+test('De la caresse au salut · la patte finit de descendre pendant qu’il se penche',async()=>{
+  await playroom(({c,p,step,contact})=>{
+    step(.54);
+    c.act('greet',16);
+    step(.81);
+    const height=()=>p.data.xpos[50];
+    const start=height();
+    assert(start>.92);
+    contact.begin('head',2,camera,.55,headTarget('cheek',1,0));
+    step(.42,i=>{
+      if(i%32===31){
+        const u=(i+1)/336;
+        contact.move(.06*u,0,headTarget('cheek',1,u));
+      }
+    });
+    assert(!c.gesture&&height()>start-.065);
+    contact.end();
+    const hand=()=>Array.from(p.data.xpos.subarray(48,51));
+    let last=hand(),speed=0;
+    step(1.65,i=>{
+      if(i%16!==15)return;
+      const current=hand();
+      speed=Math.max(speed,Math.hypot(...current.map((x,j)=>x-last[j]))/.02);
+      last=current;
+    });
+    assert.equal(c.gesture?.kind,'bow');
+    assert(!c.activities.lowering&&height()<.68&&!c.falls);
+    assert(speed<1.1,`Vitesse de la paume après la caresse : ${speed} m/s`);
+  },()=>.64);
+});
+
 test('Téléphone · toucher toute la paume et les doigts sans accrocher le vide voisin',()=>{
   const hand={body:16,x:235.6,y:337.3,tip:{x:242.5,y:333.8},depth:5,scale:135.7,reach:.096};
   const scene={hands:[hand],contacts:[]};

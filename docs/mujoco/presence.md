@@ -44,6 +44,8 @@ Pendant une invitation, vous pouvez encore prendre le ballon ou le culbuto. Ce g
 
 ## À son rythme
 
+Essayez de lui caresser la tête pendant qu’il lève une patte. Il interrompt son élan et la laisse un instant à votre portée. Vous pouvez la prendre ou le laisser la baisser pendant qu’il se penche vers vous.
+
 Après une caresse agréable, attendez un instant. Il peut pencher la tête et vous regarder. Il peut aussi regarder sa patte, puis le jouet, et vous laisser choisir. Il n’y a rien à valider. Un compagnon en forme peut prendre l’initiative d’un échange. Quand il fatigue, ses gestes se font plus discrets et il peut s’étirer ou s’assoupir.
 
 Lorsqu’une luciole apparaît, déplacez le pointeur ou faites glisser un doigt dans l’espace libre. Elle suit le mouvement avec un léger retard. Si la patte se lève assez haut, elle peut s’y poser un moment avant de repartir. Touchez votre compagnon ou le jouet pour reprendre la main. Le retour à l’équilibre reste prioritaire.
