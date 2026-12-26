@@ -34,7 +34,7 @@ function surface(scene,body,x,y){
   const inverse=scene.pose.coat.bones[body].clone().invert();
   const eye=new Vector3(...scene.eye).applyMatrix4(inverse);
   const ray=new Vector3(...scene.back).negate()
-    .addScaledVector(new Vector3(...scene.u),(x-scene.w/2)/scene.focal)
+    .addScaledVector(new Vector3(...scene.u),(x-scene.cx)/scene.focal)
     .addScaledVector(new Vector3(...scene.v),(scene.cy-y)/scene.focal)
     .transformDirection(inverse);
   const front=-eye.dot(ray);

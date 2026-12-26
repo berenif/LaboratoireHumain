@@ -258,9 +258,23 @@ export class PresenceAttention {
 
     // Les yeux saccadent d'abord. La tête rattrape le regard, ce qui
     // recentre naturellement les pupilles sans un deuxième geste programmé.
+    // Quand il suivait un jouet du regard, ne pas ramener brutalement
+    // le front face au visiteur sous sa main immobile. Les yeux réagissent
+    // d'abord, puis la nuque cède un peu. La caresse reste libre de l'incliner.
+    const held=companion&&!busy&&!activity&&contact?.kind==='head';
+    if(!held)this.underHand=null;
+    else if(this.underHand?.since!==contact.begin){
+      this.underHand={since:contact.begin,turn:this.turn,nod:this.nod};
+    }
     const delay=recovering?0:.115;
-    const neckDt=clamp(age-delay,0,dt);
-    const head=(key,target)=>this[key]=follow(this[key]??target,target,neckDt,visitor?.11:.165);
+    const neckDt=clamp((held?Math.min(age,t-contact.begin):age)-delay,0,dt);
+    const easing=!busy&&t-controller.contact?.recent?.end<.42;
+    const tau=held?.29:easing?.22:visitor?.11:.165;
+    const head=(key,target)=>{
+      const start=this.underHand?.[key];
+      if(start!=null)target=start+clamp(target-start,-.22,.22);
+      return this[key]=follow(this[key]??target,target,neckDt,tau);
+    };
     const eyes=(key,target)=>this[key]=follow(this[key]??target,clamp(target,-1,1),dt,.028);
     // Partager le suivi des jouets bas ou éloignés entre les pupilles
     // et la nuque. Même de trois quarts, les deux yeux restent lisibles.
@@ -268,7 +282,7 @@ export class PresenceAttention {
     let heading=yaw*(visitor?.86:hand?.68:.75);
     if(tracking){
       const facing=direction(frame,eye)[0];
-      heading=facing+clamp(heading-facing,-1.12,1.12);
+      heading=facing+clamp(heading-facing,-.92,.92);
     }
     const turn=head('turn',heading);
     // La tête souple amortit la rotation du cou. Partager le supplément
@@ -362,8 +376,9 @@ export class PresenceAttention {
       e.tilt=e.tilt*(1-.82*easeIn)+bend('tilt')-.08*heavy;
       e.turn+=bend('turn');
       e.nod+=bend('nod',.06);
-      e.gaze=clamp(e.gaze+bend('gaze',.032),-1,1);
-      e.liftEyes=clamp(e.liftEyes+.82*bend('curious',.035),-1,1);
+      const curiosity=bend('curious',.035);
+      e.gaze=clamp(e.gaze*(1-.88*curiosity)+bend('gaze',.032),-1,1);
+      e.liftEyes=clamp(e.liftEyes+.82*curiosity,-1,1);
       e.nuzzle=bend('lean')-.85*defend;
       e.anticipation=clamp((e.anticipation??0)+bend('perk',.058),0,1);
       if(response?.twitch){

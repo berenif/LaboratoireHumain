@@ -368,7 +368,7 @@ test('Ratés · une tentative à la limite du bras, un heurt latéral et une int
 test('Parallaxe · distinguer un choc et un passage derrière le culbuto avec chaque patte',async()=>{
   const views=[0,.25].map(lift=>{
     const scene=Object.assign(Object.create(PresenceScene.prototype),{
-      u:camera.u,center:[.03,-.015,.695],handheld:{lift},follow:[0,0],w:1366,cy:364,focal:1750
+      u:camera.u,center:[.03,-.015,.695],handheld:{lift},follow:[0,0],w:1366,cx:683,cy:364,focal:1750
     });
     scene.aim();
     return scene;

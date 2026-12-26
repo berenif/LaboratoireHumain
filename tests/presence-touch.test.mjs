@@ -24,6 +24,15 @@ test('Paysage court · la cuisse derrière le visage ne reçoit pas la tape',()=
   const thigh={...point,kind:'thigh',body:8,radius:3.3,depth:5.06,tip:{x:333,y:96}};
   const scene={hands:[],contacts:[face],limbs:[thigh]};
   assert.equal(hitTest(scene,325,76,true).kind,'head');
+  // Après le lâcher, le museau se décale d'une dizaine de pixels.
+  // Cette position reste dans la joue, devant l'extrémité de la cuisse.
+  const moving={...face,x:320,y:79,tip:{x:320,y:79}};
+  scene.contacts=[moving];
+  assert.equal(hitTest(scene,330,75,true).kind,'head');
+  scene.limbs=[{...thigh,depth:4.54}];
+  assert.equal(hitTest(scene,330,75,true).kind,'thigh');
+  scene.limbs=[thigh];
+  scene.contacts=[face];
   assert.equal(hitTest(scene,333,96,true).kind,'thigh');
   scene.activity={id:'thigh',target:{body:8}};
   assert.equal(hitTest(scene,325,76,true).kind,'thigh');

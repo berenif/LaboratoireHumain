@@ -71,7 +71,7 @@ function drawSkin(s,frame,bounds){
   camera.position.fromArray(eye);
   camera.lookAt(...center);
   camera.fov=Math.atan(cy/focal)*360/Math.PI;
-  camera.setViewOffset(w,2*cy,x,y,bw/k,bh/k);
+  camera.setViewOffset(w,2*cy,x+w/2-s.cx,y,bw/k,bh/k);
   human.update(pose,frame.morphology,pose.coat?!s.fineFur:tier>0);
   s.fingers=human.fingers;
   rig.ball.visible=!!s.ball;
@@ -212,7 +212,7 @@ export class PresenceScene {
     const v=[p[0]-this.center[0],p[1]-this.center[1],p[2]-this.center[2]];
     const depth=distance-dot(v,this.back);
     const scale=this.focal/Math.max(.05,depth);
-    return {x:this.w/2+scale*dot(v,this.u),y:this.cy-scale*dot(v,this.v),depth,scale};
+    return {x:this.cx+scale*dot(v,this.u),y:this.cy-scale*dot(v,this.v),depth,scale};
   }
   floorAt(x,y){
     // Le + flotte juste au-dessus du disque. Le toucher doit déposer le
@@ -220,7 +220,7 @@ export class PresenceScene {
     const cursor=this.activity?.target?.cursor,badge=this.cursor;
     if(cursor&&badge&&Math.hypot(x-badge.x,y-badge.y)<=17)return cursor.slice();
     // Rayon de la caméra en perspective, intersection avec z = 0.
-    const ray=this.u.map((u,k)=>u*(x-this.w/2)+this.v[k]*(this.cy-y)-this.back[k]*this.focal);
+    const ray=this.u.map((u,k)=>u*(x-this.cx)+this.v[k]*(this.cy-y)-this.back[k]*this.focal);
     if(ray[2]>=0||y<.56*this.h)return null;
     return [0,1].map(k=>this.eye[k]-this.eye[2]*ray[k]/ray[2]);
   }
@@ -241,9 +241,22 @@ export class PresenceScene {
     this.gloveArea={left:inset('left')+3,right:w-inset('right')-3,
       top:inset('top')+3,bottom:h-inset('bottom')-3};
     let top=Math.max(h*.035,inset('top')+8);
+    // En jeu libre, le rappel et le texte peuvent apparaître entre deux
+    // contacts. Cadrer sur la barre fixe et une ligne de message, mais
+    // conserver l'encombrement réel de l'ensemble pour le gant.
+    const free=this.controls.querySelector('#play-bar').hidden;
+    const bar=free?this.controls.querySelector('#controls').getBoundingClientRect():controls;
+    const side=bar.left>w*.64||free&&bar.left>=w/2+.26*h;
+    this.toyEdge=w;
+    if(free&&bar.left>w/2){
+      const hint=getComputedStyle(this.controls.querySelector('#hint'));
+      this.toyEdge=bar.right-Math.max(bar.width,parseFloat(hint.maxWidth)||0);
+    }
+    const reserve=free?parseFloat(getComputedStyle(this.controls).rowGap)
+      +parseFloat(getComputedStyle(this.controls.querySelector('#prompt')).minHeight):0;
     // En paysage, la barre d'accueil reste sous les pieds même lorsque
     // les commandes sont décalées sur le côté.
-    const bottom=controls.left>w*.64?Math.max(.055*h,inset('bottom')+8):Math.max(h*.1,h-controls.top+6);
+    const bottom=side?Math.max(.055*h,inset('bottom')+8):Math.max(h*.1,h-bar.top+reserve+6);
     // Sur les écrans étroits, le bord intérieur de Souvenirs ou
     // d’Atelier peut passer devant une antenne. Réserver la place des
     // boutons dès le cadrage initial, sans suivre chaque hochement.
@@ -260,7 +273,7 @@ export class PresenceScene {
     const wall=Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)));
     // Réserver le sol sous les pieds quand les commandes sont empilées
     // en bas d'un petit écran. La limite reste fixe si le texte change.
-    const base=controls.left>w*.64?.605:clamp(1-245/h,.36,Math.min(.605,.37+.25*w/h-.15*this.handheld.lift));
+    const base=side?.605:clamp(1-245/h,.36,Math.min(.605,.37+.25*w/h-.15*this.handheld.lift));
     this.room.resize(canvas,Math.round(w*wall),Math.round(h*wall),base,this.illustration);
     const layer=this.overlay.canvas;
     layer.width=Math.round(w*wall);
@@ -279,6 +292,7 @@ export class PresenceScene {
   }
   fit(frame){
     const {w,h,pose}=this;
+    this.cx=w/2;
     let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
     const marker=frame.activity?.target;
     const floor=!!marker?.markers;
@@ -286,6 +300,13 @@ export class PresenceScene {
     const narrow=this.span>.56*w;
     this.focal=distance*this.span/this.size*(1-.185*this.playView)*(floor?(narrow?.72:.90):hoop&&narrow?.80:1);
     this.cy=this.restCy;
+    if(frame.toy&&this.toyEdge<w){
+      // Le ballon peut monter aux deux extrémités du tapis. Dégager les
+      // boutons du haut avant le lancer, sans recadrer sur sa trajectoire.
+      const top=this.corners[0].bottom+6,bottom=this.gloveArea.bottom-5;
+      this.cy=(top+bottom)/2;
+      this.focal=distance*(bottom-top)/(2.19*this.size);
+    }
     if(floor||hoop){
       // Conserver dans le cadre le curseur et le point à atteindre. Au
       // placement, inclure aussi les autres étapes, même en portrait.
@@ -335,11 +356,14 @@ export class PresenceScene {
     }
     // Apply after the pendulum fit so the ball also clears the edge.
     fit*=this.handheld.scale;
+    let toyExtent=0;
     if(frame.toy){
       // Cadre fixe pendant le lancer. Garder la place des deux côtés
       // sans poursuivre le ballon ni compenser le balancement du socle.
       const span=frame.toy.pivot?1.39:1.17;
-      fit=Math.min(fit,(w*.5-6)*(distance-.4)/(span*this.focal));
+      toyExtent=span*this.focal/(distance-.4);
+      const width=this.toyEdge<w?this.toyEdge-this.gloveArea.left:w;
+      fit=Math.min(fit,(width*.5-6)/toyExtent);
     }
     // Sur un écran court, les doigts tendus ne doivent pas passer sous
     // Atelier ou Souvenirs. Ne reculer que si la main rejoint un bouton.
@@ -361,8 +385,11 @@ export class PresenceScene {
     this.reframe=false;
     const z=this.zoom;
     this.focal*=z;
-    left=w/2+(left-w/2)*z;
-    right=w/2+(right-w/2)*z;
+    // En paysage, cadrer le jeu à gauche de la colonne de commandes.
+    // Même centre optique pour les deux rendus et les rayons du doigt.
+    if(toyExtent)this.cx=Math.min(w/2,this.toyEdge-6-toyExtent*z);
+    left=this.cx+(left-w/2)*z;
+    right=this.cx+(right-w/2)*z;
     top=this.cy+(top-cy)*z;
     bottom=this.cy+(bottom-cy)*z;
     // Étendre le tampon de rendu à la balle, sans dézoomer pendant la
@@ -482,7 +509,7 @@ export class PresenceScene {
       const precise=kind==='hand'&&radius<10&&this.contacts.some(a=>
         a.kind==='torso'&&Math.hypot(a.x-x,a.y-y)<23+a.radius);
       const finger=anchor?.touch?anchor.pointer:null;
-      drawContact(c,{...this.feedback,face,pointer,finger,precise});
+      drawContact(c,{...this.feedback,face,pointer,finger,precise,reserved:this.gloveObstacles});
       return;
     }
     const available=hit=>{

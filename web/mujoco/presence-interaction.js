@@ -466,9 +466,9 @@ export function hitTest(scene,x,y,touch){
     }
     const radius=Math.max(touch?14:7,area.radius+(touch?6:1));
     if(distance>radius)continue;
-    // Vu de haut après une marche, le haut de la cuisse peut se trouver
-    // exactement derrière les yeux. Préserver le centre du visage visible.
-    if(area.kind==='head'&&distance<.46*area.radius&&(!face||area.depth<face.depth))
+    // Vue de haut après une marche, la cuisse peut se projeter derrière
+    // les yeux ou la joue. Tester la surface réelle, sans sa marge tactile.
+    if(area.kind==='head'&&distance<=area.radius&&(!face||area.depth<face.depth))
       face=area;
     const target=area.body===goal&&area.kind!==(elbow?'shoulder':'upper');
     const merit=distance/radius+.12*(area.depth-5)-(target?2:0);
@@ -531,7 +531,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     const hit=hitTest(scene,x,y,e.pointerType!=='mouse');
     if(!hit?.kind&&world().gesture?.light){
       const depth=4.28;
-      const point=scene.eye.map((a,i)=>a+depth*((x-scene.w/2)/scene.focal*scene.u[i]+
+      const point=scene.eye.map((a,i)=>a+depth*((x-scene.cx)/scene.focal*scene.u[i]+
         (scene.cy-y)/scene.focal*scene.v[i]-scene.back[i]));
       followLight(world(),point);
     }

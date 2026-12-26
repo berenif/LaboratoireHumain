@@ -554,6 +554,93 @@ async function tempo(p,mobile){
 
 // Le contrôle de chaque format inclut de vraies prises. Les captures
 // utilisent les pixels CSS pour comparer les deux moteurs à taille égale.
+// Une main quitte la patte et revient sur la tête à l'instant où la
+// commande de rappel apparaît. Garder la cible sous le doigt.
+async function framing(p,webgl){
+  const cdp=await p.context().newCDPSession(p);
+  const {down,move,up,close}=await pointer(p,true);
+  const tag=webgl?'webgl':'canvas';
+  await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:21,left:44,right:44}});
+  await p.keyboard.press('r');
+  const h=(await wait(p,4)).hands.find(a=>a.body===13);
+  await down(h);
+  assert.equal((await state(p)).contact,'hand');
+  await move({x:h.x+.39*h.scale,y:h.y});
+  await p.waitForFunction(()=>window.__lhPresence.state.force>0);
+  const walking=await wait(p,3.5);
+  assert(walking.walked>=5&&!await p.isVisible('#recall'));
+  await up();
+  await p.waitForFunction(()=>window.__lhPresence.state.focus.kind==='release');
+  const before=(await state(p)).head;
+  await p.waitForSelector('#recall:visible');
+  const after=(await wait(p,.11)).head;
+  const zoom=after.depth*after.scale/(before.depth*before.scale);
+  assert(Math.abs(zoom-1)<.04,tag+' · variation de focale '+zoom);
+  await shot(p,tag+'-640x280-rappel');
+  await down(before);
+  assert.equal((await state(p)).contact,'head');
+  await up();
+  await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:21,left:0,right:0}});
+  await p.setViewportSize({width:320,height:568});
+  await p.waitForSelector('#recall:visible');
+  const s=await wait(p,.14);
+  const hint=await p.locator('#hint').boundingBox();
+  for(const foot of s.feet)assert(foot.y+.09*foot.scale<hint.y,tag+' · message sur les pieds');
+  await shot(p,tag+'-320x568-rappel');
+  // Le haut du ballon passait sous Atelier, la tête du culbuto sous le
+  // message de droite. Contrôler tout le contour, avec les marges système.
+  for(const [kind,width,height,edge] of [['balloon',640,280,44],['wobbler',844,390,59]]){
+    await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:21,left:edge,right:edge}});
+    await p.setViewportSize({width,height});
+    await p.keyboard.press('r');
+    await wait(p,1.56);
+    await choose(p,kind,true);
+    const b=kind==='balloon';
+    await wait(p,.21);
+    if(!b){
+      await p.keyboard.down('Shift');
+      await p.keyboard.down('o');
+      await p.keyboard.up('Shift');
+      await p.keyboard.down('ArrowRight');
+      const pushed=await wait(p,1.93);
+      assert(pushed.toy.pivot[1]>.46);
+      await p.keyboard.up('ArrowRight');
+      await p.keyboard.up('o');
+      await wait(p,.36);
+    }
+    const x=b?'ArrowLeft':'ArrowRight',y=b?'ArrowUp':'ArrowDown';
+    await p.keyboard.down('o');
+    await p.keyboard.down(x);
+    await p.keyboard.down(y);
+    const atEdge=await wait(p,b?.91:.61),toy=atEdge.toy;
+    assert(toy.target&&(b?toy.point[2]>1.24:toy.axis[2]<.7));
+    const bars=await p.locator('#hint,#controls,#recall,#atelier,#journal').evaluateAll(nodes=>
+      nodes.filter(node=>node.offsetWidth).map(node=>node.getBoundingClientRect().toJSON()));
+    for(const {x,y,radius} of toy.screen.parts)for(const box of bars){
+      const gap=Math.hypot(Math.max(box.left-x,x-box.right,0),Math.max(box.top-y,y-box.bottom,0));
+      assert(gap>=radius,tag+' · '+kind+' sous une commande en paysage');
+    }
+    await shot(p,tag+'-'+width+'x'+height+'-bord');
+    await p.keyboard.up(x);
+    await p.keyboard.up(y);
+    await p.keyboard.up('o');
+    const front=(await wait(p,.18)).touchTargets.forehead;
+    await down(front);
+    for(const delay of [.08,.55]){
+      const contact=await wait(p,delay);
+      assert.equal(contact.contactDetail?.touch.region,'forehead');
+      assert(!contact.contactDetail.touch.travel&&!contact.brush);
+      const gap=Math.hypot(front.x-contact.feedback.x,front.y-contact.feedback.y)/front.scale;
+      assert(gap<.13,tag+' · gant décalé après le jouet '+gap);
+    }
+    await shot(p,tag+'-'+width+'x'+height+'-main');
+    await up();
+  }
+  await close();
+  await cdp.detach();
+  console.log(tag,'· rappel après la marche et jouets aux bords, front accessible, focale × '+zoom.toFixed(3));
+}
+
 const layouts=[[320,568],[390,844],[844,390],[768,1024],[1366,768],[1920,1080]];
 async function layout(p,mobile,webgl){
   const {width:w,height:h}=p.viewportSize();
@@ -786,7 +873,7 @@ try{
   const url=offline?(fromDisk?pathToFileURL(file).href:'http://localhost/presence.html'):
     (await once(server.stdout,'data'))[0].toString().trim().split(' ').at(-1)+'presence.html';
   const selected=process.argv.slice(2).filter(s=>!s.startsWith('--'));
-  const tests=['coat','touch','toys','drag','curiosity','tempo','sessions'];
+  const tests=['coat','touch','toys','drag','curiosity','tempo','framing','sessions'];
   for(const name of selected)assert([...tests,'standalone','layouts'].includes(name),'Parcours inconnu · '+name);
   const wants=name=>!selected.length||selected.includes(name);
   for(const webgl of [true,false]){
@@ -794,7 +881,7 @@ try{
       args:[webgl?'--enable-unsafe-swiftshader':'--disable-webgl','--disable-dev-shm-usage']});
     try{
       const routes=tests.filter(wants).map(name=>
-        [name,...(webgl?[1366,768]:name==='drag'?[320,568]:[390,844])]);
+        [name,...(name==='framing'?[640,280]:webgl?[1366,768]:name==='drag'?[320,568]:[390,844])]);
       if(selected.includes('standalone'))routes.push(['standalone',...(webgl?[1060,760]:[390,844])]);
       if(selected.includes('layouts'))for(const size of layouts)routes.push(['layout',...size]);
       for(const [name,width,height] of routes){
@@ -839,6 +926,7 @@ try{
         if(name==='drag')await drag(p,mobile);
         if(name==='curiosity')await curiosity(p,mobile);
         if(name==='tempo')await tempo(p,mobile);
+        if(name==='framing')await framing(p,webgl);
         if(name==='sessions')await sessions(p,mobile);
         if(name==='standalone')await standalone(p,mobile,webgl);
         if(name==='layout'){
