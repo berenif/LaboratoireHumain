@@ -35,10 +35,10 @@ Ouvrez **Gestes → Jeu libre → Jouets**. Un seul jouet est sorti à la fois. 
 | Jouet | À essayer | Au clavier |
 |---|---|---|
 | La balle | Tirez-la, puis relâchez au bon moment. Sa corde la ramène vers la patte. | B la lance ou la rappelle après la marche. |
-| Le ballon léger | Tapotez-le par-dessous ou poussez-le sur le côté. Lâchez-le un peu au-dessus de la patte et laissez-le descendre. Il peut manquer son renvoi. | B le fait monter. Maj + B ajoute une poussée latérale. Maintenez O et utilisez les flèches pour le déplacer. Relâchez O pour le lancer. |
+| Le ballon léger | Tapotez-le par-dessous ou poussez-le sur le côté. Pour viser sa patte, marquez une courte pause au-dessus avant de lâcher. Sinon, le ballon garde de l’élan et votre compagnon peut le manquer. | B le fait monter. Maj + B ajoute une poussée latérale. Maintenez O et utilisez les flèches pour le déplacer. Relâchez O pour le lancer. |
 | Le culbuto | Poussez le haut de l’oiseau et relâchez. Essayez de retenir son retour ou de le faire osciller davantage. Faites glisser le socle vers l’autre patte. | B et Maj + B poussent dans des sens opposés. Maintenez O avec les flèches pour incliner la tête ou Maj + O avec ← ou → pour déplacer le socle. |
 
-Si le ballon tombe ou si un jouet reste loin derrière après une promenade, utilisez le bouton de rappel ou **V**. Le retour est progressif. Les deux nouveaux jouets laissent les records et les souvenirs de balle intacts.
+Si le ballon tombe ou si un jouet reste loin derrière après une promenade, utilisez le bouton de rappel ou **V**. Le retour est progressif. Si votre compagnon a marché jusqu’à l’emplacement d’un jouet rangé, le contact se rétablit en douceur. Le socle ou le ballon posé à ses pieds peut se dégager tout seul. Les deux nouveaux jouets laissent les records et les souvenirs de balle intacts.
 
 ## À son rythme
 
@@ -111,6 +111,7 @@ Les anciennes sauvegardes restent lisibles. L’effacement comprend aussi les su
 - La [balle](../../web/mujoco/presence-ball.js) de 160 g est suspendue par un fil extensible. Les contacts avec les sphères et capsules du mannequin exercent une force opposée au même point sur le corps. Le treuil déplace l’attache et modifie la longueur libre du fil.
 - Le [ballon](../../web/mujoco/presence-balloon.js) descend sous un poids presque compensé par la poussée de l’air, avec une traînée dépendant de sa vitesse. Le [culbuto](../../web/mujoco/presence-wobbler.js) possède deux axes de bascule, un lest sous le pivot, un appui amorti et une butée souple. Son socle glisse si vous le déplacez par le bas.
 - Le [calcul de contact](../../web/mujoco/presence-collision.js) tient compte de la vitesse de rotation au point touché et applique la réaction opposée au même point. La [préparation du geste](../../web/mujoco/presence-bat.js) estime une position et demande des angles aux moteurs existants. Un contact réel de la paume choisie et un changement de mouvement mesurable sont nécessaires pour conclure à un renvoi, une poussée ou un freinage.
+- WebGL et Canvas utilisent les mêmes [maillages de jouets](../../web/mujoco/presence-toy-view.js). Dans chaque moteur, la fourrure, les pattes et le jouet partagent un tampon de profondeur. Si le ballon passe derrière la patte, seul le bord qui dépasse reste visible.
 - Les [initiatives](../../web/mujoco/presence-curiosity.js) passent par le contrôleur de gestes de la pièce. Les phases de vol, l’attente, les délais de repos et les effets tactiles utilisent le temps de la simulation. Une pause fige ces effets.
 - La [mémoire](../../web/mujoco/presence-memory.js) et les décisions de jeu sont propres à cette pièce. Les essais, les enregistrements et les comparaisons de l’atelier restent indépendants de vos rencontres.
 - La [détection des rituels](../../web/mujoco/presence-relationship.js) examine les deux à quatre derniers contacts terminés en jeu libre. Une interruption ou un intervalle de plus de cinq secondes coupe la suite. Deux occurrences d’un même rituel doivent utiliser des contacts distincts. La mémoire conserve jusqu’à 24 suites candidates sous forme de symboles. Après reconnaissance, elle garde aussi les angles mesurés des bras levés.
@@ -126,17 +127,62 @@ Depuis la racine du dépôt, après installation des dépendances et de Chromium
 
 Pour jouer sans réseau, `npm run build:presence:offline` produit un fichier HTML autonome qui ouvre Présence. `npm run build:offline` ouvre d’abord l’atelier. Les deux fichiers contiennent les deux pièces. `npm run test:presence:offline` exerce le premier sans réseau. Les règles de stockage des fichiers locaux varient selon le navigateur. Un serveur local avec une adresse stable facilite les retrouvailles.
 
-Le [parcours de jeu libre](../../scripts/verify-presence-life.mjs) complète ces essais. `npm run test:presence:life` vérifie les contacts, les pixels du pelage sur une pose fixe, le retour du contexte WebGL, les deux pattes, les refus, la luciole et deux onglets. Il rouvre aussi un ancien carnet pour observer son regard passer de la patte au jouet puis au visiteur et comparer la même main posée selon sa fatigue.
+Le [parcours de jeu libre](../../scripts/verify-presence-life.mjs) complète ces essais. `npm run test:presence:life` vérifie les contacts, les pixels du pelage sur une pose fixe, le retour du contexte WebGL, les deux pattes, les refus, la luciole et deux onglets. Il compare le rendu des deux jouets dans seize poses, puis vérifie le passage du ballon derrière et devant chaque patte. Il rouvre aussi un ancien carnet pour observer son regard passer de la patte au jouet puis au visiteur et comparer la même main posée selon sa fatigue.
 
 `npm run test:presence:layouts` teste le toucher, le clavier et la souris sur six formats dans les deux moteurs de rendu. `npm run test:presence:standalone` ne fournit au navigateur hors connexion que le document autonome en mémoire. Sur un poste autorisant les URL locales, ajoutez `-- --file` pour ouvrir le fichier directement.
 
-`npm run test:presence:endurance` simule plus de cinq minutes sans réinitialiser le contrôleur. Après deux périodes sans intervention, le parcours alterne seize déplacements de jouet et caresses. Il vérifie les contacts des deux pattes, les ratés, l’équilibre, la charge du socle, le repos du pendule et le contenu du carnet.
+Avec les navigateurs de Playwright installés, `npm run test:presence:standalone -- --browser=firefox` et `npm run test:presence:standalone -- --browser=webkit` ouvrent directement le fichier dans le moteur choisi. Les requêtes HTTP et HTTPS restent bloquées, y compris au rechargement. Le mode hors connexion de Playwright WebKit interdit même la lecture d’un fichier local. Ce test le suspend donc pendant les deux ouvertures du fichier et le réactive avant chaque interaction.
+
+`npm run test:presence:endurance` simule plus de cinq minutes sans réinitialiser le contrôleur. Après deux périodes sans intervention, le parcours alterne seize déplacements de jouet et caresses. Il vérifie les contacts des deux pattes, les ratés, l’équilibre, la charge du socle, le repos du pendule et le contenu du carnet. Un second essai fait passer le ballon d’une patte à l’autre six fois, sans toucher le sol ni utiliser le rappel. Il est répété en commençant par l’autre patte.
 
 Pour isoler un parcours après la construction, utilisez par exemple `node scripts/verify-presence.mjs mobile fallback` ou `node scripts/verify-presence-activities.mjs obstacle cooperative`. Avec Firefox fourni par Playwright, `node scripts/verify-presence-activities.mjs --presence --file --browser=firefox desk routine rooms` vérifie l’ouverture directe du fichier, le rechargement, l’effacement et la visite de l’atelier. Les glissés tactiles de précision utilisent le protocole de Chromium.
 
 ### Mesure mobile simulée
 
 Pour mesurer les nouvelles interactions indépendamment du comparatif, lancez `npm run bench:presence:life`. Les [charges complémentaires](../../scripts/bench-presence-life.mjs) utilisent le même profil mobile et répètent chaque scénario trois fois, en inversant l’ordre au deuxième passage. Les glissements mesurent le délai jusqu’à l’image suivante à partir des événements de déplacement. La reprise du pelage et le vol de la luciole se déroulent sans entrée. Les résultats décrivent un navigateur simulé et dépendent du processeur, du moteur de rendu et de la charge de la machine.
+
+#### Toucher et jeu libre
+
+Référence `85050d0` et version `9501c80`. Le [comparatif d’origine](../../scripts/bench-presence.mjs) a d’abord été exécuté trois fois avec `npm run bench:presence -- /chemin/vers/la/reference/web/dist`, sans autre suite en parallèle. Chaque exécution alterne trois paires dans l’ordre A–B, B–A, A–B. Chaque passage envoie 40 tapes à 300 ms d’intervalle. Les valeurs sont des médianes. La dernière ligne reprend les neuf paires individuelles.
+
+Chromium 156.0.8078.79, WebGL 2 logiciel avec SwiftShader, 390 × 844 pixels CSS, densité 2 et ralentissement du processeur par quatre. A désigne la référence, B la version avec le jeu libre. Le débit compte les pas physiques par seconde réelle. Chaque pas garde sa durée de 1,25 ms. La latence va de l’événement au prochain rappel d’affichage dans le navigateur. La simulation d’un téléphone ne mesure pas la latence matérielle d’un appareil réel.
+
+| Série | A, pas/s | B, pas/s | A, p50 en ms | B, p50 en ms | A, p95 en ms | B, p95 en ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 303,03 | 300,90 | 203,9 | 214,5 | 307,9 | 273,0 |
+| 2 | 209,42 | 154,27 | 232,3 | 271,0 | 356,2 | 374,5 |
+| 3 | 267,39 | 316,68 | 218,3 | 203,4 | 292,2 | 259,6 |
+| Ensemble | 267,39 | 300,90 | 220,8 | 214,5 | 317,3 | 276,6 |
+
+Pour la première série, la variation est de −0,70 % en débit et de +5,20 % en latence médiane. Sur les neuf paires, le débit varie de +12,53 % et la latence médiane de −2,85 %. Les médianes de ces neuf passages par version respectent les objectifs de débit et de latence. La série 2 dépasse les limites fixées avec 26,33 % de perte de débit et 16,66 % de hausse de la latence médiane. La médiane des 95ᵉ centiles de latence passe de 317,3 à 276,6 ms.
+
+Deux constructions identiques de la référence ont donné 287,0 et 298,7 pas/s lors du contrôle initial. Sur la révision intermédiaire 6eaed49, les médianes de neuf paires donnaient −2,73 % de débit et −0,67 % de latence. La série la plus lente perdait 6,29 % de débit. Sur la révision intermédiaire 43f22a6, les médianes de neuf paires donnaient −4,47 % de débit et +0,73 % de latence. La série la plus lente perdait 13,74 % de débit. Les écarts entre séries sur cet hôte partagé justifient de présenter chaque mesure.
+
+La forte variation du témoin dans la deuxième série a motivé six nouvelles exécutions du même script. Leur nombre a été fixé avant de les lancer. Elles sont présentées séparément. Le dernier calcul porte sur les 27 valeurs de chaque version, sans exclure de passage.
+
+| Série | A, pas/s | B, pas/s | A, p50 en ms | B, p50 en ms | A, p95 en ms | B, p95 en ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | 312,47 | 296,98 | 210,7 | 208,7 | 271,6 | 248,5 |
+| 5 | 258,77 | 321,11 | 210,5 | 207,1 | 334,4 | 292,2 |
+| 6 | 215,84 | 205,60 | 224,6 | 246,1 | 315,0 | 342,3 |
+| 7 | 198,97 | 194,25 | 228,2 | 244,1 | 350,7 | 326,7 |
+| 8 | 198,17 | 211,67 | 232,2 | 239,9 | 346,8 | 349,3 |
+| 9 | 182,72 | 179,05 | 240,3 | 251,6 | 331,8 | 357,0 |
+| 18 paires | 206,52 | 209,71 | 226,4 | 234,9 | 327,3 | 324,8 |
+| 27 paires | 243,98 | 252,80 | 221,9 | 227,4 | 322,9 | 303,2 |
+
+Sur les 18 paires supplémentaires, le débit varie de +1,55 % et la latence médiane de +3,73 %. Sur les 27 paires, les variations sont de +3,62 % et +2,48 %. Les deux limites sont respectées dans 8 séries sur 9. L’écart entre séries invite à ne pas extrapoler ces mesures à un autre ordinateur ou à un téléphone.
+
+Mesures complémentaires sur B, séparées des 40 tapes. Le débit des deux jouets inclut 1,5 seconde simulée après le lâcher.
+
+| Scénario | Pas/s | p50 en ms | p95 en ms |
+| --- | ---: | ---: | ---: |
+| Caresse continue | 154,71 | 295,8 | 371,8 |
+| Inversions rapides | 210,32 | 266,0 | 364,7 |
+| Retour des mèches | 231,17 | — | — |
+| Ballon léger | 257,15 | 258,9 | 326,7 |
+| Culbuto | 249,80 | 246,7 | 316,6 |
+| Vol de la luciole | 276,53 | — | — |
 
 #### Première comparaison du corps compact
 
