@@ -43,7 +43,7 @@ export function toyDrag(g){
 }
 export function spring(out,from,to,velocity,k,damping,limit){
   for(let i=0;i<3;i++)out[i]=k*(to[i]-from[i])-damping*velocity[i];
-  const size=Math.hypot(...out);
+  const size=Math.hypot(out[0],out[1],out[2]);
   if(size>limit)for(let i=0;i<3;i++)out[i]*=limit/size;
   return out;
 }

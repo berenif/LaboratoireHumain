@@ -1,6 +1,6 @@
 // Le contact reste celui du solveur (tête, torse, membre). Le doigt et le
 // pelage partagent une adresse éphémère dans le repère du maillage au repos.
-import {Vector3} from './vendor/three.module.min.js';
+import {Matrix4,Vector3} from './vendor/three.module.min.js';
 import {section} from './companion.js';
 import {feelerTip} from './companion-face.js';
 
@@ -27,15 +27,19 @@ function antennaAt(scene,x,y,touch){
   return nearest;
 }
 
+// Seul le résultat du rayon survit à la lecture du pointeur. Réutiliser
+// les vecteurs auxiliaires et la coupe aux douze étapes de dichotomie.
+const inverse=new Matrix4(),eye=new Vector3(),ray=new Vector3(),axis=new Vector3(),radii=[0,0,0];
+
 // Déjà filtré par les enveloppes de la pose. Remonter le rayon de vue
 // jusqu'au profil réel du pelage. Au-delà du profil (houppette, favoris),
 // conserver le point de tangence sur la mèche extérieure.
 function surface(scene,body,x,y){
-  const inverse=scene.pose.coat.bones[body].clone().invert();
-  const eye=new Vector3(...scene.eye).applyMatrix4(inverse);
-  const ray=new Vector3(...scene.back).negate()
-    .addScaledVector(new Vector3(...scene.u),(x-scene.cx)/scene.focal)
-    .addScaledVector(new Vector3(...scene.v),(scene.cy-y)/scene.focal)
+  inverse.copy(scene.pose.coat.bones[body]).invert();
+  eye.fromArray(scene.eye).applyMatrix4(inverse);
+  ray.fromArray(scene.back).negate()
+    .addScaledVector(axis.fromArray(scene.u),(x-scene.cx)/scene.focal)
+    .addScaledVector(axis.fromArray(scene.v),(scene.cy-y)/scene.focal)
     .transformDirection(inverse);
   const front=-eye.dot(ray);
   let lo=front-.73,hi=front;
@@ -43,7 +47,7 @@ function surface(scene,body,x,y){
   const inside=d=>{
     const z=(eye.z+d*ray.z)*1000;
     if(z<=-676||z>=413)return false;
-    const [rx,ry,cx]=section(z);
+    const [rx,ry,cx]=section(z,radii);
     return (((eye.x+d*ray.x)*1000-cx)/rx)**2+((eye.y+d*ray.y)*1000/ry)**2<=1;
   };
   if(!inside(hi)){
@@ -73,11 +77,12 @@ export function locateTouch(scene,kind,body,x,y,touch){
   return {point,region,side:region==='cheek'?Math.sign(side):0};
 }
 
+const world=new Vector3(),position=[0,0,0];
 export function projectTouch(scene,body,location){
   const {region,side,k,point}=location;
   const p=region==='antenna'?stalk(scene.pose.expression,side,k):point;
-  const world=new Vector3(...p).applyMatrix4(scene.pose.coat.bones[body]);
-  const screen=scene.project(world.toArray());
+  world.fromArray(p).applyMatrix4(scene.pose.coat.bones[body]);
+  const screen=scene.project(world.toArray(position));
   return {...screen,radius:screen.scale*(region==='antenna'?.064:.078)};
 }
 
@@ -91,11 +96,16 @@ export function headTarget(region='forehead',side=0,u=.5,expression){
   return {region,side:cheek?side:0,point:[.001*(cx+rx*Math.sqrt(1-(1000*y/ry)**2)),y,z]};
 }
 
+// Les repères du visage sont fixes dans la pose de repos. projectTouch
+// suit le mouvement des os et recalcule les deux antennes articulées.
+const forehead=headTarget(),crown=headTarget('crown');
+const leftCheek=headTarget('cheek',1),rightCheek=headTarget('cheek',-1);
+const leftAntenna={region:'antenna',side:1,k:1},rightAntenna={region:'antenna',side:-1,k:1};
 export function touchTargets(scene){
   if(!scene.pose?.coat)return;
-  const at=(region,side)=>projectTouch(scene,2,headTarget(region,side));
-  return {forehead:at('forehead'),crown:at('crown'),leftCheek:at('cheek',1),
-    rightCheek:at('cheek',-1),leftAntenna:at('antenna',1),rightAntenna:at('antenna',-1)};
+  return {forehead:projectTouch(scene,2,forehead),crown:projectTouch(scene,2,crown),
+    leftCheek:projectTouch(scene,2,leftCheek),rightCheek:projectTouch(scene,2,rightCheek),
+    leftAntenna:projectTouch(scene,2,leftAntenna),rightAntenna:projectTouch(scene,2,rightAntenna)};
 }
 
 // Quand il se tasse de plaisir, son sommet peut redescendre sous le

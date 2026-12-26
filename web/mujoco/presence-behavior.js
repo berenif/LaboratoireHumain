@@ -329,7 +329,7 @@ export class PresenceBalance extends CompactBalance {
         this.afterReel=false;
         this.askAfter=Math.max(this.askAfter,time+8);
         this.lastInput=time;
-        this.agenda=[];
+        if(this.agenda.length)this.agenda=[];
         this.pending=null;
       }
       this.quiet=0;

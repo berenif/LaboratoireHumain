@@ -14,12 +14,15 @@ export function addTorque(out,pivot,point,force){
 // L'interprétation de la frappe appartient au jeu et non au solveur.
 export function sphereContacts(p,sphere,force,toy=sphere){
   const {model:m,data:d}=p,{geom_xpos:x,geom_xmat:r,cvel,subtree_com:com}=d;
+  // Les accesseurs du modèle passent par Embind. Ne garder ces vues que
+  // le temps du parcours, la mémoire WASM peut grandir entre deux pas.
+  const {ngeom,geom_bodyid:bodies,geom_size:sizes,geom_type:types}=m;
   const {point:q,radius}=sphere,{velocity:v,omega,pivot}=toy;
   let impact=null;
-  for(let i=0;i<m.ngeom;i++){
-    const body=m.geom_bodyid[i];
+  for(let i=0;i<ngeom;i++){
+    const body=bodies[i];
     if(!body)continue;
-    const a=i*3,b=i*9,limit=radius+m.geom_size[a],half=m.geom_type[i]===3?m.geom_size[a+1]:0;
+    const a=i*3,b=i*9,limit=radius+sizes[a],half=types[i]===3?sizes[a+1]:0;
     let nx=q[0]-x[a],ny=q[1]-x[a+1],nz=q[2]-x[a+2];
     if(nx*nx+ny*ny+nz*nz>(limit+half)**2)continue;
     if(half){

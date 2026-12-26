@@ -282,14 +282,14 @@ export class PresenceContact {
     const g=this.current;
     if(!g)return;
     const {p}=this,{kind,u,back,dx,dz,load}=g;
-    const age=p.data.time-g.begin;
+    const now=p.data.time,age=now-g.begin;
     if(g.touch){
-      const target=keyStroke(g,p.data.time);
-      if(target&&moveTouch(g.touch,target,p.data.time))
+      const target=g.brush&&keyStroke(g,now);
+      if(target&&moveTouch(g.touch,target,now))
         (this.field??=new StrokeField()).stroke(g.touch);
       g.pose=contactPose(g,age);
     }
-    if(g.until&&p.data.time>=g.until){this.end();return}
+    if(g.until&&now>=g.until){this.end();return}
     if(g.ended&&age>=.12){this.end();return}
     if(kind==='ball')return;
     if(p.fallen){this.end(true);return}
@@ -346,8 +346,8 @@ export class PresenceContact {
       return;
     }
     // La pression mesurée exclut toute réaction d'objet sur ce segment.
-    const f=p.data.xfrc_applied,k=6*g.body;
-    const force=g.pull?p.lastForce:Math.hypot(...g.load.force);
+    const f=g.load.force;
+    const force=g.pull?p.lastForce:Math.hypot(f[0],f[1],f[2]);
     if(g.touch){
       g.touch.duration=p.data.time-g.begin;
       g.touch.force=force;
@@ -361,7 +361,7 @@ export class PresenceContact {
     }
     // Sa paume doit avoir soulevé la nôtre contre la tension du ressort.
     // L'intention seule ne suffit pas pour inscrire une poignée de main.
-    if(g.pull&&!g.moved&&g.offered!==undefined&&f[k+2]-(c.toy.onGrab?.[2]??0)<-1.6&&
+    if(g.pull&&!g.moved&&g.offered!==undefined&&p.data.xfrc_applied[6*g.body+2]-(c.toy.onGrab?.[2]??0)<-1.6&&
       p.data.xpos[3*g.body+2]-g.offered>.024)g.replied=true;
     if(g.pull&&c.memory.gait?.demand>.08&&c.intent.action==='follow')g.guided=true;
     if(c.intent.action==='crouch'&&g.height-p.data.subtree_com[5]>.035*g.scale)g.bent=true;

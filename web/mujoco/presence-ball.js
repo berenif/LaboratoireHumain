@@ -1,4 +1,5 @@
 import {sphereContacts} from './presence-collision.js';
+import {spring} from './presence-toy.js';
 
 // Balle souple suspendue. Le fil tire seulement en extension. Les forces
 // de contact sont égales et opposées, intégrées au même pas que MuJoCo.
@@ -51,6 +52,7 @@ export class PresenceBall {
   length=rest;
   carriage=null;
   velocity=[0,0,0];
+  force=[0,0,0];
   target=null;
   lastHit=-Infinity;
   lastTouch=-Infinity;
@@ -141,7 +143,7 @@ export class PresenceBall {
     if(t>=up*2+travel)this.carriage=null;
   }
   step(p){
-    const {point:q,velocity:v,target,anchor,length,radius}=this;
+    const {point:q,velocity:v,target,anchor,length,radius,force}=this;
     const ax=anchor[0],ay=anchor[1];
     if(this.carriage)this.reel(p.dt);
     const dx=q[0]-anchor[0],dy=q[1]-anchor[1],dz=q[2]-anchor[2];
@@ -150,17 +152,14 @@ export class PresenceBall {
     const vx=v[0]-(anchor[0]-ax)/p.dt,vy=v[1]-(anchor[1]-ay)/p.dt;
     const speed=stretch>0?(vx*dx+vy*dy+v[2]*dz)/distance-(this.length-length)/p.dt:0;
     const tension=stretch>0?Math.max(0,stiffness*stretch+3.6*speed)/distance:0;
-    const drag=.084+.035*Math.hypot(...v);
-    const force=[-dx*tension-drag*v[0],-dy*tension-drag*v[1],-dz*tension-drag*v[2]-mass*gravity];
+    const drag=.084+.035*Math.hypot(v[0],v[1],v[2]);
+    force[0]=-dx*tension-drag*v[0];
+    force[1]=-dy*tension-drag*v[1];
+    force[2]=-dz*tension-drag*v[2]-mass*gravity;
     if(target){
       // La main du visiteur est reliée par un second ressort amorti.
-      const mouse=target.map((x,k)=>60*(x-q[k])-4.5*v[k]);
-      const gain=Math.min(1,12/Math.hypot(...mouse));
-      for(let k=0;k<3;k++){
-        mouse[k]*=gain;
-        force[k]+=mouse[k];
-      }
-      this.userForce=mouse;
+      this.userForce=spring(this.userForce??[0,0,0],q,target,v,60,4.5,12);
+      for(let k=0;k<3;k++)force[k]+=this.userForce[k];
     }
     if(q[2]<radius)force[2]+=Math.max(0,2400*(radius-q[2])-12*v[2]);
     this.onGrab=null;
