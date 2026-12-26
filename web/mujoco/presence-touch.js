@@ -6,6 +6,7 @@ import {feelerTip} from './companion-face.js';
 
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const ease=t=>clamp(t)**2*(3-2*clamp(t));
+const cheekLine=.213;
 
 function stalk(expression,side,k){
   const tip=feelerTip(expression,side);
@@ -75,8 +76,15 @@ export function locateTouch(scene,kind,body,x,y,touch){
   // La boucle au-dessus des yeux descend sur le front. Réserver le
   // sommet à la mèche haute et à la partie supérieure du crâne.
   if(body===2)region=height>.393||height>.29&&front<.126?'crown':
-    Math.abs(side)>.206&&height<.213?'cheek':'forehead';
+    Math.abs(side)>.206&&height<cheekLine?'cheek':'forehead';
   return {point,region,side:region==='cheek'?Math.sign(side):0};
+}
+
+// Une traction brusque entre les yeux et le menton sature la pression
+// verticale (2,4 N à 10 cm). Ne pas la confondre avec un passage de la
+// houppette à la joue ou d'une joue à l'autre dans une seule image.
+export function pullsFace(start,dz){
+  return start.region==='forehead'&&start.point[2]<cheekLine&&dz<-.1;
 }
 
 const world=new Vector3(),position=[0,0,0];

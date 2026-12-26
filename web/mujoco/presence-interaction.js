@@ -3,7 +3,7 @@ import {origin} from './recovery.js';
 import {limbPoint,measureLimb,takeLimb} from './presence-limbs.js';
 import {contactPose} from './contact-feedback.js';
 import {armCues} from './presence-field.js';
-import {headTarget,keyStroke,locateTouch,moveTouch,startTouch,tapVariant,touchMode,trackBand} from './presence-touch.js';
+import {headTarget,keyStroke,locateTouch,moveTouch,pullsFace,startTouch,tapVariant,touchMode,trackBand} from './presence-touch.js';
 import {StrokeField} from './companion-brush.js';
 import {toyDrag} from './presence-toy.js';
 import {followLight} from './presence-curiosity.js';
@@ -607,15 +607,20 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       const old=active.pointer;
       location=locateTouch(scene,g.kind,g.body,x,y,active.touch);
       previous=locateTouch(scene,g.kind,g.body,old.x-rect.left,old.y-rect.top,active.touch).point;
-      if(g.kind==='head')trackBand(active,g.touch.region,location,-dy/active.scale);
-      // Une traction brusque dès la prise ne saisit pas le crâne. Une
-      // fois la caresse engagée, les écrans lents peuvent regrouper la
-      // traversée d'une joue à l'autre dans un seul événement.
-      if(g.kind==='head'&&(!active.moved&&Math.hypot(e.clientX-old.x,e.clientY-old.y)>.21*active.scale||
-        location.point[2]<-.135||Math.abs(location.point[1])>.68||location.point[2]>.75)){
-        world().contact.end();
-        paint();
-        return;
+      if(g.kind==='head'){
+        const dz=-dy/active.scale;
+        trackBand(active,g.touch.region,location,dz);
+        // Le navigateur peut regrouper la traversée de deux zones dès
+        // le premier mouvement. Accepter le passage si le point d'arrivée
+        // est encore sur la tête, sans jamais transférer la prise.
+        const jump=!active.moved&&Math.hypot(dx,dy)>.21*active.scale;
+        const [,side,height]=location.point;
+        if(height<-.135||Math.abs(side)>.68||height>.75||
+           jump&&(pullsFace(g.touch,dz)||hitTest(scene,x,y,active.touch)?.kind!=='head')){
+          world().contact.end();
+          paint();
+          return;
+        }
       }
     }
     active.moved=true;

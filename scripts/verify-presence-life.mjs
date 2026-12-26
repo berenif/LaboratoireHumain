@@ -276,6 +276,22 @@ async function pointer(p,mobile){
 async function touch(p,mobile){
   const tag=mobile?'tactile':'souris';
   const {move,down,up,cancel,close}=await pointer(p,mobile);
+  // Chromium peut acquitter touchMove avant de livrer pointermove.
+  // Attendre l'entrée elle-même, sans attendre la réaction attendue.
+  async function sweepTo(name){
+    const destination=await p.evaluate(name=>{
+      window.lastMove=null;
+      addEventListener('pointermove',e=>{
+        window.lastMove={x:e.clientX,y:e.clientY,trusted:e.isTrusted};
+      },{once:true});
+      return window.__lhPresence.state.touchTargets[name];
+    },name);
+    await move(destination);
+    await p.waitForFunction(()=>window.lastMove,null,{timeout:5000});
+    const delivered=await p.evaluate(()=>window.lastMove);
+    assert(delivered.trusted&&Math.hypot(delivered.x-destination.x,delivered.y-destination.y)<1.5);
+    return state(p);
+  }
   for(const side of ['left','right']){
     const sign=side==='left'?1:-1;
     const name=side+'Antenna';
@@ -330,20 +346,7 @@ async function touch(p,mobile){
   assert(sample.contactDetail.touch.reversals>before);
   // Un événement regroupé par le navigateur pendant une caresse reste
   // dans la même prise, même si les deux joues sont éloignées à l'écran.
-  // Chromium peut acquitter touchMove avant de livrer pointermove.
-  // Attendre l'entrée elle-même, sans attendre la réaction attendue.
-  const destination=await p.evaluate(()=>{
-    window.lastMove=null;
-    addEventListener('pointermove',e=>{
-      window.lastMove={x:e.clientX,y:e.clientY,trusted:e.isTrusted};
-    },{once:true});
-    return window.__lhPresence.state.touchTargets.rightCheek;
-  });
-  await move(destination);
-  await p.waitForFunction(()=>window.lastMove,null,{timeout:5000});
-  const delivered=await p.evaluate(()=>window.lastMove);
-  assert(delivered.trusted&&Math.hypot(delivered.x-destination.x,delivered.y-destination.y)<1.5);
-  const across=await state(p);
+  const across=await sweepTo('rightCheek');
   assert.equal(across.contactDetail?.touch.since,begin);
   assert.equal(across.contactDetail.touch.side,-1);
   await up();
@@ -369,6 +372,23 @@ async function touch(p,mobile){
   }
   await p.keyboard.press('Space');
   assert(!(await wait(p,2.1)).brush);
+  // Sur un écran chargé, le tout premier déplacement peut déjà
+  // atteindre l'autre joue, sans échantillon intermédiaire sur le nez.
+  await down((await state(p)).touchTargets.rightCheek);
+  const first=(await wait(p,.14)).contactDetail.touch;
+  assert.equal(first.side,-1);
+  const swipe=(await sweepTo('leftCheek')).contactDetail?.touch;
+  assert.equal(swipe?.since,first.since);
+  assert.equal(swipe.side,1);
+  assert.equal(swipe.mode,'stroke');
+  assert(swipe.travel>.42);
+  const brushed=await wait(p,.14);
+  assert(brushed.brush?.count>1&&brushed.feedback);
+  await shot(p,tag+'-passage');
+  await cancel();
+  const released=await wait(p,2.1);
+  assert(!released.brush&&!released.feedback&&!released.contact);
+  assert.deepEqual(released.life.moments,sample.life.moments);
   for(const [key,region,side] of [['z','crown',0],['k','cheek',-1],['Shift+k','cheek',1],['c','forehead',0]]){
     await p.keyboard.down(key.includes('+')?'Shift':key);
     if(key.includes('+'))await p.keyboard.down('k');
@@ -396,7 +416,7 @@ async function touch(p,mobile){
   assert(retreat.expression.nuzzle<-.45&&retreat.expression.joy<taps[1].expression.joy-.38);
   await shot(p,tag+'-retrait');
   await close();
-  console.log(tag,'· deux joues, front, antennes, continuité, annulation, pause et clavier OK');
+  console.log(tag,'· deux joues, front, antennes, premier balayage, continuité, annulation, pause et clavier OK');
 }
 
 async function choose(p,kind,mobile,evidence){

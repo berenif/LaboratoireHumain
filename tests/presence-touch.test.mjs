@@ -7,7 +7,7 @@ import {PresenceScene} from '../web/dist/presence-scene.js';
 import {projectTargets} from '../web/dist/presence-field.js';
 import {Vector3} from '../web/dist/vendor/three.module.min.js';
 import {hitTest} from '../web/dist/presence-interaction.js';
-import {headTarget,locateTouch,moveTouch,startTouch,tapVariant,touchMode,trackBand} from '../web/dist/presence-touch.js';
+import {headTarget,locateTouch,moveTouch,pullsFace,startTouch,tapVariant,touchMode,trackBand} from '../web/dist/presence-touch.js';
 import {touchResponse} from '../web/dist/presence-attention.js';
 import {feelerTip} from '../web/dist/companion-face.js';
 import {playroom,camera} from './presence-fixture.mjs';
@@ -98,6 +98,12 @@ test('Front · une respiration sous le doigt ne franchit pas la limite du sommet
 });
 
 test('Caresse · vitesse entre échantillons, main posée et demi-tour sans dérive de caméra',()=>{
+  const eyes={region:'forehead',point:[.41,0,.148]};
+  assert(pullsFace(eyes,-.18));
+  assert(!pullsFace(eyes,-.06)&&!pullsFace(eyes,.28));
+  for(const start of [press('forehead'),press('cheek',1),press('cheek',-1),press('crown'),press('antenna',1)]){
+    assert(!pullsFace(start,-.29));
+  }
   const t=press('forehead');
   assert.equal(touchMode(t,.2),'touch');
   assert.equal(touchMode(t,.4),'hold');
