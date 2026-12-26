@@ -176,6 +176,9 @@ function hint(c){
     'Le fil se raccourcit, la balle le rejoint.';
   if(g?.kind==='wake'||c.pending?.kind==='wake')return 'Il se réveille après '+gap(life.arrival.seconds)+' d’absence.';
   if(g?.kind==='company')return 'Il reste tranquillement auprès de vous.';
+  if(g?.kind==='more')return 'Il vous tend encore la joue.';
+  if(g?.kind==='choice')return 'Sa patte ou le jouet ? Il attend votre choix.';
+  if(g?.kind==='firefly')return g.light.perch>.96?'La luciole s’est posée.':'Suivez la luciole du bout du doigt.';
   if(g?.kind==='echo'&&(g.variation||g.task?.discovery==='mirror'))return 'Il essaie votre geste avec son autre main.';
   if(g?.kind==='echo')return g.older?'Il se rappelle un autre geste de la main '+hand(g.body)+'.':
     'Il refait le geste que vous lui avez appris.';
@@ -212,7 +215,7 @@ function hint(c){
   if(g?.kind==='play')return 'Il s’intéresse à la balle.';
   if(g?.kind==='steady')return 'Il essaie de le retenir.';
   if(g?.kind==='bat')return 'Il approche la patte '+hand(g.body)+'.';
-  if(g?.kind==='stretch')return 'Il s’étire un peu.';
+  if(g?.kind==='stretch')return g.calm?'Il s’étire doucement.':'Il s’étire un peu.';
   if(!c.freeToy&&t<6&&!life.moments.length)return 'Tirez doucement la balle sur le côté, puis lâchez-la.';
   return suggestion(c);
 }

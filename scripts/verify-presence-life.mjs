@@ -319,6 +319,59 @@ async function toys(p,mobile){
   console.log(tag,'· sélecteur, quatre contacts physiques, pause, saisie, changement, R et rechargement OK');
 }
 
+async function curiosity(p,mobile){
+  const tag=mobile?'tactile':'souris';
+  const {width:w,height:h}=p.viewportSize();
+  await p.waitForFunction(()=>{
+    const s=window.__lhPresence.state;
+    return s.failed||s.t>28||s.firefly?.alpha>.75;
+  });
+  const start=await state(p),fly=start.firefly;
+  assert(fly&&start.invitation?.subject==='firefly'&&!start.contact);
+  const since=start.gesture.since;
+  await shot(p,tag+'-vol');
+  if(mobile)await p.touchscreen.tap(.22*w,.225*h);
+  else await p.mouse.move(.22*w,.225*h);
+  const follow=await wait(p,.48);
+  assert(!follow.contact&&follow.gesture.pointer&&follow.firefly.x<fly.x-.19*fly.scale);
+  await shot(p,tag+'-suivi');
+  await p.waitForFunction(t=>window.__lhPresence.state.t>t,since+5.68);
+  await p.keyboard.press('Space');
+  const stop=await state(p),light=stop.firefly,palm=stop.hands.find(h=>h.body===light.body);
+  assert(light.perch>.98&&stop.wrist?.open>.92&&!stop.fallen);
+  assert(Math.hypot(palm.x-light.x,palm.y-light.y)<.105*palm.scale);
+  // Vérifier la lumière effectivement tracée sur la paume.
+  const bright=await p.locator('#contact-layer').evaluate((c,{x,y,radius})=>{
+    const k=c.width/c.clientWidth,r=Math.ceil(radius*k*1.6);
+    const pixels=c.getContext('2d').getImageData(x*k-r,y*k-r,2*r,2*r).data;
+    let n=0;
+    for(let i=0;i<pixels.length;i+=4){
+      if(pixels[i]>218&&pixels[i+1]>196&&pixels[i+2]<184&&pixels[i+3]>210)n++;
+    }
+    return n;
+  },light);
+  assert(bright>2);
+  await shot(p,tag+'-luciole');
+  await p.waitForTimeout(340);
+  assert.deepEqual(await state(p),stop);
+  await p.keyboard.press('Space');
+  const leaving=await wait(p,3.8);
+  assert(leaving.firefly.perch<.07&&!leaving.contact&&!leaving.life.achievements.length);
+  await wait(p,1.3);
+  assert(!(await state(p)).firefly);
+  await p.keyboard.press('k');
+  const more=await wait(p,2.38);
+  assert.equal(more.gesture?.kind,'more');
+  assert(more.invitation.side===-1&&more.expression.tilt>.07&&more.expression.nuzzle>.2);
+  assert.equal(more.life.moments.length,1);
+  await shot(p,tag+'-encore');
+  await p.keyboard.down('z');
+  const interrupted=await wait(p,.17);
+  assert(interrupted.contact==='head'&&!interrupted.gesture&&!interrupted.invitation);
+  await p.keyboard.up('z');
+  console.log(tag,'· suivi, luciole sur la paume, pause, envol, même joue et interruption OK');
+}
+
 const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0'],{stdio:['ignore','pipe','inherit']});
 const errors=[];
 try{
@@ -331,14 +384,17 @@ try{
       args:[webgl?'--enable-unsafe-swiftshader':'--disable-webgl','--disable-dev-shm-usage']});
     try{
       const mobile=!webgl;
-      for(const name of ['coat','touch','toys']){
+      for(const name of ['coat','touch','toys','curiosity']){
         if(!wants(name))continue;
         const p=await browser.newPage({locale:'fr-FR',hasTouch:mobile,isMobile:mobile,deviceScaleFactor:mobile?2:1,
           viewport:mobile?{width:390,height:844}:{width:1366,height:768}});
         p.setDefaultTimeout(90000);
         p.on('pageerror',e=>errors.push(e.message));
         p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
-        await p.addInitScript(()=>{let seed=73;Math.random=()=>((seed=seed*16807%2147483647)/2147483647)});
+        await p.addInitScript(name=>{
+          let seed=73;
+          Math.random=name==='curiosity'?()=>.37:()=>((seed=seed*16807%2147483647)/2147483647);
+        },name);
         await p.goto(url);
         await p.waitForFunction(()=>window.__lhPresence?.state?.t>1.55);
         assert.equal((await state(p)).renderer,webgl?'WebGL2':'Canvas 2D');
@@ -348,6 +404,7 @@ try{
         }
         if(name==='touch')await touch(p,mobile);
         if(name==='toys')await toys(p,mobile);
+        if(name==='curiosity')await curiosity(p,mobile);
         assert.deepEqual(errors,[]);
         await p.close();
       }

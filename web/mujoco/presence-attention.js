@@ -1,5 +1,6 @@
 // Une intention de regard ne commande aucun moteur. Les durées sont celles
 // du monde MuJoCo, y compris au ralenti, après une pause ou à faible cadence.
+import {invitationLook} from './presence-curiosity.js';
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const ease=u=>clamp(u,0,1)**2*(3-2*clamp(u,0,1));
 const follow=(a,b,dt,tau)=>a+(b-a)*-Math.expm1(-dt/tau);
@@ -153,11 +154,11 @@ export class PresenceAttention {
       }else this.rest();
     }else if(t>=this.nextLook)this.glance();
   }
-  blink(){
-    const since=this.time-this.nextBlink;
+  blink(sleepy=0){
+    const since=(this.time-this.nextBlink)/(1+sleepy*1.12);
     if(since<0)return 1;
     if(since<.18)return ease(since<.07?1-since/.07:(since-.07)/.11);
-    const again=!this.double&&this.random()<.14;
+    const again=sleepy<.42&&!this.double&&this.random()<.14;
     this.double=again;
     this.nextBlink=this.time+(again?.13:this.range(2,5.9));
     return 1;
@@ -178,9 +179,10 @@ export class PresenceAttention {
     const busy=recovering||frame.grab||f.kind==='release'||f.kind==='notice';
     // Une intention peut détourner le regard en cours. Les appuis et les
     // mains en train de reprendre l'équilibre gardent la priorité.
-    const inviting=!activity&&!busy&&['invite','rally','return'].includes(controller.reaction?.kind)&&
+    const invitation=this.invitation=!activity&&!busy?invitationLook(controller):null;
+    const inviting=!invitation&&!activity&&!busy&&['invite','rally','return'].includes(controller.reaction?.kind)&&
       t-controller.reaction.at>.58&&t-controller.reaction.at<2.8&&!contact;
-    const ball=!busy&&!inviting&&(activity?!!activity.target?.hand:controller.attending);
+    const ball=!busy&&!inviting&&!invitation&&(activity?!!activity.target?.hand:controller.attending);
     if(inviting){visitor=true;hand=null}
     if(contact?.replied&&!contact.moved&&!recovering){
       visitor=true;
@@ -204,6 +206,11 @@ export class PresenceAttention {
     // Au début d'une invitation, désigner la cible du regard puis
     // chercher les yeux du visiteur. La main reste libre de répondre.
     let subject;
+    if(invitation){
+      subject=invitation.point;
+      hand=invitation.body;
+      visitor=invitation.subject==='visitor';
+    }
     if(activity&&!recovering&&!frame.grab&&!ball){
       const {target,look,age}=activity;
       hand=null;
@@ -265,14 +272,15 @@ export class PresenceAttention {
     }
     const gaze=eyes('gaze',(yaw-turn)/.32);
     const liftEyes=eyes('liftEyes',(nod-pitch)/.26+.65*up);
-    const curious=activity?.ritual||activity?.state==='invitation'||action?.kind==='echo';
+    const curious=invitation||activity?.ritual||activity?.state==='invitation'||action?.kind==='echo';
     const interest=this.interest=follow(this.interest??0,ball?.96:curious?.85:f.interest??0,dt,.21);
     const free=e.available;
     const idle=!recovering&&!frame.grab;
+    const sleepy=controller.resting?1:clamp((.36-(controller.life?.traits.energy??1))/.29,0,1);
     const expression={
       ...e,interest,eyeContact:0,turn:turn*free,nod:free*(nod+(idle?.28*(e.pitch-.14):0)),
       tilt:free*(tilt-.45*e.roll-.08*e.weight),gaze:gaze*free,liftEyes:liftEyes*free,
-      open:this.blink()*clamp(1+.1*interest-.55*e.relief+.33*e.surprise,.24,1.15)*(.26+.74*free),
+      open:this.blink(sleepy)*clamp(1+.1*interest-.55*e.relief+.33*e.surprise,.24,1.15)*(.26+.74*free),
       worry:idle?.16+.32*interest+.14*Math.abs(tilt):e.worry,
       twist:e.twist+(idle?.085*turn:0),
       lean:e.lean+(idle?.035*nod*interest:0),
@@ -282,7 +290,11 @@ export class PresenceAttention {
     // tenue, près du sol, ou susceptible de servir de point d'appui.
     let wrist=null;
     const showing=controller.activities?.lowering??activity?.motion;
-    if(showing?.high&&idle){
+    if(invitation?.subject==='firefly'){
+      const body=action.body,age=t-action.since;
+      const open=ease((age-2.44)/1.44)*ease((9.35-age)/1.65)*ease((xpos[3*body+2]-.72)/.18);
+      wrist={body,angle:(body===13?.36:-.36)*open,open};
+    }else if(showing?.high&&idle){
       const body=showing.body;
       const z=xpos[body*3+2];
       const open=ease(frame.morphology?.id==='compact'?(z-.85)/.236:(z-1.08)/.31);
@@ -342,6 +354,23 @@ export class PresenceAttention {
       if(response?.twitch){
         e.feelerSide=response.side;
         e.twitch=response.twitch*safe;
+      }
+      const ask=this.invitation;
+      if(ask){
+        const k=safe*ask.amount;
+        if(ask.side){
+          e.tilt-=ask.side*.216*k;
+          e.turn-=ask.side*.186*k;
+          e.nuzzle+=.45*k;
+          e.comfort+=.23*k;
+          e.open*=1-.24*k;
+          e.joy+=.18*k;
+        }else if(ask.perch){
+          e.open*=1-.16*k*ask.perch;
+          e.joy+=.23*k*ask.perch;
+          e.tilt+=(ask.body===13?.08:-.08)*k*ask.perch;
+        }
+        e.anticipation=clamp(e.anticipation+.24*k,0,1);
       }
       e.nod+=-.15*easeIn+.21*heavy+.085*alarm+.035*(1-confidence);
       e.chest*=1+.5*alarm-.36*heavy;

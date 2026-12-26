@@ -44,7 +44,16 @@ export function tryToy(c,solo=false){
   const balloon=toy.kind==='balloon';
   const trigger=Math.max(c.selectedAt,toy.lastTouch);
   const delay=(toy.lastTouch>=c.selectedAt?.28:.78)+.38*t.alarm+.21*(1-t.trust);
-  if(!solo&&(trigger<c.lastInput||trigger<=attempt?.since||time-trigger>5.4||time-trigger<delay))return false;
+  if(!solo&&(trigger<c.lastInput||time-trigger>5.4||time-trigger<delay))return false;
+  if(!solo&&trigger<=attempt?.since){
+    // À la seconde descente le ballon aura touché terre avant la prochaine
+    // invitation. Une seule décision, puis laisser la main au visiteur.
+    if(!balloon||attempt.solo||attempt.result!=='returned'||t.energy<.56||
+      time-trigger<3.64||time-attempt.contact.at<1.92)return false;
+    attempt.again??=c.random()<.08+.39*t.play+.24*r.confidence+.17*t.joy;
+    if(!attempt.again)return false;
+    solo=true;
+  }
   if(balloon&&toy.velocity[2]>.115)return false;
   if(!balloon&&time-trigger<(toy.lastTouch>=c.selectedAt?.48:1.55))return false;
   const pace=clamp(1.09-.12*t.energy-.062*t.play+.18*t.alarm,.88,1.24);

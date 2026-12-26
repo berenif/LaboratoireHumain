@@ -186,6 +186,8 @@ function sample(){
   const game=balance.activities.occupied&&!!activity?.target?.hand;
   const eye=scene.track(source,balance.memory.frame,!!carriage||!!balance.route,game||playing,!!target,balance.activities.hand,game);
   frame=attention.sample(source,balance,eye);
+  const light=balance.gesture?.light;
+  if(light&&attention.invitation?.subject==='firefly')frame.light={...light,point:[...light.point]};
   frame.brush=balance.contact.field?.sample(source.t);
   frame.activity=activity;
   frame.bracing=!activity&&['push','startle'].includes(balance.reaction?.kind)&&
@@ -467,7 +469,7 @@ window.__lhPresence={get state(){
     gesture:balance.gesture,contact:balance.contact.current?.kind,feedback:scene.feedback,
     reaction:balance.reaction,route:balance.route,
     ball:frame.ball?{...frame.ball,velocity:balance.ball.velocity,screen:scene.ball,hits:balance.ball.hits}:null,
-    selection:balance.toy.kind,attempt:balance.attempt,
+    selection:balance.toy.kind,attempt:balance.attempt,firefly:scene.firefly,invitation:attention.invitation,
     toy:frame.toy?{...frame.toy,screen:scene.toy,hits:balance.toy.hits,lastHit:balance.toy.lastHit}:null,
     life:{relationship:life.relationship,traits:life.traits,mood:life.mood,moments:life.moments,lesson:life.lesson,repertoire:life.repertoire,
       routines:life.routines,favorites:life.favorites,familiarity:life.familiarity,recent:life.recent,

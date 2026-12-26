@@ -62,7 +62,7 @@
     "test:presence": "npm run build && node --test --experimental-test-isolation=none tests/presence.test.mjs tests/presence-life.test.mjs tests/presence-relationship.test.mjs tests/presence-touch.test.mjs && node scripts/verify-presence.mjs",
     "test:presence:activities": "npm run build && node --test --experimental-test-isolation=none tests/presence-activities.test.mjs tests/presence-experience.test.mjs && node scripts/verify-presence-activities.mjs",
     "test:presence:offline": "npm run build && node scripts/verify-presence-activities.mjs --presence",
-    "test:presence:life": "npm run build && node --test --experimental-test-isolation=none tests/presence-toys.test.mjs && node scripts/verify-presence-life.mjs",
+    "test:presence:life": "npm run build && node --test --experimental-test-isolation=none tests/presence-toys.test.mjs tests/presence-curiosity.test.mjs && node scripts/verify-presence-life.mjs",
     "test:offline": "npm run build && node scripts/verify-offline.mjs",
     "test:game": "npm run build && node --test tests/challenge.test.mjs && node scripts/verify-game.mjs",
     "test:compact": "npm run build && node --test --experimental-test-isolation=none tests/compact.test.mjs tests/compact-session.test.mjs tests/compact-skin.test.mjs tests/companion.test.mjs tests/glove.test.mjs",

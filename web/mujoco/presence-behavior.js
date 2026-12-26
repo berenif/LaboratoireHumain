@@ -4,6 +4,7 @@ import {Balloon} from './presence-balloon.js';
 import {Wobbler} from './presence-wobbler.js';
 import {playSpace} from './presence-toy.js';
 import {batPose,observeHit,tryToy} from './presence-bat.js';
+import {invitations,invite,offerCheek,startFlight,updateFlight} from './presence-curiosity.js';
 import {PresenceContact} from './presence-interaction.js';
 import {approachPossible,walkToBall,walkToPoint} from './presence-stride.js';
 import {PresenceActivities} from './presence-activities.js';
@@ -11,7 +12,8 @@ import {PresenceActivities} from './presence-activities.js';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const ease=x=>clamp(x)**2*(3-2*clamp(x));
 const mix=(from,to,k)=>from+k*(to-from);
-const duration={offer:3.3,guard:2.9,stretch:3.9,play:1.75,bat:1.55,steady:1.94,echo:3.3,doze:5.2,wake:3.8,bow:2.5,greet:2.7,ask:4.3,company:6};
+const duration={...invitations,offer:3.3,guard:2.9,stretch:3.9,play:1.75,bat:1.55,steady:1.94,echo:3.3,
+  doze:5.2,wake:3.8,bow:2.5,greet:2.7,ask:4.3,company:6};
 const mirror=arm=>[-arm[0],-arm[1],arm[2]];
 
 class PresenceIntent extends CompactIntent {
@@ -41,6 +43,8 @@ export class PresenceBalance extends CompactBalance {
     this.activities=new PresenceActivities(this);
     this.lastInput=this.quiet=0;
     this.askAfter=0;
+    this.moreAfter=0;
+    this.wonderAfter=11;
     this.departure=Infinity;
     this.route=null;
     this.next=5.8+random()*2;
@@ -82,6 +86,14 @@ export class PresenceBalance extends CompactBalance {
     this.quiet=0;
   }
   get freeToy(){return this.toy!==this.ball}
+  interruptLeisure(){
+    const g=this.gesture;
+    if(g&&(invitations[g.kind]||g.reach||g.solo||g.calm))this.gesture=null;
+    if(this.pending?.kind==='more')this.pending=null;
+    if(this.attempt?.result==='reaching')this.attempt=null;
+    const kind=this.reaction?.kind;
+    if(kind==='bounce'||kind==='rocked'||kind==='steady')this.reaction=null;
+  }
   get resting(){
     return this.gesture?.kind==='doze'||this.pending?.kind==='wake'||
       this.gesture?.kind==='wake'&&this.time-this.gesture.since<1.12;
@@ -240,7 +252,9 @@ export class PresenceBalance extends CompactBalance {
       this.queue('guard',0,.12);
     }
     const brief=kind==='stroke'&&(this.contact.recent?.mode==='tap'||this.contact.recent?.region==='antenna');
-    if(!brief&&['push','rise','stroke','handshake'].includes(kind))this.queue('bow');
+    if(!brief&&['push','rise','stroke','handshake'].includes(kind)){
+      if(kind!=='stroke'||!offerCheek(this))this.queue('bow');
+    }
     if(kind==='stroke'&&this.life.goal?.stage===1&&!this.wary)this.agenda.push(this.continuation(.7));
     if(kind==='lift')this.queue('echo',detail.body,2.4);
     if(kind==='walk'||kind==='palm')this.queue(this.wary?'guard':'offer',detail.body,kind==='walk'?2.6:.4);
@@ -307,7 +321,7 @@ export class PresenceBalance extends CompactBalance {
     const stable=!p.fallen&&!a.gait&&!a.swing&&!a.returning&&!p.grab&&!p.push&&
       !this.intent.recovering&&load[7]>40&&load[10]>40&&p.balance?.tilt<.22;
     if(!stable||contact.current){
-      if(this.attempt?.result==='reaching')this.attempt=null;
+      this.interruptLeisure();
       if(contact.current){
         this.departure=Infinity;
         this.afterReel=false;
@@ -368,6 +382,7 @@ export class PresenceBalance extends CompactBalance {
       }
       this.pending=null;
       this.act(pending.kind,pending.body,pending.lesson,pending.task);
+      if(pending.kind==='more')this.gesture.side=pending.side;
     }else if(life.goal&&life.goal.stage<2&&this.quiet>1.3&&time-this.lastInput>4){
       // Une prise annulée, un appui perdu ou une balle ratée peuvent
       // interrompre une initiative sans la valider. Un seul nouvel essai
@@ -392,11 +407,14 @@ export class PresenceBalance extends CompactBalance {
       const {play,energy,trust}=life.traits;
       const last=this.previous;
       if(this.wary&&last!=='guard')this.act('guard');
-      else if(last!=='doze'&&(energy<.29||time-this.lastInput>55&&this.random()<.33))
+      else if(energy<.29){
+        this.act(last==='doze'?'stretch':'doze');
+        this.gesture.calm=true;
+        this.next+=5;
+      }
+      else if(last!=='doze'&&time-this.lastInput>55&&this.random()<.33)
         this.act('doze');
       else if(life.relationship.quiet)this.act('company');
-      else if(!this.wary&&last!=='play'&&this.reachable()&&time-ball.lastHit>2&&
-        (!last||this.random()<.24+.52*play))this.act('play',13);
       else if(!this.wary&&last!=='echo'&&life.lesson&&this.random()<.65){
         const chosen=life.recall({previous:this.lastEcho,random:this.random});
         if(chosen){
@@ -407,6 +425,12 @@ export class PresenceBalance extends CompactBalance {
           this.gesture.variation=vary;
         }
       }
+      else if(!this.wary&&last!=='play'&&this.reachable()&&time-ball.lastHit>2&&
+        (!last||energy>.45&&this.random()<.24+.52*play)){
+        this.act('play',13);
+        this.gesture.solo=true;
+      }
+      else if(invite(this))return;
       else if(last!=='offer'&&!this.wary&&this.random()<trust)
         this.act('offer',life.traits.preference?life.favorite:this.random()<.5?13:16);
       else this.act(last==='stretch'?'company':'stretch');
@@ -415,6 +439,7 @@ export class PresenceBalance extends CompactBalance {
   act(kind,body=0,lesson=this.life.lesson,task){
     this.previous=kind;
     this.gesture={kind,body,since:this.time};
+    if(kind==='firefly')startFlight(this.gesture,this.random);
     if(kind==='offer'||kind==='greet'||kind==='echo')this.gesture.pace=this.life.pace;
     if(kind==='ask'){
       this.askAfter=this.time+60;
@@ -508,6 +533,12 @@ export class PresenceBalance extends CompactBalance {
         posture.knee-=k*.18;
         break;
       case 'stretch':
+        if(g.calm){
+          both([.54,-.74,-1.23]);
+          posture.lean-=k*.045;
+          posture.twist+=k*.07*Math.sin(t*1.14);
+          break;
+        }
         // Dégager l'épaule côté balle et s'étirer du côté libre.
         arm(13,[.59,.48,-.17]);
         arm(16,mirror([-.83,-.44,-.92]));
@@ -551,6 +582,24 @@ export class PresenceBalance extends CompactBalance {
       case 'play':
         arm(body,body===16?mirror([-.25,-.66,-.99]):[-.25,-.66,-.99]);
         break;
+      case 'more':
+        posture.lean+=k*.046;
+        posture.twist-=k*g.side*.062;
+        break;
+      case 'choice': {
+        const show=ease(t/1.065)*ease((3.83-t)/1.13);
+        const goal=[.17,-.37,-.61];
+        arm(body,body===13?goal:mirror(goal),.8*show);
+        posture.twist+=show*(body===13?.062:-.062);
+        break;
+      }
+      case 'firefly': {
+        const raise=ease((t-2.37)/1.85)*ease((9.54-t)/1.72);
+        const goal=[-.415,-.41,-.615];
+        arm(body,body===13?goal:mirror(goal),raise);
+        posture.lean+=.036*raise;
+        break;
+      }
       case 'bat':
       case 'steady':
         batPose(g,arm,t);
@@ -622,6 +671,7 @@ export class PresenceBalance extends CompactBalance {
     this.decide();
     const measure=this.activities.occupied&&this.activities.current.inspect;
     super.step(measure&&inspect?()=>{measure();inspect()}:measure||inspect);
+    if(this.gesture?.light)updateFlight(this);
     contact.after();
     this.activities.tick();
     if(wasDown!==p.fallen)this.experience(p.fallen?'fall':'rise');

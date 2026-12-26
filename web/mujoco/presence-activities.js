@@ -104,6 +104,7 @@ export class PresenceActivities {
     const {c}=this,{life}=c,{traits:t}=life;
     this.reunion=false;
     c.contact.end(true);
+    c.interruptLeisure?.();
     c.toy?.cancel?.();
     c.attempt=null;
     c.contact.finishWalk();

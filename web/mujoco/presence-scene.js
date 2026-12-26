@@ -10,6 +10,7 @@ import {gloveFrame,drawSleeve,drawGlove} from './glove.js';
 import {armCues,drawBadges,projectTargets} from './presence-field.js';
 import {projectTouch} from './presence-touch.js';
 import {dressToy,drawToy,projectToy,showToy} from './presence-toy-view.js';
+import {projectLight,drawLight} from './presence-firefly.js';
 
 const distance=5;
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
@@ -421,6 +422,7 @@ export class PresenceScene {
       if(this.toy&&this.toy.depth<=distance)drawToy(this,frame);
     }
     Object.assign(this,projectTargets(this,frame));
+    this.firefly=projectLight(this,frame);
     // Au sortir d'une poussée, à faible cadence, une paume peut avoir
     // traversé tout le doigt entre deux affichages. Garder brièvement la
     // trace réellement dessinée. Jamais de tolérance pendant un jeu.
@@ -450,9 +452,10 @@ export class PresenceScene {
     this.feedback=null;
     if(!live?.pose)gloveFrame(this,null);
     const target=this.activity?.target;
-    this.marked=!!(live||this.armGuide||hint?.kind||discover||target?.body!=null||target?.hands||this.badges?.length);
+    this.marked=!!(this.firefly||live||this.armGuide||hint?.kind||discover||target?.body!=null||target?.hands||this.badges?.length);
     if(!this.marked)return;
     drawBadges(this);
+    if(this.firefly&&!live)drawLight(c,this.firefly);
     const face=this.contacts.find(g=>g.kind==='head');
     if(live){
       const point=this.contactPoint(live,anchor??{});

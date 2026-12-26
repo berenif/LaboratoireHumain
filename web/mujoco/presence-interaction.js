@@ -6,6 +6,7 @@ import {armCues} from './presence-field.js';
 import {headTarget,keyStroke,locateTouch,moveTouch,startTouch,touchMode} from './presence-touch.js';
 import {StrokeField} from './companion-brush.js';
 import {toyDrag} from './presence-toy.js';
+import {followLight} from './presence-curiosity.js';
 
 // Conserver le repère du geste même si la caméra suit ensuite plusieurs
 // mètres de marche. Seule la consigne de déplacement est bornée. PullDrive
@@ -115,7 +116,7 @@ export class PresenceContact {
   get feedback(){
     const g=this.current;
     if(!g||g.ended)return null;
-    const {toy}=this.controller,{kind,body}=g;
+    const toy=this.controller.toy??this.controller.ball,{kind,body}=g;
     let load=g.load.force;
     if(kind==='ball'||kind==='toy'){
       if(!toy.target)return null;
@@ -144,9 +145,7 @@ export class PresenceContact {
     if(previous)this.end(!previous.ended&&!previous.until,true);
     const {p,controller:c}=this;
     this.finishWalk();
-    if(c.attempt?.result==='reaching')c.attempt=null;
-    if(c.gesture?.reach)c.gesture=null;
-    if(['bounce','rocked','steady'].includes(c.reaction?.kind))c.reaction=null;
+    c.interruptLeisure?.();
     const start=kind==='toy'?c.toy.hold(location):kind==='ball'?[...c.ball.point]:
       body>=5?limbPoint(p,body,fraction):origin(p,body);
     const g=this.current={kind,body,fraction,u,back,start,scale:c.scale??1,begin:p.data.time,steps:c.stepsTaken,height:p.data.subtree_com[5],
@@ -516,9 +515,15 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     const rect=canvas.getBoundingClientRect();
     const x=e.clientX-rect.left,y=e.clientY-rect.top;
     const hit=hitTest(scene,x,y,e.pointerType!=='mouse');
+    if(!hit?.kind&&world().gesture?.light){
+      const depth=4.28;
+      const point=scene.eye.map((a,i)=>a+depth*((x-scene.w/2)/scene.focal*scene.u[i]+
+        (scene.cy-y)/scene.focal*scene.v[i]-scene.back[i]));
+      followLight(world(),point);
+    }
     hover=e.type==='pointermove'&&!e.buttons&&e.pointerType!=='touch'?{x,y}:null;
     const hand=nearest(scene.hands,x,y,e.pointerType!=='mouse')?.body;
-    if(hand&&near!==hand)approach(hand);
+    if(hand&&near!==hand&&!world().gesture?.light)approach(hand);
     near=hand;
     return hit;
   }
@@ -546,7 +551,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       active={id:e.pointerId,x:e.clientX,y:e.clientY,hoop:game,scale:hoop.scale};
       return;
     }
-    discoverUntil=!hit?.kind&&e.pointerType==='touch'?scene.time+1.25:0;
+    discoverUntil=!hit?.kind&&!world().gesture?.light&&e.pointerType==='touch'?scene.time+1.25:0;
     if(!hit?.kind){paint();return}
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
