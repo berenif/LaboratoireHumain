@@ -70,7 +70,10 @@ async function measure(browser,url,name){
       const clock=performance.now();
       for(let i=1;i<=24;i++){
         await page.waitForTimeout(Math.max(0,clock+200*i-performance.now()));
-        const a=i*Math.PI/6;
+        // Les caresses font deux allers-retours. Les jouets finissent
+        // un quart de tour plus loin pour mesurer un déplacement même
+        // lorsque le ressort suit le doigt sans retard perceptible.
+        const a=i*Math.PI*(toy?3/16:1/6);
         const dx=name==='inversions'?(i%2?1:-1):Math.sin(a);
         const x=origin.x+origin.scale*dx*(toy?.159:.083);
         const y=origin.y+origin.scale*(toy?.059*(1-Math.cos(a)):0);
