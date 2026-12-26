@@ -12,6 +12,40 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const compose=(p,q,x=1,y=x,z=x)=>new Matrix4().compose(p,q,v(x,y,z));
 const local=(m,...xyz)=>v(...xyz).applyMatrix4(m);
 
+// Reporter l'écart mesuré jusque sur le contour du coussinet. De trois
+// quarts, une patte qui passe derrière la tête de l'oiseau semblerait le
+// pousser. Conserver la profondeur et dégager la silhouette selon le rayon
+// de vue. Près de l'axe optique, ne pas inventer de direction latérale.
+function pawSurface(part,eye,tip,gap){
+  const surface=v(...part.point);
+  const normal=tip.clone().sub(v(...part.source)).normalize();
+  const view=v(...eye).sub(surface).normalize();
+  const space=Math.max(0,gap);
+  // Rayon de la paume nue, puis marge des doigts et de leurs poils
+  // lorsque les deux surfaces se séparent.
+  const distance=part.radius+.104+space;
+  surface.addScaledVector(normal,distance);
+  normal.addScaledVector(view,-normal.dot(view));
+  const side=normal.length();
+  const pad=distance*(1-side)+.026*smooth(space/.017);
+  return surface.addScaledVector(normal,Math.min(.117,pad)*smooth((side-.11)/.34)/(side||1));
+}
+
+function fitPaw(paw,tip,{parts,eye},radius){
+  let first,second,near=Infinity,next=Infinity;
+  for(const part of parts){
+    const [x,y,z]=part.source;
+    const gap=Math.hypot(tip.x-x,tip.y-y,tip.z-z)-part.radius-radius;
+    if(gap<near){second=first;next=near;first=part;near=gap}
+    else if(gap<next){second=part;next=gap}
+  }
+  if(near>=.175)return;
+  const surface=pawSurface(first,eye,tip,near);
+  // Lisser la jonction de deux sphères sans choisir un côté au hasard.
+  if(next-near<.024)surface.lerp(pawSurface(second,eye,tip,next),.5*smooth(1-(next-near)/.024));
+  paw.lerp(surface,smooth((.175-near)/.157));
+}
+
 // Bind the leg between two moving centres. Its axis runs from
 // z=0 to z=.2. A submerged cap closes each end even in a deep fold.
 function leg(a,b){
@@ -202,19 +236,8 @@ export function companionPose(frame,pose,rest){
       const contact=smooth((.31-d)/.196);
       paw.lerp(v(...frame.prop.point).addScaledVector(separation.normalize(),.145),contact);
     }else if(frame.display){
-      // Même raccord des surfaces pour une enveloppe composée. Ne
-      // déplacer ni le jouet ni la patte du moteur pour dessiner la prise.
-      let nearest,gap=Infinity;
-      for(const part of frame.display.parts){
-        const [x,y,z]=part.source;
-        const d=Math.hypot(tip.x-x,tip.y-y,tip.z-z)-part.radius;
-        if(d<gap){nearest=part;gap=d}
-      }
-      if(gap<.206){
-        const direction=tip.clone().sub(v(...nearest.source)).normalize();
-        const surface=v(...nearest.point).addScaledVector(direction,nearest.radius+.079+Math.max(0,gap-.032));
-        paw.lerp(surface,smooth((.206-gap)/.157));
-      }
+      const sphere=frame.geometries.find(g=>g.body===hand);
+      fitPaw(paw,tip,frame.display,sphere.radius);
     }
     // Fold the pads down to the actual hands when they support a fall.
     const air=smooth((tip.z-floor(tip)-.046)/.23);

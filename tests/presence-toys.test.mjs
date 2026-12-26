@@ -5,6 +5,11 @@ import {sphereContacts} from '../web/dist/presence-collision.js';
 import {Balloon} from '../web/dist/presence-balloon.js';
 import {Wobbler} from '../web/dist/presence-wobbler.js';
 import {aimArm} from '../web/dist/presence-bat.js';
+import {LiveRecorder} from '../web/dist/live-session.js';
+import {PresenceScene} from '../web/dist/presence-scene.js';
+import {mannequin} from '../web/dist/mannequin.js';
+import {dressToy,projectToy} from '../web/dist/presence-toy-view.js';
+import {Vector3} from '../web/dist/vendor/three.module.min.js';
 import {playroom,camera} from './presence-fixture.mjs';
 
 const close=(a,b,tolerance=1e-10)=>assert(Math.abs(a-b)<tolerance,a+' ≠ '+b);
@@ -358,6 +363,67 @@ test('Ratés · une tentative à la limite du bras, un heurt latéral et une int
     step(.7);
     assert(!c.reaction&&!c.ball.hits&&!life.moments.length);
   });
+});
+
+test('Parallaxe · distinguer un choc et un passage derrière le culbuto avec chaque patte',async()=>{
+  const views=[0,.25].map(lift=>{
+    const scene=Object.assign(Object.create(PresenceScene.prototype),{
+      u:camera.u,center:[.03,-.015,.695],handheld:{lift},follow:[0,0],w:1366,cy:364,focal:1750
+    });
+    scene.aim();
+    return scene;
+  });
+  for(const body of [13,16])await playroom(({c,p,step,contact})=>{
+    const samples=new LiveRecorder(3);
+    c.selectToy('wobbler',body);
+    const {toy}=c;
+    function watch(seconds,success){
+      const results=views.map(()=>({nearest:Infinity,onHit:Infinity}));
+      let actual=Infinity;
+      step(seconds,i=>{
+        const hit=toy.contacts.some(h=>h.body===body);
+        if(!hit&&i%8)return;
+        const frame=samples.capture(p,'omni',c);
+        const palm=frame.geometries.find(g=>g.body===body);
+        frame.toy={...toy.sample(),space:toy.space};
+        for(const s of toy.spheres){
+          const d=Math.hypot(...s.point.map((v,k)=>palm.a[k]-v));
+          actual=Math.min(actual,d-s.radius-palm.radius);
+        }
+        for(const [j,scene] of views.entries()){
+          const view=dressToy(scene,frame);
+          const bone=mannequin(view).coat.bones[body];
+          const pad=scene.project(new Vector3().setFromMatrixPosition(bone).toArray());
+          const r=results[j];
+          // Distance projetée du centre du coussinet au contour le plus
+          // proche du jouet, exprimée en mètres à la profondeur de la patte.
+          for(const q of projectToy(scene,view).parts){
+            const d=(Math.hypot(pad.x-q.x,pad.y-q.y)-q.radius)/pad.scale;
+            r.nearest=Math.min(r.nearest,d);
+            if(hit)r.onHit=Math.min(r.onHit,d);
+          }
+          if(r.before)assert(Math.hypot(pad.x-r.before.x,pad.y-r.before.y)/pad.scale<.036);
+          r.before=pad;
+        }
+      });
+      assert.equal(c.attempt.result,success?'returned':'miss');
+      assert(success?actual<0:actual>.007&&actual<.03);
+      for(const {onHit,nearest} of results){
+        if(success)assert(onHit>.09&&onHit<.115);
+        else assert(onHit===Infinity&&nearest>.117);
+      }
+    }
+    watch(4.224,true);
+    const point=toy.point.map((x,k)=>x+.116*camera.back[k]);
+    contact.begin('toy',0,camera,.55,{point,part:5});
+    for(let i=1;i<=16;i++){
+      contact.move((body===13?-.235:.235)*i/16,-.045*i/16);
+      step(.032);
+    }
+    step(.256);
+    contact.end();
+    watch(2.56,false);
+  },()=>.37);
 });
 
 test('Rangement pendant une saisie · ressort relâché, aucune impulsion différée ni souvenir de balle',async()=>{

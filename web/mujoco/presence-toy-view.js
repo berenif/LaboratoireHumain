@@ -14,7 +14,7 @@ export function dressToy(scene,frame){
   const front=near*(.4+.33*(1-clamp(Math.abs(side)/shoulder,0,1)**2)-x*v+y*u);
   const move=point=>[point[0]+u*pad+v*front,point[1]+v*pad-u*front,point[2]];
   const parts=(toy.spheres??[toy]).map(({point,radius})=>({point:move(point),source:point,radius}));
-  const display={parts,origin:move(p),axis:toy.axis??[-.11*toy.velocity[0],-.11*toy.velocity[1],1]};
+  const display={parts,eye:scene.eye,origin:move(p),axis:toy.axis??[-.11*toy.velocity[0],-.11*toy.velocity[1],1]};
   return {...frame,display};
 }
 
