@@ -273,5 +273,5 @@ export function companionPose(frame,pose,rest){
   }
   // Keep the glove on the forehead as the companion nods or turns in profile.
   const crown=local(bones[2],.13,0,.375).toArray();
-  return {...pose,expression,geometries,point,coat:{bones,fingers,joints,patches,center,wide,bounds,crown}};
+  return {...pose,expression,geometries,point,coat:{bones,fingers,joints,patches,center,wide,bounds,crown,brush:frame.brush}};
 }

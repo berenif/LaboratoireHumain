@@ -1,0 +1,253 @@
+// Exercer les entrées réelles de la pièce et comparer les pixels d'une
+// même pose. Aucune commande de test ni accélération dans l'application.
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+
+const out=process.env.PRESENCE_PROOFS??'.sites-runtime/vie-'+Date.now();
+await mkdir(out,{recursive:true});
+const state=p=>p.evaluate(()=>window.__lhPresence.state);
+async function wait(p,delay){
+  const at=(await state(p)).t+delay;
+  await p.waitForFunction(t=>{const s=window.__lhPresence.state;return s.failed||s.t>=t},at);
+  const s=await state(p);
+  assert(!s.failed&&!s.fallen&&s.dt===1/800);
+  return s;
+}
+async function shot(p,name){
+  await p.screenshot({path:out+'/'+name+'.png',scale:'css'});
+}
+
+async function coatPixels(p,webgl){
+  const results=await p.evaluate(async webgl=>{
+    const {openingWorld,LiveRecorder}=await import('./live-session.js');
+    const {startWaiting}=await import('./waiting.js');
+    const {mannequin}=await import('./mannequin.js');
+    const {humanSkins}=await import('./human.js');
+    const {humanMaterial}=await import('./human-material.js');
+    const {canvasHuman}=await import('./human-canvas.js');
+    const {StrokeField}=await import('./companion-brush.js');
+    const {headTarget}=await import('./presence-touch.js');
+    const {WebGLRenderer,PerspectiveCamera,Scene}=await import('./vendor/three.module.min.js');
+    const {physics}=await openingWorld();
+    startWaiting({p:physics,memory:{}},{wristRaised:false});
+    const frame=new LiveRecorder().capture(physics,'passive');
+    const pose=mannequin(frame);
+    const n=600,focal=1480;
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=n;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    const render=new Scene(),camera=new PerspectiveCamera(Math.atan(n/(2*focal))*360/Math.PI,1,.05,30);
+    camera.up.set(0,0,1);camera.position.set(4,0,.7);camera.lookAt(0,0,.7);
+    const stage={w:n,h:n,pose,maxRatio:1,focal,ctx,center:[0,0,.7],back:[1,0,0],u:[0,1,0],v:[0,0,1],
+      project:([x,y,z])=>({x:n/2+focal*y/(4-x),y:n/2-focal*(z-.7)/(4-x),depth:4-x,scale:focal/(4-x)})};
+    const draw=webgl?null:canvasHuman();
+    const gl=webgl?new WebGLRenderer({alpha:true,preserveDrawingBuffer:true}):null;
+    gl?.setSize(n,n);
+    const rig=webgl?humanSkins(humanMaterial(false)):null;
+    if(rig)render.add(rig.mesh);
+    function paint(fine,field){
+      pose.coat.brush=field;
+      ctx.clearRect(0,0,n,n);
+      if(webgl){
+        rig.update(pose,physics.morphology,!fine);
+        gl.render(render,camera);
+        ctx.drawImage(gl.domElement,0,0);
+      }else{
+        stage.fineFur=fine;
+        draw(stage,frame,{});
+      }
+      return ctx.getImageData(0,0,n,n).data;
+    }
+    function difference(a,b){
+      let changed=0,front=0,distant=0,sum=0;
+      for(let i=0;i<a.length;i+=4){
+        const delta=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);
+        if(!delta)continue;
+        sum+=delta;
+        changed++;
+        const x=i/4%n,y=Math.floor(i/(4*n));
+        if(y>385)distant++;
+        if(y<340&&y>109&&x>156&&x<444&&delta>8)front++;
+      }
+      return {changed,sum,front,distant};
+    }
+    const records=[];
+    for(const fine of [false,true])for(const zone of ['forehead','cheek']){
+      const point=headTarget(zone,1).point;
+      const field=sign=>{
+        const f=new StrokeField();
+        f.stroke({point,previous:[point[0],point[1]-.02*sign,point[2]],at:3,
+          direction:[0,sign,0],speed:1.2,travel:.13,localized:true,region:zone});
+        return f;
+      };
+      const a=field(-1),b=field(1),rest=paint(fine);
+      const left=paint(fine,a.sample(3)),l=canvas.toDataURL();
+      const right=paint(fine,b.sample(3)),r=canvas.toDataURL();
+      const fading=paint(fine,b.sample(4.75));
+      paint(!fine);
+      const same=paint(fine,b.sample(3)),settled=paint(fine,b.sample(5));
+      records.push({fine,zone,left:l,right:r,delta:difference(left,right),full:difference(rest,right),
+        fading:difference(rest,fading),again:difference(right,same),settled:difference(rest,settled)});
+    }
+    gl?.dispose();
+    physics.dispose();
+    return records;
+  },webgl);
+  for(const {fine,zone,left,right,delta,full,fading,again,settled} of results){
+    const tag=(webgl?'webgl':'canvas')+'-'+(fine?'detail':'leger')+'-'+zone;
+    for(const [name,data] of [['gauche',left],['droite',right]]){
+      await writeFile(out+'/'+tag+'-'+name+'.png',Buffer.from(data.split(',')[1],'base64'));
+    }
+    console.log(tag,delta.front,'pixels de face · variation',full.sum,'→',fading.sum,'→',settled.sum);
+    assert(delta.front>90&&delta.distant===0,tag+' · inversion localisée');
+    assert(fading.sum>0&&fading.sum<full.sum,tag+' · retour progressif');
+    assert.equal(again.changed,0,tag+' · même échantillon après changement de qualité');
+    assert.equal(settled.changed,0,tag+' · aucune dérive');
+  }
+}
+
+async function touch(p,mobile){
+  const tag=mobile?'tactile':'souris';
+  const cdp=await p.context().newCDPSession(p);
+  const send=(type,a)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:a?[{x:a.x,y:a.y,id:1}]:[]});
+  const move=a=>mobile?send('touchMove',a):p.mouse.move(a.x,a.y);
+  const down=async a=>{
+    if(mobile)return send('touchStart',a);
+    await move(a);
+    await p.mouse.down();
+  };
+  const up=()=>mobile?send('touchEnd'):p.mouse.up();
+  for(const side of ['left','right']){
+    const sign=side==='left'?1:-1;
+    const name=side+'Antenna';
+    await down((await state(p)).touchTargets[name]);
+    const start=await state(p);
+    assert.equal(start.contactDetail?.touch.region,'antenna');
+    assert.equal(start.contactDetail.touch.side,sign);
+    const r=await wait(p,.11);
+    assert(sign*r.expression.gaze>0);
+    await shot(p,tag+'-'+name);
+    if(mobile)await send('touchCancel');
+    else await p.keyboard.press('Escape');
+    if(!mobile)await up();
+    const stop=await wait(p,.44);
+    assert(!stop.contact&&!stop.feedback&&!stop.life.moments.length);
+  }
+  await down((await state(p)).touchTargets.rightCheek);
+  let sample=await wait(p,.5);
+  assert.equal(sample.contactDetail?.touch.region,'cheek');
+  assert.equal(sample.contactDetail.touch.side,-1);
+  assert(sample.expression.tilt>.04);
+  const begin=sample.contactDetail.touch.since;
+  await shot(p,tag+'-joue-droite');
+  for(const [from,to] of [['rightCheek','forehead'],['forehead','leftCheek']]){
+    for(let i=1;i<=7;i++){
+      const target=(await state(p)).touchTargets;
+      const a=target[from],b=target[to],k=i/7;
+      await move({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k});
+    }
+    sample=await wait(p,.58);
+    assert.equal(sample.contactDetail?.touch.since,begin);
+    assert.equal(sample.contactDetail.touch.mode,'stroke');
+    assert(sample.brush?.count>0&&sample.brush.count<=10);
+    if(to==='forehead'){
+      assert.equal(sample.contactDetail.touch.region,'forehead');
+      assert(sample.expression.open<.27);
+    }else{
+      assert.equal(sample.contactDetail.touch.side,1);
+      assert(sample.expression.tilt<-.04);
+    }
+    await shot(p,tag+'-'+to);
+  }
+  const before=sample.contactDetail.touch.reversals;
+  for(const direction of [-1,1]){
+    for(let i=1;i<=5;i++){
+      const {leftCheek,forehead}= (await state(p)).touchTargets;
+      const k=direction<0?i/6:(5-i)/6;
+      await move({x:leftCheek.x+(forehead.x-leftCheek.x)*k,y:leftCheek.y+(forehead.y-leftCheek.y)*k});
+    }
+    sample=await wait(p,.08);
+    assert.equal(sample.contactDetail?.touch.since,begin);
+    assert(sample.contactDetail.touch.direction[1]*direction>0);
+  }
+  assert(sample.contactDetail.touch.reversals>before);
+  await up();
+  sample=await wait(p,.1);
+  assert.equal(sample.life.moments.length,1);
+  assert.equal(sample.life.moments[0].kind,'stroke');
+  assert(!sample.feedback&&sample.lastTouch?.released);
+  await p.keyboard.press('Space');
+  const frozen=await state(p);
+  assert(frozen.brush?.count>0&&frozen.paused);
+  await shot(p,tag+'-pause');
+  await p.waitForTimeout(300);
+  assert.deepEqual(await state(p),frozen);
+  if(!mobile){
+    const ext=await p.locator('#presence + canvas').evaluateHandle(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context'));
+    await ext.evaluate(gl=>gl.loseContext());
+    await p.waitForFunction(()=>window.__lhPresence.state.renderer==='Canvas 2D');
+    await shot(p,tag+'-repli');
+    await ext.evaluate(gl=>gl.restoreContext());
+    await p.waitForFunction(()=>window.__lhPresence.state.renderer==='WebGL2');
+    assert.deepEqual((await state(p)).brush,frozen.brush);
+    await ext.dispose();
+  }
+  await p.keyboard.press('Space');
+  assert(!(await wait(p,2.1)).brush);
+  for(const [key,region,side] of [['z','crown',0],['k','cheek',-1],['Shift+k','cheek',1],['c','forehead',0]]){
+    await p.keyboard.down(key.includes('+')?'Shift':key);
+    if(key.includes('+'))await p.keyboard.down('k');
+    const s=await wait(p,.43);
+    assert.equal(s.contactDetail?.touch.region,region);
+    assert.equal(s.contactDetail.touch.side,side);
+    if(key==='z')assert(!s.brush&&s.contactDetail.touch.travel===0);
+    else assert(s.brush?.count>0&&s.contactDetail.touch.travel>.045);
+    await p.keyboard.up(key.at(-1));
+    if(key.includes('+'))await p.keyboard.up('Shift');
+    await wait(p,.57);
+  }
+  for(const key of ['i','Shift+i','t','i','t']){
+    await p.keyboard.press(key);
+    await wait(p,.19);
+  }
+  const enough=await state(p);
+  assert.equal(enough.patReaction.kind,'enough');
+  assert.equal(enough.life.moments[0].kind,'startle');
+  await cdp.detach();
+  console.log(tag,'· deux joues, front, antennes, continuité, annulation, pause et clavier OK');
+}
+
+const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0'],{stdio:['ignore','pipe','inherit']});
+const errors=[];
+try{
+  const [line]=await once(server.stdout,'data');
+  const url=line.toString().trim().split(' ').at(-1)+'presence.html';
+  const selected=process.argv.slice(2);
+  const wants=name=>!selected.length||selected.includes(name);
+  for(const webgl of [true,false]){
+    const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
+      args:[webgl?'--enable-unsafe-swiftshader':'--disable-webgl','--disable-dev-shm-usage']});
+    try{
+      const mobile=!webgl;
+      const p=await browser.newPage({locale:'fr-FR',hasTouch:mobile,isMobile:mobile,deviceScaleFactor:mobile?2:1,
+        viewport:mobile?{width:390,height:844}:{width:1366,height:768}});
+      p.setDefaultTimeout(90000);
+      p.on('pageerror',e=>errors.push(e.message));
+      p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+      await p.addInitScript(()=>{let seed=73;Math.random=()=>((seed=seed*16807%2147483647)/2147483647)});
+      await p.goto(url);
+      await p.waitForFunction(()=>window.__lhPresence?.state?.t>1.3);
+      assert.equal((await state(p)).renderer,webgl?'WebGL2':'Canvas 2D');
+      if(wants('coat')){
+        await p.keyboard.press('Space');
+        await coatPixels(p,webgl);
+        await p.keyboard.press('Space');
+      }
+      if(wants('touch'))await touch(p,mobile);
+      assert.deepEqual(errors,[]);
+    }finally{await browser.close()}
+  }
+}finally{server.kill()}

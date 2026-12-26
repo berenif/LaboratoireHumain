@@ -4,6 +4,7 @@ import {limbPoint,measureLimb,takeLimb} from './presence-limbs.js';
 import {contactPose} from './contact-feedback.js';
 import {armCues} from './presence-field.js';
 import {headTarget,keyStroke,locateTouch,moveTouch,startTouch,touchMode} from './presence-touch.js';
+import {StrokeField} from './companion-brush.js';
 
 // Conserver le repère du geste même si la caméra suit ensuite plusieurs
 // mètres de marche. Seule la consigne de déplacement est bornée. PullDrive
@@ -161,7 +162,8 @@ export class PresenceContact {
     if(g.touch){
       const t=g.touch;
       location??={region:t.region,side:t.side,point:[0,dx,dz]};
-      moveTouch(t,location,this.p.data.time,previous);
+      if(moveTouch(t,location,this.p.data.time,previous)&&t.localized)
+        (this.field??=new StrokeField()).stroke(t);
     }
     g.dx=dx;g.dz=dz;
     if(Math.hypot(dx,dz)>.028)g.moved=true;
@@ -250,7 +252,8 @@ export class PresenceContact {
     const age=p.data.time-g.begin;
     if(g.touch){
       const target=keyStroke(g,p.data.time);
-      if(target)moveTouch(g.touch,target,p.data.time);
+      if(target&&moveTouch(g.touch,target,p.data.time))
+        (this.field??=new StrokeField()).stroke(g.touch);
       g.pose=contactPose(g,age);
     }
     if(g.until&&p.data.time>=g.until){this.end();return}

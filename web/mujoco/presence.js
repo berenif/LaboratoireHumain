@@ -172,6 +172,7 @@ function sample(){
   const game=balance.activities.occupied&&!!activity?.target?.hand;
   const eye=scene.track(source,balance.memory.frame,!!carriage||!!balance.route,game||playing,!!target,balance.activities.hand,game);
   frame=attention.sample(source,balance,eye);
+  frame.brush=balance.contact.field?.sample(source.t);
   frame.activity=activity;
   frame.bracing=!activity&&['push','startle'].includes(balance.reaction?.kind)&&
     source.t-balance.reaction.at<1.6;
@@ -439,6 +440,7 @@ window.__lhPresence={get state(){
       screen:grab&&scene.project(scene.pose.point(grab.body,grab.point))},
     force:frame.force,expression,wrist,focus:attention.focus,approach:attention.lastApproach,
     touchTargets:touchTargets(scene),lastTouch:balance.contact.recent,
+    brush:frame.brush,
     contactDetail:g?{body:g.body,kind:g.kind,impulse:g.impulse,peak:g.peak,
       touch:g.touch&&{...g.touch,mode:g.pull?'grab':touchMode(g.touch,t)},
       transferred:g.transferred,raised:g.raised,clearance:g.clearance,displacement:g.displacement,

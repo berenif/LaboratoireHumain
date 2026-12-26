@@ -13,6 +13,8 @@ import {attachPointer} from '../web/dist/pointer.js';
 import {projectTargets} from '../web/dist/presence-field.js';
 import {hitTest} from '../web/dist/presence-interaction.js';
 import {Vector3} from '../web/dist/vendor/three.module.min.js';
+import {brushAt,brushLimit,StrokeField} from '../web/dist/companion-brush.js';
+import {headTarget} from '../web/dist/presence-touch.js';
 
 const {mj,xml,assets}=await balanceLab();
 function standing(){
@@ -27,6 +29,65 @@ function standing(){
 const pose=(f,e={})=>mannequin({...f,expression:{...f.expression,interest:0,eyeContact:0,...e}});
 const leaning={tilt:.23,joy:.22,liftEyes:.28};
 const sleepy={open:.06,tired:1,comfort:.3,tilt:-.14,step:.63};
+
+test('Pelage · sens, vitesse, voisinage, reprise et disparition sans dérive',()=>{
+  const field=new StrokeField(),{point}=headTarget('forehead');
+  const [x,y,z]=point;
+  const stroke=(at,speed,sign)=>field.stroke({localized:true,region:'forehead',at,speed,
+    previous:[x,y-.025*sign,z],point,direction:[0,sign,0],travel:.025});
+  const work=new Vector3(),read=(t,p=point)=>brushAt(field.sample(t),...p,work).y;
+  stroke(3,0,1);
+  assert(!field.sample(3));
+  stroke(3,.2,1);
+  const slow=read(3),frozen=field.sample(3);
+  assert(slow>.5&&read(3.4)>read(4.5)&&read(4.5)>read(4.99));
+  assert.equal(read(3,headTarget('cheek',-1).point),0);
+  stroke(3.03,1.9,-1);
+  assert(read(3.03)<-slow);
+  assert.equal(brushAt(frozen,x,y,z,work).y,slow);
+  for(let i=0;i<10000;i++){
+    const sign=i%2?1:-1,t=4+i*.06;
+    stroke(t,1.7,sign);
+    assert(Math.abs(read(t)-sign)<1e-12);
+  }
+  assert.equal(field.slots.length,brushLimit);
+  assert.equal(field.sample(604).count,1); // même emplacement, sens remplacé
+  for(let i=0;i<200;i++){
+    const tip=headTarget('cheek',i%2?1:-1).point;
+    field.stroke({point:tip,previous:point,travel:.3,at:604+.01*i,
+      direction:[0,i%2?1:-1,0],localized:true,speed:2,region:'cheek'});
+  }
+  assert.equal(field.sample(606).count,brushLimit);
+  assert.equal(field.sample(608),undefined);
+  stroke(700,.2,1);
+  assert.equal(read(700),slow);
+});
+
+test('Pelage · racines et géométries réutilisées sur les deux qualités et à la relecture',()=>{
+  const f=standing(),rig=humanSkins(humanMaterial()),field=new StrokeField();
+  const {point}=headTarget('cheek',1);
+  field.stroke({point,previous:headTarget('cheek',1,.15).point,at:0,travel:.08,
+    direction:[0,0,1],region:'cheek',speed:.75,localized:true});
+  const snapshot=field.sample(1);
+  const display=(simple,brush)=>{
+    rig.update(pose({...f,brush},leaning),compact,simple);
+    return rig.mesh.children.find(c=>c.isSkinnedMesh);
+  };
+  for(const simple of [false,true]){
+    const {geometry,material}=display(simple);
+    const roots=geometry.attributes.root.array.slice();
+    assert.equal(material.uniforms.brushCount.value,0);
+    for(let i=0;i<6;i++)assert.equal(display(simple,snapshot).geometry,geometry);
+    assert.equal(material.uniforms.brushCount.value,snapshot.count);
+    assert.equal(material.uniforms.flows.value,snapshot.flows);
+    assert.deepEqual(geometry.attributes.root.array,roots);
+    display(!simple);
+    assert.equal(material.uniforms.brushCount.value,0);
+    assert.equal(display(simple).geometry,geometry);
+    assert.deepEqual(geometry.attributes.root.array,roots);
+    assert.equal(f.brush,undefined);
+  }
+});
 
 function measure(mesh){
   const point=new Vector3(),{part,position,finish}=mesh.geometry.attributes;

@@ -3,6 +3,7 @@
 import {Vector3} from './vendor/three.module.min.js';
 import {humanSkins} from './human.js';
 import {grainTile,groom} from './companion-fur.js';
+import {brushAt} from './companion-brush.js';
 import {smooth} from './human-rig.js';
 
 // Nine repeats around the body. The angular map keeps the grain
@@ -14,11 +15,12 @@ const tileSize=128,circumference=9*tileSize,density=465;
 function paintCoat(geometry,simple){
   const locks=[];
   const joints=geometry.attributes.skinIndex,weights=geometry.attributes.skinWeight;
-  groom(geometry,simple,({j,k,l,x,y,z,n,flow,size,width,depth,curl})=>{
+  groom(geometry,simple,({j,k,l,x,y,z,n,p,flow,size,width,depth,curl,material})=>{
     const i=x>y&&x>z?j:y>z?k:l;
     const bone=weights.getX(i)>.5?joints.getX(i):joints.getY(i);
     const dir=flow.clone().addScaledVector(n,depth+.15).normalize();
-    locks.push({a:j*6,b:k*6,c:l*6,x,y,z,n:n.clone(),dir,bone,size,width,curl});
+    const root=bone<=4?p.clone():null;
+    locks.push({a:j*6,b:k*6,c:l*6,x,y,z,n:n.clone(),dir,bone,size,width,curl,root,moving:material===4||material===5});
   },true);
   // Coordinates in the undeformed coat. The same four directional
   // grain channels as WebGL, sampled at the Canvas pixel budget.
@@ -45,7 +47,7 @@ function paintCoat(geometry,simple){
     uv[3*i+1]=4*tileSize+density*t;
     uv[3*i+2]=Math.abs(dx)<diagonal*Math.abs(dy)?1:Math.abs(dy)<diagonal*Math.abs(dx)?0:dx*dy>0?2:3;
   }
-  return {locks,uv,clearance:new Float32Array(position.count)};
+  return {locks,uv,rest:uv,clearance:new Float32Array(position.count)};
 }
 
 export function canvasHuman(){
@@ -53,11 +55,17 @@ export function canvasHuman(){
   const rig=humanSkins(undefined,(g,simple)=>coats.set(g,paintCoat(g,simple)));
   let vertices,grain,coat;
   const p=new Vector3(),n=new Vector3(),v=new Vector3(),view=new Vector3();
+  const flow=new Vector3(),root=new Vector3();
   const layer=document.createElement('canvas'),ctx=layer.getContext('2d');
   let pixels,depth,width,height;
 
   function project(stage,scale,{selected,highlight}){
     const {part,position,normal,tint,skinWeight,skinIndex,finish}=rig.mesh.geometry.attributes;
+    const field=stage.pose.coat?.brush;
+    if(coat){
+      coat.uv=field?(coat.bent??=new Float32Array(coat.rest.length)):coat.rest;
+      if(field)coat.uv.set(coat.rest);
+    }
     const ground=stage.terrain?.base??0,heights=coat?.clearance;
     if(!vertices||vertices.length<6*position.count)vertices=new Float32Array(6*position.count);
     const bones=rig.mesh.skeleton.bones;
@@ -67,6 +75,20 @@ export function canvasHuman(){
     for(let i=0;i<position.count;i++){
       const id=part.getX(i);
       p.fromBufferAttribute(position,i);
+      let shine=1;
+      if(field&&id<=4&&coat.uv[3*i+2]>=0){
+        brushAt(field,p.x,p.y,p.z,flow);
+        if(flow.lengthSq()>0){
+          flow.projectOnPlane(n.fromBufferAttribute(normal,i));
+          // Shift the same bind-space grain under the new lay. The
+          // angular map follows both cheeks without a seam on the nose.
+          const across=finish.getX(i)===1?
+            (p.x*flow.y-p.y*flow.x)/Math.max(.09,Math.hypot(p.x,p.y)):flow.y+.36*flow.x;
+          coat.uv[3*i]-=density*.026*across;
+          coat.uv[3*i+1]-=density*.026*(flow.z-.31*flow.x);
+          shine+=.13*flow.z-.10*across;
+        }
+      }
       const a=bones[skinIndex.getX(i)].matrixWorld,b=bones[skinIndex.getY(i)].matrixWorld,t=skinWeight.getY(i);
       v.copy(p).applyMatrix4(b);
       p.applyMatrix4(a).lerp(v,t);
@@ -89,7 +111,7 @@ export function canvasHuman(){
         const channel=color?color[j]:tint.array[3*i+j];
         if(fluffy){
           const soft=255*(.573+.474*key+(j-1)*.061*(1-key));
-          vertices[k+3+j]=foot*(soft*channel+8+rim);
+          vertices[k+3+j]=shine*foot*(soft*channel+8+rim);
         }else vertices[k+3+j]=shade*channel+6;
       }
     }
@@ -172,6 +194,7 @@ export function canvasHuman(){
   const u=new Vector3(),up=new Vector3(),dir=new Vector3();
   function fur(stage,scale){
     if(!coat)return;
+    const field=stage.pose.coat?.brush,position=rig.mesh.geometry.attributes.position;
     const {locks,clearance}=coat;
     const {bones}=rig.mesh.skeleton;
     const {width:w,height:h}=layer;
@@ -196,34 +219,51 @@ export function canvasHuman(){
       const matrix=bones[strand.bone].matrixWorld;
       n.copy(strand.n).transformDirection(matrix);
       const facing=n.dot(view);
-      if(facing<-.3||facing>.43)continue;
+      if(facing<-.3)continue;
       const {a,b:second,c,x,y,z,size,curl}=strand;
+      let bent=0;
+      if(field&&strand.root){
+        root.copy(strand.root);
+        if(strand.moving){
+          root.fromBufferAttribute(position,a/6).multiplyScalar(x)
+            .addScaledVector(v.fromBufferAttribute(position,second/6),y)
+            .addScaledVector(v.fromBufferAttribute(position,c/6),z);
+        }
+        brushAt(field,root.x,root.y,root.z,flow);
+        if(flow.lengthSq()>0){
+          flow.projectOnPlane(strand.n);
+          bent=Math.min(1,flow.length());
+        }
+      }
+      if(facing>.43&&!bent)continue;
       const sample=k=>x*vertices[a+k]+y*vertices[second+k]+z*vertices[c+k];
       const px=sample(0),py=sample(1),pz=sample(2);
       const zoom=stage.focal?scale*stage.focal/pz:scale*stage.project([0,0,0]).scale;
       const length=.71*size*zoom;
       if(px<-length||px>=w+length||py<-length||py>=h+length)continue;
       if(px>=0&&px<w&&py>=0&&py<h&&depth[Math.floor(py)*w+Math.floor(px)]+size<pz)continue;
-      dir.copy(strand.dir).transformDirection(matrix);
+      dir.copy(strand.dir);
+      if(bent)dir.multiplyScalar(1-.84*bent).addScaledVector(flow,1.08).addScaledVector(strand.n,.21*bent);
+      dir.transformDirection(matrix);
       // Fold the tips along the floor, just as on the WebGL ribbons.
-      const root=x*clearance[a/6]+y*clearance[second/6]+z*clearance[c/6];
-      dir.z=Math.max(dir.z,-root/(.71*size));
+      const height=x*clearance[a/6]+y*clearance[second/6]+z*clearance[c/6];
+      dir.z=Math.max(dir.z,-height/(.71*size));
       const dx=dir.dot(u)*length,dy=-dir.dot(up)*length,dz=-dir.dot(view)*size;
       const span=Math.hypot(dx,dy);
       if(span<1)continue;
       const normalX=dy/span,normalY=-dx/span,vertical=Math.abs(dx)<Math.abs(dy);
-      const opacity=.56*smooth((facing+.3)/.3)*smooth((.43-facing)/.26);
+      const opacity=.56*smooth((facing+.3)/.3)*Math.max(smooth((.43-facing)/.26),.91*bent);
       const spread=strand.width*zoom;
       const cr=sample(3),cg=sample(4),cb=sample(5);
-      // The grain covers the interior. Concentrate the extra strokes on
-      // the outer edge, fanning out in short overlapping layers.
+      // Include front-facing strands under the fingertip. The depth
+      // test still protects the eyes, mouth and raised paws.
       const hairs=stage.fineFur?10:8;
       for(let j=0;j<hairs;j++){
         const shift=(j/(hairs-1)-.5)*spread*.58;
         const bend=(curl*.71+shift/(length+1)*.46)*length;
         const life=.66+.29*Math.sin(j*3.8+curl*12);
         const steps=Math.ceil(span*life),step=1/steps;
-        const light=1.064+.133*Math.cos(j*2.7+curl*10);
+        const light=1.064+(.133+.12*bent)*Math.cos(j*2.7+curl*10);
         r=cr*light;g=cg*light;b=cb*light;
         for(let i=0;i<steps;i++){
           const f=i*step,t=f*life;

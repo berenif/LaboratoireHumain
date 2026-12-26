@@ -239,6 +239,14 @@ export function humanSkins(material,prepare){
     }
     rig.mesh.geometry=skins[index];
     if(material?.uniforms?.compact)material.uniforms.compact.value=compact;
+    if(material?.uniforms?.brushCount){
+      const {brushCount,centres,flows}=material.uniforms,brush=pose.coat?.brush;
+      brushCount.value=brush?.count??0;
+      if(brush){
+        centres.value=brush.centres;
+        flows.value=brush.flows;
+      }
+    }
     // Generate the roots in the neutral bind pose, even if the first
     // rendered frame is halfway through a recording.
     if(compact&&material)fur??=furLayer(rig.mesh);

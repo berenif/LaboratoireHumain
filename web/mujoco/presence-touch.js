@@ -88,7 +88,7 @@ export function headTarget(region='forehead',side=0,u=.5,expression){
   const y=cheek?side*(.317+.055*Math.sin(2*Math.PI*u)):.21*(u-.5);
   const z=cheek?.028+.052*Math.sin(Math.PI*(u-.5)):.303+.024*Math.sin(Math.PI*u);
   const [rx,ry,cx]=section(1000*z);
-  return {region,side,point:[.001*(cx+rx*Math.sqrt(1-(1000*y/ry)**2)),y,z]};
+  return {region,side:cheek?side:0,point:[.001*(cx+rx*Math.sqrt(1-(1000*y/ry)**2)),y,z]};
 }
 
 export function touchTargets(scene){
