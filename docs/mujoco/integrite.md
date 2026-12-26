@@ -175,7 +175,10 @@ Depuis la racine du dépôt, après installation des dépendances. Choisir
 une destination neuve. La répétition avec comparaison aux archives exige
 le dossier « preuves » de la revue. Sans ce dossier, omettre le dernier
 argument de la commande de comparaison. Chromium doit être installé pour
-Playwright ou désigné par CHROMIUM_PATH.
+Playwright ou désigné par CHROMIUM_PATH. Pour le parcours navigateur R26,
+préparer [l’atelier du 13 décembre](../reproduction.md#comparaisons-historiques-r26-et-r28)
+à côté du clone, jusqu’à `npm run build` inclus. Les commandes ci-dessous
+se lancent depuis le clone actuel.
 
 ~~~sh
 npm run build
@@ -183,7 +186,7 @@ node --test tests/reprise-integrite.test.mjs tests/reprise-verdict.test.mjs test
 node scripts/reprise-series.mjs ../nouvelle-serie
 node scripts/reprise-compare.mjs ../nouvelle-serie ../preuves
 node scripts/reprise-observe.mjs ../nouvelle-serie
-node scripts/reprise-browser.mjs ../nouvelle-serie/navigateur
+npm --prefix ../atelier-106d5ab run test:recovery -- ../nouvelle-serie/navigateur
 node scripts/reprise-acceptance.mjs ../nouvelle-serie
 node scripts/reprise-impact.mjs ../nouvelle-serie/F06 > ../impact-neuf.json
 python -B scripts/reprise-exact.py ../impact-neuf.json

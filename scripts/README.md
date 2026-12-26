@@ -26,6 +26,8 @@ Lancer les commandes depuis la **racine du dépôt** après `npm ci`. Les [scrip
 
 Les scripts de recherche conservent leurs noms et leurs emplacements quand les protocoles ou les empreintes y font référence. Des outils `run-*`, `audit-*` et `verify-*` supposent des fichiers locaux aujourd’hui absents du clone. Avant de relancer une manipulation, consulter le [registre des preuves](../docs/evidence/README.md) et le [protocole correspondant](../docs/experiments/).
 
+Les parcours [R26](reprise-browser.mjs) et [R28](r28-browser.mjs) supposent un démarrage en pause avec R29 sélectionné. Pour `npm run test:recovery` et les glissers de R28, préparer [l’atelier du 13 décembre](../docs/reproduction.md#comparaisons-historiques-r26-et-r28) dans un dossier séparé. Pour l’interface actuelle, utiliser `npm run test:studio`.
+
 Les cinq scripts `render-pull-*-proof.mjs` lisent un dossier contenant `ledger.json` et `trace.ndjson.gz`. Le [lecteur commun](pull-contact-sheet.mjs) choisit les observations enregistrées les plus proches des instants demandés. Il refuse un essai incomplet ou une planche existante. Travailler dans une copie sous `outputs/` pour conserver les originaux.
 
 Les outils Rust et les scripts de qualification Windows concernent les [versions historiques](../docs/README.md#archives). La construction MuJoCo utilise leurs données locales sans lancer ces outils. Pour les deux fichiers `getup-qualification*.test.mjs`, suivre la [procédure du 21 octobre](../docs/reproduction.md#vérifier-les-budgets-getup-du-21-octobre-2026) afin de retrouver le contrôleur dont ils vérifient l’empreinte.

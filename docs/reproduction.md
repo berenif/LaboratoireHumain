@@ -375,12 +375,30 @@ npm run test:comfort
 #### Petit compagnon et Présence
 
 - [`npm run test:companion`](../scripts/verify-companion.mjs) compare les niveaux de pelage dans les deux pièces, avec WebGL et Canvas, au doigt et à la souris. Il simule aussi une perte du contexte WebGL sur téléphone en pause.
-- `npm run test:presence` et `npm run test:presence:activities` ajoutent les parcours navigateur aux [tests Node de Présence](mujoco/presence.md#vérification). Pour observer deux minutes simulées sans intervention, utiliser `npm run test:presence -- --observe`.
+- `npm run test:presence` et `npm run test:presence:activities` ajoutent les parcours navigateur aux [tests Node de Présence](mujoco/presence.md#vérification). Pour observer deux minutes simulées sans intervention, utiliser `npm run test:presence -- --observe`. Après construction, `node scripts/verify-presence.mjs observe` lance cette seule observation.
 - `npm run test:presence:offline` vérifie les activités dans le fichier autonome qui ouvre Présence. Pour construire ce fichier sans lancer les tests, utiliser `npm run build:presence:offline`.
 
 #### Comparaisons historiques R26 et R28
 
-Après construction, `npm run test:recovery` utilise le paquet déjà construit pour R26. `node scripts/r28-browser.mjs ../navigateur-neuf r28 --with-trial` explore les glissers R28 et le bouton R26. Ces tests intègrent de la physique. Une réussite ne qualifie ni tous les profils de traction ni le cycle complet GetUp.
+Les parcours navigateur [R26](../scripts/reprise-browser.mjs) et [R28](../scripts/r28-browser.mjs) supposent l’interface du 13 décembre 2026. À cette date, l’atelier s’ouvrait en pause à t = 0 avec R29 déjà sélectionné. Dans l’atelier actuel, le démarrage automatique désactive le bouton R26 et le contrôle initial de R28 échoue. Pour tester l’interface actuelle, utiliser `npm run test:studio`.
+
+Pour rejouer ces deux parcours, partir d’un clone contenant la [révision `106d5ab`](https://github.com/berenif/LaboratoireHumain/tree/106d5ab7b219ce52d1c8debddef9b79c2ecb4782). Depuis la racine, créer une archive de travail dans un emplacement neuf. Git reprend les sources de décembre et ajoute les trois fichiers npm du clone actuel. Les versions de MuJoCo, de Three.js, des ressources et de Playwright sont identiques. Les 34 fichiers construits ont été comparés octet par octet avec ceux obtenus à partir du verrou d’origine.
+
+```sh
+git -c core.autocrlf=false archive --format=zip --prefix=atelier-106d5ab/ --add-file=package.json --add-file=package-lock.json --add-file=.npmrc --output=../atelier-106d5ab.zip 106d5ab7b219ce52d1c8debddef9b79c2ecb4782 scripts web rust/browser rust/crates/model/data rust/crates/sim/data/getup-policy
+```
+
+Extraire le ZIP à côté du clone, puis lancer les commandes suivantes **dans le dossier extrait `atelier-106d5ab/`**, une à la fois. Choisir des dossiers de résultats neufs. Cette ancienne construction utilise des liens physiques pour les poids GetUp. Ne pas modifier les fichiers générés.
+
+```sh
+npm ci
+npx playwright install --only-shell chromium
+npm run build
+npm run test:recovery -- ../navigateur-r26-neuf
+node scripts/r28-browser.mjs ../navigateur-r28-neuf r28 --with-trial
+```
+
+Le premier parcours mesure l’essai calibré et une traction à la souris. Le second contrôle la pose finale de F04 et quatre glissers. Ces tests intègrent de la physique. Une réussite ne qualifie ni tous les profils de traction ni le cycle complet GetUp.
 
 ### Atelier interactif
 
@@ -465,11 +483,11 @@ node scripts/reprise-series.mjs ../serie-neuve
 node scripts/r28-lab.mjs ../H-neuf docs/experiments/r28-H.json ../serie-neuve/F04
 ```
 
-Le lecteur suivant écrit les verdicts manquants de la série neuve et vérifie la reprise. En ajoutant le dossier original comme second argument à la première commande, on compare aussi les traces et états. Les deux commandes suivantes requièrent Chromium pour le parcours puis son rapport pour la synthèse. Le refus numérique de F06 reste attendu.
+Le lecteur suivant écrit les verdicts manquants de la série neuve et vérifie la reprise. En ajoutant le dossier original comme second argument à la première commande, on compare aussi les traces et états. Pour la deuxième commande, préparer [l’atelier du 13 décembre](#comparaisons-historiques-r26-et-r28) à côté du clone, jusqu’à `npm run build` inclus. Depuis la racine du clone, `--prefix` lance le parcours Chromium dans ce dossier. Le rapport alimente la synthèse. Le refus numérique de F06 reste attendu.
 
 ```sh
 node scripts/reprise-compare.mjs ../serie-neuve
-node scripts/reprise-browser.mjs ../serie-neuve/navigateur
+npm --prefix ../atelier-106d5ab run test:recovery -- ../serie-neuve/navigateur
 node scripts/reprise-acceptance.mjs ../serie-neuve
 ```
 
