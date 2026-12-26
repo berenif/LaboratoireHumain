@@ -38,19 +38,21 @@ jobs:
     runs-on: [self-hosted, Windows, X64, lh-frozen-hardware]
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.13.0
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
           name: accepted-rust-pages
           run-id: ${{ inputs.accepted_run_id }}
           github-token: ${{ github.token }}
           path: evidence/promotion-candidate
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
           name: ${{ inputs.rollback_runtime == 'typescript' && 'qualified-typescript-rollback' || 'accepted-rust-pages' }}
           run-id: ${{ inputs.rollback_run_id }}
@@ -62,14 +64,14 @@ jobs:
           node scripts/promote-pages-rollback.mjs evidence/promotion-previous evidence/rollback-site "$env:ROLLBACK_RUNTIME"
         env:
           ROLLBACK_RUNTIME: ${{ inputs.rollback_runtime }}
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: evidence/promoted-site
           name: github-pages
       - name: Promote exact accepted bytes
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       - name: Check published hashes, worker, modes and renderers
         id: published
         continue-on-error: true
@@ -79,14 +81,14 @@ jobs:
           RUST_BROWSER_CHANNEL: msedge
       - name: Upload previous verified bytes for rollback
         if: steps.published.outcome == 'failure'
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: evidence/rollback-site
           name: rollback-pages
       - name: Restore previous verified Pages artifact
         id: rollback
         if: steps.published.outcome == 'failure'
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: rollback-pages
       - name: Verify restored artifact
@@ -98,7 +100,7 @@ jobs:
           RUST_BROWSER_CHANNEL: msedge
       - name: Preserve promotion and rollback checks
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: pages-promotion-receipts
           path: |
