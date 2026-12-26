@@ -169,7 +169,7 @@ function hint(c){
     return 'Il se détend sous votre main.';
   }
   if(held?.kind==='ball')return 'Lâchez la balle pour le laisser jouer.';
-  if(held?.kind==='toy')return c.toy.kind==='balloon'?'Envoyez le ballon vers sa patte.':
+  if(held?.kind==='toy')return c.toy.kind==='balloon'?'Lâchez-le doucement au-dessus de sa patte.':
     c.toy.base?'Glissez le socle vers son autre patte.':'Relâchez le culbuto pour le voir osciller.';
   if(c.toy.returning)return c.toy.kind==='balloon'?'Le ballon remonte vers lui.':'Le culbuto glisse vers lui.';
   if(c.route)return c.route.turning?'Il se tourne pour atteindre la balle.':'Il va rejoindre la balle tout seul.';

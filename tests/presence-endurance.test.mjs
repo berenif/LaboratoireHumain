@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {camera,playroom} from './presence-fixture.mjs';
 import {headTarget} from '../web/dist/presence-touch.js';
+import {lateral,shoulder,spread} from '../web/dist/presence-toy.js';
 
 test('Cinq minutes · repos, échanges, rangements, annulations et caresses à 800 Hz',async t=>{
   let seed=307;
@@ -86,4 +87,53 @@ test('Cinq minutes · repos, échanges, rangements, annulations et caresses à 8
     t.diagnostic(p.steps+' pas, '+returns+' réponses mesurées sur '+tries+' tentatives, '+
       'vitesse maximale '+speed.toFixed(2)+' m/s, appui du socle ≥ '+normal.toFixed(2)+' N');
   },random);
+});
+
+test('Ballon · six passes de suite d’une patte à l’autre sans sol, rappel ni point de balle',async t=>{
+  for(const first of [13,16]){
+    let seed=381;
+    const random=()=>((seed=seed*16807%2147483647)/2147483647);
+    await playroom(({c,p,life,step,contact})=>{
+      c.selectToy('balloon',first);
+      const {toy}=c,returns=[];
+      let last=c.time,credited,passes=0,low=Infinity;
+      function observe(){
+        low=Math.min(low,toy.point[2]);
+        assert(!toy.returning&&!p.fallen);
+        const a=c.attempt;
+        if(!a||a===credited||a.result==='reaching')return;
+        assert.equal(a.result,'returned');
+        assert(a.contact?.body===a.body&&a.contact.up>.006&&toy.velocity[2]>.115);
+        assert(a.contact.at>last);
+        returns.push(a.body);
+        credited=a;
+      }
+      // Déplacer uniquement le ressort du visiteur. Le ballon garde son
+      // élan et sa profondeur. Une courte halte avant chaque lâcher
+      // limite la vitesse latérale sans freiner artificiellement le vol.
+      const screen=x=>camera.u[1]*x+spread*Math.max(-1,Math.min(1,x/shoulder));
+      while(passes<6&&c.time<40){
+        step(.035,observe);
+        if(c.time-last<1.38||toy.point[2]>.835||toy.velocity[2]>-.08)continue;
+        assert.equal(returns.length,passes+1);
+        const side=(first===13?-1:1)*(++passes%2?-1:1);
+        contact.begin('toy',0,camera);
+        const dx=screen(side*(.4+.064*(random()-.5)))-screen(lateral(toy.space,toy.point));
+        const dz=1.09+.11*(random()-.5)-toy.point[2];
+        for(let i=1;i<=16;i++){
+          const progress=.5*(1-Math.cos(i*Math.PI/16));
+          contact.move(dx*progress,dz*progress);
+          step(.033,observe);
+        }
+        step(.17,observe);
+        contact.end();
+        last=c.time;
+      }
+      step(2.6,observe);
+      assert.equal(passes,6);
+      assert.deepEqual(returns,Array.from({length:7},(_,i)=>i%2?29-first:first));
+      assert(low>.65&&!c.falls&&!life.rally&&!life.moments.length&&!life.achievements.length);
+      t.diagnostic('Pattes '+returns.join(' → ')+', hauteur minimale '+low.toFixed(3)+' m');
+    },random);
+  }
 });
