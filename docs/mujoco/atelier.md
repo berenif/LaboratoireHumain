@@ -26,6 +26,10 @@ Les bras et les jambes suivent les articulations du modèle physique. Les doigts
 
 L’atelier démarre avec le **Petit compagnon** de 1,22 m, sur **Sol plat** avec adhérence **Normale**. Dans **Simulation → Équilibre 360° · GetUp**, choisir **Référence CMU** pour revenir au modèle de 1,57 m. Le changement de corps relance la prise en pause. Seule Présence mémorise les gestes et les invitations.
 
+Les deux pièces partagent les réglages **Atelier → Couches** et **Présence → Gestes → Main et décor**. Dans **Votre main**, choisir **Moufle seule**, **Avec manche** ou **Anneau discret** pour dégager la prise. La **Pièce ensoleillée** et le **Fond neutre** gardent les mêmes contacts. Les vues des appuis, du dessus et des volumes physiques ainsi que les terrains spéciaux utilisent un fond neutre.
+
+Pour examiner une traction sans relancer la simulation sur téléphone, choisir **Couches → Tirer en pause → Aperçu seul**, puis faire glisser une patte. Sur ordinateur, maintenir **Ctrl** pendant le geste.
+
 Dans **Couches → Pelage**, garder **Automatique** pour adapter le nombre de mèches à l’écran, ou choisir **Détaillé** sur téléphone. **Léger** conserve les poils du contour. Pour afficher le centre de masse sur le compagnon, activer sa couche dans ce même panneau. La vue physique (**G**) montre les appuis mesurés.
 
 Les trois options suivantes sont cochées sur le corps de référence. Sur le petit compagnon, les deux premières sont disponibles. Les régler entre deux efforts. **Réinitialiser** conserve les choix.
@@ -36,7 +40,7 @@ Les trois options suivantes sont cochées sur le corps de référence. Sur le pe
 | Rattrapage adaptatif · essai | Corrige le pas et la posture lors d’un virage brusque, sans filtrer la force. | Refaire **Virage sous 45 N** deux fois **Sans aide** en changeant uniquement le [rattrapage](mouvement.md#comparer-deux-essais-à-lécran). |
 | Coordination humaine expérimentale | Guide les mouvements réguliers à partir des profils CMU. Le profil reste inactif sur terrain modifié ou lorsque le disque est utilisé sans aide. | Utiliser [**Comparer la coordination A/B**](coordination.md#faire-une-comparaison). Pour revenir à `Balance` en direct, décocher cette seule option entre deux efforts. |
 
-Pour retrouver les [gestes historiques du disque](../status.md#pousser-le-torse-avec-le-disque) et les réglages du [banc de marche](../reproduction.md#équilibre-à-360), décocher **Coordination humaine expérimentale** et **Rattrapage adaptatif · essai** sur sol plat normal. Les scénarios R26 à R30 gardent leur propre commande.
+Pour retrouver les [gestes historiques du disque](../status.md#pousser-le-torse-avec-le-disque) et les réglages du [banc de marche](../reproduction.md#équilibre-à-360), sélectionner **Référence CMU** sur sol plat normal puis décocher **Coordination humaine expérimentale** et **Rattrapage adaptatif · essai**. Les scénarios R26 à R30 gardent leur propre commande.
 
 ## Adaptabilité P2
 
@@ -159,7 +163,7 @@ Dans **Analyse**, choisir **Glissement sur 0,5 s** puis **Charges plantaires** p
 
 ## Comparer deux lâchers précoces
 
-1. Au départ en pause, ouvrir **Scénarios** (S) et choisir **R29 · Lâcher précoce**. Attendre la fin des 16 s simulées.
+1. Appuyer sur **R** pour revenir au départ en pause. Ouvrir **Scénarios** (S) et choisir **R29 · Lâcher précoce**. Attendre la fin des 16 s simulées.
 2. Réinitialiser (R), rouvrir **Scénarios** et choisir **R30 · Lâcher précoce**. Laisser finir le second essai.
 3. Ouvrir **Analyse** (A) et activer **Comparer à l’essai précédent**. Examiner **Force extérieure · N** autour de **12,20 s**, puis **Charges plantaires · N** après le lâcher. La référence rose correspond à R29.
 

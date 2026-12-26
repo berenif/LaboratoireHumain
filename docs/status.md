@@ -1,10 +1,12 @@
-# État du projet au 21 décembre 2026
+# État du projet au 26 décembre 2026
 
 [Acquis](#domaines-bien-implémentés) · [Limites](#limites-et-travaux-en-cours) · [À démarrer](#chantiers-à-démarrer) · [Contrôles de cette révision](#contrôles-de-cette-révision) · [Reproduction](reproduction.md) · [Liste des tâches](../TODO.md)
 
 **L’atelier MuJoCo permet de provoquer, mesurer et rejouer un déséquilibre.** La [validation P1](evidence/p1/README.md) étend les mesures aux reliefs, à la symétrie des pas et aux reprises après chute. Le guidage améliore les huit mesures de marche du protocole CMU. Les contacts entre segments augmentent sur les 27 tractions. La course manque encore de sujets comparables.
 
-Cette fiche décrit le simulateur de la [révision `31ea198`](https://github.com/berenif/LaboratoireHumain/commit/31ea198b69312db7a9661d52d0de8e89d6c337e5) et les contrôles ajoutés depuis. Le navigateur démarre en pause, en **Équilibre 360° · GetUp**, sur sol plat à adhérence normale. L’assistance du disque, le rattrapage adaptatif et la coordination humaine expérimentale sont cochés. Le [guide des réglages](mujoco/atelier.md#choisir-les-réglages-de-départ) indique comment isoler chaque effet. Les anciennes campagnes gardent les commandes et verdicts de leur époque.
+À l’ouverture de [l’atelier](mujoco/atelier.md), le **Petit compagnon** de 1,22 m salue le visiteur et la simulation continue en **Équilibre 360° · GetUp**. **R** ou le lien [#pause=1](https://berenif.github.io/LaboratoireHumain/#pause=1) permet de partir en pause à t = 0. Le disque assisté et le rattrapage adaptatif sont actifs. Pour retrouver le guidage humain en jeu libre, sélectionnez **Référence CMU** sur sol plat normal. Les [comparaisons A/B](mujoco/coordination.md) utilisent toujours ce corps de 1,57 m.
+
+Les résultats ci-dessous restent attachés à leur modèle et à leur protocole. Les campagnes sur le corps de référence et les sept morphologies P2 ne qualifient pas le [petit compagnon](../web/mujoco/README.md#équilibre-et-marche).
 
 ## Domaines bien implémentés
 
@@ -13,6 +15,8 @@ Chaque constat vaut pour le modèle, les entrées et les critères indiqués dan
 | Domaine | Fonction disponible | Vérification et portée |
 |---|---|---|
 | Simulation et manipulation | 16 corps, 21 moteurs, gravité et contacts MuJoCo WASM 3.17.0. Prise, poussée, pause, caméra, réinitialisation et relecture. | [Architecture](mujoco/architecture.md) et [parcours Chromium](../scripts/verify-mujoco-mvp.mjs). Les mesures utilisent les corps physiques dans les deux vues. |
+| Petit compagnon | Manipulation, marche, freinage et relevage sur le modèle de 1,22 m. Les deux pièces partagent le pelage et les réglages de décor. | [Essais physiques](../tests/compact.test.mjs), [rendu et perte de contexte WebGL](../scripts/verify-companion.mjs). Le décor ne modifie aucun contact. |
+| [Présence](mujoco/presence.md) | 36 activités, cinq défis à deux et des souvenirs enregistrés dans le navigateur. | [Catalogue et gestes](../tests/presence-activities.test.mjs), [mémoire locale](../tests/presence-relationship.test.mjs) et [parcours en navigateur](../scripts/verify-presence-activities.mjs). |
 | Marche et freinage | Pas alternés, réception et arrêt sous poussée au torse. Traction libre de la main ou du torse jusqu’à la course. | [2 160 marches et arrêts stricts](#réception-et-arrêt) dans chacune des deux versions de la campagne à force imposée sur sol plat. La [course sous traction](mujoco/mesures.md#course-sous-traction-libre) possède ses propres tests. |
 | Disque et observation | Force demandée et reçue, répétition avec ou sans assistance, observation à 800 Hz, glissement et reprise de charge. | [280 gestes assistés réussis](#pousser-le-torse-avec-le-disque) avec des interruptions possibles. [2 292 comparaisons](evidence/mouvement/README.md#contrôles-complémentaires) retrouvent le même résultat physique avec et sans l’observateur V1/V2. |
 | Analyse et partage local | Historique, superposition, CSV, PNG, JSON de geste, bilan et [paire A/B](mujoco/enregistrement.md#conserver-une-paire-ab). Le [fichier autonome](reproduction.md#atelier-interactif) embarque les ressources. | La relecture des images consulte des poses. Le calcul A/B réintègre les commandes dans deux mondes. Les [tests de relecture](../tests/coordination-replay.test.mjs) contrôlent leur séparation. |
@@ -27,7 +31,7 @@ Chaque constat vaut pour le modèle, les entrées et les critères indiqués dan
 | Terrain | [432 essais](evidence/p1/terrain.md) dont 54 refus dès la préparation. Les 68 essais avec cible et arrêt ont tous lieu à adhérence normale. Sur pente, la glisse tangentielle cumulée dépasse la glisse horizontale de 0,30 %. | Comprendre les échecs de préparation et de franchissement sur surfaces étroites ou glissantes. Les écarts de glisse dépendent de la pente. |
 | Relevage libre | Sur [16 reprises après GetUp](evidence/p1/restart.md), pousser dès la variation de charge de cinq points entraîne 16 rechutes. Les 16 séquences réussissent dès 250 ms de calme, après au moins quatre secondes depuis le premier lâcher. | Tester d’autres angles et sols avant de généraliser ce délai. |
 | Décision de pas | [R30 sur B](#lâcher-r30) récupère 32 fois sur 32 à cible imposée. Sur C, à force imposée, le maintien réussit 20 fois sur 20 et R30 seulement 14. [F06](#témoins-r26) reste non concluant. | Établir quand le pas devient nécessaire avec des témoins à force égale. Étendre le contrôle numérique au-delà de l’impact local. |
-| Reproduction et diffusion | Le [workflow MuJoCo](reproduction.md#accessible-après-installation) relit les mesures P1 et teste le [rapport autonome](evidence/p1/reproduction.md). L’[audit Git](evidence/p1/archives.md) retrouve 30 chemins sur empreintes. | Six comparaisons historiques du [disque](evidence/p1/qualification.md) et les trois originaux de traction d’octobre restent indisponibles. Les [droits de redistribution des poids GetUp](../ASSET_CREDITS.md) restent à établir. |
+| Reproduction et diffusion | Le [workflow MuJoCo](reproduction.md#accessible-après-installation) relit les mesures P1 et P2 et teste les deux rapports autonomes avant publication. L’[audit Git](evidence/p1/archives.md) retrouve 30 chemins sur empreintes. | Six comparaisons historiques du [disque](evidence/p1/qualification.md) et les trois originaux de traction d’octobre restent indisponibles. Les [droits de redistribution des poids GetUp](../ASSET_CREDITS.md) restent à établir. |
 
 ## Chantiers à démarrer
 
@@ -37,6 +41,12 @@ Chaque constat vaut pour le modèle, les entrées et les critères indiqués dan
 La [liste des tâches](../TODO.md) propose un ordre et des critères de fin.
 
 ## Contrôles de cette révision
+
+### Atelier et Présence
+
+La [version du 23 décembre](https://github.com/berenif/LaboratoireHumain/commit/85050d06bd13c9f6f6ebf5747cf7aecd32d7bcdc) relève et élargit la vue sur téléphone. La [revue des interactions mobiles](mujoco/experience-mobile.md) décrit les gestes au doigt, la moufle et le décor. Les [mesures simulées de Présence](mujoco/presence.md#mesure-mobile-simulée) utilisent un processeur ralenti et un rendu logiciel. Elles ne donnent pas la cadence d’un téléphone physique.
+
+Le [guide de reproduction](reproduction.md#accessible-après-installation) sépare les tests Node du compagnon et des activités des parcours Chromium. Les contrôles datés ci-dessous décrivent les révisions indiquées.
 
 ### Adaptabilité P2 du 21 décembre 2026
 
@@ -395,6 +405,8 @@ Réserver 360 autres essais pour comparer la version initiale et la commande ret
 | Disque et profil CMU · 18 décembre | Lors d’un quart de tour à 35 N, retirer le guidage au changement de direction n’a pas suffi à éviter une [nouvelle chute](evidence/coordination/steering-protocol.json). | Réserver la commande témoin dès la prise du disque sans aide. [Tester la trajectoire entière](../tests/coordination-replay.test.mjs). |
 | Coordination · 20 décembre | Le [profil expérimental](mujoco/coordination.md) et la relecture A/B sont disponibles. La couverture humaine dépend de l’allure et de la vitesse observées. | [Activer le profil au démarrage](https://github.com/berenif/LaboratoireHumain/commit/31ea198b69312db7a9661d52d0de8e89d6c337e5) et vérifier le retour à `Balance` sans déplacer le mannequin. |
 | Validation P1 · 21 décembre | Les huit critères de marche sont atteints. La [course](evidence/p1/similarite.md) ne réunit que deux sujets compatibles, même avec les compléments. Les contacts entre segments augmentent sur les 27 tractions. | [Conserver le statut expérimental](evidence/p1/qualification.md). La campagne ne change ni la commande ni les options de départ. |
+| Adaptabilité P2 · 21 décembre | Les [sept corps et les intentions](evidence/p2/README.md) réagissent différemment à force égale. | Conserver les réglages P2 dans le panneau d’expériences. |
+| Petit compagnon · 22 décembre | [Le corps compact](../web/mujoco/compact.js) devient le choix de départ de l’atelier et de Présence. | Garder le modèle de référence pour les comparaisons CMU et les anciens fichiers sans indication de corps. |
 
 Ces observations de développement ne modifient aucun verdict historique. Les essais à cible de main identique peuvent exercer des forces différentes. Les essais de poussée utilisent la même force prescrite.
 
@@ -403,7 +415,7 @@ Ces observations de développement ne modifient aucun verdict historique. Les es
 | Mode et version | Départ et sollicitation | Observation, preuve et limite |
 |---|---|---|
 | Passif · 494674c | Pose de départ, gravité, prise ou poussée | Le [test Chromium](../scripts/verify-mujoco-mvp.mjs) cible la manipulation et les contacts. Aucun maintien actif. |
-| Équilibre · 265a638 | 10 s debout, poussée au centre du tronc de 15 N pendant 150 ms selon +X, −X ou +Y | [Trois réussites rapportées](../web/mujoco/README.md#double-support-validation) selon les critères propres à ce mode. Journaux locaux absents du clone. Aucun pas testé. |
+| Équilibre · 265a638 | 10 s debout, poussée au centre du tronc de 15 N pendant 150 ms selon +X, −X ou +Y | [Trois réussites rapportées](experiments/atelier-2026-10.md#double-support-validation) selon les critères propres à ce mode. Journaux locaux absents du clone. Aucun pas testé. |
 | GetUp et SLOW · 5dc93fa | Entrée restaurée, chute passive puis référence issue de WEAK. Continuation et poussée calibrée | [Parcours navigateur rapporté](../web/mujoco/local-getup/README.md#complete-live-browser-journey-24-october-2026), 14 200 intégrations. Les entrées sont suivies. L’échec historique `af04325` reste consigné. Aucun relevage général. |
 | Rattrapage · R26 | Station de 10 s, ressort à la main, sol horizontal | [Sept PASS sur huit](experiments/reprise-bilan.md). Série non qualifiée. Le choix du côté dépend de la main. |
 | Témoins · R27 | Même préparation R26, actions restreintes | À 25 cm, [D01 à D03](experiments/r28-bilan.md) réussissent avec pas, en station et en transfert. Le pas est possible. Sa nécessité reste à établir. |

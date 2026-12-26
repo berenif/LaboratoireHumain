@@ -1,6 +1,6 @@
 # Laboratoire Humain
 
-[État du projet au 21 décembre 2026](status.md) · [Liste des tâches](../TODO.md) · [Feuille de route](mujoco/roadmap.md) · [Vérifications](reproduction.md) · [Registre des preuves](evidence/README.md)
+[État du projet](status.md) · [Liste des tâches](../TODO.md) · [Feuille de route](mujoco/roadmap.md) · [Contribuer](../CONTRIBUTING.md) · [Vérifications](reproduction.md) · [Registre des preuves](evidence/README.md)
 
 La [fiche d’état](status.md) distingue les [domaines bien implémentés](status.md#domaines-bien-implémentés), les [limites observées](status.md#limites-et-travaux-en-cours) et les [chantiers à démarrer](status.md#chantiers-à-démarrer). Les rapports d’expérience conservent les réglages et résultats de leur version.
 
@@ -8,6 +8,7 @@ La [fiche d’état](status.md) distingue les [domaines bien implémentés](stat
 
 [Installer et lancer](../README.md#essayer-en-local) · [Gestes et raccourcis](mujoco/atelier.md) · [Mesures, historique et export CSV](mujoco/enregistrement.md)
 
+- **Petit compagnon** · [Choisir le corps, le décor et le pelage](mujoco/atelier.md#choisir-les-réglages-de-départ). Voir les [interactions](mujoco/experience.md) et la [revue mobile](mujoco/experience-mobile.md).
 - **Présence** · [Jouer, lui apprendre un geste et retrouver ses souvenirs](mujoco/presence.md).
 - **Équilibre 360° · GetUp** · [Faire un pas, marcher et se relever](mujoco/atelier.md#rattrapage-dans-toutes-les-directions) dans le mode qui s’ouvre au démarrage. [Lire les résultats par direction](status.md#équilibre-à-360-et-relevage).
 - **Coordination humaine** · [Choisir les trois réglages de départ](mujoco/atelier.md#choisir-les-réglages-de-départ), [simuler une paire A/B](mujoco/coordination.md) et [conserver ses commandes](mujoco/enregistrement.md#conserver-une-paire-ab).
@@ -20,7 +21,7 @@ La [fiche d’état](status.md) distingue les [domaines bien implémentés](stat
 
 ## Comprendre les résultats
 
-La [fiche d’état](status.md) distingue les modes disponibles, les essais locaux et leurs limites. Pour suivre un lâcher de bout en bout, partir des [mesures de la paire A31](mujoco/mesures.md#lire-les-lâchers-r30), puis lire le [décompte des gains sur la réserve B](status.md#lâcher-r30).
+Pour suivre un lâcher de bout en bout, partir des [mesures de la paire A31](mujoco/mesures.md#lire-les-lâchers-r30), puis lire le [décompte des gains sur la réserve B](status.md#lâcher-r30).
 
 | Série | Question | Rapports et données |
 |---|---|---|
@@ -47,5 +48,5 @@ L’[architecture](mujoco/architecture.md) explique quand les contacts sont lus 
 La [documentation à la révision `782fbfd`](https://github.com/berenif/LaboratoireHumain/tree/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs) conserve les rapports de septembre et d’octobre, les journaux et les médias suivis par Git. Les fichiers nécessaires aux tests et aux contrôles d’intégrité restent dans le dépôt courant.
 
 - **TypeScript, Rust et Rapier** · [Index historique](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/README-archive.md), [guide Rust](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/README-archive.md), [verdicts](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/status-archive.md) et [chronologie](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/TODO-archive.md).
-- **MuJoCo** · [Essais de marche native](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/experiments/getup-source-cadenced-ten-steps.md), [correction du 19 octobre](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/experiments/getup-ten-step-video-corrections-2026-10-19.md) et [premier prototype de traction](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/experiments/first-step-status.md).
+- **MuJoCo** · [Atelier d’octobre 2026](experiments/atelier-2026-10.md), [essais de marche native](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/experiments/getup-source-cadenced-ten-steps.md), [correction du 19 octobre](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/experiments/getup-ten-step-video-corrections-2026-10-19.md) et [premier prototype de traction](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/experiments/first-step-status.md).
 - **Preuves** · [Règles de conservation](https://github.com/berenif/LaboratoireHumain/blob/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/evidence.md), [dossiers des essais](https://github.com/berenif/LaboratoireHumain/tree/782fbfd9cada4e586fd8c3a0cd14d424282b2192/docs/evidence) et [inventaire des originaux manquants](experiments/reprise-archives.md).
