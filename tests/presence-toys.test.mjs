@@ -179,6 +179,46 @@ test('Ballon · ressort de saisie, élan au lâcher et limites du volume de jeu'
   assert(b.point[2]<1.4&&b.point[2]>.12&&Math.abs(b.point[1])<.76);
 });
 
+test('Ballon · un glissé transversal maîtrise la profondeur en gardant la visée des deux côtés',()=>{
+  for(const angle of [0,1.18,-.71])for(const side of [-1,1]){
+    const a=Math.cos(angle),b=Math.sin(angle);
+    const space={x:.37,y:-.54,a,b,side},toy=new Balloon(space);
+    const u=[Math.sin(.52-angle),Math.cos(.52-angle),0];
+    const scene={u,follow:[space.x,space.y]};
+    const across=point=>{
+      const {display}=dressToy(scene,{toy:{...toy.sample(),point,space}});
+      return u[0]*display.origin[0]+u[1]*display.origin[1];
+    };
+    const depth=q=>(q[0]-space.x)*a+(q[1]-space.y)*b;
+    const near=localPoint(space,.155,-side*.4,1.12);
+    // Après un choc oblique, le ballon a avancé vers la caméra.
+    toy.point=localPoint(space,.443,side*.48,.86);
+    const start=toy.hold(),g={toy,start,center:[...start],u};
+    const span=across(near)-across(start);
+    for(let i=0;i<=16;i++){
+      const p=.5-.5*Math.cos(Math.PI*i/16);
+      g.dx=span*p;
+      g.dz=.26*p;
+      toyDrag(g);
+      close(across(toy.target)-across(start),g.dx);
+      if(i===0)close(depth(toy.target),.443);
+      if(i===3)assert(depth(toy.target)>.38&&depth(toy.target)<.443);
+      run(toy,.033);
+    }
+    run(toy,.17);
+    close(depth(toy.target),.155);
+    assert(Math.hypot(...toy.point.map((x,j)=>x-near[j]))<.025);
+    const v=[...toy.velocity];
+    toy.release();
+    assert(!toy.target&&!toy.push&&!toy.userForce);
+    assert.deepEqual(toy.velocity,v);
+    run(toy,.3);
+    // En vol, aucune correction horizontale en direction d'une patte.
+    close(v[0]*toy.velocity[1]-v[1]*toy.velocity[0],0);
+    assert(!toy.hits);
+  }
+});
+
 test('Rappel après sept mètres de marche · vitesse bornée, retour continu et arrêt du socle sur interruption',()=>{
   const b=new Balloon(room),w=new Wobbler(room),there={...room,x:7};
   run(b,9);

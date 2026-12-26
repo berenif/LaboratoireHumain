@@ -1,5 +1,5 @@
 import {sphereContacts} from './presence-collision.js';
-import {FreeToy,clamp,localPoint,spring} from './presence-toy.js';
+import {FreeToy,clamp,localPoint,playDepth,shoulder,spring} from './presence-toy.js';
 
 // Masse effective avec l'air entraîné. La poussée d'Archimède compense
 // presque le poids. Freinage visqueux à basse vitesse, puis quadratique.
@@ -34,7 +34,7 @@ export class Balloon extends FreeToy {
   aim=[0,0,0];
   constructor(space){
     super('balloon',space);
-    this.point=localPoint(space,.155,space.side*.405,1.14);
+    this.point=localPoint(space,playDepth,space.side*shoulder,1.14);
   }
   get speed(){return Math.hypot(...this.velocity)}
   // Une estimation de chute libre pour décider quand lever la patte.
@@ -58,7 +58,7 @@ export class Balloon extends FreeToy {
   }
   recall(space){
     super.recall(space);
-    this.returning=localPoint(space,.155,space.side*.405,1.084);
+    this.returning=localPoint(space,playDepth,space.side*shoulder,1.084);
   }
   step(p){
     const {point:q,velocity:v,space,force,returning,target}=this;

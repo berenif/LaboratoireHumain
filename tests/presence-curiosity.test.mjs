@@ -252,6 +252,25 @@ test('Priorités · geste appris avant initiative, pas de sollicitation en état
   assert(attention.blink(1)<.01&&attention.blink(0)>.6);
 });
 
+test('Ballon · après un lâcher du visiteur, il lui laisse le temps de reprendre la main',async()=>{
+  await playroom(({c,step,life,contact})=>{
+    life.traits.play=.9;
+    life.relationship.confidence=.83;
+    c.selectToy('balloon',16);
+    contact.begin('toy',0,camera);
+    step(.4);
+    contact.end();
+    const release=c.time;
+    step(2.84);
+    const first=c.attempt;
+    assert(first?.result==='returned'&&!first.solo&&first.contact.up>.006);
+    step(2.13);
+    assert(c.time-release<5&&c.toy.velocity[2]<0);
+    assert.equal(c.attempt,first);
+    assert(!life.moments.length&&!life.achievements.length);
+  },()=>.15);
+});
+
 for(const kind of ['balloon','wobbler']){
   test('Je joue tout seul · '+kind+' · nouvelle impulsion mesurée, aucune récompense',async()=>{
     await playroom(({c,step,life,p})=>{

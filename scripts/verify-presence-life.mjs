@@ -553,6 +553,67 @@ async function toys(p,mobile){
   console.log(tag,'· sélecteur, quatre contacts physiques, pause, saisie, changement, R et rechargement OK');
 }
 
+// Rejouer deux glissés de part et d'autre avec le même temps de
+// maintien à chaque lâcher. Viser sur l'image. Une frappe oblique peut
+// ramener le ballon vers la caméra entre les deux prises.
+async function passes(p,mobile){
+  const {down,move,up,close}=await pointer(p,mobile);
+  const click=async selector=>{
+    const el=p.locator(selector);
+    await el.evaluate(d=>d.scrollIntoView({block:'center',behavior:'instant'}));
+    const r=await el.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
+    if(mobile)await p.touchscreen.tap(x,y);
+    else await p.mouse.click(x,y);
+    await p.clock.runFor(64);
+  };
+  await click('#guide');
+  if(!await p.locator('#free-help[open]').count())await click('#free-help summary');
+  await click('[data-toy=balloon]');
+  let s=await state(p),last=s.t,low=Infinity;
+  assert(s.selection==='balloon'&&!s.paused);
+  async function advance(ms){
+    const before=s.t;
+    await p.clock.runFor(ms);
+    s=await state(p);
+    assert(s.t>before&&!s.paused);
+    assert(!s.failed&&!s.falls&&!s.grab&&!s.ball&&!s.toy.returning);
+    assert(!s.life.rally&&!s.life.achievements.length&&!s.life.moments.length);
+    low=Math.min(low,s.toy.point[2]);
+  }
+  for(const [i,body] of [13,16,13].entries()){
+    while(s.t-last<5.2){
+      await advance(s.attempt?.since>last?32:96);
+      if(s.attempt?.since>last&&s.attempt.result!=='reaching')break;
+    }
+    const a=s.attempt;
+    assert(a?.since>last&&a.body===body&&a.result==='returned',JSON.stringify(a));
+    assert(a.contact?.body===body&&a.contact.depth>0&&a.contact.up>.006&&s.toy.velocity[2]>.115);
+    if(i===2)break;
+    while(s.t-last<1.38||s.toy.point[2]>.835||s.toy.velocity[2]>-.08){
+      await advance(80);
+      assert(s.t-last<10);
+    }
+    const start=s.toy.screen;
+    const x=s.camera.origin.x+(body===13?.706:-.706)*start.scale;
+    const y=s.touchTargets.forehead.y-.06*start.scale;
+    await down(start);
+    for(let n=1;n<=16;n++){
+      const t=.5*(1-Math.cos(n*Math.PI/16));
+      await move({x:start.x+t*(x-start.x),y:start.y+t*(y-start.y)});
+      await advance(32);
+      assert(s.contact==='toy'&&s.toy.target);
+    }
+    await advance(176);
+    const b=s.toy.screen;
+    assert(Math.hypot(b.x-x,b.y-y)<.54*b.radius);
+    await up();
+    last=s.t;
+  }
+  await close();
+  assert(low>.65);
+  console.log(s.renderer,'· ballon de droite à gauche puis de gauche à droite, trois renvois, hauteur minimale',low.toFixed(3),'m');
+}
+
 async function drag(p,mobile){
   const tag=mobile?'tactile':'souris';
   const {down,move,up,cancel,close}=await pointer(p,mobile);
@@ -1165,7 +1226,7 @@ try{
   const selected=process.argv.slice(2).filter(s=>!s.startsWith('--'));
   if(native)assert(offline&&selected.length===1&&selected[0]==='standalone',
     'Firefox et WebKit sont disponibles avec npm run test:presence:standalone');
-  const tests=['coat','touch','toys','drag','curiosity','tempo','framing','offer','sessions'];
+  const tests=['coat','touch','toys','drag','passes','curiosity','tempo','framing','offer','sessions'];
   for(const name of selected)assert([...tests,'standalone','layouts'].includes(name),'Parcours inconnu · '+name);
   const wants=name=>!selected.length||selected.includes(name);
   for(const webgl of [true,false]){
@@ -1197,7 +1258,7 @@ try{
         });
         await p.addInitScript(name=>{
           let seed=73;
-          Math.random=name==='curiosity'?()=>.37:name==='tempo'?()=>.21:()=>((seed=seed*16807%2147483647)/2147483647);
+          Math.random=name==='curiosity'||name==='passes'?()=>.37:name==='tempo'?()=>.21:()=>((seed=seed*16807%2147483647)/2147483647);
           if(name==='tempo'&&sessionStorage.getItem('energie-test')){
             const energy=Number(sessionStorage.getItem('energie-test'));
             localStorage.setItem('laboratoire-humain/presence-v1',JSON.stringify({
@@ -1206,8 +1267,17 @@ try{
             }));
           }
         },name);
+        if(name==='passes'){
+          const time=new Date();
+          await p.clock.install({time});
+          await p.clock.pauseAt(new Date(+time+1500));
+        }
         await p.goto(url);
         if(engine===webkit)await context.setOffline(true);
+        if(name==='passes'){
+          await p.waitForFunction(()=>window.__lhPresence?.state?.t!=null,null,{polling:100});
+          await p.clock.runFor(1792);
+        }
         await p.waitForFunction(()=>window.__lhPresence?.state?.t>1.55);
         if(native)assert(['WebGL2','Canvas 2D'].includes((await state(p)).renderer));
         else assert.equal((await state(p)).renderer,webgl?'WebGL2':'Canvas 2D');
@@ -1219,6 +1289,7 @@ try{
         if(name==='touch')await touch(p,mobile);
         if(name==='toys')await toys(p,mobile);
         if(name==='drag')await drag(p,mobile);
+        if(name==='passes')await passes(p,mobile);
         if(name==='curiosity')await curiosity(p,mobile);
         if(name==='tempo')await tempo(p,mobile);
         if(name==='framing')await framing(p,webgl);

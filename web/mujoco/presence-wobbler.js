@@ -1,5 +1,5 @@
 import {addTorque,sphereContacts} from './presence-collision.js';
-import {FreeToy,clamp,localPoint,spring} from './presence-toy.js';
+import {FreeToy,clamp,localPoint,playDepth,spring} from './presence-toy.js';
 
 // Culbuto à rotule sur un socle antidérapant. Le lest place le centre de
 // masse à 71 mm sous le centre de courbure. Deux rotations libres, lacet
@@ -32,7 +32,7 @@ export class Wobbler extends FreeToy {
   point=this.spheres.at(-1).point;
   constructor(space){
     super('wobbler',space);
-    this.pivot=localPoint(space,.155,space.side*.47,radius);
+    this.pivot=localPoint(space,playDepth,space.side*.47,radius);
     this.anchor=[...this.pivot];
     this.updateShape();
   }
@@ -79,7 +79,7 @@ export class Wobbler extends FreeToy {
   }
   recall(space){
     super.recall(space);
-    this.anchor=localPoint(space,.155,space.side*.47,radius);
+    this.anchor=localPoint(space,playDepth,space.side*.47,radius);
     // Tout près des appuis, le trajet direct traverse les orteils ou
     // les talons. Écarter d'abord le point que vise le même ressort.
     // N'imposer ni une vitesse ni une position au socle.

@@ -1,6 +1,6 @@
 import {BufferAttribute,BufferGeometry,Mesh,ShaderMaterial,Vector3,Quaternion} from './vendor/three.module.min.js';
 import {smooth} from './human-rig.js';
-import {clamp,lateral,shoulder,spread} from './presence-toy.js';
+import {clamp,lateral,playDepth,shoulder,spread} from './presence-toy.js';
 
 // Le décalage graphique commun à toutes les primitives garde un culbuto
 // rigide. À la traversée du buste, dégager le jouet devant la fourrure.
@@ -11,11 +11,11 @@ export function dressToy(scene,frame){
   const {a,b}=space,[u,v]=scene.u,side=clamp(lateral(space,p)/shoulder,-1,1);
   const x=p[0]-scene.follow[0],y=p[1]-scene.follow[1];
   const near=clamp((1.45-Math.hypot(x,y))/.57,0,1);
-  let across=spread*side-.155*(a*u+b*v),middle=1-side*side;
+  let across=spread*side-playDepth*(a*u+b*v),middle=1-side*side;
   if(shift){
     const {from,progress}=shift,w=1-smooth(progress);
     const old=clamp(lateral(from,p)/shoulder,-1,1);
-    across+=w*(spread*old-.155*(from.a*u+from.b*v)-across);
+    across+=w*(spread*old-playDepth*(from.a*u+from.b*v)-across);
     middle+=w*(side*side-old*old);
   }
   const pad=near*across,front=near*(.4+.33*middle-x*v+y*u);

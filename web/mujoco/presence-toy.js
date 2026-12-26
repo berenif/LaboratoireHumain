@@ -15,7 +15,7 @@ export function localPoint(space,front,lateral,height){
 export const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 // Comme la balle suspendue, les jouets sont dessinés à l'extérieur du
 // pelage. Inverser le même élargissement lors d'un glissement latéral.
-export const spread=.355,shoulder=.405;
+export const spread=.355,shoulder=.405,playDepth=.155;
 export const lateral=({x,y,a,b},p)=>(p[1]-y)*a-(p[0]-x)*b;
 export function toyDrag(g){
   const {toy,start,u,dx,dz}=g,{space,target}=toy;
@@ -23,7 +23,16 @@ export function toyDrag(g){
   if(toy.kind==='balloon'||toy.base){
     const side=lateral(space,g.center);
     const scale=Math.max(.4,u[1]*a-u[0]*b);
-    const span=side*scale+spread*clamp(side/shoulder,-1,1)+dx;
+    // Une frappe de biais peut rapprocher le ballon de la caméra. Seul
+    // un glissé latéral ramène la cible du ressort dans le plan de jeu.
+    // Compenser sa projection sur l’écran pour rester sous le doigt.
+    let depth=0;
+    if(!toy.base){
+      const front=(g.center[0]-space.x)*a+(g.center[1]-space.y)*b;
+      const t=Math.min(1,Math.abs(dx)/.68);
+      depth=clamp(playDepth-front,-.32,.32)*t*t*(3-2*t);
+    }
+    const span=side*scale+spread*clamp(side/shoulder,-1,1)+dx-depth*(a*u[0]+b*u[1]);
     // Garder le centre du socle sur le tapis. La tête du culbuto peut
     // parcourir encore quarante centimètres au-delà de son point d'appui.
     const edge=toy.base?.525:.67;
@@ -32,7 +41,7 @@ export function toyDrag(g){
     const delta=position-side;
     // Le socle contourne les pieds quand on le fait glisser devant lui.
     const arc=y=>toy.base?.24*Math.max(0,1-(y/.44)**2)**2:0;
-    const curve=arc(position)-arc(side);
+    const curve=toy.base?arc(position)-arc(side):depth;
     target[0]=start[0]-b*delta+a*curve;
     target[1]=start[1]+a*delta+b*curve;
   }else{
