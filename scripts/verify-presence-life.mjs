@@ -433,6 +433,16 @@ async function toys(p,mobile){
   const tap=point=>mobile?p.touchscreen.tap(point.x,point.y):p.mouse.click(point.x,point.y);
   for(const name of ['balloon','wobbler']){
     const at=await choose(p,name,mobile,name==='balloon'?tag+'-jouets':null);
+    if(!mobile&&name==='balloon'){
+      // En allant rejoindre le jouet, la souris peut passer au-dessus de
+      // l'autre patte. Le simple survol ne doit pas détourner son regard.
+      await p.waitForFunction(()=>window.__lhPresence.state.attempt?.result==='reaching');
+      const swing=await state(p),other=swing.hands.find(h=>h.body!==swing.attempt.body);
+      await p.mouse.move(other.x,other.y);
+      const next=await wait(p,.06);
+      assert.deepEqual(next.approach,swing.approach);
+      assert.equal(next.gesture?.kind,'bat');
+    }
     await exchange(p,at.t,tag+'-'+name+'-approche','bat');
     const ready=await wait(p,1.05);
     await tap(ready.toy.screen);

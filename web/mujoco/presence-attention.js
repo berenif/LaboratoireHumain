@@ -95,6 +95,9 @@ export class PresenceAttention {
   }
   approach(body,controller){
     if(this.time<this.cooldown||this.released||this.busy)return;
+    // Un survol en allant chercher le jouet ne doit pas remplacer la
+    // frappe par une offre de patte. Une vraie prise reste prioritaire.
+    if(controller?.freeToy&&controller.attending)return;
     // Une tentative ignorée consomme elle aussi le délai de tranquillité.
     this.cooldown=this.time+this.range(2.6,4.2);
     const life=controller?.life;
@@ -146,6 +149,10 @@ export class PresenceAttention {
       // aussitôt vers la paume voisine entre deux passages sur la joue.
       if(kind!=='idle')this.rest();
       this.nextLook=Math.max(this.nextLook,t+1.6);
+      return;
+    }
+    if(kind==='notice'&&controller.freeToy&&controller.attending){
+      this.rest();
       return;
     }
     if(kind==='recover'||kind==='held'){

@@ -164,6 +164,31 @@ test('Interruption immédiate · main, tête, balle, choix, activité, appuis et
   });
 });
 
+test('Un survol de la patte laisse finir la passe, une vraie prise la remplace',async()=>{
+  await playroom(({c,life,step,contact})=>{
+    life.traits.trust=.78;
+    const gaze=new PresenceAttention(()=>.83);
+    c.selectToy('balloon');
+    step(1.11);
+    const swing=c.gesture;
+    assert(swing.reach&&c.attempt.result==='reaching');
+    gaze.approach(16,c);
+    assert.equal(c.gesture,swing);
+    assert(!c.pending&&!gaze.lastApproach);
+    step(2.84);
+    assert(c.attempt.result==='returned'&&c.attempt.contact.up>.006);
+    assert(gaze.approach(16,c));
+    assert.equal(c.pending.kind,'offer');
+    c.selectToy('wobbler');
+    step(1.65);
+    assert(c.attempt.result==='reaching');
+    contact.begin('hand',16,camera);
+    assert(!c.gesture&&!c.attempt);
+    contact.end(true);
+    assert(!life.moments.length);
+  });
+});
+
 test('Priorités · geste appris avant initiative, pas de sollicitation en état d’alarme ou de fatigue',async()=>{
   await playroom(({c,life,step})=>{
     idle(c);
