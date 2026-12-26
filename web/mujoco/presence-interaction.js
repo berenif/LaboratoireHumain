@@ -187,6 +187,8 @@ export class PresenceContact {
       toyDrag(g);
       return;
     }
+    // Seul le mouvement peut inverser le pli du poignet. Conserver ce
+    // choix à l'entrée, puis lire la durée dans feedback pour la pose.
     if(this.p.morphology?.id==='compact')g.pose=contactPose(g,this.p.data.time-g.begin);
     if(g.kind==='ball'){
       g.travel=Math.max(g.travel??0,Math.abs(dx));
@@ -283,11 +285,10 @@ export class PresenceContact {
     if(!g)return;
     const {p}=this,{kind,u,back,dx,dz,load}=g;
     const now=p.data.time,age=now-g.begin;
-    if(g.touch){
-      const target=g.brush&&keyStroke(g,now);
+    if(g.brush){
+      const target=keyStroke(g,now);
       if(target&&moveTouch(g.touch,target,now))
         (this.field??=new StrokeField()).stroke(g.touch);
-      g.pose=contactPose(g,age);
     }
     if(g.until&&now>=g.until){this.end();return}
     if(g.ended&&age>=.12){this.end();return}
@@ -315,17 +316,17 @@ export class PresenceContact {
     if(head&&!g.touch.localized&&Math.hypot(dx,dz)>.21||!head&&!palm&&(soft?age>1.1:age>.38||g.impulse>=10)){
       this.end();return;
     }
-    const pos=p.data.xpos,k=3*g.body;
+    const pos=p.data.xpos,k=3*g.body,dt=p.dt;
     const along=(pos[k]-g.start[0])*u[0]+(pos[k+1]-g.start[1])*u[1];
-    const rate=(along-(g.previous??along))/p.dt;
+    const rate=(along-(g.previous??along))/dt;
     g.previous=along;
     const tangent=palm?0:head?clamp(34*(dx-along)-1.4*rate,2.4):
       soft?clamp(170*(dx-along)-7*rate,16):clamp(380*(dx-along)-9*rate,92);
     const vertical=head?clamp(24*dz,2.4)-3.4:palm?1:clamp(190*dz,25);
     const normal=head?1.1:shoulder?6:soft?2:palm?2+(g.five?12:6)*Math.max(0,clamp((.15-age)/.03,1)):17;
-    const ramp=Math.min(1,(age+p.dt)/.027);
+    const ramp=Math.min(1,(age+dt)/.027);
     for(let i=0;i<3;i++)load.force[i]=ramp*(tangent*u[i]-normal*back[i]+(i===2?vertical:0));
-    load.remaining=p.dt;
+    load.remaining=dt;
     p.push=load;
   }
   after(){
@@ -352,12 +353,13 @@ export class PresenceContact {
       g.touch.duration=p.data.time-g.begin;
       g.touch.force=force;
     }
-    g.impulse+=force*p.dt;
+    const dt=p.dt;
+    g.impulse+=force*dt;
     g.peak=Math.max(g.peak,force);
     if(g.limb){measureLimb(c,g);return}
     if(g.kind==='torso'){
       const [x,y]=c.memory.frame??[1,0];
-      g.lateral=(g.lateral??0)+(x*g.load.force[1]-y*g.load.force[0])*p.dt;
+      g.lateral=(g.lateral??0)+(x*g.load.force[1]-y*g.load.force[0])*dt;
     }
     // Sa paume doit avoir soulevé la nôtre contre la tension du ressort.
     // L'intention seule ne suffit pas pour inscrire une poignée de main.

@@ -144,13 +144,15 @@ export class PresenceBall {
   }
   step(p){
     const {point:q,velocity:v,target,anchor,length,radius,force}=this;
-    const ax=anchor[0],ay=anchor[1];
-    if(this.carriage)this.reel(p.dt);
+    // dt traverse la liaison WASM. Une seule lecture pour le treuil,
+    // la vitesse relative et les trois composantes de l'intégration.
+    const dt=p.dt,ax=anchor[0],ay=anchor[1];
+    if(this.carriage)this.reel(dt);
     const dx=q[0]-anchor[0],dy=q[1]-anchor[1],dz=q[2]-anchor[2];
     const distance=Math.hypot(dx,dy,dz);
     const stretch=distance-this.length;
-    const vx=v[0]-(anchor[0]-ax)/p.dt,vy=v[1]-(anchor[1]-ay)/p.dt;
-    const speed=stretch>0?(vx*dx+vy*dy+v[2]*dz)/distance-(this.length-length)/p.dt:0;
+    const vx=v[0]-(anchor[0]-ax)/dt,vy=v[1]-(anchor[1]-ay)/dt;
+    const speed=stretch>0?(vx*dx+vy*dy+v[2]*dz)/distance-(this.length-length)/dt:0;
     const tension=stretch>0?Math.max(0,stiffness*stretch+3.6*speed)/distance:0;
     const drag=.084+.035*Math.hypot(v[0],v[1],v[2]);
     force[0]=-dx*tension-drag*v[0];
@@ -165,8 +167,8 @@ export class PresenceBall {
     this.onGrab=null;
     const impact=this.contact(p,force);
     for(let k=0;k<3;k++){
-      v[k]+=force[k]*p.dt/mass;
-      q[k]+=v[k]*p.dt;
+      v[k]+=force[k]*dt/mass;
+      q[k]+=v[k]*dt;
     }
     if(impact){
       this.hits++;

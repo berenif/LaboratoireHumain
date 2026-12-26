@@ -54,6 +54,7 @@ export function followLight(c,point){
 
 export function updateFlight(c){
   const {p,gesture:g,time}=c,{light,body,pointer}=g;
+  const dt=p.dt;
   const age=time-g.since,side=body===13?-1:1;
   const [a,b]=c.memory.frame??[1,0],com=p.data.subtree_com,x=p.data.xpos;
   const {point:q,velocity:v,phase}=light;
@@ -77,13 +78,13 @@ export function updateFlight(c){
     let goal=i===0?com[3]+a*front-b*lateral:i===1?com[4]+b*front+a*lateral:rise;
     if(hover)goal=mix(goal,pointer.point[i],hover);
     goal=mix(goal,x[hand+i]+(i===2?.106:0),pause*raised);
-    if(age<=p.dt*1.5)q[i]=goal;
-    v[i]+=p.dt*rate*(rate*(goal-q[i])-2*v[i]);
+    if(age<=dt*1.5)q[i]=goal;
+    v[i]+=dt*rate*(rate*(goal-q[i])-2*v[i]);
   }
   const limit=Math.max(1,Math.hypot(v[0],v[1],v[2])/1.84);
   for(let i=0;i<3;i++){
     v[i]/=limit;
-    q[i]+=p.dt*v[i];
+    q[i]+=dt*v[i];
   }
 }
 

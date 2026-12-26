@@ -59,6 +59,7 @@ export class Balloon extends FreeToy {
   }
   step(p){
     const {point:q,velocity:v,space,force,returning,target}=this;
+    const dt=p.dt;
     const {a,b}=space,dx=q[0]-space.x,dy=q[1]-space.y;
     air(force,v);
     // Bords souples du volume de jeu et rebond au sol. Aucune attraction
@@ -86,12 +87,12 @@ export class Balloon extends FreeToy {
       if(Math.hypot(q[0]-returning[0],q[1]-returning[1],q[2]-returning[2])<.025&&this.speed<.14)
         this.returning=null;
     }
-    this.userForce=target?spring(this.manual,q,target,v,16,1.37,4.6):this.pulse(p.dt);
+    this.userForce=target?spring(this.manual,q,target,v,16,1.37,4.6):this.pulse(dt);
     if(this.userForce)for(let i=0;i<3;i++)force[i]+=this.userForce[i];
     this.onGrab=null;
     this.contacts.length=0;
     const hit=sphereContacts(p,this,force);
-    integrate(q,v,force,p.dt);
+    integrate(q,v,force,dt);
     return this.record(hit,p.data.time);
   }
   sample(){
