@@ -110,7 +110,7 @@ Les anciennes sauvegardes restent lisibles. L’effacement comprend aussi les su
 - Le [contrôleur](../../web/mujoco/presence-behavior.js) demande des postures au solveur d’équilibre. Les gestes volontaires restent soumis aux couples des moteurs, à la gravité et aux contacts du sol. Les yeux, les traits du visage, les doigts et les antennes complètent la pose au rendu.
 - Les [prises et pressions](../../web/mujoco/presence-interaction.js) passent par les mêmes contraintes au clavier, à la souris et au toucher. Le modèle commande les 21 moteurs et intègre un pas toutes les 1,25 ms de temps simulé.
 - Pendant la séance, Présence réutilise les [vues des sept tampons de calcul](../../web/mujoco/wasm-views.js) de taille fixe. Si la mémoire WebAssembly grandit, la lecture suivante rétablit une vue valide. Le contrôleur restitue les méthodes de MuJoCo à la fin de la séance.
-- Le [toucher local](../../web/mujoco/presence-touch.js) ramène les deux derniers points dans la même pose du compagnon. Passer du front à une joue conserve la prise et ne crée qu’un seul signe, même si le navigateur regroupe le premier glissé en une seule image. Une traction brusque entre les yeux et le menton laisse glisser la main. Les réactions utilisent la confiance, l’énergie, la joie et l’alarme existantes. Pour les tapes, le seuil reste de cinq contacts de tête d’au plus 340 ms, chacun au-dessus de 0,04 N·s, séparés du dernier par moins de 3,2 s. Un contact de tête qualifié plus long interrompt cette série.
+- Le [toucher local](../../web/mujoco/presence-touch.js) ramène les deux derniers points dans la même pose du compagnon. Passer du front à une joue conserve la prise et ne crée qu’un seul signe, même si le navigateur regroupe le premier glissé en une seule image. Une traction brusque entre les yeux et le menton laisse glisser la main. Les réactions utilisent la confiance, l’énergie, la joie et l’alarme existantes. En jeu libre, le cinquième tapotement de la tête en moins de 3,2 secondes déclenche le recul, même si on change de zone. Seuls les contacts d’au plus 340 ms dont l’impulsion dépasse 0,04 N·s comptent. Au-delà de 340 ms, un contact de tête qui dépasse ce seuil d’impulsion interrompt la série.
 - Le [pelage](../../web/mujoco/companion-brush.js) conserve au plus dix empreintes locales. Seule la longueur libre des brins s’incline. Le grain suit le sens de la caresse sur le front et les joues. Chaque trace s’efface en deux secondes simulées. Les points, les directions, les forces et les zones touchées restent temporaires.
 - Pendant sa [marche autonome](../../web/mujoco/presence-stride.js), il choisit la direction et l’allure en fonction de la distance à la balle. Il freine puis cherche à la frapper de la paume. Le carnet distingue les pas qu’il vient de faire seul de ceux que vous avez faits ensemble. Le pas demande un décollage du pied, plus de 3 cm de déplacement et une reprise de charge supérieure à 30 N pendant 50 ms.
 - La [balle](../../web/mujoco/presence-ball.js) de 160 g est suspendue par un fil extensible. Les contacts avec les sphères et capsules du mannequin exercent une force opposée au même point sur le corps. Le treuil déplace l’attache et modifie la longueur libre du fil.
@@ -133,7 +133,7 @@ Depuis la racine du dépôt, après installation des dépendances et de Chromium
 
 Pour jouer sans réseau, `npm run build:presence:offline` produit un fichier HTML autonome qui ouvre Présence. `npm run build:offline` ouvre d’abord l’atelier. Les deux fichiers contiennent les deux pièces. `npm run test:presence:offline` exerce le premier sans réseau. Les règles de stockage des fichiers locaux varient selon le navigateur. Un serveur local avec une adresse stable facilite les retrouvailles.
 
-Le [parcours de jeu libre](../../scripts/verify-presence-life.mjs) complète ces essais. `npm run test:presence:life` vérifie les contacts, les pixels du pelage sur une pose fixe, le retour du contexte WebGL, les deux pattes, les refus, la luciole et deux onglets. Le parcours `node scripts/verify-presence-life.mjs passes` vise le ballon à l’écran. Après trois renvois consécutifs en alternant les pattes, un lâcher plus large entraîne un raté. Le test vérifie l’absence de contact et de réussite. La suite compare le rendu des deux jouets dans seize poses, puis vérifie le passage du ballon derrière et devant chaque patte. Il rouvre aussi un ancien carnet pour observer son regard passer de la patte au jouet puis au visiteur et comparer la même main posée selon sa fatigue.
+Le [parcours de jeu libre](../../scripts/verify-presence-life.mjs) complète ces essais. `npm run test:presence:life` vérifie les contacts, les pixels du pelage sur une pose fixe, le retour du contexte WebGL, les deux pattes, les refus, la luciole et deux onglets. Le parcours `node scripts/verify-presence-life.mjs passes` vise le ballon à l’écran. Après trois renvois consécutifs en alternant les pattes, un lâcher plus large entraîne un raté. Le test vérifie l’absence de contact et de réussite. La suite compare le rendu des deux jouets dans seize poses, puis vérifie le passage du ballon derrière et devant chaque patte. Le parcours rouvre aussi un ancien carnet pour observer son regard passer de la patte au jouet puis au visiteur et comparer la même main posée selon sa fatigue.
 
 `npm run test:presence:layouts` teste le toucher, le clavier et la souris sur six formats dans les deux moteurs de rendu. `npm run test:presence:standalone` ne fournit au navigateur hors connexion que le document autonome en mémoire. Sur un poste autorisant les URL locales, ajoutez `-- --file` pour ouvrir le fichier directement.
 
@@ -149,46 +149,54 @@ Pour mesurer les nouvelles interactions indépendamment du comparatif, lancez `n
 
 #### Toucher et jeu libre
 
-Référence `85050d0` et version `dbb38a0`. Le [comparatif d’origine](../../scripts/bench-presence.mjs) a d’abord été exécuté trois fois avec `npm run bench:presence -- /chemin/vers/la/reference/web/dist`, sans autre suite en parallèle. Chaque exécution alterne trois paires dans l’ordre A–B, B–A, A–B. Chaque passage envoie 40 tapes à 300 ms d’intervalle. Les valeurs sont des médianes. La dernière ligne reprend les neuf paires individuelles.
+**Sur 27 paires de passages**, entre la référence `85050d0` et la révision `a284637`, le débit médian varie de +5,89 % et la latence médiane de +0,74 %. 8 des 9 séries respectent simultanément les limites de 5 % de perte de débit et de 10 % de hausse de la latence.
 
-Chromium 156.0.8078.79, WebGL 2 logiciel avec SwiftShader, 390 × 844 pixels CSS, densité 2 et ralentissement du processeur par quatre. A désigne la référence, B la version avec le jeu libre. Le débit compte les pas physiques par seconde réelle. Chaque pas garde sa durée de 1,25 ms. La latence va de l’événement au prochain rappel d’affichage dans le navigateur. La simulation d’un téléphone ne mesure pas la latence matérielle d’un appareil réel.
+Les neuf exécutions prévues du [comparatif d’origine](../../scripts/bench-presence.mjs) utilisent `npm run bench:presence -- /chemin/vers/la/reference/web/dist` sans autre suite en parallèle. Chaque série alterne trois paires dans l’ordre A–B, B–A, A–B. Chaque passage envoie 40 tapes à 300 ms d’intervalle. Les tableaux présentent les médianes des passages de chaque version. Le premier regroupe les trois premières séries.
+
+Chromium 156.0.8078.79, WebGL 2 logiciel avec SwiftShader, 390 × 844 pixels CSS, densité 2 et ralentissement du processeur par quatre. A désigne la référence, B la version enrichie. Le débit compte les pas physiques par seconde réelle. Chaque pas garde sa durée de 1,25 ms. La latence va de l’événement au prochain rappel d’affichage dans le navigateur. La simulation d’un téléphone ne mesure pas la latence matérielle d’un appareil réel.
 
 | Série | A, pas/s | B, pas/s | A, p50 en ms | B, p50 en ms | A, p95 en ms | B, p95 en ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 344,36 | 336,16 | 196,2 | 203,7 | 275,0 | 253,7 |
-| 2 | 322,81 | 329,94 | 207,7 | 196,8 | 268,0 | 304,1 |
-| 3 | 341,80 | 333,10 | 200,3 | 199,8 | 258,6 | 271,2 |
-| Ensemble | 323,96 | 333,10 | 200,3 | 203,2 | 268,0 | 271,2 |
+| 1 | 318,72 | 357,11 | 208,1 | 196,3 | 303,0 | 336,7 |
+| 2 | 336,30 | 379,75 | 191,5 | 196,7 | 302,8 | 303,9 |
+| 3 | 349,56 | 336,10 | 193,2 | 200,4 | 309,4 | 324,3 |
+| Ensemble | 336,30 | 342,39 | 202,0 | 197,1 | 303,0 | 317,7 |
 
-Pour la première série, la variation est de −2,38 % en débit et de +3,82 % en latence médiane. Sur les neuf paires, le débit varie de +2,82 % et la latence médiane de +1,45 %. Les médianes de ces neuf passages par version respectent les objectifs de débit et de latence. Chaque série respecte aussi les deux objectifs séparément. La médiane des 95ᵉ centiles de latence passe de 268,0 à 271,2 ms.
+Pour la première série, la variation est de +12,04 % en débit et de −5,67 % en latence médiane. Sur les neuf paires, le débit varie de +1,81 % et la latence médiane de −2,43 %. Les médianes de ces neuf passages par version respectent les objectifs de débit et de latence. Chaque série respecte aussi les deux objectifs séparément. La médiane des 95ᵉ centiles de latence passe de 303,0 à 317,7 ms.
+
+Les six séries supplémentaires et les médianes regroupées figurent ci-dessous.
+
+| Série | A, pas/s | B, pas/s | A, p50 en ms | B, p50 en ms | A, p95 en ms | B, p95 en ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | 359,47 | 367,39 | 189,5 | 196,5 | 278,9 | 259,5 |
+| 5 | 313,64 | 341,65 | 202,5 | 205,2 | 292,4 | 263,8 |
+| 6 | 321,66 | 280,51 | 204,7 | 211,3 | 283,4 | 301,8 |
+| 7 | 273,15 | 291,80 | 213,0 | 217,0 | 306,2 | 312,7 |
+| 8 | 241,81 | 259,47 | 217,8 | 224,8 | 361,1 | 324,1 |
+| 9 | 166,20 | 188,01 | 261,3 | 252,1 | 435,2 | 356,4 |
+| 18 paires | 283,09 | 286,16 | 207,5 | 214,5 | 319,0 | 307,2 |
+| 27 paires | 313,64 | 332,11 | 203,7 | 205,2 | 306,2 | 312,7 |
+
+Sur les 18 paires supplémentaires, le débit varie de +1,08 % et la latence médiane de +3,37 %. Sur les 27 paires, les variations sont de +5,89 % et +0,74 %. La médiane des 95ᵉ centiles de latence passe de 306,2 à 312,7 ms. Les deux limites sont respectées dans 8 séries sur 9. La série 6 dépasse le seuil de perte de débit, avec −12,79 % pour le débit et +3,22 % pour la latence médiane. En calculant d’abord la variation au sein de chaque paire, les médianes de ces 27 écarts sont de +6,83 % pour le débit et +1,60 % pour la latence. L’écart entre séries invite à ne pas extrapoler ces mesures à un autre ordinateur ou à un téléphone.
+
+<details><summary>Variations observées sur les versions intermédiaires</summary>
 
 Deux constructions identiques de la référence ont donné 287,0 et 298,7 pas/s lors du contrôle initial. Sur la révision intermédiaire 6eaed49, les médianes de neuf paires donnaient −2,73 % de débit et −0,67 % de latence. La série la plus lente perdait 6,29 % de débit. Sur la révision intermédiaire 43f22a6, les médianes de neuf paires donnaient −4,47 % de débit et +0,73 % de latence. La série la plus lente perdait 13,74 % de débit. Les écarts entre séries sur cet hôte partagé justifient de présenter chaque mesure.
 
-Lors des essais intermédiaires sur 9501c80, le témoin variait de 124 à 244 pas/s au cours de la deuxième série. Sur 27 paires, les écarts étaient de +3,62 % en débit et de +2,48 % en latence. Les deux seuils étaient respectés dans 8 séries sur 9. Sur 8a3b946, avant la réutilisation des vues des tampons MuJoCo, les 27 paires donnaient −3,82 % en débit et +3,41 % en latence. Les deux seuils étaient respectés dans 4 séries sur 9. Nous avons prévu neuf exécutions sur la révision livrée. Les six séries complémentaires figurent ci-dessous. Le calcul d’ensemble conserve tous les passages de cette révision.
+Lors des essais intermédiaires sur 9501c80, le témoin variait de 124 à 244 pas/s au cours de la deuxième série. Sur 27 paires, les écarts étaient de +3,62 % en débit et de +2,48 % en latence. Les deux seuils étaient respectés dans 8 séries sur 9. Sur 8a3b946, avant la réutilisation des vues des tampons MuJoCo, les 27 paires donnaient −3,82 % en débit et +3,41 % en latence. Les deux seuils étaient respectés dans 4 séries sur 9. Sur dbb38a0, après cette optimisation et avant la correction du cadrage pendant une invitation, les 27 paires donnaient +4,44 % et −0,97 %. Cette version respectait les deux seuils dans 8 séries sur 9. Sur f86fc3f, avant la prise en charge du premier glissé rapide entre deux zones, les 27 paires donnaient +4,82 % et −0,69 %. Les deux seuils étaient respectés dans 9 séries sur 9. Le calcul d’ensemble conserve tous les passages de la révision livrée.
 
-| Série | A, pas/s | B, pas/s | A, p50 en ms | B, p50 en ms | A, p95 en ms | B, p95 en ms |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 4 | 306,99 | 337,09 | 211,9 | 205,4 | 306,1 | 282,9 |
-| 5 | 313,72 | 307,31 | 205,7 | 202,9 | 281,8 | 295,4 |
-| 6 | 306,92 | 330,96 | 208,2 | 201,6 | 270,5 | 281,3 |
-| 7 | 314,51 | 281,99 | 200,0 | 212,4 | 298,5 | 320,6 |
-| 8 | 262,25 | 271,33 | 217,8 | 203,9 | 289,9 | 272,4 |
-| 9 | 287,61 | 282,64 | 220,3 | 212,8 | 317,1 | 318,9 |
-| 18 paires | 302,07 | 297,64 | 211,7 | 208,2 | 288,0 | 295,4 |
-| 27 paires | 313,72 | 327,65 | 205,7 | 203,7 | 275,0 | 286,0 |
-
-Sur les 18 paires supplémentaires, le débit varie de −1,47 % et la latence médiane de −1,68 %. Sur les 27 paires, les variations sont de +4,44 % et −0,97 %. La médiane des 95ᵉ centiles de latence passe de 275,0 à 286,0 ms. Les deux limites sont respectées dans 8 séries sur 9. La série 7 dépasse le seuil de perte de débit, avec −10,34 % pour le débit et +6,20 % pour la latence médiane. En calculant d’abord la variation au sein de chaque paire, les médianes de ces 27 écarts sont de −2,28 % pour le débit et +0,34 % pour la latence. L’écart entre séries invite à ne pas extrapoler ces mesures à un autre ordinateur ou à un téléphone.
+</details>
 
 Mesures complémentaires sur B, séparées des 40 tapes. Le débit des deux jouets inclut 1,5 seconde simulée après le lâcher.
 
 | Scénario | Pas/s | p50 en ms | p95 en ms |
 | --- | ---: | ---: | ---: |
-| Caresse continue | 318,95 | 231,3 | 262,0 |
-| Inversions rapides | 288,42 | 246,0 | 275,5 |
-| Retour des mèches | 331,14 | — | — |
-| Ballon léger | 333,47 | 237,0 | 282,1 |
-| Culbuto | 295,88 | 233,2 | 265,2 |
-| Vol de la luciole | 346,82 | — | — |
+| Caresse continue | 219,18 | 270,3 | 378,7 |
+| Inversions rapides | 181,69 | 287,3 | 429,4 |
+| Retour des mèches | 188,83 | — | — |
+| Ballon léger | 281,89 | 257,9 | 360,5 |
+| Culbuto | 263,32 | 252,5 | 392,3 |
+| Vol de la luciole | 320,66 | — | — |
 
 #### Première comparaison du corps compact
 
