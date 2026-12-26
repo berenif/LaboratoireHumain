@@ -4,6 +4,49 @@ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const ease=u=>clamp(u,0,1)**2*(3-2*clamp(u,0,1));
 const follow=(a,b,dt,tau)=>a+(b-a)*-Math.expm1(-dt/tau);
 
+// Une réponse au dernier contact, sans humeur ni mémoire supplémentaires.
+// Les petits mouvements viennent de la direction instantanée du doigt,
+// jamais de la distance à son point de départ.
+export function touchResponse(touch,now,c){
+  if(!touch||touch.cancelled||!touch.force)return;
+  const {energy,trust,joy,alarm,play}=c.life.traits;
+  const {confidence}=c.life.relationship;
+  const {region,side,travel,direction,since,entered,at,end,variation}=touch;
+  const nervous=clamp(alarm+.7*(.46-trust),0,1);
+  const tired=1-energy;
+  const delay=.035+.17*nervous+.085*tired;
+  const age=now-since;
+  const elapsed=now-(end??now);
+  const gentle=ease((age-elapsed-delay)/(.45+.28*tired));
+  const pressure=ease(touch.force/2.5);
+  const enthusiasm=(.51+.24*energy+.16*joy+.22*play)*(1-.38*nervous);
+  const release=1-ease(elapsed/.84);
+  const cheek=region==='cheek',antenna=region==='antenna';
+  const tapping=touch.mode==='tap';
+  const moving=ease(travel/.055)*(1-ease((now-at-.04)/.28));
+  const speed=moving*ease(touch.speed/1.26);
+  const count=c.activities?.pats?.length??0;
+  const uneasy=touch.excess?1:count>2&&now-c.activities.patReaction.at<3.2?
+    Math.min(.69,.24*(count-2))*(tapping?1:1-gentle):0;
+  const easeIn=gentle*release*pressure*(.85+.15*confidence)*(1-.37*nervous)*(1-.38*tired);
+  const rub=easeIn*(1-uneasy)*(1-.48*speed);
+  const warmth=antenna||tapping?0:rub*(cheek?.76:region==='crown'?.68:.96);
+  const blink=tapping&&!antenna&&variation!==2?ease(elapsed/.064)*(1-ease((elapsed-.066)/.16)):0;
+  const curious=antenna?ease((now-entered)/.085)*(1-ease((now-entered-.19)/.49)):0;
+  const twitch=antenna?Math.sin(27*(now-entered))*Math.exp(-5.4*(now-entered))*enthusiasm:0;
+  const pop=tapping&&!antenna?Math.sin(10*elapsed)*Math.exp(-4.6*elapsed)*enthusiasm*(1-uneasy):0;
+  const defend=uneasy*ease(age/.14)*(1-ease(elapsed/1.25));
+  const lean=warmth*(.46+.33*trust+.35*confidence);
+  const tilt=cheek?-side*(.28*lean+.096*ease((now-entered)/.21)*release*(1-uneasy)):0;
+  const sweep=antenna?0:moving*release*enthusiasm;
+  return {warmth,lean,defend,blink,curious,twitch,side,
+    tilt:tilt-.085*sweep*direction[1]-.078*pop*(variation===1?-1:1),
+    turn:(cheek?.13*side*lean:0)+.07*sweep*direction[1]-(side||1)*.49*defend,
+    nod:-.074*lean-.077*sweep*direction[2]+.16*defend+pop*(variation===3?-.19:.14),
+    gaze:side*curious+pop*(variation===2?-.74:.28)-(side||1)*.72*defend,
+    perk:pop*(variation===3?.9:.34),enthusiasm};
+}
+
 // Dans le repère de la tête avant animation, +X regarde devant, +Y à gauche.
 function direction({xpos:p,xmat:r},point){
   const x=point[0]-p[6],y=point[1]-p[7],z=point[2]-p[8];
@@ -74,7 +117,7 @@ export class PresenceAttention {
     this.released=body;
     this.look('recover',Infinity);
   }
-  update(frame,controller){
+  update(frame,controller,eye){
     const {t,grab,fallen,left,right,velocity,tilt,support}=frame;
     const unstable=fallen||support==='Autre appui'||tilt>.32||controller.intent.action==='recover';
     const moving=controller.memory.gait||controller.memory.swing;
@@ -102,7 +145,9 @@ export class PresenceAttention {
       this.nextLook=t+this.range(4,12);
     }else if(t>=until){
       if(kind==='wrist')this.look('visitor',1.58,{tilt:.04});
-      else if(kind==='visitor'&&frame.morphology?.id!=='compact'){
+      // À hauteur d'yeux, une brève hésitation avant de regarder à
+      // nouveau le visiteur. En plongée, garder le regard levé.
+      else if(kind==='visitor'&&(frame.morphology?.id!=='compact'||eye[2]-frame.xpos[8]<1)){
         this.look('away',1.65,{yaw:.54,pitch:-.12,tilt:-.085});
         this.nextLook=t+this.range(4,12);
       }else this.rest();
@@ -121,7 +166,7 @@ export class PresenceAttention {
     const {t,expression:e,xpos}=frame;
     const dt=t-this.time;
     this.time=t;
-    this.update(frame,controller);
+    this.update(frame,controller,eye);
     const f=this.focus,age=t-f.since;
     const activity=controller.activities?.occupied?controller.activities.current:null;
     const recovering=f.kind==='recover'&&!controller.route&&!activity?.navigation;
@@ -258,32 +303,46 @@ export class PresenceAttention {
   feeling(e,c,dt,idle){
     const t=c.life.traits,g=c.contact.current;
     const changed=c.reaction&&this.time-c.reaction.at<.55;
-    const squeeze=g?.kind==='head'&&g.impulse>.03;
+    const touch=idle&&(g?.kind==='head'?g.touch:!g&&c.contact.recent);
+    const response=touchResponse(touch,this.time,c);
     const handshake=g?.replied&&!g.moved;
-    const comfort=squeeze||changed&&c.reaction.kind==='stroke';
     const gentle=g?.kind==='hand'&&!g.moved&&!c.wary&&g.impulse>.03&&this.time-g.begin>.35;
     const alert=changed&&['startle','fall','impact'].includes(c.reaction.kind)||g?.peak>48;
     const move=(key,target,tau)=>this[key]=follow(this[key]??target,target,dt,tau);
     const safe=e.available;
-    const easeIn=move('comfort',comfort?1:gentle?.34:0,comfort?.11:.56)*safe;
+    const comfort=response?.warmth??(gentle?.34:0);
+    const easeIn=move('comfort',comfort,comfort?.083:.26)*safe;
     const heavy=move('tired',c.resting?1:clamp((.36-t.energy)*1.5,0,.49),.43)*safe;
     const alarm=move('alarm',alert?1:Math.max(t.alarm,.56-t.trust),.075);
     const pat=c.activities?.patReaction;
-    const playful=pat?.kind==='playful'&&this.time-pat.at<.85;
+    const playful=pat?.kind==='playful'&&this.time-pat.at<.85&&(c.activities.pats?.length??0)<3;
     const shared=changed&&c.reaction.kind==='success';
     const confidence=c.life.relationship.confidence;
     const joy=move('joy',clamp(1.7*(t.joy-.36)+.14*confidence+.74*easeIn-.95*alarm+
-      (handshake||shared||playful?.64:0),-1,1),.2);
+      (handshake||shared?.64:playful?.31:0)-.86*(response?.defend??0),-1,1),.2);
     e.joy=joy;
     e.tired=heavy;
     e.alarm=alarm;
     e.comfort=easeIn;
     e.surprise=Math.max(e.surprise*(g?.kind==='hand'?.55:1),alert?.96:.32*alarm);
     e.worry=clamp(e.worry+.75*alarm-.41*Math.max(0,joy),0,1);
-    e.open*=clamp(1-.96*easeIn-.93*heavy+.2*alarm-.15*Math.max(0,joy),.025,1.14);
+    e.open*=clamp(1-1.24*easeIn-.93*heavy+.2*alarm-.15*Math.max(0,joy),.025,1.14);
     if(idle){
-      if(playful)e.nod+=.095*Math.sin((this.time-pat.at)*15)*ease((pat.at+.85-this.time)/.52);
-      e.tilt+=.115*easeIn-.08*heavy;
+      const bend=(name,tau=.092)=>move('touch'+name,response?.[name]??0,tau)*safe;
+      const defend=bend('defend');
+      e.open*=1-.88*(response?.blink??0)-.11*defend;
+      e.worry=clamp(e.worry+.62*defend,0,1);
+      e.tilt=e.tilt*(1-.82*easeIn)+bend('tilt')-.08*heavy;
+      e.turn+=bend('turn');
+      e.nod+=bend('nod',.06);
+      e.gaze=clamp(e.gaze+bend('gaze',.032),-1,1);
+      e.liftEyes=clamp(e.liftEyes+.82*bend('curious',.035),-1,1);
+      e.nuzzle=bend('lean')-.85*defend;
+      e.anticipation=clamp((e.anticipation??0)+bend('perk',.058),0,1);
+      if(response?.twitch){
+        e.feelerSide=response.side;
+        e.twitch=response.twitch*safe;
+      }
       e.nod+=-.15*easeIn+.21*heavy+.085*alarm+.035*(1-confidence);
       e.chest*=1+.5*alarm-.36*heavy;
     }

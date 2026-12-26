@@ -190,7 +190,8 @@ export class PresenceBalance extends CompactBalance {
       this.activities.breakSequence();
       this.queue('guard',0,.12);
     }
-    if(['push','rise','stroke','handshake'].includes(kind))this.queue('bow');
+    const brief=kind==='stroke'&&(this.contact.recent?.mode==='tap'||this.contact.recent?.region==='antenna');
+    if(!brief&&['push','rise','stroke','handshake'].includes(kind))this.queue('bow');
     if(kind==='stroke'&&this.life.goal?.stage===1&&!this.wary)this.agenda.push(this.continuation(.7));
     if(kind==='lift')this.queue('echo',detail.body,2.4);
     if(kind==='walk'||kind==='palm')this.queue(this.wary?'guard':'offer',detail.body,kind==='walk'?2.6:.4);

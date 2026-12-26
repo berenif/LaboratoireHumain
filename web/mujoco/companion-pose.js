@@ -111,6 +111,7 @@ export function companionPose(frame,pose,rest){
   // Let the face turn about its own centre. Successive bands of the
   // continuous surface take up the turn gradually, right into the bib.
   const pulse=center.clone().addScaledVector(up,.047+stretch*.40);
+  if(e.nuzzle)pulse.add(v(.048*e.nuzzle,0,.011*e.nuzzle).applyQuaternion(head));
   pulse.addScaledVector(chest.clone().sub(origin(rest)),.54);
   for(const [id,t] of [[4,0],[3,.29],[1,.65],[2,1]]){
     const orient=q.clone().slerp(head,t);
@@ -141,11 +142,11 @@ export function companionPose(frame,pose,rest){
   // Fill the profile of the far side, the crest and the hem. These
   // regions are considered only after the normal palm and limb tests.
   // The hem moves with the hips but a tap there still presses the waist.
-  function outer(body,radius,from,to=from,bone=body){
+  function outer(body,radius,from,to=from,bone=body,antenna){
     const m=bones[bone],a=local(m,...from).toArray(),b=to===from?a:local(m,...to).toArray();
     const z=m.elements;
     radius*=Math.min(1,Math.hypot(z[2],z[6],z[10]));
-    patches.push({a,b,body,radius,outer:true,id:'coat'+patches.length});
+    patches.push({a,b,body,radius,outer:true,antenna,id:'coat'+patches.length});
   }
   outer(2,.207,[-.212,0,.056],[-.118,0,.167]);
   outer(2,.156,[0,-.168,.238],[0,.168,.238]);
@@ -156,8 +157,8 @@ export function companionPose(frame,pose,rest){
   for(const s of [-1,1]){
     outer(2,.085,[-.08,s*.527,.09],[0,s*.532,-.014]);
     const bulb=feelerTip(expression,s);
-    outer(2,.042,[-.012,s*.13,.387],bulb);
-    outer(2,s<0?.085:.057,bulb);
+    outer(2,.042,[-.012,s*.13,.387],bulb,2,s);
+    outer(2,s<0?.085:.057,bulb,bulb,2,s);
     outer(3,.099,[0,s*.286,-.54],[0,s*.209,-.553],4);
   }
   const inverse=rest.clone().invert();

@@ -8,6 +8,7 @@ import {phoneCamera} from './playroom.js';
 import {drawContact} from './contact-feedback.js';
 import {gloveFrame,drawSleeve,drawGlove} from './glove.js';
 import {armCues,drawBadges,projectTargets} from './presence-field.js';
+import {projectTouch} from './presence-touch.js';
 
 const distance=5;
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
@@ -406,8 +407,9 @@ export class PresenceScene {
   }
   // Le calque est au-dessus de la peau WebGL comme du dessin de secours.
   // Reprojeter la même capsule (le torse en a deux), jamais le doigt.
-  contactPoint({kind,body,fraction},{geom,k}={}){
+  contactPoint({kind,body,fraction,location},{geom,k}={}){
     if(kind==='ball')return this.ball;
+    if(location&&this.pose.coat)return projectTouch(this,body,location);
     if(kind==='hand'){
       const p=this.hands.find(h=>h.body===body);
       return {...p,radius:p.reach*p.scale};
@@ -439,7 +441,8 @@ export class PresenceScene {
       this.feedback={active:true,kind,body,x,y,radius,force,dx,dy,vector};
       if(live.pose){
         Object.assign(this.feedback,{pose:live.pose,scale});
-        const glove=gloveFrame(this,{...this.feedback,motion:live.motion},anchor,performance.now(),this.gloveObstacles);
+        const glove=gloveFrame(this,{...this.feedback,motion:live.motion,localized:!!live.location},
+          anchor,this.time*1000,this.gloveObstacles);
         Object.assign(this.feedback,{x:glove.x,y:glove.y});
         drawSleeve(c,glove);
         drawGlove(c,glove);

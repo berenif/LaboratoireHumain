@@ -141,7 +141,7 @@ function hint(c){
   }
   const pat=c.activities.patReaction;
   if(pat&&t-pat.at<1.6){
-    if(pat.kind==='playful')return 'Ces petits tapotements l’amusent.';
+    if(pat.kind==='playful')return c.activities.pats.length>2?'Il hésite. Essayez une caresse lente.':'Ces petits tapotements l’amusent.';
     if(pat.kind==='enough')return 'Il en a assez. Laissez-lui un peu de temps.';
   }
   if(held?.limb){
@@ -158,7 +158,12 @@ function hint(c){
     return 'Levez sa main ou tirez-la sur le côté.';
   }
   if(held?.kind==='torso')return 'Il prend appui pour résister.';
-  if(held?.kind==='head')return 'Il se détend sous votre main.';
+  if(held?.kind==='head'){
+    if(held.touch?.region==='antenna')return 'Son antenne frémit.';
+    if(c.wary)return 'Il prend le temps de vous reconnaître.';
+    if(held.touch?.region==='cheek')return 'Il penche la joue vers vous.';
+    return 'Il se détend sous votre main.';
+  }
   if(held?.kind==='ball')return 'Lâchez la balle pour le laisser jouer.';
   if(c.route)return c.route.turning?'Il se tourne pour atteindre la balle.':'Il va rejoindre la balle tout seul.';
   if(c.ball.carriage)return r?.kind==='accepted'?'Il suit la balle que vous lui ramenez.':

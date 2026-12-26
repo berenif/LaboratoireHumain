@@ -269,7 +269,7 @@ time { font-size: .74rem; margin-top: 3px; }
   #atelier, #journal { gap: 6px; font-size: .78rem; padding: 0 12px; }
 }
 @media (pointer:coarse) {
-  html:not(.keys) :is(kbd, #keys, #hands-help) { display: none; }
+  html:not(.keys) :is(kbd, #keys, #hands-help, .shortcuts) { display: none; }
 }
 @media (max-width: 355px) {
   #guide { padding: 0 12px; }
@@ -378,6 +378,8 @@ time { font-size: .74rem; margin-top: 3px; }
 #free-help li { gap: 9px; padding-block: 9px; }
 #free-help[open] p, #free-help[open] small { color: #354f44; }
 #free-help li:last-child { padding-bottom: 6px; }
+#free-help .shortcuts { margin-top: 6px; line-height: 1.8; }
+#free-help .shortcuts kbd { float: none; margin: 0; white-space: nowrap; }
 #free-help summary::after { content: '+'; }
 #free-help[open] summary::after { content: '−'; }
 #free-help small { margin-bottom: 8px; }

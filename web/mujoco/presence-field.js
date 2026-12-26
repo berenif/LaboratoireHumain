@@ -151,7 +151,7 @@ export function projectTargets(scene,frame){
     const p=scene.project(g.a);
     const radius=p.scale*(g.body===2||g.outer?g.radius:g.radius+.012);
     return {...p,geom:g.id,body:g.body,kind:g.body===2?'head':'torso',tip:scene.project(g.b),
-      outer:g.outer,radius};
+      outer:g.outer,antenna:g.antenna,radius};
   });
   return {hands,contacts,limbs:projectLimbs(scene,frame)};
 }

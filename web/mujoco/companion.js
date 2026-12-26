@@ -19,7 +19,7 @@ const profile=[
   [405,83,98,-10],[413,0,0,-10]
 ];
 
-function section(z){
+export function section(z){
   let i=1;
   while(i<profile.length-1&&profile[i][0]<z)i++;
   const a=profile[i-1],b=profile[i],prev=profile[max(0,i-2)],next=profile[min(profile.length-1,i+1)];

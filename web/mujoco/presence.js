@@ -8,6 +8,7 @@ import {displayChoice} from './display-choice.js';
 import {FrameBudget} from './mobile-performance.js';
 import {PresenceAttention} from './presence-attention.js';
 import {presenceInteraction} from './presence-interaction.js';
+import {touchMode,touchTargets} from './presence-touch.js';
 import {PresenceScene} from './presence-scene.js';
 import {rooms} from './rooms.js';
 
@@ -437,7 +438,9 @@ window.__lhPresence={get state(){
     grab:physics.grab&&{body:physics.grab.body,pace:physics.grab.pace,point:grab?.point,
       screen:grab&&scene.project(scene.pose.point(grab.body,grab.point))},
     force:frame.force,expression,wrist,focus:attention.focus,approach:attention.lastApproach,
+    touchTargets:touchTargets(scene),lastTouch:balance.contact.recent,
     contactDetail:g?{body:g.body,kind:g.kind,impulse:g.impulse,peak:g.peak,
+      touch:g.touch&&{...g.touch,mode:g.pull?'grab':touchMode(g.touch,t)},
       transferred:g.transferred,raised:g.raised,clearance:g.clearance,displacement:g.displacement,
       braced:g.braced,tension:g.tension,guided:g.guided,lift:g.lift,bent:g.bent}:null,
     gesture:balance.gesture,contact:balance.contact.current?.kind,feedback:scene.feedback,
