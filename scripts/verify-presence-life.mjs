@@ -3,8 +3,10 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
+import {pathToFileURL} from 'node:url';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
+import {catalogue} from '../web/dist/presence-catalog.js';
 
 const out=process.env.PRESENCE_PROOFS??'.sites-runtime/vie-'+Date.now();
 await mkdir(out,{recursive:true});
@@ -109,8 +111,7 @@ async function coatPixels(p,webgl){
   }
 }
 
-async function touch(p,mobile){
-  const tag=mobile?'tactile':'souris';
+async function pointer(p,mobile){
   const cdp=await p.context().newCDPSession(p);
   const send=(type,a)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:a?[{x:a.x,y:a.y,id:1}]:[]});
   const move=a=>mobile?send('touchMove',a):p.mouse.move(a.x,a.y);
@@ -120,6 +121,17 @@ async function touch(p,mobile){
     await p.mouse.down();
   };
   const up=()=>mobile?send('touchEnd'):p.mouse.up();
+  const cancel=async()=>{
+    if(mobile)return send('touchCancel');
+    await p.keyboard.press('Escape');
+    await up();
+  };
+  return {down,move,up,cancel,close:()=>cdp.detach()};
+}
+
+async function touch(p,mobile){
+  const tag=mobile?'tactile':'souris';
+  const {move,down,up,cancel,close}=await pointer(p,mobile);
   for(const side of ['left','right']){
     const sign=side==='left'?1:-1;
     const name=side+'Antenna';
@@ -130,9 +142,7 @@ async function touch(p,mobile){
     const r=await wait(p,.11);
     assert(sign*r.expression.gaze>0);
     await shot(p,tag+'-'+name);
-    if(mobile)await send('touchCancel');
-    else await p.keyboard.press('Escape');
-    if(!mobile)await up();
+    await cancel();
     const stop=await wait(p,.44);
     assert(!stop.contact&&!stop.feedback&&!stop.life.moments.length);
   }
@@ -216,7 +226,7 @@ async function touch(p,mobile){
   const enough=await state(p);
   assert.equal(enough.patReaction.kind,'enough');
   assert.equal(enough.life.moments[0].kind,'startle');
-  await cdp.detach();
+  await close();
   console.log(tag,'· deux joues, front, antennes, continuité, annulation, pause et clavier OK');
 }
 
@@ -242,7 +252,7 @@ async function choose(p,kind,mobile,evidence){
 
 // Arrêter la scène par sa commande publique au premier contact mesuré.
 // On peut ainsi vérifier la même image sur des machines de vitesses différentes.
-async function exchange(p,start,tag,kind){
+async function exchange(p,start,tag,kind,moments=[]){
   await p.waitForFunction(t=>{
     const s=window.__lhPresence.state,a=s.attempt;
     if(s.failed||s.t>t+5.9||a&&a.since>t&&(a.contact||a.result!=='reaching')){
@@ -268,7 +278,7 @@ async function exchange(p,start,tag,kind){
   if(after.selection==='balloon')assert(after.toy.velocity[2]>0);
   else if(kind==='steady')assert.equal(after.reaction.kind,'steady');
   assert.equal(after.life.rally,0);
-  assert.deepEqual(after.life.moments,[]);
+  assert.deepEqual(after.life.moments,moments);
   assert.deepEqual(after.life.achievements,[]);
   return after;
 }
@@ -317,6 +327,98 @@ async function toys(p,mobile){
   assert(fresh.selection==='ball'&&fresh.ball?.screen&&!fresh.toy&&!fresh.attempt);
   assert(!await p.evaluate(()=>/balloon|wobbler|cheek|antenna|forehead/.test(JSON.stringify(localStorage))));
   console.log(tag,'· sélecteur, quatre contacts physiques, pause, saisie, changement, R et rechargement OK');
+}
+
+async function drag(p,mobile){
+  const tag=mobile?'tactile':'souris';
+  const {down,move,up,cancel,close}=await pointer(p,mobile);
+  for(const kind of ['balloon','wobbler']){
+    const b=kind==='balloon';
+    await choose(p,kind,mobile);
+    const first=await wait(p,.32),from=first.toy.screen.parts[0];
+    await down(from);
+    assert.equal((await state(p)).contact,'toy');
+    for(let i=1;i<=12;i++){
+      const step=from.scale*i/12;
+      await move({x:from.x+step*(b?1.413:1.524),y:from.y-(b?.114*step:0)});
+      const s=await wait(p,b?.044:.09);
+      assert(s.toy.target&&s.contact==='toy'&&!s.attempt?.solo);
+    }
+    const hold=await wait(p,b?.48:1.54);
+    const q=hold.toy.pivot??hold.toy.point;
+    assert(q[1]>.37,kind+' · déplacement du centre '+q);
+    assert(hold.toy.screen.x>p.viewportSize().width*.5);
+    assert(!hold.force&&!hold.grab&&!hold.failed);
+    await shot(p,tag+'-'+kind+'-gauche');
+    await up();
+    const strike=await exchange(p,hold.t,tag+'-'+kind+'-patte-gauche','bat');
+    assert.equal(strike.attempt.body,16);
+    if(b){
+      await p.keyboard.down('o');
+      await p.keyboard.down('ArrowDown');
+      const floor=await wait(p,1.56);
+      await p.keyboard.up('ArrowDown');
+      await p.keyboard.up('o');
+      assert(floor.toy.point[2]<.2);
+      await wait(p,.5);
+      await p.keyboard.press('v');
+      const lift=await wait(p,.28);
+      assert(lift.toy.returning&&lift.toy.velocity[2]>0&&!lift.contact);
+      // Le ballon peut déjà avoir rebondi au plafond au prochain aller-
+      // retour de Playwright. Mesurer l'impulsion dès l'événement clavier.
+      await p.evaluate(()=>{
+        function track(e){
+          if(e.key.toLowerCase()!=='b')return;
+          removeEventListener('keydown',track,true);
+          const before=window.__lhPresence.state;
+          const peak=window.peak={before:before.toy.velocity[2],speed:0,side:0};
+          function measure(){
+            const s=window.__lhPresence.state;
+            if(!s.toy.returning){
+              peak.speed=Math.max(peak.speed,s.toy.velocity[2]);
+              peak.side=Math.max(peak.side,s.toy.velocity[1]);
+            }
+            if(s.t-before.t<.6)requestAnimationFrame(measure);
+          }
+          requestAnimationFrame(measure);
+        }
+        addEventListener('keydown',track,true);
+      });
+      await p.keyboard.press('Shift+b');
+      const bat=await wait(p,.14);
+      const peak=await p.evaluate(()=>window.peak);
+      assert(!bat.toy.returning&&peak.speed>peak.before+.2&&peak.side>.08,JSON.stringify(peak));
+    }else{
+      const head=(await wait(p,1.52)).toy.screen;
+      await down(head);
+      await move({x:head.x+.235*head.scale,y:head.y+.07*head.scale});
+      const tilt=await wait(p,.46);
+      assert(tilt.toy.axis[2]<.99&&tilt.toy.target);
+      await shot(p,tag+'-culbuto-incline');
+      await cancel();
+      const free=await wait(p,.24);
+      assert(!free.toy.target&&!free.contact&&!free.feedback&&!free.grab);
+      assert(free.toy.omega.some(v=>Math.abs(v)>.045));
+      await p.keyboard.down('Shift');
+      await p.keyboard.down('o');
+      await p.keyboard.up('Shift');
+      await p.keyboard.down('ArrowLeft');
+      const held=await wait(p,.35);
+      assert(held.toy.target&&held.toy.pivot[1]<free.toy.pivot[1]-.02);
+      await p.keyboard.press('Space');
+      const frozen=await state(p);
+      assert(frozen.paused&&!frozen.contact&&!frozen.feedback&&!frozen.toy.target);
+      await p.keyboard.up('ArrowLeft');
+      await p.keyboard.up('o');
+      await p.waitForTimeout(170);
+      assert.deepEqual(await state(p),frozen);
+      await p.keyboard.press('Space');
+      const resumed=await wait(p,.3);
+      assert(!resumed.toy.target&&!resumed.contact&&!resumed.life.moments.length);
+    }
+  }
+  await close();
+  console.log(tag,'· deux traversées, patte gauche, rappel, inclinaison, socle, annulation et pause OK');
 }
 
 async function curiosity(p,mobile){
@@ -372,25 +474,270 @@ async function curiosity(p,mobile){
   console.log(tag,'· suivi, luciole sur la paume, pause, envol, même joue et interruption OK');
 }
 
-const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0'],{stdio:['ignore','pipe','inherit']});
+// Le contrôle de chaque format inclut de vraies prises. Les captures
+// utilisent les pixels CSS pour comparer les deux moteurs à taille égale.
+const layouts=[[320,568],[390,844],[844,390],[768,1024],[1366,768],[1920,1080]];
+async function layout(p,mobile,webgl){
+  const {width:w,height:h}=p.viewportSize();
+  const tag=(webgl?'webgl':'canvas')+'-'+w+'x'+h;
+  const {down,move,up,cancel,close}=await pointer(p,mobile);
+  async function visible(s,points){
+    assert(!s.failed&&!s.fallen&&s.dt===1/800);
+    for(const a of points){
+      const gap=Math.min(a.x,w-a.x,a.y,h-a.y);
+      assert(gap>=(a.radius??4),tag+' · hors cadre '+JSON.stringify(a));
+    }
+    const obstructed=await p.evaluate(points=>points.filter(({x,y})=>
+      document.elementFromPoint(x,y)?.id!=='presence'),points);
+    assert.deepEqual(obstructed,[],tag+' · une commande recouvre un point de prise');
+  }
+  const first=await state(p);
+  await visible(first,[...Object.values(first.touchTargets),...first.hands,first.ball.screen]);
+  await shot(p,tag+'-accueil');
+  const zones=[['crown','crown',0],['leftCheek','cheek',1],['rightCheek','cheek',-1]];
+  for(const [name,region,side] of zones){
+    const a=(await state(p)).touchTargets[name];
+    await down(a);
+    const s=await wait(p,.18);
+    const t=s.contactDetail?.touch;
+    assert(t?.region===region&&t.side===side,tag+' · '+name+' '+JSON.stringify(t));
+    assert(!t.travel&&t.force>0&&!s.brush);
+    const gap=Math.hypot(s.feedback.x-a.x,s.feedback.y-a.y)/a.scale;
+    assert(gap<.13,tag+' · '+name+' · déplacement du gant '+gap);
+    await cancel();
+    await wait(p,.32);
+  }
+  const point=(await state(p)).touchTargets.forehead;
+  await down(point);
+  for(let i=1;i<=5;i++)await move({x:point.x+.019*i*point.scale,y:point.y});
+  const stroke=await wait(p,.46);
+  assert(stroke.contactDetail?.touch.region==='forehead'&&stroke.brush?.count,
+    tag+' · front '+JSON.stringify(stroke.contactDetail?.touch));
+  await shot(p,tag+'-front');
+  await up();
+  await p.keyboard.press('Space');
+  const still=await state(p);
+  assert(still.paused&&still.brush?.count>0);
+  const unchanged=async()=>{
+    const q=await state(p);
+    for(const key of ['t','steps','expression','brush','life','lastTouch'])assert.deepEqual(q[key],still[key],tag+' · '+key);
+  };
+  await p.keyboard.press('g');
+  await p.locator('#display-jump').click();
+  for(const option of ['light','fine','auto']){
+    await p.locator('#fur').selectOption(option);
+    assert.equal((await state(p)).fineFur,option==='fine'||option==='auto'&&!mobile);
+    await unchanged();
+  }
+  await p.locator('#close').click();
+  await p.setViewportSize({width:w+4,height:h+17});
+  await p.waitForFunction(w=>document.querySelector('#presence').clientWidth===w,w+4);
+  await unchanged();
+  await p.setViewportSize({width:w,height:h});
+  await p.waitForFunction(w=>document.querySelector('#presence').clientWidth===w,w);
+  await unchanged();
+  await shot(p,tag+'-pause');
+  await p.locator('#pause').click();
+  for(const kind of ['balloon','wobbler']){
+    await choose(p,kind,mobile,kind==='balloon'?tag+'-jouets':null);
+    const start=await wait(p,.26);
+    await visible(start,start.toy.screen.parts);
+    // Sur WebGL logiciel, encoder une grande capture peut couvrir tout
+    // le renvoi. Viser l'image en cours et photographier la prise réelle.
+    const a=(await state(p)).toy.screen;
+    await down(a);
+    assert.equal((await state(p)).contact,'toy',tag+' · '+kind);
+    await move({x:a.x+.102*a.scale,y:a.y+.028*a.scale});
+    const pull=await wait(p,.18);
+    assert(pull.toy.target&&pull.feedback?.kind==='toy');
+    await shot(p,tag+'-'+kind);
+    await cancel();
+    const end=await wait(p,.12);
+    assert(!end.contact&&!end.toy.target&&!end.failed&&!end.ball);
+    if(kind==='wobbler'&&w<h){
+      // Sur téléphone et tablette la tête allait auparavant jusqu'à
+      // sortir de l'écran avec le socle au bout du tapis.
+      await p.keyboard.down('Shift');
+      await p.keyboard.down('o');
+      await p.keyboard.up('Shift');
+      await p.keyboard.down('ArrowLeft');
+      await wait(p,.87);
+      await p.keyboard.up('ArrowLeft');
+      await p.keyboard.up('o');
+      await wait(p,.37);
+      await p.keyboard.down('o');
+      await p.keyboard.down('ArrowLeft');
+      await p.keyboard.down('ArrowDown');
+      const extreme=await wait(p,.64);
+      assert(extreme.toy.axis[2]<.7);
+      await visible(extreme,extreme.toy.screen.parts);
+      await shot(p,tag+'-bascule');
+      await p.keyboard.up('ArrowDown');
+      await p.keyboard.up('ArrowLeft');
+      await p.keyboard.up('o');
+    }
+  }
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
+  await close();
+  console.log(tag,'· cibles accessibles, front et joues, deux qualités, pause, taille et jouets OK');
+}
+
+// Le carnet reste partagé. Les jouets, les prises et le sens des caresses
+// appartiennent à leur seule page, même pendant un événement de stockage.
+async function sessions(p,mobile){
+  const key='laboratoire-humain/presence-v1';
+  const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+  const start=async id=>{
+    await p.keyboard.press('g');
+    await p.locator('[data-family="'+catalogue.get(id).family+'"]').click();
+    const item=p.locator('[data-activity="'+id+'"]');
+    if(!await item.evaluate(d=>d.open))await item.locator('summary').click();
+    await item.locator('.begin').click();
+    const s=await state(p);
+    assert(s.activity?.id===id&&!s.contact&&!s.feedback);
+    return s;
+  };
+  await choose(p,'balloon',mobile);
+  await p.keyboard.press('k');
+  const first=await wait(p,1.1);
+  assert(first.life.moments[0].kind==='stroke'&&first.selection==='balloon');
+  const other=await p.context().newPage();
+  other.setDefaultTimeout(90000);
+  other.on('pageerror',error=>errors.push(error.message));
+  await other.goto(p.url());
+  await other.waitForFunction(()=>window.__lhPresence?.state?.t>1.3);
+  const fresh=await state(other);
+  assert(fresh.selection==='ball'&&!fresh.lastTouch&&!fresh.brush);
+  assert.deepEqual(fresh.life.moments,first.life.moments);
+  await choose(other,'wobbler',mobile);
+  await other.keyboard.press('m');
+  await other.waitForFunction(()=>window.__lhPresence.state.life.moments.length===2);
+  await p.bringToFront();
+  await p.waitForFunction(()=>window.__lhPresence.state.life.moments.length===2);
+  const a=await state(p),b=await state(other);
+  assert(a.selection==='balloon'&&b.selection==='wobbler'&&!a.contact&&!b.contact);
+  assert(!a.life.rally&&!b.life.rally&&!a.life.achievements.length);
+  const saved=await read(p);
+  assert.deepEqual(saved.moments.map(m=>m.kind),a.life.moments.map(m=>m.kind));
+  assert(!/balloon|wobbler|cheek|antenna|forehead|reversals|brush/.test(JSON.stringify(saved)));
+  await other.close();
+  await p.keyboard.down('o');
+  assert((await state(p)).contact==='toy');
+  const high=await start('highFive');
+  await p.keyboard.up('o');
+  assert(high.selection==='balloon'&&!high.toy&&!high.ball&&!high.attempt);
+  await p.keyboard.press('o');
+  assert(!(await state(p)).contact);
+  await p.keyboard.press('Escape');
+  const back=await wait(p,.14);
+  assert(back.toy?.kind==='balloon'&&!back.toy.target&&!back.activity);
+  for(const id of ['leftBall','cooperative']){
+    await choose(p,'wobbler',mobile);
+    const game=await start(id);
+    assert(game.selection==='ball'&&game.ball?.screen&&!game.toy&&!game.attempt);
+    await p.keyboard.press('Escape');
+    await wait(p,.15);
+  }
+  console.log(first.renderer,'· deux onglets, mémoire partagée, sélection locale, activité et défi avec la balle OK');
+}
+
+// Le document autonome contient tout le jeu, y compris si le navigateur
+// interdit le stockage pour les URL locales.
+async function standalone(p,mobile,webgl){
+  const tag=webgl?'webgl':'canvas';
+  assert.equal(await p.evaluate(()=>navigator.onLine),false);
+  assert(p.url().startsWith(fromDisk?'file:':'http://localhost/'));
+  assert.equal((await state(p)).life.persistent,webgl);
+  await p.keyboard.press('Shift+k');
+  const rub=await wait(p,.4);
+  assert(rub.brush.count&&rub.contactDetail.touch.side===1);
+  await shot(p,tag+'-autonome-caresse');
+  await wait(p,1.25);
+  for(const kind of ['balloon','wobbler']){
+    const ready=await choose(p,kind,mobile);
+    await exchange(p,ready.t,tag+'-autonome-'+kind,'bat',ready.life.moments);
+  }
+  const recent=(await state(p)).life;
+  assert.deepEqual(recent.moments.map(m=>m.kind),['stroke']);
+  assert.equal(recent.rally,0);
+  assert(!recent.achievements.length);
+  // Aller-retour dans la pièce voisine. Suspendre le salut de l'Atelier
+  // et vérifier sa relecture même après une nouvelle poussée du culbuto.
+  await p.mouse.move(43,38);
+  await p.locator('#atelier').click();
+  const atelier=p.frameLocator('#visit[open] iframe');
+  await atelier.locator('#pad:enabled').waitFor();
+  const studio=p.frames().find(f=>f!==p.mainFrame());
+  const suspended=await state(p);
+  await studio.waitForFunction(()=>window.__lhMujoco.state.time>.7);
+  await atelier.locator('#pause').click();
+  await atelier.locator('#scrub').press('Home');
+  await studio.waitForFunction(()=>window.__lhMujoco.state.replay);
+  assert.equal((await state(p)).steps,suspended.steps);
+  const read=()=>studio.evaluate(()=>{
+    const {steps,qpos,paused,failed,measurement,grab,replay,shownTime,camera}=window.__lhMujoco.state;
+    return {steps,qpos,paused,failed,measurement,grab,replay,shownTime,camera};
+  });
+  const initial=await read();
+  assert(initial.paused&&!initial.failed&&!initial.measurement&&!initial.grab&&initial.replay,JSON.stringify(initial));
+  await atelier.locator('#presence-link').click();
+  await p.locator('#visit').waitFor({state:'hidden'});
+  const back=await wait(p,.17);
+  assert.equal(back.selection,'wobbler');
+  assert.deepEqual(back.life.moments,suspended.life.moments);
+  await p.keyboard.press('b');
+  await wait(p,.23);
+  assert.deepEqual(await read(),initial);
+  await p.reload();
+  await p.waitForFunction(()=>window.__lhPresence?.state?.t>.72);
+  const fresh=await state(p);
+  assert(fresh.selection==='ball'&&fresh.ball&&!fresh.toy&&!fresh.brush&&!fresh.lastTouch);
+  assert.equal(fresh.life.persistent,webgl);
+  assert.deepEqual(fresh.life.moments.map(m=>m.kind),webgl?['stroke']:[]);
+  console.log(tag,'· document autonome',fromDisk?'sur disque':'en mémoire',
+    '· hors connexion, deux renvois, Atelier indépendant et rechargement, stockage',
+    webgl?'autorisé':'refusé');
+}
+
+const offline=process.argv.includes('--presence');
+const fromDisk=process.argv.includes('--file');
+const server=offline?null:spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0'],{stdio:['ignore','pipe','inherit']});
 const errors=[];
 try{
-  const [line]=await once(server.stdout,'data');
-  const url=line.toString().trim().split(' ').at(-1)+'presence.html';
-  const selected=process.argv.slice(2);
+  const file=offline?(await import('./build-offline.mjs')).offlinePath:null;
+  const url=offline?(fromDisk?pathToFileURL(file).href:'http://localhost/presence.html'):
+    (await once(server.stdout,'data'))[0].toString().trim().split(' ').at(-1)+'presence.html';
+  const selected=process.argv.slice(2).filter(s=>!s.startsWith('--'));
+  const tests=['coat','touch','toys','drag','curiosity','sessions'];
+  for(const name of selected)assert([...tests,'standalone','layouts'].includes(name),'Parcours inconnu · '+name);
   const wants=name=>!selected.length||selected.includes(name);
   for(const webgl of [true,false]){
     const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
       args:[webgl?'--enable-unsafe-swiftshader':'--disable-webgl','--disable-dev-shm-usage']});
     try{
-      const mobile=!webgl;
-      for(const name of ['coat','touch','toys','curiosity']){
-        if(!wants(name))continue;
-        const p=await browser.newPage({locale:'fr-FR',hasTouch:mobile,isMobile:mobile,deviceScaleFactor:mobile?2:1,
-          viewport:mobile?{width:390,height:844}:{width:1366,height:768}});
+      const routes=tests.filter(wants).map(name=>
+        [name,...(webgl?[1366,768]:name==='drag'?[320,568]:[390,844])]);
+      if(selected.includes('standalone'))routes.push(['standalone',...(webgl?[1060,760]:[390,844])]);
+      if(selected.includes('layouts'))for(const size of layouts)routes.push(['layout',...size]);
+      for(const [name,width,height] of routes){
+        const mobile=width<=960;
+        const context=await browser.newContext({offline,locale:'fr-FR',hasTouch:mobile,isMobile:mobile,deviceScaleFactor:mobile?2:1,
+          viewport:{width,height}});
+        const p=await context.newPage();
         p.setDefaultTimeout(90000);
         p.on('pageerror',e=>errors.push(e.message));
         p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+        // Comme le parcours des 36 activités, fournir uniquement le HTML
+        // en mémoire sur les postes qui interdisent file:// dans Chromium.
+        if(offline)await p.route(/^https?:/,request=>{
+          if(request.request().url()===url&&request.request().isNavigationRequest()&&request.request().frame()===p.mainFrame())
+            return request.fulfill({path:file,contentType:'text/html;charset=utf-8'});
+          errors.push(request.request().url());
+          return request.abort();
+        });
+        if(name==='standalone'&&!webgl)await p.addInitScript(()=>{
+          Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Refus','SecurityError')}});
+        });
         await p.addInitScript(name=>{
           let seed=73;
           Math.random=name==='curiosity'?()=>.37:()=>((seed=seed*16807%2147483647)/2147483647);
@@ -404,10 +751,21 @@ try{
         }
         if(name==='touch')await touch(p,mobile);
         if(name==='toys')await toys(p,mobile);
+        if(name==='drag')await drag(p,mobile);
         if(name==='curiosity')await curiosity(p,mobile);
-        assert.deepEqual(errors,[]);
-        await p.close();
+        if(name==='sessions')await sessions(p,mobile);
+        if(name==='standalone')await standalone(p,mobile,webgl);
+        if(name==='layout'){
+          try{await layout(p,mobile,webgl)}
+          catch(error){
+            console.error(error.message);
+            errors.push(error.message);
+            await shot(p,(webgl?'webgl-':'canvas-')+width+'-erreur');
+          }
+        }else assert.deepEqual(errors,[]);
+        await context.close();
       }
     }finally{await browser.close()}
   }
-}finally{server.kill()}
+  assert.deepEqual(errors,[]);
+}finally{server?.kill()}

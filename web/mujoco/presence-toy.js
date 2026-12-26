@@ -24,8 +24,11 @@ export function toyDrag(g){
     const side=lateral(space,g.center);
     const scale=Math.max(.4,u[1]*a-u[0]*b);
     const span=side*scale+spread*clamp(side/shoulder,-1,1)+dx;
+    // Garder le centre du socle sur le tapis. La tête du culbuto peut
+    // parcourir encore quarante centimètres au-delà de son point d'appui.
+    const edge=toy.base?.525:.67;
     const position=clamp(Math.abs(span)<scale*shoulder+spread?span/(scale+spread/shoulder):
-      (span-Math.sign(span)*spread)/scale,-.67,.67);
+      (span-Math.sign(span)*spread)/scale,-edge,edge);
     const delta=position-side;
     // Le socle contourne les pieds quand on le fait glisser devant lui.
     const arc=y=>toy.base?.24*Math.max(0,1-(y/.44)**2)**2:0;

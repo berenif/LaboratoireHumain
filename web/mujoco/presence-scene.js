@@ -338,7 +338,7 @@ export class PresenceScene {
     if(frame.toy){
       // Cadre fixe pendant le lancer. Garder la place des deux côtés
       // sans poursuivre le ballon ni compenser le balancement du socle.
-      const span=frame.toy.pivot?1.24:1.17;
+      const span=frame.toy.pivot?1.39:1.17;
       fit=Math.min(fit,(w*.5-6)*(distance-.4)/(span*this.focal));
     }
     // Sur un écran court, les doigts tendus ne doivent pas passer sous
