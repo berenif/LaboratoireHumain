@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-import {spawn} from 'node:child_process';
+import {startPreview} from './start-preview.mjs';
 const refs=JSON.parse(fs.readFileSync('tests/studio-physics.json')).cases;
 const out=process.argv[2]||'.sites-runtime/trials-'+Date.now();
 fs.mkdirSync(out,{recursive:true});
-const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0','/LaboratoireHumain/'],{stdio:['ignore','pipe','inherit']});
+const server=await startPreview({mount: '/LaboratoireHumain/'});
 const report={errors:[],runs:[],passed:false};
 let browser,page;
 try{
- const url=await new Promise((ok,no)=>{server.stdout.once('data',d=>ok(String(d).trim().split(' ').at(-1)));server.once('exit',no)});
+ const url=server.url;
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  page=await browser.newPage({viewport:{width:1440,height:900}});
  page.on('pageerror',e=>report.errors.push(e.message));
@@ -100,5 +100,5 @@ try{
 }finally{
  fs.writeFileSync(out+'/trials.json',JSON.stringify(report,null,2)+'\n');
  console.log(JSON.stringify(report));
- await browser?.close();server.kill();
+ await browser?.close();server.close();
 }

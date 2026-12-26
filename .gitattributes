@@ -33,6 +33,7 @@ docs/evidence/balance-360.json text eol=lf
 docs/evidence/gestes-disque.json text eol=lf
 tests/balance*.test.mjs text eol=lf
 package-lock.json text eol=lf
+docs/evidence/npm-85050d0.json text eol=lf linguist-generated=true
 scripts/reprise-*.mjs text eol=lf
 scripts/r28-*.mjs text eol=lf
 scripts/r29-*.mjs text eol=lf

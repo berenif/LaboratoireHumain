@@ -8,6 +8,10 @@ Pour repartir de la chute que vous venez de provoquer, rester en [Équilibre 360
 
 Le paquet utilise [l’entrée WEAK](../../proofs/getup-weak-seed10/weak-final.json), [la référence mesurée](../../proofs/getup-continuous-slow/reference.json) et les poids étudiant. La référence provient d’un cycle WEAK en échec. La commande en temps réel suit les cibles par des couples articulaires. L’échec d’origine reste au dossier. Voir les [empreintes et crédits](../../../docs/evidence/README.md) et le [détail de reconstruction](#reconstructing-the-local-scenario-from-the-git-backup).
 
+## Vérifier les réseaux sans relancer un essai
+
+Après [installation de Chromium](../../../docs/reproduction.md#navigateur), `npm run test:getup-parity` compare les sorties des deux réseaux aux [32 entrées de référence](../../../rust/crates/sim/data/getup-policy/parity.json). Le [lecteur](../../../scripts/getup-browser-parity.mjs) ouvre l’atelier en pause. Il vérifie aussi la commande SLOW sur une [pose enregistrée](../../../docs/fixtures/getup-step/source-SLOW-final-frame.json). Les écarts sont affichés dans le terminal. Le [relevé WEAK historique](../../proofs/getup-weak-seed10/browser-parity.json) reste intact et les poids enseignant restent hors du site.
+
 ## Notes historiques et changements de paquet
 
 Les restrictions d’emballage et les procédures locales ci-dessous sont datées. Depuis le 24 octobre, le paquet autonome comprend les modules et entrées d’exécution nécessaires.
@@ -539,7 +543,7 @@ the measured/retimed candidate). `cycle.js` verifies their SHA256 identities.
 The reference still comes from the failed WEAK cycle; its provenance and the
 historical verdict are unchanged. These files are inputs, not a video replay.
 
-From the repository root, with Node >=22.13 and a browser available:
+From the repository root, with a [supported Node version](../../../README.md#essayer-en-local) and a browser available:
 
 ```sh
 npm ci
@@ -548,11 +552,10 @@ node scripts/verify-mujoco-package.mjs # no physics
 npm start
 ```
 
-Open `http://127.0.0.1:5185/`. The build copies the existing modules and links
-immutable runtime inputs into `web/dist/getup-assets`, with relative URLs and
-identity checks. Serving only dist now supports the complete known-entry flow.
-The page starts paused; clicking Essai GetUp runs the known-entry scenario.
-Continuer SLOW uses its live final world; it needs no saved final checkpoint.
+Open [the workshop in pause](http://127.0.0.1:5185/#pause=1). The build copies
+the modules and verifies the four inputs in `web/dist/getup-assets`.
+Choose **Scénarios → GetUp · Départ connu**. **Continuer SLOW** uses the
+live final state of the same world without loading a checkpoint.
 
 `package-lock.json` pins the official Apache-2.0 MuJoCo package to 3.17.0 with
 its integrity hash. A fresh install needs the package registry or a matching
@@ -562,5 +565,6 @@ require the repository-root loopback server, excluded local evidence and, for
 the harness, environment-specific
 browser tooling. Media and other checkpoints remain excluded. This backup
 does not deploy the site or establish arbitrary-pose or phone support.
-Only data/schema/hash and Git checks accompanied this addition: no clean
-install or new physical execution was performed.
+The original October backup was checked against the data, schema, hashes
+and Git records. See the [current tests](../../../docs/reproduction.md#navigateur)
+for the checks available after a fresh install.

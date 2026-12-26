@@ -2,7 +2,7 @@
 // CHROMIUM_PATH facultatif. GETUP_PROOFS peut désigner un dossier neuf.
 // Aucun checkpoint, aucune archive supplémentaire, aucun changement de commande.
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
+import {startPreview} from './start-preview.mjs';
 import {createHash} from 'node:crypto';
 import {mkdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -12,8 +12,7 @@ const out=process.env.GETUP_PROOFS;
 if (out) mkdirSync(out);
 const checksum=state=>createHash('sha256').update(Float64Array.from(state)).digest('hex');
 const close=(a,b)=>assert(Math.abs(a-b)<1e-8, a+' ≠ '+b);
-const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0','/LaboratoireHumain/'],
-  {stdio:['ignore','pipe','inherit']});
+const server=await startPreview({mount: '/LaboratoireHumain/'});
 const report={passed:false,errors:[]};
 let browser,page;
 
@@ -112,11 +111,7 @@ async function observe() {
 }
 
 try {
-  const url=await new Promise((ok,no)=>{
-    server.once('error',no);
-    server.stdout.once('data',data=>ok(String(data).trim().split(' ').at(-1)));
-    server.once('exit',code=>no(Error('Serveur arrêté, code '+code)));
-  });
+  const url=server.url;
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined,
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   report.chromium=browser.version();
@@ -283,6 +278,6 @@ try {
   console.error(error);
 } finally {
   await browser?.close();
-  server.kill();
+  server.close();
   console.log(JSON.stringify(report,null,2));
 }

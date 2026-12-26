@@ -36,10 +36,10 @@ const docs = [...tracked].filter(f => f.endsWith('.md'));
 const pkg = json('package.json');
 const {R26,R28} = json('docs/evidence/registre.json');
 const archive = json('docs/evidence/archives.json');
-const active = new Set(['README.md','TODO.md','ASSET_CREDITS.md','docs/README.md','docs/status.md',
+const active = new Set(['README.md','CONTRIBUTING.md','TODO.md','ASSET_CREDITS.md','scripts/README.md','docs/README.md','docs/status.md',
   'docs/reproduction.md','docs/evidence/README.md','web/mujoco/README.md','web/mujoco/local-getup/README.md',
   'docs/mujoco/architecture.md','docs/mujoco/mesures.md','docs/mujoco/roadmap.md',
-  ...docs.filter(f=>f.startsWith('docs/mujoco/')||f.startsWith('docs/evidence/p1/')||f.startsWith('docs/evidence/p2/'))]);
+  ...docs.filter(f=>/^docs\/(?:mujoco|evidence\/(?:mouvement|p1|p2))\//.test(f))]);
 const errors = [];
 const check = (condition, msg) => {if (!condition) errors.push(msg)};
 for (const f of active) check(tracked.has(f), 'Guide absent '+f);
@@ -75,13 +75,24 @@ function commandErrors(src) {
   }
   for (const [,cmd] of src.matchAll(/\bnpm (start|test)\b/g))
     if (!Object.hasOwn(pkg.scripts,cmd)) problems.push('commande npm inconnue '+cmd);
-  for (const [,f] of src.matchAll(/\b(?:node|python3?)(?: +-[\w-]+)* +(scripts\/[\w./-]+\.(?:mjs|js|py))\b/g))
+  for (const [,f] of src.matchAll(/\b(?:node|python3?)(?: +-[\w=-]+)* +(scripts\/[\w./-]+\.(?:mjs|js|py))\b/g))
     if (!tracked.has(f)) problems.push('outil absent '+f);
+  for (const [,f] of src.matchAll(/(?:^|\s)(tests\/[\w./-]+\.mjs)\b/g))
+    if (!tracked.has(f)) problems.push('test absent '+f);
   for (const [id] of src.matchAll(/\bF\d\d\b/g))
     if (!Object.hasOwn(R26.cases,id)) problems.push('identifiant R26 inconnu '+id);
   for (const [,series,id] of src.matchAll(/\bR28\.series\.(\w+)\.cases\.(\w+)/g))
     if (!Object.hasOwn(R28.series[series]?.cases??{},id)) problems.push('clé R28 absente '+series+'/'+id);
   return problems;
+}
+// Vérifier aussi les commandes réellement exécutées. Un nom npm valide
+// peut masquer une référence cassée après le déplacement d’un fichier.
+for (const [name,command] of Object.entries(pkg.scripts)) {
+  for (const msg of commandErrors(command)) errors.push('package.json — '+name+' — '+msg);
+}
+for (const file of tracked) {
+  if (!/^\.github\/workflows\/[^/]+\.ya?ml$/.test(file)) continue;
+  for (const msg of commandErrors(read(file))) errors.push(file+' — '+msg);
 }
 const index = new Map(docs.map(f=>[f,scan(read(f))]));
 let links=0, legacy=0, external=0;
@@ -226,7 +237,10 @@ for(const key of ['A','B','C']){
   }
 }
 check(totals===1854304&&observed===1335904,'Effectifs R30');
-assert.equal(commandErrors('npm run introuvable F99 R28.series.H.cases.aucun').length,3);
+assert.deepEqual(commandErrors('npm run introuvable && node scripts/absent.mjs && node --test tests/absent.test.mjs'),[
+  'script npm inconnu introuvable','outil absent scripts/absent.mjs','test absent tests/absent.test.mjs'
+]);
+assert.equal(commandErrors('F99 R28.series.H.cases.aucun').length,2);
 assert.deepEqual(scan('## Équilibre physique\n~~~sh\n[a](absent)\n~~~\n[b](b.md#test)'),
   {anchors:new Set(['équilibre-physique']),urls:[[5,'b.md#test']]});
 console.log({guides:active.size,documents:docs.length,liens:links,absencesHistoriques:legacy,

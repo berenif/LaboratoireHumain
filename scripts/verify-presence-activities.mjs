@@ -1,8 +1,7 @@
 // Parcours du guide avec les mêmes commandes que le visiteur. Le témoin
 // permet seulement de lire les mesures de la simulation et les projections.
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
-import {once} from 'node:events';
+import {startPreview} from './start-preview.mjs';
 import {mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {chromium,firefox,webkit} from 'playwright';
@@ -880,10 +879,8 @@ try{
   const file=offline?(await import('./build-offline.mjs')).offlinePath:null;
   if(offline)url=process.argv.includes('--file')?pathToFileURL(file).href:'http://localhost/presence.html';
   else{
-    server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0','/LaboratoireHumain/'],
-      {stdio:['ignore','pipe','inherit']});
-    const [line]=await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Serveur arrêté')})]);
-    url=line.toString().trim().split(' ').at(-1)+'presence.html';
+    server=await startPreview({mount: '/LaboratoireHumain/'});
+    url=server.url+'presence.html';
   }
   const groups=[
     [true,[[desk,1180,800,false],[routine,1100,770,false],[portrait,390,844,true],[hoops,360,780,true],[rooms,1060,730,false]]],
@@ -944,5 +941,5 @@ try{
   console.log('Activités · captures dans '+out);
 }finally{
   await browser?.close();
-  server?.kill();
+  server?.close();
 }

@@ -19,7 +19,7 @@ if(process.argv.includes('--check-waits')){
  assert.equal(check({done:true},{failed:true}),true,'Load failure must still escape wait');
  console.log(JSON.stringify({waitRegression:true,cases:7,ticks:0}));process.exit(0);
 }
-const {chromium}=await import('/opt/codex/cua_node/lib/node_modules/playwright/index.mjs');
+const {chromium}=await import('playwright');
 const restored=process.argv.includes('--restored-pause'),fullFinal=process.argv.includes('--full-journey-final');
 assert(!(restored&&fullFinal),'Select one authorized observation only');
 const dir=fullFinal?'web/proofs/getup-full-journey-final':restored?'web/proofs/getup-restored-pause':'web/proofs/getup-live-journey',run=process.argv.includes('--run'),before=fullFinal?205659:restored?201659:191459,max=restored?4000:14200;
@@ -36,7 +36,7 @@ const checkpoint=json('web/proofs/getup-browser-cycle/final-state.json');
 if(restored){assert.deepEqual(checkpoint,json('web/proofs/getup-live-journey/cycle-final.json'));assert.deepEqual(checkpoint.state,json('web/proofs/getup-live-journey/stopped-state.json').inspection.state);}
 const source=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const protocol={cycleTicks:restored?0:10200,continuationTicks:4000,maximumTicks:max,push:'same torso +X15N,120 native steps after800 calm steps',pause:'during pulse at40 applied native steps; camera then resume; full physical state and pulse counter must remain fixed',continuity:restored?'EXPLICITLY RESTORED endpoint, no fall/get-up replay; no intermediate setter/reset; SLOW sole owner; does NOT validate the interrupted live journey':'one initial known-entry restoration; same Physics object and full233-state handoff; no intermediate setter/reset; SLOW sole owner',success:restored?'exact233-state restoration, actual pause/resume,120 force ticks, last second calm, final pause':'both existing observedHold results, live handoff, actual pause/resume,120 force ticks, last second calm, final pause'};
-const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disk-cache-size=1','--media-cache-size=1']});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--disk-cache-size=1','--media-cache-size=1']});
 let fd,ledger,cycleFinal,offset=0,latestState,page;
 try{
  page=await browser.newPage({viewport:{width:1440,height:1100},deviceScaleFactor:1});const errors=[];

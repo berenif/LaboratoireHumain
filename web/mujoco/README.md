@@ -2,7 +2,9 @@
 
 [Démarrage et vérifications](../../docs/reproduction.md) · [État actuel](../../docs/status.md) · [Architecture](../../docs/mujoco/architecture.md)
 
-Le paquet autonome combine les modules de commande et les entrées GetUp locales. La construction privilégie les liens physiques, puis emploie une copie exclusive sur les systèmes incompatibles. Les octets de chaque ressource sont comparés à la source. Une destination déjà présente et différente arrête la construction. Ne jamais modifier les entrées liées par l’intermédiaire du dossier généré.
+Modifiez les sources de ce dossier et relancez `npm run build` avant de tester. La [liste des ressources](../../scripts/studio-assets.mjs) indique les modules et les licences copiés dans `web/dist/`. [L’atelier](app.js) et [Présence](presence.js) partagent [le démarrage du modèle compact](live-session.js), [le décor](playroom.js) et [les préférences de rendu](display-choice.js).
+
+Le paquet autonome combine les modules de commande et les entrées GetUp locales. La [copie des ressources](../../scripts/copy-runtime-asset.mjs) compare les octets à la source et détache les anciens liens physiques. Une destination déjà présente et différente arrête la construction. Les [tests du paquet](../../tests/build-assets.test.mjs) vérifient que l’édition d’une copie laisse l’original intact.
 
 ## Équilibre et marche
 
@@ -28,7 +30,7 @@ Le [rapport R30](../../docs/mujoco/r30.md) distingue les essais au ressort et ce
 
 ## Option locale R29
 
-À t = 0 en pause, **Automatique** et **Pas demandé** démarrent deux essais de 16 s à cible identique. Cliquer sur **Réinitialiser** pour revenir explicitement au départ entre deux essais. Le ressort intervient après dix secondes et lâche après 3,8 s. Le premier mode tient ici en station. Le second demande un déplacement du pied, sous les conditions physiques de décharge, de garde et de réception. La force délivrée dépend de la main. Le bouton de 25 cm conserve R26.
+Après **Réinitialiser** (R), à t = 0 en pause, **Automatique** et **Pas demandé** démarrent deux essais de 16 s à cible identique. Cliquer sur **Réinitialiser** pour revenir explicitement au départ entre deux essais. Le ressort intervient après dix secondes et lâche après 3,8 s. Le premier mode tient ici en station. Le second demande un déplacement du pied, sous les conditions physiques de décharge, de garde et de réception. La force délivrée dépend de la main. Le bouton de 25 cm conserve R26.
 
 En manipulation libre, choisir R29 dans **Simulation**. Les [couches de diagnostic et la relecture](../../docs/mujoco/atelier.md) restent indépendantes de la prise. La marge affichée à 100 ms est une estimation de pression. Le message « Hors capacité estimée » ne certifie pas la chute. Consulter les [limites](../../docs/mujoco/r29.md) et les [commandes de reproduction](../../docs/reproduction.md).
 
@@ -50,129 +52,6 @@ hors du paquet. Le bouton de traction ne déplace que la cible du ressort.
 Le bloc historique qui suit concerne les modes antérieurs. Voir le
 [bilan et les limites](../../docs/experiments/reprise-bilan.md).
 
-## Notices historiques des modes, octobre 2026
+## Archives
 
-Les indications de construction, d’hébergement et d’accès aux preuves ci-dessous décrivent les expériences à leur date. Voir la [procédure actuelle](../../docs/reproduction.md) avant de les reproduire.
-
-`npm ci` then `npm run build && npm start` opens a local preview at
-http://127.0.0.1:5185. No SDK or Rust build is required for this path.
-`npm test` runs the Chromium interaction checks (Playwright dev dependency;
-set CHROMIUM_PATH if Chromium is not /usr/bin/chromium).
-
-The pinned official `@mujoco/mujoco` 3.17.0 single-thread WASM and JavaScript
-are served locally. There are no CDN calls, telemetry, recordings, remote APIs
-or model downloads at runtime. The server binds only to loopback. Deployment
-and external sharing are separate actions, not performed by these scripts.
-
-The existing GetUp MJCF remains the source: 16 massive bodies, 21 hinge
-actuators, 800 Hz timestep, unchanged geometry, collisions, limits, passive
-parameters and actuator definitions. The build removes only visual includes
-and named material attributes, because rendering reuses the existing compact
-capsule renderer and app styles. MuJoCo's contact solver is not Rapier, and
-old Rapier verdicts do not qualify this engine.
-
-The default remains passive (`ctrl=0`). The optional Balance mode uses only
-the 21 existing joint actuators: bounded posture PD, COM position/velocity
-feedback on ankles and torso inclination feedback on hips. No root force,
-gravity compensation, contact injection or state overwrite is used. Walking
-and recovery from arbitrary falls are not implemented. The separate known-entry
-GetUp scenario is described below. A measured fall (torso below 0.65 m or upright
-cosine below 0.4 after 0.5 s) latches passive commands until reset/mode change.
-The original reset starts above the floor and includes a short landing; no
-initial-state correction was made to hide this transient. User drag applies a bounded spring/damper force
-at the selected body point, including its moment around body COM; release,
-blur, pointer cancellation, pause and reset clear the grab. Push is a finite
-60 ms user force on the torso. Only explicit reset or the announced initial restoration for Essai GetUp changes
-qpos directly; no state is restored during that scenario or its live continuation.
-The app starts paused. Drag empty space to orbit; use wheel/buttons to zoom.
-
-The main view uses the same 3D capsule positions and depth-sorted projection
-as the previous compact renderer, now reading MuJoCo geometry transforms.
-This is not a prerecorded animation. Body contacts and joint dynamics run in
-WASM. The build includes the small app modules, the existing GetUp sequencer and
-reader, CSS, model, pinned WASM, frozen student and two measured runtime inputs.
-It does not include the teacher, videos, other checkpoints or experiment traces.
-
-Legacy Impact, Playground, Recovery, terrains and controllers are preserved
-in `rust/` and Git, outside this MVP's active path. Use `build:legacy`,
-`start:legacy`, `test:legacy` with their original toolchain. Return reference:
-`local/rapier-before-mujoco-ea21723`; unlaunched029 work retained in d82bf4d.
-No historical proof, video, checkpoint or local toolchain was deleted.
-
-Browser acceptance covers real contacts, physical drag/release, push, pause,
-camera, focus-loss release and 25 consecutive resets. Local screenshots and
-machine-readable results are under web/proofs (gitignored). MuJoCo tick counts
-are reported separately; Rapier history remains 45,735 ticks.
-
-## Double-support validation
-
-Frozen push: 15 N for 0.150 s at torso COM, world +X, −X and +Y.
-Each case starts from the same reset, stands for 10 s and settles for 5 s
-after the push. Criteria after the first second: torso tilt <20 degrees,
-feet-only support, both foot loads >1 N, horizontal foot displacement <30 mm,
-continuous saturation <0.25 s, final COM speed <0.03 m/s.
-
-All three passed with the final controller. Maximum tilt 9.55 degrees;
-maximum horizontal foot displacement 0.614 mm; minimum individual foot load
-158.4 N. Final speed below 0.052 mm/s. No saturation after the first second;
-initial landing can reach the unchanged torque limits. Quiet posture retains
-about 7.95 degrees torso inclination: this is limited balance, not perfectly
-vertical tracking or a general recovery controller.
-
-`node scripts/verify-mujoco-balance.mjs` performs the fixed numeric protocol;
-it refuses to overwrite its final proof. `node scripts/verify-mujoco-balance-browser.mjs`
-checks the actual interface in Chromium. `npm test` preserves passive MVP tests.
-The existing screenshot-based test needed scrolling back to the canvas before
-its final focus-loss grab; controls now make the sidebar taller.
-
-No physical phone was tested. No walking, recovery or robustness beyond the
-three frozen pushes is claimed. The passive rollback is
-`local/mujoco-passive-mvp-494674c`.
-
-Accounting: web/proofs/balance-ledger.json retains all measured runs. One
-legacy passive-browser test failed before its final counter was persisted;
-its integration count is unknown and explicitly recorded as such. The
-confirmed cumulative MuJoCo count is therefore a lower bound, not an exact
-total. Rapier remains frozen at 45,735 ticks.
-
-## Packaged known-entry GetUp
-
-The hosted app exposes Essai GetUp without a query string. It explicitly restores
-one known initial state, runs 2 s passive fall, 8.5 s SLOW and 3.75 s observation,
-then pauses with its report. Continuer SLOW uses that same live world and the
-existing bounded continuation, including its announced 15 N +X test pulse.
-There is no Balance handoff or new controller. The completed local browser
-journey validated 14,200 steps with the pause/camera/resume interruption; see
-[the recorded scope](local-getup/README.md#complete-live-browser-journey-24-october-2026).
-Historical failed and incomplete trials remain separate. No phone validation
-or general recovery guarantee follows from this one known-entry journey.
-
-`npm run build` produces a self-contained `web/dist`. Its `getup-assets` inputs
-are hard links to immutable tracked sources to avoid duplicating weights in the
-workspace; the output can be packaged as ordinary file bytes. A stale, differing
-linked asset causes a clear build error instead of overwriting its source.
-
-`node scripts/verify-mujoco-package.mjs` checks hashes, paths, the unchanged
-controller regions and existing student/PD fixtures without physical steps.
-The packaging change also passed a Chromium load from dist alone: visible
-button, all assets fetched, exact 233-value initial state on an unstepped clone,
-and camera/pause state unchanged. No new dynamic test or clean install was run
-for this packaging change. Deployment is a separate owner-private Sites action.
-
-## Mobile layout acceptance (24 October 2026)
-
-The same Pause and camera elements now share a compact sticky toolbar; GetUp
-and Continue follow the scene, with the known-entry state replacement warning
-always visible. Long explanations use native details/summary; the recorded
-reports remain outside the collapsed section. Landscape uses two columns with
-a viewport-height scene instead of a 500 px minimum. Touch targets are at least
-44 × 44 CSS pixels. No application handlers, physics, model or policies changed.
-
-`node scripts/verify-mujoco-mobile-layout.mjs <new-proof-directory>` checks
-360×800, 390×844, 844×390 and 1366×900 in installed Chromium. It never clicks
-Start, GetUp, Push or Reset: camera, details and scrolling leave time, qpos/qvel,
-forces and counters unchanged at zero steps. The report is an explicitly
-labelled DOM layout fixture, not a simulated or restored result. The test checks
-control identities, bounds and the rendered mannequin; portrait and landscape
-screenshots were inspected. This is touch emulation, not a real Android test.
-The optional LH_PLAYWRIGHT_MODULE and CHROMIUM_PATH select existing tooling.
+Les [notices d’octobre 2026](../../docs/experiments/atelier-2026-10.md) décrivent le mode passif initial, les essais sur deux appuis et les contrôles de l’ancienne interface mobile. Les [notes GetUp et SLOW](local-getup/README.md) distinguent le scénario à entrée connue du relevage en jeu libre.

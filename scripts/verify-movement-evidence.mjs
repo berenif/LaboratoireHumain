@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync as read} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {checkStudyFile} from './study-sources.mjs';
 import {readReport,gestureJobs,sha} from './movement-report.mjs';
 import {verifyCampaign} from './verify-movement.mjs';
 import {compareCampaigns} from './compare-movement.mjs';
@@ -64,7 +65,7 @@ export function verifyEvidence(dir=evidenceDir,checkBuild=false){
     if(updated)assert.equal(digest,activation.measuredControllerSHA256);
     if(terrain?.sources[path])assert.equal(digest,after.report.sources[path]);
     const expected=terrain?.sources[path]??(updated?activation.controllerSHA256:digest);
-    assert.equal(sha(read(new URL(path,root))),expected,'Construction différente · '+path);
+    checkStudyFile(path,sha(read(new URL(path,root))),expected);
    }
   }
   const code=read(new URL('web/dist/balance-dynamics.js',root),'utf8');

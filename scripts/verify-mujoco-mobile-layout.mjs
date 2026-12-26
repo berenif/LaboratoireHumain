@@ -12,7 +12,7 @@ const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist'
 let browser;
 try{
  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Preview readiness timeout')),5000);server.stdout.on('data',b=>{if(String(b).includes('5204')){clearTimeout(timer);resolve()}});server.once('exit',c=>{clearTimeout(timer);reject(Error('Preview exited '+c))})});
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disk-cache-size=0']});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--disable-dev-shm-usage','--disk-cache-size=0']});
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
  await page.goto('http://127.0.0.1:5204/',{waitUntil:'networkidle'});await page.waitForFunction(()=>window.__lhMujoco?.state);

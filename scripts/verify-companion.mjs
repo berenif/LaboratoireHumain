@@ -1,8 +1,7 @@
 // Exercer le sélecteur au doigt et à la souris. Comparer deux rendus de
 // la même pause dans le même navigateur, sans imposer de pixels à un GPU.
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
-import {once} from 'node:events';
+import {startPreview} from './start-preview.mjs';
 import {chromium} from 'playwright';
 
 const errors=[];
@@ -213,11 +212,9 @@ async function check(browser,url,mobile,renderer){
   }finally{await page.close()}
 }
 
-const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0','/LaboratoireHumain/'],
-  {stdio:['ignore','pipe','inherit']});
+const server=await startPreview({mount: '/LaboratoireHumain/'});
 try{
-  const [line]=await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Serveur arrêté')})]);
-  const url=line.toString().trim().split(' ').at(-1);
+  const url=server.url;
   for(const renderer of ['WebGL2','Canvas 2D']){
     const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
       args:[renderer==='WebGL2'?'--enable-unsafe-swiftshader':'--disable-webgl','--disable-dev-shm-usage']});
@@ -226,4 +223,4 @@ try{
     }finally{await browser.close()}
   }
   assert.deepEqual(errors,[]);
-}finally{server.kill()}
+}finally{server.close()}

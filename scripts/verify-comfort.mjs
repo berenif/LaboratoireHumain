@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
+import {startPreview} from './start-preview.mjs';
 import { chromium } from 'playwright';
 import { installContactReader, checkContactPixels } from './contact-pixels.mjs';
 
@@ -135,18 +134,15 @@ async function retry(page, root) {
   }
 }
 
-const server = spawn(process.execPath, ['scripts/serve-rust-preview.mjs', 'web/dist', '0', '/LaboratoireHumain/'],
-  { stdio: ['ignore', 'pipe', 'inherit'] });
+const server = await startPreview({mount: '/LaboratoireHumain/'});
 let browser;
 try {
-  const [line] = await Promise.race([once(server.stdout, 'data'),
-    once(server, 'exit').then(() => { throw Error('Serveur arrêté'); })]);
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined,
     args: ['--disable-webgl', '--disable-dev-shm-usage'] });
   const page = await browser.newPage({ viewport: { width: 320, height: 568 }, hasTouch: true, locale: 'fr-FR', reducedMotion: 'reduce' });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  const root = line.toString().trim().split(' ').at(-1);
+  const root = server.url;
   await page.goto(root);
   await workshop(page);
   await presence(page);
@@ -157,5 +153,5 @@ try {
   console.log('Petit écran, clavier, trois styles de main, décor partagé, commandes au repos, souvenirs en jeu, retour et rechargement · OK');
 } finally {
   await browser?.close();
-  server.kill();
+  server.close();
 }

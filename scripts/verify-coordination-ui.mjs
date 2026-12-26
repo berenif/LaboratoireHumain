@@ -1,7 +1,7 @@
 // Même parcours sur web/dist et sur le site publié. Le pont de l'atelier
 // sert uniquement à lire l'état du mannequin entre deux gestes.
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
+import {startPreview} from './start-preview.mjs';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 
@@ -129,13 +129,8 @@ let server,browser;
 try{
   let url=process.env.SITE;
   if(!url){
-    server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0','/LaboratoireHumain/'],
-      {stdio:['ignore','pipe','inherit']});
-    url=await new Promise((resolve,reject)=>{
-      server.once('error',reject);
-      server.once('exit',code=>reject(Error('Arrêt du serveur local, code '+code)));
-      server.stdout.once('data',data=>resolve(String(data).trim().split(' ').at(-1)));
-    });
+    server=await startPreview({mount: '/LaboratoireHumain/'});
+    url=server.url;
   }
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
@@ -149,6 +144,6 @@ try{
   await checkPair(page,profile);
   assert.deepEqual(errors,[]);
 }finally{
-  server?.kill();
+  server?.close();
   await browser?.close();
 }

@@ -4,39 +4,56 @@ Depuis la racine du dépôt. Les dossiers de sortie doivent être neufs. Garder 
 
 ## Accessible après installation
 
-Utiliser Node ≥ 22.13 et npm avec accès au registre ou un cache conforme au fichier de verrouillage. Dans un clone, le [contrôle documentaire](../scripts/check-docs.mjs) appelle `git ls-files`. Dans `LaboratoireHumain-Sources.zip`, il vérifie les empreintes du fichier `SHA256SUMS` après extraction, sans Git. Pour modifier les sources, utiliser un clone ou lancer `git init` dans le dossier extrait avant de travailler. Les commandes suivantes construisent le paquet et ne lancent aucune campagne.
+Utiliser Git, npm et Node.js 24 LTS ou 22 à partir de 22.13.0. Prévoir un accès au registre ou un cache conforme au [fichier de verrouillage](../package-lock.json). Les [dépendances des études](evidence/README.md#dépendances-des-études) expliquent le passage à jsdom 29. Pour l’installation et la carte des sources, voir [Contribuer](../CONTRIBUTING.md). Les deux suites suivantes utilisent Node et le paquet MuJoCo construit localement. Elles incluent des simulations courtes et la relecture des mesures publiées. Elles ne relancent aucune campagne complète.
 
 ```sh
 npm ci
-npm run docs:check
-npm run test:portable
-npm run test:coordination
-npm run test:p1
-npm run verify:p1
-npm run test:p2
-npm run verify:p2
-npm run test:r29
+npm run check
+npm run check:companion
 ```
 
-Le contrôle portable inclut la construction, les empreintes des fichiers, la parité du réseau et des correcteurs, des contrats algébriques et des tests Node. Il rejoue les deux mains de R29 et R30 à 33 cm et leurs témoins de maintien. Il omet explicitement l’audit d’octobre exigeant des archives.
+Dans un clone, le [contrôle documentaire](../scripts/check-docs.mjs) appelle `git ls-files`. Dans `LaboratoireHumain-Sources.zip`, il vérifie les empreintes du fichier `SHA256SUMS` après extraction, sans Git. Pour modifier les sources, utiliser un clone ou lancer `git init` dans le dossier extrait. Une archive ZIP téléchargée depuis GitHub ne comporte pas ce manifeste.
 
-Le [workflow MuJoCo](../.github/workflows/rust-rework.yml) utilise Node 22.13.0 sous Ubuntu. Il exécute les commandes ci-dessus puis `node --test tests/studio-recorder.test.mjs tests/challenge.test.mjs`. Il installe Chromium, vérifie la coordination, les rapports P1 et P2, les essais tactiles et les deux mesures hors ligne à densité 1. Les suites utilisent les modules construits dans `web/dist`. Le workflow y copie les deux rapports et compare chaque copie au fichier de `outputs/`. Les demandes de fusion exécutent ces contrôles. Sur `main`, après réussite et hors demande de fusion, GitHub Pages publie le contenu de `web/dist`. Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
+Le [workflow MuJoCo](../.github/workflows/mujoco.yml) exécute ces deux suites dans des dossiers séparés sous Ubuntu avec Node 22.13.0. Dans un même clone, les lancer successivement car elles écrivent dans `web/dist/`. Pour isoler une étape, consulter le tableau. Les commandes `test:balance`, `test:coordination`, `test:coordination-ui` et `test:r29` s’utilisent après `npm run build`.
 
 | Vérification locale | Ce qu’elle couvre | Dans le workflow MuJoCo |
 |---|---|---|
-| `npm run docs:check` | Liens internes, ancres, commandes et registres R26 à R30. Sans dossiers externes, les originaux absents restent hors contrôle. | Oui |
-| `npm run test:terrain` et `npm run test:balance` | Contacts, parcours sur relief, marche, disque, traction et relevage. Construire avant `test:balance` seul. | Oui, via `test:portable` |
+| `npm run docs:check` et `npm run lint` | Liens internes, ancres, commandes des guides, scripts npm, workflows et registres R26 à R30. `lint` ajoute la syntaxe JavaScript. Les originaux externes exigent leurs propres dossiers. | Oui, via `check` |
+| `npm run test:portable` | Construction, empreintes, parité du réseau et des correcteurs, contrats algébriques, terrain, équilibre et témoins R29 et R30. L’audit d’octobre exigeant des archives reste séparé. | Oui, via `check` |
+| `npm run test:terrain` et `npm run test:balance` | Contacts, parcours sur relief, marche, disque, traction et relevage | Oui, via `test:portable` |
 | [`npm run test:coordination`](#vérifier-la-coordination) | Profil, tâches motrices, retour au témoin, import et réintégration de commandes A/B | Oui |
-| [`npm run test:coordination-ui`](../scripts/verify-coordination-ui.mjs) | Démarrage guidé, changement de contrôleur, courbes, couverture et relecture d’une paire dans Chromium | Oui |
 | [`npm run test:p1` et `npm run verify:p1`](evidence/p1/reproduction.md) | Conversion sur deux BVH, observateurs, critères et relecture des 4 011 lignes des neuf journaux P1 | Oui |
-| [`npm run test:p1-report`](../scripts/p1/test-report.mjs) | Rapport hors ligne, navigation clavier et dix téléchargements CSV | Oui |
 | [`npm run replay:p1 -- boundary/0`](evidence/p1/reproduction.md#rejouer-une-entrée) | Recalcul d’essais désignés par identifiant et comparaison des lignes aux journaux | Un témoin dans `test:p1` |
 | [`npm run test:p2` et `npm run verify:p2`](#refaire-les-expériences-p2) | Corps, correction V4, intentions V5, comparaison de trajectoires, lecture des 264 simulations, des 144 tractions complémentaires et des relevés mobiles | Oui |
-| [`npm run test:p2-ui`](../scripts/p2/test-ui.mjs) | Rapport autonome, atelier tactile, commandes et téléchargements | Oui |
-| [`npm run bench:p2`](../scripts/p2/bench.mjs) | Marche, arrêt et GetUp avec relevé des images et des entrées | Chromium à densité 1 |
-| `npm run verify:observer` et `npm run verify:movement` | Construction et relecture des [journaux V1 et V2](evidence/mouvement/README.md), sans nouvelle simulation | Non |
-| `npm run test:movement` et `npm run test:adaptive` | Tests de l’observateur, de la référence et des virages, avec de nouvelles intégrations | Non |
-| `npm test` et [suites de l’atelier](#atelier-interactif) | Parcours dans le navigateur, dont le démarrage guidé et le retour au témoin pour `npm test` | Non |
+| `npm run test:r29` et `node --test tests/studio-recorder.test.mjs tests/challenge.test.mjs` | Décisions R28 et R29, intégrité, enregistrement et défi de lâcher | Oui |
+| `npm run test:tools` | Copies GetUp, serveur local, provenance des dépendances et planches de traction | Oui, via `check` |
+| `npm run test:compact` | Dimensions du compagnon, appuis, freinage, relevage, pelage, moufle et relecture | Oui, via `check:companion` |
+| [`npm run test:presence:node` et `npm run test:presence:activities:node`](mujoco/presence.md#vérification) | Comportement, apprentissage, mémoire et parcours physiques des activités et des défis | Oui, via `check:companion` |
+| `npm run verify:observer` et `npm run verify:movement` | Construction et relecture des [journaux V1 et V2](evidence/mouvement/README.md), sans nouvelle simulation | Oui, via `npm run check:movement` dans `check` |
+| `npm run test:movement` et `npm run test:adaptive` | Tests de l’observateur, de la référence et des virages, avec de nouvelles intégrations | Oui, via `check:movement` |
+| `npm run test:legacy` | Outils et contrats de la version historique, avec Node et Python 3, sans compilation Rust | Oui, après `check` |
+
+### Vérifier le site avant publication
+
+Avec [Chromium installé](#navigateur), la tâche `application` enchaîne les contrôles suivants. `npm run build:pages` vérifie le paquet puis génère les deux rapports directement dans le site. Les tests ouvrent les mêmes fichiers que ceux destinés à la publication.
+
+```sh
+npm test
+npm run test:comfort
+npm run test:getup-parity
+npm run build:pages
+npm run test:coordination-ui
+node scripts/p1/test-report.mjs web/dist/p1.html
+node scripts/p2/test-report.mjs web/dist/p2.html
+node scripts/p2/test-ui.mjs
+node scripts/p2/bench.mjs --dpr 1
+```
+
+Les [contrôles P1](../scripts/p1/test-report.mjs) et [P2](../scripts/p2/test-report.mjs) vérifient la consultation des rapports hors ligne et le téléchargement des CSV. Le [parcours tactile](../scripts/p2/test-ui.mjs) et le [banc mobile](../scripts/p2/bench.mjs) testent l’interface, la marche et GetUp avec un écran émulé.
+
+Une demande de fusion exécute les contrôles sans déployer. Sur `main`, après la réussite des deux tâches et hors demande de fusion, GitHub Pages publie `web/dist/`. Le [workflow historique Rust](../.github/workflows/deploy-pages.yml) reste manuel et indépendant.
+
+Pour conserver les rapports séparément, utiliser `npm run reports:p1` et `npm run reports:p2`. Les fichiers restent dans `outputs/`. Les commandes `npm run test:p1-report` et `npm run test:p2-ui` construisent et vérifient ces exemplaires locaux. Une nouvelle construction de l’application remet les deux rapports de `web/dist/` à part dans `web/proofs/build-preserved/`, avec leur empreinte dans le nom.
 
 ### Refaire la validation P1
 
@@ -102,7 +119,7 @@ npx playwright install --only-shell chromium
 npm run test:coordination-ui
 ```
 
-Le [test Chromium](../scripts/verify-coordination-ui.mjs) sert `web/dist` sous `/LaboratoireHumain/` sur un port local libre. Il vérifie le changement de contrôleur après deux secondes de réception, les trois courbes de foulée et le message **Insuffisant** en course. Il télécharge la paire, recharge la page, importe le fichier et relance les deux simulations. Les commandes et les bilans doivent rester identiques, sauf le temps de calcul `stepMs`.
+Le [test Chromium](../scripts/verify-coordination-ui.mjs) sert `web/dist` sous `/LaboratoireHumain/` sur un port local libre. Il ouvre le compagnon en pause avec `#pause=1`, sélectionne **Référence CMU** et vérifie le changement de contrôleur après deux secondes de réception, les trois courbes de foulée et le message **Insuffisant** en course. Il télécharge la paire, recharge la page, importe le fichier et relance les deux simulations. Les commandes et les bilans doivent rester identiques, sauf le temps de calcul `stepMs`.
 
 Après publication, pour tester le site avec ce même parcours depuis Bash, utiliser `SITE=https://berenif.github.io/LaboratoireHumain/ npm run test:coordination-ui`. Le navigateur lit la paire localement.
 
@@ -140,7 +157,7 @@ Lire `results[0]` pour A et `results[1]` pour B. Vérifier `controller`, `profil
 
 ### Équilibre à 360°
 
-Le [banc de rattrapage](../scripts/check-balance.mjs) produit une ligne JSON par essai. Il utilise `Balance` sans coordination CMU, avec `adaptiveRecovery: false` par défaut. Dans l’atelier, choisir le sol plat normal et décocher **Coordination humaine expérimentale** et **Rattrapage adaptatif · essai** pour retrouver ces réglages. **Une commande qui se termine sans erreur peut contenir des chutes et des arrêts refusés.** Lire les [critères de marche et d’arrêt](mujoco/mesures.md#lire-une-marche-en-mode-360) avant de compter les succès.
+Le [banc de rattrapage](../scripts/check-balance.mjs) produit une ligne JSON par essai. Il utilise `Balance` sans coordination CMU, avec `adaptiveRecovery: false` par défaut. Dans l’atelier, choisir **Référence CMU** sur sol plat normal et décocher **Coordination humaine expérimentale** et **Rattrapage adaptatif · essai** pour retrouver ces réglages. **Une commande qui se termine sans erreur peut contenir des chutes et des arrêts refusés.** Lire les [critères de marche et d’arrêt](mujoco/mesures.md#lire-une-marche-en-mode-360) avant de compter les succès.
 
 Les [tests de posture](../tests/balance.test.mjs) utilisent le même modèle. Pour les isoler après construction, lancer `node --test --test-name-pattern="station, soulager|opposé|allégée|en plein pas|effort léger|impulsion latérale|vol initial" tests/balance.test.mjs`. Les valeurs affichées concernent le centre de masse par rapport aux pieds, la course du poignet par rapport à l’épaule, la position du pied à sa remise en charge et la distance parcourue sous poussée. La position du pied est prise au premier intervalle au-dessus de 30 N. La qualification d’un pas complet demande en plus une charge maintenue.
 
@@ -343,16 +360,45 @@ for (const angle of angles) for (const [fall, walk] of [[94, angle], [angle, (an
 
 ### Navigateur
 
-Après construction, `npm start` sert uniquement `web/dist` sur [127.0.0.1:5185](http://127.0.0.1:5185/). Arrêter avec Ctrl+C. Les tests utilisent par défaut le Chromium de Playwright. Pour choisir un autre exécutable, définir `CHROMIUM_PATH` dans le terminal. Depuis la racine du dépôt, installer Chromium si nécessaire puis lancer les tests.
+Après `npm run build` ou `npm run build:pages`, `npm start` sert uniquement `web/dist` sur [127.0.0.1:5185](http://127.0.0.1:5185/). Arrêter avec Ctrl+C. Les tests utilisent par défaut le Chromium de Playwright. Pour choisir un autre exécutable, définir `CHROMIUM_PATH` dans le terminal. Depuis la racine du dépôt, installer Chromium si nécessaire puis lancer les tests. Sur un système Linux sans les bibliothèques nécessaires, utiliser `npx playwright install --with-deps --only-shell chromium` comme dans le workflow.
 
-```powershell
-npx playwright install chromium
+```sh
+npx playwright install --only-shell chromium
 npm test
-npm run test:recovery
-node scripts/r28-browser.mjs ../navigateur-neuf r28 --with-trial
+npm run test:comfort
 ```
 
-`npm test` reconstruit puis vérifie les interactions du MVP sous Chromium. Il contrôle aussi le démarrage avec `GuidedBalance`, le passage à `Balance`, puis la réactivation du même profil sans changement de pose. Pour vérifier le dialogue complet, lancer [`npm run test:coordination-ui`](#vérifier-la-coordination) ou suivre le [parcours A/B](mujoco/coordination.md#faire-une-comparaison). `npm run test:recovery` utilise le paquet déjà construit pour R26. Le troisième test explore les glissers R28 et le bouton R26. Ces tests intègrent de la physique. Une réussite ne qualifie ni tous les profils de traction ni le cycle complet GetUp. Pour une nouvelle série du premier test, choisir un dossier neuf via `MUJOCO_PROOFS`.
+[`npm test`](../scripts/verify-mujoco-mvp.mjs) reconstruit le paquet, observe le démarrage automatique du compagnon et vérifie l’ouverture en pause avec `#pause=1`. Il passe du bureau au format téléphone en portrait puis en paysage et vérifie que la caméra se relève sans déplacer le compagnon. De retour au format bureau, il sélectionne **Référence CMU**, passe de `GuidedBalance` à `Balance`, puis réactive le profil sans changement de pose. Il exerce aussi les contacts, la traction, le relâchement et les réinitialisations. Pour conserver les captures dans un dossier précis, définir `MUJOCO_PROOFS` avant le lancement.
+
+[`npm run test:comfort`](../scripts/verify-comfort.mjs) vérifie la navigation au clavier sur petit écran, le partage du décor et de la moufle, la pause pendant la lecture du carnet et le retour à l’atelier. Pour contrôler le dialogue A/B, lancer [`npm run test:coordination-ui`](#vérifier-la-coordination) après construction ou suivre le [parcours manuel](mujoco/coordination.md#faire-une-comparaison).
+
+#### Petit compagnon et Présence
+
+- [`npm run test:companion`](../scripts/verify-companion.mjs) compare les niveaux de pelage dans les deux pièces, avec WebGL et Canvas, au doigt et à la souris. Il simule aussi une perte du contexte WebGL sur téléphone en pause.
+- `npm run test:presence` et `npm run test:presence:activities` ajoutent les parcours navigateur aux [tests Node de Présence](mujoco/presence.md#vérification). Pour observer deux minutes simulées sans intervention, utiliser `npm run test:presence -- --observe`. Après construction, `node scripts/verify-presence.mjs observe` lance cette seule observation.
+- `npm run test:presence:offline` vérifie les activités dans le fichier autonome qui ouvre Présence. Pour construire ce fichier sans lancer les tests, utiliser `npm run build:presence:offline`.
+
+#### Comparaisons historiques R26 et R28
+
+Les parcours navigateur [R26](../scripts/reprise-browser.mjs) et [R28](../scripts/r28-browser.mjs) supposent l’interface du 13 décembre 2026. À cette date, l’atelier s’ouvrait en pause à t = 0 avec R29 déjà sélectionné. Dans l’atelier actuel, le démarrage automatique désactive le bouton R26 et le contrôle initial de R28 échoue. Pour tester l’interface actuelle, utiliser `npm run test:studio`.
+
+Pour rejouer ces deux parcours, partir d’un clone contenant la [révision `106d5ab`](https://github.com/berenif/LaboratoireHumain/tree/106d5ab7b219ce52d1c8debddef9b79c2ecb4782). Depuis la racine, créer une archive de travail dans un emplacement neuf. Git reprend les sources de décembre et ajoute les trois fichiers npm du clone actuel. Les versions de MuJoCo, de Three.js, des ressources et de Playwright sont identiques. Les 34 fichiers construits ont été comparés octet par octet avec ceux obtenus à partir du verrou d’origine.
+
+```sh
+git -c core.autocrlf=false archive --format=zip --prefix=atelier-106d5ab/ --add-file=package.json --add-file=package-lock.json --add-file=.npmrc --output=../atelier-106d5ab.zip 106d5ab7b219ce52d1c8debddef9b79c2ecb4782 scripts web rust/browser rust/crates/model/data rust/crates/sim/data/getup-policy
+```
+
+Extraire le ZIP à côté du clone, puis lancer les commandes suivantes **dans le dossier extrait `atelier-106d5ab/`**, une à la fois. Choisir des dossiers de résultats neufs. Cette ancienne construction utilise des liens physiques pour les poids GetUp. Ne pas modifier les fichiers générés.
+
+```sh
+npm ci
+npx playwright install --only-shell chromium
+npm run build
+npm run test:recovery -- ../navigateur-r26-neuf
+node scripts/r28-browser.mjs ../navigateur-r28-neuf r28 --with-trial
+```
+
+Le premier parcours mesure l’essai calibré et une traction à la souris. Le second contrôle la pose finale de F04 et quatre glissers. Ces tests intègrent de la physique. Une réussite ne qualifie ni tous les profils de traction ni le cycle complet GetUp.
 
 ### Atelier interactif
 
@@ -437,11 +483,11 @@ node scripts/reprise-series.mjs ../serie-neuve
 node scripts/r28-lab.mjs ../H-neuf docs/experiments/r28-H.json ../serie-neuve/F04
 ```
 
-Le lecteur suivant écrit les verdicts manquants de la série neuve et vérifie la reprise. En ajoutant le dossier original comme second argument à la première commande, on compare aussi les traces et états. Les deux commandes suivantes requièrent Chromium pour le parcours puis son rapport pour la synthèse. Le refus numérique de F06 reste attendu.
+Le lecteur suivant écrit les verdicts manquants de la série neuve et vérifie la reprise. En ajoutant le dossier original comme second argument à la première commande, on compare aussi les traces et états. Pour la deuxième commande, préparer [l’atelier du 13 décembre](#comparaisons-historiques-r26-et-r28) à côté du clone, jusqu’à `npm run build` inclus. Depuis la racine du clone, `--prefix` lance le parcours Chromium dans ce dossier. Le rapport alimente la synthèse. Le refus numérique de F06 reste attendu.
 
 ```sh
 node scripts/reprise-compare.mjs ../serie-neuve
-node scripts/reprise-browser.mjs ../serie-neuve/navigateur
+npm --prefix ../atelier-106d5ab run test:recovery -- ../serie-neuve/navigateur
 node scripts/reprise-acceptance.mjs ../serie-neuve
 ```
 
@@ -460,7 +506,7 @@ Lire le champ `verdict`. F07 réussit l’annulation de flexion sans valider de 
 
 ## Candidat R29
 
-La [synthèse](mujoco/r29.md) distingue les contrôles historiques et les comparaisons R29. Utiliser Node 26.15.0 pour se rapprocher des conditions de mesure. Reconstruire avec `npm run build`, puis lancer `npm start` ou ouvrir [Lancer.cmd](../Lancer.cmd) sous Windows. Les deux essais de 33 cm démarrent depuis la pause initiale. **Réinitialiser** (R) rétablit le départ entre eux.
+La [synthèse](mujoco/r29.md) distingue les contrôles historiques et les comparaisons R29. Utiliser Node 26.15.0 pour se rapprocher des conditions de mesure. Reconstruire avec `npm run build`, puis lancer `npm start` ou ouvrir [Lancer.cmd](../Lancer.cmd) sous Windows. Pour les deux essais de 33 cm, partir de [l’atelier en pause](http://127.0.0.1:5185/#pause=1) ou appuyer sur **R** avant le premier essai. **Réinitialiser** (R) rétablit le départ entre eux.
 
 ### Relectures de la livraison sans intégration
 
@@ -568,6 +614,22 @@ node scripts/r30-forces.mjs ../r30-C-neuf
 Prévoir 873 600 intégrations, sources comprises. Dans `summary.csv`, regrouper les 120 lignes par `id` et `source`. Pour comparer le pas demandé au pas adaptatif, sélectionner par exemple `A31`, source `R29`, puis les commandes `step` et `R30`. Si l’une des deux lignes a `refused > 0`, la paire reste non concluante. Sinon, comparer les valeurs de `ok`. Répéter avec la source `R30` pour voir l’effet d’un autre historique de force. Le [plan C](experiments/r30-efforts.md) décrit les six commandes.
 
 Les calculs initiaux ont utilisé Node 26.15.0, MuJoCo 3.17.0 et une machine little-endian. Les [empreintes de référence](evidence/r30-sources.json) couvrent le modèle, le moteur, les sources et les résultats. L’empreinte `trajectory` concatène à chaque intervalle positions, vitesses et commandes des moteurs en Float64, préparation comprise. Des différences numériques entre environnements peuvent rompre une égalité bit à bit. Conserver les divergences pour analyse.
+
+## Vérifier les budgets GetUp du 21 octobre 2026
+
+Les [tests de budget](../scripts/getup-qualification-budget.test.mjs) et de [taille des sauvegardes](../scripts/getup-qualification-checkpoint-budget.test.mjs) utilisent le [plan de qualification](../scripts/getup-qualification-plan.json) de la révision [`0195331`](https://github.com/berenif/LaboratoireHumain/tree/0195331af03c5485d696c08884d1292af7059aa3). Ces 24 tests sont distincts de `npm run test:legacy`. Sur les sources actuelles, le contrôle des empreintes signale `controller.rs`, modifié depuis cette expérience. Conserver les empreintes du plan.
+
+Depuis un clone qui contient cette révision, créer une archive à côté du dépôt, dans un emplacement libre. La commande conserve les fins de ligne des sources originales.
+
+```sh
+git -c core.autocrlf=false archive --format=zip --prefix=getup-0195331/ --output=../getup-0195331.zip 0195331af03c5485d696c08884d1292af7059aa3 scripts rust/crates/sim/src rust/crates/model/data docs/evidence/profiles
+```
+
+Extraire le ZIP puis exécuter la commande suivante **dans le dossier extrait `getup-0195331/`**. Node suffit. Ces tests vérifient les limites de calcul et de mémoire sans lancer de simulation ni compiler Rust.
+
+```sh
+node --test scripts/getup-qualification-budget.test.mjs scripts/getup-qualification-checkpoint-budget.test.mjs
+```
 
 ## Archives absentes
 

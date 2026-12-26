@@ -2,9 +2,13 @@
 
 [Atelier](atelier.md) · [Démarrer en local](../../README.md#essayer-en-local) · [Ouvrir la pièce en local](http://127.0.0.1:5185/presence.html)
 
-Dans l’atelier, choisissez **Présence**. À votre retour, **Le retrouver** rappelle votre dernière activité. Les essais de l’atelier restent séparés de ses souvenirs. Dans la pièce de jeu, le mannequin peut vous proposer sa paume ou s’intéresser à la balle de lui-même. Laissez-lui le temps de finir de freiner ou de reprendre ses appuis. Si vous intervenez, le contact prend le dessus sur ce qu’il préparait.
+Dans l’atelier, choisissez **Présence**. À votre retour, **Le retrouver** rappelle votre dernière activité. Les essais de l’atelier restent séparés de ses souvenirs.
 
-Dans **Gestes → Pelage**, choisissez **Détaillé** pour augmenter la densité de fourrure, y compris sur téléphone. **Léger** garde les mèches du contour avec moins de brins. **Automatique** démarre en mode léger sur mobile. L’atelier reprend le même réglage.
+Après le salut, le petit compagnon retrouve votre regard. Il peut vous proposer sa paume ou s’intéresser à la balle de lui-même. Laissez-lui le temps de finir de freiner ou de reprendre ses appuis. Si vous intervenez, le contact prend le dessus sur ce qu’il préparait.
+
+Dans **Gestes → Main et décor**, choisissez la moufle, la manche ou l’anneau et le fond de la pièce. Sur téléphone, la caméra se place plus haut pour laisser de la place aux gestes. Pour viser un bras, ouvrez **Gestes → Jeu libre**, sélectionnez **Épaule**, **Coude** ou **Avant-bras** et touchez le point doré du côté souhaité.
+
+Dans **Pelage**, choisissez **Détaillé** pour augmenter la densité de fourrure, y compris sur téléphone. **Léger** garde les mèches du contour avec moins de brins. **Automatique** démarre en mode léger sur mobile. L’atelier reprend le même réglage.
 
 ## Faire connaissance
 
@@ -93,7 +97,9 @@ Les anciennes sauvegardes restent lisibles. L’effacement comprend aussi les su
 
 ## Vérification
 
-Depuis la racine du dépôt, après installation des dépendances et de Chromium, lancez `npm run test:presence`. Les [tests du modèle](../../tests/presence-life.test.mjs) mesurent notamment le lever des deux bras, la flexion, les forces de contact et le déplacement de la balle. Les [tests de relation](../../tests/presence-relationship.test.mjs) vérifient la détection et la reprise d’un salut sur le modèle compact, les interruptions, la mémoire partagée entre onglets et l’effacement. Le [parcours navigateur](../../scripts/verify-presence.mjs) utilise de vrais événements souris, doigt et clavier. Il avance uniquement l’horloge civile pour tester une nuit d’absence. Avec `npm run test:presence -- --observe`, une observation de deux minutes complète ces essais.
+Depuis la racine du dépôt, après `npm ci`, lancez `npm run check:companion` pour les [tests du petit corps](../../tests/compact.test.mjs) et les deux suites Node de Présence. Pour isoler le comportement ou les activités, utilisez respectivement `npm run test:presence:node` ou `npm run test:presence:activities:node`.
+
+Avec [Chromium installé](../reproduction.md#navigateur), lancez `npm run test:presence`. Les [tests du modèle](../../tests/presence-life.test.mjs) mesurent notamment le lever des deux bras, la flexion, les forces de contact et le déplacement de la balle. Les [tests de relation](../../tests/presence-relationship.test.mjs) vérifient la détection et la reprise d’un salut sur le modèle compact, les interruptions, la mémoire partagée entre onglets et l’effacement. Le [parcours navigateur](../../scripts/verify-presence.mjs) utilise de vrais événements souris, doigt et clavier. Il avance uniquement l’horloge civile pour tester une nuit d’absence. Avec `npm run test:presence -- --observe`, une observation de deux minutes complète ces essais.
 
 `npm run test:presence:activities` ajoute les [parcours physiques](../../tests/presence-activities.test.mjs), les [essais de mémoire](../../tests/presence-experience.test.mjs) et les [parcours dans Chromium](../../scripts/verify-presence-activities.mjs). Le témoin en lecture seule `window.__lhPresence.state` fournit notamment `activity`, `target`, `progress`, `contactDetail`, `limbs` et les souvenirs dans `life`. Une lecture renvoie une copie indépendante. Le champ `activity.automatic` indique une initiative du personnage. Pendant le parcours, `target.loads` fournit les charges en newtons de chaque pied à l’intérieur de la dalle, à droite puis à gauche. `progress.activations` conserve pour chaque dalle l’instant, la durée de l’appui et les charges au moment de l’allumage, même quand le pied a déjà quitté le disque.
 

@@ -15,10 +15,10 @@ jobs:
     runs-on: [self-hosted, Windows, X64, lh-frozen-hardware]
     timeout-minutes: 240
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.13.0
           cache: npm
@@ -28,7 +28,7 @@ jobs:
         env:
           RUST_BROWSER_CHANNEL: msedge
       - name: Upload exact accepted bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: accepted-rust-pages
           path: evidence/qualification/accepted-rust-pages
@@ -36,7 +36,7 @@ jobs:
           retention-days: 90
       - name: Preserve acceptance and failed evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: rust-qualification-receipts
           path: |

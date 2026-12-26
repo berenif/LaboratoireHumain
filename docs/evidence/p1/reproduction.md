@@ -108,6 +108,16 @@ Les [tableaux dérivés](README.md) sont en UTF-8, avec virgule comme séparateu
 
 - [Reconstituer les banques CMU](cmu.md#reproduction-depuis-les-enregistrements) depuis les 286 premiers BVH. Après conversion, ajouter `--cmu outputs/conversion` à la commande de relecture avec `--out` dans un dossier neuf. Le [second contrôle des libellés](cmu.md#deuxième-recherche-sur-les-descriptions-accolées) vérifie séparément 24 autres prises.
 - [Examiner les objets Git et restaurer les fichiers identifiés](archives.md#refaire-laudit) avec l’historique complet. Les archives absentes restent signalées.
-- [Rejouer les treize versions à 94°](restart.md) avec `node scripts/p1/history94.mjs outputs/historique-p1` après la construction. Le programme extrait les modules de chaque révision dans un dossier neuf, vérifie les éléments communs et produit `history94.json`. La comparaison octet par octet du reçu complet exige la même version de Node.
+- Pour [rejouer les treize versions à 94°](restart.md), utiliser la révision `85050d0` dans un dossier séparé. Ce programme historique exige [le verrou npm d’origine](../README.md#dépendances-des-études) à la racine. Il extrait les modules de chaque révision, vérifie les éléments communs et produit `history94.json`. La comparaison octet par octet du reçu complet exige Node 24.22.3.
+
+```sh
+git worktree add --detach ../lh-historique-p1 85050d06bd13c9f6f6ebf5747cf7aecd32d7bcdc
+cd ../lh-historique-p1
+npm ci --ignore-scripts
+npm run build
+mkdir -p outputs
+node scripts/p1/history94.mjs outputs/historique-p1
+cmp docs/evidence/p1/history94.json outputs/historique-p1/history94.json
+```
 
 Les deux versions de Node retrouvent le même [inventaire Git](archives.json) et les mêmes 30 chemins et contenus restaurés. Le fichier `SHA256SUMS` du restaurateur a pour SHA-256 `093304a1282bf5d6deb612a4e4239e4aa67941043ffeda32465bac5d6bb8f157`. Pour les treize versions à 94°, seul le champ `node` diffère entre le [reçu sous Node 24.22.3](history94.json) et celui sous Node 22.13.0, d’empreinte `8157eb127bf01d3e23b2ad5a90cd3bb99e2699e43edc40ec29105e8d180745a4`. La commande, les sources, les événements, les résultats et les signatures physiques concordent.

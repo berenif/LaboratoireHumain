@@ -1,6 +1,6 @@
 # Feuille de route de la simulation MuJoCo
 
-La [fiche d’état du 21 décembre 2026](../status.md) distingue les résultats acquis, les limites et les travaux à démarrer. Les [tâches prioritaires](../../TODO.md) proposent les prochaines actions. Pour chaque campagne, fixer les entrées, les cas réservés, les critères et le budget avant de modifier la commande. Conserver les résultats négatifs et le [journal des décisions](../status.md#journal-des-essais).
+La [fiche d’état](../status.md) distingue les résultats acquis, les limites et les travaux à démarrer. Les [tâches prioritaires](../../TODO.md) proposent les prochaines actions. Pour chaque campagne, fixer les entrées, les cas réservés, les critères et le budget avant de modifier la commande. Conserver les résultats négatifs et le [journal des décisions](../status.md#journal-des-essais).
 
 ## Jalons et décisions
 
@@ -40,7 +40,7 @@ Après tout changement, reprendre les quatre séries de marche et vérifier les 
 
 ## Portée et diffusion
 
-Mesurer le coût de la boucle entière sur [appareils physiques](../evidence/p2/mobile.md). Les [changements de proportions et de masses](../evidence/p2/README.md#effet-de-la-morphologie) entraînent cinq chutes sur cette série. Tester la compatibilité des aides sur chaque nouveau modèle. En parallèle, clarifier les droits de redistribution des poids GetUp et conserver la [provenance des expériences](../evidence/README.md#ce-qui-reste-accessible).
+Mesurer le coût de la boucle entière sur [appareils physiques](../evidence/p2/mobile.md). Distinguer les parcours P2 sur le corps de référence des [mesures de Présence avec le petit compagnon](presence.md#mesure-mobile-simulée). Les [changements de proportions et de masses](../evidence/p2/README.md#effet-de-la-morphologie) entraînent cinq chutes sur cette série. Tester la compatibilité des aides sur chaque nouveau modèle. En parallèle, clarifier les droits de redistribution des poids GetUp et conserver la [provenance des expériences](../evidence/README.md#ce-qui-reste-accessible).
 
 ## Traction de la main et nécessité du pas
 

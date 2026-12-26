@@ -21,15 +21,15 @@ jobs:
     runs-on: [self-hosted, Windows, X64, lh-frozen-hardware]
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.13.0
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
           name: github-pages
           run-id: ${{ inputs.deployed_run_id }}
@@ -41,7 +41,7 @@ jobs:
         run: node scripts/qualify-typescript-rollback.mjs evidence/typescript-export https://berenif.github.io/LaboratoireHumain/ evidence/qualified-typescript-rollback
         env:
           RUST_BROWSER_CHANNEL: msedge
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: qualified-typescript-rollback
           path: evidence/qualified-typescript-rollback
@@ -49,7 +49,7 @@ jobs:
           retention-days: 90
       - name: Preserve failed qualification receipt
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: typescript-rollback-receipt
           path: evidence/qualified-typescript-rollback/receipt.json
