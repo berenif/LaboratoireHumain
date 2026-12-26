@@ -1,3 +1,5 @@
+import {sphereContacts} from './presence-collision.js';
+
 // Balle souple suspendue. Le fil tire seulement en extension. Les forces
 // de contact sont égales et opposées, intégrées au même pas que MuJoCo.
 const mass=.16,gravity=9.81,stiffness=155;
@@ -172,41 +174,9 @@ export class PresenceBall {
     }
     return impact;
   }
-  // Point le plus proche sur les sphères et capsules du modèle physique.
-  // cvel est une vitesse spatiale au centre de masse de l'arbre libre.
   contact(p,force){
-    const {model:m,data:d}=p,{geom_xpos:x,geom_xmat:r,cvel,subtree_com:com}=d;
-    const {point:q,velocity:v,radius}=this;
-    let impact=null;
-    for(let i=0;i<m.ngeom;i++){
-      const body=m.geom_bodyid[i];
-      if(!body)continue;
-      const a=i*3,b=i*9,limit=radius+m.geom_size[a],half=m.geom_type[i]===3?m.geom_size[a+1]:0;
-      let nx=q[0]-x[a],ny=q[1]-x[a+1],nz=q[2]-x[a+2];
-      if(nx*nx+ny*ny+nz*nz>(limit+half)**2)continue;
-      const u=clamp(nx*r[b+2]+ny*r[b+5]+nz*r[b+8],-half,half);
-      nx-=u*r[b+2];ny-=u*r[b+5];nz-=u*r[b+8];
-      const length=Math.hypot(nx,ny,nz);
-      if(length>=limit)continue;
-      if(!force)return true;
-      if(length<1e-10)continue;
-      nx/=length;ny/=length;nz/=length;
-      const point=[q[0]-radius*nx,q[1]-radius*ny,q[2]-radius*nz];
-      const ox=point[0]-com[3],oy=point[1]-com[4],oz=point[2]-com[5],k=6*body;
-      const vx=cvel[k+3]+cvel[k+1]*oz-cvel[k+2]*oy;
-      const vy=cvel[k+4]+cvel[k+2]*ox-cvel[k]*oz;
-      const vz=cvel[k+5]+cvel[k]*oy-cvel[k+1]*ox;
-      const closing=nx*(vx-v[0])+ny*(vy-v[1])+nz*(vz-v[2]);
-      const n=Math.max(0,2400*(limit-length)+9*closing);
-      force[0]+=n*nx;force[1]+=n*ny;force[2]+=n*nz;
-      const reaction=[-n*nx,-n*ny,-n*nz];
-      p.apply(body,point,reaction);
-      // Isoler cet impact de la traction du visiteur sur la même paume.
-      if(body===p.grab?.body)this.onGrab=reaction;
-      if(closing>.14&&n>1&&p.data.time-this.lastHit>.19&&closing>(impact?.speed??0)){
-        impact={body,speed:closing,approach:vx*nx+vy*ny+vz*nz,normal:[nx,ny,nz]};
-      }
-    }
-    return impact;
+    const hit=sphereContacts(p,this,force);
+    if(!force)return hit;
+    return hit&&hit.speed>.14&&hit.load>1&&p.data.time-this.lastHit>.19?hit:null;
   }
 }
