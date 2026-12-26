@@ -379,7 +379,8 @@ dd{margin:0;text-align:right;font-weight:550;color:var(--ink)}
  #presence-link{padding-inline:6px}
 }
 @media(max-width:350px){
- .brand .brief,#presence-link .brief{font-size:10px}
+ body:has(#presence-link):not(.game) header{gap:2px;padding-inline:5px 0}
+ .brand .brief,#presence-link .brief{font-size:10px;letter-spacing:-.25px}
  #presence-link{padding-inline:4px}
 }
 @media(max-width:319px){
