@@ -1,8 +1,7 @@
 // Exercer la page construite avec de vrais événements souris, tactiles
 // et clavier. --observe ajoute une séance sans entrée de deux minutes.
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
-import {once} from 'node:events';
+import {startPreview} from './start-preview.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {installContactReader,checkContactPixels} from './contact-pixels.mjs';
@@ -1171,12 +1170,10 @@ async function fallback(){
   console.log('Sans WebGL · poussée interrompue, poignée de main refusée et tap · OK');
 }
 
-const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0','/LaboratoireHumain/'],
-  {stdio:['ignore','pipe','inherit']});
+const server=await startPreview({mount: '/LaboratoireHumain/'});
 let browser,url;
 try{
-  const [line]=await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Serveur arrêté')})]);
-  url=line.toString().trim().split(' ').at(-1)+'presence.html';
+  url=server.url+'presence.html';
   // Un parcours peut être repris seul, notamment sur WebGL logiciel.
   const tests=[desktop,mobile,responses,handKeys,handInvitation,rooms,landscapeLoad,
     fullscreenRooms,reloadRooms,memories,unfinished,autonomy,backstage,repertoire,tabs];
@@ -1200,5 +1197,5 @@ try{
   console.log('Présence · captures dans '+out);
 }finally{
   await browser?.close();
-  server.kill();
+  server.close();
 }

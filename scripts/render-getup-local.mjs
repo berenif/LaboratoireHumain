@@ -1,13 +1,13 @@
 // Replay of measured geometries only. No physics module is loaded.
 import fs from 'node:fs';import{gunzipSync}from'node:zlib';import assert from 'node:assert/strict';import{spawn}from'node:child_process';import{once}from'node:events';
-const{chromium}=await import('/opt/codex/cua_node/lib/node_modules/playwright/index.mjs');
+import {chromium} from 'playwright';
 const liveJourney=process.argv.includes('--live-journey'),continuation=process.argv.includes('--slow-continuation'),browserCycle=process.argv.includes('--browser-cycle'),slowCycle=liveJourney||browserCycle||process.argv.includes('--continuous-slow'),cycle=continuation||process.argv.includes('--continuous-weak')||slowCycle,dir=liveJourney?'web/proofs/getup-live-journey':continuation?'web/proofs/getup-slow-continuation':browserCycle?'web/proofs/getup-browser-cycle':slowCycle?'web/proofs/getup-continuous-slow':cycle?'web/proofs/getup-continuous-weak':'web/proofs/getup-weak-seed10',ledger=JSON.parse(fs.readFileSync(`${dir}/ledger.json`));assert(ledger.pendingMaxTicks===0);
 if(liveJourney){const stopped=JSON.parse(fs.readFileSync(`${dir}/stopped-state.json`));assert(ledger.harnessError&&ledger.newTicks===10200&&ledger.continuationTicks===0&&stopped.inspection.paused&&stopped.inspection.physicsSteps===10200);}else assert(ledger.completed);
 const all=((liveJourney||browserCycle||continuation)?gunzipSync(fs.readFileSync(`${dir}/poses.ndjson.gz`)).toString():fs.readFileSync(`${dir}/poses.ndjson`,'utf8')).trim().split('\n').map(JSON.parse),slow=all.filter(r=>r.phase.startsWith('SLOW')),rows=liveJourney?all.filter((r,i)=>{if(i&&r.t===all[i-1].t){assert.deepEqual(r.geoms,all[i-1].geoms);return false;}return true;}):cycle?all:slow.length?slow:all.filter(r=>r.t>=2-1e-8);
 for(let i=1;i<rows.length;i++)assert(continuation&&i===rows.length-1?rows[i].t>rows[i-1].t&&rows[i].t-rows[i-1].t<=.025+1e-8:Math.abs(rows[i].t-rows[i-1].t-.025)<1e-8);
 const observedCaption=process.argv.includes('--observed-caption');
 const output=`${dir}/${liveJourney?'LaboratoireHumain-GetUp-validation-partielle':continuation?'LaboratoireHumain-SLOW-maintien':browserCycle?'LaboratoireHumain-GetUp-navigateur':slowCycle?(observedCaption?'LaboratoireHumain-SLOW-cycle-observe':'LaboratoireHumain-SLOW-cycle-continu'):cycle?'LaboratoireHumain-WEAK-cycle-continu':'LaboratoireHumain-GetUp-relevage'}.mp4`;assert(!fs.existsSync(output),'Existing video');
-const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
 const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});await page.setContent('<html><body style="margin:0"><canvas width="1280" height="720"></canvas></body></html>');
 await page.evaluate(({rows,isSlow,passed,cycle,slowCycle,stop,finalCaption,continuation,liveJourney})=>{
  const canvas=document.querySelector('canvas'),c=canvas.getContext('2d');

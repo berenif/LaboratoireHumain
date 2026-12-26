@@ -2,7 +2,7 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';import {gzipSync,gunzipSync} from 'node:zlib';
 import {supportStop} from '../web/mujoco/local-getup/continuation.js';
 import {CycleObserver} from '../web/mujoco/local-getup/cycle.js';
-const {chromium}=await import('/opt/codex/cua_node/lib/node_modules/playwright/index.mjs');
+import {chromium} from 'playwright';
 const run=process.argv.includes('--run'),dir='web/proofs/getup-slow-continuation',before=187459;
 const disk=()=>Number(execFileSync('du',['-s','-B1','/workspace'],{encoding:'utf8'}).split(/\s/)[0])-419647488;
 assert(disk()+6000000<1500000000,'Need 6 MB evidence reserve');
@@ -16,7 +16,7 @@ assert.match(supportStop({7:200,10:200,4:3},[0,0],1.45,1),/non plantaire/);
 const old=gunzipSync(fs.readFileSync('web/proofs/getup-browser-cycle/poses.ndjson.gz')).toString().trim().split('\n').map(JSON.parse).at(-1);
 const obs=new CycleObserver(40.844*9.81);assert(obs.observe(old).calm);
 assert(!obs.observe({...old,physical:old.physical.map((v,i)=>i===37?.051:v)}).calm);
-const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disk-cache-size=1','--media-cache-size=1']});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--disk-cache-size=1','--media-cache-size=1']});
 let fd,ledger;
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1100},deviceScaleFactor:1});const errors=[];page.on('pageerror',e=>errors.push(String(e)));

@@ -2,7 +2,7 @@
 // SITE permet de vérifier le déploiement avec les mêmes tests et les mêmes témoins locaux.
 // Chaque action passe par Chromium. La sonde de l'application reste en lecture seule.
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
+import {startPreview} from './start-preview.mjs';
 import fs from 'node:fs';
 import {join,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -259,13 +259,8 @@ let server,browser;
 try{
   report.url=process.env.SITE;
   if(!report.url){
-    server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0','/LaboratoireHumain/'],
-      {stdio:['ignore','pipe','inherit']});
-    report.url=await new Promise((ok,no)=>{
-      server.stdout.once('data',d=>ok(String(d).trim().split(' ').at(-1)));
-      server.once('error',no);
-      server.once('exit',code=>no(Error('Serveur arrêté, code '+code)));
-    });
+    server=await startPreview({mount: '/LaboratoireHumain/'});
+    report.url=server.url;
   }
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
@@ -291,5 +286,5 @@ try{
 }finally{
   save();
   await browser?.close();
-  server?.kill();
+  server?.close();
 }

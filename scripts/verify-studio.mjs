@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {join, dirname} from 'node:path';
-import {spawn} from 'node:child_process';
+import {startPreview} from './start-preview.mjs';
 import {chromium} from 'playwright';
 
 const sizes=[[1920,1080],[1440,900],[1366,768],[1024,768],[768,1024],[390,844],[360,800]];
@@ -458,15 +458,10 @@ async function exercise(page,url,run) {
   assert.equal(await page.isVisible('#error'),false);
 }
 
-const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0','/LaboratoireHumain/'],
-  {stdio:['ignore','pipe','inherit']});
+const server=await startPreview({mount: '/LaboratoireHumain/'});
 let browser;
 try {
-  const url=await new Promise((ok,no)=>{
-    server.stdout.once('data',d=>ok(String(d).trim().split(' ').at(-1)));
-    server.once('error',no);
-    server.once('exit',code=>no(Error('Serveur arrêté, code '+code)));
-  });
+  const url=server.url;
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
     headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   report.chromium=browser.version();
@@ -492,6 +487,6 @@ try {
   throw e;
 } finally {
   save();
-  server.kill();
+  server.close();
   await browser?.close();
 }

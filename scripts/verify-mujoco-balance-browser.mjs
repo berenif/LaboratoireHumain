@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
-const {chromium}=await import('playwright').catch(()=>import('/opt/codex/cua_node/lib/node_modules/playwright/index.mjs'));
+import {chromium} from 'playwright';
 const out='web/proofs/balance-browser';await mkdir(out,{recursive:true});
 const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','5197'],{stdio:['ignore','pipe','inherit']});await new Promise(r=>server.stdout.once('data',r));
-const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--disable-dev-shm-usage']});
 const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[],report={checks:[]};page.on('pageerror',e=>errors.push(String(e)));
 const state=()=>page.evaluate(()=>window.__lhMujoco?.state);
 try{

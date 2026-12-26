@@ -1,19 +1,26 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {spawn} from 'node:child_process';
-const {chromium}=await import('playwright').catch(()=>import('/opt/codex/cua_node/lib/node_modules/playwright/index.mjs'));
-const port=5196,server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist',String(port)],{stdio:['ignore','pipe','inherit']});
-await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});
-const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH??undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
+import {chromium} from 'playwright';
+import {startPreview} from './start-preview.mjs';
+
 const errors=[],report={engine:'MuJoCo 3.17.0',rapierHistoricalTicks:45735,checks:[]};
-let page;
+let browser,page;
 const output=process.env.MUJOCO_PROOFS??'.sites-runtime/browser-'+Date.now();await mkdir(output,{recursive:true});
+const server=await startPreview();
 try{
+ const {url}=server;
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
  page=await browser.newPage({viewport:{width:1280,height:850}});page.on('pageerror',e=>errors.push(String(e)));
  const state=()=>page.evaluate(()=>window.__lhMujoco.state);
- await page.goto(`http://127.0.0.1:${port}/#pause=1`);await page.waitForFunction(()=>window.__lhMujoco?.state?.engine);
+ await page.goto(url);
+ await page.waitForFunction(()=>window.__lhMujoco?.state?.time>0);
+ const live=await state();
+ assert.equal(live.body,'compact');assert(!live.paused&&!live.failed);
+ report.checks.push('workshop starts automatically with the small companion');
+ await page.goto(url+'index.html#pause=1');
  await page.waitForSelector('#pad:enabled');
  const companion=await state();
+ assert(companion.paused);assert.equal(companion.time,0);
  assert.equal(companion.body,'compact');assert.equal(companion.profile,null);
  await page.selectOption('#live-body','reference');
  const guidance=page.locator('#human-coordination'),startup=await state();
@@ -59,5 +66,13 @@ try{
  report.mujocoIntegrationSteps=(await state()).steps;
  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(100);assert(await page.locator('#simulation').isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:output+'/mujoco-mobile.png'});report.checks.push('mobile layout fits viewport');
  assert.deepEqual(errors,[]);report.browserErrors=errors;report.passed=true;
- console.log(JSON.stringify(report,null,2));await writeFile(output+'/acceptance.json',JSON.stringify(report,null,2)+'\n');
-}finally{if(page){report.mujocoIntegrationSteps=await page.evaluate(()=>window.__lhMujoco?.state?.steps).catch(()=>null);await writeFile(output+'/acceptance.json',JSON.stringify(report,null,2)+'\n');}await browser.close();server.kill();}
+ console.log(JSON.stringify(report,null,2));
+}finally{
+ try{
+  if(page)report.mujocoIntegrationSteps=await page.evaluate(()=>window.__lhMujoco?.state?.steps).catch(()=>null);
+  await writeFile(output+'/acceptance.json',JSON.stringify(report,null,2)+'\n');
+ }finally{
+  server.close();
+  await browser?.close();
+ }
+}

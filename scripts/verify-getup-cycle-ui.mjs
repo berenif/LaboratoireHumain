@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {spawn,execFileSync} from 'node:child_process';
 import {gzipSync} from 'node:zlib';
 import {CycleObserver} from '../web/mujoco/local-getup/cycle.js';
-const {chromium}=await import('/opt/codex/cua_node/lib/node_modules/playwright/index.mjs');
+import {chromium} from 'playwright';
 const run=process.argv.includes('--run'),dir='web/proofs/getup-browser-cycle';
 const disk=()=>Number(execFileSync('du',['-s','-B1','/workspace'],{encoding:'utf8'}).split(/\s/)[0])-419647488;
 assert(disk()+8000000<1500000000,'Insufficient reserve for compact evidence');
@@ -22,7 +22,7 @@ observer.observe({...rows.find(r=>Math.abs(r.t-18.8)<1e-8),t:22.525,phase:'SLOW-
 assert.equal(observer.summary().newFlightSamples,1);assert.equal(observer.summary().calmSamples,0);
 const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','.','5199'],{stdio:['ignore','pipe','inherit']});
 await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',c=>reject(Error(`Server exit ${c}`)));});
-const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disk-cache-size=1','--media-cache-size=1']});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--disk-cache-size=1','--media-cache-size=1']});
 let fd,ledger;
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});

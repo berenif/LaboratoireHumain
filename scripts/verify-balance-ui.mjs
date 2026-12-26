@@ -1,8 +1,7 @@
 // Exercer les entrées réelles de Chromium. Le pont de lecture ne fait avancer
 // ni la simulation ni le temps de l'essai.
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
-import {once} from 'node:events';
+import {startPreview} from './start-preview.mjs';
 import {chromium} from 'playwright';
 import {balanceLab,simulate} from './check-balance.mjs';
 import {SlipMeter} from './balance-slip.mjs';
@@ -714,13 +713,11 @@ async function guided(page,touch,state,wait){
  console.log(touch?'Lâcher anticipé':'Marche programmée',m.steps,'pas, pic de',m.peak.toFixed(3),'mm, ralentis et CSV vérifiés');
 }
 
-const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0','/LaboratoireHumain/'],
- {stdio:['ignore','pipe','inherit']});
+const server=await startPreview({mount: '/LaboratoireHumain/'});
 const errors=[];
 let browser;
 try{
- const [address]=await once(server.stdout,'data');
- const url=String(address).trim().split(' ').at(-1);
+ const url=server.url;
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
   args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
  for(const touch of [false,true]){
@@ -981,5 +978,5 @@ try{
  assert.deepEqual(errors,[]);
 }finally{
  await browser?.close();
- server.kill();
+ server.close();
 }
