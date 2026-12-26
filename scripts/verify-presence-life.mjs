@@ -480,6 +480,66 @@ async function curiosity(p,mobile){
   console.log(tag,'· suivi, luciole sur la paume, pause, envol, même joue et interruption OK');
 }
 
+// Une visite avec l'ancien carnet minimal, sans modifier l'état du
+// contrôleur. Vérifier le mouvement visible autant que le choix du geste.
+async function tempo(p,mobile){
+  const tag=mobile?'tactile':'souris';
+  const visit=async energy=>{
+    await p.evaluate(e=>sessionStorage.setItem('energie-test',e),energy);
+    await p.reload();
+    await p.waitForFunction(()=>window.__lhPresence?.state?.t>1.3);
+    const s=await state(p);
+    assert(Math.abs(s.life.traits.energy-energy)<.02&&s.life.visits===2);
+  };
+  await visit(.33);
+  await p.waitForFunction(()=>{
+    const s=window.__lhPresence.state;
+    return s.invitation?.subject==='paw'||s.t>22;
+  });
+  const start=await state(p);
+  assert.equal(start.gesture?.kind,'choice');
+  const look=async (age,subject,file)=>{
+    await p.waitForFunction(t=>window.__lhPresence.state.t>t,start.gesture.since+age);
+    const s=await state(p);
+    assert.equal(s.invitation?.subject,subject);
+    assert(!s.life.moments.length&&!s.life.achievements.length&&!s.activity&&!s.fallen);
+    assert.equal(s.ball.hits,start.ball.hits);
+    if(file)await shot(p,tag+'-'+file);
+    return s;
+  };
+  const paw=await look(1.13,'paw','choix-patte');
+  const hand=paw.hands.find(h=>h.body===paw.gesture.body);
+  assert((paw.head.x-hand.x)/paw.head.scale>.335,'La patte masque son regard');
+  const toy=await look(2.28,'toy','choix-jouet');
+  const visitor=await look(4.14,'visitor','choix-visiteur');
+  assert(toy.expression.turn<paw.expression.turn-.18);
+  assert(visitor.expression.gaze>toy.expression.gaze+.35);
+  await look(5.1,undefined);
+
+  const rest=async label=>{
+    await p.keyboard.down('z');
+    const held=await wait(p,.82);
+    assert(held.contactDetail?.touch?.mode==='hold'&&!held.gesture&&!held.invitation);
+    assert(!held.brush);
+    await shot(p,tag+'-repos-'+label);
+    await p.keyboard.up('z');
+    return held.expression;
+  };
+  await visit(.115);
+  await p.waitForFunction(()=>{
+    const s=window.__lhPresence.state;
+    return s.gesture?.kind==='doze'||s.t>12;
+  });
+  const sleepy=await wait(p,2.1);
+  assert(sleepy.expression.tired>.94&&sleepy.expression.open<.1);
+  await shot(p,tag+'-somnolence');
+  const tired=await rest('fatigue');
+  await visit(.94);
+  const lively=await rest('eveil');
+  assert(lively.comfort>tired.comfort+.1&&lively.nuzzle>tired.nuzzle+.06);
+  console.log(tag,'· ancien carnet, trois regards sans contact, repos et même pression selon l’énergie OK');
+}
+
 // Le contrôle de chaque format inclut de vraies prises. Les captures
 // utilisent les pixels CSS pour comparer les deux moteurs à taille égale.
 const layouts=[[320,568],[390,844],[844,390],[768,1024],[1366,768],[1920,1080]];
@@ -714,7 +774,7 @@ try{
   const url=offline?(fromDisk?pathToFileURL(file).href:'http://localhost/presence.html'):
     (await once(server.stdout,'data'))[0].toString().trim().split(' ').at(-1)+'presence.html';
   const selected=process.argv.slice(2).filter(s=>!s.startsWith('--'));
-  const tests=['coat','touch','toys','drag','curiosity','sessions'];
+  const tests=['coat','touch','toys','drag','curiosity','tempo','sessions'];
   for(const name of selected)assert([...tests,'standalone','layouts'].includes(name),'Parcours inconnu · '+name);
   const wants=name=>!selected.length||selected.includes(name);
   for(const webgl of [true,false]){
@@ -746,7 +806,14 @@ try{
         });
         await p.addInitScript(name=>{
           let seed=73;
-          Math.random=name==='curiosity'?()=>.37:()=>((seed=seed*16807%2147483647)/2147483647);
+          Math.random=name==='curiosity'?()=>.37:name==='tempo'?()=>.21:()=>((seed=seed*16807%2147483647)/2147483647);
+          if(name==='tempo'&&sessionStorage.getItem('energie-test')){
+            const energy=Number(sessionStorage.getItem('energie-test'));
+            localStorage.setItem('laboratoire-humain/presence-v1',JSON.stringify({
+              saved:Date.now(),visits:2,paused:false,moments:[],
+              traits:{trust:.58,play:.43,energy,joy:.56,alarm:0,preference:0}
+            }));
+          }
         },name);
         await p.goto(url);
         await p.waitForFunction(()=>window.__lhPresence?.state?.t>1.55);
@@ -759,6 +826,7 @@ try{
         if(name==='toys')await toys(p,mobile);
         if(name==='drag')await drag(p,mobile);
         if(name==='curiosity')await curiosity(p,mobile);
+        if(name==='tempo')await tempo(p,mobile);
         if(name==='sessions')await sessions(p,mobile);
         if(name==='standalone')await standalone(p,mobile,webgl);
         if(name==='layout'){

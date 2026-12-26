@@ -126,7 +126,9 @@ Depuis la racine du dépôt, après installation des dépendances et de Chromium
 
 Pour jouer sans réseau, `npm run build:presence:offline` produit un fichier HTML autonome qui ouvre Présence. `npm run build:offline` ouvre d’abord l’atelier. Les deux fichiers contiennent les deux pièces. `npm run test:presence:offline` exerce le premier sans réseau. Les règles de stockage des fichiers locaux varient selon le navigateur. Un serveur local avec une adresse stable facilite les retrouvailles.
 
-Le [parcours de jeu libre](../../scripts/verify-presence-life.mjs) complète ces essais. `npm run test:presence:life` vérifie les contacts, les pixels du pelage sur une pose fixe, le retour du contexte WebGL, les deux pattes, les refus, la luciole et deux onglets. `npm run test:presence:layouts` teste le toucher, le clavier et la souris sur six formats dans les deux moteurs de rendu. `npm run test:presence:standalone` ne fournit au navigateur hors connexion que le document autonome en mémoire. Sur un poste autorisant les URL locales, ajoutez `-- --file` pour ouvrir le fichier directement.
+Le [parcours de jeu libre](../../scripts/verify-presence-life.mjs) complète ces essais. `npm run test:presence:life` vérifie les contacts, les pixels du pelage sur une pose fixe, le retour du contexte WebGL, les deux pattes, les refus, la luciole et deux onglets. Il rouvre aussi un ancien carnet pour observer son regard passer de la patte au jouet puis au visiteur et comparer la même main posée selon sa fatigue.
+
+`npm run test:presence:layouts` teste le toucher, le clavier et la souris sur six formats dans les deux moteurs de rendu. `npm run test:presence:standalone` ne fournit au navigateur hors connexion que le document autonome en mémoire. Sur un poste autorisant les URL locales, ajoutez `-- --file` pour ouvrir le fichier directement.
 
 `npm run test:presence:endurance` simule plus de cinq minutes sans réinitialiser le contrôleur. Après deux périodes sans intervention, le parcours alterne seize déplacements de jouet et caresses. Il vérifie les contacts des deux pattes, les ratés, l’équilibre, la charge du socle, le repos du pendule et le contenu du carnet.
 

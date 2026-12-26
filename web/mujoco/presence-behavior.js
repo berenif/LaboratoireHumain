@@ -590,7 +590,9 @@ export class PresenceBalance extends CompactBalance {
         break;
       case 'choice': {
         const show=ease(t/1.065)*ease((3.83-t)/1.13);
-        const goal=[.17,-.37,-.61];
+        // Présenter le coussinet sous la joue. La patte doit laisser
+        // voir ses deux yeux quand il baisse la tête pour la regarder.
+        const goal=[.145,-.57,-.76];
         arm(body,body===13?goal:mirror(goal),.8*show);
         posture.twist+=show*(body===13?.062:-.062);
         break;
