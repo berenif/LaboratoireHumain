@@ -135,23 +135,34 @@ async function checkPull(page,cdp,state,wait){
  assert.equal(walk.recovery.phase,'Marche');
  assert.equal(walk.measurement.pull.flights,0);
  await move(.53);
- await wait(walk.time+3);
  // La vitesse du petit compagnon varie au fil des appuis. Observer
  // aussi la foulée suivante sans modifier les seuils de vitesse ou de vol.
- const run=walk.body==='compact'?await (await page.waitForFunction(after=>{
+ // Lire le libellé et les mesures sur la même image. Relâcher avant le
+ // transfert des résultats pour ne pas prolonger la prise pendant la lecture.
+ const sample=await page.waitForFunction(after=>{
   const s=window.__lhMujoco.state;
-  if(s.failed||s.time>=after+.65||Math.hypot(...s.recovery.velocity.slice(0,2))>1)return s;
- },walk.time+3)).jsonValue():await state();
- assert.equal(run.recovery.phase,'Course');
- assert(run.measurement.pull.flights>=3&&run.measurement.steps>walk.measurement.steps);
- assert(Math.hypot(...run.recovery.velocity.slice(0,2))>1);
- assert.match(await page.textContent('#progress'),/Course.*m\/s/);
+  if(s.failed)throw Error('Simulation interrompue à '+s.time+' s');
+  if(s.time<after)return false;
+  const speed=Math.hypot(...s.recovery.velocity.slice(0,2));
+  if(s.body==='compact'&&s.time<after+.65&&speed<=1)return false;
+  return {time:s.time,phase:s.recovery.phase,speed,flights:s.measurement.pull.flights,
+   steps:s.measurement.steps,progress:document.querySelector('#progress').textContent};
+ },walk.time+3);
  if(cdp)await touch('touchEnd');
  else await page.mouse.up();
+ const run=await sample.jsonValue();
+ await sample.dispose();
+ assert.equal(run.phase,'Course');
+ assert(run.flights>=3&&run.steps>walk.measurement.steps);
+ assert(run.speed>1);
+ assert.match(run.progress,/Course.*m\/s/);
  assert.equal((await handCue(page,false)).selected,13);
  await page.waitForFunction(()=>window.__lhMujoco.state.measurement?.complete);
  const rest=await state();
- assert(!rest.grab&&!rest.failed&&rest.recovery.falls===0&&rest.measurement.calm>=1);
+ assert.equal(rest.grab,null);
+ assert(!rest.failed);
+ assert.equal(rest.recovery.falls,0);
+ assert(rest.measurement.calm>=1,`Calme de ${rest.measurement.calm} s après lâcher à ${rest.measurement.release} s`);
  assert.equal(rest.resets,initial.resets);
  await checkExpressionReplay(page,state,walk.time-.1,run.time-.1);
  await page.click('#reset');
@@ -202,19 +213,29 @@ async function checkLeg(page,cdp,state,wait){
 async function checkSceneContrast(page){
  const rows=await page.evaluate(()=>{
   const values=s=>s.match(/[\d.]+/g).map(Number);
-  return [...document.querySelectorAll('#session,#progress,#push-pad>span')]
+  return [...document.querySelectorAll('#status,#session,#progress,#push-pad>span')]
    .filter(e=>e.offsetWidth&&e.textContent)
    .map(e=>{
-    const s=getComputedStyle(e);
-    return {label:e.textContent,ink:values(s.color),paper:values(s.backgroundColor)};
+    // #status et #session partagent le fond de .state. S'arrêter avant
+    // la scène, dont le canevas peut masquer le fond CSS.
+    const layers=[];
+    for(let p=e;p&&p.id!=='scene';p=p.parentElement){
+     layers.push(values(getComputedStyle(p).backgroundColor));
+    }
+    return {label:e.textContent,ink:values(getComputedStyle(e).color),layers};
    });
  });
  const linear=n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4;
  const brightness=rgb=>[.2126,.7152,.0722].reduce((sum,k,i)=>sum+k*linear(rgb[i]/255),0);
  assert(rows.length);
- for(const {label,ink,paper} of rows){
-  const dim=paper.map(c=>Math.floor(c*(paper[3]??1)));
-  assert((brightness(dim)+.05)/(brightness(ink)+.05)>=4.5,'Contraste de '+label);
+ const over=(back,front)=>{
+  const alpha=front[3]??1;
+  return back.map((c,i)=>front[i]*alpha+c*(1-alpha));
+ };
+ for(const {label,ink,layers} of rows){
+  const dim=layers.reduceRight(over,[0,0,0]).map(Math.floor);
+  const ratio=(brightness(dim)+.05)/(brightness(over(dim,ink))+.05);
+  assert(ratio>=4.5,`Contraste de ${label} · ${ratio.toFixed(2)}:1`);
  }
 }
 
