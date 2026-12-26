@@ -72,7 +72,9 @@ export function locateTouch(scene,kind,body,x,y,touch){
   const point=surface(scene,body,x,y);
   const [front,side,height]=point;
   let region=kind;
-  if(body===2)region=height>.385||height>.29&&front<.16?'crown':
+  // La boucle au-dessus des yeux descend sur le front. Réserver le
+  // sommet à la mèche haute et à la partie supérieure du crâne.
+  if(body===2)region=height>.393||height>.29&&front<.126?'crown':
     Math.abs(side)>.206&&height<.213?'cheek':'forehead';
   return {point,region,side:region==='cheek'?Math.sign(side):0};
 }

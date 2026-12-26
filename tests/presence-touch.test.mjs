@@ -1,14 +1,43 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PresenceActivities} from '../web/dist/presence-activities.js';
+import {LiveRecorder} from '../web/dist/live-session.js';
+import {mannequin} from '../web/dist/mannequin.js';
+import {PresenceScene} from '../web/dist/presence-scene.js';
+import {projectTargets} from '../web/dist/presence-field.js';
+import {Vector3} from '../web/dist/vendor/three.module.min.js';
 import {hitTest} from '../web/dist/presence-interaction.js';
-import {headTarget,moveTouch,startTouch,tapVariant,touchMode,trackBand} from '../web/dist/presence-touch.js';
+import {headTarget,locateTouch,moveTouch,startTouch,tapVariant,touchMode,trackBand} from '../web/dist/presence-touch.js';
 import {touchResponse} from '../web/dist/presence-attention.js';
 import {feelerTip} from '../web/dist/companion-face.js';
 import {playroom,camera} from './presence-fixture.mjs';
 
 const head={body:2,kind:'head',begin:0};
 const companion={life:{traits:{trust:.65,play:.5,energy:.86,joy:.55,alarm:0},relationship:{confidence:.55}}};
+test('Houppette · viser la mèche haute et la boucle au-dessus des yeux dans les deux vues',async()=>{
+  await playroom(({c,p})=>{
+    const frame=new LiveRecorder(3).capture(p,'omni',c),pose=mannequin(frame);
+    const fingers=[];
+    for(const g of pose.geometries)if(g.body===13||g.body===16)fingers[g.body]=g.a;
+    for(const [w,lift,focal] of [[1366,0,1750],[320,.25,690]]){
+      const scene=Object.assign(Object.create(PresenceScene.prototype),{
+        u:camera.u,center:[.03,-.015,.695],handheld:{lift},w,cx:w/2,cy:364,focal,pose,fingers
+      });
+      scene.aim();
+      Object.assign(scene,projectTargets(scene,frame));
+      // Points sur les deux mèches de companion.js, indépendants du
+      // placement des cibles utilisées par les raccourcis clavier.
+      for(const [x,y,z,region] of [[-.03,-.063,.504,'crown'],[-.02,-.033,.491,'crown'],
+        [.09,0,.411,'crown'],[.17,0,.381,'forehead'],[.186,0,.365,'forehead']]){
+        const q=scene.project(new Vector3(x,y,z).applyMatrix4(pose.coat.bones[2]).toArray());
+        const hit=hitTest(scene,q.x,q.y,w===320);
+        assert.equal(hit?.kind,'head');
+        assert.equal(locateTouch(scene,hit.kind,hit.body,q.x,q.y,w===320).region,region);
+      }
+    }
+  });
+});
+
 test('Téléphone · toucher toute la paume et les doigts sans accrocher le vide voisin',()=>{
   const hand={body:16,x:235.6,y:337.3,tip:{x:242.5,y:333.8},depth:5,scale:135.7,reach:.096};
   const scene={hands:[hand],contacts:[]};

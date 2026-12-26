@@ -256,18 +256,32 @@ async function touch(p,mobile){
 }
 
 async function choose(p,kind,mobile,evidence){
+  async function tabTo(selector){
+    for(let i=0;i<6;i++){
+      await p.keyboard.press('Tab');
+      if(await p.locator(selector).evaluate(node=>node.matches(':focus-visible')&&
+        parseFloat(getComputedStyle(node).outlineWidth)>=2))return;
+    }
+    assert.fail('Cible inaccessible ou sans indicateur de focus · '+selector);
+  }
   if(mobile)await p.locator('#guide').tap();
-  else await p.keyboard.press('g');
-  if(!await p.locator('#free-help[open]').count())await p.locator('#free-help summary').click();
+  else{
+    await p.keyboard.press('g');
+    await tabTo('#free-help summary');
+  }
+  if(!await p.locator('#free-help[open]').count()){
+    if(mobile)await p.locator('#free-help summary').tap();
+    else await p.keyboard.press('Enter');
+  }
   const active=p.locator('#toys [aria-pressed=true]');
   assert.equal(await active.getAttribute('data-toy'),(await state(p)).selection);
   const buttons=p.locator('#toys button');
   assert.deepEqual((await buttons.allTextContents()).map(s=>s.trim()),['La balle','Le ballon léger','Le culbuto']);
   assert(await buttons.evaluateAll(list=>list.every(b=>b.offsetWidth>=44&&b.offsetHeight>=44&&b.scrollWidth<=b.offsetWidth+1)));
   if(evidence)await shot(p,evidence);
-  const select=p.locator('#toys [data-toy='+kind+']');
-  if(mobile)await select.tap();
-  else{await select.focus();await p.keyboard.press('Enter')}
+  const select='#toys [data-toy='+kind+']';
+  if(mobile)await p.locator(select).tap();
+  else{await tabTo(select);await p.keyboard.press('Enter')}
   const s=await state(p);
   assert.equal(s.selection,kind);
   assert.equal(!!s.ball,kind==='ball');
