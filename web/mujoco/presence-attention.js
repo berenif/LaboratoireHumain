@@ -141,6 +141,13 @@ export class PresenceAttention {
       if(kind!=='held'&&(kind!=='notice'||t>=until))this.look('held',Infinity,{yaw:-.1,pitch:.1});
       return;
     }
+    if(controller.contact?.current?.kind==='head'&&!controller.activities?.occupied){
+      // Une caresse interrompt le coup d'œil ambiant. Ne pas repartir
+      // aussitôt vers la paume voisine entre deux passages sur la joue.
+      if(kind!=='idle')this.rest();
+      this.nextLook=Math.max(this.nextLook,t+1.6);
+      return;
+    }
     if(kind==='recover'||kind==='held'){
       this.rest();
       this.nextLook=t+this.range(4,12);
@@ -176,7 +183,7 @@ export class PresenceAttention {
     let visitor=f.kind==='visitor'||f.subject==='visitor'||(companion&&f.kind==='idle'),hand=f.body;
     let {yaw,pitch}=f;
     const action=controller.gesture,contact=controller.contact?.current;
-    const busy=recovering||frame.grab||f.kind==='release'||f.kind==='notice';
+    const busy=recovering||frame.grab||contact?.kind!=='toy'&&(f.kind==='release'||f.kind==='notice');
     // Une intention peut détourner le regard en cours. Les appuis et les
     // mains en train de reprendre l'équilibre gardent la priorité.
     const invitation=this.invitation=!activity&&!busy?invitationLook(controller):null;
@@ -255,15 +262,23 @@ export class PresenceAttention {
     const neckDt=clamp(age-delay,0,dt);
     const head=(key,target)=>this[key]=follow(this[key]??target,target,neckDt,visitor?.11:.165);
     const eyes=(key,target)=>this[key]=follow(this[key]??target,clamp(target,-1,1),dt,.028);
-    const turn=head('turn',yaw*(visitor?.86:hand?.68:.75));
+    // Partager le suivi des jouets bas ou éloignés entre les pupilles
+    // et la nuque. Même de trois quarts, les deux yeux restent lisibles.
+    const tracking=ball&&controller.freeToy||invitation?.subject==='firefly'||invitation?.subject==='toy';
+    let heading=yaw*(visitor?.86:hand?.68:.75);
+    if(tracking){
+      const facing=direction(frame,eye)[0];
+      heading=facing+clamp(heading-facing,-1.12,1.12);
+    }
+    const turn=head('turn',heading);
     // La tête souple amortit la rotation du cou. Partager le supplément
     // de hauteur entre le menton et les pupilles quand le téléphone est haut.
     const up=companion&&visitor&&!ball&&!recovering?ease((-pitch-.12)/.32):0;
-    const nod=head('nod',pitch*(hand?.76:.92)-.085*up);
-    const tilt=head('tilt',recovering?e.tilt:f.tilt-.1*turn);
+    const nod=head('nod',tracking?Math.min(.57,.84*pitch):pitch*(hand?.76:.92)-.085*up);
+    const tilt=head('tilt',recovering?e.tilt:(invitation||tracking?0:f.tilt)-.1*turn);
     // Petites reprises de fixation, sans entraîner la tête à chaque fois.
     // Tirer une destination, jamais du bruit à la fréquence de l'écran.
-    if(f.kind==='idle'){
+    if(f.kind==='idle'&&!invitation&&!tracking){
       if(t>=this.fixation.until)this.fixation={
         until:t+this.range(1.2,3.7),yaw:this.range(-.09,.09),pitch:this.range(-.046,.046)
       };

@@ -1,6 +1,7 @@
 // Les initiatives sont des gestes ordinaires de PresenceBalance. Elles
 // empruntent sa file, ses délais, ses priorités et son horloge MuJoCo.
 import {tryToy} from './presence-bat.js';
+import {toySide} from './presence-toy.js';
 
 export const invitations={more:3.35,choice:4.8,firefly:10.6};
 const clamp=x=>Math.min(1,Math.max(0,x));
@@ -18,11 +19,6 @@ export function offerCheek(c){
   c.pending.side=touch.side||(c.life.favorite===13?-1:1);
   c.moreAfter=c.time+13+12*c.random();
   return true;
-}
-
-function toySide(c){
-  const {xpos:p,xmat:r}=c.p.data,[x,y]=c.toy.point;
-  return r[10]*(x-p[3])+r[13]*(y-p[4])<0?13:16;
 }
 
 export function invite(c){

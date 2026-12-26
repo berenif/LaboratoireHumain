@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PresenceActivities} from '../web/dist/presence-activities.js';
 import {hitTest} from '../web/dist/presence-interaction.js';
-import {headTarget,moveTouch,startTouch,touchMode} from '../web/dist/presence-touch.js';
+import {headTarget,moveTouch,startTouch,tapVariant,touchMode,trackBand} from '../web/dist/presence-touch.js';
 import {touchResponse} from '../web/dist/presence-attention.js';
 import {feelerTip} from '../web/dist/companion-face.js';
 import {playroom,camera} from './presence-fixture.mjs';
@@ -17,9 +17,47 @@ test('Téléphone · toucher toute la paume et les doigts sans accrocher le vide
   }
   assert.equal(hitTest(scene,hand.x+.113*hand.scale,hand.y,true)?.kind,undefined);
 });
+
+test('Paysage court · la cuisse derrière le visage ne reçoit pas la tape',()=>{
+  const point={x:325,y:76,scale:64};
+  const face={...point,...head,x:322,radius:18,depth:4.69,tip:{x:322,y:76}};
+  const thigh={...point,kind:'thigh',body:8,radius:3.3,depth:5.06,tip:{x:333,y:96}};
+  const scene={hands:[],contacts:[face],limbs:[thigh]};
+  assert.equal(hitTest(scene,325,76,true).kind,'head');
+  assert.equal(hitTest(scene,333,96,true).kind,'thigh');
+  scene.activity={id:'thigh',target:{body:8}};
+  assert.equal(hitTest(scene,325,76,true).kind,'thigh');
+});
+
+test('Tapoter · variation au lâcher, retenue si fatigué ou inquiet',()=>{
+  const choose=(p,t={},last)=>tapVariant({random:()=>p,life:{traits:{...companion.life.traits,...t}}},last);
+  assert.equal(choose(.42,{energy:.12}),0);
+  assert.equal(choose(.9,{alarm:.94}),2);
+  assert.equal(choose(.9),3);
+  assert.notEqual(choose(.9,{},3),3);
+  const t={...press('forehead'),mode:'tap',end:.21};
+  const look=variation=>touchResponse({...t,variation},.31,companion);
+  assert(look(0).blink>.65&&!look(2).blink);
+  assert(look(3).perk>look(0).perk&&look(3).nod<0&&look(2).gaze<0);
+});
 function press(region,side=0){
   return {...startTouch(head,headTarget(region,side)),force:3.5};
 }
+
+test('Front · une respiration sous le doigt ne franchit pas la limite du sommet',()=>{
+  const pointer={};
+  const zone=(old,region,z)=>{
+    const t=headTarget(region);
+    trackBand(pointer,old,t,z);
+    return t.region;
+  };
+  assert.equal(zone('forehead','crown',.009),'forehead');
+  assert.equal(zone('forehead','crown',.044),'crown');
+  assert.equal(zone('crown','forehead',.037),'crown');
+  assert.equal(zone('crown','forehead',.018),'forehead');
+  assert.equal(zone('forehead','cheek',.018),'cheek');
+  assert.equal(zone('cheek','antenna',.018),'antenna');
+});
 
 test('Caresse · vitesse entre échantillons, main posée et demi-tour sans dérive de caméra',()=>{
   const t=press('forehead');

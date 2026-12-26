@@ -245,7 +245,8 @@ export class PresenceActivities {
     if(!game){
       const greeting=this.reunion&&c.time>1.5&&!c.wary;
       if(!c.life.erased&&!c.life.relationship.quiet&&(greeting||c.time>=this.next&&c.time-c.lastInput>22)&&!c.gesture&&!c.pending&&!c.route&&
-        !c.toy?.carriage&&!c.contact.walk&&!c.agenda.length&&!Number.isFinite(c.departure)&&(!c.life.goal||c.life.goal.stage===2)&&stable(c)){
+        !c.toy?.carriage&&!c.toy?.returning&&!c.toy?.target&&!c.contact.walk&&!c.agenda.length&&
+        !Number.isFinite(c.departure)&&(!c.life.goal||c.life.goal.stage===2)&&stable(c)){
         const {life}=c,{routines,proposals,traits}=life;
         const familiar=routines.some(r=>r.successes>=2);
         const ritual=life.favorites.some(id=>life.familiarity[id].successes>=2&&!proposals.includes(id));

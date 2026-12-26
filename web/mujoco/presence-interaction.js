@@ -3,7 +3,7 @@ import {origin} from './recovery.js';
 import {limbPoint,measureLimb,takeLimb} from './presence-limbs.js';
 import {contactPose} from './contact-feedback.js';
 import {armCues} from './presence-field.js';
-import {headTarget,keyStroke,locateTouch,moveTouch,startTouch,touchMode} from './presence-touch.js';
+import {headTarget,keyStroke,locateTouch,moveTouch,startTouch,tapVariant,touchMode,trackBand} from './presence-touch.js';
 import {StrokeField} from './companion-brush.js';
 import {toyDrag} from './presence-toy.js';
 import {followLight} from './presence-curiosity.js';
@@ -213,9 +213,13 @@ export class PresenceContact {
     if(g.kind==='toy'){
       this.current=null;
       g.toy.release();
+      // Une prise peut durer plus longtemps que le délai de repos prévu.
+      // Laisser passer la trajectoire de retour avant un salut spontané.
+      c.lastInput=p.data.time;
+      c.next=Math.max(c.next,c.lastInput+5.4);
       if(!cancel&&!p.fallen){
         if(!g.moved&&!g.keys&&p.data.time-g.begin<=.29)g.toy.tap(g.u);
-        c.lastInput=g.toy.lastTouch=p.data.time;
+        g.toy.lastTouch=c.lastInput;
       }
       return;
     }
@@ -239,8 +243,8 @@ export class PresenceContact {
     const {body,peak,impulse,arm}=g;
     if(g.kind==='head'&&impulse>.04){
       const touch=g.touch,mode=touchMode(touch,p.data.time);
-      this.recent={...touch,mode,end:p.data.time,excess:!!g.excess,
-        variation:this.variation=((this.variation??0)+1)%4};
+      if(mode==='tap'&&!g.excess)this.variation=tapVariant(c,this.variation);
+      this.recent={...touch,mode,end:p.data.time,excess:!!g.excess,variation:this.variation};
     }
     if(g.limb||g.kind==='shoulder'){
       if(peak>45)c.experience('startle');
@@ -412,7 +416,12 @@ function grip(scene,toy,hit,x,y){
   const up=clamp((hit.y-y)/r,Math.sqrt(Math.max(0,1-offset*offset)));
   const front=Math.sqrt(Math.max(0,1-up*up-offset*offset));
   const point=sphere.point.map((v,k)=>v+sphere.radius*(offset*scene.u[k]+up*scene.v[k]+front*scene.back[k]));
-  return {point,part,offset,base:part===0||part===1&&point[2]<toy.radius+.07};
+  // En plongée le ventre recouvre le centre du socle à l'écran. Faire
+  // glisser celui-ci sans changer le vrai point d'application de la force.
+  const foot=scene.toy.parts[0];
+  const base=part===0||part===1&&(point[2]<toy.radius+.07||
+    Math.hypot(x-foot.x,y-foot.y)<.82*foot.radius);
+  return {point,part:base?0:part,offset,base};
 }
 
 export function hitTest(scene,x,y,touch){
@@ -441,7 +450,7 @@ export function hitTest(scene,x,y,touch){
   // a narrow screen. Honour the highlighted exercise within its ring.
   const goal=scene.activity?.target?.body;
   const elbow=scene.activity?.id==='elbow';
-  let selected,outer,priority=false,score=Infinity;
+  let selected,outer,face,priority=false,score=Infinity;
   for(const area of [...scene.contacts,...(scene.limbs??[])]){
     const dx=area.tip.x-area.x,dy=area.tip.y-area.y;
     const u=((x-area.x)*dx+(y-area.y)*dy)/(dx*dx+dy*dy||1);
@@ -457,6 +466,10 @@ export function hitTest(scene,x,y,touch){
     }
     const radius=Math.max(touch?14:7,area.radius+(touch?6:1));
     if(distance>radius)continue;
+    // Vu de haut après une marche, le haut de la cuisse peut se trouver
+    // exactement derrière les yeux. Préserver le centre du visage visible.
+    if(area.kind==='head'&&distance<.46*area.radius&&(!face||area.depth<face.depth))
+      face=area;
     const target=area.body===goal&&area.kind!==(elbow?'shoulder':'upper');
     const merit=distance/radius+.12*(area.depth-5)-(target?2:0);
     if(merit<score){
@@ -466,6 +479,7 @@ export function hitTest(scene,x,y,touch){
     }
   }
   if(hand?.hit&&!priority)return {...hand,kind:'hand'};
+  if(!priority&&face&&selected?.kind==='thigh'&&face.depth<selected.depth)return {...face,k:0};
   if(!selected&&touch&&!scene.activity&&scene.recentHands?.length){
     for(const entry of scene.recentHands){
       const recent=nearest(entry.hands,x,y,true);
@@ -522,7 +536,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       followLight(world(),point);
     }
     hover=e.type==='pointermove'&&!e.buttons&&e.pointerType!=='touch'?{x,y}:null;
-    const hand=nearest(scene.hands,x,y,e.pointerType!=='mouse')?.body;
+    const hand=hit?.kind==='toy'||hit?.kind==='head'?null:nearest(scene.hands,x,y,e.pointerType!=='mouse')?.body;
     if(hand&&near!==hand&&!world().gesture?.light)approach(hand);
     near=hand;
     return hit;
@@ -591,6 +605,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       const old=active.pointer;
       location=locateTouch(scene,g.kind,g.body,x,y,active.touch);
       previous=locateTouch(scene,g.kind,g.body,old.x-rect.left,old.y-rect.top,active.touch).point;
+      if(g.kind==='head')trackBand(active,g.touch.region,location,-dy/active.scale);
       // Garder la prise en traversant plusieurs zones, jamais en sautant
       // hors du crâne ou après un déplacement discontinu du pointeur.
       if(g.kind==='head'&&(Math.hypot(e.clientX-old.x,e.clientY-old.y)>.21*active.scale||

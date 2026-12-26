@@ -59,6 +59,10 @@ export class Wobbler extends FreeToy {
     if(this.base)this.anchor=[...this.pivot];
     super.release();
   }
+  cancel(){
+    if(this.returning)this.anchor=[...this.pivot];
+    super.cancel();
+  }
   tap(u,offset=this.offset){
     if(!this.lever){
       this.lever=this.axis.map(x=>height*x);

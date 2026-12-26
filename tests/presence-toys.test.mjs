@@ -140,6 +140,33 @@ test('Ballon · ressort de saisie, élan au lâcher et limites du volume de jeu'
   assert(b.point[2]<1.4&&b.point[2]>.12&&Math.abs(b.point[1])<.76);
 });
 
+test('Rappel après sept mètres de marche · vitesse bornée, retour continu et arrêt du socle sur interruption',()=>{
+  const b=new Balloon(room),w=new Wobbler(room),there={...room,x:7};
+  run(b,9);
+  b.recall(there);
+  const start=[...b.point];
+  let peak=0;
+  run(b,5.62,()=>{
+    peak=Math.max(peak,b.speed);
+    assert(Math.hypot(...b.point.map((v,i)=>v-start[i]))<2/800);
+    for(let i=0;i<3;i++)start[i]=b.point[i];
+  });
+  assert(!b.returning&&peak>1.3&&peak<2&&b.point[2]>.99&&b.point[0]>7);
+  assert(!b.hits&&!b.userForce);
+  w.recall(there);
+  run(w,1.3);
+  assert(w.returning&&w.speed<.8);
+  const stop=[...w.pivot];
+  w.cancel();
+  run(w,2.4);
+  near(w.pivot,stop,.002);
+  assert(!w.returning&&!w.hits&&!w.userForce);
+  w.recall(there);
+  run(w,11.3);
+  near(w.pivot,w.anchor,.0002);
+  assert(!w.returning&&w.pivot[0]>7&&w.speed<.01);
+});
+
 test('Culbuto · le même choc plus haut produit un couple plus grand au socle',()=>{
   function flick(h){
     const w=new Wobbler(room);
@@ -284,6 +311,29 @@ for(const kind of ['balloon','wobbler'])for(const body of [13,16]){
     });
   });
 }
+
+test('Longue saisie · laisser passer le jouet de sa droite à sa gauche avant de saluer',async()=>{
+  for(const kind of ['balloon','wobbler'])await playroom(({c,step,contact,life})=>{
+    c.selectToy(kind);
+    step(.37);
+    const b=c.toy,base=kind==='wobbler';
+    const point=base?b.pivot:b.point;
+    contact.begin('toy',0,camera,.55,{base,point});
+    for(let i=1;i<=32;i++){
+      contact.move((base?1.526:1.413)*i/32,base?0:.094*i/32);
+      step(.125);
+    }
+    step(1.4);
+    assert(c.time>c.next&&!c.gesture&&!c.attempt);
+    assert(point[1]>.37);
+    contact.end();
+    assert(!b.target&&!b.userForce);
+    step(3.2);
+    assert(c.attempt?.body===16&&c.attempt.contact?.body===16,JSON.stringify(c.attempt));
+    assert.equal(c.attempt.result,'returned');
+    assert(!life.moments.length&&!life.achievements.length&&!c.falls);
+  });
+});
 
 test('Ratés · une tentative à la limite du bras, un heurt latéral et une interruption ne sont pas des renvois',async()=>{
   for(const [x,y,result] of [[.33,-.61,'miss'],[.447,-.47,'contact']]){

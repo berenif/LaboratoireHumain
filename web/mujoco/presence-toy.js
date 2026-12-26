@@ -4,6 +4,10 @@ export function playSpace(c,body=13){
   const [a,b]=c.memory.frame??[1,0],com=c.p.data.subtree_com;
   return {x:com[3],y:com[4],a,b,side:body===13?-1:1};
 }
+export function toySide(c){
+  const {xpos:p,xmat:r}=c.p.data,[x,y]=c.toy.point;
+  return r[10]*(x-p[3])+r[13]*(y-p[4])<0?13:16;
+}
 export function localPoint(space,front,lateral,height){
   const {x,y,a,b}=space;
   return [x+a*front-b*lateral,y+b*front+a*lateral,height];
@@ -73,6 +77,8 @@ export class FreeToy {
     this.release();
     this.push=null;
     this.returning=null;
+    this.onGrab=null;
+    this.contacts.length=0;
   }
   impulse(impulse,duration){
     this.push={impulse,duration,t:0};

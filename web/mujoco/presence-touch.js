@@ -19,7 +19,7 @@ function antennaAt(scene,x,y,touch){
     const dx=a.tip.x-a.x,dy=a.tip.y-a.y;
     const k=dx||dy?clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy)):1;
     const gap=Math.hypot(x-a.x-k*dx,y-a.y-k*dy);
-    if(k<.13||gap>a.radius+(touch?4:1)||gap/a.radius>=score)continue;
+    if(k<.23||gap>a.radius+(touch?4:1)||gap/a.radius>=score)continue;
     score=gap/a.radius;
     const side=a.antenna;
     nearest={region:'antenna',side,k,point:stalk(scene.pose.expression,side,k)};
@@ -98,6 +98,17 @@ export function touchTargets(scene){
     rightCheek:at('cheek',-1),leftAntenna:at('antenna',1),rightAntenna:at('antenna',-1)};
 }
 
+// Quand il se tasse de plaisir, son sommet peut redescendre sous le
+// doigt. Une traversée horizontale ne doit pas alterner les deux zones
+// au rythme de sa respiration. Une vraie montée suffit à franchir le bord.
+export function trackBand(pointer,old,location,z){
+  const region=location.region;
+  const delta=z-(pointer.bandHeight??0);
+  if(old==='forehead'&&region==='crown'&&delta<.021||
+     old==='crown'&&region==='forehead'&&delta>-.021)location.region=old;
+  else if(old!==region)pointer.bandHeight=z;
+}
+
 export function startTouch(g,location){
   const {body,kind,begin}=g;
   const side=body>=5?([5,6,7,11,12,13].includes(body)?-1:1):0;
@@ -136,6 +147,18 @@ export function touchMode(t,now){
   if(t.travel>=.014)return 'stroke';
   if(t.released&&t.duration<=.34)return 'tap';
   return now-t.since>.34?'hold':'touch';
+}
+
+// Une seule décision au lâcher, jamais pendant le rendu. S'il somnole,
+// préférer un clignement. En confiance, il peut dresser les antennes.
+export function tapVariant(c,previous){
+  const {energy,joy,play,alarm}=c.life.traits;
+  const pick=c.random();
+  const perk=clamp(energy*(.1+.32*play+.18*joy)-.32*alarm,0,.52);
+  const blink=.18+.54*(1-energy);
+  const choice=pick<blink?0:pick>1-perk?3:pick<.59?1:2;
+  if(choice!==previous||energy<.22)return choice;
+  return choice===0||choice===3?1:choice===1?2:0;
 }
 
 export function keyStroke(g,now){

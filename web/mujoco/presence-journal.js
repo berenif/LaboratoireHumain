@@ -171,6 +171,7 @@ function hint(c){
   if(held?.kind==='ball')return 'Lâchez la balle pour le laisser jouer.';
   if(held?.kind==='toy')return c.toy.kind==='balloon'?'Envoyez le ballon vers sa patte.':
     c.toy.base?'Glissez le socle vers son autre patte.':'Relâchez le culbuto pour le voir osciller.';
+  if(c.toy.returning)return c.toy.kind==='balloon'?'Le ballon remonte vers lui.':'Le culbuto glisse vers lui.';
   if(c.route)return c.route.turning?'Il se tourne pour atteindre la balle.':'Il va rejoindre la balle tout seul.';
   if(c.toy.carriage)return r?.kind==='accepted'?'Il suit la balle que vous lui ramenez.':
     'Le fil se raccourcit, la balle le rejoint.';
@@ -178,7 +179,11 @@ function hint(c){
   if(g?.kind==='company')return 'Il reste tranquillement auprès de vous.';
   if(g?.kind==='more')return 'Il vous tend encore la joue.';
   if(g?.kind==='choice')return 'Sa patte ou le jouet ? Il attend votre choix.';
-  if(g?.kind==='firefly')return g.light.perch>.96?'La luciole s’est posée.':'Suivez la luciole du bout du doigt.';
+  if(g?.kind==='firefly'){
+    if(t-g.since>7.12)return 'La luciole reprend son vol.';
+    if(g.light.perch>.96)return 'La luciole s’est posée.';
+    return t-g.since<4.2?'Guidez la luciole du bout du doigt.':'Il suit la luciole des yeux.';
+  }
   if(g?.kind==='echo'&&(g.variation||g.task?.discovery==='mirror'))return 'Il essaie votre geste avec son autre main.';
   if(g?.kind==='echo')return g.older?'Il se rappelle un autre geste de la main '+hand(g.body)+'.':
     'Il refait le geste que vous lui avez appris.';

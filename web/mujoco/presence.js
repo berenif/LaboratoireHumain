@@ -8,7 +8,7 @@ import {displayChoice} from './display-choice.js';
 import {FrameBudget} from './mobile-performance.js';
 import {PresenceAttention} from './presence-attention.js';
 import {presenceInteraction} from './presence-interaction.js';
-import {touchMode,touchTargets} from './presence-touch.js';
+import {touchMode} from './presence-touch.js';
 import {PresenceScene} from './presence-scene.js';
 import {rooms} from './rooms.js';
 
@@ -460,7 +460,7 @@ window.__lhPresence={get state(){
     grab:physics.grab&&{body:physics.grab.body,pace:physics.grab.pace,point:grab?.point,
       screen:grab&&scene.project(scene.pose.point(grab.body,grab.point))},
     force:frame.force,expression,wrist,focus:attention.focus,approach:attention.lastApproach,
-    touchTargets:touchTargets(scene),lastTouch:balance.contact.recent,
+    touchTargets:scene.touchTargets,lastTouch:balance.contact.recent,
     brush:frame.brush,
     contactDetail:g?{body:g.body,kind:g.kind,impulse:g.impulse,peak:g.peak,
       touch:g.touch&&{...g.touch,mode:g.pull?'grab':touchMode(g.touch,t)},
@@ -468,9 +468,9 @@ window.__lhPresence={get state(){
       braced:g.braced,tension:g.tension,guided:g.guided,lift:g.lift,bent:g.bent}:null,
     gesture:balance.gesture,contact:balance.contact.current?.kind,feedback:scene.feedback,
     reaction:balance.reaction,route:balance.route,
-    ball:frame.ball?{...frame.ball,velocity:balance.ball.velocity,screen:scene.ball,hits:balance.ball.hits}:null,
+    ball:frame.ball?{...frame.ball,target:balance.ball.target,velocity:balance.ball.velocity,screen:scene.ball,hits:balance.ball.hits}:null,
     selection:balance.toy.kind,attempt:balance.attempt,firefly:scene.firefly,invitation:attention.invitation,
-    toy:frame.toy?{...frame.toy,screen:scene.toy,hits:balance.toy.hits,lastHit:balance.toy.lastHit}:null,
+    toy:frame.toy?{...frame.toy,target:balance.toy.target,screen:scene.toy,hits:balance.toy.hits,lastHit:balance.toy.lastHit}:null,
     life:{relationship:life.relationship,traits:life.traits,mood:life.mood,moments:life.moments,lesson:life.lesson,repertoire:life.repertoire,
       routines:life.routines,favorites:life.favorites,familiarity:life.familiarity,recent:life.recent,
       achievements:life.achievements,proposals:life.proposals,

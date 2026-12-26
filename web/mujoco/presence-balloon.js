@@ -17,8 +17,8 @@ function integrate(q,v,force,dt){
   }
 }
 function wall(x,v,lo,hi){
-  if(x<lo)return Math.max(0,12*(lo-x)-.89*v);
-  if(x>hi)return Math.min(0,12*(hi-x)-.89*v);
+  if(x<lo)return Math.max(0,12*Math.min(.12,lo-x)-.89*v);
+  if(x>hi)return Math.min(0,12*Math.max(-.12,hi-x)-.89*v);
   return 0;
 }
 
@@ -27,6 +27,7 @@ export class Balloon extends FreeToy {
   radius=radius;
   stiffness=154;
   damping=.89;
+  aim=[0,0,0];
   constructor(space){
     super('balloon',space);
     this.point=localPoint(space,.155,space.side*.405,1.14);
@@ -62,16 +63,25 @@ export class Balloon extends FreeToy {
     air(force,v);
     // Bords souples du volume de jeu et rebond au sol. Aucune attraction
     // vers une main, même pendant le mouvement de frappe.
-    const front=wall(dx*a+dy*b,v[0]*a+v[1]*b,.04,.48);
-    const side=wall(dy*a-dx*b,v[1]*a-v[0]*b,-.73,.73);
-    force[0]+=front*a-side*b;
-    force[1]+=front*b+side*a;
+    if(!returning){
+      const front=wall(dx*a+dy*b,v[0]*a+v[1]*b,.04,.48);
+      const side=wall(dy*a-dx*b,v[1]*a-v[0]*b,-.73,.73);
+      force[0]+=front*a-side*b;
+      force[1]+=front*b+side*a;
+    }
     force[2]+=wall(q[2],v[2],radius,1.39);
     if(q[2]<radius)force[2]+=Math.max(0,92*(radius-q[2])-.58*v[2]);
     // Le rappel est un souffle guidé et amorti. Contact et poids restent
     // actifs pendant toute la montée, y compris au retour d'une promenade.
     if(returning){
-      const lift=spring(this.manual,q,returning,v,3.8,.78,1.65);
+      // Après une longue marche, le nouveau bord du terrain ne doit pas
+      // agir comme une catapulte. Guider un point à 32 cm au plus.
+      const x=returning[0]-q[0],y=returning[1]-q[1];
+      const lead=Math.min(1,.32/Math.hypot(x,y));
+      this.aim[0]=q[0]+x*lead;
+      this.aim[1]=q[1]+y*lead;
+      this.aim[2]=q[2]+clamp(returning[2]-q[2],-.32,.32);
+      const lift=spring(this.manual,q,this.aim,v,3.8,.78,1.65);
       for(let i=0;i<3;i++)force[i]+=lift[i];
       if(Math.hypot(q[0]-returning[0],q[1]-returning[1],q[2]-returning[2])<.025&&this.speed<.14)
         this.returning=null;

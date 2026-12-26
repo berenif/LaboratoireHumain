@@ -2,7 +2,7 @@ import {CompactBalance,CompactIntent} from './compact.js';
 import {PresenceBall} from './presence-ball.js';
 import {Balloon} from './presence-balloon.js';
 import {Wobbler} from './presence-wobbler.js';
-import {playSpace} from './presence-toy.js';
+import {playSpace,toySide} from './presence-toy.js';
 import {batPose,observeHit,tryToy} from './presence-bat.js';
 import {invitations,invite,offerCheek,startFlight,updateFlight} from './presence-curiosity.js';
 import {PresenceContact} from './presence-interaction.js';
@@ -99,9 +99,10 @@ export class PresenceBalance extends CompactBalance {
       this.gesture?.kind==='wake'&&this.time-this.gesture.since<1.12;
   }
   get attending(){
+    if(this.contact.current&&!['toy','ball'].includes(this.contact.current.kind))return false;
     if(this.freeToy){
       const {time,toy}=this;
-      return !this.activities.occupied&&(!this.contact.current||this.contact.current.kind==='toy')&&
+      return !this.activities.occupied&&
         (!!this.gesture?.reach||!!toy.target||!!toy.returning||time-this.selectedAt<2.4||time-toy.lastTouch<4||time-toy.lastHit<1.6);
     }
     const {ball}=this;
@@ -123,9 +124,10 @@ export class PresenceBalance extends CompactBalance {
   recall(){
     if(!this.canRecall)return;
     if(this.freeToy){
+      this.interruptLeisure();
       this.gesture=null;
       this.attempt=null;
-      this.toy.recall(playSpace(this,this.toy.space.side<0?13:16));
+      this.toy.recall(playSpace(this,toySide(this)));
       this.lastInput=this.selectedAt=this.time;
       this.next=this.time+5;
       return;
@@ -335,7 +337,7 @@ export class PresenceBalance extends CompactBalance {
       return;
     }
     this.quiet+=p.dt;
-    if(this.quiet<.22||this.gesture||this.waiting||this.toy.carriage)return;
+    if(this.quiet<.22||this.gesture||this.waiting||this.toy.carriage||this.toy.returning)return;
     if(this.route){
       if(!this.route.braking)return;
       const {task,steps}=this.route;
@@ -615,8 +617,13 @@ export class PresenceBalance extends CompactBalance {
     // réaction du seul jouet actif avant l'intégration. Le jeu libre
     // s'efface devant les activités, y compris les invitations en cours.
     if(this.freeToy&&this.activities.occupied)return;
+    const recalling=this.toy.returning;
     const hit=this.toy.step(this.p);
     if(this.freeToy){
+      if(recalling&&!this.toy.returning){
+        this.selectedAt=this.time;
+        this.next=this.time+5.4;
+      }
       observeHit(this);
       return;
     }
