@@ -186,7 +186,19 @@ async function touch(p,mobile){
   assert(sample.contactDetail.touch.reversals>before);
   // Un événement regroupé par le navigateur pendant une caresse reste
   // dans la même prise, même si les deux joues sont éloignées à l'écran.
-  await move((await state(p)).touchTargets.rightCheek);
+  // Chromium peut acquitter touchMove avant de livrer pointermove.
+  // Attendre l'entrée elle-même, sans attendre la réaction attendue.
+  const destination=await p.evaluate(()=>{
+    window.lastMove=null;
+    addEventListener('pointermove',e=>{
+      window.lastMove={x:e.clientX,y:e.clientY,trusted:e.isTrusted};
+    },{once:true});
+    return window.__lhPresence.state.touchTargets.rightCheek;
+  });
+  await move(destination);
+  await p.waitForFunction(()=>window.lastMove,null,{timeout:5000});
+  const delivered=await p.evaluate(()=>window.lastMove);
+  assert(delivered.trusted&&Math.hypot(delivered.x-destination.x,delivered.y-destination.y)<1.5);
   const across=await state(p);
   assert.equal(across.contactDetail?.touch.since,begin);
   assert.equal(across.contactDetail.touch.side,-1);
