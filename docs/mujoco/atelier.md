@@ -28,6 +28,8 @@ L’atelier démarre avec le **Petit compagnon** de 1,22 m, sur **Sol plat** ave
 
 Les deux pièces partagent les réglages **Atelier → Couches** et **Présence → Gestes → Main et décor**. Dans **Votre main**, choisir **Moufle seule**, **Avec manche** ou **Anneau discret** pour dégager la prise. La **Pièce ensoleillée** et le **Fond neutre** gardent les mêmes contacts. Les vues des appuis, du dessus et des volumes physiques ainsi que les terrains spéciaux utilisent un fond neutre.
 
+Sur téléphone, la vue **Perspective** prend de la hauteur et élargit le cadre, en portrait comme en paysage. Faire glisser le fond pour tourner autour du compagnon. À deux doigts, pincer pour zoomer ou glisser pour déplacer le cadre. **Recentrer** (0) rétablit la vue de départ.
+
 Pour examiner une traction sans relancer la simulation sur téléphone, choisir **Couches → Tirer en pause → Aperçu seul**, puis faire glisser une patte. Sur ordinateur, maintenir **Ctrl** pendant le geste.
 
 Dans **Couches → Pelage**, garder **Automatique** pour adapter le nombre de mèches à l’écran, ou choisir **Détaillé** sur téléphone. **Léger** conserve les poils du contour. Pour afficher le centre de masse sur le compagnon, activer sa couche dans ce même panneau. La vue physique (**G**) montre les appuis mesurés.

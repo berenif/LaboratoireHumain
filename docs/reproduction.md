@@ -368,7 +368,7 @@ npm test
 npm run test:comfort
 ```
 
-[`npm test`](../scripts/verify-mujoco-mvp.mjs) reconstruit le paquet, observe le démarrage automatique du compagnon et vérifie l’ouverture en pause avec `#pause=1`. Le test sélectionne **Référence CMU**, passe de `GuidedBalance` à `Balance`, puis réactive le profil sans changement de pose. Il exerce aussi les contacts, la traction et le relâchement, les réinitialisations et la caméra. Pour conserver les captures dans un dossier précis, définir `MUJOCO_PROOFS` avant le lancement.
+[`npm test`](../scripts/verify-mujoco-mvp.mjs) reconstruit le paquet, observe le démarrage automatique du compagnon et vérifie l’ouverture en pause avec `#pause=1`. Il passe du bureau au format téléphone en portrait puis en paysage et vérifie que la caméra se relève sans déplacer le compagnon. De retour au format bureau, il sélectionne **Référence CMU**, passe de `GuidedBalance` à `Balance`, puis réactive le profil sans changement de pose. Il exerce aussi les contacts, la traction, le relâchement et les réinitialisations. Pour conserver les captures dans un dossier précis, définir `MUJOCO_PROOFS` avant le lancement.
 
 [`npm run test:comfort`](../scripts/verify-comfort.mjs) vérifie la navigation au clavier sur petit écran, le partage du décor et de la moufle, la pause pendant la lecture du carnet et le retour à l’atelier. Pour contrôler le dialogue A/B, lancer [`npm run test:coordination-ui`](#vérifier-la-coordination) après construction ou suivre le [parcours manuel](mujoco/coordination.md#faire-une-comparaison).
 

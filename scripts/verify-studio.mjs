@@ -118,7 +118,13 @@ async function fingers(page) {
 
 async function exercise(page,url,run) {
   const {width,height,mobile}=run, suffix=width+'x'+height;
-  const detailed=width===1440 || width===390;
+  // La vue Perspective regarde davantage vers le sol sur téléphone.
+  // Mesurer la hauteur projetée à chaque inclinaison avec la même tolérance.
+  const framing={
+    1440:{pitch:.185,physical:1.12,coat:.74},
+    390:{pitch:.435,physical:1.08,coat:.68},
+  }[width];
+  const detailed=Boolean(framing);
   const state=()=>page.evaluate(()=>window.__lhMujoco.state);
   const click=selector=>mobile ? page.locator(selector).tap() : page.locator(selector).click();
   const photo=async name=>{
@@ -256,8 +262,15 @@ async function exercise(page,url,run) {
     assert.equal(displayed.body,'compact');
     assert.deepEqual(physical.qpos,displayed.qpos);
     assert.deepEqual(physical.geometries,displayed.geometries);
-    assert(Math.abs(stature(physical)-1.12)<.015);
-    assert(Math.abs(stature(displayed)-.74)<.015);
+    const z=body=>physical.geometries.find(g=>g.body===body).a[2];
+    assert(Math.abs(z(2)-z(7)-1.114)<.001,'Écart vertical tête-pied au repos en mètres');
+    assert.equal(displayed.camera.pitch,framing.pitch);
+    assert.equal(physical.camera.pitch,framing.pitch);
+    run.projection={pitch:framing.pitch,physical:stature(physical),coat:stature(displayed)};
+    for(const layer of ['physical','coat']){
+      const actual=run.projection[layer];
+      assert(Math.abs(actual-framing[layer])<.015,`${layer} · hauteur projetée ${actual} au lieu de ${framing[layer]}`);
+    }
     const span=(right,left)=>{
       const a=displayed.screen.find(g=>g.body===right),b=displayed.screen.find(g=>g.body===left);
       return 2*(b.x-a.x)/(a.scale+b.scale);
@@ -284,16 +297,23 @@ async function exercise(page,url,run) {
     };
     await choose('reference');
     const reference=await state();
+    // Le salut incline la tête. Comparer tous les points sans expression,
+    // puis les seules extrémités qui doivent rester alignées pendant le salut.
+    await expression.uncheck();
+    await image();
+    const neutral=await state();
     await raw.check();
     await image();
     const volumes=await state();
-    assert(Math.abs(stature(reference)-stature(volumes))<.015,'Même stature à échelle égale');
+    assert.deepEqual(reference.qpos,volumes.qpos);
+    assert.deepEqual(neutral.screen,volumes.screen,'Même projection sans expression et en vue physique');
     for(const [i,g] of reference.screen.entries())if([7,10,13,16].includes(g.body)){
       const p=volumes.screen[i];
       const gap=Math.hypot(g.x-p.x,g.y-p.y);
       assert(gap<2,`${g.name} · décalage à l’écran de ${gap.toFixed(2)} px`);
     }
     await raw.uncheck();
+    await expression.check();
     await choose('compact');
     assert.deepEqual((await state()).screen,displayed.screen);
     assert((await image())===face,'Même image après changement de corps');
