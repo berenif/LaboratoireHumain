@@ -40,6 +40,8 @@ Ouvrez **Gestes → Jeu libre → Jouets**. Un seul jouet est sorti à la fois. 
 
 Si le ballon tombe ou si un jouet reste loin derrière après une promenade, utilisez le bouton de rappel ou **V**. Le retour est progressif. Si votre compagnon a marché jusqu’à l’emplacement d’un jouet rangé, le contact se rétablit en douceur. Le socle ou le ballon posé à ses pieds peut se dégager tout seul. Les deux nouveaux jouets laissent les records et les souvenirs de balle intacts.
 
+Pendant une invitation, vous pouvez encore prendre le ballon ou le culbuto. Ce geste revient à choisir **Plus tard**. **V** demande une autre idée. Si vous acceptez, le jouet est rangé le temps de l’activité. Un jeu de balle reprend avec la balle suspendue.
+
 ## À son rythme
 
 Après une caresse agréable, attendez un instant. Il peut pencher la tête et vous regarder. Il peut aussi regarder sa patte, puis le jouet, et vous laisser choisir. Il n’y a rien à valider. Un compagnon en forme peut prendre l’initiative d’un échange. Quand il fatigue, ses gestes se font plus discrets et il peut s’étirer ou s’assoupir.

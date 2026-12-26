@@ -350,7 +350,7 @@ export function journal(life,{clear,forget,start,signal}){
     get guiding(){return dialog.open&&!$('gestures').hidden},
     update(controller,paused,armGuide){
       const reading=dialog.open&&!$('memories').hidden;
-      games.update(controller.activities.current,paused);
+      games.update(controller.activities.current,paused,controller.freeToy);
       if(reading)feeling();
       if(entriesChanged()){
         if(reading)render();

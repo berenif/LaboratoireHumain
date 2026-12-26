@@ -8,6 +8,9 @@ import {localPoint,playSpace,toyDrag} from '../web/dist/presence-toy.js';
 import {aimArm} from '../web/dist/presence-bat.js';
 import {LiveRecorder} from '../web/dist/live-session.js';
 import {PresenceScene} from '../web/dist/presence-scene.js';
+import {PresenceAttention} from '../web/dist/presence-attention.js';
+import {projectTouch} from '../web/dist/presence-touch.js';
+import {section} from '../web/dist/companion.js';
 import {phoneCamera} from '../web/dist/playroom.js';
 import {mannequin} from '../web/dist/mannequin.js';
 import {dressToy,projectToy} from '../web/dist/presence-toy-view.js';
@@ -673,6 +676,105 @@ test('Rangement pendant une saisie · ressort relâché, aucune impulsion diffé
       c.activities.clear();
     }
   });
+});
+
+test('Invitation · le jouet reste en jeu jusqu’à l’accord, le reprendre décline la proposition',async()=>{
+  await playroom(({c,step,contact,life})=>{
+    c.selectToy('balloon');
+    const toy=c.toy,pendulum=structuredClone(c.ball);
+    c.activities.start('invite',null,true);
+    const z=toy.point[2];
+    step(.42);
+    assert.equal(c.activities.current.state,'invitation');
+    assert(toy.point[2]<z-.005&&!c.attempt&&!c.attending);
+    contact.begin('toy',0,camera);
+    step(.14);
+    assert(toy.target&&!c.activities.current&&contact.current.kind==='toy');
+    contact.end(true);
+    c.activities.start('invite');
+    c.activities.signal('other');
+    assert.equal(c.activities.current.state,'invitation');
+    c.activities.signal('accept');
+    assert(c.activities.occupied&&c.activities.current.state!=='invitation');
+    const stored=structuredClone(toy);
+    step(.4);
+    contact.begin('toy',0,camera);
+    assert(!contact.current);
+    assert.deepEqual(structuredClone(toy),stored);
+    assert.deepEqual(structuredClone(c.ball),pendulum);
+    c.activities.clear();
+    step(.15);
+    assert(toy.point[2]<stored.point[2]&&!life.rally&&!life.achievements.length);
+  },()=>.01);
+  await playroom(({c,step})=>{
+    c.selectToy('wobbler');
+    c.activities.start('invite',null,true);
+    assert.equal(c.activities.current.id,'leftBall');
+    // Le corps 0 désigne aussi la balle dans le jeu proposé.
+    c.contact.begin('toy',0,camera);
+    assert(!c.activities.current);
+    c.contact.end();
+    step(.2);
+    assert.equal(c.toy.kind,'wobbler');
+    assert(!c.ball.target&&!c.strike&&!c.attempt);
+  },()=>.32);
+  await playroom(({c,step})=>{
+    c.selectToy('balloon');
+    c.activities.start('invite',null,true);
+    step(.25);
+    assert.equal(c.activities.current.id,'leftBall');
+    assert.equal(c.toy.kind,'balloon');
+    c.activities.signal('accept');
+    assert.equal(c.toy,c.ball);
+    assert.equal(c.activities.hand,16);
+    assert(!c.attempt);
+  },()=>.32);
+});
+
+test('Invitation · la patte tendue près du culbuto laisse voir les deux yeux',async()=>{
+  const [rx,ry,cx]=section(148);
+  const x=.001*(cx+rx*Math.sqrt(1-(151/ry)**2)+26.4);
+  for(const body of [13,16])await playroom(({p,c,step,life})=>{
+    const views=[-.52,0,.52].flatMap(yaw=>[0,.25].map(lift=>{
+      const scene=Object.assign(Object.create(PresenceScene.prototype),{
+        handheld:{lift},w:1366,cx:683,cy:364,focal:1750
+      });
+      scene.reset({yaw:yaw+.52,feet:[0,0]});
+      return {scene,attention:new PresenceAttention(()=>.52)};
+    }));
+    const samples=new LiveRecorder(3);
+    let gap=Infinity;
+    function watch(i){
+      if(i%16)return;
+      const source=samples.capture(p,'omni',c);
+      for(const {scene,attention} of views){
+        const eye=scene.track(source,c.memory.frame);
+        const frame=attention.sample(source,c,eye);
+        const game=c.activities.current;
+        if(!game||game.age<.35)continue;
+        frame.toy={...c.toy.sample(),space:c.toy.space};
+        frame.activity=game.observe();
+        scene.pose=mannequin(dressToy(scene,frame));
+        const palm=scene.project(scene.pose.geometries.find(g=>g.body===body).a);
+        for(const y of [-.151,.151]){
+          // Centre de la cornée sur la surface, puis rayons projetés
+          // de l'œil ouvert et de l'enveloppe de contact de la paume.
+          const q=projectTouch(scene,2,{point:[x,y,.148]});
+          gap=Math.min(gap,(Math.hypot(palm.x-q.x,palm.y-q.y)-.096*palm.scale)/q.scale-.119);
+        }
+      }
+    }
+    life.traits.preference=body===13?.57:-.57;
+    c.selectToy('wobbler');
+    step(.68,watch);
+    c.activities.start('invite',null,true);
+    assert.equal(c.activities.current.target.body,body);
+    const start=p.data.xpos[3*body+2];
+    step(1.98,watch);
+    assert(p.data.xpos[3*body+2]>start+.035);
+    assert(Number.isFinite(gap)&&gap>.01,'Marge main–œil '+body+' · '+gap);
+    assert(!c.toy.hits&&!c.attempt);
+  },()=>.01);
 });
 
 test('Manipulation · la patte tenue ne confond pas sa charge avec celle du jouet',async()=>{

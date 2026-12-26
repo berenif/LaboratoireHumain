@@ -195,7 +195,7 @@ function sample(){
     source.t-balance.reaction.at<1.6;
   if(!balance.freeToy){
     frame.ball={point:[...point],target:target&&[...target],anchor:[...anchor],radius,length,reeling:!!carriage};
-  }else if(!balance.activities.occupied){
+  }else if(!balance.activities.suspendsToy){
     frame.toy=balance.toy.sample();
     frame.toy.space=balance.toy.space;
     if(balance.toy.shift)frame.toy.shift={...balance.toy.shift};

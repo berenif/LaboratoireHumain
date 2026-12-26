@@ -509,6 +509,41 @@ time { font-size: .74rem; margin-top: 3px; }
   #leave-game { margin-left: auto; }
   #play-bar:has(#play-commands button) #play-name { display: none; }
   #play-bar:has(#play-commands button:nth-child(3)) #play-progress { display: none; }
+  /* Laisser le tapis libre tant que le jeu proposé n'est pas accepté. */
+  #tray:has(#play-bar.with-toy:not([hidden])) #hint { max-width: clamp(182px,25vw,210px); }
+  #play-bar.with-toy {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    width: 182px;
+    max-width: none;
+    padding: 2px;
+    gap: 0 2px;
+  }
+  #play-bar.with-toy #leave-game { grid-column: 1 / -1; width: 100%; }
+  #play-bar.with-toy:has(#play-commands:empty) { grid-template-columns: minmax(0,1fr) max-content; }
+  #play-bar.with-toy:has(#play-commands:empty) #leave-game { grid-column: 2; }
+}
+@media (max-height: 310px) and (orientation: landscape) {
+  #play-bar.with-toy:has(#play-commands button) { grid-template-columns: repeat(3,auto); }
+  #play-bar.with-toy #leave-game { grid-column: auto; }
+  #play-bar.with-toy :is(#play-commands button, #leave-game span) { font-size: .73rem; padding-inline: 3px; }
+}
+@media (min-height: 481px) and (min-width: 520px) {
+  /* La question et les trois réponses tiennent dans la même rangée.
+     Le jouet et les pieds restent dégagés même en fenêtre basse. */
+  #tray:has(#play-bar.with-toy:not([hidden])) {
+    width: max-content;
+    max-width: calc(100vw - var(--left) - var(--right));
+    grid-template-columns: minmax(0,1fr) max-content;
+  }
+  #tray:has(#play-bar.with-toy:not([hidden])) #prompt { grid-template-columns: minmax(0,1fr); }
+  #tray:has(#play-bar.with-toy:not([hidden])) #hint { width: fit-content; max-width: 100%; }
+  #tray:has(#play-bar.with-toy:not([hidden])) #controls { grid-column: 1 / -1; }
+  #play-bar.with-toy { padding-left: 3px; gap: 4px; }
+  #play-bar.with-toy:has(#play-commands button) :is(#play-progress, #play-name) { display: none; }
+  #play-bar.with-toy:has(#play-commands:empty) { padding-left: 14px; }
+  #play-bar.with-toy #leave-game { flex: none; }
 }
 
 .fur-choice { display: flex; align-items: center; justify-content: space-between; gap: .6rem;

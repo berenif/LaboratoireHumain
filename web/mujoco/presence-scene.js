@@ -256,7 +256,8 @@ export class PresenceScene {
     // En jeu libre, le rappel et le texte peuvent apparaître entre deux
     // contacts. Cadrer sur la barre fixe et une ligne de message, mais
     // conserver l'encombrement réel de l'ensemble pour le gant.
-    const free=this.controls.querySelector('#play-bar').hidden;
+    const play=this.controls.querySelector('#play-bar');
+    const free=play.hidden||play.classList.contains('with-toy');
     const bar=free?this.controls.querySelector('#controls').getBoundingClientRect():controls;
     const side=bar.left>w*.64||free&&bar.left>=w/2+.26*h;
     this.toyEdge=w;

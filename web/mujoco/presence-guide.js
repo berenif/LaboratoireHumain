@@ -122,12 +122,13 @@ export function guide({start,signal}){
   }
   notebook.addEventListener('close',()=>{if(!notebook.open)list.replaceChildren()});
   $('leave-game').onclick=()=>signal('quit');
-  function update(game,paused){
+  function update(game,paused,freeToy){
     const bar=$('play-bar');
     current=game?.id;
     if(bar.hidden!==!game)bar.hidden=!game;
     if(!game)return;
     const {state,commands,progress,title}=game;
+    bar.classList.toggle('with-toy',state==='invitation'&&freeToy);
     if(selectedName!==title){
       $('play-name').textContent=selectedName=title;
     }

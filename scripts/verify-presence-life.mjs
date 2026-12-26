@@ -933,6 +933,80 @@ async function layout(p,mobile,webgl){
   console.log(tag,'· cibles accessibles, front et joues, deux qualités, pause, taille et jouets OK');
 }
 
+// « Accepter » doit rester un choix. Le jouet ne disparaît pas et ne
+// glisse pas sous les commandes quand une proposition arrive ou expire.
+async function offer(p,webgl){
+  const kind=webgl?'wobbler':'balloon',tag=webgl?'webgl':'canvas';
+  await choose(p,kind,true);
+  const {down,up,close}=await pointer(p,true);
+  async function propose(){
+    await p.keyboard.press('g');
+    await p.locator('[data-family="'+catalogue.get('invite').family+'"]').tap();
+    const item=p.locator('[data-activity="invite"]');
+    if(!await item.evaluate(d=>d.open))await item.locator('summary').tap();
+    await item.locator('.begin').tap();
+  }
+  for(const [w,h] of [[568,320],[790,481],[390,844]]){
+    await p.setViewportSize({width:w,height:h});
+    const before=await wait(p,.65);
+    await propose();
+    const check=async s=>{
+      assert(s.activity?.state==='invitation'&&s.toy?.kind===kind&&!s.attempt&&!s.ball);
+      assert(Math.abs(s.camera.origin.scale/before.camera.origin.scale-1)<.01);
+      assert(Math.hypot(s.camera.origin.x-before.camera.origin.x,s.camera.origin.y-before.camera.origin.y)<2);
+      const clear=await p.evaluate(parts=>{
+        const bars=['#hint','#atelier','#journal','#controls','#play-bar'].map(q=>
+          document.querySelector(q).getBoundingClientRect());
+        const buttons=[...document.querySelectorAll('#play-bar button')];
+        return buttons.every(b=>b.offsetHeight>=44&&b.offsetWidth>=44&&b.scrollWidth<=b.offsetWidth+1)&&
+          bars.every((b,i)=>b.top>=0&&b.left>=0&&b.bottom<=innerHeight&&b.right<=innerWidth&&
+            bars.slice(i+1).every(r=>b.x>=r.right||b.right<=r.x||b.y>=r.bottom||b.bottom<=r.y)&&
+            parts.every(({x,y,radius})=>Math.hypot(Math.max(0,b.left-x,x-b.right),Math.max(0,b.top-y,y-b.bottom))>radius));
+      },s.toy.screen.parts);
+      assert(clear,tag+' · accès au jouet et à la proposition · '+w);
+    };
+    const first=await wait(p,.7);
+    await shot(p,tag+'-'+w+'-proposition');
+    await check(first);
+    await p.keyboard.press('v');
+    const other=await wait(p,.32);
+    assert.notEqual(other.activity.id,first.activity.id);
+    await check(other);
+    if(w>h){
+      await p.keyboard.press('Space');
+      const paused=await state(p);
+      await check(paused);
+      assert(paused.paused);
+      await p.keyboard.press('Space');
+      await down((await state(p)).toy.screen.parts.at(-1));
+    }else await p.keyboard.down('o');
+    const held=await wait(p,.08);
+    assert(held.contact==='toy'&&held.toy.target&&!held.activity&&!held.attempt&&!held.life.rally);
+    if(w>h)await up();
+    else await p.keyboard.up('o');
+    const free=await wait(p,.15);
+    assert(!free.activity&&!free.toy.target&&Math.abs(free.camera.origin.scale/before.camera.origin.scale-1)<.01);
+  }
+  // La même main peut choisir d'accepter en touchant le coussinet.
+  await propose();
+  let ready=await state(p);
+  for(let i=0;i<3&&!ready.activity.target.body;i++){
+    await p.keyboard.press('v');
+    ready=await state(p);
+  }
+  const {activity,hands}=await wait(p,1.63);
+  const palm=hands.find(h=>h.body===activity.target.body);
+  assert(palm&&activity.state==='invitation');
+  await down(palm);
+  assert.equal((await state(p)).contact,'hand');
+  await up();
+  const accepted=await wait(p,.23);
+  assert(accepted.activity?.id===activity.id&&accepted.activity.state!=='invitation');
+  assert(accepted.selection===kind&&!accepted.toy&&!accepted.ball&&!accepted.attempt);
+  await close();
+  console.log(tag,'· invitation, autre idée, reprise du jouet et accord de la paume sans changement de cadre pendant la proposition OK');
+}
+
 // Le carnet reste partagé. Les jouets, les prises et le sens des caresses
 // appartiennent à leur seule page, même pendant un événement de stockage.
 async function sessions(p,mobile){
@@ -1071,7 +1145,7 @@ try{
   const selected=process.argv.slice(2).filter(s=>!s.startsWith('--'));
   if(native)assert(offline&&selected.length===1&&selected[0]==='standalone',
     'Firefox et WebKit sont disponibles avec npm run test:presence:standalone');
-  const tests=['coat','touch','toys','drag','curiosity','tempo','framing','sessions'];
+  const tests=['coat','touch','toys','drag','curiosity','tempo','framing','offer','sessions'];
   for(const name of selected)assert([...tests,'standalone','layouts'].includes(name),'Parcours inconnu · '+name);
   const wants=name=>!selected.length||selected.includes(name);
   for(const webgl of [true,false]){
@@ -1079,7 +1153,7 @@ try{
       args:[webgl?'--enable-unsafe-swiftshader':'--disable-webgl','--disable-dev-shm-usage']});
     try{
       const routes=tests.filter(wants).map(name=>
-        [name,...(name==='framing'?[640,280]:webgl?[1366,768]:name==='drag'?[320,568]:[390,844])]);
+        [name,...(name==='framing'?[640,280]:name==='offer'?[568,320]:webgl?[1366,768]:name==='drag'?[320,568]:[390,844])]);
       if(selected.includes('standalone'))routes.push(['standalone',...(webgl?[1060,760]:[390,844])]);
       if(selected.includes('layouts'))for(const size of layouts)routes.push(['layout',...size]);
       for(const [name,width,height] of routes){
@@ -1128,6 +1202,7 @@ try{
         if(name==='curiosity')await curiosity(p,mobile);
         if(name==='tempo')await tempo(p,mobile);
         if(name==='framing')await framing(p,webgl);
+        if(name==='offer')await offer(p,webgl);
         if(name==='sessions')await sessions(p,mobile);
         if(name==='standalone')await standalone(p,mobile,!mobile);
         if(name==='layout'){

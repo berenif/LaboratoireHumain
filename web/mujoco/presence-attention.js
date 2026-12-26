@@ -5,6 +5,14 @@ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const ease=u=>clamp(u,0,1)**2*(3-2*clamp(u,0,1));
 const follow=(a,b,dt,tau)=>a+(b-a)*-Math.expm1(-dt/tau);
 
+function showTarget({state,age,ritual,motion}){
+  if(state!=='invitation')return !ritual||age%3.8<1.1;
+  // Regarder la patte qui se lève, puis y revenir une seule fois
+  // après une hésitation. La suite de l'attente appartient au visiteur.
+  const again=3.65+1.6*motion.rise;
+  return age<motion.rise+.26||age>again&&age<again+.65;
+}
+
 // Une réponse au dernier contact, sans humeur ni mémoire supplémentaires.
 // Les petits mouvements viennent de la direction instantanée du doigt,
 // jamais de la distance à son point de départ.
@@ -232,7 +240,7 @@ export class PresenceAttention {
       if(look&&t<look.until)hand=look.body;
       else if(activity.navigation)subject=[...activity.navigation.point,0];
       else if(target?.placing)subject=[...target.cursor,0];
-      else if(activity.state!=='invitation'&&!activity.ritual||age%3.8<1.1){
+      else if(showTarget(activity)){
         if(target?.body===0&&!controller.freeToy)subject=controller.ball.point;
         else if(target?.body>2&&(activity.stage!=='five'||age<1.2))hand=target.body;
       }
@@ -287,6 +295,10 @@ export class PresenceAttention {
     // et la nuque. Même de trois quarts, les deux yeux restent lisibles.
     const tracking=ball&&controller.freeToy||invitation?.subject==='firefly'||invitation?.subject==='toy';
     let heading=yaw*(visitor?.86:hand?.68:.75);
+    // Garder les paupières visibles derrière la patte tendue. Pendant
+    // une proposition, les pupilles parcourent l'essentiel du trajet.
+    const glance=hand&&companion&&activity?.state==='invitation';
+    if(glance)heading+=.68*(.86*direction(frame,eye)[0]-heading);
     if(tracking){
       const facing=direction(frame,eye)[0];
       heading=facing+clamp(heading-facing,-.92,.92);
@@ -295,7 +307,7 @@ export class PresenceAttention {
     // La tête souple amortit la rotation du cou. Partager le supplément
     // de hauteur entre le menton et les pupilles quand le téléphone est haut.
     const up=companion&&visitor&&!ball&&!recovering?ease((-pitch-.12)/.32):0;
-    const nod=head('nod',tracking?Math.min(.57,.84*pitch):pitch*(hand?.76:.92)-.085*up);
+    const nod=head('nod',tracking?Math.min(.57,.84*pitch):pitch*(glance?.45:hand?.76:.92)-.085*up);
     const tilt=head('tilt',recovering?e.tilt:(invitation||tracking?0:f.tilt)-.1*turn);
     // Petites reprises de fixation, sans entraîner la tête à chaque fois.
     // Tirer une destination, jamais du bruit à la fréquence de l'écran.

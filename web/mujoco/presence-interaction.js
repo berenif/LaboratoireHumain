@@ -138,7 +138,7 @@ export class PresenceContact {
     return feedback;
   }
   begin(kind,body,{u,back},fraction=.55,location){
-    if(kind==='ball'&&this.controller.freeToy||kind==='toy'&&(!this.controller.freeToy||this.controller.activities.occupied))return;
+    if(kind==='ball'&&this.controller.freeToy||kind==='toy'&&(!this.controller.freeToy||this.controller.activities.suspendsToy))return;
     const previous=this.current;
     // Deux tapes très rapprochées ne se chevauchent pas. Finaliser la
     // première avec l'impulsion déjà mesurée, même avant les 120 ms.

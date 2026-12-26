@@ -69,6 +69,9 @@ export class PresenceActivities {
     this.c.life.remember('answer',{id:game.id,reply});
   }
   get occupied(){return !!this.current&&!this.current.ended}
+  // La main tendue réserve son attention. Le jouet reste à portée
+  // jusqu'à la réponse, et le reprendre vaut « Plus tard ».
+  get suspendsToy(){return this.occupied&&this.current.state!=='invitation'}
   get guidance(){return this.occupied&&this.current.guidance||null}
   get gentlePressure(){return this.occupied&&['weight','rock'].includes(this.current.id)}
   get navigation(){return this.occupied&&this.current.navigation||null}
@@ -131,7 +134,10 @@ export class PresenceActivities {
       game.command('other','Autre idée','v');
       const body=id==='leftBall'?16:life.favorite;
       game.invited=id;
-      game.motion={body,arm:side(body,offerArm),rise:.66*life.pace+life.hesitation};
+      // Près du jouet, offrir la patte sous la joue, le coude encore
+      // plié. La balle suspendue conserve le geste qui dégage sa corde.
+      const arm=c.freeToy?[.31,-.52,-1.15]:offerArm;
+      game.motion={body,arm:side(body,arm),rise:.66*life.pace+life.hesitation};
       game.target={body:catalogue.get(id).family==='objects'?0:body};
       return;
     }

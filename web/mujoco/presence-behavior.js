@@ -634,9 +634,8 @@ export class PresenceBalance extends CompactBalance {
     const navigation=this.activities.navigation;
     if((!this.route||this.route.braking)&&(!navigation||!walkToPoint(this,navigation)))super.control();
     // Physics.step a effacé les forces du pas précédent. Appliquer la
-    // réaction du seul jouet actif avant l'intégration. Le jeu libre
-    // s'efface devant les activités, y compris les invitations en cours.
-    if(this.freeToy&&this.activities.occupied){
+    // réaction du seul jouet actif avant l'intégration.
+    if(this.freeToy&&this.activities.suspendsToy){
       this.checkPlacement=true;
       return;
     }
