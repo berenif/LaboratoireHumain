@@ -34,6 +34,35 @@ function run(toy,seconds,watch,p=empty()){
   }
 }
 
+test('Présence · les vues de calcul suivent les forces et restent locales à la séance',async()=>{
+  let buffers,original;
+  await playroom(({c,p,step})=>{
+    buffers=[...c.buffers,p.contactBuffer];
+    original=p.mj.DoubleBuffer.prototype.GetView;
+    const views=buffers.map(b=>b.GetView());
+    const loads=new Set();
+    c.selectToy('balloon');
+    step(1.8,i=>{
+      if(i%16)return;
+      loads.add(views.at(-1)[0]);
+      buffers.forEach((b,k)=>{
+        const view=views[k];
+        assert(view instanceof Float64Array);
+        assert(b.GetView()===view);
+        assert.equal(view.byteOffset,b.GetPointer());
+        assert.deepEqual(view,original.call(b));
+      });
+    });
+    assert(loads.size>50);
+    assert.equal(c.attempt?.result,'returned');
+  });
+  for(const b of buffers){
+    assert(b.isDeleted());
+    assert(!Object.hasOwn(b,'GetView'));
+    assert.equal(b.GetView,original);
+  }
+});
+
 test('Sphère et capsule · profondeur, levier, fermeture relative et forces opposées',()=>{
   for(const [half,z] of [[0,.82],[.14,.91],[.07,.75]]){
     const p=contactBody([.1,0,z],half);

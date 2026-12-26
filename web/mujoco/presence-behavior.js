@@ -1,4 +1,5 @@
 import {CompactBalance,CompactIntent} from './compact.js';
+import {reuseBuffers} from './wasm-views.js';
 import {PresenceBall} from './presence-ball.js';
 import {Balloon} from './presence-balloon.js';
 import {Wobbler} from './presence-wobbler.js';
@@ -51,10 +52,10 @@ export class PresenceBalance extends CompactBalance {
     this.next=5.8+random()*2;
     this.gesture=this.pending=this.reaction=null;
     this.agenda=[];
-    const drive=this.drive;
+    const drive=this.drive,restore=reuseBuffers([...this.buffers,p.contactBuffer]);
     this.drive={
       solve:ref=>this.pose(ref,drive),
-      dispose:()=>drive.dispose()
+      dispose:()=>{restore();drive.dispose()}
     };
   }
   get time(){return this.p.data.time}
