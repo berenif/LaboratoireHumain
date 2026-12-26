@@ -56,6 +56,7 @@ export function canvasHuman(){
   let vertices,grain,coat;
   const p=new Vector3(),n=new Vector3(),v=new Vector3(),view=new Vector3();
   const flow=new Vector3(),root=new Vector3();
+  const world=[0,0,0],screen={};
   const layer=document.createElement('canvas'),ctx=layer.getContext('2d');
   let pixels,depth,width,height;
 
@@ -95,7 +96,7 @@ export function canvasHuman(){
       p.z=Math.max(p.z,ground);
       if(heights)heights[i]=p.z-ground;
       n.fromBufferAttribute(normal,i).transformDirection(a).lerp(v.fromBufferAttribute(normal,i).transformDirection(b),t);
-      const {x,y,depth:z}=stage.project(p.toArray());
+      const {x,y,depth:z}=stage.project(p.toArray(world),screen);
       const k=6*i,material=finish.getX(i);
       const key=Math.max(0,.24+.78*n.dot(light));
       const shade=255*(material===3?1:material===2?.82+.2*key:.56+.58*key);
@@ -124,7 +125,7 @@ export function canvasHuman(){
     return (grain[j0+a]*(1-f)+grain[j0+b]*f)*(1-g)+(grain[j1+a]*(1-f)+grain[j1+b]*f)*g;
   }
 
-  function triangle(a,b,c){
+  function triangle(a,b,c,decal){
     const u=vertices,ax=u[a],ay=u[a+1],bx=u[b],by=u[b+1],cx=u[c],cy=u[c+1];
     const area=(cx-ax)*(by-ay)-(bx-ax)*(cy-ay);
     if(area<=0)return;
@@ -139,7 +140,7 @@ export function canvasHuman(){
     }
     const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(width-1,Math.max(ax,bx,cx));
     const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy))),y1=Math.min(height-1,Math.max(ay,by,cy));
-    const data=pixels.data;
+    const data=pixels.data,spot=decal&&a<decal.spot.length?decal.spot:null;
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
       const j=((cx-ax)*(y-ay)-(cy-ay)*(x-ax))/area;
       const k=((by-ay)*(x-ax)-(bx-ax)*(y-ay))/area;
@@ -148,7 +149,16 @@ export function canvasHuman(){
       const idx=y*width+x,z=i*u[a+2]+j*u[b+2]+k*u[c+2];
       if(z>=depth[idx])continue;
       depth[idx]=z;
-      for(let d=0;d<3;d++)data[4*idx+d]=i*u[a+3+d]+j*u[b+3+d]+k*u[c+3+d];
+      let gain=0;
+      if(spot&&i*spot[a+2]+j*spot[b+2]+k*spot[c+2]<=0){
+        const s=i*spot[a]+j*spot[b]+k*spot[c],t=i*spot[a+1]+j*spot[b+1]+k*spot[c+1];
+        gain=smooth((decal.edge-s*s-t*t)/decal.range);
+      }
+      for(let d=3;d<6;d++){
+        let value=i*u[a+d]+j*u[b+d]+k*u[c+d];
+        if(gain)value+=gain*(i*spot[a+d]+j*spot[b+d]+k*spot[c+d]);
+        data[4*idx+d-3]=value;
+      }
       data[4*idx+3]=255;
     }
   }
@@ -282,6 +292,9 @@ export function canvasHuman(){
     }
   }
 
+  function drawTriangles(indices,decal){
+    for(let i=0;i<indices.length;i+=3)triangle(6*indices[i],6*indices[i+1],6*indices[i+2],decal);
+  }
   return (stage,frame,options)=>{
     const {w,h}=stage;
     const limit=stage.pose.coat?(stage.fineFur?600000:415000):1000000;
@@ -295,13 +308,22 @@ export function canvasHuman(){
     }
     depth.fill(Infinity);
     pixels.data.fill(0);
+    // Un objet peut passer entre deux pattes. Utiliser le même tampon
+    // de profondeur pour ses faces, la peau et les pointes des mèches.
+    if(options.prop){
+      const object=options.prop(stage,frame,scale),skin=vertices;
+      vertices=object.vertices;
+      coat=null;
+      drawTriangles(object.indices,object.decal);
+      vertices=skin;
+    }
     rig.update(stage.pose,frame.morphology,!stage.pose.coat||!stage.fineFur);
     const triangles=rig.mesh.geometry.index.array;
     coat=coats.get(rig.mesh.geometry);
     if(coat)grain??=Float32Array.from(grainTile(tileSize),value=>1+.158*(value/255-.5));
     stage.fingers=rig.fingers;
     project(stage,scale,options);
-    for(let i=0;i<triangles.length;i+=3)triangle(6*triangles[i],6*triangles[i+1],6*triangles[i+2]);
+    drawTriangles(triangles);
     fur(stage,scale);
     ctx.putImageData(pixels,0,0);
     stage.ctx.drawImage(layer,0,0,width/scale,height/scale);

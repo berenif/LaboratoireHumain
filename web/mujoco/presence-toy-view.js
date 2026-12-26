@@ -1,4 +1,5 @@
 import {BufferAttribute,BufferGeometry,Mesh,ShaderMaterial,Vector3,Quaternion} from './vendor/three.module.min.js';
+import {smooth} from './human-rig.js';
 import {clamp,lateral,shoulder,spread} from './presence-toy.js';
 
 // Le décalage graphique commun à toutes les primitives garde un culbuto
@@ -27,11 +28,10 @@ export function projectToy(scene,frame){
   return {...parts.at(-1),parts};
 }
 
-// Ellipsoïdes en millimètres, du fond vers l'avant pour le dessin 2D.
-// Un seul maillage par jouet côté WebGL, construit à la première sortie.
+// Ellipsoïdes en millimètres. Un seul maillage par jouet, construit à
+// la première sortie et partagé par les deux moteurs de rendu.
 const bird=[
   [0,0,53,154,154,211,0x289e90,0,-.224],
-  [0,-112,82,110,51,144,0xffedc6],
   [0,0,270,91,93,76,0x27978b],
   [0,0,419,121,117,146,0x2d9e91],
   [-37,-73,418,73,53,97,0xfff0cc],
@@ -61,10 +61,12 @@ const balloon=[
 for(let i=0;i<18;i++)balloon.push([7*Math.sin(i*.32),0,-150-i*3.6,2.1,2.1,3.8,0xbd4554]);
 const partsOf=kind=>kind==='balloon'?balloon:bird;
 
-function meshFor(kind){
+const shapes={};
+function shapeFor(kind){
+  if(shapes[kind])return shapes[kind];
   const position=[],color=[],normal=[],index=[];
+  let shell;
   for(const [x,y,z,rx,ry,rz,rgb,angle=0,taper=0] of partsOf(kind)){
-    if(rgb===0xffedc6)continue; // plastron peint directement sur la coque
     const c=Math.cos(angle),s=Math.sin(angle),first=position.length/3;
     const steps=rx<6?5:rx<38?9:rx>111?22:14,around=steps*2;
     const red=(rgb>>16)/255,green=((rgb>>8)&255)/255,blue=(rgb&255)/255;
@@ -83,11 +85,17 @@ function meshFor(kind){
         index.push(from,to,from+around,to,to+around,from+around);
       }
     }
+    if(first===0)shell=position.length/3;
   }
   const geo=new BufferGeometry();
+  geo.userData.shell=shell;
   geo.setIndex(index);
   for(const [key,data] of Object.entries({position,color,normal}))
     geo.setAttribute(key,new BufferAttribute(new Float32Array(data),3));
+  return shapes[kind]=geo;
+}
+
+function meshFor(kind){
   const material=new ShaderMaterial({
     vertexColors:true,
     defines:{GLOSS:kind==='balloon'?1:0},
@@ -112,7 +120,7 @@ function meshFor(kind){
         #if !GLOSS
           vec2 uv=(local.xz-vec2(0.,.079))/vec2(.101,.144);
           float bib=1.-smoothstep(.97,1.03,dot(uv,uv));
-          if(local.y<-.042&&paint.g>0.48)tint=mix(tint,vec3(1.,.945,.799),bib);
+          if(local.y<-.042&&paint.g>.48&&paint.r<.4)tint=mix(tint,vec3(1.,.945,.799),bib);
           tint=mix(vec3(.095,.396,.382),tint,smoothstep(-.116,-.032,local.z));
         #endif
         vec3 base=tint*mix(vec3(.58,.52,.62),vec3(1.09,1.04,1.),shade);
@@ -129,9 +137,15 @@ function meshFor(kind){
         gl_FragColor=vec4(base,1.);
       }`
   });
-  return new Mesh(geo,material);
+  return new Mesh(shapeFor(kind),material);
 }
 const vertical=new Vector3(0,0,1),axis=new Vector3(),turn=new Quaternion();
+function orient(q,scene,display){
+  const [a,b]=scene.u;
+  return q.setFromUnitVectors(vertical,axis.fromArray(display.axis).normalize())
+    .multiply(turn.setFromAxisAngle(vertical,Math.atan2(b,a)));
+}
+const fold=toy=>clamp(toy.point[2]/.218,.62,1);
 export function showToy(rig,scene,frame){
   const {display,toy}=frame;
   if(rig.prop&&rig.prop.name!==toy?.kind){
@@ -147,57 +161,96 @@ export function showToy(rig,scene,frame){
   }
   const {prop}=rig;
   prop.position.fromArray(display.origin);
-  const [a,b]=scene.u;
-  prop.quaternion.setFromUnitVectors(vertical,axis.fromArray(display.axis).normalize())
-    .multiply(turn.setFromAxisAngle(vertical,Math.atan2(b,a)));
-  if(toy.kind==='balloon')prop.scale.z=clamp(toy.point[2]/.218,.62,1);
+  orient(prop.quaternion,scene,display);
+  if(toy.kind==='balloon')prop.scale.z=fold(toy);
 }
 
-function tone(hex,k){
-  return 'rgb('+[hex>>16,(hex>>8)&255,hex&255].map(n=>Math.round(n*k)).join(',')+')';
-}
-export function drawToy(scene,frame){
-  const {ctx:c}=scene,{display:d,toy}=frame;
-  const origin=scene.project(d.origin),tip=scene.project(d.origin.map((x,i)=>x+.45*d.axis[i]));
-  const scale=origin.scale*.001;
-  c.save();
-  c.translate(origin.x,origin.y);
-  c.rotate(Math.atan2(tip.x-origin.x,origin.y-tip.y));
-  c.scale(scale,-scale*(toy.kind==='balloon'?clamp(toy.point[2]/.218,.62,1):
-    Math.hypot(tip.x-origin.x,tip.y-origin.y)/(.45*origin.scale)));
-  for(const [x,y,z,rx,,rz,rgb,angle=0,taper] of partsOf(toy.kind)){
-    c.save();
-    c.translate(x,z+y*.15);
-    c.rotate(angle);
-    c.scale(rx,rz);
-    if(rx>6){
-      const g=c.createRadialGradient(-.36,.51,0,-.22,.19,1.3);
-      g.addColorStop(0,tone(rgb,1.27));g.addColorStop(.45,tone(rgb,1.04));
-      g.addColorStop(.87,tone(rgb,.69));g.addColorStop(1,tone(rgb,.98));
-      c.fillStyle=g;
-    }else c.fillStyle=tone(rgb,1);
-    c.beginPath();
-    if(taper>0){
-      c.moveTo(0,-1);
-      c.bezierCurveTo(-.6,-.94,-1.03,-.33,-1,.21);
-      c.bezierCurveTo(-.98,1.27,.98,1.27,1,.21);
-      c.bezierCurveTo(1.03,-.33,.6,-.94,0,-1);
-      c.closePath();
-    }else if(taper<0){
-      c.moveTo(0,1);
-      c.bezierCurveTo(-.57,.96,-1.03,.22,-1.02,-.24);
-      c.bezierCurveTo(-1.01,-1.25,1.01,-1.25,1.02,-.24);
-      c.bezierCurveTo(1.03,.22,.57,.96,0,1);
-      c.closePath();
-    }else c.arc(0,0,1,0,Math.PI*2);
-    c.fill();
-    if(taper>0){
-      c.fillStyle='#ffebd9ce';
-      c.beginPath();c.ellipse(-.41,.54,.097,.215,-.57,0,Math.PI*2);c.fill();
-      c.fillStyle='#ffffffaa';
-      c.beginPath();c.arc(-.59,.23,.053,0,Math.PI*2);c.fill();
+// Le plastron du culbuto et le reflet de la fenêtre sur le ballon sont
+// plus fins que les triangles. Le tampon « spot » décrit leur ellipse
+// et la différence de couleur sur la seule coque principale.
+function softwareShape(kind){
+  const shape=shapeFor(kind),{position,color,normal}=shape.attributes;
+  const tint=color.array,spot=new Float32Array(6*shape.userData.shell);
+  if(kind==='wobbler'){
+    for(let i=0;i<shape.userData.shell;i++){
+      spot[6*i]=position.getX(i)/.101;
+      spot[6*i+1]=(position.getZ(i)-.079)/.144;
+      spot[6*i+2]=position.getY(i)+.042;
     }
-    c.restore();
   }
-  c.restore();
+  const decal=kind==='balloon'?{spot,edge:.19**2,range:.19**2-.115**2}:{spot,edge:1.03,range:.06};
+  return {indices:shape.index.array,points:position.array,normals:normal.array,tint,decal,
+    vertices:new Float32Array(6*position.count)};
+}
+
+// Évaluer les reflets par sommet dans Canvas. Les trois axes de vue
+// exprimés dans le repère de l'objet permettent de projeter toute la
+// coque sans allouer de points et sans aplatir un basculement vers nous.
+const inverse=new Quaternion(),u=new Vector3(),v=new Vector3(),back=new Vector3();
+const light=new Vector3(-.69,.88,.62).normalize();
+const fourth=x=>x*x*(x*x);
+export function canvasToy(scene,{display,toy},scale){
+  const {kind}=toy,gloss=kind==='balloon',squash=gloss?fold(toy):1;
+  scene.props2d??={};
+  const object=scene.props2d[kind]??=softwareShape(kind);
+  const {points,normals,tint,vertices:out,decal:{spot}}=object;
+  const origin=scene.project(display.origin);
+  const ox=(origin.x-scene.cx)/origin.scale,oy=(scene.cy-origin.y)/origin.scale;
+  orient(inverse,scene,display).invert();
+  u.fromArray(scene.u).applyQuaternion(inverse);
+  v.fromArray(scene.v).applyQuaternion(inverse);
+  back.fromArray(scene.back).applyQuaternion(inverse);
+  for(let i=0,j=0;i<points.length;i+=3,j+=6){
+    const px=points[i],py=points[i+1],pz=points[i+2]*squash;
+    const x=ox+(px*u.x+py*u.y+pz*u.z),y=oy+(px*v.x+py*v.y+pz*v.z);
+    const z=origin.depth-(px*back.x+py*back.y+pz*back.z);
+    const k=scene.focal/Math.max(.05,z);
+    // Le centre d'un pixel WebGL se trouve au demi-entier.
+    out[j]=(scene.cx+k*x)*scale-.5;
+    out[j+1]=(scene.cy-k*y)*scale-.5;
+    out[j+2]=z;
+    const ax=normals[i],ay=normals[i+1],az=normals[i+2]/squash;
+    const m=squash===1?1:1/Math.sqrt(ax*ax+ay*ay+az*az);
+    const nx=m*(ax*u.x+ay*u.y+az*u.z),ny=m*(ax*v.x+ay*v.y+az*v.z);
+    const nz=m*(ax*back.x+ay*back.y+az*back.z);
+    const view=1/Math.sqrt(x*x+y*y+z*z);
+    const facing=(nz*z-nx*x-ny*y)*view;
+    const diffuse=nx*light.x+ny*light.y+nz*light.z;
+    const shade=smooth((diffuse+.78)/1.74),rim=(1-clamp(facing,0,1))**2;
+    const spec=Math.max(0,(diffuse+facing)/Math.sqrt(2+2*(light.z*z-light.x*x-light.y*y)*view));
+    const warm=smooth((-.42-ny)/.53);
+    let r=.11*warm,g=.065*warm,b=.016*warm;
+    let red=tint[i],green=tint[i+1],blue=tint[i+2];
+    const sr=255*(.58+.51*shade),sg=255*(.52+.52*shade),sb=255*(.62+.38*shade);
+    if(gloss){
+      const shine=fourth(spec),sparkle=shine*shine*shine;
+      if(j<spot.length){
+        spot[j]=(2*facing*nx+x*view+.52)*1.7;
+        spot[j+1]=(2*facing*ny+y*view-.62)*.86;
+        spot[j+3]=255*.66;spot[j+4]=255*.62;spot[j+5]=255*.56;
+      }
+      const edge=.17*fourth(Math.max(0,nx))**2;
+      r+=.22*sparkle+.68*rim+edge;
+      g+=.15*sparkle+.42*rim+edge;
+      b+=.12*sparkle+.29*rim+edge;
+    }else{
+      if(j<spot.length){
+        const weight=smooth((points[i+2]+.116)/.084);
+        spot[j+3]=(1-red)*sr*weight;
+        spot[j+4]=(.945-green)*sg*weight;
+        spot[j+5]=(.799-blue)*sb*weight;
+        red=.095+(red-.095)*weight;
+        green=.396+(green-.396)*weight;
+        blue=.382+(blue-.382)*weight;
+      }
+      const sparkle=fourth(fourth(spec))**2;
+      r+=.22*sparkle+.10*rim;
+      g+=.20*sparkle+.12*rim;
+      b+=.16*sparkle+.13*rim;
+    }
+    out[j+3]=red*sr+255*r;
+    out[j+4]=green*sg+255*g;
+    out[j+5]=blue*sb+255*b;
+  }
+  return object;
 }

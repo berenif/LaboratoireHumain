@@ -9,7 +9,7 @@ import {drawContact} from './contact-feedback.js';
 import {gloveFrame,drawSleeve,drawGlove} from './glove.js';
 import {armCues,drawBadges,projectTargets} from './presence-field.js';
 import {projectTouch} from './presence-touch.js';
-import {dressToy,drawToy,projectToy,showToy} from './presence-toy-view.js';
+import {dressToy,canvasToy,projectToy,showToy} from './presence-toy-view.js';
 import {projectLight,drawLight} from './presence-firefly.js';
 
 const distance=5;
@@ -208,11 +208,18 @@ export class PresenceScene {
     this.back=[cp*y,-cp*x,sp];
     this.eye=this.center.map((v,i)=>v+distance*this.back[i]);
   }
-  project(p){
-    const v=[p[0]-this.center[0],p[1]-this.center[1],p[2]-this.center[2]];
-    const depth=distance-dot(v,this.back);
+  project(p,out={}){
+    // Canvas reprojette chaque sommet du pelage. Le tampon fourni dans
+    // ce seul cas évite une paire d'allocations par sommet et par image.
+    const x=p[0]-this.center[0],y=p[1]-this.center[1],z=p[2]-this.center[2];
+    const {back,u,v}=this;
+    const depth=distance-(x*back[0]+y*back[1]+z*back[2]);
     const scale=this.focal/Math.max(.05,depth);
-    return {x:this.cx+scale*dot(v,this.u),y:this.cy-scale*dot(v,this.v),depth,scale};
+    out.x=this.cx+scale*(x*u[0]+y*u[1]+z*u[2]);
+    out.y=this.cy-scale*(x*v[0]+y*v[1]+z*v[2]);
+    out.depth=depth;
+    out.scale=scale;
+    return out;
   }
   floorAt(x,y){
     // Le + flotte juste au-dessus du disque. Le toucher doit déposer le
@@ -441,12 +448,10 @@ export class PresenceScene {
     }else{
       const behind=this.ball?.depth>distance;
       if(behind)this.drawBall();
-      if(this.toy?.depth>distance)drawToy(this,frame);
       this.ctx.save();
-      (this.drawHuman??=canvasHuman())(this,frame,{});
+      (this.drawHuman??=canvasHuman())(this,frame,{prop:this.toy?canvasToy:null});
       this.ctx.restore();
       if(!behind&&this.ball)this.drawBall();
-      if(this.toy&&this.toy.depth<=distance)drawToy(this,frame);
     }
     Object.assign(this,projectTargets(this,frame));
     this.firefly=projectLight(this,frame);
