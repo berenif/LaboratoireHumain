@@ -8,6 +8,15 @@ export function addTorque(out,pivot,point,force){
   out[2]+=x*force[1]-y*force[0];
 }
 
+// Il a pu marcher à l'emplacement d'un jouet rangé. Cette pénétration
+// initiale ne correspond pas à de l'énergie emmagasinée lors d'un choc.
+// Réengager la raideur progressivement, sans couper l'amortissement.
+export function prepareContacts(p,toy){
+  const touching=toy.spheres?toy.spheres.some(s=>sphereContacts(p,s,null)):sphereContacts(p,toy,null);
+  toy.cushion=touching?{start:p.data.time-p.dt,duration:toy.pivot?.68:.26}:null;
+  return !!touching;
+}
+
 // Une sphère seule en translation ou une des sphères d'un solide de
 // pivot fixe. Sans accumulateur, simple test d'intersection à la reprise.
 // Résoudre TOUS les contacts et rapporter le rapprochement le plus vif.
@@ -53,7 +62,13 @@ export function sphereContacts(p,sphere,force,toy=sphere){
     }
     const speed=nx*(vx-tx)+ny*(vy-ty)+nz*(vz-tz);
     const depth=limit-length;
-    const load=Math.max(0,(toy.stiffness??2400)*depth+(toy.damping??9)*speed);
+    let stiffness=toy.stiffness??2400;
+    if(toy.cushion){
+      const {start,duration}=toy.cushion,t=(d.time-start)/duration;
+      if(t>=1)toy.cushion=null;
+      else stiffness*=t*t*(3-2*t);
+    }
+    const load=Math.max(0,stiffness*depth+(toy.damping??9)*speed);
     if(!load)continue;
     const applied=[load*nx,load*ny,load*nz];
     const reaction=[-applied[0],-applied[1],-applied[2]];

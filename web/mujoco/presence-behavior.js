@@ -3,6 +3,7 @@ import {PresenceBall} from './presence-ball.js';
 import {Balloon} from './presence-balloon.js';
 import {Wobbler} from './presence-wobbler.js';
 import {playSpace,toySide} from './presence-toy.js';
+import {prepareContacts} from './presence-collision.js';
 import {batPose,observeHit,tryToy} from './presence-bat.js';
 import {invitations,invite,offerCheek,startFlight,updateFlight} from './presence-curiosity.js';
 import {PresenceContact} from './presence-interaction.js';
@@ -73,6 +74,7 @@ export class PresenceBalance extends CompactBalance {
     const space=playSpace(this,body);
     if(!this.toys[kind])this.toys[kind]=kind==='balloon'?new Balloon(space):new Wobbler(space);
     this.toy=this.toys[kind];
+    this.checkPlacement=true;
     this.attempt=null;
     this.strike=this.afterReel=this.route=this.pending=this.gesture=this.reaction=null;
     this.agenda=[];
@@ -618,7 +620,17 @@ export class PresenceBalance extends CompactBalance {
     // Physics.step a effacé les forces du pas précédent. Appliquer la
     // réaction du seul jouet actif avant l'intégration. Le jeu libre
     // s'efface devant les activités, y compris les invitations en cours.
-    if(this.freeToy&&this.activities.occupied)return;
+    if(this.freeToy&&this.activities.occupied){
+      this.checkPlacement=true;
+      return;
+    }
+    if(this.checkPlacement){
+      this.checkPlacement=false;
+      // Si les pieds occupent le socle ou le ballon posé, les dégager
+      // avec le ressort de rappel. Garder la position et l'élan réels.
+      if(prepareContacts(this.p,this.toy)&&this.freeToy&&!this.toy.push&&this.toy.needsRecall(this))
+        this.toy.recall(playSpace(this,toySide(this)));
+    }
     const recalling=this.toy.returning;
     const hit=this.toy.step(this.p);
     if(this.freeToy){

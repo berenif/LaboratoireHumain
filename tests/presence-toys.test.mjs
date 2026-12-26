@@ -426,6 +426,49 @@ test('Parallaxe · distinguer un choc et un passage derrière le culbuto avec ch
   },()=>.37);
 });
 
+test('Retour du culbuto après la marche · dégager les pieds sans choc de mise en place',async()=>{
+  await playroom(({c,p,step,contact,life})=>{
+    c.selectToy('wobbler',16);
+    step(.16);
+    const bird=c.toy;
+    c.selectToy('balloon');
+    const frozen=bird.sample();
+    contact.begin('hand',16,camera);
+    contact.move(.34,0);
+    step(1.65);
+    contact.end();
+    step(2.1);
+    assert(c.stepsTaken>=3);
+    assert.deepEqual(bird.sample(),frozen);
+    const {subtree_com:com}=p.data;
+    const gap=()=>Math.hypot(com[3]-bird.pivot[0],com[4]-bird.pivot[1]);
+    assert(gap()<.16);
+    c.selectToy('wobbler');
+    assert.deepEqual(bird.sample(),frozen);
+    const view={...camera,follow:[com[3],com[4]]};
+    const visible=()=>dressToy(view,{toy:{...bird.sample(),space:bird.space,shift:bird.shift}}).display.origin;
+    let speed=0,depth=0,load=0,support=Infinity,previous=visible();
+    step(1.65,i=>{
+      speed=Math.max(speed,bird.speed);
+      support=Math.min(support,bird.support[2]);
+      if(i%12===0){
+        const now=visible();
+        near(now,previous,.035);
+        assert.deepEqual(visible(),now);
+        previous=now;
+      }
+      for(const hit of bird.contacts){
+        depth=Math.max(depth,hit.depth);
+        load=Math.max(load,hit.load);
+      }
+    });
+    assert(depth>.08&&load>0);
+    assert(speed<2&&support>0&&load<8,JSON.stringify({speed,support,load}));
+    assert(!bird.returning&&!bird.shift&&gap()>.36&&!c.falls);
+    assert(!life.rally&&!life.achievements.length);
+  });
+});
+
 test('Rangement pendant une saisie · ressort relâché, aucune impulsion différée ni souvenir de balle',async()=>{
   await playroom(({c,contact,step,life,p})=>{
     life.remember('swing');

@@ -197,6 +197,7 @@ function sample(){
   }else if(!balance.activities.occupied){
     frame.toy=balance.toy.sample();
     frame.toy.space=balance.toy.space;
+    if(balance.toy.shift)frame.toy.shift={...balance.toy.shift};
   }
   if((life.changed||life.now()-life.saved>=10000)&&save()==='erased'){
     resetWorld();

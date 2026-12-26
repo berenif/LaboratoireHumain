@@ -65,6 +65,17 @@ export class FreeToy {
     this.kind=kind;
     this.space=space;
   }
+  // Le tapis change de repère après une marche. Le ressort vise le
+  // nouveau point tout de suite. L'écartement visuel devant la fourrure
+  // rejoint ce même repère sans déplacer le jouet d'une image à l'autre.
+  recall(space){
+    this.cancel();
+    this.shift={from:this.space,progress:0};
+    this.space=space;
+  }
+  advanceSpace(dt){
+    if(this.shift&&(this.shift.progress+=dt/.55)>=1)this.shift=null;
+  }
   hold({point=this.point,offset=0,base=false}={}){
     this.cancel();
     this.target=[...point];

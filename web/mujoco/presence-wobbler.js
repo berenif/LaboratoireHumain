@@ -77,8 +77,7 @@ export class Wobbler extends FreeToy {
     return !this.target&&!this.returning&&(d>.74||d<.33);
   }
   recall(space){
-    this.cancel();
-    this.space=space;
+    super.recall(space);
     this.anchor=localPoint(space,.155,space.side*.47,radius);
     this.returning=true;
   }
@@ -96,6 +95,7 @@ export class Wobbler extends FreeToy {
   }
   step(p){
     const {pivot:q,axis:n,force,torque,omega:w,velocity:v,support,anchor}=this,{dt}=p;
+    this.advanceSpace(dt);
     const lever=this.lever;
     force.fill(0);
     torque.fill(0);

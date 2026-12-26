@@ -53,13 +53,13 @@ export class Balloon extends FreeToy {
     return !this.target&&!this.returning&&(z<.38||Math.hypot(x-com[3],y-com[4])>.75);
   }
   recall(space){
-    this.cancel();
-    this.space=space;
+    super.recall(space);
     this.returning=localPoint(space,.155,space.side*.405,1.084);
   }
   step(p){
     const {point:q,velocity:v,space,force,returning,target}=this;
     const dt=p.dt;
+    this.advanceSpace(dt);
     const {a,b}=space,dx=q[0]-space.x,dy=q[1]-space.y;
     air(force,v);
     // Bords souples du volume de jeu et rebond au sol. Aucune attraction

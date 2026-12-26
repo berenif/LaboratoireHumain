@@ -7,12 +7,18 @@ import {clamp,lateral,shoulder,spread} from './presence-toy.js';
 // Les positions physiques restent disponibles pour le raccord des pattes.
 export function dressToy(scene,frame){
   const {toy}=frame;
-  const {space}=toy,p=toy.pivot??toy.point;
-  const {a,b}=space,[u,v]=scene.u,side=lateral(space,p);
+  const {space,shift}=toy,p=toy.pivot??toy.point;
+  const {a,b}=space,[u,v]=scene.u,side=clamp(lateral(space,p)/shoulder,-1,1);
   const x=p[0]-scene.follow[0],y=p[1]-scene.follow[1];
   const near=clamp((1.45-Math.hypot(x,y))/.57,0,1);
-  const pad=near*(spread*clamp(side/shoulder,-1,1)-.155*(a*u+b*v));
-  const front=near*(.4+.33*(1-clamp(Math.abs(side)/shoulder,0,1)**2)-x*v+y*u);
+  let across=spread*side-.155*(a*u+b*v),middle=1-side*side;
+  if(shift){
+    const {from,progress}=shift,w=1-smooth(progress);
+    const old=clamp(lateral(from,p)/shoulder,-1,1);
+    across+=w*(spread*old-.155*(from.a*u+from.b*v)-across);
+    middle+=w*(side*side-old*old);
+  }
+  const pad=near*across,front=near*(.4+.33*middle-x*v+y*u);
   const move=point=>[point[0]+u*pad+v*front,point[1]+v*pad-u*front,point[2]];
   const parts=(toy.spheres??[toy]).map(({point,radius})=>({point:move(point),source:point,radius}));
   const display={parts,eye:scene.eye,origin:move(p),axis:toy.axis??[-.11*toy.velocity[0],-.11*toy.velocity[1],1]};
