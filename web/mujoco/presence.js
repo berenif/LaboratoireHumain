@@ -41,6 +41,20 @@ const book=journal(life,{
   }
 });
 
+for(const button of $('toys').querySelectorAll('button')){
+  button.onclick=()=>{
+    if(!balance||failed||away)return;
+    $('notebook').close();
+    interaction.clear();
+    if(balance.activities.current)balance.activities.clear();
+    balance.selectToy(button.dataset.toy);
+    scene.armGuide=null;
+    wake();
+    canvas.focus({preventScroll:true});
+    sample();
+  };
+}
+
 // Une aide pour le prochain geste libre, sans ouvrir de partie.
 for(const button of $('arm-guide').querySelectorAll('button')){
   button.onclick=()=>{
@@ -164,8 +178,8 @@ function sample(){
   // Ne garder que les échantillons utiles aux ressorts de sampleExpression.
   // Les intentions de Présence s'appliquent à une copie réservée au rendu.
   const source=samples.capture(physics,'omni',balance);
-  const {point,target,anchor,radius,length,carriage}=balance.ball;
-  const playing=!carriage&&(target?!!balance.contact.current?.moved:
+  const {point,target,anchor,radius,length,carriage}=balance.toy;
+  const playing=!balance.freeToy&&!carriage&&(target?!!balance.contact.current?.moved:
     balance.gesture?.kind==='play'||balance.pending?.kind==='play'||
     balance.ball.speed>.16&&physics.data.time-balance.ball.lastHit<3);
   const activity=balance.activities.current?.observe()??null;
@@ -176,7 +190,12 @@ function sample(){
   frame.activity=activity;
   frame.bracing=!activity&&['push','startle'].includes(balance.reaction?.kind)&&
     source.t-balance.reaction.at<1.6;
-  frame.ball={point:[...point],target:target&&[...target],anchor:[...anchor],radius,length,reeling:!!carriage};
+  if(!balance.freeToy){
+    frame.ball={point:[...point],target:target&&[...target],anchor:[...anchor],radius,length,reeling:!!carriage};
+  }else if(!balance.activities.occupied){
+    frame.toy=balance.toy.sample();
+    frame.toy.space=balance.toy.space;
+  }
   if((life.changed||life.now()-life.saved>=10000)&&save()==='erased'){
     resetWorld();
     return;
@@ -306,7 +325,7 @@ async function resume(){
       // Même amortissement au retour d'un autre onglet ou de l'atelier
       // qu'après une fermeture. Le corps conserve tous ses appuis.
       const ball=balance.ball;
-      if(ball.carriage||ball.speed>1e-5)ball.resume(physics,balance.snapshot(),arrival.seconds);
+      if(!balance.freeToy&&(ball.carriage||ball.speed>1e-5))ball.resume(physics,balance.snapshot(),arrival.seconds);
       await arrive(arrival);
     }
     catch(error){fail(error);return}
@@ -447,7 +466,9 @@ window.__lhPresence={get state(){
       braced:g.braced,tension:g.tension,guided:g.guided,lift:g.lift,bent:g.bent}:null,
     gesture:balance.gesture,contact:balance.contact.current?.kind,feedback:scene.feedback,
     reaction:balance.reaction,route:balance.route,
-    ball:{...frame.ball,velocity:balance.ball.velocity,screen:scene.ball,hits:balance.ball.hits},
+    ball:frame.ball?{...frame.ball,velocity:balance.ball.velocity,screen:scene.ball,hits:balance.ball.hits}:null,
+    selection:balance.toy.kind,attempt:balance.attempt,
+    toy:frame.toy?{...frame.toy,screen:scene.toy,hits:balance.toy.hits,lastHit:balance.toy.lastHit}:null,
     life:{relationship:life.relationship,traits:life.traits,mood:life.mood,moments:life.moments,lesson:life.lesson,repertoire:life.repertoire,
       routines:life.routines,favorites:life.favorites,familiarity:life.familiarity,recent:life.recent,
       achievements:life.achievements,proposals:life.proposals,

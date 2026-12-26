@@ -5,6 +5,7 @@ import {contactPose} from './contact-feedback.js';
 import {armCues} from './presence-field.js';
 import {headTarget,keyStroke,locateTouch,moveTouch,startTouch,touchMode} from './presence-touch.js';
 import {StrokeField} from './companion-brush.js';
+import {toyDrag} from './presence-toy.js';
 
 // Conserver le repère du geste même si la caméra suit ensuite plusieurs
 // mètres de marche. Seule la consigne de déplacement est bornée. PullDrive
@@ -114,19 +115,20 @@ export class PresenceContact {
   get feedback(){
     const g=this.current;
     if(!g||g.ended)return null;
-    const {ball}=this.controller,{kind,body}=g;
+    const {toy}=this.controller,{kind,body}=g;
     let load=g.load.force;
-    if(kind==='ball'){
-      if(!ball.target)return null;
-      load=ball.userForce;
+    if(kind==='ball'||kind==='toy'){
+      if(!toy.target)return null;
+      load=toy.userForce;
     }else if(kind==='hand'||g.limb){
       if(g.pull&&this.p.grab?.body!==body)return null;
       const f=this.p.data.xfrc_applied;
       load=g.pull&&(g.moved||g.dx||g.dz)&&this.p.lastForce?
-        [0,1,2].map(i=>f[6*body+i]-(ball.onGrab?.[i]??0)):null;
+        [0,1,2].map(i=>f[6*body+i]-(toy.onGrab?.[i]??0)):null;
     }
     const feedback={kind,body,load:load??[0,0,0]};
-    if(kind!=='ball'&&this.p.morphology?.id==='compact'){
+    if(kind==='toy')feedback.part=g.part;
+    if(body&&this.p.morphology?.id==='compact'){
       feedback.pose=g.touch?.region==='antenna'?'touch':contactPose(g,this.p.data.time-g.begin);
       feedback.motion={dx:g.dx,dz:g.dz};
       if(g.touch?.localized)feedback.location=g.touch;
@@ -135,16 +137,31 @@ export class PresenceContact {
     return feedback;
   }
   begin(kind,body,{u,back},fraction=.55,location){
+    if(kind==='ball'&&this.controller.freeToy||kind==='toy'&&(!this.controller.freeToy||this.controller.activities.occupied))return;
     const previous=this.current;
     // Deux tapes très rapprochées ne se chevauchent pas. Finaliser la
     // première avec l'impulsion déjà mesurée, même avant les 120 ms.
     if(previous)this.end(!previous.ended&&!previous.until,true);
     const {p,controller:c}=this;
     this.finishWalk();
-    const start=kind==='ball'?[...c.ball.point]:body>=5?limbPoint(p,body,fraction):origin(p,body);
+    if(c.attempt?.result==='reaching')c.attempt=null;
+    if(c.gesture?.reach)c.gesture=null;
+    if(['bounce','rocked','steady'].includes(c.reaction?.kind))c.reaction=null;
+    const start=kind==='toy'?c.toy.hold(location):kind==='ball'?[...c.ball.point]:
+      body>=5?limbPoint(p,body,fraction):origin(p,body);
     const g=this.current={kind,body,fraction,u,back,start,scale:c.scale??1,begin:p.data.time,steps:c.stepsTaken,height:p.data.subtree_com[5],
       dx:0,dz:0,impulse:0,peak:0,lift:0,load:{body,force:[0,0,0]}};
     this.recent=null;
+    if(kind==='toy'){
+      g.toy=c.toy;
+      g.part=location?.part;
+      g.center=[...(c.toy.pivot??c.toy.point)];
+      c.activities.breakSequence();
+      c.strike=null;
+      c.gesture=null;
+      if(c.activities.current)c.activities.clear();
+      return;
+    }
     if(body)g.touch=startTouch(g,location);
     if(kind==='hand'){
       g.initialArm=armAngles(p,body);
@@ -167,6 +184,10 @@ export class PresenceContact {
     }
     g.dx=dx;g.dz=dz;
     if(Math.hypot(dx,dz)>.028)g.moved=true;
+    if(g.kind==='toy'){
+      toyDrag(g);
+      return;
+    }
     if(this.p.morphology?.id==='compact')g.pose=contactPose(g,this.p.data.time-g.begin);
     if(g.kind==='ball'){
       g.travel=Math.max(g.travel??0,Math.abs(dx));
@@ -190,6 +211,15 @@ export class PresenceContact {
     const g=this.current;
     if(!g)return;
     const {p,controller:c}=this;
+    if(g.kind==='toy'){
+      this.current=null;
+      g.toy.release();
+      if(!cancel&&!p.fallen){
+        if(!g.moved&&!g.keys&&p.data.time-g.begin<=.29)g.toy.tap(g.u);
+        c.lastInput=g.toy.lastTouch=p.data.time;
+      }
+      return;
+    }
     if(g.touch){
       g.touch.released=true;
       g.touch.cancelled=cancel||!!p.fallen;
@@ -260,6 +290,14 @@ export class PresenceContact {
     if(g.ended&&age>=.12){this.end();return}
     if(kind==='ball')return;
     if(p.fallen){this.end(true);return}
+    if(kind==='toy'){
+      const keys=g.keys;
+      if(keys){
+        const x=+keys.has('ArrowRight')-keys.has('ArrowLeft'),z=+keys.has('ArrowUp')-keys.has('ArrowDown');
+        if(x||z)this.move(clamp(dx+1.6*x*p.dt,2),clamp(dz+1.1*z*p.dt,1.42));
+      }
+      return;
+    }
     if(g.limb){g.pull.step(p);return}
     if(kind==='hand'){
       if(!g.ended&&!g.pull&&age>=.24)this.move(0,0);
@@ -298,6 +336,7 @@ export class PresenceContact {
     }
     const g=this.current;
     if(!g)return;
+    if(g.kind==='toy')return;
     if(g.kind==='ball'){
       const d=Math.hypot(c.ball.point[0]-g.start[0],c.ball.point[1]-g.start[1]);
       g.excursion=Math.max(g.excursion??0,d);
@@ -319,7 +358,7 @@ export class PresenceContact {
     }
     // Sa paume doit avoir soulevé la nôtre contre la tension du ressort.
     // L'intention seule ne suffit pas pour inscrire une poignée de main.
-    if(g.pull&&!g.moved&&g.offered!==undefined&&f[k+2]<-1.6&&
+    if(g.pull&&!g.moved&&g.offered!==undefined&&f[k+2]-(c.toy.onGrab?.[2]??0)<-1.6&&
       p.data.xpos[3*g.body+2]-g.offered>.024)g.replied=true;
     if(g.pull&&c.memory.gait?.demand>.08&&c.intent.action==='follow')g.guided=true;
     if(c.intent.action==='crouch'&&g.height-p.data.subtree_com[5]>.035*g.scale)g.bent=true;
@@ -346,6 +385,37 @@ function onHoop(hoop,x,y){
     Math.hypot(x-hoop.x,y-hoop.y)<hoop.radius+12;
 }
 
+function toyHit(scene,x,y,touch,hand){
+  let best,score=Infinity;
+  for(const area of scene.toy.parts){
+    const r=area.radius;
+    const distance=Math.hypot(x-area.x,y-area.y);
+    if(distance>Math.max(touch?22:12,r+3))continue;
+    const depth=area.depth-Math.sqrt(Math.max(0,r*r-distance*distance))/area.scale;
+    if(hand?.hit&&hand.distance<=hand.reach*hand.scale&&
+       (distance>r||hand.depth-hand.reach<depth))continue;
+    const priority=depth+Math.max(0,distance-r);
+    if(priority<score){
+      score=priority;
+      best=area;
+    }
+  }
+  return best&&{...best,kind:'toy',body:0};
+}
+
+// Repérer le point saisi sur la surface physique sous le pointeur. Le
+// décalage graphique ne change jamais le bras de levier du culbuto.
+function grip(scene,toy,hit,x,y){
+  const {part,radius:r}=hit;
+  const offset=clamp((x-hit.x)/r,1);
+  if(toy.kind==='balloon')return {part,offset};
+  const sphere=toy.spheres[part];
+  const up=clamp((hit.y-y)/r,Math.sqrt(Math.max(0,1-offset*offset)));
+  const front=Math.sqrt(Math.max(0,1-up*up-offset*offset));
+  const point=sphere.point.map((v,k)=>v+sphere.radius*(offset*scene.u[k]+up*scene.v[k]+front*scene.back[k]));
+  return {point,part,offset,base:part===0||part===1&&point[2]<toy.radius+.07};
+}
+
 export function hitTest(scene,x,y,touch){
   for(const cue of armCues(scene)){
     if(Math.hypot(x-cue.x,y-cue.y)<=Math.max(touch?22:0,cue.radius+3)){
@@ -353,6 +423,10 @@ export function hitTest(scene,x,y,touch){
     }
   }
   const hand=nearest(scene.hands,x,y,touch);
+  if(scene.toy){
+    const toy=toyHit(scene,x,y,touch,hand);
+    if(toy)return toy;
+  }
   const ball=scene.ball;
   const gap=ball?Math.hypot(x-ball.x,y-ball.y)-ball.radius:Infinity;
   if(ball&&gap<=Math.max((touch?22:12)-ball.radius,3)){
@@ -478,7 +552,8 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     canvas.setPointerCapture(e.pointerId);
     active={id:e.pointerId,x:e.clientX,y:e.clientY,scale:hit.scale,geom:hit.geom,k:hit.k,
       touch:e.pointerType==='touch',pointer:{x:e.clientX,y:e.clientY}};
-    const location=locateTouch(scene,hit.kind,hit.body,x,y,active.touch);
+    const location=hit.kind==='toy'?grip(scene,world().toy,hit,x,y):
+      locateTouch(scene,hit.kind,hit.body,x,y,active.touch);
     world().contact.begin(hit.kind,hit.body,scene,hit.fraction,location);
     const hand=world().contact.current;
     if(hand?.guideFrom){
@@ -537,6 +612,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
   window.addEventListener('blur',()=>clear());
   window.addEventListener('pagehide',()=>clear());
   window.addEventListener('keyup',e=>{
+    if(key==='o'&&e.key.startsWith('Arrow'))world()?.contact.current?.keys?.delete(e.key);
     if(key&&key===e.key.toLowerCase()){flush();clear(false)}
     // Les raccourcis ponctuels terminent leur geste à durée fixe, même
     // après le relâchement de la touche. Seul le repère s'arrête ici.
@@ -547,6 +623,15 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     if(!enabled()||active)return;
     const c=world(),to=c.contact;
     if(key){
+      if(key==='o'&&e.key.startsWith('Arrow')&&to.current?.keys){
+        const g=to.current;
+        g.keys.add(e.key);
+        const dx=e.key==='ArrowRight'?.068:e.key==='ArrowLeft'?-.068:0;
+        const dz=e.key==='ArrowUp'?.068:e.key==='ArrowDown'?-.068:0;
+        to.move(g.dx+dx,g.dz+dz);
+        e.preventDefault();
+        return;
+      }
       if(c.activities.current?.id==='freeze'&&e.key==='Enter'){
         e.preventDefault();
         signal('stop');
@@ -575,7 +660,22 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       e.preventDefault();
       return;
     }
-    if(['i','k','z','c','t'].includes(letter)){
+    if(scene.toy&&['o','b','v'].includes(letter)){
+      c.keyboard=true;
+      if(letter==='v'){
+        c.recall();
+        e.preventDefault();
+        return;
+      }
+      const {toy}=c,base=letter==='o'&&e.shiftKey&&toy.kind==='wobbler';
+      const part=base?0:scene.toy.parts.length-1;
+      to.begin('toy',0,scene,.55,{part,base,point:base?toy.pivot:toy.point,offset:e.shiftKey?-.62:0});
+      if(letter==='b')to.end();
+      else{
+        key=letter;
+        to.current.keys=new Set();
+      }
+    }else if(['i','k','z','c','t'].includes(letter)){
       c.keyboard=true;
       const region=letter==='i'?'antenna':letter==='k'?'cheek':letter==='z'?'crown':'forehead';
       const stroke=letter==='c'||letter==='k';

@@ -22,6 +22,8 @@ export function crossesHoop(from,to,before,after,ballRadius){
 
 export class BallGame extends RouteGame {
   start(){
+    // Une proposition non acceptée ne sort pas la balle du coffre.
+    if(this.c.freeToy)this.c.selectToy('ball');
     this.ballHand=this.id==='leftBall'?16:13;
     this.offset=[0,0];
     this.returns=0;

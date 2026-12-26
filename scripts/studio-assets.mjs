@@ -12,6 +12,7 @@ export const studio=['waiting.js','stage.js','challenge.js','game-ui.js','record
  'presence.html','presence.css','presence.js','presence-scene.js','presence-room.js','presence-attention.js','presence-interaction.js','presence-touch.js',
  'presence-catalog.js','presence-experience.js','presence-activities.js','presence-activity.js','presence-limbs.js','presence-field.js','presence-guide.js','presence-demo.js',
  'presence-body-games.js','presence-sequences.js','presence-routes.js','presence-rally.js',
+ 'presence-toy.js','presence-balloon.js','presence-wobbler.js','presence-toy-view.js','presence-bat.js',
  'presence-behavior.js','presence-ball.js','presence-collision.js','presence-stride.js','presence-memory.js','presence-relationship.js','presence-journal.js','rooms.js'];
 export const resources={
  'vendor/three.module.min.js':'three/build/three.module.min.js',

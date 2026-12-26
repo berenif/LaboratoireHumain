@@ -383,6 +383,24 @@ time { font-size: .74rem; margin-top: 3px; }
 #free-help summary::after { content: '+'; }
 #free-help[open] summary::after { content: '−'; }
 #free-help small { margin-bottom: 8px; }
+#toys { clear: both; padding: 3px 0 12px; margin-bottom: 7px; border-bottom: 1px solid var(--line); }
+#toys div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+#toys button {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  background: #faedda;
+  color: #594133;
+  border-radius: 14px;
+  font-size: .79rem;
+  gap: 4px;
+  padding: 8px 4px 10px;
+}
+#toys svg { width: 42px; height: 38px; fill: none; stroke: none; }
+#toys button:hover { background: #ffe4bb; }
+#toys button[aria-pressed="true"] { color: #184f47; background: #e2f2e7; box-shadow: inset 0 0 0 2px var(--accent); }
+#toys button:focus-visible { outline-offset: 1px; }
+#toys small { color: #763e13; }
 #arm-guide { padding: 5px 0 12px; border-bottom: 1px solid var(--line); }
 #arm-guide div { display: flex; gap: 5px; margin-top: 9px; }
 #arm-guide button { flex: 1 0 auto; padding: 0 6px; background: #ffecc6; color: #693d17; font-size: .79rem; }

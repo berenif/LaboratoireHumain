@@ -39,6 +39,7 @@ function ramp(t){
 const cable=(t,travel)=>rest-(rest-.23)*(ramp(t/up)-ramp((t-up-travel)/up));
 
 export class PresenceBall {
+  kind='ball';
   constructor(scale=1){
     this.scale=scale;
     this.radius=.082*scale;

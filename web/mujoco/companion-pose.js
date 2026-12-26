@@ -201,6 +201,20 @@ export function companionPose(frame,pose,rest){
       const d=separation.length();
       const contact=smooth((.31-d)/.196);
       paw.lerp(v(...frame.prop.point).addScaledVector(separation.normalize(),.145),contact);
+    }else if(frame.display){
+      // Même raccord des surfaces pour une enveloppe composée. Ne
+      // déplacer ni le jouet ni la patte du moteur pour dessiner la prise.
+      let nearest,gap=Infinity;
+      for(const part of frame.display.parts){
+        const [x,y,z]=part.source;
+        const d=Math.hypot(tip.x-x,tip.y-y,tip.z-z)-part.radius;
+        if(d<gap){nearest=part;gap=d}
+      }
+      if(gap<.206){
+        const direction=tip.clone().sub(v(...nearest.source)).normalize();
+        const surface=v(...nearest.point).addScaledVector(direction,nearest.radius+.079+Math.max(0,gap-.032));
+        paw.lerp(surface,smooth((.206-gap)/.157));
+      }
     }
     // Fold the pads down to the actual hands when they support a fall.
     const air=smooth((tip.z-floor(tip)-.046)/.23);

@@ -9,6 +9,7 @@ import {drawContact} from './contact-feedback.js';
 import {gloveFrame,drawSleeve,drawGlove} from './glove.js';
 import {armCues,drawBadges,projectTargets} from './presence-field.js';
 import {projectTouch} from './presence-touch.js';
+import {dressToy,drawToy,projectToy,showToy} from './presence-toy-view.js';
 
 const distance=5;
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
@@ -73,6 +74,7 @@ function drawSkin(s,frame,bounds){
   human.update(pose,frame.morphology,pose.coat?!s.fineFur:tier>0);
   s.fingers=human.fingers;
   rig.ball.visible=!!s.ball;
+  if(frame.toy||rig.prop)showToy(rig,s,frame);
   if(s.ball){
     const {point,anchor,radius}=frame.prop??frame.ball;
     rig.ball.position.fromArray(point);
@@ -111,7 +113,7 @@ function displayPose(frame){
 // the whole pendulum (including a target hoop), preserving its trajectory
 // relative to the hook. Fade the padding as the walker leaves the toy.
 function dressBall(scene,frame){
-  if(frame.morphology?.id!=='compact')return frame;
+  if(!frame.ball||frame.morphology?.id!=='compact')return frame;
   const {ball,activity}=frame,{anchor,point}=ball;
   const dx=anchor[0]-scene.follow[0],dy=anchor[1]-scene.follow[1];
   const lateral=dx*scene.u[0]+dy*scene.u[1];
@@ -223,6 +225,7 @@ export class PresenceScene {
   }
   layout(){
     const {canvas}=this;
+    if(this.w!==canvas.clientWidth||this.h!==canvas.clientHeight)this.reframe=true;
     const w=this.w=canvas.clientWidth,h=this.h=canvas.clientHeight;
     if(!w||!h)return;
     this.recentHands=[];
@@ -329,8 +332,14 @@ export class PresenceScene {
       const span=Math.abs(hook.x-w/2)+radius*hook.scale;
       if(span<.79*w)fit=Math.min(fit,(w/2-12)/span);
     }
-    // Apply after the toy fit so the ball also moves clear of the edge.
+    // Apply after the pendulum fit so the ball also clears the edge.
     fit*=this.handheld.scale;
+    if(frame.toy){
+      // Cadre fixe pendant le lancer. Garder la place des deux côtés
+      // sans poursuivre le ballon ni compenser le balancement du socle.
+      const span=frame.toy.pivot?1.24:1.17;
+      fit=Math.min(fit,(w*.5-6)*(distance-.4)/(span*this.focal));
+    }
     // Sur un écran court, les doigts tendus ne doivent pas passer sous
     // Atelier ou Souvenirs. Ne reculer que si la main rejoint un bouton.
     let lower=0;
@@ -347,7 +356,8 @@ export class PresenceScene {
     this.cy+=lower;
     const dt=frame.t-(this.lastPaint??0);
     this.lastPaint=frame.t;
-    this.zoom=dt<=0?fit:Math.min(fit,this.zoom+(fit-this.zoom)*-Math.expm1(-dt/.46));
+    this.zoom=dt<0||this.reframe?fit:Math.min(fit,this.zoom+(fit-this.zoom)*-Math.expm1(-dt/.46));
+    this.reframe=false;
     const z=this.zoom;
     this.focal*=z;
     left=w/2+(left-w/2)*z;
@@ -356,14 +366,26 @@ export class PresenceScene {
     bottom=this.cy+(bottom-cy)*z;
     // Étendre le tampon de rendu à la balle, sans dézoomer pendant la
     // marche. Elle reste suspendue à son point de départ dans la pièce.
-    const p=this.project((frame.prop??frame.ball).point),r=p.scale*frame.ball.radius;
     this.ball=null;
-    if(p.depth>frame.ball.radius&&p.x+r>0&&p.x-r<w&&p.y+r>0&&p.y-r<h){
-      this.ball={...p,radius:r};
-      left=Math.min(left,Math.max(0,p.x-r-5));
-      right=Math.max(right,Math.min(w,p.x+r+5));
-      top=Math.min(top,Math.max(0,p.y-r-5));
-      bottom=Math.max(bottom,Math.min(h,p.y+r+5));
+    this.toy=null;
+    if(frame.display){
+      this.toy=projectToy(this,frame);
+      for(const p of this.toy.parts){
+        const r=p.radius*(frame.toy.pivot?1.34:1.8);
+        left=Math.min(left,Math.max(0,p.x-r-5));
+        right=Math.max(right,Math.min(w,p.x+r+5));
+        top=Math.min(top,Math.max(0,p.y-r-5));
+        bottom=Math.max(bottom,Math.min(h,p.y+r+5));
+      }
+    }else if(frame.ball){
+      const p=this.project((frame.prop??frame.ball).point),r=p.scale*frame.ball.radius;
+      if(p.depth>frame.ball.radius&&p.x+r>0&&p.x-r<w&&p.y+r>0&&p.y-r<h){
+        this.ball={...p,radius:r};
+        left=Math.min(left,Math.max(0,p.x-r-5));
+        right=Math.max(right,Math.min(w,p.x+r+5));
+        top=Math.min(top,Math.max(0,p.y-r-5));
+        bottom=Math.max(bottom,Math.min(h,p.y+r+5));
+      }
     }
     return [left,top,right-left,bottom-top];
   }
@@ -380,7 +402,7 @@ export class PresenceScene {
     // CSS, même si les dernières images animées étaient sous-échantillonnées.
     this.inspectFur=paused&&fineFur&&frame.morphology?.id==='compact'&&devicePixelRatio>1;
     this.maxRatio=this.inspectFur?2:[2,1.65,1][tier];
-    frame=dressBall(this,frame);
+    frame=frame.toy?dressToy(this,frame):dressBall(this,frame);
     this.activity=frame.activity;
     if(this.activity)this.armGuide=null;
     this.pose=displayPose(frame);
@@ -391,10 +413,12 @@ export class PresenceScene {
     }else{
       const behind=this.ball?.depth>distance;
       if(behind)this.drawBall();
+      if(this.toy?.depth>distance)drawToy(this,frame);
       this.ctx.save();
       (this.drawHuman??=canvasHuman())(this,frame,{});
       this.ctx.restore();
       if(!behind&&this.ball)this.drawBall();
+      if(this.toy&&this.toy.depth<=distance)drawToy(this,frame);
     }
     Object.assign(this,projectTargets(this,frame));
     // Au sortir d'une poussée, à faible cadence, une paume peut avoir
@@ -407,8 +431,9 @@ export class PresenceScene {
   }
   // Le calque est au-dessus de la peau WebGL comme du dessin de secours.
   // Reprojeter la même capsule (le torse en a deux), jamais le doigt.
-  contactPoint({kind,body,fraction,location},{geom,k}={}){
+  contactPoint({kind,body,fraction,location,part},{geom,k}={}){
     if(kind==='ball')return this.ball;
+    if(kind==='toy')return this.toy?.parts[part]??this.toy;
     if(location&&this.pose.coat)return projectTouch(this,body,location);
     if(kind==='hand'){
       const p=this.hands.find(h=>h.body===body);
@@ -448,7 +473,7 @@ export class PresenceScene {
         drawGlove(c,glove);
         return;
       }
-      const pointer=body>=5||kind==='ball'?anchor?.pointer:null;
+      const pointer=body>=5||!body?anchor?.pointer:null;
       // À petite échelle, une main peut passer devant la poitrine et les
       // deux tenir dans le même anneau. Préciser la paume effectivement prise.
       const precise=kind==='hand'&&radius<10&&this.contacts.some(a=>
@@ -491,7 +516,7 @@ export class PresenceScene {
       // La main passe devant la poitrine à l'arrivée. Dégager son contour
       // en indiquant le bas du tronc, lui aussi sensible à la pression.
       available({kind:'torso',body:3});
-      available({kind:'ball'});
+      available({kind:this.toy?'toy':'ball'});
     }
   }
   drawBall(){

@@ -1,5 +1,9 @@
 import {CompactBalance,CompactIntent} from './compact.js';
 import {PresenceBall} from './presence-ball.js';
+import {Balloon} from './presence-balloon.js';
+import {Wobbler} from './presence-wobbler.js';
+import {playSpace} from './presence-toy.js';
+import {batPose,observeHit,tryToy} from './presence-bat.js';
 import {PresenceContact} from './presence-interaction.js';
 import {approachPossible,walkToBall,walkToPoint} from './presence-stride.js';
 import {PresenceActivities} from './presence-activities.js';
@@ -7,7 +11,7 @@ import {PresenceActivities} from './presence-activities.js';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const ease=x=>clamp(x)**2*(3-2*clamp(x));
 const mix=(from,to,k)=>from+k*(to-from);
-const duration={offer:3.3,guard:2.9,stretch:3.9,play:1.75,echo:3.3,doze:5.2,wake:3.8,bow:2.5,greet:2.7,ask:4.3,company:6};
+const duration={offer:3.3,guard:2.9,stretch:3.9,play:1.75,bat:1.55,steady:1.94,echo:3.3,doze:5.2,wake:3.8,bow:2.5,greet:2.7,ask:4.3,company:6};
 const mirror=arm=>[-arm[0],-arm[1],arm[2]];
 
 class PresenceIntent extends CompactIntent {
@@ -30,6 +34,8 @@ export class PresenceBalance extends CompactBalance {
     this.random=random;
     this.scale=p.morphology?.spine??1;
     this.ball=new PresenceBall(this.scale);
+    this.toy=this.ball;
+    this.toys={ball:this.ball};
     this.ownsRoom=true;
     this.contact=new PresenceContact(this);
     this.activities=new PresenceActivities(this);
@@ -52,11 +58,40 @@ export class PresenceBalance extends CompactBalance {
     const {xpos:x}=this.p.data,[a,b]=this.memory.frame??[1,0];
     return this.ball.snapshot([.5*(x[21]+x[30]),.5*(x[22]+x[31])],Math.atan2(b,a));
   }
+  // La pièce sauvegardée contient toujours le pendule. Les autres jouets
+  // n'existent que pour cette visite, chacun figé tant qu'il est rangé.
+  selectToy(kind,body=13){
+    if(!['ball','balloon','wobbler'].includes(kind)||this.toy.kind===kind)return;
+    this.contact.end(true);
+    this.contact.finishWalk();
+    this.toy.cancel?.();
+    if(this.toy===this.ball)this.ball.lastTouch=-Infinity;
+    const space=playSpace(this,body);
+    if(!this.toys[kind])this.toys[kind]=kind==='balloon'?new Balloon(space):new Wobbler(space);
+    this.toy=this.toys[kind];
+    this.attempt=null;
+    this.strike=this.afterReel=this.route=this.pending=this.gesture=this.reaction=null;
+    this.agenda=[];
+    this.departure=Infinity;
+    if(this.life.goal?.kind==='ball'&&this.life.goal.stage<2){
+      this.life.goal=null;
+      this.life.changed=true;
+    }
+    this.lastInput=this.selectedAt=this.time;
+    this.next=this.time+4.8;
+    this.quiet=0;
+  }
+  get freeToy(){return this.toy!==this.ball}
   get resting(){
     return this.gesture?.kind==='doze'||this.pending?.kind==='wake'||
       this.gesture?.kind==='wake'&&this.time-this.gesture.since<1.12;
   }
   get attending(){
+    if(this.freeToy){
+      const {time,toy}=this;
+      return !this.activities.occupied&&(!this.contact.current||this.contact.current.kind==='toy')&&
+        (!!this.gesture?.reach||!!toy.target||!!toy.returning||time-this.selectedAt<2.4||time-toy.lastTouch<4||time-toy.lastHit<1.6);
+    }
     const {ball}=this;
     return this.activities.occupied&&!!this.activities.current.target?.hand||!!this.route||this.gesture?.kind==='play'||this.gesture?.kind==='ask'||ball.target||ball.carriage||this.time-ball.lastTouch<3||
       this.time-ball.lastHit<1.6;
@@ -68,12 +103,21 @@ export class PresenceBalance extends CompactBalance {
     return [com[3]+this.scale*(.18*a+offset*b),com[4]+this.scale*(.18*b-offset*a)];
   }
   get canRecall(){
-    if(this.activities.occupied||this.route||this.p.fallen||this.ball.carriage||this.contact.current||this.quiet<.35)return false;
+    if(this.activities.occupied||this.route||this.p.fallen||this.toy.carriage||this.contact.current||this.quiet<.35)return false;
+    if(this.freeToy)return this.toy.needsRecall(this);
     const [x,y]=this.hook;
     return Math.hypot(x-this.ball.anchor[0],y-this.ball.anchor[1])>.074;
   }
   recall(){
     if(!this.canRecall)return;
+    if(this.freeToy){
+      this.gesture=null;
+      this.attempt=null;
+      this.toy.recall(playSpace(this,this.toy.space.side<0?13:16));
+      this.lastInput=this.selectedAt=this.time;
+      this.next=this.time+5;
+      return;
+    }
     const request=this.gesture?.kind==='ask'&&!this.wary?this.gesture:null;
     this.ownsRoom=true;
     this.departure=Infinity;
@@ -92,7 +136,12 @@ export class PresenceBalance extends CompactBalance {
   }
   welcome({seconds,rested,slept,waking=slept,kind,body}){
     this.lastInput=this.time;
-    const {life}=this,{goal}=life;
+    const {life}=this;
+    if(this.freeToy&&kind==='ball'){
+      kind='quiet';
+      if(life.goal?.kind==='ball')life.goal=null;
+    }
+    const {goal}=life;
     if(this.route&&goal?.since===this.route.task.since)return;
     this.departure=Infinity;
     if(this.activities.reunion&&life.ritual&&!this.wary){
@@ -100,17 +149,17 @@ export class PresenceBalance extends CompactBalance {
       life.goal=null;
       this.strike=this.afterReel=this.route=this.pending=this.gesture=null;
       this.agenda=[];
-      this.ball.lastTouch=-Infinity;
+      if(!this.freeToy)this.ball.lastTouch=-Infinity;
       this.reaction={kind:'welcome',at:this.time};
       if(waking)this.queue('wake',0,.1);
       return;
     }
     if(seconds<30&&(!goal||goal.stage===2)){
-      if(life.rally&&!this.wary)this.reaction={kind:'rally',at:this.time};
+      if(!this.freeToy&&life.rally&&!this.wary)this.reaction={kind:'rally',at:this.time};
       return;
     }
     // Une ancienne impulsion du visiteur ne vaut pas une nouvelle partie.
-    this.ball.lastTouch=-Infinity;
+    if(!this.freeToy)this.ball.lastTouch=-Infinity;
     this.strike=this.afterReel=null;
     if(seconds>=30)this.askAfter=this.time;
     const task=(from=0,to=2,discovery=null,side=body)=>goal&&
@@ -157,7 +206,7 @@ export class PresenceBalance extends CompactBalance {
   // des moteurs et du pendule, sans écrire de pose dans le corps vivant.
   beginActivity(arrival,advance){
     this.welcome(arrival);
-    if(!this.pending||!arrival.rested||this.p.fallen||this.memory.gait||this.ball.carriage)return;
+    if(!this.pending||!arrival.rested||this.p.fallen||this.memory.gait||this.toy.carriage)return;
     const {kind}=this.pending;
     if(kind==='bow')return;
     this.pending.after=this.time+.1;
@@ -205,6 +254,7 @@ export class PresenceBalance extends CompactBalance {
     }
   }
   reachable(body=13){
+    if(this.freeToy)return false;
     // La balle reste sous son crochet, même après la marche. Ne pas
     // frapper dans le vide si l'épaule est trop loin ou tournée ailleurs.
     const {xpos:x,xmat:r}=this.p.data,q=this.ball.point;
@@ -257,6 +307,7 @@ export class PresenceBalance extends CompactBalance {
     const stable=!p.fallen&&!a.gait&&!a.swing&&!a.returning&&!p.grab&&!p.push&&
       !this.intent.recovering&&load[7]>40&&load[10]>40&&p.balance?.tilt<.22;
     if(!stable||contact.current){
+      if(this.attempt?.result==='reaching')this.attempt=null;
       if(contact.current){
         this.departure=Infinity;
         this.afterReel=false;
@@ -270,7 +321,7 @@ export class PresenceBalance extends CompactBalance {
       return;
     }
     this.quiet+=p.dt;
-    if(this.quiet<.22||this.gesture||this.waiting||ball.carriage)return;
+    if(this.quiet<.22||this.gesture||this.waiting||this.toy.carriage)return;
     if(this.route){
       if(!this.route.braking)return;
       const {task,steps}=this.route;
@@ -332,7 +383,9 @@ export class PresenceBalance extends CompactBalance {
         this.welcome({seconds:0,kind,body});
         this.reaction={kind:'retry',at:time};
       }
-    }else if(!life.relationship.quiet&&!this.wary&&time>=this.askAfter&&this.canRecall&&life.traits.energy>.32&&
+    }else if(this.freeToy&&p.steps%32===0&&tryToy(this)){
+      return;
+    }else if(!this.freeToy&&!life.relationship.quiet&&!this.wary&&time>=this.askAfter&&this.canRecall&&life.traits.energy>.32&&
       (life.traits.play>.38||life.moments[0]?.kind==='walk')){
       this.act('ask',13);
     }else if(time>=this.next){
@@ -498,6 +551,10 @@ export class PresenceBalance extends CompactBalance {
       case 'play':
         arm(body,body===16?mirror([-.25,-.66,-.99]):[-.25,-.66,-.99]);
         break;
+      case 'bat':
+      case 'steady':
+        batPose(g,arm,t);
+        break;
     }
     return drive.solve({...ref,posture})||drive.solve(ref);
   }
@@ -506,8 +563,14 @@ export class PresenceBalance extends CompactBalance {
     const navigation=this.activities.navigation;
     if((!this.route||this.route.braking)&&(!navigation||!walkToPoint(this,navigation)))super.control();
     // Physics.step a effacé les forces du pas précédent. Appliquer la
-    // réaction de la balle avant l'intégration, au point de contact réel.
-    const hit=this.ball.step(this.p);
+    // réaction du seul jouet actif avant l'intégration. Le jeu libre
+    // s'efface devant les activités, y compris les invitations en cours.
+    if(this.freeToy&&this.activities.occupied)return;
+    const hit=this.toy.step(this.p);
+    if(this.freeToy){
+      observeHit(this);
+      return;
+    }
     if(this.activities.occupied){
       if(hit)this.activities.current.impact?.(hit);
       return;

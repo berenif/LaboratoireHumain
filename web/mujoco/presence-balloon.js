@@ -1,0 +1,91 @@
+import {sphereContacts} from './presence-collision.js';
+import {FreeToy,clamp,localPoint,spring} from './presence-toy.js';
+
+// Masse effective avec l'air entraîné. La poussée d'Archimède compense
+// presque le poids. Freinage visqueux à basse vitesse, puis quadratique.
+const mass=.055,radius=.124,gravity=9.81,buoyancy=.054*gravity;
+function air(force,v){
+  const drag=mass*(.58+.97*Math.hypot(v[0],v[1],v[2]));
+  force[0]=-drag*v[0];
+  force[1]=-drag*v[1];
+  force[2]=buoyancy-mass*gravity-drag*v[2];
+}
+function integrate(q,v,force,dt){
+  for(let i=0;i<3;i++){
+    v[i]+=force[i]*dt/mass;
+    q[i]+=v[i]*dt;
+  }
+}
+function wall(x,v,lo,hi){
+  if(x<lo)return Math.max(0,12*(lo-x)-.89*v);
+  if(x>hi)return Math.min(0,12*(hi-x)-.89*v);
+  return 0;
+}
+
+export class Balloon extends FreeToy {
+  mass=mass;
+  radius=radius;
+  stiffness=154;
+  damping=.89;
+  constructor(space){
+    super('balloon',space);
+    this.point=localPoint(space,.155,space.side*.405,1.14);
+  }
+  get speed(){return Math.hypot(...this.velocity)}
+  // Une estimation de chute libre pour décider quand lever la patte.
+  // Ignorer ici les contacts futurs : ils peuvent faire rater la passe.
+  predict(delay){
+    const q=[...this.point],v=[...this.velocity],force=[0,0,0];
+    const dt=delay/12;
+    for(let i=0;i<12;i++){
+      air(force,v);
+      integrate(q,v,force,dt);
+    }
+    return q;
+  }
+  tap(u,offset=this.offset??0){
+    const horizontal=-.82*clamp(offset,-1,1);
+    this.impulse([mass*horizontal*u[0],mass*horizontal*u[1],mass*(1.85-.54*Math.abs(horizontal))],.1);
+  }
+  needsRecall(c){
+    const com=c.p.data.subtree_com,[x,y,z]=this.point;
+    return !this.target&&!this.returning&&(z<.38||Math.hypot(x-com[3],y-com[4])>.75);
+  }
+  recall(space){
+    this.cancel();
+    this.space=space;
+    this.returning=localPoint(space,.155,space.side*.405,1.084);
+  }
+  step(p){
+    const {point:q,velocity:v,space,force,returning,target}=this;
+    const {a,b}=space,dx=q[0]-space.x,dy=q[1]-space.y;
+    air(force,v);
+    // Bords souples du volume de jeu et rebond au sol. Aucune attraction
+    // vers une main, même pendant le mouvement de frappe.
+    const front=wall(dx*a+dy*b,v[0]*a+v[1]*b,.04,.48);
+    const side=wall(dy*a-dx*b,v[1]*a-v[0]*b,-.73,.73);
+    force[0]+=front*a-side*b;
+    force[1]+=front*b+side*a;
+    force[2]+=wall(q[2],v[2],radius,1.39);
+    if(q[2]<radius)force[2]+=Math.max(0,92*(radius-q[2])-.58*v[2]);
+    // Le rappel est un souffle guidé et amorti. Contact et poids restent
+    // actifs pendant toute la montée, y compris au retour d'une promenade.
+    if(returning){
+      const lift=spring(this.manual,q,returning,v,3.8,.78,1.65);
+      for(let i=0;i<3;i++)force[i]+=lift[i];
+      if(Math.hypot(q[0]-returning[0],q[1]-returning[1],q[2]-returning[2])<.025&&this.speed<.14)
+        this.returning=null;
+    }
+    this.userForce=target?spring(this.manual,q,target,v,16,1.37,4.6):this.pulse(p.dt);
+    if(this.userForce)for(let i=0;i<3;i++)force[i]+=this.userForce[i];
+    this.onGrab=null;
+    this.contacts.length=0;
+    const hit=sphereContacts(p,this,force);
+    integrate(q,v,force,p.dt);
+    return this.record(hit,p.data.time);
+  }
+  sample(){
+    return {kind:this.kind,point:[...this.point],velocity:[...this.velocity],radius,
+      target:this.target&&[...this.target],returning:!!this.returning};
+  }
+}

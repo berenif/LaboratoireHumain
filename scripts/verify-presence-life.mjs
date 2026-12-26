@@ -220,6 +220,105 @@ async function touch(p,mobile){
   console.log(tag,'· deux joues, front, antennes, continuité, annulation, pause et clavier OK');
 }
 
+async function choose(p,kind,mobile,evidence){
+  if(mobile)await p.locator('#guide').tap();
+  else await p.keyboard.press('g');
+  if(!await p.locator('#free-help[open]').count())await p.locator('#free-help summary').click();
+  const active=p.locator('#toys [aria-pressed=true]');
+  assert.equal(await active.getAttribute('data-toy'),(await state(p)).selection);
+  const buttons=p.locator('#toys button');
+  assert.deepEqual((await buttons.allTextContents()).map(s=>s.trim()),['La balle','Le ballon léger','Le culbuto']);
+  assert(await buttons.evaluateAll(list=>list.every(b=>b.offsetWidth>=44&&b.offsetHeight>=44&&b.scrollWidth<=b.offsetWidth+1)));
+  if(evidence)await shot(p,evidence);
+  const select=p.locator('#toys [data-toy='+kind+']');
+  if(mobile)await select.tap();
+  else{await select.focus();await p.keyboard.press('Enter')}
+  const s=await state(p);
+  assert.equal(s.selection,kind);
+  assert.equal(!!s.ball,kind==='ball');
+  assert(!s.contact&&!s.feedback&&!s.grab);
+  return s;
+}
+
+// Arrêter la scène par sa commande publique au premier contact mesuré.
+// On peut ainsi vérifier la même image sur des machines de vitesses différentes.
+async function exchange(p,start,tag,kind){
+  await p.waitForFunction(t=>{
+    const s=window.__lhPresence.state,a=s.attempt;
+    if(s.failed||s.t>t+5.9||a&&a.since>t&&(a.contact||a.result!=='reaching')){
+      if(!s.paused)document.getElementById('pause').click();
+      return true;
+    }
+  },start);
+  const s=await state(p),a=s.attempt;
+  assert(s.paused&&!s.failed&&!s.fallen&&!s.ball);
+  assert(a?.since>start&&a.contact?.depth>0&&a.contact.body===a.body,tag+' · '+JSON.stringify(a));
+  assert.equal(a.kind,kind);
+  assert(s.toy.hits>0);
+  const hand=s.hands.find(h=>h.body===a.body);
+  const distance=Math.min(...s.toy.screen.parts.map(q=>Math.hypot(q.x-hand.x,q.y-hand.y)-q.radius));
+  assert(distance<.17*hand.scale,tag+' · écart main-jouet '+distance);
+  await shot(p,tag);
+  await p.waitForTimeout(140);
+  assert.deepEqual(await state(p),s);
+  await p.keyboard.press('Space');
+  const after=await wait(p,.24);
+  assert.equal(after.attempt.result,'returned',tag+' · '+JSON.stringify(after.attempt));
+  assert(after.attempt.contact.impulse>.005);
+  if(after.selection==='balloon')assert(after.toy.velocity[2]>0);
+  else if(kind==='steady')assert.equal(after.reaction.kind,'steady');
+  assert.equal(after.life.rally,0);
+  assert.deepEqual(after.life.moments,[]);
+  assert.deepEqual(after.life.achievements,[]);
+  return after;
+}
+
+async function toys(p,mobile){
+  const tag=mobile?'tactile':'souris';
+  const tap=point=>mobile?p.touchscreen.tap(point.x,point.y):p.mouse.click(point.x,point.y);
+  for(const name of ['balloon','wobbler']){
+    const at=await choose(p,name,mobile,name==='balloon'?tag+'-jouets':null);
+    await exchange(p,at.t,tag+'-'+name+'-approche','bat');
+    const ready=await wait(p,1.05);
+    await tap(ready.toy.screen);
+    await exchange(p,ready.t,tag+'-'+name+'-retour',name==='balloon'?'bat':'steady');
+    await wait(p,1.1);
+  }
+  let w=await state(p);
+  await p.keyboard.down('o');
+  await p.keyboard.down('ArrowLeft');
+  let held=await wait(p,.23);
+  assert.equal(held.contact,'toy');
+  assert(!held.grab&&held.force===0&&held.feedback?.force>0);
+  assert(held.toy.screen.x<w.toy.screen.x-8);
+  await shot(p,tag+'-oscillation');
+  await p.keyboard.up('ArrowLeft');
+  await p.keyboard.up('o');
+  assert(!(await wait(p,.06)).contact);
+  await p.keyboard.down('o');
+  await p.keyboard.down('ArrowRight');
+  await wait(p,.08);
+  await choose(p,'balloon',mobile);
+  await p.keyboard.up('ArrowRight');
+  await p.keyboard.up('o');
+  await p.keyboard.down('o');await p.keyboard.down('ArrowDown');
+  held=await wait(p,.37);
+  assert(held.toy.target&&held.feedback?.kind==='toy');
+  await p.keyboard.press('Escape');
+  await p.keyboard.up('ArrowDown');await p.keyboard.up('o');
+  assert(!(await wait(p,.16)).toy.target);
+  await p.keyboard.press('r');
+  const reset=await wait(p,.29);
+  assert(reset.selection==='ball'&&reset.ball?.screen&&!reset.toy&&!reset.attempt);
+  await choose(p,'wobbler',mobile);
+  await p.reload();
+  await p.waitForFunction(()=>window.__lhPresence?.state?.t>.72);
+  const fresh=await state(p);
+  assert(fresh.selection==='ball'&&fresh.ball?.screen&&!fresh.toy&&!fresh.attempt);
+  assert(!await p.evaluate(()=>/balloon|wobbler|cheek|antenna|forehead/.test(JSON.stringify(localStorage))));
+  console.log(tag,'· sélecteur, quatre contacts physiques, pause, saisie, changement, R et rechargement OK');
+}
+
 const server=spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0'],{stdio:['ignore','pipe','inherit']});
 const errors=[];
 try{
@@ -232,22 +331,26 @@ try{
       args:[webgl?'--enable-unsafe-swiftshader':'--disable-webgl','--disable-dev-shm-usage']});
     try{
       const mobile=!webgl;
-      const p=await browser.newPage({locale:'fr-FR',hasTouch:mobile,isMobile:mobile,deviceScaleFactor:mobile?2:1,
-        viewport:mobile?{width:390,height:844}:{width:1366,height:768}});
-      p.setDefaultTimeout(90000);
-      p.on('pageerror',e=>errors.push(e.message));
-      p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
-      await p.addInitScript(()=>{let seed=73;Math.random=()=>((seed=seed*16807%2147483647)/2147483647)});
-      await p.goto(url);
-      await p.waitForFunction(()=>window.__lhPresence?.state?.t>1.3);
-      assert.equal((await state(p)).renderer,webgl?'WebGL2':'Canvas 2D');
-      if(wants('coat')){
-        await p.keyboard.press('Space');
-        await coatPixels(p,webgl);
-        await p.keyboard.press('Space');
+      for(const name of ['coat','touch','toys']){
+        if(!wants(name))continue;
+        const p=await browser.newPage({locale:'fr-FR',hasTouch:mobile,isMobile:mobile,deviceScaleFactor:mobile?2:1,
+          viewport:mobile?{width:390,height:844}:{width:1366,height:768}});
+        p.setDefaultTimeout(90000);
+        p.on('pageerror',e=>errors.push(e.message));
+        p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+        await p.addInitScript(()=>{let seed=73;Math.random=()=>((seed=seed*16807%2147483647)/2147483647)});
+        await p.goto(url);
+        await p.waitForFunction(()=>window.__lhPresence?.state?.t>1.55);
+        assert.equal((await state(p)).renderer,webgl?'WebGL2':'Canvas 2D');
+        if(name==='coat'){
+          await p.keyboard.press('Space');
+          await coatPixels(p,webgl);
+        }
+        if(name==='touch')await touch(p,mobile);
+        if(name==='toys')await toys(p,mobile);
+        assert.deepEqual(errors,[]);
+        await p.close();
       }
-      if(wants('touch'))await touch(p,mobile);
-      assert.deepEqual(errors,[]);
     }finally{await browser.close()}
   }
 }finally{server.kill()}

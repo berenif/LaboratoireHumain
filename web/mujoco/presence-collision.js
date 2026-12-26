@@ -62,8 +62,11 @@ export function sphereContacts(p,sphere,force,toy=sphere){
       if(!toy.onGrab)toy.onGrab=[...reaction];
       else for(let j=0;j<3;j++)toy.onGrab[j]+=reaction[j];
     }
-    if(!impact||speed>impact.speed)
-      impact={body,point,depth,speed,load,approach:vx*nx+vy*ny+vz*nz,normal:[nx,ny,nz],force:applied};
+    if(toy.contacts||!impact||speed>impact.speed){
+      const sample={body,point,depth,speed,load,approach:vx*nx+vy*ny+vz*nz,normal:[nx,ny,nz],force:applied};
+      toy.contacts?.push(sample);
+      if(!impact||speed>impact.speed)impact=sample;
+    }
   }
   return impact;
 }

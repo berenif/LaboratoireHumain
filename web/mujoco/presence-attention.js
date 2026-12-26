@@ -212,7 +212,7 @@ export class PresenceAttention {
       else if(activity.navigation)subject=[...activity.navigation.point,0];
       else if(target?.placing)subject=[...target.cursor,0];
       else if(activity.state!=='invitation'&&!activity.ritual||age%3.8<1.1){
-        if(target?.body===0)subject=controller.ball.point;
+        if(target?.body===0&&!controller.freeToy)subject=controller.ball.point;
         else if(target?.body>2&&(activity.stage!=='five'||age<1.2))hand=target.body;
       }
       if(subject||hand)visitor=false;
@@ -225,7 +225,7 @@ export class PresenceAttention {
       pitch=Math.min(.65,pitch);
     }else if(ball){
       visitor=false;hand=null;
-      [yaw,pitch]=direction(frame,controller.ball.point);
+      [yaw,pitch]=direction(frame,(controller.toy??controller.ball).point);
     }else if(visitor||hand){
       [yaw,pitch]=direction(frame,visitor?eye:xpos.subarray(3*hand,3*hand+3));
       // Près de la verticale, un faible écart latéral de la main ferait
@@ -316,7 +316,7 @@ export class PresenceAttention {
     const alarm=move('alarm',alert?1:Math.max(t.alarm,.56-t.trust),.075);
     const pat=c.activities?.patReaction;
     const playful=pat?.kind==='playful'&&this.time-pat.at<.85&&(c.activities.pats?.length??0)<3;
-    const shared=changed&&c.reaction.kind==='success';
+    const shared=changed&&['success','bounce','rocked','steady'].includes(c.reaction.kind);
     const confidence=c.life.relationship.confidence;
     const joy=move('joy',clamp(1.7*(t.joy-.36)+.14*confidence+.74*easeIn-.95*alarm+
       (handshake||shared?.64:playful?.31:0)-.86*(response?.defend??0),-1,1),.2);

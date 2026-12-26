@@ -217,6 +217,18 @@ export class PresenceRoom {
     circle(scene);
     drawField(scene,frame.activity);
     shadows(scene,this.disk);
+    if(scene.toy){
+      const {origin:p}=frame.display;
+      const foot=scene.project([p[0],p[1],0]);
+      const high=frame.toy.pivot?0:Math.max(0,p[2]-frame.toy.radius);
+      const r=frame.toy.radius*foot.scale;
+      ctx.save();
+      ctx.globalAlpha=.52/(1+high*5);
+      ctx.drawImage(this.disk,foot.x-1.6*r,foot.y-.53*r,3.2*r,1.06*r);
+      ctx.globalAlpha=.24/(1+high*1.6);
+      ctx.drawImage(this.disk,foot.x-1.35*r+high*foot.scale*.4,foot.y-.7*r,4.2*r,1.33*r);
+      ctx.restore();
+    }
     if(scene.ball){
       const {x,y,radius}=scene.ball;
       const {point,anchor}=frame.prop??frame.ball;
