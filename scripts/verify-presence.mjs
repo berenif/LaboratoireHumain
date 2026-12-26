@@ -412,9 +412,14 @@ async function mobile(){
   await shot(page,'marche-paysage');
   await touch('touchEnd');
   await focus(page,'release');
-  // En paysage court le cadrage change au retour de la main. Attendre
-  // la fin du recadrage avant de lire les coordonnées de la tête.
-  await focus(page,'idle');
+  // Le regard revient avant la fin du mouvement. En paysage court la
+  // paume peut encore couvrir la tête avec son rayon tactile de 17 px.
+  const idle=await focus(page,'idle');
+  await page.waitForFunction(until=>{
+    const {head,hands,t,fallen,failed}=window.__lhPresence.state;
+    if(failed||fallen||t>until)throw Error('La tête reste sous une paume après la marche');
+    return hands.every(h=>Math.hypot(h.x-head.x,h.y-head.y)>20);
+  },idle.t+1);
   await shortTap(page);
   await cdp.detach();
   await page.close();
