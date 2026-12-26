@@ -128,6 +128,8 @@ Pour jouer sans réseau, `npm run build:presence:offline` produit un fichier HTM
 
 Le [parcours de jeu libre](../../scripts/verify-presence-life.mjs) complète ces essais. `npm run test:presence:life` vérifie les contacts, les pixels du pelage sur une pose fixe, le retour du contexte WebGL, les deux pattes, les refus, la luciole et deux onglets. `npm run test:presence:layouts` teste le toucher, le clavier et la souris sur six formats dans les deux moteurs de rendu. `npm run test:presence:standalone` ne fournit au navigateur hors connexion que le document autonome en mémoire. Sur un poste autorisant les URL locales, ajoutez `-- --file` pour ouvrir le fichier directement.
 
+`npm run test:presence:endurance` simule plus de cinq minutes sans réinitialiser le contrôleur. Après deux périodes sans intervention, le parcours alterne seize déplacements de jouet et caresses. Il vérifie les contacts des deux pattes, les ratés, l’équilibre, la charge du socle, le repos du pendule et le contenu du carnet.
+
 Pour isoler un parcours après la construction, utilisez par exemple `node scripts/verify-presence.mjs mobile fallback` ou `node scripts/verify-presence-activities.mjs obstacle cooperative`. Avec Firefox fourni par Playwright, `node scripts/verify-presence-activities.mjs --presence --file --browser=firefox desk routine rooms` vérifie l’ouverture directe du fichier, le rechargement, l’effacement et la visite de l’atelier. Les glissés tactiles de précision utilisent le protocole de Chromium.
 
 ### Mesure mobile simulée

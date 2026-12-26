@@ -64,6 +64,7 @@
     "test:presence:offline": "npm run build && node scripts/verify-presence-activities.mjs --presence",
     "test:presence:life": "npm run build && node --test --experimental-test-isolation=none tests/presence-toys.test.mjs tests/presence-curiosity.test.mjs && node scripts/verify-presence-life.mjs",
     "test:presence:layouts": "npm run build && node scripts/verify-presence-life.mjs layouts",
+    "test:presence:endurance": "npm run build && node --test --experimental-test-isolation=none tests/presence-endurance.test.mjs",
     "test:presence:standalone": "npm run build && node scripts/verify-presence-life.mjs --presence standalone",
     "test:offline": "npm run build && node scripts/verify-offline.mjs",
     "test:game": "npm run build && node --test tests/challenge.test.mjs && node scripts/verify-game.mjs",

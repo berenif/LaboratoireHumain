@@ -40,7 +40,10 @@ function choosePaw(c,q,radius){
 // deux appuis libres. Le ballon doit être en train de revenir à portée.
 export function tryToy(c,solo=false){
   const {time,toy,life,attempt}=c,{traits:t,relationship:r}=life;
-  if(!c.freeToy||c.wary||r.quiet||t.energy<.25||toy.target||toy.returning||toy.push)return false;
+  if(!c.freeToy||c.wary||t.energy<.25||toy.target||toy.returning||toy.push)return false;
+  // Après une proposition déclinée, continuer à respecter le silence.
+  // Une passe volontaire peut recevoir une réponse, sans relance solo.
+  if(r.quiet&&(solo||toy.lastTouch<c.selectedAt))return false;
   const balloon=toy.kind==='balloon';
   const trigger=Math.max(c.selectedAt,toy.lastTouch);
   const delay=(toy.lastTouch>=c.selectedAt?.28:.78)+.38*t.alarm+.21*(1-t.trust);
@@ -48,7 +51,7 @@ export function tryToy(c,solo=false){
   if(!solo&&trigger<=attempt?.since){
     // À la seconde descente le ballon aura touché terre avant la prochaine
     // invitation. Une seule décision, puis laisser la main au visiteur.
-    if(!balloon||attempt.solo||attempt.result!=='returned'||t.energy<.56||
+    if(!balloon||r.quiet||attempt.solo||attempt.result!=='returned'||t.energy<.56||
       time-trigger<3.64||time-attempt.contact.at<1.92)return false;
     attempt.again??=c.random()<.08+.39*t.play+.24*r.confidence+.17*t.joy;
     if(!attempt.again)return false;

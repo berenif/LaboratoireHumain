@@ -39,6 +39,25 @@ test('Encore une caresse · même joue, une seule invitation malgré deux caress
   },()=>.37);
 });
 
+test('Invitation ignorée · attendre une passe du visiteur, y répondre puis respecter le silence',async()=>{
+  for(const kind of ['balloon','wobbler'])await playroom(({c,step,contact,life})=>{
+    life.relationship.quiet=63;
+    c.selectToy(kind);
+    step(2.28);
+    assert(!c.attempt&&!c.gesture);
+    contact.begin('toy',0,camera);
+    step(.07);
+    contact.end();
+    step(4.4);
+    const reply=c.attempt;
+    assert(reply&&!reply.solo&&reply.contact?.impulse>.005,JSON.stringify(reply));
+    assert.equal(reply.result,'returned');
+    step(8);
+    assert.equal(c.attempt,reply);
+    assert(life.relationship.quiet>40&&!life.moments.length&&!life.achievements.length);
+  },()=>.014);
+});
+
 test('À toi de choisir · la patte, le jouet puis le visiteur sans lancer d’activité ni ajouter de souvenir',async()=>{
   await playroom(({c,step,life})=>{
     idle(c);
