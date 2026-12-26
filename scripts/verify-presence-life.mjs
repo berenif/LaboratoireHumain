@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium,firefox,webkit} from 'playwright';
 import {catalogue} from '../web/dist/presence-catalog.js';
+import {reloadRoom} from './presence-browser.mjs';
 
 const out=process.env.PRESENCE_PROOFS??'.sites-runtime/vie-'+Date.now();
 await mkdir(out,{recursive:true});
@@ -445,7 +446,25 @@ async function choose(p,kind,mobile,evidence){
   if(evidence)await shot(p,evidence);
   const select='#toys [data-toy='+kind+']';
   if(mobile)await p.locator(select).tap();
-  else{await tabTo(select);await p.keyboard.press('Enter')}
+  else{
+    await tabTo(select);
+    if(evidence){
+      // L'ombre et le fond de la case sélectionnée disparaissent en
+      // couleurs forcées. Conserver un signe distinct du cadre de focus.
+      for(const forcedColors of ['none','active']){
+        await p.emulateMedia({forcedColors});
+        assert(await buttons.evaluateAll(list=>list.every(b=>{
+          const tick=getComputedStyle(b,'::after');
+          const visible=tick.content!=='none'&&tick.borderRightStyle==='solid'&&parseFloat(tick.borderRightWidth)>=2;
+          return visible===(b.getAttribute('aria-pressed')==='true');
+        })),'Repère du jouet actif · '+forcedColors);
+        assert(await p.locator(select).evaluate(b=>b.matches(':focus-visible')&&parseFloat(getComputedStyle(b).outlineWidth)>=3));
+        await shot(p,evidence+(forcedColors==='none'?'-focus':'-contraste'));
+      }
+      await p.emulateMedia({forcedColors:'none'});
+    }
+    await p.keyboard.press('Enter');
+  }
   const s=await state(p);
   assert.equal(s.selection,kind);
   assert.equal(!!s.ball,kind==='ball');
@@ -1199,12 +1218,7 @@ async function standalone(p,mobile,persistent){
   await p.keyboard.press('b');
   await wait(p,.23);
   assert.deepEqual(await read(),initial);
-  // Le mode hors ligne de Playwright WebKit interdit même la navigation
-  // vers un fichier local. Garder les URL HTTP(S) bloquées tout au long
-  // du test, y compris pendant cette deuxième lecture du disque.
-  if(engine===webkit)await p.context().setOffline(false);
-  await p.reload();
-  if(engine===webkit)await p.context().setOffline(true);
+  await reloadRoom(p,engine);
   assert.equal(await p.evaluate(()=>navigator.onLine),false);
   await p.waitForFunction(()=>window.__lhPresence?.state?.t>.72);
   const fresh=await state(p);

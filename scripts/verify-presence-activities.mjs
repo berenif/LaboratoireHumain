@@ -7,6 +7,7 @@ import {mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {chromium,firefox,webkit} from 'playwright';
 import {catalogue} from '../web/dist/presence-catalog.js';
+import {reloadRoom} from './presence-browser.mjs';
 
 const out=process.env.PRESENCE_PROOFS??'.sites-runtime/activites-'+Date.now();
 await mkdir(out,{recursive:true});
@@ -228,7 +229,7 @@ async function routine(page){
   const before=s.life.routines;
   assert.equal(before.length,1);
   assert.equal(before[0].successes,2);
-  await page.reload();
+  await reloadRoom(page,engine);
   await waitForRoom(page);
   s=await state(page);
   assert.deepEqual(s.life.routines,before);
@@ -255,7 +256,7 @@ async function routine(page){
   s=await state(page);
   assert(!s.activity&&!s.life.routines.length&&!s.life.recent.length&&!s.life.moments.length);
   assert.equal(await page.evaluate(()=>localStorage.getItem('laboratoire-humain/presence-v1')),null);
-  await page.reload();
+  await reloadRoom(page,engine);
   await waitForRoom(page);
   assert.deepEqual((await state(page)).life.familiarity,{});
   console.log('Suite au clavier · erreur, reprise, salut spontané après rechargement, inversion et effacement · OK');
