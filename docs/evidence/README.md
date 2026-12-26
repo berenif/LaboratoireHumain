@@ -2,6 +2,14 @@
 
 [État du projet](../status.md) · [Reproduction](../reproduction.md) · [Archives disponibles](#ce-qui-reste-accessible)
 
+## Dépendances des études
+
+Les journaux de mouvement, P1 et P2 enregistrent l’empreinte du verrou npm entier. Le [verrou du 23 décembre](npm-85050d0.json) est la copie exacte de [celui de la révision `85050d0`](https://github.com/berenif/LaboratoireHumain/blob/85050d06bd13c9f6f6ebf5747cf7aecd32d7bcdc/package-lock.json). Il sert à relire les journaux. Pour installer les dépendances, utiliser `npm ci` à la racine avec le [verrou actuel](../../package-lock.json).
+
+La mise à jour du 26 décembre remplace jsdom 26.1.0 par 29.1.1 pour les tests d’interface sous Node. Elle apporte parse5 8.1.1, qui corrige [GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84). Le moteur, les bibliothèques du navigateur et Playwright conservent leurs versions et leurs empreintes.
+
+Le [lecteur des sources](../../scripts/study-sources.mjs) compare les fichiers à leurs empreintes enregistrées. Pour le changement de verrou, il contrôle séparément l’archive, l’empreinte du nouveau fichier et les entrées de simulation, de rendu et de test navigateur. Les [tests de provenance](../../tests/study-sources.test.mjs) vérifient le refus des autres écarts. Les nouveaux calculs enregistrent l’empreinte du verrou qu’ils utilisent.
+
 ## Validation étendue
 
 Le [bilan P2](p2/README.md) compare sept morphologies, une correction des bras et six réponses à la traction. Le [plan](p2/protocol.json) précède le réglage. Le [lecteur](../../scripts/p2/verify.mjs) vérifie les empreintes et les critères des 264 résultats initiaux et des [144 tractions complémentaires](../experiments/p2-transfert.md). Les [mesures mobiles](p2/mobile.md) restent séparées des verdicts physiques.

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {checkStudySources} from '../study-sources.mjs';
 import {directory,plan,walks,pulls,sha} from './trial.mjs';
 import {requireReference,fit,qualify,score} from './learn.mjs';
 import {mobileEvidence} from './check-mobile.mjs';
@@ -137,7 +138,7 @@ export function checkTransfer(data,series){
 export function verifiedStudy(){
   assert.equal(sha(readFileSync('web/dist/humanoid.xml')),plan.modelSHA256);
   const manifest=read(directory,'manifest');
-  assert.deepEqual(signatures(),manifest.sha256);
+  checkStudySources(signatures(),manifest.sha256);
   const data=readStudy();
   return {data,...verify(data),mobile:mobileEvidence(directory),
     transfer:checkTransfer(data,read(directory,'transfer'))};

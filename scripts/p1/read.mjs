@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {balanceLab} from '../check-balance.mjs';
+import {checkStudyFile,checkStudySources} from '../study-sources.mjs';
 import {readReport,provenance,fingerprint,mean} from '../movement-report.mjs';
 import {fixedJobs,padJobs,protocol,plan,sha,directory} from './plan.mjs';
 
@@ -27,15 +28,16 @@ export function flag(x){assert.equal(typeof x,'boolean')}
 export function checkSources(sources){
   for(const [name,hash] of Object.entries(sources)){
     assert(/^(?:package-lock\.json|(?:web|docs|scripts|tests|rust)\/[a-zA-Z0-9._/-]+)$/.test(name)&&!name.includes('..'));
-    assert.equal(sha(readFileSync(name)),hash,'Source différente · '+name);
+    checkStudyFile(name,sha(readFileSync(name)),hash);
   }
 }
 let engine;
 export async function checkProvenance(report,inputs,extra){
   engine??=await balanceLab();
   const expected=provenance(engine,inputs,extra);
-  assert.deepEqual(report.sources,expected.sources,'Liste ou contenu des sources');
-  for(const field of ['inputsSHA256','sourcesSHA256','physics'])assert.deepEqual(report[field],expected[field],field);
+  checkStudySources(expected.sources,report.sources);
+  assert.equal(report.sourcesSHA256,sha(JSON.stringify(report.sources)),'Empreinte des sources');
+  for(const field of ['inputsSHA256','physics'])assert.deepEqual(report[field],expected[field],field);
   assert(report.revision===null||/^[\da-f]{40}$/.test(report.revision));
   assert(report.platform&&report.arch&&report.node);
 }

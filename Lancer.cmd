@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 where.exe node.exe >nul 2>nul
 if errorlevel 1 (
-  echo Installez Node.js 22.13 ou une version plus recente.
+  echo Installez Node.js 24 LTS ou Node.js 22 a partir de 22.13.0.
   pause
   exit /b 1
 )
