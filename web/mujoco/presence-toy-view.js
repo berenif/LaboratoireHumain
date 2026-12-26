@@ -21,7 +21,8 @@ export function dressToy(scene,frame){
   const pad=near*across,front=near*(.4+.33*middle-x*v+y*u);
   const move=point=>[point[0]+u*pad+v*front,point[1]+v*pad-u*front,point[2]];
   const parts=(toy.spheres??[toy]).map(({point,radius})=>({point:move(point),source:point,radius}));
-  const display={parts,eye:scene.eye,origin:move(p),axis:toy.axis??[-.11*toy.velocity[0],-.11*toy.velocity[1],1]};
+  const lean=toy.axis?0:-.11*smooth((p[2]-.19)/.115);
+  const display={parts,eye:scene.eye,origin:move(p),axis:toy.axis??[lean*toy.velocity[0],lean*toy.velocity[1],1]};
   return {...frame,display};
 }
 
@@ -102,16 +103,30 @@ function shapeFor(kind){
 }
 
 function meshFor(kind){
+  const shape=shapeFor(kind);
   const material=new ShaderMaterial({
     vertexColors:true,
-    defines:{GLOSS:kind==='balloon'?1:0},
+    defines:{GLOSS:kind==='balloon'?1:0,SHELL:shape.userData.shell},
+    uniforms:kind==='balloon'?{ribbon:{value:new Vector3()}}:{},
     vertexShader:`
       varying vec3 surface,paint,view,local;
+      #if GLOSS
+        uniform vec3 ribbon;
+      #endif
       void main(){
-        surface=normalMatrix*normal;
+        vec3 n=normal;
         local=position;
+        #if GLOSS
+          if(gl_VertexID>=SHELL&&ribbon.y>0.){
+            mat2 turn=mat2(ribbon.x,-ribbon.y,ribbon.y,ribbon.x);
+            vec2 hinge=vec2(0.,-ribbon.z);
+            local.xz=hinge+turn*(local.xz-hinge);
+            n.xz=turn*n.xz;
+          }
+        #endif
+        surface=normalMatrix*n;
         paint=color;
-        vec4 p=modelViewMatrix*vec4(position,1.);
+        vec4 p=modelViewMatrix*vec4(local,1.);
         view=-p.xyz;
         gl_Position=projectionMatrix*p;
       }`,
@@ -143,7 +158,7 @@ function meshFor(kind){
         gl_FragColor=vec4(base,1.);
       }`
   });
-  return new Mesh(shapeFor(kind),material);
+  return new Mesh(shape,material);
 }
 const vertical=new Vector3(0,0,1),axis=new Vector3(),turn=new Quaternion();
 function orient(q,scene,display){
@@ -151,7 +166,16 @@ function orient(q,scene,display){
   return q.setFromUnitVectors(vertical,axis.fromArray(display.axis).normalize())
     .multiply(turn.setFromAxisAngle(vertical,Math.atan2(b,a)));
 }
-const fold=toy=>clamp(toy.point[2]/.218,.62,1);
+// La coque ne s'aplatit qu'au contact du tapis. Le nœud et le ruban
+// pivotent ensemble au bas de la sphère physique (rayon de 124 mm).
+// La tangente du demi-angle passe de 0 à 1 sur les derniers 118 mm
+// de hauteur libre. Réserver 10 mm pour les boucles du ruban couché.
+function fold(height,ribbon){
+  const squash=clamp(height/.138,.6,1);
+  const t=clamp((.252-height/squash)/.118,0,1),k=1/(1+t*t);
+  ribbon.set((1-t*t)*k,2*t*k,.124);
+  return squash;
+}
 export function showToy(rig,scene,frame){
   const {display,toy}=frame;
   if(rig.prop&&rig.prop.name!==toy?.kind){
@@ -168,7 +192,7 @@ export function showToy(rig,scene,frame){
   const {prop}=rig;
   prop.position.fromArray(display.origin);
   orient(prop.quaternion,scene,display);
-  if(toy.kind==='balloon')prop.scale.z=fold(toy);
+  if(toy.kind==='balloon')prop.scale.z=fold(toy.point[2],prop.material.uniforms.ribbon.value);
 }
 
 // Le plastron du culbuto et le reflet de la fenêtre sur le ballon sont
@@ -193,13 +217,15 @@ function softwareShape(kind){
 // exprimés dans le repère de l'objet permettent de projeter toute la
 // coque sans allouer de points et sans aplatir un basculement vers nous.
 const inverse=new Quaternion(),u=new Vector3(),v=new Vector3(),back=new Vector3();
+const ribbon=new Vector3();
 const light=new Vector3(-.69,.88,.62).normalize();
 const fourth=x=>x*x*(x*x);
 export function canvasToy(scene,{display,toy},scale){
-  const {kind}=toy,gloss=kind==='balloon',squash=gloss?fold(toy):1;
+  const {kind}=toy,gloss=kind==='balloon',squash=gloss?fold(toy.point[2],ribbon):1;
   scene.props2d??={};
   const object=scene.props2d[kind]??=softwareShape(kind);
   const {points,normals,tint,vertices:out,decal:{spot}}=object;
+  const start=gloss&&ribbon.y>0?spot.length:Infinity;
   const origin=scene.project(display.origin);
   const ox=(origin.x-scene.cx)/origin.scale,oy=(scene.cy-origin.y)/origin.scale;
   orient(inverse,scene,display).invert();
@@ -207,7 +233,17 @@ export function canvasToy(scene,{display,toy},scale){
   v.fromArray(scene.v).applyQuaternion(inverse);
   back.fromArray(scene.back).applyQuaternion(inverse);
   for(let i=0,j=0;i<points.length;i+=3,j+=6){
-    const px=points[i],py=points[i+1],pz=points[i+2]*squash;
+    let px=points[i],pz=points[i+2],ax=normals[i],az=normals[i+2];
+    const py=points[i+1],ay=normals[i+1];
+    if(j>=start){
+      const {x:c,y:s,z:h}=ribbon;
+      px=c*px+s*(pz+h);
+      pz=c*(pz+h)-s*points[i]-h;
+      ax=c*ax+s*az;
+      az=c*az-s*normals[i];
+    }
+    pz*=squash;
+    az/=squash;
     const x=ox+(px*u.x+py*u.y+pz*u.z),y=oy+(px*v.x+py*v.y+pz*v.z);
     const z=origin.depth-(px*back.x+py*back.y+pz*back.z);
     const k=scene.focal/Math.max(.05,z);
@@ -215,7 +251,6 @@ export function canvasToy(scene,{display,toy},scale){
     out[j]=(scene.cx+k*x)*scale-.5;
     out[j+1]=(scene.cy-k*y)*scale-.5;
     out[j+2]=z;
-    const ax=normals[i],ay=normals[i+1],az=normals[i+2]/squash;
     const m=squash===1?1:1/Math.sqrt(ax*ax+ay*ay+az*az);
     const nx=m*(ax*u.x+ay*u.y+az*u.z),ny=m*(ax*v.x+ay*v.y+az*v.z);
     const nz=m*(ax*back.x+ay*back.y+az*back.z);

@@ -114,7 +114,7 @@ async function coatPixels(p,webgl){
 // Les détails fins (bec, plastron, ailes et reflet) doivent rester au
 // même endroit lors du passage en Canvas, même pour une bascule vers nous.
 async function toyPixels(p){
-  const {poses,depth}=await p.evaluate(async()=>{
+  const {poses,landings,depth}=await p.evaluate(async()=>{
     const {PresenceScene}=await import('./presence-scene.js');
     const {canvasToy,showToy}=await import('./presence-toy-view.js');
     const {WebGLRenderer,PerspectiveCamera,Scene}=await import('./vendor/three.module.min.js');
@@ -136,7 +136,7 @@ async function toyPixels(p){
     const camera=new PerspectiveCamera(Math.atan(n/(2*focal))*360/Math.PI,1,.05,30);
     camera.up.set(0,0,1);
     gl.setSize(n,n,false);
-    const poses=[],depth=[],u=[Math.sin(.52),Math.cos(.52),0];
+    const poses=[],landings=[],depth=[],u=[Math.sin(.52),Math.cos(.52),0];
     const stage=Object.assign(Object.create(PresenceScene.prototype),{
       u,w:n,h:n,cx:n/2,cy:n/2,pose,maxRatio:1,fineFur:false,ctx,focal
     });
@@ -160,8 +160,13 @@ async function toyPixels(p){
       // Isoler le jouet sur fond transparent, loin de la silhouette.
       aim([8*u[0],8*u[1],bird?.342:.84],lift);
       const point=[8*u[0],8*u[1],bird?.158:.862];
-      const directions=bird?[[0,0],[.65,0],[-.65,0],[.31,.623],[0,-.655],[-.26,-.77]]:[[.1,.07],[-.22,-.13]];
-      for(const [x,y] of directions){
+      const directions=bird?[[0,0],[.65,0],[-.65,0],[.31,.623],[0,-.655],[-.26,-.77]]:
+        [[.1,.07],[-.22,-.13],...[.11,.124,.145,.173,.21,.25].map(h=>[0,0,h])];
+      for(const [x,y,h] of directions){
+        if(h){
+          point[2]=h;
+          aim(point,lift);
+        }
         const axis=[x*u[0]+y*u[1],x*u[1]-y*u[0],Math.sqrt(1-x*x-y*y)];
         const frame={...source,toy:{kind,point},display:{origin:point,axis}};
         paint(true,frame);
@@ -176,7 +181,26 @@ async function toyPixels(p){
             for(let j=0;j<3;j++)rgb+=Math.abs(a[i+j]-b[i+j]);
           }
         }
-        poses.push({kind,x,y,lift,webgl,canvas:canvas.toDataURL(),coverage:both/union,pixel:rgb/(3*both)});
+        const view={kind,x,y,lift,webgl,canvas:canvas.toDataURL(),coverage:both/union,pixel:rgb/(3*both)};
+        if(!h)poses.push(view);
+        else{
+          const ground=stage.project([point[0],point[1],0]).y;
+          // Mesurer le volume gonflé seul. Écarter les lignes trop
+          // courtes, qui peuvent représenter uniquement le ruban.
+          const outlines=[a,b].map(pixels=>{
+            const rows=new Uint16Array(n);
+            for(let i=3;i<pixels.length;i+=4)if(pixels[i]>=128)rows[Math.floor(i/(4*n))]++;
+            const width=Math.max(...rows);
+            const full=count=>count>.24*width;
+            const bottom=rows.findLastIndex(full)+1;
+            const last=rows.findLastIndex(count=>count>0);
+            let x=0;
+            while(x<n&&pixels[(last*n+x)*4+3]<128)x++;
+            return {ratio:(bottom-rows.findIndex(full))/width,gap:(ground-bottom)/width,
+              tip:(x-stage.cx)/width};
+          });
+          landings.push({...view,h,outlines});
+        }
       }
     }
     const human=humanSkins(humanMaterial(false));
@@ -195,7 +219,7 @@ async function toyPixels(p){
     }
     physics.dispose();
     gl.dispose();
-    return {poses,depth};
+    return {poses,landings,depth};
   });
   const save=(tag,data)=>writeFile(out+'/'+tag+'.png',Buffer.from(data.split(',')[1],'base64'));
   for(const [i,pose] of poses.entries()){
@@ -203,6 +227,20 @@ async function toyPixels(p){
     for(const key of ['webgl','canvas'])await save(tag+'-'+key,pose[key]);
     assert(pose.coverage>.99&&pose.pixel<4,tag+' · forme et reflets du jouet');
   }
+  for(const [i,l] of landings.entries()){
+    const tag='sol-ballon-'+i;
+    for(const key of ['webgl','canvas'])await save(tag+'-'+key,l[key]);
+    assert(l.coverage>.99&&l.pixel<4,tag+' · ruban et forme dans les deux moteurs');
+    for(const {ratio,gap,tip} of l.outlines){
+      assert(ratio>Math.min(.88,l.h*7)&&ratio<1.17,tag+' · volume gonflé, hauteur/largeur '+ratio);
+      if(l.h<=.124)assert(Math.abs(gap)<.065,tag+' · au contact du sol, écart relatif '+gap);
+      if(l.h===.173)assert(tip<-.23,tag+' · ruban encore replié sur le côté');
+      if(l.h===.25)assert(Math.abs(tip)<.1,tag+' · ruban déployé sous le nœud');
+    }
+  }
+  const settled=landings.filter(l=>l.h===.124).flatMap(l=>l.outlines);
+  console.log(landings.length,'vues du ballon près du sol · rapport hauteur/largeur au repos',
+    ...settled.map(s=>s.ratio.toFixed(3)));
   for(const {renderer,hand,samples} of depth){
     const tag='profondeur-'+renderer+'-'+hand;
     for(const [i,entry] of samples.entries())await save(tag+'-'+i,entry.image);
