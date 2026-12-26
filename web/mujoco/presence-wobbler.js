@@ -61,6 +61,7 @@ export class Wobbler extends FreeToy {
   }
   cancel(){
     if(this.returning)this.anchor=[...this.pivot];
+    this.via=null;
     super.cancel();
   }
   tap(u,offset=this.offset){
@@ -79,6 +80,13 @@ export class Wobbler extends FreeToy {
   recall(space){
     super.recall(space);
     this.anchor=localPoint(space,.155,space.side*.47,radius);
+    // Tout près des appuis, le trajet direct traverse les orteils ou
+    // les talons. Écarter d'abord le point que vise le même ressort.
+    // N'imposer ni une vitesse ni une position au socle.
+    const dx=this.pivot[0]-space.x,dy=this.pivot[1]-space.y;
+    const front=dx*space.a+dy*space.b,side=dy*space.a-dx*space.b;
+    if(Math.hypot(dx,dy)<.48&&side*space.side<.3)
+      this.via=localPoint(space,front<0?-.35:.39,space.side*.41,radius);
     this.returning=true;
   }
   effort(dt){
@@ -87,7 +95,7 @@ export class Wobbler extends FreeToy {
     for(let i=0;i<3;i++)grip[i]=pivot[i]+r[i];
     gripSpeed[0]=v[0]+w[1]*r[2];
     gripSpeed[1]=v[1]-w[0]*r[2];
-    gripSpeed[2]=w[0]*r[1]-w[1]*r[0];
+    gripSpeed[2]=v[2]+w[0]*r[1]-w[1]*r[0];
     const load=this.base?spring(this.manual,grip,this.target,gripSpeed,40,5,8):
       spring(this.manual,grip,this.target,gripSpeed,15,1.08,3.8);
     if(this.base)load[2]=0;
@@ -114,21 +122,41 @@ export class Wobbler extends FreeToy {
       const impact=sphereContacts(p,sphere,force,this);
       if(impact&&(!hit||impact.speed>hit.speed))hit=impact;
     }
-    // Le socle glisse si on le saisit par le bas. Autrement, le tapis
-    // absorbe la petite translation des chocs et assure l'appui vertical.
+    // Couple de pesanteur autour de la rotule, frottement et butée souple.
+    // Amortir dès la compression de la butée. La détente du culbuto
+    // reste libre et les petites oscillations gardent leur période.
+    const stop=Math.max(0,.61-n[2]),closing=Math.max(0,w[1]*n[0]-w[0]*n[1]);
+    const righting=mass*gravity*drop+13*stop+3*Math.max(0,.9-n[2])*closing;
+    const drag=.044+.0025*Math.hypot(w[0],w[1])+.33*stop;
+    let ax=(torque[0]+righting*n[1]-drag*w[0])/inertia;
+    let ay=(torque[1]-righting*n[0]-drag*w[1])/inertia;
+    // z du lest = z du pivot − drop * n.z. Le tapis peut pousser le
+    // socle, jamais le tirer. Un choc par-dessous peut donc le soulever.
+    // Résoudre ensemble la translation verticale et la bascule, avec
+    // un atterrissage sans rebond sur le tapis.
+    const az=ax*n[1]-ay*n[0]-(w[0]*w[0]+w[1]*w[1])*n[2];
+    support[2]=mass*(gravity-drop*az)-force[2];
+    if(support[2]<0||q[2]>radius||v[2]){
+      const coupling=mass*drop/inertia;
+      const effective=mass*(1-coupling*drop*(n[0]*n[0]+n[1]*n[1]));
+      const free=v[2]-dt*support[2]/effective,landing=(radius-q[2])/dt;
+      const next=Math.max(free,landing),acceleration=(next-v[2])/dt;
+      support[2]=effective*(next-free)/dt;
+      ax+=coupling*n[1]*acceleration;
+      ay-=coupling*n[0]*acceleration;
+      v[2]=next;
+      q[2]=next===landing?radius:q[2]+next*dt;
+    }
+    // Le socle glisse si on le saisit par le bas. Le frottement du
+    // tapis ne s'exerce que lorsque le socle est réellement en appui.
+    if(this.via&&Math.hypot(q[0]-this.via[0],q[1]-this.via[1])<.085)this.via=null;
+    const destination=this.via??anchor;
     for(let i=0;i<2;i++){
-      support[i]=this.base?-2*v[i]:clamp(54*(anchor[i]-q[i]),-8,8)-11.8*v[i];
+      support[i]=!support[2]?0:this.base?-2*v[i]:clamp(54*(destination[i]-q[i]),-8,8)-11.8*v[i];
       v[i]+=(force[i]+support[i])*dt/mass;
       q[i]+=v[i]*dt;
     }
-    if(this.returning&&Math.hypot(q[0]-anchor[0],q[1]-anchor[1])<.02)this.returning=null;
-    // Couple de pesanteur autour de la rotule, frottement et butée souple.
-    const stop=Math.max(0,.61-n[2]),righting=mass*gravity*drop+13*stop;
-    const drag=.044+.0025*Math.hypot(w[0],w[1])+.33*stop;
-    const ax=(torque[0]+righting*n[1]-drag*w[0])/inertia;
-    const ay=(torque[1]-righting*n[0]-drag*w[1])/inertia;
-    const az=ax*n[1]-ay*n[0]-(w[0]*w[0]+w[1]*w[1])*n[2];
-    support[2]=mass*(gravity-drop*az)-force[2];
+    if(this.returning&&!this.via&&Math.hypot(q[0]-anchor[0],q[1]-anchor[1])<.02)this.returning=null;
     w[0]+=ax*dt;w[1]+=ay*dt;
     rotate(n,w,dt,1);
     if(this.target||this.push)rotate(lever,w,dt,this.length);

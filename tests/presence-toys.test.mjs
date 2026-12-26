@@ -4,9 +4,11 @@ import {PresenceBall} from '../web/dist/presence-ball.js';
 import {sphereContacts} from '../web/dist/presence-collision.js';
 import {Balloon} from '../web/dist/presence-balloon.js';
 import {Wobbler} from '../web/dist/presence-wobbler.js';
+import {localPoint,playSpace,toyDrag} from '../web/dist/presence-toy.js';
 import {aimArm} from '../web/dist/presence-bat.js';
 import {LiveRecorder} from '../web/dist/live-session.js';
 import {PresenceScene} from '../web/dist/presence-scene.js';
+import {phoneCamera} from '../web/dist/playroom.js';
 import {mannequin} from '../web/dist/mannequin.js';
 import {dressToy,projectToy} from '../web/dist/presence-toy-view.js';
 import {Vector3} from '../web/dist/vendor/three.module.min.js';
@@ -225,6 +227,126 @@ test('Culbuto · poussée, oscillations amorties, chocs successifs et tenue long
   close(w.support[2],w.mass*9.81);
 });
 
+// Trajets au doigt échantillonnés toutes les 15 ms. Un balayage rapide
+// en diagonale peut traverser presque toute la pièce avant le lâcher.
+function sweep(toy,location,width,height,duration,watch){
+  const start=toy.hold(location);
+  const g={toy,start,u:camera.u,center:[...(toy.pivot??toy.point)]};
+  const count=Math.round(800*duration);
+  for(let i=0;i<count;i+=12){
+    const u=.5-.5*Math.cos(Math.PI*Math.min((i+12)/count,1));
+    g.dx=width*u;
+    g.dz=height*u;
+    toyDrag(g);
+    run(toy,Math.min(12,count-i)/800,watch);
+  }
+  const velocity=[...toy.velocity];
+  toy.release();
+  near(toy.velocity,velocity);
+  run(toy,1.57,watch);
+}
+
+test('Ballon · un lancer diagonal vif reste freiné par l’air, y compris au lâcher',()=>{
+  const toy=new Balloon(room);
+  let peak=0,base=1,far=0;
+  sweep(toy,{},1.6,-1.23,.141,()=>{
+    if(toy.speed>peak){
+      peak=toy.speed;
+      const prediction=toy.predict(.55);
+      assert(prediction.every(Number.isFinite));
+      assert(prediction[1]>toy.point[1]);
+    }
+    base=Math.min(base,toy.point[2]);
+    far=Math.max(far,Math.abs(toy.point[1]));
+  });
+  assert(peak>3&&peak<5.7&&base>.08&&far<.82);
+  assert(!toy.hits&&!toy.userForce);
+});
+
+test('Culbuto · en bout de course, le tapis amortit la poussée sans tirer vers le bas',()=>{
+  for(const sign of [-1,1]){
+    const toy=new Wobbler({...room,side:-sign});
+    const {point:p,radius}=toy.spheres.at(-1);
+    const point=p.map((v,k)=>v+radius*(-.6*sign*camera.u[k]+.8*camera.back[k]));
+    let up=1,minimum=Infinity;
+    sweep(toy,{point},sign*1.6,-.32,.256,()=>{
+      up=Math.min(up,toy.axis[2]);
+      minimum=Math.min(minimum,toy.support[2]);
+      assert(toy.pivot[2]>=toy.radius);
+    });
+    assert(minimum>0&&up>.4&&up<.74);
+    run(toy,10);
+    near(toy.axis,[0,0,1],.001);
+    near(toy.pivot,toy.anchor,1e-6);
+  }
+});
+
+test('Culbuto · un choc sous le socle peut couper l’appui, la pesanteur le rétablit',()=>{
+  const w=new Wobbler(room),[x,y]=w.pivot;
+  const p=contactBody([x,y-.156,.06]);
+  p.data.cvel[6*13+4]=1.68;
+  p.data.cvel[6*13+5]=2.4;
+  const hit=w.step(p);
+  assert(hit&&hit.force[2]>w.mass*9.81);
+  near(p.contacts[0].force,hit.force.map(v=>-v));
+  close(w.support[2],0);
+  close(w.velocity[2],(hit.force[2]/w.mass-9.81)*p.dt);
+  assert(w.pivot[2]>w.radius);
+  run(w,1,()=>{
+    assert(w.support[2]>=0&&w.pivot[2]>=w.radius);
+    if(w.pivot[2]>w.radius)near(w.support,[0,0,0]);
+  });
+  close(w.pivot[2],w.radius);
+  close(w.velocity[2],0);
+  close(w.support[2],w.mass*9.81);
+});
+
+test('Rappel du culbuto · contourner les pieds depuis l’avant ou l’arrière sans les heurter',async()=>{
+  for(const body of [13,16])for(const x of [-.27,.28]){
+    await playroom(({c,p,step})=>{
+      c.selectToy('wobbler',body);
+      const {toy}=c,space=playSpace(c,body);
+      // Position initiale libre entre les deux pieds, juste au-delà
+      // des orteils ou des talons. Seul le ressort du tapis agira.
+      toy.pivot=localPoint(space,x,.014*space.side,toy.radius);
+      toy.anchor=[...toy.pivot];
+      toy.updateShape();
+      step(.38);
+      assert(c.canRecall&&!toy.hits&&!toy.contacts.length);
+      c.recall();
+      assert(toy.returning);
+      let speed=0;
+      step(2,()=>{
+        assert(!toy.contacts.length&&!p.fallen);
+        assert(!toy.userForce&&toy.support[2]>0);
+        speed=Math.max(speed,toy.speed);
+      });
+      assert(!toy.returning&&!toy.hits&&speed>0&&speed<1);
+      near(toy.pivot,toy.anchor,.01);
+    });
+  }
+});
+
+test('Reprendre le socle pendant un détour annule la destination du rappel',()=>{
+  const toy=new Wobbler(room);
+  toy.pivot=localPoint(room,.28,.012*room.side,toy.radius);
+  toy.anchor=[...toy.pivot];
+  toy.updateShape();
+  toy.recall(room);
+  run(toy,.095);
+  assert(toy.via&&toy.returning);
+  const here=[...toy.pivot];
+  toy.hold({point:here,base:true});
+  assert(!toy.via&&!toy.returning);
+  run(toy,.26);
+  toy.release();
+  const released=[...toy.pivot];
+  run(toy,2);
+  near(toy.pivot,released,.001);
+  assert(Math.abs(toy.pivot[1]-here[1])<.06);
+  assert(!toy.shift&&!toy.userForce&&!toy.hits);
+});
+
 test('Sélection · le pendule reste figé avec son chariot, ses scores et sa place',async()=>{
   await playroom(({c,step,life,store})=>{
     const {ball}=c;
@@ -363,6 +485,29 @@ test('Ratés · une tentative à la limite du bras, un heurt latéral et une int
     step(.7);
     assert(!c.reaction&&!c.ball.hits&&!life.moments.length);
   });
+});
+
+test('Ballon · un lancer en diagonale reste visible sans mouvement de caméra',()=>{
+  for(const [w,h] of [[320,568],[390,844],[768,1024]])for(const side of [-1,1]){
+    const scene=Object.assign(Object.create(PresenceScene.prototype),{
+      w,h,span:(h-135)/2.19,restCy:h/2-38,toyEdge:w,handheld:phoneCamera(w,h),
+      pose:{geometries:[{a:[0,0,.7],radius:.64}]}
+    });
+    scene.reset({yaw:side===1?0:1.04,feet:[0,0]});
+    const space={x:0,y:0,a:1,b:0,side},balloon=new Balloon(space);
+    let focal;
+    // Trajectoire observée après un balayage rapide sur tablette, puis
+    // enveloppe haute près du coin avant du volume de jeu.
+    for(const point of [balloon.point,[.338,side*.757,.276],[.475,side*.735,1.39]]){
+      const frame={t:scene.time+.3,com:[0,0,.646],morphology:{id:'compact'},
+        toy:{...balloon.sample(),point,space}};
+      scene.track(frame);
+      scene.fit(dressToy(scene,frame));
+      const {x,radius}=scene.toy;
+      assert(Math.min(x,w-x)-radius>4,'Ballon coupé sur '+w+' px');
+      close(scene.focal,focal??=scene.focal);
+    }
+  }
 });
 
 test('Parallaxe · distinguer un choc et un passage derrière le culbuto avec chaque patte',async()=>{

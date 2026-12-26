@@ -481,6 +481,17 @@ async function toys(p,mobile){
   const fresh=await state(p);
   assert(fresh.selection==='ball'&&fresh.ball?.screen&&!fresh.toy&&!fresh.attempt);
   assert(!await p.evaluate(()=>/balloon|wobbler|cheek|antenna|forehead/.test(JSON.stringify(localStorage))));
+  if(mobile){
+    // Changer de jouet alors que le cadre réserve encore de la place
+    // pour la course de la balle. Le ballon doit repartir au centre.
+    const origin=(await wait(p,.97)).camera.origin.x;
+    await p.keyboard.press('b');
+    const swinging=await wait(p,.85);
+    assert(swinging.camera.origin.x-origin>7);
+    const next=await choose(p,'balloon',true);
+    assert(Math.abs(next.camera.origin.x-origin)<2.5);
+    assert(Math.abs((await wait(p,.44)).camera.origin.x-origin)<2.5);
+  }
   console.log(tag,'· sélecteur, quatre contacts physiques, pause, saisie, changement, R et rechargement OK');
 }
 

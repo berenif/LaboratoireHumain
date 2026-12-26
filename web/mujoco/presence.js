@@ -48,6 +48,7 @@ for(const button of $('toys').querySelectorAll('button')){
     interaction.clear();
     if(balance.activities.current)balance.activities.clear();
     balance.selectToy(button.dataset.toy);
+    if(balance.freeToy)scene.resetBallView();
     scene.armGuide=null;
     wake();
     canvas.focus({preventScroll:true});

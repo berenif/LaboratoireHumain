@@ -153,6 +153,11 @@ export class PresenceScene {
     this.time=0;
     this.lastPaint=0;
     this.zoom=1;
+    this.resetBallView();
+  }
+  // Le décalage d'un échange appartient à la balle suspendue. La place
+  // réservée à sa course ne suit pas le prochain jouet sur le tapis.
+  resetBallView(){
     this.playUntil=-Infinity;
     this.playView=0;
     this.playSide=1;
@@ -367,7 +372,9 @@ export class PresenceScene {
     if(frame.toy){
       // Cadre fixe pendant le lancer. Garder la place des deux côtés
       // sans poursuivre le ballon ni compenser le balancement du socle.
-      const span=frame.toy.pivot?1.39:1.17;
+      // Inclure le rayon du ballon près des coins avant, où un ricochet
+      // peut le déporter au-delà de la limite de la prise.
+      const span=frame.toy.pivot?1.39:1.33;
       toyExtent=span*this.focal/(distance-.4);
       const width=this.toyEdge<w?this.toyEdge-this.gloveArea.left:w;
       fit=Math.min(fit,(width*.5-6)/toyExtent);

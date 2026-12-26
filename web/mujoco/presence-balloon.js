@@ -5,7 +5,11 @@ import {FreeToy,clamp,localPoint,spring} from './presence-toy.js';
 // presque le poids. Freinage visqueux à basse vitesse, puis quadratique.
 const mass=.055,radius=.124,gravity=9.81,buoyancy=.054*gravity;
 function air(force,v){
-  const drag=mass*(.58+.97*Math.hypot(v[0],v[1],v[2]));
+  // Sur un grand balayage, l'enveloppe souple offre davantage de prise
+  // à l'air. Garder la traînée des petites passes et freiner sans jamais
+  // couper la vitesse au lâcher ni corriger la direction du vol.
+  const speed=Math.hypot(v[0],v[1],v[2]),fast=clamp(speed-3,0,3);
+  const drag=mass*(.58+.97*speed+2*fast*fast);
   force[0]=-drag*v[0];
   force[1]=-drag*v[1];
   force[2]=buoyancy-mass*gravity-drag*v[2];
@@ -37,8 +41,8 @@ export class Balloon extends FreeToy {
   // Ignorer ici les contacts futurs : ils peuvent faire rater la passe.
   predict(delay){
     const q=[...this.point],v=[...this.velocity],force=[0,0,0];
-    const dt=delay/12;
-    for(let i=0;i<12;i++){
+    const steps=this.speed>3?Math.max(12,Math.ceil(delay*64)):12,dt=delay/steps;
+    for(let i=0;i<steps;i++){
       air(force,v);
       integrate(q,v,force,dt);
     }
