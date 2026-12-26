@@ -458,7 +458,19 @@ export class PresenceBalance extends CompactBalance {
       this.gesture.lesson=this.lastEcho=lesson;
       this.gesture.older=lesson!==this.life.lesson;
     }
-    this.next=this.time+duration[kind]+4+this.random()*7;
+    const pause=this.random();
+    if(kind==='company'){
+      // Pendant une accalmie, se poser un peu d'un côté, puis revenir
+      // au centre. Réutiliser la variation de la pause entre deux gestes.
+      const {energy,preference}=this.life.traits;
+      this.gesture.calm=true;
+      this.gesture.settle={
+        turn:(.82*(2*pause-1)+.18*preference)*(.018+.024*energy),
+        lean:.009+.016*(1-energy)+.004*pause,
+        rise:1.55+.87*pause+.42*(1-energy)
+      };
+    }
+    this.next=this.time+duration[kind]+4+pause*7;
   }
   pose(ref,drive){
     const {gesture:g,p,contact:{current:held}}=this;
@@ -527,10 +539,13 @@ export class PresenceBalance extends CompactBalance {
     }
     function both(angles){arm(13,angles);arm(16,mirror(angles))}
     switch(kind){
-      case 'company':
-        posture.lean+=k*.025;
-        posture.twist+=k*.04*Math.sin(t*1.3);
+      case 'company': {
+        const {turn,lean,rise}=g.settle;
+        const rest=ease(t/rise)*ease((duration.company-t)/2.05);
+        posture.lean+=rest*lean;
+        posture.twist+=rest*turn;
         break;
+      }
       case 'guard':
         both([.57,-.19,-.45]);
         posture.lean+=k*.102;

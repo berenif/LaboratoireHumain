@@ -189,6 +189,35 @@ test('Un survol de la patte laisse finir la passe, une vraie prise la remplace',
   });
 });
 
+test('Accalmie · une seule inclinaison discrète, modulée par la fatigue et le côté préféré',async()=>{
+  async function turn(energy,preference,pause){
+    let angle;
+    await playroom(({c,p,life,step})=>{
+      Object.assign(life.traits,{energy,preference});
+      let draws=0;
+      c.random=()=>{draws++;return pause};
+      c.act('company');
+      const heading=()=>Math.atan2(p.data.xmat[12],p.data.xmat[9]);
+      const start=heading();
+      step(3);
+      angle=heading()-start;
+      step(3.2,()=>{
+        const yaw=heading()-start;
+        assert(Math.abs(yaw)<.04);
+        assert(Math.sign(angle)*yaw>-.002);
+        assert(p.reactions.normalLoads[7]>40&&p.reactions.normalLoads[10]>40);
+      });
+      assert.equal(draws,1);
+      assert(Math.abs(heading()-start)<.002&&!c.gesture&&!life.moments.length);
+    });
+    return angle;
+  }
+  const alert=await turn(.91,0,.9);
+  assert(alert>.022&&await turn(.36,0,.9)<.8*alert);
+  assert(await turn(.75,1,.5)>.004);
+  assert(await turn(.75,-1,.5)<-.004);
+});
+
 test('Priorités · geste appris avant initiative, pas de sollicitation en état d’alarme ou de fatigue',async()=>{
   await playroom(({c,life,step})=>{
     idle(c);
