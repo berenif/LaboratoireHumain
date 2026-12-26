@@ -184,6 +184,12 @@ async function touch(p,mobile){
     assert(sample.contactDetail.touch.direction[1]*direction>0);
   }
   assert(sample.contactDetail.touch.reversals>before);
+  // Un événement regroupé par le navigateur pendant une caresse reste
+  // dans la même prise, même si les deux joues sont éloignées à l'écran.
+  await move((await state(p)).touchTargets.rightCheek);
+  const across=await state(p);
+  assert.equal(across.contactDetail?.touch.since,begin);
+  assert.equal(across.contactDetail.touch.side,-1);
   await up();
   sample=await wait(p,.1);
   assert.equal(sample.life.moments.length,1);

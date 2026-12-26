@@ -18,11 +18,33 @@ Dans **Gestes → Pelage**, choisissez **Détaillé** pour augmenter la densité
 | Après la marche, choisissez **Rappeler la balle** ou attendez. | B pour le treuil | Le fil s’enroule et le chariot ramène l’attache. Sans réponse, il baisse la main. S’il en a l’énergie, il peut aller chercher la balle tout seul. |
 | Baissez une main et maintenez la traction. | Maintenez ↓ ou Maj + ↓ | Il plie les genoux quand la traction vers le bas est assez forte. |
 | Glissez sur son torse. | P | Il réagit selon l’effort reçu. Une poussée brusque peut le mettre sur ses gardes. |
-| Touchez sa paume ou posez doucement le doigt sur sa tête. | C pour la tête | Sa tension diminue. Il peut vous proposer de reprendre sa main. |
+| Caressez son front, puis changez de sens. | C | Il se rapproche, ferme les yeux et laisse retomber ses antennes. Le pelage suit le doigt. |
+| Frottez une joue. | K pour sa droite, Maj + K pour sa gauche | Il penche la tête de ce côté. Il peut vous présenter à nouveau la même joue. |
+| Effleurez une antenne. | I pour sa droite, Maj + I pour sa gauche | L’antenne frémit et les yeux se tournent de ce côté. |
+| Posez la main sur le sommet du crâne. | Maintenez Z | Il se détend peu à peu, sans mouvement de brossage. |
+| Tapotez puis laissez-le souffler. | T | Une petite tape peut éveiller sa curiosité. Plusieurs tapes rapprochées finissent par le faire reculer. |
 
 **Échap** interrompt une prise ou ferme le carnet. **G** ouvre le guide et **J** les souvenirs. **Espace** suspend ou reprend la scène. **F** bascule en plein écran si le navigateur le permet. **R** replace le mannequin et la balle au départ, en conservant ses souvenirs.
 
 **Atelier** retrouve la simulation, la caméra et la relecture laissées dans l’autre pièce. La pièce masquée ne fait pas tourner un deuxième moteur. Après une fermeture complète, Présence reprend avec les pieds au sol là où vous vous êtes arrêtés, dans la même direction. La prise du visiteur est relâchée.
+
+## Choisir un jouet
+
+Ouvrez **Gestes → Jeu libre → Jouets**. Un seul jouet est sorti à la fois. Changer de jouet interrompt la prise et la partie en cours. Les activités de balle et le défi **Ensemble au cerceau** ressortent la balle suspendue. **R** et le rechargement la rétablissent aussi. Le choix reste propre à chaque onglet.
+
+| Jouet | À essayer | Au clavier |
+|---|---|---|
+| La balle | Tirez-la, puis relâchez au bon moment. Sa corde la ramène vers la patte. | B la lance ou la rappelle après la marche. |
+| Le ballon léger | Tapotez-le par-dessous ou poussez-le sur le côté. Lâchez-le un peu au-dessus de la patte et laissez-le descendre. Il peut manquer son renvoi. | B le fait monter. Maj + B ajoute une poussée latérale. Maintenez O et utilisez les flèches pour le déplacer. Relâchez O pour le lancer. |
+| Le culbuto | Poussez le haut de l’oiseau et relâchez. Essayez de retenir son retour ou de le faire osciller davantage. Faites glisser le socle vers l’autre patte. | B et Maj + B poussent dans des sens opposés. Maintenez O avec les flèches pour incliner la tête ou Maj + O avec ← ou → pour déplacer le socle. |
+
+Si le ballon tombe ou si un jouet reste loin derrière après une promenade, utilisez le bouton de rappel ou **V**. Le retour est progressif. Les deux nouveaux jouets laissent les records et les souvenirs de balle intacts.
+
+## À son rythme
+
+Après une caresse agréable, attendez un instant. Il peut pencher la tête et vous regarder. Il peut aussi regarder sa patte, puis le jouet, et vous laisser choisir. Il n’y a rien à valider. Un compagnon en forme peut prendre l’initiative d’un échange. Quand il fatigue, ses gestes se font plus discrets et il peut s’étirer ou s’assoupir.
+
+Lorsqu’une luciole apparaît, déplacez le pointeur ou faites glisser un doigt dans l’espace libre. Elle suit le mouvement avec un léger retard. Si la patte se lève assez haut, elle peut s’y poser un moment avant de repartir. Touchez votre compagnon ou le jouet pour reprendre la main. Le retour à l’équilibre reste prioritaire.
 
 ## Essayer les 36 activités
 
@@ -83,8 +105,13 @@ Les anciennes sauvegardes restent lisibles. L’effacement comprend aussi les su
 
 - Le [contrôleur](../../web/mujoco/presence-behavior.js) demande des postures au solveur d’équilibre. Les gestes volontaires restent soumis aux couples des moteurs, à la gravité et aux contacts du sol. Les yeux, les traits du visage, les doigts et les antennes complètent la pose au rendu.
 - Les [prises et pressions](../../web/mujoco/presence-interaction.js) passent par les mêmes contraintes au clavier, à la souris et au toucher. Le modèle commande les 21 moteurs et intègre un pas toutes les 1,25 ms de temps simulé.
+- Le [toucher local](../../web/mujoco/presence-touch.js) ramène les deux derniers points dans la même pose du compagnon. Passer du front à une joue conserve la prise et ne crée qu’un seul signe. Les réactions utilisent la confiance, l’énergie, la joie et l’alarme existantes. Pour les tapes, le seuil reste de cinq contacts de tête d’au plus 340 ms, chacun au-dessus de 0,04 N·s, séparés du dernier par moins de 3,2 s. Un contact de tête qualifié plus long interrompt cette série.
+- Le [pelage](../../web/mujoco/companion-brush.js) conserve au plus dix empreintes locales. Seule la longueur libre des brins s’incline. Le grain suit le sens de la caresse sur le front et les joues. Chaque trace s’efface en deux secondes simulées. Les points, les directions, les forces et les zones touchées restent temporaires.
 - Pendant sa [marche autonome](../../web/mujoco/presence-stride.js), il choisit la direction et l’allure en fonction de la distance à la balle. Il freine puis cherche à la frapper de la paume. Le carnet distingue les pas qu’il vient de faire seul de ceux que vous avez faits ensemble. Le pas demande un décollage du pied, plus de 3 cm de déplacement et une reprise de charge supérieure à 30 N pendant 50 ms.
 - La [balle](../../web/mujoco/presence-ball.js) de 160 g est suspendue par un fil extensible. Les contacts avec les sphères et capsules du mannequin exercent une force opposée au même point sur le corps. Le treuil déplace l’attache et modifie la longueur libre du fil.
+- Le [ballon](../../web/mujoco/presence-balloon.js) descend sous un poids presque compensé par la poussée de l’air, avec une traînée dépendant de sa vitesse. Le [culbuto](../../web/mujoco/presence-wobbler.js) possède deux axes de bascule, un lest sous le pivot, un appui amorti et une butée souple. Son socle glisse si vous le déplacez par le bas.
+- Le [calcul de contact](../../web/mujoco/presence-collision.js) tient compte de la vitesse de rotation au point touché et applique la réaction opposée au même point. La [préparation du geste](../../web/mujoco/presence-bat.js) estime une position et demande des angles aux moteurs existants. Un contact réel de la paume choisie et un changement de mouvement mesurable sont nécessaires pour conclure à un renvoi, une poussée ou un freinage.
+- Les [initiatives](../../web/mujoco/presence-curiosity.js) passent par le contrôleur de gestes de la pièce. Les phases de vol, l’attente, les délais de repos et les effets tactiles utilisent le temps de la simulation. Une pause fige ces effets.
 - La [mémoire](../../web/mujoco/presence-memory.js) et les décisions de jeu sont propres à cette pièce. Les essais, les enregistrements et les comparaisons de l’atelier restent indépendants de vos rencontres.
 - La [détection des rituels](../../web/mujoco/presence-relationship.js) examine les deux à quatre derniers contacts terminés en jeu libre. Une interruption ou un intervalle de plus de cinq secondes coupe la suite. Deux occurrences d’un même rituel doivent utiliser des contacts distincts. La mémoire conserve jusqu’à 24 suites candidates sous forme de symboles. Après reconnaissance, elle garde aussi les angles mesurés des bras levés.
 - Le [contrôleur des activités](../../web/mujoco/presence-activities.js) reçoit chaque contact mesuré avant le regroupement dans le carnet. Démonstration, réponse, évaluation et nouvel essai utilisent le temps de MuJoCo. La [manipulation des membres](../../web/mujoco/presence-limbs.js) réutilise le contrôleur manuel de l’atelier.
@@ -99,9 +126,15 @@ Depuis la racine du dépôt, après installation des dépendances et de Chromium
 
 Pour jouer sans réseau, `npm run build:presence:offline` produit un fichier HTML autonome qui ouvre Présence. `npm run build:offline` ouvre d’abord l’atelier. Les deux fichiers contiennent les deux pièces. `npm run test:presence:offline` exerce le premier sans réseau. Les règles de stockage des fichiers locaux varient selon le navigateur. Un serveur local avec une adresse stable facilite les retrouvailles.
 
+Le [parcours de jeu libre](../../scripts/verify-presence-life.mjs) complète ces essais. `npm run test:presence:life` vérifie les contacts, les pixels du pelage sur une pose fixe, le retour du contexte WebGL, les deux pattes, les refus, la luciole et deux onglets. `npm run test:presence:layouts` teste le toucher, le clavier et la souris sur six formats dans les deux moteurs de rendu. `npm run test:presence:standalone` ne fournit au navigateur hors connexion que le document autonome en mémoire. Sur un poste autorisant les URL locales, ajoutez `-- --file` pour ouvrir le fichier directement.
+
 Pour isoler un parcours après la construction, utilisez par exemple `node scripts/verify-presence.mjs mobile fallback` ou `node scripts/verify-presence-activities.mjs obstacle cooperative`. Avec Firefox fourni par Playwright, `node scripts/verify-presence-activities.mjs --presence --file --browser=firefox desk routine rooms` vérifie l’ouverture directe du fichier, le rechargement, l’effacement et la visite de l’atelier. Les glissés tactiles de précision utilisent le protocole de Chromium.
 
 ### Mesure mobile simulée
+
+Pour mesurer les nouvelles interactions indépendamment du comparatif, lancez `npm run bench:presence:life`. Les [charges complémentaires](../../scripts/bench-presence-life.mjs) utilisent le même profil mobile et répètent chaque scénario trois fois, en inversant l’ordre au deuxième passage. Les glissements mesurent le délai jusqu’à l’image suivante à partir des événements de déplacement. La reprise du pelage et le vol de la luciole se déroulent sans entrée. Les résultats décrivent un navigateur simulé et dépendent du processeur, du moteur de rendu et de la charge de la machine.
+
+#### Première comparaison du corps compact
 
 Construire séparément la version de référence (`4451b05`) et la version à tester. Depuis cette dernière, après `npm run build`, lancer `npm run bench:presence -- /chemin/vers/la/reference/web/dist`. Le [script de mesure](../../scripts/bench-presence.mjs) utilise le même Chromium, des contextes vierges et la même graine pour les deux versions. Le profil tactile mesure 390 × 844 pixels CSS, avec un rapport de pixels de 2. Après deux secondes simulées de démarrage, Chromium ralentit le processeur d’un facteur quatre. Le test attend encore deux secondes réelles, puis envoie 40 touchers sur la tête, espacés de 300 ms au minimum prévu par le calendrier. Quand le navigateur est en retard, chaque commande attend la précédente.
 

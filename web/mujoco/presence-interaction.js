@@ -606,9 +606,10 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       location=locateTouch(scene,g.kind,g.body,x,y,active.touch);
       previous=locateTouch(scene,g.kind,g.body,old.x-rect.left,old.y-rect.top,active.touch).point;
       if(g.kind==='head')trackBand(active,g.touch.region,location,-dy/active.scale);
-      // Garder la prise en traversant plusieurs zones, jamais en sautant
-      // hors du crâne ou après un déplacement discontinu du pointeur.
-      if(g.kind==='head'&&(Math.hypot(e.clientX-old.x,e.clientY-old.y)>.21*active.scale||
+      // Une traction brusque dès la prise ne saisit pas le crâne. Une
+      // fois la caresse engagée, les écrans lents peuvent regrouper la
+      // traversée d'une joue à l'autre dans un seul événement.
+      if(g.kind==='head'&&(!active.moved&&Math.hypot(e.clientX-old.x,e.clientY-old.y)>.21*active.scale||
         location.point[2]<-.135||Math.abs(location.point[1])>.68||location.point[2]>.75)){
         world().contact.end();
         paint();
@@ -689,7 +690,8 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       }
       const {toy}=c,base=letter==='o'&&e.shiftKey&&toy.kind==='wobbler';
       const part=base?0:scene.toy.parts.length-1;
-      to.begin('toy',0,scene,.55,{part,base,point:base?toy.pivot:toy.point,offset:e.shiftKey?-.62:0});
+      const offset=e.shiftKey?.62*(toy.pivot?toy.space.side:-1):0;
+      to.begin('toy',0,scene,.55,{part,base,point:base?toy.pivot:toy.point,offset});
       if(letter==='b')to.end();
       else{
         key=letter;
