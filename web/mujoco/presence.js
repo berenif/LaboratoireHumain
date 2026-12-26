@@ -188,7 +188,7 @@ function sample(){
   frame=attention.sample(source,balance,eye);
   const light=balance.gesture?.light;
   if(light&&attention.invitation?.subject==='firefly')frame.light={...light,point:[...light.point]};
-  frame.brush=balance.contact.field?.sample(source.t);
+  frame.brush=balance.contact.field?.capture(source.t);
   frame.activity=activity;
   frame.bracing=!activity&&['push','startle'].includes(balance.reaction?.kind)&&
     source.t-balance.reaction.at<1.6;

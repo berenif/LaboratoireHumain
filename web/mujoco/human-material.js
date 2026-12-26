@@ -198,7 +198,8 @@ export function softwareRendering(gl){
 
 export function humanMaterial(software=false){
   const uniforms={floorZ:{value:0},selected:{value:0},highlight:{value:0},
-    brushCount:{value:0},centres:{value:new Float32Array(4*brushLimit)},flows:{value:new Float32Array(4*brushLimit)},
+    brushCount:{value:0},brushBounds:{value:new Float32Array(4)},
+    centres:{value:new Float32Array(4*brushLimit)},flows:{value:new Float32Array(4*brushLimit)},
     compact:{value:false},grain:{value:grain()},iris:{value:iris()},
     gaze:{value:new THREE.Vector4()},aperture:{value:1}};
   const defines=software?{SOFTWARE:1}:{};

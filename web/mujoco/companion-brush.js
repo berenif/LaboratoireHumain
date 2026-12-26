@@ -6,6 +6,11 @@ import {smooth} from './human-rig.js';
 export const brushLimit=10;
 const lifetime=2;
 
+function buffer(){
+  return {count:0,bounds:new Float32Array(4),
+    centres:new Float32Array(4*brushLimit),flows:new Float32Array(4*brushLimit)};
+}
+
 export class StrokeField {
   slots=Array.from({length:brushLimit},()=>({}));
   count=0;
@@ -35,26 +40,46 @@ export class StrokeField {
       mark.inverse=1/(size*size);
     }
   }
-  // Une photo indépendante par échantillon de simulation. Une relecture
-  // du même échantillon ne vieillit ni les traces ni leur historique.
-  sample(now){
+  // Le rendu direct ne garde qu'une image et réutilise ses uniformes.
+  // sample() sans tampon reste une copie indépendante pour les mesures.
+  capture(now){return this.sample(now,this.live??=buffer())}
+  sample(now,out){
     if(!this.count||now-this.slots[(this.next+brushLimit-1)%brushLimit].at>=lifetime)return;
-    let out;
+    out??=buffer();
+    const {centres:p,flows:v,bounds:b}=out;
+    const old=out.count;
+    out.count=0;
+    let x=0,y=0,z=0;
     for(let n=this.count;n>0;n--){
       const m=this.slots[(this.next+brushLimit-n)%brushLimit],age=now-m.at;
       if(age>=lifetime||age<0)continue;
-      out??={count:0,centres:new Float32Array(4*brushLimit),flows:new Float32Array(4*brushLimit)};
-      const i=4*out.count++,p=out.centres,v=out.flows;
+      const i=4*out.count++;
+      x+=m.x;y+=m.y;z+=m.z;
       p[i]=m.x;p[i+1]=m.y;p[i+2]=m.z;p[i+3]=m.inverse;
       v[i]=m.a;v[i+1]=m.b;v[i+2]=m.c;v[i+3]=1-smooth(age/lifetime);
     }
+    if(old>out.count){
+      p.fill(0,4*out.count,4*old);
+      v.fill(0,4*out.count,4*old);
+    }
+    if(!out.count)return;
+    // Éliminer d'un seul test les mèches hors de la zone caressée.
+    // La sphère englobe aussi le rayon d'action de chaque empreinte.
+    b[0]=x/out.count;b[1]=y/out.count;b[2]=z/out.count;
+    let radius=0;
+    for(let i=0;i<4*out.count;i+=4){
+      const d=Math.hypot(p[i]-b[0],p[i+1]-b[1],p[i+2]-b[2]);
+      radius=Math.max(radius,d+1/Math.sqrt(p[i+3]));
+    }
+    b[3]=radius*radius+.000001;
     return out;
   }
 }
 
 // Écrire dans le même vecteur de travail pour tous les sommets.
 export function brushAt(field,x,y,z,out){
-  const {count,centres:p,flows:v}=field;
+  const {count,centres:p,flows:v,bounds}=field;
+  if((x-bounds[0])**2+(y-bounds[1])**2+(z-bounds[2])**2>=bounds[3])return out.set(0,0,0);
   let a=0,b=0,c=0;
   for(let i=0;i<4*count;i+=4){
     const u=x-p[i],s=y-p[i+1],t=z-p[i+2];
@@ -68,8 +93,11 @@ export function brushAt(field,x,y,z,out){
 
 export const brushShader=`
   uniform int brushCount;
+  uniform vec4 brushBounds;
   uniform vec4 centres[${brushLimit}],flows[${brushLimit}];
   vec3 brushAt(vec3 p){
+    vec3 q=p-brushBounds.xyz;
+    if(dot(q,q)>=brushBounds.w)return vec3(0.);
     vec3 v=vec3(0.);
     for(int i=0;i<${brushLimit};i++){
       if(i>=brushCount)break;

@@ -58,9 +58,19 @@ test('Pelage · sens, vitesse, voisinage, reprise et disparition sans dérive',(
       direction:[0,i%2?1:-1,0],localized:true,speed:2,region:'cheek'});
   }
   assert.equal(field.sample(606).count,brushLimit);
+  const active=field.capture(606);
+  assert.deepEqual(active,field.sample(606));
+  const bounds=active.bounds,marks=active.centres;
+  for(let i=0;i<4*active.count;i+=4){
+    const d=Math.hypot(marks[i]-bounds[0],marks[i+1]-bounds[1],marks[i+2]-bounds[2]);
+    assert(d+1/Math.sqrt(marks[i+3])<Math.sqrt(bounds[3]));
+  }
+  assert.equal(field.capture(607.97).centres,marks);
+  assert.deepEqual(field.capture(607.97),field.sample(607.97));
   assert.equal(field.sample(608),undefined);
   stroke(700,.2,1);
   assert.equal(read(700),slow);
+  assert.deepEqual(field.capture(700),field.sample(700));
 });
 
 test('Pelage · racines et géométries réutilisées sur les deux qualités et à la relecture',()=>{
