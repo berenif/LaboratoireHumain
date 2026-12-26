@@ -237,13 +237,20 @@ async function touch(p,mobile){
     if(key.includes('+'))await p.keyboard.up('Shift');
     await wait(p,.57);
   }
+  const taps=[];
   for(const key of ['i','Shift+i','t','i','t']){
     await p.keyboard.press(key);
-    await wait(p,.19);
+    taps.push(await wait(p,.19));
   }
   const enough=await state(p);
+  assert.deepEqual(taps.map(t=>t.patReaction.kind),['soft','playful','playful','playful','enough']);
   assert.equal(enough.patReaction.kind,'enough');
   assert.equal(enough.life.moments[0].kind,'startle');
+  // Vérifier qu'on voit le retrait, au-delà de son inscription au carnet.
+  const retreat=await wait(p,.18);
+  assert(retreat.expression.worry>taps[1].expression.worry+.35);
+  assert(retreat.expression.nuzzle<-.45&&retreat.expression.joy<taps[1].expression.joy-.38);
+  await shot(p,tag+'-retrait');
   await close();
   console.log(tag,'· deux joues, front, antennes, continuité, annulation, pause et clavier OK');
 }
