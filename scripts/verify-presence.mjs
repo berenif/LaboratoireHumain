@@ -130,9 +130,11 @@ async function desktop(){
   assert.equal(visitor.focus.kind,'visitor');
   assert(visitor.expression.turn<-.35);
   await shot(page,'regard');
-  const away=await wait(page,2.85);
-  assert.equal(away.focus.kind,'away');
-  assert(away.expression.turn>.2);
+  // Après le salut, le petit compagnon garde le visiteur en vue au repos.
+  const resting=await wait(page,2.85);
+  assert.equal(resting.body,'compact');
+  assert.equal(resting.focus.kind,'idle');
+  assert(resting.expression.turn<-.35);
   await wait(page,4.2);
 
   const controls=page.locator('#controls');
@@ -175,16 +177,21 @@ async function desktop(){
   // Un mouvement ignoré, une deuxième tentative dans le délai, puis une
   // traction sur la même main. Le refus ne doit jamais couper le ressort.
   await page.evaluate(()=>window.draw=.1);
-  const hand=(await state(page)).hands.find(h=>h.body===13);
-  await page.mouse.move(hand.x-.12*hand.scale,hand.y);
+  const first=(await state(page)).hands.find(h=>h.body===13);
+  await page.mouse.move(first.x-.12*first.scale,first.y);
   const ignored=(await state(page)).approach;
   assert.equal(ignored?.noticed,false);
   await page.evaluate(()=>window.draw=.9);
   await page.mouse.move(30,35);
+  // La main peut avancer pendant la seconde approche. Relever son centre
+  // juste avant la prise, puis vérifier le contact et le délai ensemble.
+  const hand=(await state(page)).hands.find(h=>h.body===13);
   await page.mouse.move(hand.x,hand.y);
-  assert.deepEqual((await state(page)).approach,ignored);
   await page.mouse.down();
-  assert.equal((await state(page)).grab,null);
+  const pressed=await state(page);
+  assert.deepEqual(pressed.approach,ignored);
+  connected(pressed,'hand',13);
+  assert.equal(pressed.grab,null);
   await page.mouse.move(hand.x+.06*hand.scale,hand.y);
   await page.evaluate(()=>delete window.draw);
   const held=await wait(page,(await state(page)).t+.26);
@@ -307,8 +314,11 @@ async function mobile(){
   await wait(page,4.5);
   await page.waitForFunction(()=>document.querySelector('#controls').classList.contains('idle'));
   await page.evaluate(()=>window.draw=.88);
-  const hand=(await state(page)).hands.find(h=>h.body===16);
-  await page.touchscreen.tap(hand.x+.113*hand.scale,hand.y);
+  // La zone tactile a une largeur minimale en pixels, même quand la
+  // caméra s’éloigne. Viser juste au-delà de la paume et des doigts.
+  const beside=h=>({x:Math.max(h.x,h.tip.x)+24,y:h.y});
+  const near=beside((await state(page)).hands.find(h=>h.body===16));
+  await page.touchscreen.tap(near.x,near.y);
   assert(!await page.locator('#controls').evaluate(c=>c.classList.contains('idle')));
   const look=await focus(page,'notice');
   assert(!look.grab&&look.focus.body===16);
@@ -317,7 +327,9 @@ async function mobile(){
   });
   // Un glissement commencé à côté peut susciter un regard, pas s'accrocher
   // en passant sur les doigts.
-  await touch('touchStart',{x:hand.x+.12*hand.scale,y:hand.y});
+  const hand=look.hands.find(h=>h.body===16);
+  await touch('touchStart',beside(hand));
+  released(await state(page),'Le contact doit commencer en dehors de la main');
   await touch('touchMove',hand);
   await touch('touchMove',{x:hand.x-60,y:hand.y});
   released(await state(page));
@@ -400,6 +412,9 @@ async function mobile(){
   await shot(page,'marche-paysage');
   await touch('touchEnd');
   await focus(page,'release');
+  // En paysage court le cadrage change au retour de la main. Attendre
+  // la fin du recadrage avant de lire les coordonnées de la tête.
+  await focus(page,'idle');
   await shortTap(page);
   await cdp.detach();
   await page.close();
@@ -455,11 +470,19 @@ async function rooms(){
   });
   const before=await snapshot();
   assert(before.paused&&before.view==='side');
-  for(const width of [280,320,351,375,390,471,481,512,651,768,906,1024,1101,1280]){
+  for(const width of [280,319,320,350,351,375,390,471,481,512,651,768,906,1024,1101,1160,1161,1280]){
     await page.setViewportSize({width,height:800});
     assert(await page.isVisible('#presence-link strong'));
     assert.match(await page.innerText('#presence-link'),/mémoire|apprend vos gestes|Jouer à deux|Jouez avec lui/);
-    if(width>=320)assert.match(await page.innerText('.brand'),/Essais libres|ne créent pas de souvenirs/);
+    // Le lien accessible conserve l’explication même quand le bandeau
+    // n’affiche plus que « Atelier » ou disparaît sur les petits écrans.
+    assert.match(await page.getAttribute('#presence-link','aria-label'),/Les essais de l’atelier ne modifient pas sa mémoire/);
+    if(width>=320){
+      const label=await page.innerText('.brand small');
+      if(width<=350)assert.equal(label,'Atelier');
+      else if(width<=1160)assert.match(label,/Essais libres/);
+      else assert.match(label,/ne créent pas de souvenirs/);
+    }
     assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
   }
   await shot(page,'atelier');

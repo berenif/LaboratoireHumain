@@ -2,7 +2,9 @@
 
 [Atelier](atelier.md) · [Démarrer en local](../../README.md#essayer-en-local) · [Ouvrir la pièce en local](http://127.0.0.1:5185/presence.html)
 
-Dans l’atelier, choisissez **Présence**. À votre retour, **Le retrouver** rappelle votre dernière activité. Les essais de l’atelier restent séparés de ses souvenirs. Dans la pièce de jeu, le mannequin peut vous proposer sa paume ou s’intéresser à la balle de lui-même. Laissez-lui le temps de finir de freiner ou de reprendre ses appuis. Si vous intervenez, le contact prend le dessus sur ce qu’il préparait.
+Dans l’atelier, choisissez **Présence**. À votre retour, **Le retrouver** rappelle votre dernière activité. Les essais de l’atelier restent séparés de ses souvenirs.
+
+Après le salut, le petit compagnon retrouve votre regard. Il peut vous proposer sa paume ou s’intéresser à la balle de lui-même. Laissez-lui le temps de finir de freiner ou de reprendre ses appuis. Si vous intervenez, le contact prend le dessus sur ce qu’il préparait.
 
 Dans **Gestes → Main et décor**, choisissez la moufle, la manche ou l’anneau et le fond de la pièce. Sur téléphone, la caméra se place plus haut pour laisser de la place aux gestes. Pour viser un bras, ouvrez **Gestes → Jeu libre**, sélectionnez **Épaule**, **Coude** ou **Avant-bras** et touchez le point doré du côté souhaité.
 
