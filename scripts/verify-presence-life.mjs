@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {pathToFileURL} from 'node:url';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {chromium} from 'playwright';
+import {chromium,firefox,webkit} from 'playwright';
 import {catalogue} from '../web/dist/presence-catalog.js';
 
 const out=process.env.PRESENCE_PROOFS??'.sites-runtime/vie-'+Date.now();
@@ -109,6 +109,112 @@ async function coatPixels(p,webgl){
     assert.equal(again.changed,0,tag+' · même échantillon après changement de qualité');
     assert.equal(settled.changed,0,tag+' · aucune dérive');
   }
+}
+
+// Les détails fins (bec, plastron, ailes et reflet) doivent rester au
+// même endroit lors du passage en Canvas, même pour une bascule vers nous.
+async function toyPixels(p){
+  const {poses,depth}=await p.evaluate(async()=>{
+    const {PresenceScene}=await import('./presence-scene.js');
+    const {canvasToy,showToy}=await import('./presence-toy-view.js');
+    const {WebGLRenderer,PerspectiveCamera,Scene}=await import('./vendor/three.module.min.js');
+    const {canvasHuman}=await import('./human-canvas.js');
+    const {humanSkins}=await import('./human.js');
+    const {humanMaterial}=await import('./human-material.js');
+    const {openingWorld,LiveRecorder}=await import('./live-session.js');
+    const {startWaiting}=await import('./waiting.js');
+    const {mannequin}=await import('./mannequin.js');
+    const {physics}=await openingWorld();
+    startWaiting({p:physics,memory:{}},{wristRaised:false});
+    const source=new LiveRecorder().capture(physics,'passive');
+    const pose=mannequin(source),draw=canvasHuman(),n=620,focal=2700;
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=n;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    const gl=new WebGLRenderer({alpha:true,preserveDrawingBuffer:true});
+    const rig={scene:new Scene()};
+    const camera=new PerspectiveCamera(Math.atan(n/(2*focal))*360/Math.PI,1,.05,30);
+    camera.up.set(0,0,1);
+    gl.setSize(n,n,false);
+    const poses=[],depth=[],u=[Math.sin(.52),Math.cos(.52),0];
+    const stage=Object.assign(Object.create(PresenceScene.prototype),{
+      u,w:n,h:n,cx:n/2,cy:n/2,pose,maxRatio:1,fineFur:false,ctx,focal
+    });
+    function aim(center,lift){
+      stage.center=center;
+      stage.handheld={lift};
+      stage.aim();
+      camera.position.fromArray(stage.eye);
+      camera.lookAt(...center);
+    }
+    function paint(webgl,frame){
+      ctx.clearRect(0,0,n,n);
+      if(webgl){
+        showToy(rig,stage,frame);
+        gl.render(rig.scene,camera);
+        ctx.drawImage(gl.domElement,0,0);
+      }else draw(stage,frame,{prop:frame.display?canvasToy:null});
+    }
+    for(const lift of [0,.25])for(const kind of ['wobbler','balloon']){
+      const bird=kind==='wobbler';
+      // Isoler le jouet sur fond transparent, loin de la silhouette.
+      aim([8*u[0],8*u[1],bird?.342:.84],lift);
+      const point=[8*u[0],8*u[1],bird?.158:.862];
+      const directions=bird?[[0,0],[.65,0],[-.65,0],[.31,.623],[0,-.655],[-.26,-.77]]:[[.1,.07],[-.22,-.13]];
+      for(const [x,y] of directions){
+        const axis=[x*u[0]+y*u[1],x*u[1]-y*u[0],Math.sqrt(1-x*x-y*y)];
+        const frame={...source,toy:{kind,point},display:{origin:point,axis}};
+        paint(true,frame);
+        const a=ctx.getImageData(0,0,n,n).data,webgl=canvas.toDataURL();
+        paint(false,frame);
+        const b=ctx.getImageData(0,0,n,n).data;
+        let union=0,both=0,rgb=0;
+        for(let i=0;i<a.length;i+=4){
+          if(a[i+3]>=128||b[i+3]>=128)union++;
+          if(a[i+3]>=128&&b[i+3]>=128){
+            both++;
+            for(let j=0;j<3;j++)rgb+=Math.abs(a[i+j]-b[i+j]);
+          }
+        }
+        poses.push({kind,x,y,lift,webgl,canvas:canvas.toDataURL(),coverage:both/union,pixel:rgb/(3*both)});
+      }
+    }
+    const human=humanSkins(humanMaterial(false));
+    human.update(pose,physics.morphology,true);
+    rig.scene.add(human.mesh);
+    for(const webgl of [true,false])for(const hand of [13,16]){
+      aim(pose.point(hand),0);
+      const samples=[];
+      for(const gap of [0,-.8,.85]){
+        // Le même rayon traverse le ballon et la paume, dans les deux sens.
+        const point=stage.center.map((a,i)=>a+gap*stage.back[i]);
+        paint(webgl,gap?{...source,toy:{kind:'balloon',point},display:{origin:point,axis:[0,0,1]}}:source);
+        samples.push({image:canvas.toDataURL(),center:[...ctx.getImageData(n/2-6,n/2-6,12,12).data]});
+      }
+      depth.push({renderer:webgl?'webgl':'canvas',hand,samples});
+    }
+    physics.dispose();
+    gl.dispose();
+    return {poses,depth};
+  });
+  const save=(tag,data)=>writeFile(out+'/'+tag+'.png',Buffer.from(data.split(',')[1],'base64'));
+  for(const [i,pose] of poses.entries()){
+    const tag='projection-'+pose.kind+'-'+i;
+    for(const key of ['webgl','canvas'])await save(tag+'-'+key,pose[key]);
+    assert(pose.coverage>.99&&pose.pixel<4,tag+' · forme et reflets du jouet');
+  }
+  for(const {renderer,hand,samples} of depth){
+    const tag='profondeur-'+renderer+'-'+hand;
+    for(const [i,entry] of samples.entries())await save(tag+'-'+i,entry.image);
+    const [bare,behind,ahead]=samples.map(s=>s.center);
+    assert.deepEqual(behind,bare,tag+' · ballon masqué par la patte');
+    for(let i=0;i<bare.length;i+=4){
+      assert(bare[i+2]>bare[i]&&bare[i+3]===255,tag+' · patte bleue');
+      assert(ahead[i]>ahead[i+2]+100,tag+' · ballon devant la patte');
+    }
+  }
+  console.log(poses.length,'poses · aire commune ≥',(100*Math.min(...poses.map(o=>o.coverage))).toFixed(2),
+    '% · écart moyen maximal',Math.max(...poses.map(o=>o.pixel)).toFixed(2),'/ 255 · profondeur des deux pattes vérifiée');
 }
 
 async function pointer(p,mobile){
@@ -829,11 +935,12 @@ async function sessions(p,mobile){
 
 // Le document autonome contient tout le jeu, y compris si le navigateur
 // interdit le stockage pour les URL locales.
-async function standalone(p,mobile,webgl){
-  const tag=webgl?'webgl':'canvas';
+async function standalone(p,mobile,persistent){
+  const {renderer,life}=await state(p);
+  const tag=native?engineName+(mobile?'-tactile':'-bureau'):renderer==='WebGL2'?'webgl':'canvas';
   assert.equal(await p.evaluate(()=>navigator.onLine),false);
   assert(p.url().startsWith(fromDisk?'file:':'http://localhost/'));
-  assert.equal((await state(p)).life.persistent,webgl);
+  assert.equal(life.persistent,persistent);
   await p.keyboard.press('Shift+k');
   const rub=await wait(p,.4);
   assert(rub.brush.count&&rub.contactDetail.touch.side===1);
@@ -874,19 +981,28 @@ async function standalone(p,mobile,webgl){
   await p.keyboard.press('b');
   await wait(p,.23);
   assert.deepEqual(await read(),initial);
+  // Le mode hors ligne de Playwright WebKit interdit même la navigation
+  // vers un fichier local. Garder les URL HTTP(S) bloquées tout au long
+  // du test, y compris pendant cette deuxième lecture du disque.
+  if(engine===webkit)await p.context().setOffline(false);
   await p.reload();
+  if(engine===webkit)await p.context().setOffline(true);
+  assert.equal(await p.evaluate(()=>navigator.onLine),false);
   await p.waitForFunction(()=>window.__lhPresence?.state?.t>.72);
   const fresh=await state(p);
   assert(fresh.selection==='ball'&&fresh.ball&&!fresh.toy&&!fresh.brush&&!fresh.lastTouch);
-  assert.equal(fresh.life.persistent,webgl);
-  assert.deepEqual(fresh.life.moments.map(m=>m.kind),webgl?['stroke']:[]);
-  console.log(tag,'· document autonome',fromDisk?'sur disque':'en mémoire',
+  assert.equal(fresh.life.persistent,persistent);
+  assert.deepEqual(fresh.life.moments.map(m=>m.kind),persistent?['stroke']:[]);
+  console.log(tag,renderer,'· document autonome',fromDisk?'sur disque':'en mémoire',
     '· hors connexion, deux renvois, Atelier indépendant et rechargement, stockage',
-    webgl?'autorisé':'refusé');
+    persistent?'autorisé':'refusé');
 }
 
 const offline=process.argv.includes('--presence');
-const fromDisk=process.argv.includes('--file');
+const engineName=process.argv.find(s=>s.startsWith('--browser='))?.slice(10)??'chromium';
+const engine={chromium,firefox,webkit}[engineName],native=engine!==chromium;
+assert(engine,'Navigateur inconnu · '+engineName);
+const fromDisk=process.argv.includes('--file')||native;
 const server=offline?null:spawn(process.execPath,['scripts/serve-rust-preview.mjs','web/dist','0'],{stdio:['ignore','pipe','inherit']});
 const errors=[];
 try{
@@ -894,11 +1010,13 @@ try{
   const url=offline?(fromDisk?pathToFileURL(file).href:'http://localhost/presence.html'):
     (await once(server.stdout,'data'))[0].toString().trim().split(' ').at(-1)+'presence.html';
   const selected=process.argv.slice(2).filter(s=>!s.startsWith('--'));
+  if(native)assert(offline&&selected.length===1&&selected[0]==='standalone',
+    'Firefox et WebKit sont disponibles avec npm run test:presence:standalone');
   const tests=['coat','touch','toys','drag','curiosity','tempo','framing','sessions'];
   for(const name of selected)assert([...tests,'standalone','layouts'].includes(name),'Parcours inconnu · '+name);
   const wants=name=>!selected.length||selected.includes(name);
   for(const webgl of [true,false]){
-    const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
+    const browser=await engine.launch(native?{}:{executablePath:process.env.CHROMIUM_PATH||undefined,
       args:[webgl?'--enable-unsafe-swiftshader':'--disable-webgl','--disable-dev-shm-usage']});
     try{
       const routes=tests.filter(wants).map(name=>
@@ -907,8 +1025,8 @@ try{
       if(selected.includes('layouts'))for(const size of layouts)routes.push(['layout',...size]);
       for(const [name,width,height] of routes){
         const mobile=width<=960;
-        const context=await browser.newContext({offline,locale:'fr-FR',hasTouch:mobile,isMobile:mobile,deviceScaleFactor:mobile?2:1,
-          viewport:{width,height}});
+        const context=await browser.newContext({offline:offline&&engine!==webkit,locale:'fr-FR',
+          hasTouch:mobile,isMobile:mobile&&engine!==firefox,deviceScaleFactor:mobile?2:1,viewport:{width,height}});
         const p=await context.newPage();
         p.setDefaultTimeout(90000);
         p.on('pageerror',e=>errors.push(e.message));
@@ -936,11 +1054,14 @@ try{
           }
         },name);
         await p.goto(url);
+        if(engine===webkit)await context.setOffline(true);
         await p.waitForFunction(()=>window.__lhPresence?.state?.t>1.55);
-        assert.equal((await state(p)).renderer,webgl?'WebGL2':'Canvas 2D');
+        if(native)assert(['WebGL2','Canvas 2D'].includes((await state(p)).renderer));
+        else assert.equal((await state(p)).renderer,webgl?'WebGL2':'Canvas 2D');
         if(name==='coat'){
           await p.keyboard.press('Space');
           await coatPixels(p,webgl);
+          if(webgl)await toyPixels(p);
         }
         if(name==='touch')await touch(p,mobile);
         if(name==='toys')await toys(p,mobile);
@@ -949,7 +1070,7 @@ try{
         if(name==='tempo')await tempo(p,mobile);
         if(name==='framing')await framing(p,webgl);
         if(name==='sessions')await sessions(p,mobile);
-        if(name==='standalone')await standalone(p,mobile,webgl);
+        if(name==='standalone')await standalone(p,mobile,!mobile);
         if(name==='layout'){
           try{await layout(p,mobile,webgl)}
           catch(error){
