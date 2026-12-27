@@ -19,16 +19,17 @@ const profile=[
   [405,83,98,-10],[413,0,0,-10]
 ];
 
-function section(z){
+export function section(z,out=[0,0,0]){
   let i=1;
   while(i<profile.length-1&&profile[i][0]<z)i++;
   const a=profile[i-1],b=profile[i],prev=profile[max(0,i-2)],next=profile[min(profile.length-1,i+1)];
   const span=b[0]-a[0],t=(z-a[0])/span;
-  return [1,2,3].map(j=>{
+  for(let j=1;j<=3;j++){
     const start=span*(b[j]-prev[j])/(b[0]-prev[0]);
     const end=span*(next[j]-a[j])/(next[0]-a[0]);
-    return a[j]+(b[j]-a[j])*t*t*(3-2*t)+t*(1-t)*((1-t)*start-t*end);
-  });
+    out[j-1]=a[j]+(b[j]-a[j])*t*t*(3-2*t)+t*(1-t)*((1-t)*start-t*end);
+  }
+  return out;
 }
 // Cache the meridian at quarter-millimetre intervals so blinking costs
 // two linear interpolations instead of a spline search for each vertex.

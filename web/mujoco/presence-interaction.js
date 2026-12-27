@@ -3,6 +3,10 @@ import {origin} from './recovery.js';
 import {limbPoint,measureLimb,takeLimb} from './presence-limbs.js';
 import {contactPose} from './contact-feedback.js';
 import {armCues} from './presence-field.js';
+import {headTarget,keyStroke,locateTouch,moveTouch,pullsFace,startTouch,tapVariant,touchMode,trackBand} from './presence-touch.js';
+import {StrokeField} from './companion-brush.js';
+import {toyDrag} from './presence-toy.js';
+import {followLight} from './presence-curiosity.js';
 
 // Conserver le repère du geste même si la caméra suit ensuite plusieurs
 // mètres de marche. Seule la consigne de déplacement est bornée. PullDrive
@@ -83,7 +87,7 @@ function nearest(hands,x,y,touch){
     // just outside the pad as an invitation to look, never a spring.
     const center=Math.hypot(x-hand.x,y-hand.y);
     const hit=hand.reach>.06?
-      center<=Math.max(touch?17:9,hand.reach*scale+1)||distance<=Math.max(touch?11:7,.046*scale):
+      center<=Math.max(touch?12:9,hand.reach*scale+1)||distance<=Math.max(touch?8:7,.046*scale):
       distance<=Math.max(touch?17:9,.052*scale+(touch?5:2));
     if(distance<=Math.max(touch?50:34,.165*scale)&&
       (!best||distance<best.distance||distance===best.distance&&hand.depth<best.depth)){
@@ -112,36 +116,56 @@ export class PresenceContact {
   get feedback(){
     const g=this.current;
     if(!g||g.ended)return null;
-    const {ball}=this.controller,{kind,body}=g;
+    const toy=this.controller.toy??this.controller.ball,{kind,body}=g;
     let load=g.load.force;
-    if(kind==='ball'){
-      if(!ball.target)return null;
-      load=ball.userForce;
+    if(kind==='ball'||kind==='toy'){
+      if(!toy.target)return null;
+      load=toy.userForce;
     }else if(kind==='hand'||g.limb){
       if(g.pull&&this.p.grab?.body!==body)return null;
       const f=this.p.data.xfrc_applied;
       load=g.pull&&(g.moved||g.dx||g.dz)&&this.p.lastForce?
-        [0,1,2].map(i=>f[6*body+i]-(ball.onGrab?.[i]??0)):null;
+        [0,1,2].map(i=>f[6*body+i]-(toy.onGrab?.[i]??0)):null;
     }
     const feedback={kind,body,load:load??[0,0,0]};
-    if(kind!=='ball'&&this.p.morphology?.id==='compact'){
-      g.pose=contactPose(g,this.p.data.time-g.begin);
-      feedback.pose=g.pose;
+    if(kind==='toy')feedback.part=g.part;
+    if(body&&this.p.morphology?.id==='compact'){
+      feedback.pose=g.touch?.region==='antenna'?'touch':contactPose(g,this.p.data.time-g.begin);
       feedback.motion={dx:g.dx,dz:g.dz};
+      if(g.touch?.localized)feedback.location=g.touch;
       if(g.limb||kind==='shoulder')feedback.fraction=g.fraction;
     }
     return feedback;
   }
-  begin(kind,body,{u,back},fraction=.55){
+  begin(kind,body,{u,back},fraction=.55,location){
+    if(kind==='ball'&&this.controller.freeToy||kind==='toy'&&(!this.controller.freeToy||this.controller.activities.suspendsToy))return;
     const previous=this.current;
     // Deux tapes très rapprochées ne se chevauchent pas. Finaliser la
     // première avec l'impulsion déjà mesurée, même avant les 120 ms.
     if(previous)this.end(!previous.ended&&!previous.until,true);
     const {p,controller:c}=this;
     this.finishWalk();
-    const start=kind==='ball'?[...c.ball.point]:body>=5?limbPoint(p,body,fraction):origin(p,body);
+    const action=c.gesture;
+    if(kind!=='head')c.activities?.dropRest?.();
+    else if(action?.body===13||action?.body===16)
+      c.activities.restPaw(action.body,armAngles(p,action.body));
+    c.interruptLeisure?.();
+    const start=kind==='toy'?c.toy.hold(location):kind==='ball'?[...c.ball.point]:
+      body>=5?limbPoint(p,body,fraction):origin(p,body);
     const g=this.current={kind,body,fraction,u,back,start,scale:c.scale??1,begin:p.data.time,steps:c.stepsTaken,height:p.data.subtree_com[5],
       dx:0,dz:0,impulse:0,peak:0,lift:0,load:{body,force:[0,0,0]}};
+    this.recent=null;
+    if(kind==='toy'){
+      g.toy=c.toy;
+      g.part=location?.part;
+      g.center=[...(c.toy.pivot??c.toy.point)];
+      c.activities.breakSequence();
+      c.strike=null;
+      c.gesture=null;
+      if(c.activities.current)c.activities.clear();
+      return;
+    }
+    if(body)g.touch=startTouch(g,location);
     if(kind==='hand'){
       g.initialArm=armAngles(p,body);
       g.five=c.activities?.highFive(body);
@@ -152,11 +176,24 @@ export class PresenceContact {
     }
     c.activities?.begin(g);
   }
-  move(dx,dz){
+  move(dx,dz,location,previous){
     const g=this.current;
     if(!g||g.ended||!Number.isFinite(dx)||!Number.isFinite(dz))return;
+    if(g.touch){
+      const t=g.touch;
+      location??={region:t.region,side:t.side,point:[0,dx,dz]};
+      if(moveTouch(t,location,this.p.data.time,previous)&&t.localized)
+        (this.field??=new StrokeField()).stroke(t);
+    }
     g.dx=dx;g.dz=dz;
     if(Math.hypot(dx,dz)>.028)g.moved=true;
+    if(g.kind==='toy'){
+      toyDrag(g);
+      return;
+    }
+    // Seul le mouvement peut inverser le pli du poignet. Conserver ce
+    // choix à l'entrée, puis lire la durée dans feedback pour la pose.
+    if(this.p.morphology?.id==='compact')g.pose=contactPose(g,this.p.data.time-g.begin);
     if(g.kind==='ball'){
       g.travel=Math.max(g.travel??0,Math.abs(dx));
       const gain=Math.min(1,.92/Math.hypot(dx,dz));
@@ -179,6 +216,23 @@ export class PresenceContact {
     const g=this.current;
     if(!g)return;
     const {p,controller:c}=this;
+    if(g.kind==='toy'){
+      this.current=null;
+      g.toy.release();
+      // Une prise peut durer plus longtemps que le délai de repos prévu.
+      // Laisser passer la trajectoire de retour avant un salut spontané.
+      c.lastInput=p.data.time;
+      c.next=Math.max(c.next,c.lastInput+5.4);
+      if(!cancel&&!p.fallen){
+        if(!g.moved&&!g.keys&&p.data.time-g.begin<=.29)g.toy.tap(g.u);
+        g.toy.lastTouch=c.lastInput;
+      }
+      return;
+    }
+    if(g.touch){
+      g.touch.released=true;
+      g.touch.cancelled=cancel||!!p.fallen;
+    }
     if(g.pull)p.release();
     else if(g.kind==='ball')c.ball.release();
     else if(!cancel&&!immediate&&p.data.time-g.begin<.12){
@@ -188,10 +242,16 @@ export class PresenceContact {
     this.current=null;
     if(cancel||p.fallen){c.activities?.breakSequence?.();return}
     g.duration=p.data.time-g.begin;
+    if(g.touch)g.touch.duration=g.duration;
     if(g.raised&&g.pull)g.pull.balance=true;
     // Un événement par contact physique, avant regroupement dans le carnet.
     c.activities?.contact(g);
     const {body,peak,impulse,arm}=g;
+    if(g.kind==='head'&&impulse>.04){
+      const touch=g.touch,mode=touchMode(touch,p.data.time);
+      if(mode==='tap'&&!g.excess)this.variation=tapVariant(c,this.variation);
+      this.recent={...touch,mode,end:p.data.time,excess:!!g.excess,variation:this.variation};
+    }
     if(g.limb||g.kind==='shoulder'){
       if(peak>45)c.experience('startle');
       return;
@@ -228,11 +288,24 @@ export class PresenceContact {
     const g=this.current;
     if(!g)return;
     const {p}=this,{kind,u,back,dx,dz,load}=g;
-    const age=p.data.time-g.begin;
-    if(g.until&&p.data.time>=g.until){this.end();return}
+    const now=p.data.time,age=now-g.begin;
+    if(g.brush){
+      const target=keyStroke(g,now);
+      if(target&&moveTouch(g.touch,target,now))
+        (this.field??=new StrokeField()).stroke(g.touch);
+    }
+    if(g.until&&now>=g.until){this.end();return}
     if(g.ended&&age>=.12){this.end();return}
     if(kind==='ball')return;
     if(p.fallen){this.end(true);return}
+    if(kind==='toy'){
+      const keys=g.keys;
+      if(keys){
+        const x=+keys.has('ArrowRight')-keys.has('ArrowLeft'),z=+keys.has('ArrowUp')-keys.has('ArrowDown');
+        if(x||z)this.move(clamp(dx+1.6*x*p.dt,2),clamp(dz+1.1*z*p.dt,1.42));
+      }
+      return;
+    }
     if(g.limb){g.pull.step(p);return}
     if(kind==='hand'){
       if(!g.ended&&!g.pull&&age>=.24)this.move(0,0);
@@ -244,25 +317,26 @@ export class PresenceContact {
     // bout d'une poussée, même si le pointeur reste enfoncé.
     const head=kind==='head',palm=kind==='hand',shoulder=kind==='shoulder';
     const soft=g.soft=kind==='torso'&&this.controller.activities?.gentlePressure&&Math.abs(dx)<.185;
-    if(head&&Math.hypot(dx,dz)>.21||!head&&!palm&&(soft?age>1.1:age>.38||g.impulse>=10)){
+    if(head&&!g.touch.localized&&Math.hypot(dx,dz)>.21||!head&&!palm&&(soft?age>1.1:age>.38||g.impulse>=10)){
       this.end();return;
     }
-    const pos=p.data.xpos,k=3*g.body;
+    const pos=p.data.xpos,k=3*g.body,dt=p.dt;
     const along=(pos[k]-g.start[0])*u[0]+(pos[k+1]-g.start[1])*u[1];
-    const rate=(along-(g.previous??along))/p.dt;
+    const rate=(along-(g.previous??along))/dt;
     g.previous=along;
     const tangent=palm?0:head?clamp(34*(dx-along)-1.4*rate,2.4):
       soft?clamp(170*(dx-along)-7*rate,16):clamp(380*(dx-along)-9*rate,92);
     const vertical=head?clamp(24*dz,2.4)-3.4:palm?1:clamp(190*dz,25);
     const normal=head?1.1:shoulder?6:soft?2:palm?2+(g.five?12:6)*Math.max(0,clamp((.15-age)/.03,1)):17;
-    const ramp=Math.min(1,(age+p.dt)/.027);
+    const ramp=Math.min(1,(age+dt)/.027);
     for(let i=0;i<3;i++)load.force[i]=ramp*(tangent*u[i]-normal*back[i]+(i===2?vertical:0));
-    load.remaining=p.dt;
+    load.remaining=dt;
     p.push=load;
   }
   after(){
     // Compter aussi la fin du pas engagé et le freinage après le lâcher.
     const {controller:c,p}=this;
+    if(this.recent&&p.data.time-this.recent.end>1.5)this.recent=null;
     if(this.walk){
       if(p.fallen)this.walk=null;
       else if(!c.memory.gait&&!c.memory.swing&&!c.intent.recovering||p.data.time-this.walk.released>4)
@@ -270,23 +344,30 @@ export class PresenceContact {
     }
     const g=this.current;
     if(!g)return;
+    if(g.kind==='toy')return;
     if(g.kind==='ball'){
       const d=Math.hypot(c.ball.point[0]-g.start[0],c.ball.point[1]-g.start[1]);
       g.excursion=Math.max(g.excursion??0,d);
       return;
     }
-    const f=p.data.xfrc_applied,k=6*g.body;
-    const force=g.pull?p.lastForce:Math.hypot(f[k],f[k+1],f[k+2]);
-    g.impulse+=force*p.dt;
+    // La pression mesurée exclut toute réaction d'objet sur ce segment.
+    const f=g.load.force;
+    const force=g.pull?p.lastForce:Math.hypot(f[0],f[1],f[2]);
+    if(g.touch){
+      g.touch.duration=p.data.time-g.begin;
+      g.touch.force=force;
+    }
+    const dt=p.dt;
+    g.impulse+=force*dt;
     g.peak=Math.max(g.peak,force);
     if(g.limb){measureLimb(c,g);return}
     if(g.kind==='torso'){
       const [x,y]=c.memory.frame??[1,0];
-      g.lateral=(g.lateral??0)+(x*f[k+1]-y*f[k])*p.dt;
+      g.lateral=(g.lateral??0)+(x*g.load.force[1]-y*g.load.force[0])*dt;
     }
     // Sa paume doit avoir soulevé la nôtre contre la tension du ressort.
     // L'intention seule ne suffit pas pour inscrire une poignée de main.
-    if(g.pull&&!g.moved&&g.offered!==undefined&&f[k+2]<-1.6&&
+    if(g.pull&&!g.moved&&g.offered!==undefined&&p.data.xfrc_applied[6*g.body+2]-(c.toy.onGrab?.[2]??0)<-1.6&&
       p.data.xpos[3*g.body+2]-g.offered>.024)g.replied=true;
     if(g.pull&&c.memory.gait?.demand>.08&&c.intent.action==='follow')g.guided=true;
     if(c.intent.action==='crouch'&&g.height-p.data.subtree_com[5]>.035*g.scale)g.bent=true;
@@ -313,6 +394,42 @@ function onHoop(hoop,x,y){
     Math.hypot(x-hoop.x,y-hoop.y)<hoop.radius+12;
 }
 
+function toyHit(scene,x,y,touch,hand){
+  let best,score=Infinity;
+  for(const area of scene.toy.parts){
+    const r=area.radius;
+    const distance=Math.hypot(x-area.x,y-area.y);
+    if(distance>Math.max(touch?22:12,r+3))continue;
+    const depth=area.depth-Math.sqrt(Math.max(0,r*r-distance*distance))/area.scale;
+    if(hand?.hit&&hand.distance<=hand.reach*hand.scale&&
+       (distance>r||hand.depth-hand.reach<depth))continue;
+    const priority=depth+Math.max(0,distance-r);
+    if(priority<score){
+      score=priority;
+      best=area;
+    }
+  }
+  return best&&{...best,kind:'toy',body:0};
+}
+
+// Repérer le point saisi sur la surface physique sous le pointeur. Le
+// décalage graphique ne change jamais le bras de levier du culbuto.
+function grip(scene,toy,hit,x,y){
+  const {part,radius:r}=hit;
+  const offset=clamp((x-hit.x)/r,1);
+  if(toy.kind==='balloon')return {part,offset};
+  const sphere=toy.spheres[part];
+  const up=clamp((hit.y-y)/r,Math.sqrt(Math.max(0,1-offset*offset)));
+  const front=Math.sqrt(Math.max(0,1-up*up-offset*offset));
+  const point=sphere.point.map((v,k)=>v+sphere.radius*(offset*scene.u[k]+up*scene.v[k]+front*scene.back[k]));
+  // En plongée le ventre recouvre le centre du socle à l'écran. Faire
+  // glisser celui-ci sans changer le vrai point d'application de la force.
+  const foot=scene.toy.parts[0];
+  const base=part===0||part===1&&(point[2]<toy.radius+.07||
+    Math.hypot(x-foot.x,y-foot.y)<.82*foot.radius);
+  return {point,part:base?0:part,offset,base};
+}
+
 export function hitTest(scene,x,y,touch){
   for(const cue of armCues(scene)){
     if(Math.hypot(x-cue.x,y-cue.y)<=Math.max(touch?22:0,cue.radius+3)){
@@ -320,6 +437,10 @@ export function hitTest(scene,x,y,touch){
     }
   }
   const hand=nearest(scene.hands,x,y,touch);
+  if(scene.toy){
+    const toy=toyHit(scene,x,y,touch,hand);
+    if(toy)return toy;
+  }
   const ball=scene.ball;
   const gap=ball?Math.hypot(x-ball.x,y-ball.y)-ball.radius:Infinity;
   if(ball&&gap<=Math.max((touch?22:12)-ball.radius,3)){
@@ -335,7 +456,7 @@ export function hitTest(scene,x,y,touch){
   // a narrow screen. Honour the highlighted exercise within its ring.
   const goal=scene.activity?.target?.body;
   const elbow=scene.activity?.id==='elbow';
-  let selected,outer,priority=false,score=Infinity;
+  let selected,outer,face,priority=false,score=Infinity;
   for(const area of [...scene.contacts,...(scene.limbs??[])]){
     const dx=area.tip.x-area.x,dy=area.tip.y-area.y;
     const u=((x-area.x)*dx+(y-area.y)*dy)/(dx*dx+dy*dy||1);
@@ -351,6 +472,10 @@ export function hitTest(scene,x,y,touch){
     }
     const radius=Math.max(touch?14:7,area.radius+(touch?6:1));
     if(distance>radius)continue;
+    // Vue de haut après une marche, la cuisse peut se projeter derrière
+    // les yeux ou la joue. Tester la surface réelle, sans sa marge tactile.
+    if(area.kind==='head'&&distance<=area.radius&&(!face||area.depth<face.depth))
+      face=area;
     const target=area.body===goal&&area.kind!==(elbow?'shoulder':'upper');
     const merit=distance/radius+.12*(area.depth-5)-(target?2:0);
     if(merit<score){
@@ -360,6 +485,7 @@ export function hitTest(scene,x,y,touch){
     }
   }
   if(hand?.hit&&!priority)return {...hand,kind:'hand'};
+  if(!priority&&face&&selected?.kind==='thigh'&&face.depth<selected.depth)return {...face,k:0};
   if(!selected&&touch&&!scene.activity&&scene.recentHands?.length){
     for(const entry of scene.recentHands){
       const recent=nearest(entry.hands,x,y,true);
@@ -409,9 +535,15 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     const rect=canvas.getBoundingClientRect();
     const x=e.clientX-rect.left,y=e.clientY-rect.top;
     const hit=hitTest(scene,x,y,e.pointerType!=='mouse');
+    if(!hit?.kind&&world().gesture?.light){
+      const depth=4.28;
+      const point=scene.eye.map((a,i)=>a+depth*((x-scene.cx)/scene.focal*scene.u[i]+
+        (scene.cy-y)/scene.focal*scene.v[i]-scene.back[i]));
+      followLight(world(),point);
+    }
     hover=e.type==='pointermove'&&!e.buttons&&e.pointerType!=='touch'?{x,y}:null;
-    const hand=nearest(scene.hands,x,y,e.pointerType!=='mouse')?.body;
-    if(hand&&near!==hand)approach(hand);
+    const hand=hit?.kind==='toy'||hit?.kind==='head'?null:nearest(scene.hands,x,y,e.pointerType!=='mouse')?.body;
+    if(hand&&near!==hand&&!world().gesture?.light)approach(hand);
     near=hand;
     return hit;
   }
@@ -439,13 +571,15 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       active={id:e.pointerId,x:e.clientX,y:e.clientY,hoop:game,scale:hoop.scale};
       return;
     }
-    discoverUntil=!hit?.kind&&e.pointerType==='touch'?scene.time+1.25:0;
+    discoverUntil=!hit?.kind&&!world().gesture?.light&&e.pointerType==='touch'?scene.time+1.25:0;
     if(!hit?.kind){paint();return}
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
     active={id:e.pointerId,x:e.clientX,y:e.clientY,scale:hit.scale,geom:hit.geom,k:hit.k,
       touch:e.pointerType==='touch',pointer:{x:e.clientX,y:e.clientY}};
-    world().contact.begin(hit.kind,hit.body,scene,hit.fraction);
+    const location=hit.kind==='toy'?grip(scene,world().toy,hit,x,y):
+      locateTouch(scene,hit.kind,hit.body,x,y,active.touch);
+    world().contact.begin(hit.kind,hit.body,scene,hit.fraction,location);
     const hand=world().contact.current;
     if(hand?.guideFrom){
       const goal=scene.project([...world().activities.guidance,0]);
@@ -468,10 +602,35 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       return;
     }
     if(!active.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?5:2))return;
+    const g=world().contact.current;
+    if(!g)return;
+    let location,previous;
+    if(g.touch?.localized){
+      const rect=canvas.getBoundingClientRect();
+      const x=e.clientX-rect.left,y=e.clientY-rect.top;
+      const old=active.pointer;
+      location=locateTouch(scene,g.kind,g.body,x,y,active.touch);
+      previous=locateTouch(scene,g.kind,g.body,old.x-rect.left,old.y-rect.top,active.touch).point;
+      if(g.kind==='head'){
+        const dz=-dy/active.scale;
+        trackBand(active,g.touch.region,location,dz);
+        // Le navigateur peut regrouper la traversée de deux zones dès
+        // le premier mouvement. Accepter le passage si le point d'arrivée
+        // est encore sur la tête, sans jamais transférer la prise.
+        const jump=!active.moved&&Math.hypot(dx,dy)>.21*active.scale;
+        const [,side,height]=location.point;
+        if(height<-.135||Math.abs(side)>.68||height>.75||
+           jump&&(pullsFace(g.touch,dz)||hitTest(scene,x,y,active.touch)?.kind!=='head')){
+          world().contact.end();
+          paint();
+          return;
+        }
+      }
+    }
     active.moved=true;
     active.pointer={x:e.clientX,y:e.clientY};
     active.dx=dx/active.scale;
-    world().contact.move(active.dx,-dy/active.scale);
+    world().contact.move(active.dx,-dy/active.scale,location,previous);
   });
   for(const event of ['pointerup','pointercancel','lostpointercapture']){
     canvas.addEventListener(event,e=>{
@@ -485,6 +644,7 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
   window.addEventListener('blur',()=>clear());
   window.addEventListener('pagehide',()=>clear());
   window.addEventListener('keyup',e=>{
+    if(key==='o'&&e.key.startsWith('Arrow'))world()?.contact.current?.keys?.delete(e.key);
     if(key&&key===e.key.toLowerCase()){flush();clear(false)}
     // Les raccourcis ponctuels terminent leur geste à durée fixe, même
     // après le relâchement de la touche. Seul le repère s'arrête ici.
@@ -495,6 +655,15 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
     if(!enabled()||active)return;
     const c=world(),to=c.contact;
     if(key){
+      if(key==='o'&&e.key.startsWith('Arrow')&&to.current?.keys){
+        const g=to.current;
+        g.keys.add(e.key);
+        const dx=e.key==='ArrowRight'?.068:e.key==='ArrowLeft'?-.068:0;
+        const dz=e.key==='ArrowUp'?.068:e.key==='ArrowDown'?-.068:0;
+        to.move(g.dx+dx,g.dz+dz);
+        e.preventDefault();
+        return;
+      }
       if(c.activities.current?.id==='freeze'&&e.key==='Enter'){
         e.preventDefault();
         signal('stop');
@@ -523,7 +692,37 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
       e.preventDefault();
       return;
     }
-    if(['e','é','a','d','x','l','n','u','q','s','t'].includes(letter)){
+    if(scene.toy&&['o','b','v'].includes(letter)){
+      c.keyboard=true;
+      if(letter==='v'){
+        c.recall();
+        e.preventDefault();
+        return;
+      }
+      const {toy}=c,base=letter==='o'&&e.shiftKey&&toy.kind==='wobbler';
+      const part=base?0:scene.toy.parts.length-1;
+      const offset=e.shiftKey?.62*(toy.pivot?toy.space.side:-1):0;
+      to.begin('toy',0,scene,.55,{part,base,point:base?toy.pivot:toy.point,offset});
+      if(letter==='b')to.end();
+      else{
+        key=letter;
+        to.current.keys=new Set();
+      }
+    }else if(['i','k','z','c','t'].includes(letter)){
+      c.keyboard=true;
+      const region=letter==='i'?'antenna':letter==='k'?'cheek':letter==='z'?'crown':'forehead';
+      const stroke=letter==='c'||letter==='k';
+      const target=headTarget(region,e.shiftKey?1:-1,stroke?0:.5,scene.pose?.expression);
+      to.begin('head',2,scene,undefined,target);
+      if(letter==='z')key=letter;
+      else if(stroke){
+        const g=to.current;
+        g.brush=letter==='c'?.66:.84;
+        g.until=c.time+g.brush+.04;
+        g.pose='caress';
+        g.dx=letter==='c'?.045:target.side*.025;
+      }else to.current.until=c.time+.14;
+    }else if(['e','é','a','d','x','l','n','u','q','s'].includes(letter)){
       c.keyboard=true;
       const left=e.shiftKey,offset=left?3:0;
       const contacts={
@@ -531,15 +730,14 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
         a:['forearm',12,-.06,.105],d:['upper',11,-.10,.08,0,.90],
         x:['forearm',12,-.216,.025],l:['foot',7,0,.17],n:['shin',6,0,.16],u:['thigh',5,0,.17],
         q:['torso',1,-.085,0,game?.id==='weight'?.7:.23],
-        s:['torso',1,.085,0,game?.id==='weight'?.7:.23],
-        t:['head',2,0,0,.14]
+        s:['torso',1,.085,0,game?.id==='weight'?.7:.23]
       };
       const [kind,body,x,z,duration,fraction]=contacts[letter];
       to.begin(kind,body+(body>=5?offset:0),scene,fraction);
       if(x||z)to.move(left&&body>=5?-x:x,z);
       if(duration)to.current.until=c.time+duration;
       else key=letter;
-    }else if(['c','p','b','m'].includes(letter)){
+    }else if(['p','b','m'].includes(letter)){
       c.keyboard=true;
       if(letter==='m'){
         to.begin('hand',side,scene);
@@ -551,10 +749,9 @@ export function presenceInteraction(canvas,scene,{enabled,world,approach,release
         to.move(game?.ballHand===16?-.34:.34,.09);
         to.current.until=c.time+.36;
       }else{
-        const head=letter==='c';
-        to.begin(head?'head':'torso',head?2:1,scene);
-        to.move(head?.045:.24,0);
-        to.current.until=c.time+(head?.7:.15);
+        to.begin('torso',1,scene);
+        to.move(.24,0);
+        to.current.until=c.time+.15;
       }
     }else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
       c.keyboard=true;

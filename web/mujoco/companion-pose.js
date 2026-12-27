@@ -12,6 +12,40 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const compose=(p,q,x=1,y=x,z=x)=>new Matrix4().compose(p,q,v(x,y,z));
 const local=(m,...xyz)=>v(...xyz).applyMatrix4(m);
 
+// Reporter l'écart mesuré jusque sur le contour du coussinet. De trois
+// quarts, une patte qui passe derrière la tête de l'oiseau semblerait le
+// pousser. Conserver la profondeur et dégager la silhouette selon le rayon
+// de vue. Près de l'axe optique, ne pas inventer de direction latérale.
+function pawSurface(part,eye,tip,gap){
+  const surface=v(...part.point);
+  const normal=tip.clone().sub(v(...part.source)).normalize();
+  const view=v(...eye).sub(surface).normalize();
+  const space=Math.max(0,gap);
+  // Rayon de la paume nue, puis marge des doigts et de leurs poils
+  // lorsque les deux surfaces se séparent.
+  const distance=part.radius+.104+space;
+  surface.addScaledVector(normal,distance);
+  normal.addScaledVector(view,-normal.dot(view));
+  const side=normal.length();
+  const pad=distance*(1-side)+.026*smooth(space/.017);
+  return surface.addScaledVector(normal,Math.min(.117,pad)*smooth((side-.11)/.34)/(side||1));
+}
+
+function fitPaw(paw,tip,{parts,eye},radius){
+  let first,second,near=Infinity,next=Infinity;
+  for(const part of parts){
+    const [x,y,z]=part.source;
+    const gap=Math.hypot(tip.x-x,tip.y-y,tip.z-z)-part.radius-radius;
+    if(gap<near){second=first;next=near;first=part;near=gap}
+    else if(gap<next){second=part;next=gap}
+  }
+  if(near>=.175)return;
+  const surface=pawSurface(first,eye,tip,near);
+  // Lisser la jonction de deux sphères sans choisir un côté au hasard.
+  if(next-near<.024)surface.lerp(pawSurface(second,eye,tip,next),.5*smooth(1-(next-near)/.024));
+  paw.lerp(surface,smooth((.175-near)/.157));
+}
+
 // Bind the leg between two moving centres. Its axis runs from
 // z=0 to z=.2. A submerged cap closes each end even in a deep fold.
 function leg(a,b){
@@ -111,6 +145,7 @@ export function companionPose(frame,pose,rest){
   // Let the face turn about its own centre. Successive bands of the
   // continuous surface take up the turn gradually, right into the bib.
   const pulse=center.clone().addScaledVector(up,.047+stretch*.40);
+  if(e.nuzzle)pulse.add(v(.048*e.nuzzle,0,.011*e.nuzzle).applyQuaternion(head));
   pulse.addScaledVector(chest.clone().sub(origin(rest)),.54);
   for(const [id,t] of [[4,0],[3,.29],[1,.65],[2,1]]){
     const orient=q.clone().slerp(head,t);
@@ -141,23 +176,24 @@ export function companionPose(frame,pose,rest){
   // Fill the profile of the far side, the crest and the hem. These
   // regions are considered only after the normal palm and limb tests.
   // The hem moves with the hips but a tap there still presses the waist.
-  function outer(body,radius,from,to=from,bone=body){
+  function outer(body,radius,from,to=from,bone=body,antenna){
     const m=bones[bone],a=local(m,...from).toArray(),b=to===from?a:local(m,...to).toArray();
     const z=m.elements;
     radius*=Math.min(1,Math.hypot(z[2],z[6],z[10]));
-    patches.push({a,b,body,radius,outer:true,id:'coat'+patches.length});
+    patches.push({a,b,body,radius,outer:true,antenna,id:'coat'+patches.length});
   }
   outer(2,.207,[-.212,0,.056],[-.118,0,.167]);
   outer(2,.156,[0,-.168,.238],[0,.168,.238]);
-  outer(2,.088,[-.038,-.086,.412],[.155,0,.36]);
+  // The lifted tuft reaches 523 mm, above the 413 mm skull profile.
+  outer(2,.088,[-.046,-.074,.447],[.153,.028,.389]);
   outer(1,.207,[-.216,0,-.05],[-.216,0,-.25]);
   outer(3,.218,[-.223,0,-.337],[-.187,0,-.408]);
   outer(3,.121,[-.204,0,-.546],[.21,0,-.546],4);
   for(const s of [-1,1]){
     outer(2,.085,[-.08,s*.527,.09],[0,s*.532,-.014]);
     const bulb=feelerTip(expression,s);
-    outer(2,.042,[-.012,s*.13,.387],bulb);
-    outer(2,s<0?.085:.057,bulb);
+    outer(2,.042,[-.012,s*.13,.387],bulb,2,s);
+    outer(2,s<0?.085:.057,bulb,bulb,2,s);
     outer(3,.099,[0,s*.286,-.54],[0,s*.209,-.553],4);
   }
   const inverse=rest.clone().invert();
@@ -200,6 +236,9 @@ export function companionPose(frame,pose,rest){
       const d=separation.length();
       const contact=smooth((.31-d)/.196);
       paw.lerp(v(...frame.prop.point).addScaledVector(separation.normalize(),.145),contact);
+    }else if(frame.display){
+      const sphere=frame.geometries.find(g=>g.body===hand);
+      fitPaw(paw,tip,frame.display,sphere.radius);
     }
     // Fold the pads down to the actual hands when they support a fall.
     const air=smooth((tip.z-floor(tip)-.046)/.23);
@@ -272,5 +311,5 @@ export function companionPose(frame,pose,rest){
   }
   // Keep the glove on the forehead as the companion nods or turns in profile.
   const crown=local(bones[2],.13,0,.375).toArray();
-  return {...pose,expression,geometries,point,coat:{bones,fingers,joints,patches,center,wide,bounds,crown}};
+  return {...pose,expression,geometries,point,coat:{bones,fingers,joints,patches,center,wide,bounds,crown,brush:frame.brush}};
 }

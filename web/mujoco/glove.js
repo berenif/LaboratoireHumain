@@ -208,8 +208,8 @@ export function gloveFrame(view,cue,origin,now=performance.now(),reserved=[]){
   if(state?.body!==body){
     // Le crâne et le ventre ont des enveloppes larges. Mémoriser le
     // décalage initial sur le pelage, pas la position du pointeur libre.
-    const dx=body<5&&origin?(origin.x-cue.x)/scale:0;
-    const dy=body<5&&origin?(origin.y-cue.y)/scale:0;
+    const dx=body<5&&origin&&!cue.localized?(origin.x-cue.x)/scale:0;
+    const dy=body<5&&origin&&!cue.localized?(origin.y-cue.y)/scale:0;
     // La main du visiteur dépend du côté de la scène où commence le
     // geste. Au clavier, le segment projeté tient lieu de pointeur.
     const side=(origin?.x??cue.x)<w/2?-1:1;
@@ -227,7 +227,7 @@ export function gloveFrame(view,cue,origin,now=performance.now(),reserved=[]){
     // commencée sur le côté reste sur la joue ou sur l'antenne.
     const head=view.project(view.pose.geometries.find(g=>g.body===2).a);
     const crown=view.project(view.pose.coat.crown);
-    const amount=origin?caress*clamp(2-Math.abs(x-head.x)/(.19*scale),0,1):1;
+    const amount=cue.localized?0:origin?caress*clamp(2-Math.abs(x-head.x)/(.19*scale),0,1):1;
     const stroke=clamp(state.dx*.45+(cue.motion?.dx??origin?.dx??0),-.14,.14);
     x+=amount*(crown.x+stroke*crown.scale-x);
     y+=amount*(crown.y-y);

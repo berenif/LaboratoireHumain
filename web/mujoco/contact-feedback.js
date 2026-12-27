@@ -2,7 +2,7 @@
 // pour dz. Le recul du ressort et les mouvements autonomes ne changent pas
 // la pose. En guidage, même un glissement vertical demande de marcher.
 export function contactPose({kind,body,dx=0,dz=0,pose,guideFrom},age){
-  if(kind==='ball')return null;
+  if(kind==='ball'||kind==='toy')return null;
   const moved=Math.hypot(dx,dz)>.028;
   if(body===2)return moved||age>=.18||pose==='caress'?'caress':'touch';
   if(body<5||kind==='shoulder')return 'touch';
@@ -18,12 +18,12 @@ export function contactPose({kind,body,dx=0,dz=0,pose,guideFrom},age){
 const ink='#102e46',light='#fff475';
 export function contactGeometry({kind,radius=0,active,force=0,dx=0,dy=0,vector=true,x,y,face,finger,reserved=[]},
   width=Infinity,height=Infinity){
-  const round=kind==='ball'||kind==='head';
+  const round=kind==='ball'||kind==='toy'||kind==='head';
   const mask=face&&kind!=='head'?face.radius*.82:0;
   const onFace=mask&&Math.hypot(x-face.x,y-face.y)<mask;
   const r=Math.max(active?23:11,round?radius+6:Math.min(34,radius+8),onFace?mask+5:0);
-  const strength=active?Math.min(1,Math.sqrt(force/(kind==='ball'?12:40))):0;
-  const length=vector&&force>=(kind==='ball'?.25:1)&&Math.hypot(dx,dy)>1e-4&&active?
+  const strength=active?Math.min(1,Math.sqrt(force/(kind==='toy'?4:kind==='ball'?12:40))):0;
+  const length=vector&&force>=(kind==='toy'?.12:kind==='ball'?.25:1)&&Math.hypot(dx,dy)>1e-4&&active?
     8+strength*(height<265?29:42):0;
   // Si la pointe disparaîtrait sous un outil, les yeux ou hors champ, la flèche
   // pousse depuis l'autre bord du cercle, dans le même sens physique.

@@ -8,6 +8,9 @@ import {phoneCamera} from './playroom.js';
 import {drawContact} from './contact-feedback.js';
 import {gloveFrame,drawSleeve,drawGlove} from './glove.js';
 import {armCues,drawBadges,projectTargets} from './presence-field.js';
+import {projectTouch} from './presence-touch.js';
+import {dressToy,canvasToy,projectToy,showToy} from './presence-toy-view.js';
+import {projectLight,drawLight} from './presence-firefly.js';
 
 const distance=5;
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
@@ -68,10 +71,11 @@ function drawSkin(s,frame,bounds){
   camera.position.fromArray(eye);
   camera.lookAt(...center);
   camera.fov=Math.atan(cy/focal)*360/Math.PI;
-  camera.setViewOffset(w,2*cy,x,y,bw/k,bh/k);
+  camera.setViewOffset(w,2*cy,x+w/2-s.cx,y,bw/k,bh/k);
   human.update(pose,frame.morphology,pose.coat?!s.fineFur:tier>0);
   s.fingers=human.fingers;
   rig.ball.visible=!!s.ball;
+  if(frame.toy||rig.prop)showToy(rig,s,frame);
   if(s.ball){
     const {point,anchor,radius}=frame.prop??frame.ball;
     rig.ball.position.fromArray(point);
@@ -110,7 +114,7 @@ function displayPose(frame){
 // the whole pendulum (including a target hoop), preserving its trajectory
 // relative to the hook. Fade the padding as the walker leaves the toy.
 function dressBall(scene,frame){
-  if(frame.morphology?.id!=='compact')return frame;
+  if(!frame.ball||frame.morphology?.id!=='compact')return frame;
   const {ball,activity}=frame,{anchor,point}=ball;
   const dx=anchor[0]-scene.follow[0],dy=anchor[1]-scene.follow[1];
   const lateral=dx*scene.u[0]+dy*scene.u[1];
@@ -149,6 +153,11 @@ export class PresenceScene {
     this.time=0;
     this.lastPaint=0;
     this.zoom=1;
+    this.resetBallView();
+  }
+  // Le décalage d'un échange appartient à la balle suspendue. La place
+  // réservée à sa course ne suit pas le prochain jouet sur le tapis.
+  resetBallView(){
     this.playUntil=-Infinity;
     this.playView=0;
     this.playSide=1;
@@ -204,11 +213,18 @@ export class PresenceScene {
     this.back=[cp*y,-cp*x,sp];
     this.eye=this.center.map((v,i)=>v+distance*this.back[i]);
   }
-  project(p){
-    const v=[p[0]-this.center[0],p[1]-this.center[1],p[2]-this.center[2]];
-    const depth=distance-dot(v,this.back);
+  project(p,out={}){
+    // Canvas reprojette chaque sommet du pelage. Le tampon fourni dans
+    // ce seul cas évite une paire d'allocations par sommet et par image.
+    const x=p[0]-this.center[0],y=p[1]-this.center[1],z=p[2]-this.center[2];
+    const {back,u,v}=this;
+    const depth=distance-(x*back[0]+y*back[1]+z*back[2]);
     const scale=this.focal/Math.max(.05,depth);
-    return {x:this.w/2+scale*dot(v,this.u),y:this.cy-scale*dot(v,this.v),depth,scale};
+    out.x=this.cx+scale*(x*u[0]+y*u[1]+z*u[2]);
+    out.y=this.cy-scale*(x*v[0]+y*v[1]+z*v[2]);
+    out.depth=depth;
+    out.scale=scale;
+    return out;
   }
   floorAt(x,y){
     // Le + flotte juste au-dessus du disque. Le toucher doit déposer le
@@ -216,12 +232,13 @@ export class PresenceScene {
     const cursor=this.activity?.target?.cursor,badge=this.cursor;
     if(cursor&&badge&&Math.hypot(x-badge.x,y-badge.y)<=17)return cursor.slice();
     // Rayon de la caméra en perspective, intersection avec z = 0.
-    const ray=this.u.map((u,k)=>u*(x-this.w/2)+this.v[k]*(this.cy-y)-this.back[k]*this.focal);
+    const ray=this.u.map((u,k)=>u*(x-this.cx)+this.v[k]*(this.cy-y)-this.back[k]*this.focal);
     if(ray[2]>=0||y<.56*this.h)return null;
     return [0,1].map(k=>this.eye[k]-this.eye[2]*ray[k]/ray[2]);
   }
   layout(){
     const {canvas}=this;
+    if(this.w!==canvas.clientWidth||this.h!==canvas.clientHeight)this.reframe=true;
     const w=this.w=canvas.clientWidth,h=this.h=canvas.clientHeight;
     if(!w||!h)return;
     this.recentHands=[];
@@ -236,9 +253,23 @@ export class PresenceScene {
     this.gloveArea={left:inset('left')+3,right:w-inset('right')-3,
       top:inset('top')+3,bottom:h-inset('bottom')-3};
     let top=Math.max(h*.035,inset('top')+8);
+    // En jeu libre, le rappel et le texte peuvent apparaître entre deux
+    // contacts. Cadrer sur la barre fixe et une ligne de message, mais
+    // conserver l'encombrement réel de l'ensemble pour le gant.
+    const play=this.controls.querySelector('#play-bar');
+    const free=play.hidden||play.classList.contains('with-toy');
+    const bar=free?this.controls.querySelector('#controls').getBoundingClientRect():controls;
+    const side=bar.left>w*.64||free&&bar.left>=w/2+.26*h;
+    this.toyEdge=w;
+    if(free&&bar.left>w/2){
+      const hint=getComputedStyle(this.controls.querySelector('#hint'));
+      this.toyEdge=bar.right-Math.max(bar.width,parseFloat(hint.maxWidth)||0);
+    }
+    const reserve=free?parseFloat(getComputedStyle(this.controls).rowGap)
+      +parseFloat(getComputedStyle(this.controls.querySelector('#prompt')).minHeight):0;
     // En paysage, la barre d'accueil reste sous les pieds même lorsque
     // les commandes sont décalées sur le côté.
-    const bottom=controls.left>w*.64?Math.max(.055*h,inset('bottom')+8):Math.max(h*.1,h-controls.top+6);
+    const bottom=side?Math.max(.055*h,inset('bottom')+8):Math.max(h*.1,h-bar.top+reserve+6);
     // Sur les écrans étroits, le bord intérieur de Souvenirs ou
     // d’Atelier peut passer devant une antenne. Réserver la place des
     // boutons dès le cadrage initial, sans suivre chaque hochement.
@@ -255,7 +286,7 @@ export class PresenceScene {
     const wall=Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)));
     // Réserver le sol sous les pieds quand les commandes sont empilées
     // en bas d'un petit écran. La limite reste fixe si le texte change.
-    const base=controls.left>w*.64?.605:clamp(1-245/h,.36,Math.min(.605,.37+.25*w/h-.15*this.handheld.lift));
+    const base=side?.605:clamp(1-245/h,.36,Math.min(.605,.37+.25*w/h-.15*this.handheld.lift));
     this.room.resize(canvas,Math.round(w*wall),Math.round(h*wall),base,this.illustration);
     const layer=this.overlay.canvas;
     layer.width=Math.round(w*wall);
@@ -274,6 +305,7 @@ export class PresenceScene {
   }
   fit(frame){
     const {w,h,pose}=this;
+    this.cx=w/2;
     let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
     const marker=frame.activity?.target;
     const floor=!!marker?.markers;
@@ -281,6 +313,13 @@ export class PresenceScene {
     const narrow=this.span>.56*w;
     this.focal=distance*this.span/this.size*(1-.185*this.playView)*(floor?(narrow?.72:.90):hoop&&narrow?.80:1);
     this.cy=this.restCy;
+    if(frame.toy&&this.toyEdge<w){
+      // Le ballon peut monter aux deux extrémités du tapis. Dégager les
+      // boutons du haut avant le lancer, sans recadrer sur sa trajectoire.
+      const top=this.corners[0].bottom+6,bottom=this.gloveArea.bottom-5;
+      this.cy=(top+bottom)/2;
+      this.focal=distance*(bottom-top)/(2.19*this.size);
+    }
     if(floor||hoop){
       // Conserver dans le cadre le curseur et le point à atteindre. Au
       // placement, inclure aussi les autres étapes, même en portrait.
@@ -328,8 +367,19 @@ export class PresenceScene {
       const span=Math.abs(hook.x-w/2)+radius*hook.scale;
       if(span<.79*w)fit=Math.min(fit,(w/2-12)/span);
     }
-    // Apply after the toy fit so the ball also moves clear of the edge.
+    // Apply after the pendulum fit so the ball also clears the edge.
     fit*=this.handheld.scale;
+    let toyExtent=0;
+    if(frame.toy){
+      // Cadre fixe pendant le lancer. Garder la place des deux côtés
+      // sans poursuivre le ballon ni compenser le balancement du socle.
+      // Inclure le rayon du ballon près des coins avant, où un ricochet
+      // peut le déporter au-delà de la limite de la prise.
+      const span=frame.toy.pivot?1.39:1.33;
+      toyExtent=span*this.focal/(distance-.4);
+      const width=this.toyEdge<w?this.toyEdge-this.gloveArea.left:w;
+      fit=Math.min(fit,(width*.5-6)/toyExtent);
+    }
     // Sur un écran court, les doigts tendus ne doivent pas passer sous
     // Atelier ou Souvenirs. Ne reculer que si la main rejoint un bouton.
     let lower=0;
@@ -346,23 +396,39 @@ export class PresenceScene {
     this.cy+=lower;
     const dt=frame.t-(this.lastPaint??0);
     this.lastPaint=frame.t;
-    this.zoom=dt<=0?fit:Math.min(fit,this.zoom+(fit-this.zoom)*-Math.expm1(-dt/.46));
+    this.zoom=dt<0||this.reframe?fit:Math.min(fit,this.zoom+(fit-this.zoom)*-Math.expm1(-dt/.46));
+    this.reframe=false;
     const z=this.zoom;
     this.focal*=z;
-    left=w/2+(left-w/2)*z;
-    right=w/2+(right-w/2)*z;
+    // En paysage, cadrer le jeu à gauche de la colonne de commandes.
+    // Même centre optique pour les deux rendus et les rayons du doigt.
+    if(toyExtent)this.cx=Math.min(w/2,this.toyEdge-6-toyExtent*z);
+    left=this.cx+(left-w/2)*z;
+    right=this.cx+(right-w/2)*z;
     top=this.cy+(top-cy)*z;
     bottom=this.cy+(bottom-cy)*z;
     // Étendre le tampon de rendu à la balle, sans dézoomer pendant la
     // marche. Elle reste suspendue à son point de départ dans la pièce.
-    const p=this.project((frame.prop??frame.ball).point),r=p.scale*frame.ball.radius;
     this.ball=null;
-    if(p.depth>frame.ball.radius&&p.x+r>0&&p.x-r<w&&p.y+r>0&&p.y-r<h){
-      this.ball={...p,radius:r};
-      left=Math.min(left,Math.max(0,p.x-r-5));
-      right=Math.max(right,Math.min(w,p.x+r+5));
-      top=Math.min(top,Math.max(0,p.y-r-5));
-      bottom=Math.max(bottom,Math.min(h,p.y+r+5));
+    this.toy=null;
+    if(frame.display){
+      this.toy=projectToy(this,frame);
+      for(const p of this.toy.parts){
+        const r=p.radius*(frame.toy.pivot?1.34:1.8);
+        left=Math.min(left,Math.max(0,p.x-r-5));
+        right=Math.max(right,Math.min(w,p.x+r+5));
+        top=Math.min(top,Math.max(0,p.y-r-5));
+        bottom=Math.max(bottom,Math.min(h,p.y+r+5));
+      }
+    }else if(frame.ball){
+      const p=this.project((frame.prop??frame.ball).point),r=p.scale*frame.ball.radius;
+      if(p.depth>frame.ball.radius&&p.x+r>0&&p.x-r<w&&p.y+r>0&&p.y-r<h){
+        this.ball={...p,radius:r};
+        left=Math.min(left,Math.max(0,p.x-r-5));
+        right=Math.max(right,Math.min(w,p.x+r+5));
+        top=Math.min(top,Math.max(0,p.y-r-5));
+        bottom=Math.max(bottom,Math.min(h,p.y+r+5));
+      }
     }
     return [left,top,right-left,bottom-top];
   }
@@ -379,7 +445,7 @@ export class PresenceScene {
     // CSS, même si les dernières images animées étaient sous-échantillonnées.
     this.inspectFur=paused&&fineFur&&frame.morphology?.id==='compact'&&devicePixelRatio>1;
     this.maxRatio=this.inspectFur?2:[2,1.65,1][tier];
-    frame=dressBall(this,frame);
+    frame=frame.toy?dressToy(this,frame):dressBall(this,frame);
     this.activity=frame.activity;
     if(this.activity)this.armGuide=null;
     this.pose=displayPose(frame);
@@ -391,11 +457,12 @@ export class PresenceScene {
       const behind=this.ball?.depth>distance;
       if(behind)this.drawBall();
       this.ctx.save();
-      (this.drawHuman??=canvasHuman())(this,frame,{});
+      (this.drawHuman??=canvasHuman())(this,frame,{prop:this.toy?canvasToy:null});
       this.ctx.restore();
       if(!behind&&this.ball)this.drawBall();
     }
     Object.assign(this,projectTargets(this,frame));
+    this.firefly=projectLight(this,frame);
     // Au sortir d'une poussée, à faible cadence, une paume peut avoir
     // traversé tout le doigt entre deux affichages. Garder brièvement la
     // trace réellement dessinée. Jamais de tolérance pendant un jeu.
@@ -406,8 +473,10 @@ export class PresenceScene {
   }
   // Le calque est au-dessus de la peau WebGL comme du dessin de secours.
   // Reprojeter la même capsule (le torse en a deux), jamais le doigt.
-  contactPoint({kind,body,fraction},{geom,k}={}){
+  contactPoint({kind,body,fraction,location,part},{geom,k}={}){
     if(kind==='ball')return this.ball;
+    if(kind==='toy')return this.toy?.parts[part]??this.toy;
+    if(location&&this.pose.coat)return projectTouch(this,body,location);
     if(kind==='hand'){
       const p=this.hands.find(h=>h.body===body);
       return {...p,radius:p.reach*p.scale};
@@ -423,9 +492,10 @@ export class PresenceScene {
     this.feedback=null;
     if(!live?.pose)gloveFrame(this,null);
     const target=this.activity?.target;
-    this.marked=!!(live||this.armGuide||hint?.kind||discover||target?.body!=null||target?.hands||this.badges?.length);
+    this.marked=!!(this.firefly||live||this.armGuide||hint?.kind||discover||target?.body!=null||target?.hands||this.badges?.length);
     if(!this.marked)return;
     drawBadges(this);
+    if(this.firefly&&!live)drawLight(c,this.firefly);
     const face=this.contacts.find(g=>g.kind==='head');
     if(live){
       const point=this.contactPoint(live,anchor??{});
@@ -439,19 +509,20 @@ export class PresenceScene {
       this.feedback={active:true,kind,body,x,y,radius,force,dx,dy,vector};
       if(live.pose){
         Object.assign(this.feedback,{pose:live.pose,scale});
-        const glove=gloveFrame(this,{...this.feedback,motion:live.motion},anchor,performance.now(),this.gloveObstacles);
+        const glove=gloveFrame(this,{...this.feedback,motion:live.motion,localized:!!live.location},
+          anchor,this.time*1000,this.gloveObstacles);
         Object.assign(this.feedback,{x:glove.x,y:glove.y});
         drawSleeve(c,glove);
         drawGlove(c,glove);
         return;
       }
-      const pointer=body>=5||kind==='ball'?anchor?.pointer:null;
+      const pointer=body>=5||!body?anchor?.pointer:null;
       // À petite échelle, une main peut passer devant la poitrine et les
       // deux tenir dans le même anneau. Préciser la paume effectivement prise.
       const precise=kind==='hand'&&radius<10&&this.contacts.some(a=>
         a.kind==='torso'&&Math.hypot(a.x-x,a.y-y)<23+a.radius);
       const finger=anchor?.touch?anchor.pointer:null;
-      drawContact(c,{...this.feedback,face,pointer,finger,precise});
+      drawContact(c,{...this.feedback,face,pointer,finger,precise,reserved:this.gloveObstacles});
       return;
     }
     const available=hit=>{
@@ -488,7 +559,7 @@ export class PresenceScene {
       // La main passe devant la poitrine à l'arrivée. Dégager son contour
       // en indiquant le bas du tronc, lui aussi sensible à la pression.
       available({kind:'torso',body:3});
-      available({kind:'ball'});
+      available({kind:this.toy?'toy':'ball'});
     }
   }
   drawBall(){

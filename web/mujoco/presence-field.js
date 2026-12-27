@@ -1,5 +1,6 @@
 import {tileRadius} from './presence-routes.js';
 import {contactGeometry} from './contact-feedback.js';
+import {touchTargets} from './presence-touch.js';
 
 const tau=2*Math.PI;
 function circle(scene,center,radius,point,start=0,end=tau){
@@ -151,9 +152,17 @@ export function projectTargets(scene,frame){
     const p=scene.project(g.a);
     const radius=p.scale*(g.body===2||g.outer?g.radius:g.radius+.012);
     return {...p,geom:g.id,body:g.body,kind:g.body===2?'head':'torso',tip:scene.project(g.b),
-      outer:g.outer,radius};
+      outer:g.outer,antenna:g.antenna,radius};
   });
-  return {hands,contacts,limbs:projectLimbs(scene,frame)};
+  // De trois quarts, une hanche ou une épaule peut se projeter sous la
+  // joue. Conserver une petite prise sur la surface visible, en avant
+  // des articulations. Les consignes d'une activité restent prioritaires.
+  const face=touchTargets(scene);
+  if(face)for(const geom of ['leftCheek','rightCheek','forehead','crown']){
+    const p=face[geom];
+    contacts.push({...p,geom,body:2,kind:'head',tip:p});
+  }
+  return {hands,contacts,limbs:projectLimbs(scene,frame),touchTargets:face};
 }
 
 // L’épaule peut se projeter sous un œil. Décaler le repère juste au

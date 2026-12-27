@@ -256,8 +256,23 @@ async function exercise(page,url,run) {
     assert.equal(displayed.body,'compact');
     assert.deepEqual(physical.qpos,displayed.qpos);
     assert.deepEqual(physical.geometries,displayed.geometries);
-    assert(Math.abs(stature(physical)-1.12)<.015);
-    assert(Math.abs(stature(displayed)-.74)<.015);
+    // Le téléphone regarde d'un peu plus haut. Vérifier la projection
+    // inclinée, puis refaire la mesure historique à son angle d'origine,
+    // sans changer de posture ni faire avancer l'essai.
+    if(mobile){
+      assert.equal(physical.camera.pitch,.435);
+      assert.equal(displayed.camera.pitch,.435);
+      assert(Math.abs(stature(physical)-1.078)<.01);
+      assert(Math.abs(stature(displayed)-.683)<.01);
+    }
+    function checkStature(physical,displayed){
+      assert.equal(physical.camera.pitch,.185);
+      assert.equal(displayed.camera.pitch,.185);
+      assert.deepEqual(physical.qpos,initial.qpos);
+      assert.deepEqual(displayed.qpos,initial.qpos);
+      assert(Math.abs(stature(physical)-1.12)<.015);
+      assert(Math.abs(stature(displayed)-.74)<.015);
+    }
     const span=(right,left)=>{
       const a=displayed.screen.find(g=>g.body===right),b=displayed.screen.find(g=>g.body===left);
       return 2*(b.x-a.x)/(a.scale+b.scale);
@@ -269,6 +284,17 @@ async function exercise(page,url,run) {
     await raw.uncheck();
     assert((await image())===face,'Retrouver la même expression en pause');
     assert.deepEqual((await state()).qpos,initial.qpos);
+    if(mobile){
+      await page.setViewportSize({width:640,height});
+      await image();
+      const straight=await state();
+      await raw.check();
+      await image();
+      checkStature(await state(),straight);
+      await raw.uncheck();
+      await page.setViewportSize({width,height});
+      assert((await image())===face,'Même expression après retour en portrait');
+    }else checkStature(physical,displayed);
 
     // Conserver aussi le contrôle de coïncidence pour le mannequin
     // de référence, puis revenir à la même pose du compagnon.
@@ -287,7 +313,31 @@ async function exercise(page,url,run) {
     await raw.check();
     await image();
     const volumes=await state();
-    assert(Math.abs(stature(reference)-stature(volumes))<.015,'Même stature à échelle égale');
+    function sameStature(reference,volumes){
+      assert.deepEqual(reference.qpos,volumes.qpos);
+      assert.deepEqual(reference.geometries,volumes.geometries);
+      assert(Math.abs(stature(reference)-stature(volumes))<.015,'Même stature à échelle égale');
+    }
+    if(mobile){
+      // En plongée, le regard vers la caméra fait avancer la tête.
+      // Contrôler aussi le corps sans cette rotation expressive.
+      assert(Math.abs(stature(reference)-1.382)<.01);
+      assert(Math.abs(stature(volumes)-1.398)<.01);
+      await raw.uncheck();
+      await expression.uncheck();
+      await image();
+      sameStature(await state(),volumes);
+      await expression.check();
+      await page.setViewportSize({width:640,height});
+      await image();
+      const straight=await state();
+      await raw.check();
+      await image();
+      sameStature(straight,await state());
+      await page.setViewportSize({width,height});
+      await image();
+      assert.deepEqual((await state()).screen,volumes.screen);
+    }else sameStature(reference,volumes);
     for(const [i,g] of reference.screen.entries())if([7,10,13,16].includes(g.body)){
       const p=volumes.screen[i];
       const gap=Math.hypot(g.x-p.x,g.y-p.y);

@@ -8,6 +8,7 @@ import {displayChoice} from './display-choice.js';
 import {FrameBudget} from './mobile-performance.js';
 import {PresenceAttention} from './presence-attention.js';
 import {presenceInteraction} from './presence-interaction.js';
+import {touchMode} from './presence-touch.js';
 import {PresenceScene} from './presence-scene.js';
 import {rooms} from './rooms.js';
 
@@ -39,6 +40,21 @@ const book=journal(life,{
     return ok;
   }
 });
+
+for(const button of $('toys').querySelectorAll('button')){
+  button.onclick=()=>{
+    if(!balance||failed||away)return;
+    $('notebook').close();
+    interaction.clear();
+    if(balance.activities.current)balance.activities.clear();
+    balance.selectToy(button.dataset.toy);
+    if(balance.freeToy)scene.resetBallView();
+    scene.armGuide=null;
+    wake();
+    canvas.focus({preventScroll:true});
+    sample();
+  };
+}
 
 // Une aide pour le prochain geste libre, sans ouvrir de partie.
 for(const button of $('arm-guide').querySelectorAll('button')){
@@ -163,18 +179,27 @@ function sample(){
   // Ne garder que les échantillons utiles aux ressorts de sampleExpression.
   // Les intentions de Présence s'appliquent à une copie réservée au rendu.
   const source=samples.capture(physics,'omni',balance);
-  const {point,target,anchor,radius,length,carriage}=balance.ball;
-  const playing=!carriage&&(target?!!balance.contact.current?.moved:
+  const {point,target,anchor,radius,length,carriage}=balance.toy;
+  const playing=!balance.freeToy&&!carriage&&(target?!!balance.contact.current?.moved:
     balance.gesture?.kind==='play'||balance.pending?.kind==='play'||
     balance.ball.speed>.16&&physics.data.time-balance.ball.lastHit<3);
   const activity=balance.activities.current?.observe()??null;
   const game=balance.activities.occupied&&!!activity?.target?.hand;
   const eye=scene.track(source,balance.memory.frame,!!carriage||!!balance.route,game||playing,!!target,balance.activities.hand,game);
   frame=attention.sample(source,balance,eye);
+  const light=balance.gesture?.light;
+  if(light&&attention.invitation?.subject==='firefly')frame.light={...light,point:[...light.point]};
+  frame.brush=balance.contact.field?.capture(source.t);
   frame.activity=activity;
   frame.bracing=!activity&&['push','startle'].includes(balance.reaction?.kind)&&
     source.t-balance.reaction.at<1.6;
-  frame.ball={point:[...point],target:target&&[...target],anchor:[...anchor],radius,length,reeling:!!carriage};
+  if(!balance.freeToy){
+    frame.ball={point:[...point],target:target&&[...target],anchor:[...anchor],radius,length,reeling:!!carriage};
+  }else if(!balance.activities.suspendsToy){
+    frame.toy=balance.toy.sample();
+    frame.toy.space=balance.toy.space;
+    if(balance.toy.shift)frame.toy.shift={...balance.toy.shift};
+  }
   if((life.changed||life.now()-life.saved>=10000)&&save()==='erased'){
     resetWorld();
     return;
@@ -304,7 +329,7 @@ async function resume(){
       // Même amortissement au retour d'un autre onglet ou de l'atelier
       // qu'après une fermeture. Le corps conserve tous ses appuis.
       const ball=balance.ball;
-      if(ball.carriage||ball.speed>1e-5)ball.resume(physics,balance.snapshot(),arrival.seconds);
+      if(!balance.freeToy&&(ball.carriage||ball.speed>1e-5))ball.resume(physics,balance.snapshot(),arrival.seconds);
       await arrive(arrival);
     }
     catch(error){fail(error);return}
@@ -437,12 +462,17 @@ window.__lhPresence={get state(){
     grab:physics.grab&&{body:physics.grab.body,pace:physics.grab.pace,point:grab?.point,
       screen:grab&&scene.project(scene.pose.point(grab.body,grab.point))},
     force:frame.force,expression,wrist,focus:attention.focus,approach:attention.lastApproach,
+    touchTargets:scene.touchTargets,lastTouch:balance.contact.recent,
+    brush:frame.brush,
     contactDetail:g?{body:g.body,kind:g.kind,impulse:g.impulse,peak:g.peak,
+      touch:g.touch&&{...g.touch,mode:g.pull?'grab':touchMode(g.touch,t)},
       transferred:g.transferred,raised:g.raised,clearance:g.clearance,displacement:g.displacement,
       braced:g.braced,tension:g.tension,guided:g.guided,lift:g.lift,bent:g.bent}:null,
     gesture:balance.gesture,contact:balance.contact.current?.kind,feedback:scene.feedback,
     reaction:balance.reaction,route:balance.route,
-    ball:{...frame.ball,velocity:balance.ball.velocity,screen:scene.ball,hits:balance.ball.hits},
+    ball:frame.ball?{...frame.ball,target:balance.ball.target,velocity:balance.ball.velocity,screen:scene.ball,hits:balance.ball.hits}:null,
+    selection:balance.toy.kind,attempt:balance.attempt,firefly:scene.firefly,invitation:attention.invitation,
+    toy:frame.toy?{...frame.toy,target:balance.toy.target,screen:scene.toy,hits:balance.toy.hits,lastHit:balance.toy.lastHit}:null,
     life:{relationship:life.relationship,traits:life.traits,mood:life.mood,moments:life.moments,lesson:life.lesson,repertoire:life.repertoire,
       routines:life.routines,favorites:life.favorites,familiarity:life.familiarity,recent:life.recent,
       achievements:life.achievements,proposals:life.proposals,

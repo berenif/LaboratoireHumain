@@ -16,7 +16,9 @@ try{
  const context=await browser.newContext({viewport,...(process.env.R26_VIDEO?{recordVideo:{dir:out,size:viewport}}:{})});
  page=await context.newPage();
  page.on('pageerror',err=>report.errors.push(err.message));
- await page.goto('http://127.0.0.1:5263/');
+ // Depuis le démarrage en jeu libre, le scénario calibré exige une
+ // entrée en pause au pas zéro, comme les autres essais de l’Atelier.
+ await page.goto('http://127.0.0.1:5263/#pause=1');
  await page.waitForFunction(()=>window.__lhMujoco?.state);
  const state=()=>page.evaluate(()=>window.__lhMujoco.state);
  const wait=t=>page.waitForFunction(t=>{const s=window.__lhMujoco.state;return s.time>=t||s.failed},t,{timeout:35000});
@@ -51,6 +53,8 @@ try{
    assert(!s.failed);assert(s.grab===null&&s.force===0);
    return v;
  };
+ const entry=await state();
+ assert(entry.paused&&entry.time===0&&entry.steps===0);
  await observe();
  await page.click('#scenarios');await page.click('#trial');
  await wait(9.7);await photo('01-station');

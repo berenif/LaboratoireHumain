@@ -57,7 +57,11 @@ Pour examiner les contacts, appuyez sur **G** dans l’atelier. Les [volumes de 
 
 ## Présence
 
-Une fois le serveur lancé, [ouvrez Présence](http://127.0.0.1:5185/presence.html). Laissez-lui le temps de vous remarquer. Tirez la balle sur le côté et lâchez-la. Il peut anticiper son passage et la renvoyer. Tirez une main pour marcher ensemble, poussez son torse ou posez votre doigt sur sa tête pour l’apaiser. Pour viser son bras sur téléphone, ouvrez **Gestes → Jeu libre**, choisissez **Épaule**, **Coude** ou **Avant-bras** et touchez le point doré du côté qui vous intéresse. Dans **Gestes** (G), retrouvez les [commandes et leur effet physique](docs/mujoco/presence.md).
+Une fois le serveur lancé, [ouvrez Présence](http://127.0.0.1:5185/presence.html). Laissez-lui le temps de vous remarquer. Glissez doucement sur son front ou sur une joue, puis changez de sens. Les mèches suivent votre doigt et se remettent en place. Il peut vous tendre la joue pour une autre caresse. Effleurez une antenne et suivez son regard. Si une luciole passe, guidez-la près de sa patte sans la saisir.
+
+Dans **Gestes → Jeu libre → Jouets**, choisissez **La balle**, **Le ballon léger** ou **Le culbuto**. Tirez la balle suspendue sur le côté et lâchez-la. Tapotez le ballon pour le garder en l’air à deux. Poussez la tête du culbuto, puis essayez le même geste plus bas. Les jeux de balle retrouvent le pendule automatiquement. Le choix du jouet reste dans cet onglet jusqu’au rechargement ou au recentrage.
+
+Tirez une main pour marcher ensemble ou posez votre doigt sur sa tête pour l’apaiser. Pour viser son bras sur téléphone, ouvrez **Gestes → Jeu libre**, choisissez **Épaule**, **Coude** ou **Avant-bras** et touchez le point doré du côté qui vous intéresse. Retrouvez les [commandes et leur effet physique](docs/mujoco/presence.md) dans **Gestes** (G).
 
 Dans **Gestes**, choisissez parmi **36 activités et cinq défis à deux**. Ouvrez la fiche pour voir le geste, puis choisissez **Commencer**. Essayez **La poignée de main secrète**. Levez sa main droite, tapotez sa paume gauche et attendez qu’il présente sa main droite pour la dernière tape. **Échap** ou la croix de l’activité vous rend la main pour explorer librement.
 
@@ -129,6 +133,8 @@ Avec Chromium installé, `npm run test:comfort` vérifie la navigation au clavie
 Le contrôle portable construit le paquet et teste le terrain, l’équilibre et les témoins physiques R29/R30. `test:coordination` vérifie ensuite le guidage et le retour au témoin. Avec Chromium installé, `npm run test:coordination-ui` rejoue la [comparaison A/B](docs/reproduction.md#vérifier-la-coordination) et contrôle l’export puis la réimportation. Ces deux vérifications de coordination précèdent la publication sur GitHub Pages.
 
 Avec Chromium installé (`npx playwright install chromium`), `npm run test:presence` vérifie aussi l’apprentissage, la balle, les appuis, les retrouvailles, l’effacement et la navigation. Pour contrôler deux minutes de simulation sans intervention dans le navigateur, lancer `npm run test:presence -- --observe`. Les [36 activités et cinq défis](docs/mujoco/presence.md#essayer-les-36-activités) ont leurs propres vérifications physiques et parcours au clavier, à la souris et au toucher dans `npm run test:presence:activities`. La commande `npm run test:presence:offline` rejoue les parcours sur le fichier autonome.
+
+`npm run test:presence:life` vérifie les caresses, les deux rendus du pelage, les jouets et les initiatives spontanées. `npm run test:presence:layouts` parcourt six tailles d’écran avec WebGL et Canvas. `npm run test:presence:standalone` exerce le document autonome sans réseau, y compris avec le stockage refusé. Voir les [conditions de mesure et les commandes de performance](docs/mujoco/presence.md#mesure-mobile-simulée).
 
 **[Validation P1](docs/evidence/p1/README.md).** La marche satisfait les huit critères de comparaison aux captures CMU. La course manque encore de sujets comparables. `verify:p1` recalcule ce bilan, les mesures sur relief, les appuis et les reprises après chute. Pour explorer les essais et télécharger les tableaux sans connexion, lancer `npm run reports:p1` puis ouvrir `outputs/p1.html`.
 

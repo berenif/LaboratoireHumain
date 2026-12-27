@@ -207,7 +207,12 @@ async function checkSceneContrast(page){
    .filter(e=>e.offsetWidth&&e.textContent)
    .map(e=>{
     const s=getComputedStyle(e);
-    return {label:e.textContent,ink:values(s.color),paper:values(s.backgroundColor)};
+    // L'étiquette transparente de la séance se trouve sur la pastille
+    // .state. Mesurer son fond réel, toujours sur le pire sol (noir).
+    let paper=values(s.backgroundColor);
+    if(e.id==='session'&&paper[3]===0&&e.parentElement.matches('.state'))
+     paper=values(getComputedStyle(e.parentElement).backgroundColor);
+    return {label:e.textContent,ink:values(s.color),paper};
    });
  });
  const linear=n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4;

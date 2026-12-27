@@ -191,9 +191,10 @@ function feelerRing(s,t,r,h){
       const wave=(e.step??0)-5*(e.bob??0);
       const flinch=e.flinch??0;
       const lift=e.feelerLift?.[big?0:1];
+      const twitch=s===e.feelerSide?e.twitch:0;
       return [px+bend*((lift?.[0]??0)+33*tired-45*flinch-23*wave-46*(e.alarm??0)),
-        py+bend*((lift?.[1]??0)+26*(e.gaze??0)+s*(19*(e.worry??0)+123*rest-31*perk)),
-        pz+bend*((lift?.[2]??0)+19*wave-32*flinch-16*(e.worry??0)+12*(e.joy??0)+41*perk-120*tired-63*rest)];
+        py+bend*((lift?.[1]??0)+26*(e.gaze??0)+s*(19*(e.worry??0)+123*rest-31*perk+99*twitch)),
+        pz+bend*((lift?.[2]??0)+19*wave-32*flinch-16*(e.worry??0)+12*(e.joy??0)+41*perk-120*tired-63*rest-68*twitch)];
     };
   };
 }

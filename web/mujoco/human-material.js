@@ -1,11 +1,13 @@
 import {smooth} from './human-rig.js';
 import {grainTile,lightCoat} from './companion-fur.js';
+import {brushLimit,brushShader} from './companion-brush.js';
 import * as THREE from './vendor/three.module.min.js';
 
 // All vertices have at most two influences. Bind space is world space.
 const vertexShader=`
   #include <skinning_pars_vertex>
   ${lightCoat}
+  ${brushShader}
   attribute vec3 tint;
   attribute float part;
   attribute float finish;
@@ -40,7 +42,16 @@ const vertexShader=`
     if(finish==1.||finish>=4.){
       // Lighting varies slowly across the underlying coat. Evaluate it
       // once per vertex. Only the combed grain needs per-pixel sampling.
-      vec3 T=normalize(normalMatrix*mat3(skin)*comb+vec3(.001));
+      if(brushCount>0&&part<=4.){
+        vec3 flow=brushAt(position);
+        flow-=normal*dot(flow,normal);
+        // The grain's orientation weights are even powers. Shifting the
+        // sampling point and the silk highlight retains the signed lay.
+        coat.xyz-=.026*flow;
+        nap=mix(comb,vec3(0.),min(1.,length(flow)))+145.*flow;
+        c*=1.+dot(normalMatrix*mat3(skin)*flow,vec3(-.10,.13,.025));
+      }
+      vec3 T=normalize(normalMatrix*mat3(skin)*nap+vec3(.001));
       c=fluff(c,normalize(n),normalize(eye),T,world.z-floorZ);
       if(finish==5.)c+=vec3(.105,.068,.015)*smoothstep(-.46,.92,dot(normalize(n),normalize(vec3(-.5,.72,.56))));
     }else if(finish>1.){
@@ -187,6 +198,8 @@ export function softwareRendering(gl){
 
 export function humanMaterial(software=false){
   const uniforms={floorZ:{value:0},selected:{value:0},highlight:{value:0},
+    brushCount:{value:0},brushBounds:{value:new Float32Array(4)},
+    centres:{value:new Float32Array(4*brushLimit)},flows:{value:new Float32Array(4*brushLimit)},
     compact:{value:false},grain:{value:grain()},iris:{value:iris()},
     gaze:{value:new THREE.Vector4()},aperture:{value:1}};
   const defines=software?{SOFTWARE:1}:{};

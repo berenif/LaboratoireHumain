@@ -1,5 +1,12 @@
 import {CompactBalance,CompactIntent} from './compact.js';
+import {reuseBuffers} from './wasm-views.js';
 import {PresenceBall} from './presence-ball.js';
+import {Balloon} from './presence-balloon.js';
+import {Wobbler} from './presence-wobbler.js';
+import {playSpace,toySide} from './presence-toy.js';
+import {prepareContacts} from './presence-collision.js';
+import {batPose,observeHit,tryToy} from './presence-bat.js';
+import {invitations,invite,offerCheek,startFlight,updateFlight} from './presence-curiosity.js';
 import {PresenceContact} from './presence-interaction.js';
 import {approachPossible,walkToBall,walkToPoint} from './presence-stride.js';
 import {PresenceActivities} from './presence-activities.js';
@@ -7,7 +14,8 @@ import {PresenceActivities} from './presence-activities.js';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const ease=x=>clamp(x)**2*(3-2*clamp(x));
 const mix=(from,to,k)=>from+k*(to-from);
-const duration={offer:3.3,guard:2.9,stretch:3.9,play:1.75,echo:3.3,doze:5.2,wake:3.8,bow:2.5,greet:2.7,ask:4.3,company:6};
+const duration={...invitations,offer:3.3,guard:2.9,stretch:3.9,play:1.75,bat:1.55,steady:1.94,echo:3.3,
+  doze:5.2,wake:3.8,bow:2.5,greet:2.7,ask:4.3,company:6};
 const mirror=arm=>[-arm[0],-arm[1],arm[2]];
 
 class PresenceIntent extends CompactIntent {
@@ -30,20 +38,24 @@ export class PresenceBalance extends CompactBalance {
     this.random=random;
     this.scale=p.morphology?.spine??1;
     this.ball=new PresenceBall(this.scale);
+    this.toy=this.ball;
+    this.toys={ball:this.ball};
     this.ownsRoom=true;
     this.contact=new PresenceContact(this);
     this.activities=new PresenceActivities(this);
     this.lastInput=this.quiet=0;
     this.askAfter=0;
+    this.moreAfter=0;
+    this.wonderAfter=11;
     this.departure=Infinity;
     this.route=null;
     this.next=5.8+random()*2;
     this.gesture=this.pending=this.reaction=null;
     this.agenda=[];
-    const drive=this.drive;
+    const drive=this.drive,restore=reuseBuffers([...this.buffers,p.contactBuffer]);
     this.drive={
       solve:ref=>this.pose(ref,drive),
-      dispose:()=>drive.dispose()
+      dispose:()=>{restore();drive.dispose()}
     };
   }
   get time(){return this.p.data.time}
@@ -52,11 +64,51 @@ export class PresenceBalance extends CompactBalance {
     const {xpos:x}=this.p.data,[a,b]=this.memory.frame??[1,0];
     return this.ball.snapshot([.5*(x[21]+x[30]),.5*(x[22]+x[31])],Math.atan2(b,a));
   }
+  // La pièce sauvegardée contient toujours le pendule. Les autres jouets
+  // n'existent que pour cette visite, chacun figé tant qu'il est rangé.
+  selectToy(kind,body=13){
+    if(!['ball','balloon','wobbler'].includes(kind)||this.toy.kind===kind)return;
+    this.contact.end(true);
+    this.activities.dropRest();
+    this.contact.finishWalk();
+    this.toy.cancel?.();
+    if(this.toy===this.ball)this.ball.lastTouch=-Infinity;
+    const space=playSpace(this,body);
+    if(!this.toys[kind])this.toys[kind]=kind==='balloon'?new Balloon(space):new Wobbler(space);
+    this.toy=this.toys[kind];
+    this.checkPlacement=true;
+    this.attempt=null;
+    this.strike=this.afterReel=this.route=this.pending=this.gesture=this.reaction=null;
+    this.agenda=[];
+    this.departure=Infinity;
+    if(this.life.goal?.kind==='ball'&&this.life.goal.stage<2){
+      this.life.goal=null;
+      this.life.changed=true;
+    }
+    this.lastInput=this.selectedAt=this.time;
+    this.next=this.time+4.8;
+    this.quiet=0;
+  }
+  get freeToy(){return this.toy!==this.ball}
+  interruptLeisure(){
+    const g=this.gesture;
+    if(g&&(invitations[g.kind]||g.reach||g.solo||g.calm))this.gesture=null;
+    if(this.pending?.kind==='more')this.pending=null;
+    if(this.attempt?.result==='reaching')this.attempt=null;
+    const kind=this.reaction?.kind;
+    if(kind==='bounce'||kind==='rocked'||kind==='steady')this.reaction=null;
+  }
   get resting(){
     return this.gesture?.kind==='doze'||this.pending?.kind==='wake'||
       this.gesture?.kind==='wake'&&this.time-this.gesture.since<1.12;
   }
   get attending(){
+    if(this.contact.current&&!['toy','ball'].includes(this.contact.current.kind))return false;
+    if(this.freeToy){
+      const {time,toy}=this;
+      return !this.activities.occupied&&
+        (!!this.gesture?.reach||!!toy.target||!!toy.returning||time-this.selectedAt<2.4||time-toy.lastTouch<4||time-toy.lastHit<1.6);
+    }
     const {ball}=this;
     return this.activities.occupied&&!!this.activities.current.target?.hand||!!this.route||this.gesture?.kind==='play'||this.gesture?.kind==='ask'||ball.target||ball.carriage||this.time-ball.lastTouch<3||
       this.time-ball.lastHit<1.6;
@@ -68,12 +120,23 @@ export class PresenceBalance extends CompactBalance {
     return [com[3]+this.scale*(.18*a+offset*b),com[4]+this.scale*(.18*b-offset*a)];
   }
   get canRecall(){
-    if(this.activities.occupied||this.route||this.p.fallen||this.ball.carriage||this.contact.current||this.quiet<.35)return false;
+    if(this.activities.occupied||this.route||this.p.fallen||this.toy.carriage||this.contact.current||this.quiet<.35)return false;
+    if(this.freeToy)return this.toy.needsRecall(this);
     const [x,y]=this.hook;
     return Math.hypot(x-this.ball.anchor[0],y-this.ball.anchor[1])>.074;
   }
   recall(){
     if(!this.canRecall)return;
+    this.activities.dropRest();
+    if(this.freeToy){
+      this.interruptLeisure();
+      this.gesture=null;
+      this.attempt=null;
+      this.toy.recall(playSpace(this,toySide(this)));
+      this.lastInput=this.selectedAt=this.time;
+      this.next=this.time+5;
+      return;
+    }
     const request=this.gesture?.kind==='ask'&&!this.wary?this.gesture:null;
     this.ownsRoom=true;
     this.departure=Infinity;
@@ -92,7 +155,12 @@ export class PresenceBalance extends CompactBalance {
   }
   welcome({seconds,rested,slept,waking=slept,kind,body}){
     this.lastInput=this.time;
-    const {life}=this,{goal}=life;
+    const {life}=this;
+    if(this.freeToy&&kind==='ball'){
+      kind='quiet';
+      if(life.goal?.kind==='ball')life.goal=null;
+    }
+    const {goal}=life;
     if(this.route&&goal?.since===this.route.task.since)return;
     this.departure=Infinity;
     if(this.activities.reunion&&life.ritual&&!this.wary){
@@ -100,17 +168,17 @@ export class PresenceBalance extends CompactBalance {
       life.goal=null;
       this.strike=this.afterReel=this.route=this.pending=this.gesture=null;
       this.agenda=[];
-      this.ball.lastTouch=-Infinity;
+      if(!this.freeToy)this.ball.lastTouch=-Infinity;
       this.reaction={kind:'welcome',at:this.time};
       if(waking)this.queue('wake',0,.1);
       return;
     }
     if(seconds<30&&(!goal||goal.stage===2)){
-      if(life.rally&&!this.wary)this.reaction={kind:'rally',at:this.time};
+      if(!this.freeToy&&life.rally&&!this.wary)this.reaction={kind:'rally',at:this.time};
       return;
     }
     // Une ancienne impulsion du visiteur ne vaut pas une nouvelle partie.
-    this.ball.lastTouch=-Infinity;
+    if(!this.freeToy)this.ball.lastTouch=-Infinity;
     this.strike=this.afterReel=null;
     if(seconds>=30)this.askAfter=this.time;
     const task=(from=0,to=2,discovery=null,side=body)=>goal&&
@@ -157,7 +225,7 @@ export class PresenceBalance extends CompactBalance {
   // des moteurs et du pendule, sans écrire de pose dans le corps vivant.
   beginActivity(arrival,advance){
     this.welcome(arrival);
-    if(!this.pending||!arrival.rested||this.p.fallen||this.memory.gait||this.ball.carriage)return;
+    if(!this.pending||!arrival.rested||this.p.fallen||this.memory.gait||this.toy.carriage)return;
     const {kind}=this.pending;
     if(kind==='bow')return;
     this.pending.after=this.time+.1;
@@ -190,7 +258,10 @@ export class PresenceBalance extends CompactBalance {
       this.activities.breakSequence();
       this.queue('guard',0,.12);
     }
-    if(['push','rise','stroke','handshake'].includes(kind))this.queue('bow');
+    const brief=kind==='stroke'&&(this.contact.recent?.mode==='tap'||this.contact.recent?.region==='antenna');
+    if(!brief&&['push','rise','stroke','handshake'].includes(kind)){
+      if(kind!=='stroke'||!offerCheek(this))this.queue('bow');
+    }
     if(kind==='stroke'&&this.life.goal?.stage===1&&!this.wary)this.agenda.push(this.continuation(.7));
     if(kind==='lift')this.queue('echo',detail.body,2.4);
     if(kind==='walk'||kind==='palm')this.queue(this.wary?'guard':'offer',detail.body,kind==='walk'?2.6:.4);
@@ -204,6 +275,7 @@ export class PresenceBalance extends CompactBalance {
     }
   }
   reachable(body=13){
+    if(this.freeToy)return false;
     // La balle reste sous son crochet, même après la marche. Ne pas
     // frapper dans le vide si l'épaule est trop loin ou tournée ailleurs.
     const {xpos:x,xmat:r}=this.p.data,q=this.ball.point;
@@ -253,15 +325,19 @@ export class PresenceBalance extends CompactBalance {
       }
     }
     const {normalLoads:load}=p.reactions;
-    const stable=!p.fallen&&!a.gait&&!a.swing&&!a.returning&&!p.grab&&!p.push&&
+    const stable=!p.fallen&&!a.gait&&!a.swing&&!a.returning&&!p.grab&&
       !this.intent.recovering&&load[7]>40&&load[10]>40&&p.balance?.tilt<.22;
-    if(!stable||contact.current){
+    if(!stable||p.push||contact.current){
+      // Garder le freinage du bras sous la main posée sur le front,
+      // mais rendre les deux bras à l'équilibre dès la perte d'un appui.
+      if(!stable||p.push&&p.push!==contact.current?.load)this.activities.dropRest();
+      this.interruptLeisure();
       if(contact.current){
         this.departure=Infinity;
         this.afterReel=false;
         this.askAfter=Math.max(this.askAfter,time+8);
         this.lastInput=time;
-        this.agenda=[];
+        if(this.agenda.length)this.agenda=[];
         this.pending=null;
       }
       this.quiet=0;
@@ -269,7 +345,7 @@ export class PresenceBalance extends CompactBalance {
       return;
     }
     this.quiet+=p.dt;
-    if(this.quiet<.22||this.gesture||this.waiting||ball.carriage)return;
+    if(this.quiet<.22||this.gesture||this.waiting||this.toy.carriage||this.toy.returning)return;
     if(this.route){
       if(!this.route.braking)return;
       const {task,steps}=this.route;
@@ -316,6 +392,7 @@ export class PresenceBalance extends CompactBalance {
       }
       this.pending=null;
       this.act(pending.kind,pending.body,pending.lesson,pending.task);
+      if(pending.kind==='more')this.gesture.side=pending.side;
     }else if(life.goal&&life.goal.stage<2&&this.quiet>1.3&&time-this.lastInput>4){
       // Une prise annulée, un appui perdu ou une balle ratée peuvent
       // interrompre une initiative sans la valider. Un seul nouvel essai
@@ -331,18 +408,23 @@ export class PresenceBalance extends CompactBalance {
         this.welcome({seconds:0,kind,body});
         this.reaction={kind:'retry',at:time};
       }
-    }else if(!life.relationship.quiet&&!this.wary&&time>=this.askAfter&&this.canRecall&&life.traits.energy>.32&&
+    }else if(this.freeToy&&p.steps%32===0&&tryToy(this)){
+      return;
+    }else if(!this.freeToy&&!life.relationship.quiet&&!this.wary&&time>=this.askAfter&&this.canRecall&&life.traits.energy>.32&&
       (life.traits.play>.38||life.moments[0]?.kind==='walk')){
       this.act('ask',13);
     }else if(time>=this.next){
       const {play,energy,trust}=life.traits;
       const last=this.previous;
       if(this.wary&&last!=='guard')this.act('guard');
-      else if(last!=='doze'&&(energy<.29||time-this.lastInput>55&&this.random()<.33))
+      else if(energy<.29){
+        this.act(last==='doze'?'stretch':'doze');
+        this.gesture.calm=true;
+        this.next+=5;
+      }
+      else if(last!=='doze'&&time-this.lastInput>55&&this.random()<.33)
         this.act('doze');
       else if(life.relationship.quiet)this.act('company');
-      else if(!this.wary&&last!=='play'&&this.reachable()&&time-ball.lastHit>2&&
-        (!last||this.random()<.24+.52*play))this.act('play',13);
       else if(!this.wary&&last!=='echo'&&life.lesson&&this.random()<.65){
         const chosen=life.recall({previous:this.lastEcho,random:this.random});
         if(chosen){
@@ -353,14 +435,22 @@ export class PresenceBalance extends CompactBalance {
           this.gesture.variation=vary;
         }
       }
+      else if(!this.wary&&last!=='play'&&this.reachable()&&time-ball.lastHit>2&&
+        (!last||energy>.45&&this.random()<.24+.52*play)){
+        this.act('play',13);
+        this.gesture.solo=true;
+      }
+      else if(invite(this))return;
       else if(last!=='offer'&&!this.wary&&this.random()<trust)
         this.act('offer',life.traits.preference?life.favorite:this.random()<.5?13:16);
       else this.act(last==='stretch'?'company':'stretch');
     }
   }
   act(kind,body=0,lesson=this.life.lesson,task){
+    if(kind!=='bow'&&kind!=='more')this.activities.dropRest();
     this.previous=kind;
     this.gesture={kind,body,since:this.time};
+    if(kind==='firefly')startFlight(this.gesture,this.random);
     if(kind==='offer'||kind==='greet'||kind==='echo')this.gesture.pace=this.life.pace;
     if(kind==='ask'){
       this.askAfter=this.time+60;
@@ -375,14 +465,26 @@ export class PresenceBalance extends CompactBalance {
       this.gesture.lesson=this.lastEcho=lesson;
       this.gesture.older=lesson!==this.life.lesson;
     }
-    this.next=this.time+duration[kind]+4+this.random()*7;
+    const pause=this.random();
+    if(kind==='company'){
+      // Pendant une accalmie, se poser un peu d'un côté, puis revenir
+      // au centre. Réutiliser la variation de la pause entre deux gestes.
+      const {energy,preference}=this.life.traits;
+      this.gesture.calm=true;
+      this.gesture.settle={
+        turn:(.82*(2*pause-1)+.18*preference)*(.018+.024*energy),
+        lean:.009+.016*(1-energy)+.004*pause,
+        rise:1.55+.87*pause+.42*(1-energy)
+      };
+    }
+    this.next=this.time+duration[kind]+4+pause*7;
   }
   pose(ref,drive){
     const {gesture:g,p,contact:{current:held}}=this;
     if(p.fallen||ref.free||ref.gait||ref.walking||ref.airborne||!ref.posture)
       return drive.solve(ref);
     const play=this.activities.pose(ref);
-    if(play)return drive.solve(play)||drive.solve(ref);
+    if(play&&(!g||!this.activities.lowering?.free))return drive.solve(play)||drive.solve(ref);
     if(held?.kind==='hand'&&!held.moved){
       // Une paume immobile lui laisse l'initiative. Maintenir le bras
       // offert, puis répondre à la prise s'il se sent en confiance.
@@ -437,23 +539,34 @@ export class PresenceBalance extends CompactBalance {
     const {kind,body,since}=g,t=this.time-since;
     const rise=Math.min(1.62,(kind==='echo'?(g.lesson?.tempo??.76):kind==='play'?.55:.76)*(g.pace??1));
     const k=ease(t/rise)*ease((duration[kind]-t)/.77);
-    const posture={...ref.posture,arms:ref.posture.arms.slice()};
+    // Le salut ou la joue offerte après une caresse se superpose à la
+    // descente de la patte. Partir de la posture déjà freinée.
+    const posture=play?.posture??{...ref.posture,arms:ref.posture.arms.slice()};
     function arm(id,angles,amount=k){
       const start=id===13?0:3;
       for(let i=0;i<3;i++)posture.arms[start+i]=mix(posture.arms[start+i],angles[i],amount);
     }
     function both(angles){arm(13,angles);arm(16,mirror(angles))}
     switch(kind){
-      case 'company':
-        posture.lean+=k*.025;
-        posture.twist+=k*.04*Math.sin(t*1.3);
+      case 'company': {
+        const {turn,lean,rise}=g.settle;
+        const rest=ease(t/rise)*ease((duration.company-t)/2.05);
+        posture.lean+=rest*lean;
+        posture.twist+=rest*turn;
         break;
+      }
       case 'guard':
         both([.57,-.19,-.45]);
         posture.lean+=k*.102;
         posture.knee-=k*.18;
         break;
       case 'stretch':
+        if(g.calm){
+          both([.54,-.74,-1.23]);
+          posture.lean-=k*.045;
+          posture.twist+=k*.07*Math.sin(t*1.14);
+          break;
+        }
         // Dégager l'épaule côté balle et s'étirer du côté libre.
         arm(13,[.59,.48,-.17]);
         arm(16,mirror([-.83,-.44,-.92]));
@@ -497,6 +610,30 @@ export class PresenceBalance extends CompactBalance {
       case 'play':
         arm(body,body===16?mirror([-.25,-.66,-.99]):[-.25,-.66,-.99]);
         break;
+      case 'more':
+        posture.lean+=k*.046;
+        posture.twist-=k*g.side*.062;
+        break;
+      case 'choice': {
+        const show=ease(t/1.065)*ease((3.83-t)/1.13);
+        // Présenter le coussinet sous la joue. La patte doit laisser
+        // voir ses deux yeux quand il baisse la tête pour la regarder.
+        const goal=[.145,-.57,-.76];
+        arm(body,body===13?goal:mirror(goal),.8*show);
+        posture.twist+=show*(body===13?.062:-.062);
+        break;
+      }
+      case 'firefly': {
+        const raise=ease((t-2.37)/1.85)*ease((9.54-t)/1.72);
+        const goal=[-.415,-.41,-.615];
+        arm(body,body===13?goal:mirror(goal),raise);
+        posture.lean+=.036*raise;
+        break;
+      }
+      case 'bat':
+      case 'steady':
+        batPose(g,arm,t);
+        break;
     }
     return drive.solve({...ref,posture})||drive.solve(ref);
   }
@@ -505,8 +642,28 @@ export class PresenceBalance extends CompactBalance {
     const navigation=this.activities.navigation;
     if((!this.route||this.route.braking)&&(!navigation||!walkToPoint(this,navigation)))super.control();
     // Physics.step a effacé les forces du pas précédent. Appliquer la
-    // réaction de la balle avant l'intégration, au point de contact réel.
-    const hit=this.ball.step(this.p);
+    // réaction du seul jouet actif avant l'intégration.
+    if(this.freeToy&&this.activities.suspendsToy){
+      this.checkPlacement=true;
+      return;
+    }
+    if(this.checkPlacement){
+      this.checkPlacement=false;
+      // Si les pieds occupent le socle ou le ballon posé, les dégager
+      // avec le ressort de rappel. Garder la position et l'élan réels.
+      if(prepareContacts(this.p,this.toy)&&this.freeToy&&!this.toy.push&&this.toy.needsRecall(this))
+        this.toy.recall(playSpace(this,toySide(this)));
+    }
+    const recalling=this.toy.returning;
+    const hit=this.toy.step(this.p);
+    if(this.freeToy){
+      if(recalling&&!this.toy.returning){
+        this.selectedAt=this.time;
+        this.next=this.time+5.4;
+      }
+      observeHit(this);
+      return;
+    }
     if(this.activities.occupied){
       if(hit)this.activities.current.impact?.(hit);
       return;
@@ -528,7 +685,9 @@ export class PresenceBalance extends CompactBalance {
     if(!hit)return;
     if(hit.body===this.gesture?.body&&hit.approach>.14&&this.gesture?.kind==='play'){
       const returning=this.life.moments[0]?.kind==='swing'&&this.time-this.ball.lastTouch<9;
-      this.strike={at:this.time,body:hit.body,normal:hit.normal,task:this.gesture.task,returning};
+      // Une frappe solitaire sans objectif ne laisse pas de renvoi en attente.
+      if(returning||this.gesture.task)
+        this.strike={at:this.time,body:hit.body,normal:hit.normal,task:this.gesture.task,returning};
     }else{
       // Une paume qui descend vite sur une balle presque immobile ne
       // traduit pas un lancer brutal. Ne compter que la vitesse entrante
@@ -558,6 +717,7 @@ export class PresenceBalance extends CompactBalance {
     this.decide();
     const measure=this.activities.occupied&&this.activities.current.inspect;
     super.step(measure&&inspect?()=>{measure();inspect()}:measure||inspect);
+    if(this.gesture?.light)updateFlight(this);
     contact.after();
     this.activities.tick();
     if(wasDown!==p.fallen)this.experience(p.fallen?'fall':'rise');

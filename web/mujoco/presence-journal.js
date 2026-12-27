@@ -103,6 +103,10 @@ export function suggestion(c){
   const last=life.moments[0]?.kind;
   if(c.wary)return 'Il hésite encore. Posez doucement la main sur sa tête.';
   if(traits.energy<.28)return 'Il est fatigué. Laissez-le souffler un instant.';
+  if(c.freeToy){
+    if(canRecall)return c.toy.kind==='balloon'?'Touchez le ballon pour le faire remonter.':'Rapprochez le culbuto de sa patte.';
+    return c.toy.kind==='balloon'?'Gardez le ballon en l’air à deux.':'Poussez le culbuto, puis observez ses pattes.';
+  }
   if(goal&&goal.stage<2){
     if(goal.kind==='lesson')return goal.stage===1?'Il prépare la suite du geste.':
       'Il se concentre sur sa main '+hand(goal.body)+'.';
@@ -141,7 +145,7 @@ function hint(c){
   }
   const pat=c.activities.patReaction;
   if(pat&&t-pat.at<1.6){
-    if(pat.kind==='playful')return 'Ces petits tapotements l’amusent.';
+    if(pat.kind==='playful')return c.activities.pats.length>2?'Il hésite. Essayez une caresse lente.':'Ces petits tapotements l’amusent.';
     if(pat.kind==='enough')return 'Il en a assez. Laissez-lui un peu de temps.';
   }
   if(held?.limb){
@@ -158,13 +162,28 @@ function hint(c){
     return 'Levez sa main ou tirez-la sur le côté.';
   }
   if(held?.kind==='torso')return 'Il prend appui pour résister.';
-  if(held?.kind==='head')return 'Il se détend sous votre main.';
+  if(held?.kind==='head'){
+    if(held.touch?.region==='antenna')return 'Son antenne frémit.';
+    if(c.wary)return 'Il prend le temps de vous reconnaître.';
+    if(held.touch?.region==='cheek')return 'Il penche la joue vers vous.';
+    return 'Il se détend sous votre main.';
+  }
   if(held?.kind==='ball')return 'Lâchez la balle pour le laisser jouer.';
+  if(held?.kind==='toy')return c.toy.kind==='balloon'?'Lâchez-le doucement au-dessus de sa patte.':
+    c.toy.base?'Glissez le socle vers son autre patte.':'Relâchez le culbuto pour le voir osciller.';
+  if(c.toy.returning)return c.toy.kind==='balloon'?'Le ballon remonte vers lui.':'Le culbuto glisse vers lui.';
   if(c.route)return c.route.turning?'Il se tourne pour atteindre la balle.':'Il va rejoindre la balle tout seul.';
-  if(c.ball.carriage)return r?.kind==='accepted'?'Il suit la balle que vous lui ramenez.':
+  if(c.toy.carriage)return r?.kind==='accepted'?'Il suit la balle que vous lui ramenez.':
     'Le fil se raccourcit, la balle le rejoint.';
   if(g?.kind==='wake'||c.pending?.kind==='wake')return 'Il se réveille après '+gap(life.arrival.seconds)+' d’absence.';
   if(g?.kind==='company')return 'Il reste tranquillement auprès de vous.';
+  if(g?.kind==='more')return 'Il vous tend encore la joue.';
+  if(g?.kind==='choice')return 'Sa patte ou le jouet ? Il attend votre choix.';
+  if(g?.kind==='firefly'){
+    if(t-g.since>7.12)return 'La luciole reprend son vol.';
+    if(g.light.perch>.96)return 'La luciole s’est posée.';
+    return t-g.since<4.2?'Guidez la luciole du bout du doigt.':'Il suit la luciole des yeux.';
+  }
   if(g?.kind==='echo'&&(g.variation||g.task?.discovery==='mirror'))return 'Il essaie votre geste avec son autre main.';
   if(g?.kind==='echo')return g.older?'Il se rappelle un autre geste de la main '+hand(g.body)+'.':
     'Il refait le geste que vous lui avez appris.';
@@ -175,6 +194,9 @@ function hint(c){
   if(g?.kind==='greet')return 'Il vous salue de la main '+hand(g.body)+'.';
   if(g?.kind==='doze')return 'Il s’assoupit.';
   if(recent){
+    if(r.kind==='bounce')return 'À vous de le garder en l’air !';
+    if(r.kind==='rocked')return 'Il a fait basculer le culbuto.';
+    if(r.kind==='steady')return 'Il a freiné le balancement.';
     if(r.kind==='welcome'){
       if(c.wary)return 'Il vous observe avec précaution.';
       if(life.arrival.rested)return 'Il vous retrouve après '+gap(life.arrival.seconds)+' d’absence.';
@@ -196,13 +218,17 @@ function hint(c){
     if(r.kind==='swing')return c.wary?'Il hésite encore à jouer.':'Regardez s’il renvoie la balle.';
   }
   if(g?.kind==='play')return 'Il s’intéresse à la balle.';
-  if(g?.kind==='stretch')return 'Il s’étire un peu.';
-  if(t<6&&!life.moments.length)return 'Tirez doucement la balle sur le côté, puis lâchez-la.';
+  if(g?.kind==='steady')return 'Il essaie de le retenir.';
+  if(g?.kind==='bat')return 'Il approche la patte '+hand(g.body)+'.';
+  if(g?.kind==='stretch')return g.calm?'Il s’étire doucement.':'Il s’étire un peu.';
+  if(!c.freeToy&&t<6&&!life.moments.length)return 'Tirez doucement la balle sur le côté, puis lâchez-la.';
   return suggestion(c);
 }
 
 export function journal(life,{clear,forget,start,signal}){
   const dialog=$('notebook'),games=guide({start,signal});
+  const toys=$('toys').querySelectorAll('button');
+  let selectedToy;
   let shared,opener;
   let shown,reflectionShown,found,previousEntries,lastHint,lastMood,lastLine,stored;
   let hintSince=0;
@@ -324,13 +350,21 @@ export function journal(life,{clear,forget,start,signal}){
     get guiding(){return dialog.open&&!$('gestures').hidden},
     update(controller,paused,armGuide){
       const reading=dialog.open&&!$('memories').hidden;
-      games.update(controller.activities.current,paused);
+      games.update(controller.activities.current,paused,controller.freeToy);
       if(reading)feeling();
       if(entriesChanged()){
         if(reading)render();
         else $('journal').classList.toggle('new',!!shown||!!reflectionShown||!!found||!!shared.length);
       }
       const recall=$('recall');
+      if(controller.toy.kind!==selectedToy){
+        selectedToy=controller.toy.kind;
+        for(const button of toys)button.setAttribute('aria-pressed',String(selectedToy===button.dataset.toy));
+        recall.querySelector('span').textContent=selectedToy==='ball'?'Rappeler la balle':
+          selectedToy==='balloon'?'Rappeler le ballon':'Rapprocher le culbuto';
+        recall.setAttribute('aria-keyshortcuts',controller.freeToy?'V':'B');
+      }
+      if($('toy-notice').hidden===controller.activities.occupied)$('toy-notice').hidden=!controller.activities.occupied;
       const hide=paused||!controller.canRecall;
       if(recall.hidden!==hide)recall.hidden=hide;
       const text=paused?'En pause':armHints[armGuide]??hint(controller);
@@ -339,7 +373,7 @@ export function journal(life,{clear,forget,start,signal}){
       if(text!==lastHint||controller.time<hintSince)hintSince=controller.time;
       // Une invitation peut arriver longtemps après l’atténuation des
       // commandes. Elle reste lisible tant que la main est tendue.
-      const active=armGuide||controller.activities.current||controller.contact.current||controller.ball.carriage||
+      const active=armGuide||controller.activities.current||controller.contact.current||controller.toy.carriage||
         controller.route||controller.pending?.task||controller.wary&&controller.time-controller.lastInput<10||
         !life.lesson&&controller.time<15||
         ['guard','echo','wake','offer','greet','play','doze','ask','stretch'].includes(controller.gesture?.kind);

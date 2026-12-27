@@ -8,8 +8,10 @@ import {BallGame} from './presence-rally.js';
 import {confidence} from './presence-experience.js';
 
 const releaseTime=.42;
-const strength=(m,t,since)=>(m.peak??ease((t-(m.since??since))/m.rise))*
-  ease(((m.fall??Infinity)+releaseTime-t)/releaseTime);
+function strength(m,t,since){
+  const duration=m.release??releaseTime;
+  return (m.peak??ease((t-(m.since??since))/m.rise))*ease(((m.fall??Infinity)+duration-t)/duration);
+}
 
 const quiet=['reconcile','pats','shoulder','greeting','practice','surprise'];
 const energetic=['rally','duel','obstacle','cooperative','oneLeg','path','stopGo','moving','squats'];
@@ -69,6 +71,9 @@ export class PresenceActivities {
     this.c.life.remember('answer',{id:game.id,reply});
   }
   get occupied(){return !!this.current&&!this.current.ended}
+  // La main tendue réserve son attention. Le jouet reste à portée
+  // jusqu'à la réponse, et le reprendre vaut « Plus tard ».
+  get suspendsToy(){return this.occupied&&this.current.state!=='invitation'}
   get guidance(){return this.occupied&&this.current.guidance||null}
   get gentlePressure(){return this.occupied&&['weight','rock'].includes(this.current.id)}
   get navigation(){return this.occupied&&this.current.navigation||null}
@@ -85,6 +90,17 @@ export class PresenceActivities {
     const peak=strength(g.motion,c.time,g.since);
     if(peak>0)this.lowering={...g.motion,peak,fall:c.time,until:c.time+releaseTime};
   }
+  // Une caresse interrompt l'élan. Freiner à partir des angles mesurés,
+  // sans garder de cible de frappe. Le même retour au repos que pour
+  // une paume tendue lui laisse le temps de sentir le contact.
+  restPaw(body,arm){
+    if(this.current||this.lowering||this.c.p.fallen||this.c.p.grab)return;
+    const fall=this.c.time+.54,release=.87;
+    this.lowering={body,arm,peak:1,fall,release,until:fall+release,free:true};
+  }
+  dropRest(){
+    if(this.lowering?.free)this.lowering=null;
+  }
   clear(reply='declined'){
     const {c}=this;
     this.answer(reply);
@@ -98,12 +114,16 @@ export class PresenceActivities {
   }
   start(id,routine,automatic=false){
     if(!catalogue.has(id))return;
+    this.dropRest();
     this.answer('declined');
     this.breakSequence();
     this.lowerHand();
     const {c}=this,{life}=c,{traits:t}=life;
     this.reunion=false;
     c.contact.end(true);
+    c.interruptLeisure?.();
+    c.toy?.cancel?.();
+    c.attempt=null;
     c.contact.finishWalk();
     c.pending=c.gesture=c.route=c.strike=c.afterReel=null;
     c.agenda=[];
@@ -128,7 +148,10 @@ export class PresenceActivities {
       game.command('other','Autre idée','v');
       const body=id==='leftBall'?16:life.favorite;
       game.invited=id;
-      game.motion={body,arm:side(body,offerArm),rise:.66*life.pace+life.hesitation};
+      // Près du jouet, offrir la patte sous la joue, le coude encore
+      // plié. La balle suspendue conserve le geste qui dégage sa corde.
+      const arm=c.freeToy?[.31,-.52,-1.15]:offerArm;
+      game.motion={body,arm:side(body,arm),rise:.66*life.pace+life.hesitation};
       game.target={body:catalogue.get(id).family==='objects'?0:body};
       return;
     }
@@ -242,7 +265,8 @@ export class PresenceActivities {
     if(!game){
       const greeting=this.reunion&&c.time>1.5&&!c.wary;
       if(!c.life.erased&&!c.life.relationship.quiet&&(greeting||c.time>=this.next&&c.time-c.lastInput>22)&&!c.gesture&&!c.pending&&!c.route&&
-        !c.ball.carriage&&!c.contact.walk&&!c.agenda.length&&!Number.isFinite(c.departure)&&(!c.life.goal||c.life.goal.stage===2)&&stable(c)){
+        !c.toy?.carriage&&!c.toy?.returning&&!c.toy?.target&&!c.contact.walk&&!c.agenda.length&&
+        !Number.isFinite(c.departure)&&(!c.life.goal||c.life.goal.stage===2)&&stable(c)){
         const {life}=c,{routines,proposals,traits}=life;
         const familiar=routines.some(r=>r.successes>=2);
         const ritual=life.favorites.some(id=>life.familiarity[id].successes>=2&&!proposals.includes(id));

@@ -2,6 +2,7 @@
 // carries several tapered fibres. All roots live in the coat's bind space.
 import {DataTexture,DoubleSide,BufferGeometry,BufferAttribute,LinearFilter,LinearMipmapLinearFilter,RGFormat,
   ShaderMaterial,SkinnedMesh,Vector3,Sphere} from './vendor/three.module.min.js';
+import {brushShader} from './companion-brush.js';
 
 function sequence(seed){
   return ()=>{
@@ -213,6 +214,7 @@ export const lightCoat=`
 `;
 
 const vertexShader=`
+  ${brushShader}
   uniform mat4 joints[17];
   attribute vec3 root, coatNormal;
   attribute vec4 stroke, tint;
@@ -245,6 +247,15 @@ const vertexShader=`
     float spread=stroke.w*(.478-.105*t)*(.79+.21*edge);
     float rise=len*(variation.y*t+.16*t*(1.-t))-.002;
     vec3 offset=T*t+N*rise+side*(spread*w+len*variation.z*.53*t*(1.-t));
+    // Keep both corners of the root strip fixed. Bend only its free
+    // length, tangent to the moving surface, with a little compression.
+    if(brushCount>0&&tint.w<=4.&&t>0.){
+      vec3 flow=normalMatrix*mat3(skin)*brushAt(root);
+      flow-=dot(flow,N)*N;
+      float weight=min(1.,length(flow));
+      offset+=t*t*(2.-t)*(flow*len*1.14-weight*(.88*T+.36*N*rise));
+      shade.rgb*=1.+dot(flow,vec3(-.092,.11,.025));
+    }
     float z=rootHeight+dot(offset,viewMatrix[2].xyz);
     p.xyz+=offset-min(0.,z)*viewMatrix[2].xyz;
     uvHair=vec2((variation.x+.5+.499*w)*.125,t);
